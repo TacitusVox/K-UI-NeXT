@@ -1,0 +1,10 @@
+records 195 (READY on the CD music route)
+base stage: zero_tail true 6; source > executable 6; replay true 195
+proto stage: zero_tail true 6; source > executable 6; replay true 195
+  1232-T13010D-05-STAR-WARS-DEMOLITION source 3812260 extent 3681216 zero_tail True replay True heap 5/3 exit 4 pool ['8C392BC0', 13014080]
+  1233-T23003N-STAR-WARS-DEMOLITION source 3813220 extent 3682176 zero_tail True replay True heap 5/3 exit 4 pool ['8C392F80', 13013120]
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE source 3531172 extent 3400128 zero_tail True replay True heap 3/2 exit 7 pool ['8C34E1C0', 13295168]
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE source 3530372 extent 3399328 zero_tail True replay True heap 3/2 exit 7 pool ['8C34DEA0', 13295968]
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX source 3843492 extent 3712448 zero_tail True replay True heap 3/2 exit 7 pool ['8C39A5C0', 12999232]
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX source 3886244 extent 3755200 zero_tail True replay True heap 3/2 exit 7 pool ['8C3A4CC0', 12956480]
+base and proto equal in every record: True

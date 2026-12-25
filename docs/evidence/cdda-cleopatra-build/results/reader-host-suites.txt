@@ -1,0 +1,10 @@
+commit 60eafdb153de9a6db924a05beec86c82dd736f75
+native-pd202-record-host-tests: exit 0
+native-exit-shape-host-tests: exit 0
+native-pd202-submit-host-tests: exit 0
+PASS submit hook with three tails: 18 runs of the whole hook equal the drivers' own windows (pd 2.02, pd 1.09, pd 1.50 at six SR values); one DMA start each, at the game's SR
+native-pd202-lock-gate-host-tests: exit 0
+PASS the linked lock gate (256 bytes): 48 runs equal the driver's own six instructions, dirty lock lines written back before the first use; 158 refusals of nine kinds; 89 removed instructions seen
+native-early-sdk-host-tests: exit 0
+PASS native early SDK live checks: 3580 checks; family 4 accepted on 8 images, refused on 16 at the other layout
+native-driver-restart-host-tests: exit 0

@@ -37,7 +37,12 @@ static bool allocator_state_excludes_stage(const struct kui_vmu_native_heap *hea
         return heap->sentinel>=4u &&
             excludes_stage(heap->sentinel-4u,0x34u,stage,stage_end) &&
             excludes_stage(heap->dispatch_table,8u,stage,stage_end);
-    if(heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && heap->layout==KUI_VMU_NATIVE_HEAP_DIRECT)
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4) is direct too. */
+    if((heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && heap->layout==KUI_VMU_NATIVE_HEAP_DIRECT)
+#if KUI_NATIVE_PD107
+       || (heap->family==KUI_VMU_NATIVE_HEAP_V101 && heap->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101)
+#endif
+       )
         return !heap->dispatch_cell && !heap->dispatch_table &&
             excludes_stage(heap->sentinel,0x30u,stage,stage_end);
     return false;
@@ -71,7 +76,8 @@ bool kui_vmu_native_stage_bottom_allocation_safe(const struct kui_vmu_native_hea
        ((stage_begin^stage_end)&UINT32_C(0xe0000000)) ||
        stage<RAM_FIRST || stage>=RAM_END || limit<=stage || limit>RAM_END ||
        overlap(stage,limit,RAM_FIRST,RAM_FIRST+exec_bytes) ||
-       arena_bytes<LEASE_WITH_HEADER+64u || !span(arena_begin,arena_bytes) ||
+       arena_bytes<LEASE_WITH_HEADER+64u ||
+       !KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,heap->family,arena_begin,arena_bytes) ||
        (arena_begin&31u) || (arena_bytes&31u) ||
        !excludes_stage(arena_begin,LEASE_WITH_HEADER+32u,stage,limit) ||
        !allocator_state_excludes_stage(heap,stage,limit)) return false;

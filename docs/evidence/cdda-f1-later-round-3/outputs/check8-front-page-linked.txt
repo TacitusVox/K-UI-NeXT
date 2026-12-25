@@ -1,0 +1,3 @@
+$ python3 tests/test_toy_route_rebind_linked.py build/f3-new 30656 2688 8CED8148   (clean worktree at 40a75f06, the reader 40a75f064390 built by build.sh new)
+PASS the serial route re-bind, linked: the routine at 8c4205ec, 0x2d0 bytes, in the front page with 1 record entry there; called from toy_cdda_fill and toy_ahead_pump; the table's hook still under a running stream in both and unhook once; no ldc, one stc vbr; image 30656 bytes, record 2688 bytes, stage ends at 8CED8148
+rc=0

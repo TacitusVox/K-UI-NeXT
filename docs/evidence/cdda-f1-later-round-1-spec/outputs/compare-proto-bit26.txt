@@ -1,0 +1,63 @@
+READY before 182 after 186
+module words [('0xf80003ff', '0xfc0003ff')]
+1232-T13010D-05-STAR-WARS-DEMOLITION: UNSUPPORTED -> READY
+    driver_family: null -> 1
+    exit_family: null -> 4
+    heap_family: null -> 5
+    heap_layout: null -> 3
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3681216 of 3812260 bytes", "Native reader: data-word proof", "Native reader: allocator syMalloc 2.01"]
+    pool: null -> "8C392BC0"
+    pool_bytes: null -> 13014080
+    record: null -> "77d6f4a29784656f65d3245e6aba596aaf136f4c59591ddf7ef449c1bb4c27cb"
+    replay: null -> true
+    replayed_prefix: null -> 3681216
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1233-T23003N-STAR-WARS-DEMOLITION: UNSUPPORTED -> READY
+    driver_family: null -> 1
+    exit_family: null -> 4
+    heap_family: null -> 5
+    heap_layout: null -> 3
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3682176 of 3813220 bytes", "Native reader: data-word proof", "Native reader: allocator syMalloc 2.01"]
+    pool: null -> "8C392F80"
+    pool_bytes: null -> 13013120
+    record: null -> "0d92cbb9af1063e8ab28c9aea8171bd1ebe39695d58e76b510a00a1b7dd1f0ef"
+    replay: null -> true
+    replayed_prefix: null -> 3682176
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3400128 of 3531172 bytes", "Native reader: data-word proof"]
+    pool: null -> "8C34E1C0"
+    pool_bytes: null -> 13295168
+    record: null -> "f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c"
+    replay: null -> true
+    replayed_prefix: null -> 3400128
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3399328 of 3530372 bytes", "Native reader: data-word proof"]
+    pool: null -> "8C34DEA0"
+    pool_bytes: null -> 13295968
+    record: null -> "c815e026aef01876342ac60974b245d852f29ceb12ff382e10b80ece4d1d3997"
+    replay: null -> true
+    replayed_prefix: null -> 3399328
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+rows changed: 4 of 426

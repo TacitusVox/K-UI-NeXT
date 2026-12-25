@@ -1,0 +1,20 @@
+K-UI 3b9385f0698b, built by docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 3b9385f0
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "3b9385f0698b",
+  "payload_bytes": 4034780,
+  "memory_bytes": 8052580,
+  "crc32": "da9ea2b1"
+}
+25f76ade1465c6287df6654e1cf926933eba5e0256c0b6dd729fcd0ed4743475  <scratch>/kui/runtime.kui
+4034844 bytes
+--- tests/test_sci2_gui_link.py
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+--- make.log SHA-256 (not stored): f4dae8f9b303b434a27d1e08877b539da308e3494410669e54829b4e101fe882
+--- runtime.kui payload CRC32 da9ea2b1; whole-file CRC32 89851D4F
+strings: c40c5bbee67a 1
+strings: eefb4ae97ab7 1
+strings: 273f0f6037af 0
+strings: retail-native-cdda-v.kui 1
+KUI_NATIVE_TWIN_START in make.log: 0

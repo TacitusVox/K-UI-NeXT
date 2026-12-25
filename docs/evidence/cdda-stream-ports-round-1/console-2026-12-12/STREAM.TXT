@@ -1,0 +1,910 @@
+K-UI STREAM SURVEY FILE 1
+ID D16B471AA63775C55D62B05EF572E16B
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T15128N
+TITLE COASTER WORKS
+BOOT 1ST_READ.BIN REGION U
+IPCRC 8D3A0CBC GDICRC CD5A6899 BOOTCRC DD2A8B75 BOOTBYTES 000FB240
+EXECCRC DD2A8B75 EXECBYTES 000FB240
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 17 RAW 3 COOKED 0 AUDIO 14 HDAUDIO 13 MAPPED 14 OTHER 0 EXTENTS 90
+SESSION 0000AFC8 BOOTLBA 00085E91
+CLEAR 8C10B240 8CE00000 VB 0B
+                                                      
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 2F0000 58F0099
+CD P P2 PA RE END LAP
+4 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0501 1 0 0 0 7B1
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+F63 2C70 0
+CD O MX LOST
+D000D00 0
+CD C BLK RB RR PIO WAIT YLD
+58AF 5C5 2F 33 33 0
+CD C HD HO HX REF DCL ERR
+1 31 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3124 2C40BF F5E 8FE 16D C781
+CD T ON OFF ST LS COR CNT
+12F 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+37 0 0 2 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT
+==== SLOT 001 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T41201M
+TITLE JETCOASTER DREAM2
+BOOT 1ST_READ.BIN REGION J
+IPCRC 0CB8E477 GDICRC D4494BCE BOOTCRC 9CAE595A BOOTBYTES 0020FEE0
+EXECCRC 9CAE595A EXECBYTES 0020FEE0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 46 RAW 3 COOKED 0 AUDIO 43 HDAUDIO 42 MAPPED 43 OTHER 0 EXTENTS 47
+SESSION 0000AFC8 BOOTLBA 00085C68
+CLEAR 8C21FEE0 8CE00000 VB 0A
+                                                  
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 650000 11E0C36
+CD P P2 PA RE END LAP
+2 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+100F0201 0 0 0 0 5
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+4EB E22 0
+CD O MX LOST
+C000C00 0
+CD C BLK RB RR PIO WAIT YLD
+1BDE 226 65 67 67 0
+CD C HD HO HX REF DCL ERR
+0 66 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+10A3 10B6CC 4E8 8EB 167 180B2
+CD T ON OFF ST LS COR CNT
+272 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+112 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+END REPORT
+==== SLOT 002 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T41202M
+TITLE BOKU NO TENNIS JINSEI
+BOOT 1ST_READ.BIN REGION J
+IPCRC 1911D675 GDICRC 9C86B94A BOOTCRC 95B30DF7 BOOTBYTES 0016C7C0
+EXECCRC 95B30DF7 EXECBYTES 0016C7C0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 26 RAW 3 COOKED 0 AUDIO 23 HDAUDIO 22 MAPPED 23 OTHER 0 EXTENTS 27
+SESSION 0000AFC8 BOOTLBA 00085DAF
+CLEAR 8C17C7C0 8CE00000 VB 0A
+                                              
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+10000 180000 4A1005A
+CD P P2 PA RE END LAP
+4 0 4 0 0 0
+CD ST RD KEEP REF LOST PJ
+B0F0401 0 0 0 0 C
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+CC3 24E5 0
+CD O MX LOST
+D000D00 0
+CD C BLK RB RR PIO WAIT YLD
+49AF 4C8 19 1D 1D 0
+CD C HD HO HX REF DCL ERR
+0 1C 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+28AB 23DF27 CBE 8FA 164 6C42
+CD T ON OFF ST LS COR CNT
+124 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+5E 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+END REPORT
+==== SLOT 003 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T40217N
+TITLE BANGAI-O
+BOOT 1ST_READ.BIN REGION U
+IPCRC B44AFE8C GDICRC 66FE782A BOOTCRC 9AFC1E31 BOOTBYTES 00089BC0
+EXECCRC 9AFC1E31 EXECBYTES 00089BC0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 37 RAW 3 COOKED 0 AUDIO 34 HDAUDIO 33 MAPPED 34 OTHER 0 EXTENTS 38
+SESSION 0000AFC8 BOOTLBA 00085506
+CLEAR 8C099BC0 8CE00000 VB 0B
+                                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 1B0000 F040084
+CD P P2 PA RE END LAP
+10 0 7 0 0 0
+CD ST RD KEEP REF LOST PJ
+A0F1401 4 0 0 0 17
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+10 0 0 0 0 0
+CD O HB KB SKIP
+2918 772E 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+EE34 F51 1B 2B 2B 0
+CD C HD HO HX REF DCL ERR
+4 26 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+8324 770068 2907 8CF 16B AF10
+CD T ON OFF ST LS COR CNT
+109 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+12 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+END REPORT
+==== SLOT 004 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T7011D  50
+TITLE BANGAI-O
+BOOT 1ST_READ.BIN REGION E
+IPCRC F803EC71 GDICRC C95C9503 BOOTCRC C987EA8C BOOTBYTES 00089BC0
+EXECCRC C987EA8C EXECBYTES 00089BC0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 37 RAW 3 COOKED 0 AUDIO 34 HDAUDIO 33 MAPPED 34 OTHER 0 EXTENTS 39
+SESSION 0000AFC8 BOOTLBA 00085506
+CLEAR 8C099BC0 8CE00000 VB 0B
+                                                        
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 60000 3B5003B
+CD P P2 PA RE END LAP
+9 0 7 0 0 0
+CD ST RD KEEP REF LOST PJ
+A0F0A01 1 0 0 0 F
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+9 0 0 0 0 0
+CD O HB KB SKIP
+A11 1D81 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+3AF4 3E0 6 F F 0
+CD C HD HO HX REF DCL ERR
+1 D 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+206F 1CF84B A07 8CF 16C 448C
+CD T ON OFF ST LS COR CNT
+E7 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+13 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+END REPORT
+==== SLOT 005 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT MK-5102050
+TITLE TOY COMMANDER
+BOOT 1GUTH.BIN REGION E
+IPCRC C83CF166 GDICRC 06CA9F7C BOOTCRC 8D0D37B1 BOOTBYTES 000B6B9C
+EXECCRC 8D0D37B1 EXECBYTES 000B6B9C
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085F1A
+CLEAR 8C0C6B9C 8CE00000 VB 0B
+                                                      
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+1 C40000 8BF044A
+CD P P2 PA RE END LAP
+1 0 4 0 0 0
+CD ST RD KEEP REF LOST PJ
+7000101 0 0 0 0 7F0
+CD O ST V ID RT N
+502 645001 3F3EA9FF 0 3002F80
+CD O KEY RST UND CLK DRP TK
+1 0 0 0 0 0
+CD O HB KB SKIP
+15CF 3EB9 0
+CD O MX LOST
+D0F0D1F 8300
+CD C BLK RB RR PIO WAIT YLD
+7CAD 97A C5 C6 C6 0
+CD C HD HO HX REF DCL ERR
+0 C5 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+440A 4153A8 15CB 8C4 187 2E46D
+CD T ON OFF ST LS COR CNT
+134 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+19 0 0 5 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+END REPORT
+==== SLOT 006 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT T-17713N
+TITLE POD SPEEDZONE
+BOOT 1ST_READ.BIN REGION U
+IPCRC 03BD916E GDICRC 32104403 BOOTCRC E41C2053 BOOTBYTES 001AD484
+EXECCRC E41C2053 EXECBYTES 001AD484
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 00085D2D
+CLEAR 8C1BD484 8CE00000 VB 0A
+                                                        
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 4A0000 C8600D1
+CD P P2 PA RE END LAP
+3 0 0 0 0 1
+CD ST RD KEEP REF LOST PJ
+4FF0501 2 0 0 0 3
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+2224 624F 0
+CD O MX LOST
+A00 0
+CD C BLK RB RR PIO WAIT YLD
+C451 C8A 4A 4E 4E 0
+CD C HD HO HX REF DCL ERR
+2 4B 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+6C6D 602352 221F 912 161 123AB
+CD T ON OFF ST LS COR CNT
+0 105 6 0 0 0
+CD TF A B
+80000003 1200000
+CD E OW ER WT BAD ST SRC
+3D 0 3 5 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+END REPORT
+==== SLOT 007 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== LAUNCH ====
+SURVEY 83 BUILD 87b0cf7e4123
+PRODUCT MK-51049
+TITLE CHUCHU ROCKET
+BOOT 1ST_READ.BIN REGION U
+IPCRC D5E11389 GDICRC B7D94F1F BOOTCRC 83E2CA42 BOOTBYTES 00176160
+EXECCRC 83E2CA42 EXECBYTES 00176160
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 20
+SESSION 0000AFC8 BOOTLBA 00085D9B
+CLEAR 8C186160 8CE00000 VB 0A
+                                                     
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 87b0cf7e4123
+HEX / 781250 HZ
+CD W BL AH CU
+0 C0000 3FB00A0
+CD P P2 PA RE END LAP
+A 0 10 0 0 0
+CD ST RD KEEP REF LOST PJ
+50F0C01 2 0 0 0 14
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+A 0 0 0 0 0
+CD O HB KB SKIP
+A9F 1F1B 0
+CD O MX LOST
+F1F0F0F 0
+CD C BLK RB RR PIO WAIT YLD
+3E21 44F C 16 16 0
+CD C HD HO HX REF DCL ERR
+2 13 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2231 1E6957 A94 8CD 16A 5243
+CD T ON OFF ST LS COR CNT
+23 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+9 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+END REPORT
+==== SLOT 008 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID D16B471AA63775C55D62B05EF572E16B ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

@@ -1,0 +1,65 @@
+## 1. The pd 1.07 programs (one pd 1.07 window each, drv107.py over the 426 programs)
+  10 programs; libraries (syInt, pd, syMalloc, syBt, syTmr): {('1.03', '1.07', '1.01', '1.01', '1.00'): 9, ('1.02', '1.07', '1.01', '1.01', '1.00'): 1}
+  soundtrack discs (4 or more tracks): 9; with 1 to 3 tracks: ['1315-T20801M-TETRIS-4D']
+
+## 2. The card-interrupt table (sci107.py)
+  windows matching the one fingerprint: 11 in 11 programs; programs with more than one: 0
+  matching programs outside the ten: ['292-6107055-Dream-Passport'] (early INTEVT stubs: [0])
+  programs with the early INTEVT stub: 170; initializers each (reviewed + loop + unrolled): {1: 170}
+  1107-T38802M-SEVENTH-CROSS                         at 8c13d31a mod4 2 pad ffff literal 8c1598a4 event True common True default True expevt True
+  1315-T20801M-TETRIS-4D                             at 8c092aa2 mod4 2 pad ffff literal 8c0b1070 event True common True default True expevt True
+  502-HDR-0004-GODZILLA-GENERATIONS                  at 8c0e9bba mod4 2 pad ffff literal 8c1011dc event True common True default True expevt True
+  583-T15001M-INCOMING                               at 8c0b47ee mod4 2 pad ffff literal 8c0be458 event True common True default True expevt True
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2  at 8c182716 mod4 2 pad 0000 literal 8c182ad0 event True common True default True expevt True
+  868-T17001M-PENPEN-TRIICELON                       at 8c0cf2a6 mod4 2 pad ffff literal 8c111ec4 event True common True default True expevt True
+  869-6107102-PENPEN-TRIAL-VERSION                   at 8c0ce3da mod4 2 pad ffff literal 8c111024 event True common True default True expevt True
+  870-T17001M-PENPEN-TRIICELON                       at 8c0c331e mod4 2 pad ffff literal 8c106330 event True common True default True expevt False (75ad6a3a353ecc9fe5d20acf4c0a13ef5252b1ca2a159fd76be061a22fc7ec26)
+  940-6107109-PUYO4                                  at 8c123562 mod4 2 pad ffff literal 8c136878 event True common True default True expevt True
+  941-HDR-0014-PUYOPUYO4                             at 8c195fae mod4 2 pad ffff literal 8c1a9174 event True common True default True expevt True
+
+## 3. The driver (drv107.py) and its layout (layout107.c, production code)
+  10 S_mod4=2 S+2_literal="10ec" S+12="9050" S+12_literal="0fd0" S+14="0356" cell_minus_static="10f4" lock_image_word_is_lock_plus_4=true lock_load_at="+-66" lock_words_loads_stores=[11, 56, 0] gate_is_S+90=true ready_is_S+f8=true consumer_is_S+10e=true servers=1 wrapper_capacity="c000" wrapper_words=1 api_words=1 dispatchers=[1, 1]
+  timer registrations (pd 1.07 order, today's first words): {(True, False, True, True): 10}
+  branches or words into the submit window: {'1315-T20801M-TETRIS-4D': ['8c02c790']}
+   9 layout: timers=False first=1 r1=0 r5=1 tail=0 store_d2=1
+   1 layout: timers=False first=0 r1=0 r5=0 tail=0 store_d2=1
+  TX - RX of the root found: {'c020': 10}
+
+## 4. The allocator (heap101.py, landing107.c)
+  programs with the syMalloc 1.01 initializer: 11 (1 outside the ten: ['292-6107055-Dream-Passport'])
+  1107-T38802M-SEVENTH-CROSS                         init 8c10a638 mod4 0 release mod4 2 metadata True release True call True R4 8c7c77c0 R5 00838840 R4+R5 8d000000 pool 8c7c77e0..8d000020
+  1315-T20801M-TETRIS-4D                             init 8c03cdc4 mod4 0 release mod4 2 metadata True release True call True R4 8c1e2dc0 R5 00e1d240 R4+R5 8d000000 pool 8c1e2de0..8d000020
+  292-6107055-Dream-Passport                         init 8c1ff920 mod4 0 release mod4 2 metadata True release True call True R4 8c3c4200 R5 00c3be00 R4+R5 8d000000 pool 8c3c4220..8d000020
+  502-HDR-0004-GODZILLA-GENERATIONS                  init 8c0d1b74 mod4 0 release mod4 2 metadata True release True call False  tail jump through 8c0355a0 from ['8c01021e']
+  583-T15001M-INCOMING                               init 8c0a9af4 mod4 0 release mod4 2 metadata True release True call True R4 8caf7d40 R5 005082c0 R4+R5 8d000000 pool 8caf7d60..8d000020
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2  init 8c15e868 mod4 0 release mod4 2 metadata True release True call False 
+  868-T17001M-PENPEN-TRIICELON                       init 8c09913c mod4 0 release mod4 2 metadata True release True call True R4 8c1fc8c0 R5 00c43740 R4+R5 8ce40000 pool 8c1fc8e0..8ce40020
+  869-6107102-PENPEN-TRIAL-VERSION                   init 8c09829c mod4 0 release mod4 2 metadata True release True call True R4 8c1fba20 R5 00c445e0 R4+R5 8ce40000 pool 8c1fba40..8ce40020
+  870-T17001M-PENPEN-TRIICELON                       init 8c08d7fc mod4 0 release mod4 2 metadata True release True call True R4 8c1f0d20 R5 00c3f2e0 R4+R5 8ce30000 pool 8c1f0d40..8ce30020
+  940-6107109-PUYO4                                  init 8c114058 mod4 0 release mod4 2 metadata True release True call True R4 8c3041a0 R5 00cfbe60 R4+R5 8d000000 pool 8c3041c0..8d000020
+  941-HDR-0014-PUYOPUYO4                             init 8c184e18 mod4 0 release mod4 2 metadata True release True call True R4 8c397ec0 R5 00c68140 R4+R5 8d000000 pool 8c397ee0..8d000020
+  table set up before the heap call (static read): {True: 10}
+
+## 5. The exits (exit107.py, landing107.c)
+  programs with the pd 1.07 exit pair: 10; all ten: True
+  10 (pairs, first mod 4, second mod 4, shared vector literal, vector loads only in the pair, boot loads, pair SHA-256/16) (1, 0, 2, True, True, 0, '7f02c156dacc22cc')
+  today's exit check (first pass, rules 12-20, data-word proof): {(False, False, False): 10}
+  five windows in one production scan (plain, island proof): {(False, True): 2, (True, True): 8}
+    1107-T38802M-SEVENTH-CROSS: plain scan refuses at ['first exit']; island proof holds all: True
+    1315-T20801M-TETRIS-4D: plain scan refuses at ['submit', 'release']; island proof holds all: True
+
+## 6. Landing of the ten (production gates with the designs; R3 adds the RAM-end tolerance)
+  today F 10; reaching A: 0 (soundtrack discs 0)
+  R2    A 3 C 5 E 2; reaching A: 3 (soundtrack discs 3)
+  R3    A 8 E 2; reaching A: 8 (soundtrack discs 7)
+  program                                            title                        trk   today | R2 | R3
+  1107-T38802M-SEVENTH-CROSS                         SEVENTH CROSS                13    F no card-interrupt table family (sci -1) | C pool ends 32 bytes past the end of RAM | A every gate passes (exit scan: island proof)
+  1315-T20801M-TETRIS-4D                             TETRIS 4D                    1-3   F no card-interrupt table family (sci -1) | C pool ends 32 bytes past the end of RAM | A every gate passes (exit scan: island proof)
+  502-HDR-0004-GODZILLA-GENERATIONS                  GODZILLA GENERATIONS         20    F no card-interrupt table family (sci -1) | E start-up call through a wrapper's tail jump (slot load, JMP) | E start-up call through a wrapper's tail jump (slot load, JMP)
+  583-T15001M-INCOMING                               INCOMING                     10    F no card-interrupt table family (sci -1) | C pool ends 32 bytes past the end of RAM | A every gate passes (exit scan: plain)
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2  MONACO GRAND PRIX RACING SIM 18    F no card-interrupt table family (sci -1) | E start-up call: a register set before the window (words not admitted) | E start-up call: a register set before the window (words not admitted)
+  868-T17001M-PENPEN-TRIICELON                       PENPEN TRIICELON             44    F no card-interrupt table family (sci -1) | A every gate passes (exit scan: plain) | A every gate passes (exit scan: plain)
+  869-6107102-PENPEN-TRIAL-VERSION                   PENPEN TRIAL VERSION         44    F no card-interrupt table family (sci -1) | A every gate passes (exit scan: plain) | A every gate passes (exit scan: plain)
+  870-T17001M-PENPEN-TRIICELON                       PENPEN TRIICELON             44    F no card-interrupt table family (sci -1) | A every gate passes (exit scan: plain) | A every gate passes (exit scan: plain)
+  940-6107109-PUYO4                                  PUYO4                        4     F no card-interrupt table family (sci -1) | C pool ends 32 bytes past the end of RAM | A every gate passes (exit scan: plain)
+  941-HDR-0014-PUYOPUYO4                             PUYOPUYO4                    23    F no card-interrupt table family (sci -1) | C pool ends 32 bytes past the end of RAM | A every gate passes (exit scan: plain)

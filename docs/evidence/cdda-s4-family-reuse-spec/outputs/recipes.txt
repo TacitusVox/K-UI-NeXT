@@ -1,0 +1,51 @@
+== gui [KUI/runtime.kui, KUI/boot.kui (make -k: the dry run cannot make the module bundle)] (make -n exit 2): compile lines 285; with -DKUI_NATIVE_LATE_ROUTE=1: 2
+  1     compiles src/core/native_sdk_sci_family.c:
+== diag [kui-diagnostic.elf, KUI/tools.kui] (make -n exit 0): compile lines 75; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== stage1 [boot CD stage1] (make -n exit 0): compile lines 3; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== probes [probe.kui, image-probe.kui] (make -n exit 0): compile lines 20; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-boot [ce-boot.kui] (make -n exit 0): compile lines 51; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-armada [ce-cdda-armada.kui] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-worms [ce-cdda-worms.kui] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-wwp [ce-cdda-wwp.kui and 11 kernels] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-bam4 [ce-cdda-bam4.kui and 7 kernels] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== ce-armada-all-on [ce-armada-all-on.kui] (make -n exit 0): compile lines 97; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== retail-boot [retail-boot.kui (Standard)] (make -n exit 0): compile lines 87; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c:
+== dual [retail-native-dual.kui] (make -n exit 0): compile lines 106; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_route.c:
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_SDK_SCI_ROUTE=1 KUI_NATIVE_SDK_SCI_STRUCTURAL=1
+== dual-a1 [retail-native-dual-a1.kui] (make -n exit 0): compile lines 106; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_route.c:
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_SDK_SCI_ROUTE=1 KUI_NATIVE_SDK_SCI_STRUCTURAL=1
+== physical [retail-physical.kui] (make -n exit 0): compile lines 52; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== zso [zso-boot.kui] (make -n exit 0): compile lines 23; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== lzo [lzo-boot.kui] (make -n exit 0): compile lines 25; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== standalone [retail-native-standalone.kui] (make -n exit 0): compile lines 26; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_family.c:
+== disc [native-disc.kui] (make -n exit 0): compile lines 8; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== disc-vmu [native-disc-vmu.kui] (make -n exit 0): compile lines 73; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     stage unit src/loader/disc_vmu_stage.c: KUI_NATIVE_PHYSICAL_DISC=1
+== disc-vmu-a1 [native-disc-vmu-a1.kui] (make -n exit 0): compile lines 73; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     stage unit src/loader/disc_vmu_stage.c: KUI_NATIVE_PHYSICAL_DISC=1
+== mdk2 [cdda-native-mdk2.kui, retail-cdda-mdk2.kui] (make -n exit 0): compile lines 33; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== toy-raw [cdda-native-toy-raw.kui, cdda-toy-raw.kui] (make -n exit 0): compile lines 46; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== toy-cooked [cdda-native-toy-cooked.kui, cdda-toy-cooked.kui] (make -n exit 0): compile lines 46; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+== cdda-inventory [retail-native-cdda.kui (the inventory recipe of 11 December)] (make -n exit 0): compile lines 119; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_route.c:
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_SDK_SCI_ROUTE=1 KUI_NATIVE_SDK_SCI_STRUCTURAL=1
+== cdda-a1 [retail-native-cdda.kui as delivered, 75805fbde542 (fix A1 recipe)] (make -n exit 0): compile lines 120; with -DKUI_NATIVE_LATE_ROUTE=1: 96
+  1     compiles src/core/native_sdk_sci_family.c: KUI_NATIVE_LATE_ROUTE=1
+  1     compiles src/core/native_sdk_sci_route.c: KUI_NATIVE_SCI_EARLY_LOOP=1 KUI_NATIVE_SCI_EARLY_UNROLLED=1 KUI_NATIVE_LATE_ROUTE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_SDK_SCI_ROUTE=1 KUI_NATIVE_SDK_SCI_STRUCTURAL=1 KUI_NATIVE_LATE_ROUTE=1 KUI_TOY_ROUTE_REBIND=1
+== cart [retail-native-cdda-cart.kui, be05b52800ec] (make -n exit 0): compile lines 119; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_route.c: KUI_NATIVE_SCI_EARLY_LOOP=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_SDK_SCI_ROUTE=1 KUI_NATIVE_SDK_SCI_STRUCTURAL=1 KUI_TOY_ROUTE_REBIND=1 KUI_TOY_CART_LEASE=1
+== smash-menu [retail-smash-menu.kui] (make -n exit 0): compile lines 45; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_family.c:
+== smash-native-menu [retail-smash-native-menu.kui] (make -n exit 0): compile lines 105; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c:
+== smash-swirl [retail-smash-swirl.kui] (make -n exit 0): compile lines 95; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_family.c:
+== smash-vc2 [retail-smash-vc2.kui] (make -n exit 0): compile lines 95; with -DKUI_NATIVE_LATE_ROUTE=1: 0
+  1     compiles src/core/native_sdk_sci_family.c:
+worktree changes after: 0

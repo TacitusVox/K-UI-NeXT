@@ -1,0 +1,14 @@
+program  family  lock cell word / expected  manager / initial  proof (live_prepare)  terms held/refused  refused not set by the submission  verdict
+1284     2       8c103064 / 8c103064  8c218b04 / 8c218b04  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+1285     2       8c102f2c / 8c102f2c  8c2189f8 / 8c2189f8  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+206      2       8c04f8cc / 8c04f8cc  8c382ebc / 8c382ebc  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+207      2       8c04f8cc / 8c04f8cc  8c38d5bc / 8c38d5bc  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+425      1       lock cell 8c1dc68c / expected ac1dc690; manager initial 8c4cb684  NOT RUN: no dump at the Maple initializer's return: model-425-maple.json ended at its step limit without the hit
+752      2       8c13cb70 / 8c13cb70  8c42e2ec / 8c42e2ec  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+859      1       ac175b84 / ac175b84  8c47e1bc / 8c47e1bc  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)

@@ -1,0 +1,75 @@
+The stack-move routine, as matched (the excerpt; the literal's displacement is masked):
+  2F56  mov.l r5,@-r15
+  2F66  mov.l r6,@-r15
+  2F76  mov.l r7,@-r15
+  65F3  mov r15,r5
+  C7xx  mova LITERAL,r0
+  6602  mov.l @r0,r6        ; r6 = the literal, 8C00F400
+  3658  sub r5,r6           ; bytes from the stack pointer up to 8C00F400
+  3468  sub r6,r4           ; the same distance below the new top (r4)
+  6743  mov r4,r7
+  4609  shlr2 r6
+  6056  mov.l @r5+,r0       ; copy every word
+  4610  dt r6
+  2402  mov.l r0,@r4
+  8FFB  bf.s (copy)
+  7404  add #4,r4
+  6F73  mov r7,r15          ; the stack pointer now points into the copy
+  67F6  mov.l @r15+,r7
+  66F6  mov.l @r15+,r6
+  000B  rts
+  65F6  mov.l @r15+,r5
+
+== 697 697-T40207D-50-MAGFORCE-RACING
+1ST_READ.BIN 537376 bytes, CRC32 A367AE01, SHA-256 afaae83a2631ee61fa0b157373d8094eeeb3f9dfe99fcf661edb7c325c6f3a0c
+loaded at 8C010000; the file ends at 8C093320
+the stack-move routine: 8C048420 (its 20 instructions, once in the file); its literal at 8C048460 = 8C00F400
+named by one word (8C021CF0), loaded once (8C021C20), called at 8C021C22; no branch reaches it
+the set-up routine: 8C021C0C; it pushes 16 bytes, then calls the routine with r4 = 8C13BD88 + 1FFE0 = 8C15BD68
+the set-up routine is named by one word (8C016BF0), loaded at 8C016954, 8C01697C, 8C0169A4; no branch reaches it
+main: 8C016934; it pushes 12 bytes before its first branch; the loads at 8C01697C, 8C0169A4 are reached by the branches at 8C016946, 8C01694A, 8C01694E
+main is named by one word (8C070180), loaded once (8C0700FA) by the start-up code, which has pushed PR (8C0700DE): 4 bytes
+bytes on the stack at the routine's entry: 32 (0x20)
+the heap call: jsr at 8C021C52 through the one word that names the initializer (8C021D18 = 8C07AE3C, loaded once); PR 8C021C56
+its arguments: r5 = 00A00000; r4 = ((@8C091884 = 8C284D78) & E0000000 | 0D000000) - r5 = 8C600000; the pool ends at 8D000000
+between the routine's return (8C021C26) and the call: no write of r15; 0 branches; 1 call that returns (jsr at 8C021C3E)
+entry stack 8C00F400: the stack pointer at the heap call is 8C15BD48
+entry stack 8C00E054: the stack pointer at the heap call is 8C15A99C
+the start-up code's section loops: it clears 8C093320..8C273230 and 8C273230..8C284D78; it copies to 8C0700DC..8C0700DC (from 8C05F7D8) and 8C093320..8C093320 (from 8C092F90)
+the stack array 8C13BD88..8C15BD88 (0x20000 bytes) lies in the cleared range 8C093320..8C273230; above the file's end: True
+the array 8C13BD88: named by 1 word(s), loaded at 8C021C1A
+the array's end 8C15BD88: named by 1 word(s), loaded at 8C021C90
+the new top 8C15BD68: named by 0 word(s), loaded at -
+(the word that equals the array's end is loaded after the heap call, rounded up to 32 and passed as a work area to a later call: it names the next array, not a stack limit)
+entries[3] 8C0166F0 (the pre-armed restart routine): named by 0 words, reached by 0 branches; the word before it is 000B 0018
+the array ends 4A4278 below the pool's start; the hook's 52-byte frame at that stack pointer reaches down to 8C15BD14
+the designed game window: 0C093420..0C600000; the stack pointer 0C15BD48 is C8928 above its low end and 4A42B8 below its high end
+at that stack pointer: today, BUILD-only page (fault 11); designed, goes on to the lease
+
+== 698 698-T40208N-MAGFORCE-RACING
+1ST_READ.BIN 535880 bytes, CRC32 FF1143D5, SHA-256 8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3
+loaded at 8C010000; the file ends at 8C092D48
+the stack-move routine: 8C048180 (its 20 instructions, once in the file); its literal at 8C0481C0 = 8C00F400
+named by one word (8C021BE4), loaded once (8C021B14), called at 8C021B16; no branch reaches it
+the set-up routine: 8C021B00; it pushes 16 bytes, then calls the routine with r4 = 8C13B7A8 + 1FFE0 = 8C15B788
+the set-up routine is named by one word (8C016B50), loaded at 8C016954, 8C01697C, 8C0169A4; no branch reaches it
+main: 8C016934; it pushes 12 bytes before its first branch; the loads at 8C01697C, 8C0169A4 are reached by the branches at 8C016946, 8C01694A, 8C01694E
+main is named by one word (8C06FED8), loaded once (8C06FE52) by the start-up code, which has pushed PR (8C06FE36): 4 bytes
+bytes on the stack at the routine's entry: 32 (0x20)
+the heap call: jsr at 8C021B46 through the one word that names the initializer (8C021C0C = 8C07A8B8, loaded once); PR 8C021B4A
+its arguments: r5 = 00A00000; r4 = ((@8C091304 = 8C284740) & E0000000 | 0D000000) - r5 = 8C600000; the pool ends at 8D000000
+between the routine's return (8C021B1A) and the call: no write of r15; 0 branches; 1 call that returns (jsr at 8C021B32)
+entry stack 8C00F400: the stack pointer at the heap call is 8C15B768
+entry stack 8C00E054: the stack pointer at the heap call is 8C15A3BC
+the start-up code's section loops: it clears 8C092D48..8C272C58 and 8C272C58..8C284740; it copies to 8C06FE34..8C06FE34 (from 8C05F518) and 8C092D48..8C092D48 (from 8C0929B8)
+the stack array 8C13B7A8..8C15B7A8 (0x20000 bytes) lies in the cleared range 8C092D48..8C272C58; above the file's end: True
+the array 8C13B7A8: named by 1 word(s), loaded at 8C021B0E
+the array's end 8C15B7A8: named by 1 word(s), loaded at 8C021B84
+the new top 8C15B788: named by 0 word(s), loaded at -
+(the word that equals the array's end is loaded after the heap call, rounded up to 32 and passed as a work area to a later call: it names the next array, not a stack limit)
+the array ends 4A4858 below the pool's start; the hook's 52-byte frame at that stack pointer reaches down to 8C15B734
+the designed game window: 0C092E48..0C600000; the stack pointer 0C15B768 is C8920 above its low end and 4A4898 below its high end
+at that stack pointer: today, BUILD-only page (fault 11); designed, goes on to the lease
+
+697 IP.BIN 32768 bytes, SHA-256 a2b35f6c1d33ec6ada90f029da95e90963bfb95626c01521a0d9a98c38b5de2c
+698 IP.BIN 32768 bytes, SHA-256 36e4fa16ae188f2094976db6778c742f7ffbfb67faa7c86ab9c0d78e4b90c18e

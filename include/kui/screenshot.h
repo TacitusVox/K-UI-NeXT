@@ -21,8 +21,10 @@ bool kui_screenshot_bmp_rgb565(const uint16_t *pixels,size_t pixel_count,
 
 /* Menu/runtime only. Caller owns an immutable frame and exclusive access to
  * the mounted selected FatFs volume. Does not mount/unmount, poll hardware,
- * or retain the frame. Creates a new numbered BMP, with sync/close before
- * publication. Existing captures and unfinished files are never overwritten.
+ * or retain the frame. Uses up to 32 KiB of temporary heap space and falls
+ * back to direct row writes if unavailable. Creates a new numbered BMP with
+ * sync/close before publication. Existing captures and unfinished files
+ * are never overwritten.
  * path is cleared on failure, including an uncertain close/rename result.
  * Interrupted saves may leave a .part file, which is never reported saved. */
 bool kui_screenshot_save_rgb565(const uint16_t *pixels,size_t pixel_count,

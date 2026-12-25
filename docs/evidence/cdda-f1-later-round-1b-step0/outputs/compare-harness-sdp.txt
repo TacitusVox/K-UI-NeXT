@@ -1,0 +1,6 @@
+A: base-fd (the harness's builder module without the SDK proof record); B: base-fd-sdp (with it)
+A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 3 READY 189 UNSUPPORTED 175
+B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+681-T12501D-50-MDK2 result READER_TOO_OLD -> READY; driver_family None -> 3; heap_family None -> 3; exit_family None -> 10; kind None -> 5; record None -> bfdd690c7605686ac5c0488fb285429be41b800da1ea6bbc2256501141316b94; replay None -> True; stored None -> True; pool None -> 8C504300; pool_bytes None -> 11517184; text  -> None; standalone True -> False
+682-T12502N-MDK2 result READER_TOO_OLD -> READY; driver_family None -> 3; heap_family None -> 3; exit_family None -> 11; kind None -> 5; record None -> 205158a1dbfa44800d68ed3426a20ef5edd8f80b8a33d3a4138c21cb4a99dfd3; replay None -> True; stored None -> True; pool None -> 8C4FE800; pool_bytes None -> 11540480; text  -> None; standalone True -> False
+rows differing 2

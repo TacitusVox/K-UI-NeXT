@@ -1,0 +1,425 @@
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 2b5d621..4f58376 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -174,6 +174,13 @@ TOY_REDLINE ?= 0
+ # pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
+ # stage and entry only.
+ TOY_SG2 ?= 0
++# docs/cdda-nine-mb-programs-study.md: Plasma Sword (E) on trial reader M: its
++# memory-fit row, its second heap start's row and DIRECT32's replay; none of
++# Cool Boarders Burrrn's or Roadsters' DIRECT32 rows; stage and worker.
++TOY_PLASMA_E ?= 0
++# docs/cdda-nine-mb-programs-study.md: the saved report's four rows on where
++# the game stood when the report was asked for; worker only.
++TOY_FREEZE_ROWS ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1750,6 +1757,24 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_SG2),0)
+ $(error TOY_SG2 must be 0 or 1)
+ endif
++ifeq ($(TOY_PLASMA_E),1)
++ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)
++$(error TOY_PLASMA_E is trial reader M's: it needs TOY_SG2=1, TOY_HEAP_CALL=1, TOY_BURRRN=0 and TOY_HEAP_DIRECT=0)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
++$(STAGE_OBJ): include/kui/native_heap_restart.h $(BUILD)/toy-suite-config
++NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
++else ifneq ($(TOY_PLASMA_E),0)
++$(error TOY_PLASMA_E must be 0 or 1)
++endif
++ifeq ($(TOY_FREEZE_ROWS),1)
++ifneq ($(TOY_WIRE_SHUT)$(TOY_SUITE_MODE),166)
++$(error TOY_FREEZE_ROWS is built on the CD music reader's saved report)
++endif
++NATIVE_FLAGS += -DKUI_TOY_FREEZE_ROWS=1
++else ifneq ($(TOY_FREEZE_ROWS),0)
++$(error TOY_FREEZE_ROWS must be 0 or 1)
++endif
+ ifeq ($(TOY_SPACE_RACE_FIT),1)
+ # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
+ # the memory-fit catalog, identified and applied by the stage like the others.
+@@ -1871,6 +1896,12 @@ endif
+ ifeq ($(TOY_SG2),1)
+ 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
+ endif
++ifeq ($(TOY_PLASMA_E),1)
++	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
++endif
++ifeq ($(TOY_FREEZE_ROWS),1)
++	@printf '%s\n' 'TOY_FREEZE_ROWS=1' >> $@.tmp
++endif
+ ifeq ($(TOY_VIVA_STACK),1)
+ 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
+ endif
+diff --git a/include/kui/game_memory_fit_catalog.inc b/include/kui/game_memory_fit_catalog.inc
+index 9e5fb89..9879f48 100644
+--- a/include/kui/game_memory_fit_catalog.inc
++++ b/include/kui/game_memory_fit_catalog.inc
+@@ -63,6 +63,19 @@ static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
+ };
+ #endif
+ 
++#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
++/* Plasma Sword (Europe) with CD music On: the same six halfwords as design
++ * M's, at this program's places (docs/cdda-nine-mb-programs-study.md). */
++static const struct kui_game_vga_edit kui_memory_fit_plasma_pal[] = {
++    {0x7f6fa0, 0x7000, 0x5000},
++    {0x7f6fa2, 0x0017, 0x0016},
++    {0x85368c, 0x0900, 0x3f40},
++    {0x85368e, 0x0900, 0x8c92},
++    {0x8536ac, 0x06b4, 0x368c},
++    {0x8536ae, 0x8c0a, 0x8c86},
++};
++#endif
++
+ #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+ /* Viva Rock Vegas (Europe) with CD music On: docs/cdda-viva-stack-spec.md 2,
+  * in trial reader V′ only. One halfword: the pool's RAM-end literal (one
+@@ -125,6 +138,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
+         sizeof(kui_memory_fit_plasma_us) / sizeof(kui_memory_fit_plasma_us[0]),
+         NULL, 0, NULL, 0},
+ #endif
++#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
++    {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
++        kui_memory_fit_plasma_pal,
++        sizeof(kui_memory_fit_plasma_pal) / sizeof(kui_memory_fit_plasma_pal[0]),
++        NULL, 0, NULL, 0},
++#endif
+ #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+     {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
+         kui_memory_fit_viva_pal,
+diff --git a/include/kui/native_heap_restart.h b/include/kui/native_heap_restart.h
+index 86442c4..c8923e7 100644
+--- a/include/kui/native_heap_restart.h
++++ b/include/kui/native_heap_restart.h
+@@ -108,7 +108,12 @@ static const uint16_t kui_native_heap_routine_ops[26]={
+ struct kui_native_heap_start_row {
+     uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,load,pr,reg;
+ };
+-static const struct kui_native_heap_start_row kui_native_heap_start_rows[4]={
++#if KUI_NATIVE_PLASMA_E
++#define KUI_NATIVE_HEAP_START_ROWS 5u
++#else
++#define KUI_NATIVE_HEAP_START_ROWS 4u
++#endif
++static const struct kui_native_heap_start_row kui_native_heap_start_rows[KUI_NATIVE_HEAP_START_ROWS]={
+     {978148u,{0x0f,0xe2,0x6e,0x03,0x43,0x48,0xae,0x5b,0x70,0xa9,0xc0,0xcb,0x4b,0xe9,0x03,0x66,
+               0x92,0x7a,0xeb,0x52,0x0e,0xf9,0x3c,0xf5,0x15,0x39,0x40,0xa9,0x69,0x84,0xf5,0xb1},
+      UINT32_C(0x8c010504),UINT32_C(0x8c0104b4),UINT32_C(0x8c0104ba),3u},
+@@ -121,6 +126,13 @@ static const struct kui_native_heap_start_row kui_native_heap_start_rows[4]={
+     {390788u,{0xab,0x82,0xe4,0x06,0xc7,0x24,0x86,0x71,0x77,0x8e,0xd4,0x83,0x83,0xb4,0xb7,0x85,
+               0xec,0xb5,0x32,0x8f,0x62,0xf6,0x22,0x8e,0xeb,0xb6,0xe4,0xd0,0x64,0xb4,0x1d,0x7d},
+      UINT32_C(0x8c011c5c),UINT32_C(0x8c011b8e),UINT32_C(0x8c011b9e),2u},
++#if KUI_NATIVE_PLASMA_E
++    /* Plasma Sword (E, T7005D 50): the same call form on a DIRECT32
++     * initializer (docs/cdda-plasma-sword-e-read.md 3.2). */
++    {9518936u,{0xec,0xe7,0xc3,0x53,0x2e,0x3e,0x8b,0xf7,0x53,0xbb,0x87,0x0e,0x1b,0x17,0xec,0x97,
++               0xc3,0x0c,0x5c,0x64,0x78,0x32,0xcb,0x94,0xcc,0x44,0x11,0xf4,0xdd,0xfb,0xde,0x11},
++     UINT32_C(0x8c8636b8),UINT32_C(0x8c86361c),UINT32_C(0x8c86362c),2u},
++#endif
+ };
+ /* The R2 form (Sengoku): the five instructions between its load and its
+  * jsr, the last ADD #-32,R5; ADD #32,R4 is in the delay slot. */
+@@ -138,7 +150,7 @@ static const uint16_t kui_native_heap_start_r2[5]={0x20e9,0x3508,0x6403,0x1f03,0
+ struct kui_native_heap_call_row {
+     uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,load,pr,reg,delay;
+ };
+-#if KUI_NATIVE_HEAP_RESTART_DIRECT
++#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_PLASMA_E
+ #define KUI_NATIVE_HEAP_CALL_ROWS 4u
+ #else
+ #define KUI_NATIVE_HEAP_CALL_ROWS 3u
+@@ -161,7 +173,7 @@ static const struct kui_native_heap_call_row kui_native_heap_call_rows[KUI_NATIV
+     {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
+           0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},
+      UINT32_C(0x8c07bb58),UINT32_C(0x8c07bc64),UINT32_C(0x8c07bc08),UINT32_C(0x8c07bc16),3u,0x7420u},
+-#elif KUI_NATIVE_HEAP_RESTART_DIRECT
++#elif KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_PLASMA_E
+     /* docs/cdda-f1-later-round-2b-spec.md 3.4: the same call form on a
+      * DIRECT32 initializer. Cool Boarders Burrrn (J, 6107174) */
+     {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
+diff --git a/src/apps/games_cdda_trials.inc b/src/apps/games_cdda_trials.inc
+index ed0e31d..a7cf2a2 100644
+--- a/src/apps/games_cdda_trials.inc
++++ b/src/apps/games_cdda_trials.inc
+@@ -186,6 +186,10 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
+         {"T1207N","V1.001","U",9514104u,0x0b9bd71cu,
+             {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
+              0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d},&trial_m},
++        /* Plasma Sword, Europe */
++        {"T7005D  50","V1.001","E",9518936u,0xf28415d1u,
++            {0xec,0xe7,0xc3,0x53,0x2e,0x3e,0x8b,0xf7,0x53,0xbb,0x87,0x0e,0x1b,0x17,0xec,0x97,
++             0xc3,0x0c,0x5c,0x64,0x78,0x32,0xcb,0x94,0xcc,0x44,0x11,0xf4,0xdd,0xfb,0xde,0x11},&trial_m},
+         /* Looney Tunes Space Race, Europe (docs/cdda-looney-tunes-l1-spec.md).
+          * The size is the launcher's (1ST_READ.BIN): the selector runs before
+          * the direct start. The CRC-32 and SHA-256 are SPACERACE.BIN's: the
+diff --git a/src/apps/games_retail.c b/src/apps/games_retail.c
+index 5fe5bc7..af15ef7 100644
+--- a/src/apps/games_retail.c
++++ b/src/apps/games_retail.c
+@@ -495,18 +495,20 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
+     free(allocated);
+     return result;
+ }
+-/* Count only data runs after both mapping attempts have failed. Every track
+- * still needs a TOC entry, including audio omitted in the second attempt.
++/* Count the pieces after both mapping attempts have failed, or after the CD
++ * music reader's map held the data files alone. Every track needs a TOC
++ * entry. A reader that plays the audio files needs their pieces too
++ * (every); for any other, audio is omitted in the second attempt.
+  * A failed walk cannot establish the total, even if earlier tracks were read. */
+-static const char *background_map_refusal(const char *reader,unsigned slots,struct files *files,
++static const char *background_map_refusal(const char *reader,unsigned slots,bool every,struct files *files,
+     FATFS *fs,const struct kui_volume *volume,const struct kui_game_image *image,
+     struct kui_retail_manifest *map,kui_log_fn log) {
+     static char text[160]; /* The storage worker owns the launch problem until cleanup. */
+-    unsigned data_tracks=0u,pieces=0u,largest=0u,track=0u;
++    unsigned counted=0u,pieces=0u,largest=0u,track=0u;
+     bool complete=true;
+     for(unsigned i=0;i<image->count && !stopped(files);++i) {
+-        if(!image->tracks[i].control)continue;
+-        ++data_tracks;
++        if(!every && !image->tracks[i].control)continue;
++        ++counted;
+         struct map_stats stats={.complete=true};
+         if(map_track(files,fs,volume,&image->tracks[i],map,i,0u,true,&stats)==MAP_FAILED) {
+             complete=false;continue;
+@@ -516,13 +518,16 @@ static const char *background_map_refusal(const char *reader,unsigned slots,stru
+     }
+     if(largest>1u)log("Retail boot: track %u is in %u pieces on the card",track,largest);
+     if(complete && !stopped(files)) {
+-        const char *action=image->count+data_tracks<=slots && largest>1u?
+-            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.";
+-        snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u data pieces need %u. %s",
+-            reader,slots,image->count,pieces,image->count+pieces,action);
++        const bool fits=image->count+counted<=slots && largest>1u;
++        int n=snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u %spieces need %u. ",
++            reader,slots,image->count,pieces,every?"":"data ",image->count+pieces);
++        if(every && fits)
++            snprintf(text+n,sizeof(text)-(size_t)n,"Track %u is in %u pieces: copy its file again, then delete the old one.",track,largest);
++        else snprintf(text+n,sizeof(text)-(size_t)n,"%s",fits?
++            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.");
+     } else {
+-        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all data pieces",
+-            reader,slots,image->count);
++        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all %spieces",
++            reader,slots,image->count,every?"":"data ");
+     }
+     return text;
+ }
+@@ -1914,7 +1919,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
+         if(mapped==MAP_FULL) {
+             if(ce || native_dual || cdda_reader) {
+                 problem=background_map_refusal(ce?"Windows CE background":cdda_reader?"CD music reader":"Background",slots,
+-                    &files,&fs,&volume,image,map,log);
++                    cdda_reader,&files,&fs,&volume,image,map,log);
+                 goto done;
+             }
+             log("Retail boot: the map needs more than the background reader's %u slots; using the standard reader",
+@@ -1959,7 +1964,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
+      * larger (64 slots as shipped): only Background loading Off as well
+      * starts a game this map cannot hold. */
+     if(!audio && cdda_reader) {
+-        problem="This CD music reader's map cannot hold this game's audio files."
++        /* In one piece each, this disc's files would fit: name the file to
++         * copy again. Written while the old one still stands, it cannot land
++         * in the same places. Else no copy of the disc fits this reader. */
++        problem=2u*image->count<=background_slots?
++            background_map_refusal("CD music reader",background_slots,true,&files,&fs,&volume,image,map,log):
++            "This CD music reader's map cannot hold this game's audio files."
+             " Set CD music Off and Background loading Off";goto done;
+     }
+     if(!audio)
+@@ -2240,7 +2250,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
+                 if(remapped!=MAP_OK) {
+                     kui_runtime_free(&candidate);
+                     problem=remapped==MAP_FULL?
+-                        background_map_refusal("Standalone New",background_slots,&files,&fs,&volume,image,map,log):
++                        background_map_refusal("Standalone New",background_slots,false,&files,&fs,&volume,image,map,log):
+                         "standalone New track map failed: changed file, I/O or bounds";
+                     goto done;
+                 }
+diff --git a/src/loader/native_heap_restart_stage.inc b/src/loader/native_heap_restart_stage.inc
+index 5572c02..861d0e7 100644
+--- a/src/loader/native_heap_restart_stage.inc
++++ b/src/loader/native_heap_restart_stage.inc
+@@ -148,7 +148,7 @@ static bool native_call_ok(const struct kui_native_heap_call_row *c) {
+     return true;
+ }
+ #endif
+-#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN
++#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN && !KUI_NATIVE_PLASMA_E
+ /* docs/cdda-f1-later-round-2b-spec.md 3.4 (0x5D), in RAM before any patch,
+  * as H1's routine proof: the record is DIRECT32, its startup slot is the
+  * row's and holds the low heap hook, and the initializer's six instructions
+@@ -221,7 +221,7 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
+                 r=&kui_native_heap_routine_rows[i];
+ #if KUI_NATIVE_HEAP_RESTART_START
+         const struct kui_native_heap_start_row *s=NULL;
+-        for(unsigned i=0;!r && i<4u;i++)
++        for(unsigned i=0;!r && i<KUI_NATIVE_HEAP_START_ROWS;i++)
+             if(native_driver.image_bytes==kui_native_heap_start_rows[i].bytes &&
+                !memcmp(native_driver.image_sha256,kui_native_heap_start_rows[i].sha256,32u))
+                 s=&kui_native_heap_start_rows[i];
+@@ -233,7 +233,7 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
+             if(native_driver.image_bytes==kui_native_heap_call_rows[i].bytes &&
+                !memcmp(native_driver.image_sha256,kui_native_heap_call_rows[i].sha256,32u))
+                 c=&kui_native_heap_call_rows[i];
+-#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN
++#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN && !KUI_NATIVE_PLASMA_E
+         /* docs/cdda-f1-later-round-2b-spec.md 3.4: a direct row, last, for
+          * an image with no UT row, routine row, start row or call row. */
+         const struct kui_native_heap_direct_row *dr=NULL;
+diff --git a/src/loader/toy_suite_report_save.inc b/src/loader/toy_suite_report_save.inc
+index a3a17e7..8ff0fc6 100644
+--- a/src/loader/toy_suite_report_save.inc
++++ b/src/loader/toy_suite_report_save.inc
+@@ -476,6 +476,38 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
+         (uint32_t[]){w->other_windows,w->drops[KUI_TOY_WIRE_DROP_ERROR]+ra->stats.abandoned,
+             w->drops[KUI_TOY_WIRE_DROP_WAITING],w->check_bad,w->shut,ra->suite_source},6u);
+ #endif
++#if KUI_TOY_FREEZE_ROWS && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
++    /* What the game was doing (vmu_native_passive.c, toy_freeze_take). A: when
++     * the buttons were first held, about three seconds before; B: now. PC PR
++     * SR SP: the main program where it was interrupted. N LBA: disc requests
++     * so far and the last read's first sector. S: the first six words above
++     * SP that follow a call. Q: the last disc call: the function, and the
++     * drive's answers owed <<8; its command; the read's sectors; its result;
++     * the read in progress's error; heartbeats. */
++    {
++        struct toy_freeze_at now;
++        toy_freeze_take(&now);
++        toy_report_short(at,end,"A PC PR SR SP N LBA",(const uint32_t *)&toy_freeze_first,6u);
++        toy_report_short(at,end,"B PC PR SR SP N LBA",(const uint32_t *)&now,6u);
++        uint32_t calls[6];
++        unsigned n=0u;
++        const uint32_t *p=toy_freeze_word(now.sp),*const base=toy_freeze_word(toy_freeze_vbr());
++        for(unsigned i=0u;i<1024u && n<6u && p<base;i++) {
++            const uint32_t word=*p++;
++            if(((word^UINT32_C(0x8c000000))&UINT32_C(0xff000001)) || (word&UINT32_C(0x00ffffff))<UINT32_C(0x10004)) continue;
++            const uint16_t op=*(const uint16_t *)(uintptr_t)(word-4u);
++            if((op&0xf0ffu)==0x400bu || (op&0xf000u)==0xb000u || (op&0xf0ffu)==0x0003u) calls[n++]=word;
++        }
++        toy_report_short(at,end,"S C C C C C C",calls,n);
++        const kui_retail_async_region_type *r=reader_capture_region();
++        if(r) {
++            const struct kui_retail_gd *s=&r->shared.service;
++            toy_report_short(at,end,"Q F CMD CNT RES ERR HB",(uint32_t[]){
++                s->diag.last_function|s->pending<<8|s->executing<<12|(s->drive_status&255u)<<16,s->diag.last_command,
++                s->diag.last_count,(uint32_t)s->diag.last_result,s->error,state.completed},6u);
++        }
++    }
++#endif
+ #else
+     toy_report_short(at,end,"BIG N S BACK",
+         (uint32_t[]){w->large_requests,w->large_sectors,w->large_returned},3u);
+diff --git a/src/loader/vmu_native_passive.c b/src/loader/vmu_native_passive.c
+index 77c3ac1..f99ffe2 100644
+--- a/src/loader/vmu_native_passive.c
++++ b/src/loader/vmu_native_passive.c
+@@ -1221,7 +1221,45 @@ static uint8_t *readonly_rx(uint32_t address,unsigned bytes) {
+ static void report(void) __attribute__((noreturn));
+ static void fail(uint32_t code) __attribute__((noreturn));
+ #if KUI_TOY_SUITE_MODE
++#if KUI_TOY_FREEZE_ROWS
++/* docs/cdda-nine-mb-programs-study.md: where the game's main program was when
++ * the report was asked for, for a game that stands still. A completion that
++ * ran with interrupts masked came from the controller DMA's interrupt. The
++ * SDK's interrupt entry stores SSR, SPC, PR, GBR and VBR, in that order, on
++ * the interrupted stack, so the first word above this worker's frame that
++ * holds VBR, with an address in RAM (8C or AC: a disc call's way back is the
++ * reader's own code) three words above it and an SR with IMASK 0 four words
++ * above it, is the main program's. The stack ends at VBR's own address in
++ * these four programs. Any other completion ran from the main program
++ * itself, and this worker's own frame gives PC, SR and SP. */
++struct toy_freeze_at { uint32_t pc,pr,sr,sp,reads,lba; };
++static struct toy_freeze_at toy_freeze_first;
++static const uint32_t *toy_freeze_word(uint32_t address) {
++    return (const uint32_t *)(uintptr_t)((address&UINT32_C(0x1ffffffc))|UINT32_C(0x80000000));
++}
++static uint32_t toy_freeze_vbr(void) {
++    uint32_t vbr;
++    __asm__ volatile("stc vbr,%0":"=r"(vbr));
++    return vbr;
++}
++static void __attribute__((noinline)) toy_freeze_take(struct toy_freeze_at *f) {
++    const uint32_t vbr=toy_freeze_vbr();
++    f->pc=state.frame_pr;f->pr=0u;f->sr=state.frame_sr;f->sp=state.frame_address+80u;
++    const uint32_t *p=toy_freeze_word(f->sp),*const end=toy_freeze_word(vbr);
++    if(f->sr&0xf0u) for(unsigned i=0u;i<8192u && p<end;i++,p++)
++        if(p[0]==vbr && !((p[3]^UINT32_C(0x8c000000))&UINT32_C(0xdf000001)) &&
++           (p[4]&UINT32_C(0xffff7cfc))==UINT32_C(0x40000000)) {
++            f->pc=p[3];f->pr=p[2];f->sr=p[4];f->sp=(uint32_t)(uintptr_t)(p+5);
++            break;
++        }
++    const kui_retail_async_region_type *r=reader_capture_region();
++    if(r) { f->reads=r->shared.service.diag.requests;f->lba=r->shared.service.diag.last_lba; }
++}
++#endif
+ static void toy_suite_finish_gesture(bool held) {
++#if KUI_TOY_FREEZE_ROWS
++    if(held && !held_report) toy_freeze_take(&toy_freeze_first);
++#endif
+     if(held_report<HELD_REPORT_FRAMES) {
+         held_report=held?held_report+1u:0u;
+         if(held_report<HELD_REPORT_FRAMES)return;
+diff --git a/tests/test_games_native_cdda_route.py b/tests/test_games_native_cdda_route.py
+index d224bdb..86951c1 100644
+--- a/tests/test_games_native_cdda_route.py
++++ b/tests/test_games_native_cdda_route.py
+@@ -66,8 +66,8 @@ R2 = ("The CD music reader file is missing or unreadable on this card."
+ R3 = ("The file at the CD music reader's path is not one K-UI can use."
+       " Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off")
+ R4 = "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off"
+-R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) data pieces need (\d+)\."
+-                r" A fresh copy may reduce fragmentation\.")
++R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) pieces need (\d+)\."
++                r" Use a reader with more map slots\.")
+ R6 = "This game's pool is too small for the CD music reader's worker." + BOTH
+ R7 = "The CD music reader can't recognize this game's system library." + BOTH
+ R8 = "This game's program is still too large for the CD music reader." + BOTH
+diff --git a/tests/test_native_track_capacity.c b/tests/test_native_track_capacity.c
+index f3eca3b..358ca8d 100644
+--- a/tests/test_native_track_capacity.c
++++ b/tests/test_native_track_capacity.c
+@@ -96,12 +96,23 @@ int main(int argc,char **argv) {
+         if(data_slots>capacity) {
+             assert(r==MAP_FULL);
+             largest_track=largest_fragments=0;
+-            const char *reason=background_map_refusal("Background",capacity,&files,&fs,&vol,&game,&disc,log_map);
++            const char *reason=background_map_refusal("Background",capacity,false,&files,&fs,&vol,&game,&disc,log_map);
+             char total[96];snprintf(total,sizeof(total),"%u tracks + %u data pieces need %u",tracks,pieces+2u,data_slots);
+             assert(strstr(reason,total) && largest_track==3u && largest_fragments==pieces);
+             continue;
+         }
+         assert(r==MAP_OK && audio==(all_slots<=capacity));
++        if(!audio) {
++            /* A CD music reader needs the audio files too: K-UI counts every
++             * piece, and names the file to copy again where that can help. */
++            largest_track=largest_fragments=0;
++            const char *reason=background_map_refusal("CD music reader",capacity,true,&files,&fs,&vol,&game,&disc,log_map);
++            char total[160];snprintf(total,sizeof(total),"%u tracks + %u pieces need %u. ",tracks,all_slots-tracks,all_slots);
++            const char *action=strstr(reason,total);assert(action && largest_track==3u && largest_fragments==pieces);
++            snprintf(total,sizeof(total),"Track 3 is in %u pieces: copy its file again, then delete the old one.",pieces);
++            assert(!strcmp(action+strcspn(action,".")+2u,tracks*2u<=capacity?total:"Use a reader with more map slots."));
++            r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,&audio);assert(r==MAP_OK && !audio);
++        }
+         assert(disc.track_count+disc.extent_count==(audio?all_slots:data_slots));
+         assert(disc.slots[2].track.extent_count==pieces);
+         assert(kui_retail_manifest_encode_capacity(&disc,wire,capacity)==KUI_GAME_OK);
+diff --git a/tools/native_large_rows.sh b/tools/native_large_rows.sh
+index 5738ad6..fb395ac 100755
+--- a/tools/native_large_rows.sh
++++ b/tools/native_large_rows.sh
+@@ -35,7 +35,7 @@ done
+ RF=$(flags src/apps/games_retail.c | tr ' ' '\n' | grep -v -e KUI_SMASH_LAUNCH_TIMING -e KUI_NATIVE_LARGE_ROWS | tr '\n' ' ')
+ test -n "$RF" || { echo "no flags for src/apps/games_retail.c" >&2; exit 5; }
+ cc -std=c11 -O1 -g -w -fno-pie -no-pie -Wl,--wrap=kui_sha256_update \
+-  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
++  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
+   -I include -I "$W" -I tests tools/native_large_rows.c $objs -o "$W/native_large_rows"
+ if [ $CHECK = 1 ]; then
+   ASAN_OPTIONS=detect_leaks=0 "$W/native_large_rows" "$MODULE" "$@" > "$W/rows.inc"

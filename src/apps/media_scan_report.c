@@ -1,10 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/media_scan_report.h"
-#include "kui/games_storage.h"
+#include "kui/target.h"
+#include "games_scan_storage.h"
 #include "ff.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if KUI_ON_CONSOLE
+#include <kos/timer.h>
+#else
+#include <time.h>
+#endif
+
+#ifndef KUI_BUILD_ID
+#define KUI_BUILD_ID "host"
+#endif
 
 #define REPORT_TEMP "0:/KUI/media/last-scan.tmp"
 #define REPORT_BACKUP "0:/KUI/media/last-scan.bak"
@@ -14,14 +24,29 @@
 #define BACKUP_CURSOR (1u<<31)
 #define ENTRY_BYTES (sizeof(struct kui_media_report_entry)+8u)
 
+#define TRACE_ROWS 24u
+#define TRACE_PREFIX "# HTTP "
 struct kui_media_report_writer {
+    char recent[TRACE_ROWS][144];
+    unsigned attempts;
     char buffer[4096];
-    unsigned used,written,count,previous,kinds;
+    unsigned used,written,count,previous,kinds,started_ms;
     kui_log_fn log;
     bool all,failed;
 };
 static bool last_saved;
 bool kui_media_report_saved(void) { return last_saved; }
+
+/* Unsigned subtraction also handles a scan crossing a 32-bit clock wrap. */
+unsigned kui_media_scan_ms(void) {
+#if KUI_ON_CONSOLE
+    return (unsigned)timer_ms_gettime64();
+#else
+    struct timespec now;
+    if(!timespec_get(&now,TIME_UTC))return 0;
+    return (unsigned)now.tv_sec*1000u+(unsigned)now.tv_nsec/1000000u;
+#endif
+}
 
 static bool absent(FRESULT r) { return r==FR_NO_FILE || r==FR_NO_PATH; }
 static bool folder(const char *path) {
@@ -41,7 +66,7 @@ static bool seek_to(FIL *f,unsigned offset) {
 }
 static bool flush(struct kui_media_report_writer *w) {
     if(!w->used) return true;
-    if(kui_games_storage_open(w->log)!=KUI_GAMES_STORAGE_OK) return false;
+    if(kui_games_storage_open_report(w->log)!=KUI_GAMES_STORAGE_OK) return false;
     FIL f;
     bool ok=w->written || (folder("0:/KUI") && folder("0:/KUI/media"));
     if(ok && f_open(&f,REPORT_TEMP,FA_WRITE|(w->written?FA_OPEN_EXISTING:FA_CREATE_ALWAYS))==FR_OK) {
@@ -65,6 +90,7 @@ struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,k
     last_saved=false;
     struct kui_media_report_writer *w=calloc(1,sizeof(*w));
     if(w) {
+        w->started_ms=kui_media_scan_ms();
         memset(w->buffer,' ',HEADER_SIZE);
         w->used=HEADER_SIZE;
         w->all=all;w->kinds=kinds;w->log=log;
@@ -100,6 +126,13 @@ void kui_media_report_add(struct kui_media_report_writer *w,const struct kui_med
     field(w,e->path,sizeof(e->path),'\t');
     field(w,e->reason,sizeof(e->reason),'\n');
     ++w->count;
+}
+
+void kui_media_report_trace(struct kui_media_report_writer *w,const char *text) {
+    if(!w || w->failed || !text)return;
+    char *line=w->recent[w->attempts++%TRACE_ROWS];
+    snprintf(line,sizeof(w->recent[0]),"%s",text);
+    for(;*line;line++)if((unsigned char)*line<32 || *line==127)*line=' ';
 }
 
 static void trim(char *s) {
@@ -147,13 +180,27 @@ bool kui_media_report_finish(struct kui_media_report_writer *w,const char *statu
     last_saved=false;
     if(!w) return false;
     bool ok=false;
-    if(publish && !w->failed && flush(w) && kui_games_storage_open(w->log)==KUI_GAMES_STORAGE_OK) {
+    if(publish) {
+        for(unsigned i=w->attempts>TRACE_ROWS?w->attempts-TRACE_ROWS:0;i<w->attempts;i++) {
+            const char *line=w->recent[i%TRACE_ROWS];
+            append(w,TRACE_PREFIX,sizeof(TRACE_PREFIX)-1);
+            append(w,line,(unsigned)strlen(line));
+            append(w,"\n",1);
+        }
+    }
+    if(publish && !w->failed && flush(w) && kui_games_storage_open_report(w->log)==KUI_GAMES_STORAGE_OK) {
         char h[HEADER_SIZE];
         int len=snprintf(h,sizeof(h),"K-UI media scan v1 | %.28s | Entries %u | Bytes %u | %s |%s%s%s",
             status,w->count,w->written,w->all?"All games":"Selected game or set",
             w->kinds&1?" Artwork":"",w->kinds&2?" Manual":"",w->kinds&4?" Preview":"");
         FIL f;
         if(len>0 && (size_t)len<sizeof(h) && f_open(&f,REPORT_TEMP,FA_WRITE|FA_READ)==FR_OK) {
+            /* v1 readers stop at the next '|'. Keep every page offset and
+             * all 24 HTTP trace slots, even on a long error header. */
+            size_t room=sizeof(h)-(size_t)len;
+            int n=snprintf(h+len,room," | Build %.12s %ums",KUI_BUILD_ID,kui_media_scan_ms()-w->started_ms);
+            if(n>0 && (size_t)n>=room)n=snprintf(h+len,room," | Build %.12s",KUI_BUILD_ID);
+            if(n>0 && (size_t)n<room)len+=n;
             memset(h+len,' ',sizeof(h)-(size_t)len);
             h[sizeof(h)-1u]='\n';
             char check[32],scope[32],kinds[32]; unsigned count;
@@ -199,11 +246,12 @@ static bool parse_entry(char *text,struct kui_media_report_entry *e) {
     return e->category[0] && e->title[0];
 }
 static bool read_page(struct reader *r,unsigned cursor,struct kui_media_report_page *out) {
-    if(!out->total) return cursor==0 && f_size(&r->f)==FIRST_PAGE;
+    if(!out->total && cursor)return false;
     unsigned at=cursor?cursor:FIRST_PAGE;
-    if(at<FIRST_PAGE || at>=f_size(&r->f) || !seek_to(&r->f,at)) return false;
+    if(at<FIRST_PAGE || at>f_size(&r->f) || !seek_to(&r->f,at)) return false;
     r->at=at;r->used=r->pos=0;
     char text[ENTRY_BYTES]; unsigned page=0,prev=0;
+    if(!out->total)goto trailer;
     if(!line(r,text,sizeof(text)) || sscanf(text,"# Page %9u\tPrevious %9u",&page,&prev)!=2 ||
        !page || page>(out->total-1u)/KUI_MEDIA_REPORT_ROWS+1u || (at==FIRST_PAGE)!=(page==1) ||
        (page<=2 && prev) || (page>2 && (prev<=FIRST_PAGE || prev>=at))) return false;
@@ -213,6 +261,11 @@ static bool read_page(struct reader *r,unsigned cursor,struct kui_media_report_p
         ++out->count;
     }
     if(out->first+out->count<out->total) { out->next=r->at;return r->at<f_size(&r->f); }
+trailer:
+    /* Traces are never findings or retry inputs. Legacy reports end here. */
+    for(unsigned i=0;r->at<f_size(&r->f);i++) {
+        if(i>=TRACE_ROWS || !line(r,text,160) || strncmp(text,TRACE_PREFIX,sizeof(TRACE_PREFIX)-1))return false;
+    }
     return r->at==f_size(&r->f);
 }
 enum kui_media_report_result kui_media_report_read_page(unsigned cursor,struct kui_media_report_page *out,kui_log_fn log) {

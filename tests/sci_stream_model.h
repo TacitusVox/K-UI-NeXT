@@ -195,6 +195,11 @@ static struct {
     /* SCSCMR1.SDIR: 0, the receiver ignores it; 1, it delivers bytes MSB
      * first while the bit is set. Which the console does is not known. */
     unsigned sdir_answer;
+    /* pause: the reception stands still once `received` reaches pause_at,
+     * still reading as running, until the test moves pause_at or clears
+     * pause (docs/background-call-spec.md 7). Unused unless a test sets it. */
+    bool pause;
+    unsigned pause_at;
 } m;
 static uint8_t *memory(uint32_t address) {
     for(unsigned i = 0; i < 2; ++i) {
@@ -211,6 +216,7 @@ static void receive(void) {
     m.rx = false;
     if(m.foreign_during_rx) {m.sar = 0x0c200000u; m.foreign_during_rx = false;}
     for(;;) {
+        if(m.pause && m.received >= m.pause_at) {m.rx = true; return;}
         const uint8_t sent = card_clock(0xff);
         uint8_t wire = (m.scmr & 8u) && m.sdir_answer == 1u ? sent : rev8(sent);
         ++m.received;

@@ -1,0 +1,337 @@
+{
+ "rows": [
+  {
+   "id": "571-T-9702D-50-HYDRO-THUNDER",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 0,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 7,
+    "record_heap": 3,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c3f32e0+00c0cd20",
+    "call": [
+     "8c09642e",
+     "8c09643a",
+     "8c09643e"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 2,
+    "heap_family": 3,
+    "exit_family": 7,
+    "call": [
+     2349425710,
+     2349425722,
+     2349425726
+    ],
+    "pool": [
+     2352952032,
+     12635424
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": true,
+    "unmapped_reads": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  },
+  {
+   "id": "752-17701N-MONACO-GRAND-PRIX",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 1,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 7,
+    "record_heap": 3,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c44eda0+00bb1260",
+    "call": [
+     "8c0cd79a",
+     "8c0cd7a2",
+     "8c0cd7a6"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 2,
+    "heap_family": 3,
+    "exit_family": 7,
+    "call": [
+     2349651866,
+     2349651874,
+     2349651878
+    ],
+    "pool": [
+     2353327520,
+     12259936
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": true,
+    "unmapped_reads": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  },
+  {
+   "id": "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 1,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 7,
+    "record_heap": 3,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c44ee80+00bb1180",
+    "call": [
+     "8c0cd87a",
+     "8c0cd882",
+     "8c0cd886"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 2,
+    "heap_family": 3,
+    "exit_family": 7,
+    "call": [
+     2349652090,
+     2349652098,
+     2349652102
+    ],
+    "pool": [
+     2353327744,
+     12259712
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": true,
+    "unmapped_reads": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  },
+  {
+   "id": "867-T15103D-50-PENPEN",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 0,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 7,
+    "record_heap": 3,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c23e460+00c01ba0",
+    "call": [
+     "8c0101b6",
+     "8c0101c2",
+     "8c0101c6"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 2,
+    "heap_family": 3,
+    "exit_family": 7,
+    "call": [
+     2348876214,
+     2348876226,
+     2348876230
+    ],
+    "pool": [
+     2351162464,
+     12589984
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": true,
+    "unmapped_reads": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  },
+  {
+   "id": "871-T15105N-PENPEN-TRIICELON",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 0,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 7,
+    "record_heap": 3,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c23e8c0+00c01740",
+    "call": [
+     "8c0101b6",
+     "8c0101c2",
+     "8c0101c6"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 2,
+    "heap_family": 3,
+    "exit_family": 7,
+    "call": [
+     2348876214,
+     2348876226,
+     2348876230
+    ],
+    "pool": [
+     2351163584,
+     12588864
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": true,
+    "unmapped_reads": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  },
+  {
+   "id": "792-T9712N-NFL-BLITZ-2001",
+   "flag_off_record": false,
+   "kui": {
+    "record": true,
+    "layout_rule": 0,
+    "replay": true,
+    "encode": true,
+    "placed": true,
+    "proof": true,
+    "exit_family": 4,
+    "record_heap": 1,
+    "overlap": false,
+    "small": false,
+    "meets_stage": false,
+    "pool": "8c493fe0+00b6c020",
+    "call": [
+     "8c11542a",
+     "8c115432",
+     "8c115436"
+    ]
+   },
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 1,
+    "heap_family": 1,
+    "exit_family": 4,
+    "call": [
+     2349945898,
+     2349945906,
+     2349945910
+    ],
+    "pool": [
+     2353610720,
+     11976736
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": false,
+    "unmapped_reads": 0,
+    "budget": 0
+   },
+   "record_equals_row": true,
+   "all_checks": true
+  }
+ ],
+ "controls": {
+  "plays_today_951": {
+   "production_record": true,
+   "prototype_record": true,
+   "proof": false,
+   "stage": {
+    "stage_replay": true,
+    "release_head": true,
+    "aligned_entries": true,
+    "placed": true,
+    "owner_stack": true,
+    "tail_call": false,
+    "driver_family": 1,
+    "heap_family": 1,
+    "exit_family": 12,
+    "call": [
+     2349924484,
+     2349924486,
+     2349924490
+    ],
+    "pool": [
+     2353610048,
+     11977408
+    ],
+    "coherence": true,
+    "coherence_skipped_by_family": false,
+    "unmapped_reads": 0,
+    "budget": 0
+   }
+  },
+  "record_571_on_program_752": {
+   "stage_replay": false
+  },
+  "record_571_one_bit_changed": {
+   "stage_replay": false
+  },
+  "stack_outside_both_windows": {
+   "owner_stack": false
+  },
+  "coherence_792_wrapper_moved_2": {
+   "coherence": false
+  }
+ },
+ "all_ok": true
+}

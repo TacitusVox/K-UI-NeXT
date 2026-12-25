@@ -1,0 +1,116 @@
+# The new module ("distributed" below) against the four residents of the build whose module the
+# console ran on 20 December (906a8351; "today" below), by
+# docs/evidence/sci4-off-spec/compare_distributed.py (HEAD 9209cc9e1e42)
+
+scif: at module offset 56504, loaded at 8c004000; distributed 10668 bytes, today 10672 bytes
+  address distributed+0067c 8468008c                       today+0067c 8868008c
+  address distributed+01ba8 9468008c                       today+01ba8 9868008c
+  address distributed+01c10 9269008c                       today+01c10 9669008c
+  address distributed+01c30 4c68008c                       today+01c30 5068008c
+  address distributed+01c34 6068008c                       today+01c34 6468008c
+  address distributed+01c98 7068008c                       today+01c98 7468008c
+  text    distributed+0283e '2'                            today+0283e '3'
+  text    distributed+02843 ''                             today+02843 '-rc.1'
+  text    distributed+0284b '\x00'                         today+02850 ''
+  text    distributed+02852 'f88'                          today+02856 'ed'
+  text    distributed+02857 'c'                            today+0285a '6f3'
+  text    distributed+02859 '16561'                        today+0285e 'b0fb'
+  => 12 differing runs: 6 text, 6 address, 0 OTHER; the text grew by 4 bytes at distributed+02843
+sci: at module offset 67172, loaded at 8c004000; distributed 10352 bytes, today 10356 bytes
+  address distributed+00458 5867008c                       today+00458 5c67008c
+  address distributed+004c4 3e67008c                       today+004c4 4267008c
+  address distributed+004e0 cc65008c                       today+004e0 d065008c
+  address distributed+004e4 e065008c                       today+004e4 e465008c
+  address distributed+00548 f065008c                       today+00548 f465008c
+  address distributed+0060c 0466008c                       today+0060c 0866008c
+  address distributed+00614 3466008c                       today+00614 3866008c
+  address distributed+00618 4c66008c                       today+00618 5066008c
+  address distributed+0061c 5c66008c                       today+0061c 6066008c
+  address distributed+00620 7466008c                       today+00620 7866008c
+  address distributed+00e64 8066008c                       today+00e64 8466008c
+  address distributed+00e68 8c66008c                       today+00e68 9066008c
+  address distributed+00e6c a866008c                       today+00e6c ac66008c
+  address distributed+00e70 c066008c                       today+00e70 c466008c
+  address distributed+010c0 5468008c                       today+010c0 5868008c
+  address distributed+010d4 2c67008c                       today+010d4 3067008c
+  address distributed+01950 cc66008c                       today+01950 d066008c
+  address distributed+01cfc ec66008c                       today+01cfc f066008c
+  address distributed+01e0c 0067008c                       today+01e0c 0467008c
+  address distributed+01e14 1467008c                       today+01e14 1867008c
+  text    distributed+025be '2'                            today+025be '3'
+  text    distributed+025c3 ''                             today+025c3 '-rc.1'
+  text    distributed+025cb '\x00'                         today+025d0 ''
+  text    distributed+025d2 '92'                           today+025d6 'ed'
+  text    distributed+025d5 '9cc9e1e42'                    today+025d9 '76f3bb0fb'
+  => 25 differing runs: 5 text, 20 address, 0 OTHER; the text grew by 4 bytes at distributed+025c3
+ide: at module offset 77524, loaded at 8c004000; distributed 10428 bytes, today 10432 bytes
+  address distributed+0068c 4067008c                       today+0068c 4467008c
+  address distributed+01bc0 5067008c                       today+01bc0 5467008c
+  address distributed+01c28 4e68008c                       today+01c28 5268008c
+  address distributed+01c48 0867008c                       today+01c48 0c67008c
+  address distributed+01c4c 1c67008c                       today+01c4c 2067008c
+  address distributed+01cb0 2c67008c                       today+01cb0 3067008c
+  address distributed+0230c 6868008c                       today+0230c 6c68008c
+  address distributed+02320 6868008c                       today+02320 6c68008c
+  address distributed+02440 8c68008c                       today+02440 9068008c
+  text    distributed+026fa '2'                            today+026fa '3'
+  text    distributed+026ff ''                             today+026ff '-rc.1'
+  text    distributed+02707 '\x00'                         today+0270c ''
+  text    distributed+0270e 'f88'                          today+02712 'ed'
+  text    distributed+02713 'c'                            today+02716 '6f3'
+  text    distributed+02715 '16561'                        today+0271a 'b0fb'
+  => 15 differing runs: 6 text, 9 address, 0 OTHER; the text grew by 4 bytes at distributed+026ff
+scia: at module offset 87952, loaded at 8c004000; distributed 12268 bytes, today 12272 bytes
+  address distributed+003a8 d26e008c                       today+003a8 d66e008c
+  address distributed+00418 b86e008c                       today+00418 bc6e008c
+  address distributed+00434 806c008c                       today+00434 846c008c
+  address distributed+00438 946c008c                       today+00438 986c008c
+  address distributed+00498 a46c008c                       today+00498 a86c008c
+  address distributed+00514 a46c008c                       today+00514 a86c008c
+  address distributed+00548 b86c008c                       today+00548 bc6c008c
+  address distributed+00550 e86c008c                       today+00550 ec6c008c
+  address distributed+00558 146d008c                       today+00558 186d008c
+  address distributed+005a8 206d008c                       today+005a8 246d008c
+  address distributed+005b0 2c6d008c                       today+005b0 306d008c
+  address distributed+005b8 386d008c                       today+005b8 3c6d008c
+  address distributed+005c0 586d008c                       today+005c0 5c6d008c
+  address distributed+005c4 646d008c                       today+005c4 686d008c
+  address distributed+005c8 806d008c                       today+005c8 846d008c
+  address distributed+00d54 b06e008c                       today+00d54 b46e008c
+  address distributed+01840 986d008c                       today+01840 9c6d008c
+  address distributed+0184c a46d008c                       today+0184c a86d008c
+  address distributed+01854 b06d008c                       today+01854 b46d008c
+  address distributed+01860 c06d008c                       today+01860 c46d008c
+  address distributed+01868 f06d008c                       today+01868 f46d008c
+  address distributed+01870 046e008c                       today+01870 086e008c
+  address distributed+01878 346e008c                       today+01878 386e008c
+  address distributed+01b18 d06f008c                       today+01b18 d46f008c
+  address distributed+01b48 a06e008c                       today+01b48 a46e008c
+  address distributed+02494 406e008c                       today+02494 446e008c
+  address distributed+028ac 606e008c                       today+028ac 646e008c
+  address distributed+028c0 746e008c                       today+028c0 786e008c
+  address distributed+02900 886e008c                       today+02900 8c6e008c
+  text    distributed+02c72 '2'                            today+02c72 '3'
+  text    distributed+02c77 ''                             today+02c77 '-rc.1'
+  text    distributed+02c7f '\x00'                         today+02c84 ''
+  text    distributed+02c86 'f88'                          today+02c8a 'ed'
+  text    distributed+02c8b 'c'                            today+02c8e '6f3'
+  text    distributed+02c8d '16561'                        today+02c92 'b0fb'
+  => 35 differing runs: 6 text, 29 address, 0 OTHER; the text grew by 4 bytes at distributed+02c77
+OTHER runs in the four residents: 0
+
+in front of the residents: distributed 56504 bytes, today 58152 bytes
+texts there today that the distributed module holds nowhere (code can read as text too):
+  ')B,2l2!dA#'
+  '=F#cMJl:'
+  'BUILD ed076f3bb0fb'
+  'K-UI V3.0.0-rc.1 LAUNCH'
+  'LEFTOVER CLEAR BOUNDS FAILED'
+  'LEFTOVER CLEARED BEGIN END VB'
+  'LOW AREA KEPT: '
+  'LOW AREA KEPT: NOT APPLIED - '
+  'PAL 60 HZ ON TV: '
+  'PAL 60 HZ ON TV: NOT APPLIED - REGION '
+  'T-45006D50'
+  'T40214D 50'
+  'T7008D  50'

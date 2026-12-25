@@ -1,0 +1,57 @@
+# Every store in each program's DIRECT32 allocate and release, and each RTS, from round 2's dis.py (the stream-ports study's
+# sh4dis.py) read in place with python3 -I; addresses and instructions only. Ranges: allocate to its last RTS + 2,
+# release to its last RTS + 4. r14/r2 hold the cursor cell; r4, r5, r6 a block header or the sentinel.
+== 1018: allocate 8c0b173a, release 8c0b17ec: every store (address, instruction), and the end of each
+8c0b173a  mov.l r14,@-r15
+8c0b1748  mov.w r0,@r15
+8c0b177a  mov.l r2,@r6
+8c0b1784  mov.l r1,@(4,r4)
+8c0b178a  mov.l r5,@(4,r4)
+8c0b1794  mov.l r6,@r14
+8c0b17a6  rts
+8c0b17c4  rts
+8c0b17d0  rts
+8c0b1840  mov.l r2,@(4,r5)
+8c0b1848  mov.l r3,@r5
+8c0b184c  mov.l r1,@r5
+8c0b1862  mov.l r2,@(4,r4)
+8c0b1868  mov.l r1,@r4
+8c0b186a  mov.l r5,@r4
+8c0b186e  mov.l r4,@r2
+8c0b1882  rts
+== 1019: allocate 8c0ab3ba, release 8c0ab46c: every store (address, instruction), and the end of each
+8c0ab3ba  mov.l r14,@-r15
+8c0ab3c8  mov.w r0,@r15
+8c0ab3fa  mov.l r2,@r6
+8c0ab404  mov.l r1,@(4,r4)
+8c0ab40a  mov.l r5,@(4,r4)
+8c0ab414  mov.l r6,@r14
+8c0ab426  rts
+8c0ab444  rts
+8c0ab450  rts
+8c0ab4c0  mov.l r2,@(4,r5)
+8c0ab4c8  mov.l r3,@r5
+8c0ab4cc  mov.l r1,@r5
+8c0ab4e2  mov.l r2,@(4,r4)
+8c0ab4e8  mov.l r1,@r4
+8c0ab4ea  mov.l r5,@r4
+8c0ab4ee  mov.l r4,@r2
+8c0ab502  rts
+== 169: allocate 8c0a2236, release 8c0a22e8: every store (address, instruction), and the end of each
+8c0a2236  mov.l r14,@-r15
+8c0a2244  mov.w r0,@r15
+8c0a2276  mov.l r2,@r6
+8c0a2280  mov.l r1,@(4,r4)
+8c0a2286  mov.l r5,@(4,r4)
+8c0a2290  mov.l r6,@r14
+8c0a22a2  rts
+8c0a22c0  rts
+8c0a22cc  rts
+8c0a233c  mov.l r2,@(4,r5)
+8c0a2344  mov.l r3,@r5
+8c0a2348  mov.l r1,@r5
+8c0a235e  mov.l r2,@(4,r4)
+8c0a2364  mov.l r1,@r4
+8c0a2366  mov.l r5,@r4
+8c0a236a  mov.l r4,@r2
+8c0a237e  rts

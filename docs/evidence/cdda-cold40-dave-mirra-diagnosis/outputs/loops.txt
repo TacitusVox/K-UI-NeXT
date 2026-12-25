@@ -1,0 +1,25 @@
+Per-pass cost of each image scan's common path (no candidate match), read from
+the delivered CD music reader's linked stage (rebuilt from 75805fbde542 with
+docs/evidence/cdda-disc-check-a1/build.sh new; retail-toy-test-105.kui
+SHA-256 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd,
+equal to the delivered file). _u32 (8ce231d8 family, own copy in the
+discovery) is a called function of 15 instructions and 4 byte reads; it is
+counted in the 4-byte scans. "reads" are data reads that miss with the
+operand cache off (image bytes, literals, stack slots).
+
+scan                                   source line                       loop start  instr  reads  writes
+discovery vector prefix (4-byte)       native_sdk_sci_route.c:157        (via _u32)     29      5      0
+discovery early stub (4-byte)          native_sdk_sci_family.inc:293     (via _u32)     29      5      0
+discovery reviewed init (2-byte)       native_sdk_sci_family.inc:312     8ce21396       18      3      0
+discovery loop init (2-byte)           native_sdk_sci_family.inc:322     8ce21414       21      4      0
+discovery unrolled init (2-byte)       native_sdk_sci_family.inc:333     8ce214f0       18      3      0
+discovery full-family init (2-byte)    native_sdk_sci_route.c:211        8ce21a20       18      3      0
+finder vector prefix (4-byte)          native_sdk_sci_family.c:34        8ce2343a       32      7      1
+finder early stub (4-byte)             native_sdk_sci_family.inc:293     8ce2349a/8ce23876  32  7      0
+finder reviewed init (2-byte)          native_sdk_sci_family.inc:312     8ce23570       19      5      0
+finder full-family init (2-byte)       native_sdk_sci_family.c:66        8ce23966       19      5      0
+
+The finder is compiled without KUI_NATIVE_SCI_EARLY_LOOP/UNROLLED (a separate
+STAGE_SRC), so it runs one initializer shape; the discovery runs three.
+Linked entry points (S4 spec): bind 8CE03E34, discovery 8CE210E8, wait
+8CE0215C, finder 8CE2339C.

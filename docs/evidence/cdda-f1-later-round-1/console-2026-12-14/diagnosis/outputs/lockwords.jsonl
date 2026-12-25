@@ -1,0 +1,13 @@
+{"id": "1232-T13010D-05-STAR-WARS-DEMOLITION", "family": 1, "lock_cell": "8c02afa8", "lock_expected": "ac02afac", "lock_in_file": "8c02afac", "normalizer_stores": ["8C035CD6", "8C035D34", "8C0C0840"]}
+{"id": "1233-T23003N-STAR-WARS-DEMOLITION", "family": 1, "lock_cell": "8c02afa8", "lock_expected": "ac02afac", "lock_in_file": "8c02afac", "normalizer_stores": ["8C035CD6", "8C035D34", "8C0C0BE0"]}
+{"id": "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING", "family": 2, "lock_cell": "8c103060", "lock_expected": "8c103064", "lock_in_file": "8c103064", "normalizer_stores": []}
+{"id": "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING", "family": 2, "lock_cell": "8c102f28", "lock_expected": "8c102f2c", "lock_in_file": "8c102f2c", "normalizer_stores": []}
+{"id": "1398-T36501M-VIGILANTE8-SECOND-BATTLE", "family": 2, "lock_cell": "8c042a44", "lock_expected": "8c042a48", "lock_in_file": "8c042a48", "normalizer_stores": ["8C05B742"]}
+{"id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "family": 2, "lock_cell": "8c0305f8", "lock_expected": "8c0305fc", "lock_in_file": "8c0305fc", "normalizer_stores": ["8C05BA82"]}
+{"id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "family": 2, "lock_cell": "8c0305f8", "lock_expected": "8c0305fc", "lock_in_file": "8c0305fc", "normalizer_stores": ["8C05BA82"]}
+{"id": "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX", "family": 2, "lock_cell": "8c04f8c8", "lock_expected": "8c04f8cc", "lock_in_file": "8c04f8cc", "normalizer_stores": []}
+{"id": "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX", "family": 2, "lock_cell": "8c04f8c8", "lock_expected": "8c04f8cc", "lock_in_file": "8c04f8cc", "normalizer_stores": []}
+{"id": "425-17706D-50-F1-RACING-CHAMPIONSHIP", "family": 1, "lock_cell": "8c1dc68c", "lock_expected": "ac1dc690", "lock_in_file": "8c1dc690", "normalizer_stores": ["8C1BB34E", "8C1BB3AC"]}
+{"id": "681-T12501D-50-MDK2", "family": 3, "lock_cell": "8c0a8444", "lock_expected": "ac0a8448", "lock_in_file": "8c0a8448", "normalizer_stores": ["8C069476"]}
+{"id": "682-T12502N-MDK2", "family": 3, "lock_cell": "8c0a8144", "lock_expected": "ac0a8148", "lock_in_file": "8c0a8148", "normalizer_stores": ["8C0691EE"]}
+{"id": "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC", "family": 2, "lock_cell": "8c2d9768", "lock_expected": "8c2d976c", "lock_in_file": "8c2d976c", "normalizer_stores": ["8C0E0652"]}

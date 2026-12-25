@@ -1,0 +1,14 @@
+The K-UI for design M, Looney Tunes round A and the Viva stack spec
+  build ID     6cb08771e479 (commit 6cb08771, branch ltv-build)
+  runtime.kui  4,047,040 bytes; payload 4,046,976; memory 8,064,740; payload CRC-32 ad9315a4
+               SHA-256 d8e71f0a71acb685d2ec7b654c79b741c44e08694536a27cc2dec74dd2d62ddf
+  boot.kui     identical to runtime.kui
+  make.log     451,699 bytes, SHA-256 530b925de2d9bafab23be8e6308830f7f44e91d43a44d3fb17262823ef1f531d (not stored)
+  SCI2 GUI link (tests/test_sci2_gui_link.py, in kui_build.sh): PASS
+
+Trial reader V′ (card path KUI/apps/games/retail-native-cdda-v.kui, replacing V)
+  build ID     639839a7adba (commit 639839a7, docs/evidence/cdda-viva-stack-build/build_v2.sh)
+  file         380,760 bytes, SHA-256 ece1b1482a1c53408520535879179b4039bf7dad2bc71751f11d9724d1bf1da3
+  package      payload 380,696; memory 380,696; payload CRC-32 7584908e
+
+Reader M (unchanged): 914a28b493c2, SHA-256 f64a4fc78d18b01b816bf45d306f151b3c114a5ee07bb926bb765e93cbcadcdb

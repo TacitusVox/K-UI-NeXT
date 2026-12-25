@@ -1,26 +1,32 @@
 # K-UI work and release requirements
 
-The owner explicitly rejects the early-artwork workaround: it hid the added
-boot delay rather than restoring the original splash/chime sequence. Undo that
-workaround and the synchronous version-selection insertion on ordinary CD/root
-startup. Match the v2.0.0 direct startup lifecycle without moving that same work
-behind the splash. Explicit checked RAM restart handoffs retain their bank
-adoption/validation. Cold CD boot now runs the physical ROOT files directly;
-saved bank activation is not part of that original boot path. Preserve every
-Games component and deliver both physical GUI aliases. No menu/bootloader
-redesign or additional updater implementation changes are authorized.
+## Scope of each task
 
-This integration is strictly limited to the Games loading paths: readers,
-game bootstrap, virtual VMU, read-ahead, game compatibility and their build,
-delivery and verification. The owner explicitly excluded startup/splash,
-menus, branding and updater work. Keep those implementations unchanged.
-One exception, authorized by the owner on 29 November 2026
-(`docs/cdda-normal-use-plan.md`, Decisions): the Games options may let CD
-music On go with Background loading New, select the separate CD music
-reader there, and show the reason where it cannot. Diagnostics may carry a
-line for it. The CD music reader stays manual-copy only, with no updater
-catalog entry, until the owner says otherwise. Every other menu, startup,
-branding and updater change stays excluded.
+Use the owner's current request to determine the scope of a change. The
+startup and Games restrictions below belonged to separate integrations.
+They do not prohibit later work the owner specifically requests in a menu,
+startup, branding, or the updater. Preserve unrelated behavior and follow
+the component acceptance and delivery requirements below.
+
+- **Startup.** Keep the v2.0.0 direct startup sequence and splash and chime
+  timing. The early-artwork workaround hid a delay. Keep synchronous
+  version selection off ordinary CD startup, including work moved behind
+  the splash. Cold CD boot uses the
+  physical root files. Explicit checked RAM restarts retain bank adoption
+  and validation. Preserve every Games component and both physical GUI
+  aliases. A startup task alone does not authorize menu or bootloader
+  redesigns or additional updater changes.
+- **Games integration.** Scope reader work to game loading, bootstrap,
+  virtual VMU, read-ahead, compatibility, build, delivery and verification.
+  Leave menus, startup, branding and the updater alone during that work
+  unless separately requested. The owner authorized Background loading
+  New with CD music On, the separate CD music reader, explanations for
+  unavailable combinations and diagnostics on 29 November 2026. See
+  `docs/cdda-normal-use-plan.md`. That reader remains manual-copy only
+  with no updater catalog entry until the owner says otherwise.
+
+## Reader integration and acceptance
+
 Apply performance mechanisms to every applicable launch family by default;
 never require another title-specific performance opt-in. Identify the actual
 final reader, not only the GUI build, before interpreting a console result.
@@ -132,11 +138,12 @@ not establish that a real linked module is discoverable. Attribute launch delay
 to its measured phase: a detached-stage improvement cannot establish a fix for
 time spent in GUI preparation before the bootstrap appears.
 
-## Current Main updater delivery
+## Updater baseline
 
-The updater production sources match Main2b4b8c673b7c (engine3), checked2026-11-05. Reader and
-gameplay changes require their own explicit scope; updater integration must not
-replace them or change accepted worker geometry.
+The engine 3 source comparison against Main `2b4b8c673b7c` was made on
+5 November 2026. Treat it as a historical record. Check current Main for
+the production updater. Reader and gameplay changes require their own
+explicit scope. Updater integration must preserve accepted worker geometry.
 
 ## Required delivery path
 
@@ -286,6 +293,25 @@ not approval. Say plainly that the step would run on Fable and use the
 owner's Fable usage, and ask first. On 8 December a study started on Fable
 from an Opus session hit the owner's Fable limit within minutes.
 
+From 14 December 2026, the owner asked to recalibrate: max effort was being
+recommended for nearly every spec, and usage is short. This default replaces
+the list above where they differ:
+- **Max:** only a mechanism with no accepted precedent (for example F-1
+  later kinds round 3's late route bind), or a console stop whose cause the
+  page does not show.
+- **High:** specs that reuse accepted machinery or extend an existing rule,
+  table or form to new titles (for example rounds 1, 1b and 2 of F-1 later
+  kinds); every build from a spec; the independent read; a diagnosis whose
+  page names the failing check, which then only needs tracing.
+- **Medium:** a diagnosis where the page points straight at a known check,
+  step 0 reruns, spec amendments, recording results, packaging and counts.
+- **Low:** housekeeping: commits, evidence copies, simple questions.
+- **Fable:** only with the owner's go-ahead, and only after Opus at max has
+  tried and the answer is still unsettled.
+A high-effort spec that misses something usually costs one fix round, which
+is still cheaper than running every spec at max. Ultracode stays off unless
+a study's question is broad.
+
 ## Owner's standing request: do only what the step names
 
 From 5 December 2026. The owner's usage is limited and is not to be spent
@@ -298,6 +324,29 @@ unasked, whether or not the owner is watching.
 - Where something is left unmeasured for that reason, say so plainly in the
   record and the report. Do not widen the work to close it.
 
+## Owner's standing request: few controls
+
+From 13 December 2026: "let's limit the amount of controls so I'm not
+running a thousand controls each round."
+- A console run has at most two controls. Choose each for the code the
+  round changes, and say in the README why it is there.
+- A change that reaches only named programs (a title route) needs no
+  control when host checks show every other program's route, record and
+  reader bytes unchanged. Say in the record that host checks cover them.
+- From 15 December 2026: one launch per game. "I'm only running one video
+  of each. Asking me to do two takes way too much time." Do not ask for a
+  first and a repeat launch; a timing run is one video per game on the
+  baseline and one on the change. Where a change only acts on a repeat
+  launch (S3's stored record), ask the owner first.
+
+## Owner's standing request: a test list with every ZIP
+
+From 18 December 2026: every time a ZIP is delivered, also write in the
+chat exactly what the owner needs to test for that round: the K-UI build
+to confirm on the Diagnostics line, the settings, each game to run (disc,
+region, executable CRC-32) and what to look for, the control and why, and
+the files to bring back. Keep it short; the README stays in the ZIP.
+
 ## A reader's lease can starve the game
 
 A reader that keeps running beside the game (Background New, CD music)
@@ -308,6 +357,46 @@ only with such a reader, read
 [docs/lease-starves-pool.md](docs/lease-starves-pool.md) before any other
 study. For Sakatsuku 1 and 2, a reader of their own is designed, not built:
 [docs/cdda-small-lease.md](docs/cdda-small-lease.md).
+
+## Which SD driver each thread uses (owner, 15 December 2026)
+
+The owner: "we are going to finish CDDA work on the old reader but for any
+future work (WinCE) we will likely use SCI2."
+- CD music and the other game readers stay on the old SCI driver. Their
+  accepted behaviour was tuned against it (stream timing, overruns, the
+  card lease). Do not move a game reader to SCI2 as part of CD music work.
+- SCI2 (`docs/sci2-ripper.md`) stays behind its own switch
+  (`KUI_SCI2_RIPPER`, or a new switch for a new use) and off in every game
+  reader recipe. If `config/distribution.json`'s reader-inputs hash moves
+  because of SCI2, show that every accepted reader rebuilds to its
+  delivered bytes before going on.
+- Windows CE may move to SCI2. Treat that as a reader change: its own
+  spec, a switch, the 24 Windows CE recipes compared before and after, and
+  console runs. Host tests are not console results.
+- SCI2 in K-UI's own launch preparation (the program read before any
+  reader runs) is a K-UI change: the readers stay byte-identical, and it
+  needs `launch-timing.txt` before and after.
+- List the SCI2 thread in `docs/gui-lines.json`, so that every K-UI built
+  from either thread carries the other's work.
+- One behaviour change per source commit; docs and evidence in separate
+  commits; tag each claim as host-checked or console-run.
+
+**Changed 21 December 2026 for the regular-games thread, CD music
+included.** The owner: "I'd like you to build the SCI3 from this point
+forward (we can test it on the settled titles later)", then, asked whether
+the CD music readers move too: "Include CD music readers".
+- New reader builds in this thread use SCI3 (`docs/sci3-spec.md`, merged
+  from `claude/project-thread-f3qmr9` as `088fd7bb`). This replaces the
+  first bullet above for this thread.
+- Accepted readers keep their delivered bytes until the owner tests the
+  settled titles on SCI3. Prove every accepted reader rebuilds to its
+  delivered bytes whenever the reader-inputs hash moves.
+- The CD music readers need their own port spec first
+  (`docs/cdda-sci3-port-spec.md`). Specs for this move are
+  written at max or extra-high effort, at the owner's request.
+- A run already delivered on the old driver (Deep Fighter diag A) keeps
+  it, so its result answers its own question.
+- Windows CE and K-UI keep the rules above.
 
 ## Shelved work
 

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "$SCRATCH/readers-esdk/wtB/tests/test_games_native_witness.py", line 171, in <module>
+    main()
+    ~~~~^^
+  File "$SCRATCH/readers-esdk/wtB/tests/test_games_native_witness.py", line 121, in main
+    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;") == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

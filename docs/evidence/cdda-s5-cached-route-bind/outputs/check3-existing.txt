@@ -1,0 +1,29 @@
+# tree f45cecf8816a (worktree changes 0)
+== discovery scope test, whole, build/s5-off
+ValueError: Reprove the cold immutable read callback after changing src/core/vmu_native_heap.c
+rc 1
+== discovery scope test, its model part (audit with require_stack=False), build/s5-off
+DEVELOPMENT_PASS cases 792 mutations rejected 38 byte rejections 260
+rc 0
+== discovery scope test, whole, build/s5-new
+ValueError: Reprove the cold immutable read callback after changing src/core/vmu_native_heap.c
+rc 1
+== discovery scope test, its model part (audit with require_stack=False), build/s5-new
+DEVELOPMENT_PASS cases 792 mutations rejected 38 byte rejections 260
+rc 0
+== witness test
+  File "<scratch>/s5b/tests/test_games_native_witness.py", line 333, in main
+    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;") == 1
+AssertionError
+rc 1
+== disccheck test_native_sdk_sci_late.c with 5 originals (1284 1285 206 207 425 )
+  1284: 1033152 bytes, listed; vector 8c100fa0, plain 8c100fd4, nesting 8c101120, default 8c1012b4, early family; mark 02bec91e
+  1285: 1032768 bytes, listed; vector 8c100e68, plain 8c100e9c, nesting 8c100fe8, default 8c10117c, early family; mark 02becac6
+  206: 3712448 bytes, listed; vector 8c045b68, plain 8c045b9c, nesting 8c045ce8, default 8c045e7c, early family; mark 02aa85c6
+  207: 3755200 bytes, listed; vector 8c045b68, plain 8c045b9c, nesting 8c045ce8, default 8c045e7c, early family; mark 02aa85c6
+  425: 2064580 bytes, listed; vector 8c1da1d4, plain 8c1da260, nesting 8c1da3c8, default 8c1da0a4, full family; mark 1c2170d1
+late route: 605 checks; the rule and the mark on both families (ROLES, STUB per word, COMMON, MARK_LOST); the waiting route's order and its details 0x0D, 0x0E, 0x0F, 8, 9; its condition; originals 5 of 5
+rc 0
+== make -f Makefile.vmu-native-sdk-sci-route sdk-sci-route-host-tests
+native SDK SCI route: 33366 checks; bootstrapSCI0, readySCI1, all16ownerfields, lostroute masks, IRQdata, busy/loan/unowned forwarding and noVBRwrites passed
+rc 0

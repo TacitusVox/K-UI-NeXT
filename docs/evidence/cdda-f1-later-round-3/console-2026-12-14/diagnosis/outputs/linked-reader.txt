@@ -1,0 +1,379 @@
+# The delivered CD music reader 40a75f064390 (our build), payload run at base 8CDFE000 (linked-base.txt).
+## direct() 8CE0D064-8CE0D08A
+8ce0d064:	09 d1       	mov.l	0x8ce0d08c,r1	! e0000000
+8ce0d066:	0a d2       	mov.l	0x8ce0d090,r2	! a0000000
+8ce0d068:	49 21       	and	r4,r1
+8ce0d06a:	20 31       	cmp/eq	r2,r1
+8ce0d06c:	09 d1       	mov.l	0x8ce0d094,r1	! 60000000
+8ce0d06e:	29 00       	movt	r0
+8ce0d070:	18 24       	tst	r1,r4
+8ce0d072:	29 01       	movt	r1
+8ce0d074:	1b 20       	or	r1,r0
+8ce0d076:	08 20       	tst	r0,r0
+8ce0d078:	06 89       	bt	0x8ce0d088
+8ce0d07a:	07 d1       	mov.l	0x8ce0d098,r1	! 1fffffff
+8ce0d07c:	19 24       	and	r1,r4
+8ce0d07e:	07 d1       	mov.l	0x8ce0d09c,r1	! f4000000
+8ce0d080:	1c 34       	add	r1,r4
+8ce0d082:	07 d1       	mov.l	0x8ce0d0a0,r1	! ffffff
+8ce0d084:	42 31       	cmp/hs	r4,r1
+8ce0d086:	29 00       	movt	r0
+8ce0d088:	0b 00       	rts
+8ce0d08a:	09 00       	nop
+## kui_vmu_native_program_zero_tail 8CE0D348-8CE0D58C (word loop 8CE0D402-8CE0D4BC, tail loop 8CE0D3EE/8CE0D464, halfword loop 8CE0D4D0-8CE0D570)
+8ce0d348:	86 2f       	mov.l	r8,@-r15
+8ce0d34a:	63 68       	mov	r6,r8
+8ce0d34c:	96 2f       	mov.l	r9,@-r15
+8ce0d34e:	00 e9       	mov	#0,r9
+8ce0d350:	9f 92       	mov.w	0x8ce0d492,r2	! fd00
+8ce0d352:	a6 2f       	mov.l	r10,@-r15
+8ce0d354:	53 6a       	mov	r5,r10
+8ce0d356:	50 d1       	mov.l	0x8ce0d498,r1	! bffd00
+8ce0d358:	5c 32       	add	r5,r2
+8ce0d35a:	b6 2f       	mov.l	r11,@-r15
+8ce0d35c:	43 6b       	mov	r4,r11
+8ce0d35e:	c6 2f       	mov.l	r12,@-r15
+8ce0d360:	16 32       	cmp/hi	r1,r2
+8ce0d362:	d6 2f       	mov.l	r13,@-r15
+8ce0d364:	29 01       	movt	r1
+8ce0d366:	48 24       	tst	r4,r4
+8ce0d368:	e6 2f       	mov.l	r14,@-r15
+8ce0d36a:	29 02       	movt	r2
+8ce0d36c:	73 6c       	mov	r7,r12
+8ce0d36e:	22 4f       	sts.l	pr,@-r15
+8ce0d370:	2b 21       	or	r2,r1
+8ce0d372:	18 21       	tst	r1,r1
+8ce0d374:	65 8f       	bf.s	0x8ce0d442
+8ce0d376:	e4 7f       	add	#-28,r15
+8ce0d378:	63 60       	mov	r6,r0
+8ce0d37a:	03 c8       	tst	#3,r0
+8ce0d37c:	61 8b       	bf	0x8ce0d442
+8ce0d37e:	47 de       	mov.l	0x8ce0d49c,r14	! 8ce0d064
+8ce0d380:	0b 4e       	jsr	@r14
+8ce0d382:	63 64       	mov	r6,r4
+8ce0d384:	08 20       	tst	r0,r0
+8ce0d386:	5c 8d       	bt.s	0x8ce0d442
+8ce0d388:	05 1f       	mov.l	r0,@(20,r15)
+8ce0d38a:	45 dd       	mov.l	0x8ce0d4a0,r13	! 1fffffff
+8ce0d38c:	45 d1       	mov.l	0x8ce0d4a4,r1	! c00ffff
+8ce0d38e:	89 2d       	and	r8,r13
+8ce0d390:	16 3d       	cmp/hi	r1,r13
+8ce0d392:	56 8b       	bf	0x8ce0d442
+8ce0d394:	44 d1       	mov.l	0x8ce0d4a8,r1	! d000000
+8ce0d396:	d8 31       	sub	r13,r1
+8ce0d398:	a2 31       	cmp/hs	r10,r1
+8ce0d39a:	52 8f       	bf.s	0x8ce0d442
+8ce0d39c:	a3 60       	mov	r10,r0
+8ce0d39e:	03 c8       	tst	#3,r0
+8ce0d3a0:	4f 8b       	bf	0x8ce0d442
+8ce0d3a2:	77 91       	mov.w	0x8ce0d494,r1	! 2ff
+8ce0d3a4:	c2 31       	cmp/hs	r12,r1
+8ce0d3a6:	29 09       	movt	r9
+8ce0d3a8:	a6 3c       	cmp/hi	r10,r12
+8ce0d3aa:	29 01       	movt	r1
+8ce0d3ac:	1b 29       	or	r1,r9
+8ce0d3ae:	98 29       	tst	r9,r9
+8ce0d3b0:	46 8b       	bf	0x8ce0d440
+8ce0d3b2:	23 e1       	mov	#35,r1
+8ce0d3b4:	a3 63       	mov	r10,r3
+8ce0d3b6:	c8 33       	sub	r12,r3
+8ce0d3b8:	16 33       	cmp/hi	r1,r3
+8ce0d3ba:	42 8f       	bf.s	0x8ce0d442
+8ce0d3bc:	c3 60       	mov	r12,r0
+8ce0d3be:	dc 30       	add	r13,r0
+8ce0d3c0:	1f c8       	tst	#31,r0
+8ce0d3c2:	3e 8f       	bf.s	0x8ce0d442
+8ce0d3c4:	06 1f       	mov.l	r0,@(24,r15)
+8ce0d3c6:	a3 67       	mov	r10,r7
+8ce0d3c8:	fc 77       	add	#-4,r7
+8ce0d3ca:	b3 61       	mov	r11,r1
+8ce0d3cc:	7c 31       	add	r7,r1
+8ce0d3ce:	13 60       	mov	r1,r0
+8ce0d3d0:	03 c8       	tst	#3,r0
+8ce0d3d2:	38 8b       	bf	0x8ce0d446
+8ce0d3d4:	12 63       	mov.l	@r1,r3
+8ce0d3d6:	35 d1       	mov.l	0x8ce0d4ac,r1	! deaddead
+8ce0d3d8:	10 33       	cmp/eq	r1,r3
+8ce0d3da:	32 8f       	bf.s	0x8ce0d442
+8ce0d3dc:	76 3c       	cmp/hi	r7,r12
+8ce0d3de:	73 61       	mov	r7,r1
+8ce0d3e0:	c8 31       	sub	r12,r1
+8ce0d3e2:	c3 60       	mov	r12,r0
+8ce0d3e4:	02 8d       	bt.s	0x8ce0d3ec
+8ce0d3e6:	01 71       	add	#1,r1
+8ce0d3e8:	78 27       	tst	r7,r7
+8ce0d3ea:	00 8b       	bf	0x8ce0d3ee
+8ce0d3ec:	01 e1       	mov	#1,r1
+8ce0d3ee:	10 41       	dt	r1
+8ce0d3f0:	38 8f       	bf.s	0x8ce0d464
+8ce0d3f2:	00 e3       	mov	#0,r3
+8ce0d3f4:	2a d6       	mov.l	0x8ce0d4a0,r6	! 1fffffff
+8ce0d3f6:	dc 3a       	add	r13,r10
+8ce0d3f8:	ff e0       	mov	#-1,r0
+8ce0d3fa:	a3 65       	mov	r10,r5
+8ce0d3fc:	04 1f       	mov.l	r0,@(16,r15)
+8ce0d3fe:	fc 75       	add	#-4,r5
+8ce0d400:	b3 61       	mov	r11,r1
+8ce0d402:	13 60       	mov	r1,r0
+8ce0d404:	03 c8       	tst	#3,r0
+8ce0d406:	35 8b       	bf	0x8ce0d474
+8ce0d408:	12 68       	mov.l	@r1,r8
+8ce0d40a:	12 1f       	mov.l	r1,@(8,r15)
+8ce0d40c:	83 64       	mov	r8,r4
+8ce0d40e:	31 1f       	mov.l	r3,@(4,r15)
+8ce0d410:	53 1f       	mov.l	r5,@(12,r15)
+8ce0d412:	0b 4e       	jsr	@r14
+8ce0d414:	62 2f       	mov.l	r6,@r15
+8ce0d416:	08 20       	tst	r0,r0
+8ce0d418:	f2 51       	mov.l	@(8,r15),r1
+8ce0d41a:	f1 53       	mov.l	@(4,r15),r3
+8ce0d41c:	f3 55       	mov.l	@(12,r15),r5
+8ce0d41e:	49 8d       	bt.s	0x8ce0d4b4
+8ce0d420:	f2 66       	mov.l	@r15,r6
+8ce0d422:	f6 50       	mov.l	@(24,r15),r0
+8ce0d424:	83 67       	mov	r8,r7
+8ce0d426:	69 27       	and	r6,r7
+8ce0d428:	76 30       	cmp/hi	r7,r0
+8ce0d42a:	29 04       	movt	r4
+8ce0d42c:	a2 37       	cmp/hs	r10,r7
+8ce0d42e:	29 00       	movt	r0
+8ce0d430:	0b 24       	or	r0,r4
+8ce0d432:	48 24       	tst	r4,r4
+8ce0d434:	3e 8f       	bf.s	0x8ce0d4b4
+8ce0d436:	70 35       	cmp/eq	r7,r5
+8ce0d438:	3a 8f       	bf.s	0x8ce0d4b0
+8ce0d43a:	f4 50       	mov.l	@(16,r15),r0
+8ce0d43c:	ff 88       	cmp/eq	#-1,r0
+8ce0d43e:	5d 89       	bt	0x8ce0d4fc
+8ce0d440:	00 e9       	mov	#0,r9
+8ce0d442:	9a a0       	bra	0x8ce0d57a
+8ce0d444:	93 60       	mov	r9,r0
+8ce0d446:	12 84       	mov.b	@(2,r1),r0
+8ce0d448:	0c 66       	extu.b	r0,r6
+8ce0d44a:	13 84       	mov.b	@(3,r1),r0
+8ce0d44c:	03 63       	mov	r0,r3
+8ce0d44e:	11 84       	mov.b	@(1,r1),r0
+8ce0d450:	18 43       	shll8	r3
+8ce0d452:	6b 23       	or	r6,r3
+8ce0d454:	10 66       	mov.b	@r1,r6
+8ce0d456:	0c 60       	extu.b	r0,r0
+8ce0d458:	6c 66       	extu.b	r6,r6
+8ce0d45a:	08 60       	swap.b	r0,r0
+8ce0d45c:	28 43       	shll16	r3
+8ce0d45e:	6b 20       	or	r6,r0
+8ce0d460:	b9 af       	bra	0x8ce0d3d6
+8ce0d462:	0b 23       	or	r0,r3
+8ce0d464:	bc 03       	mov.b	@(r0,r11),r3
+8ce0d466:	38 23       	tst	r3,r3
+8ce0d468:	eb 8f       	bf.s	0x8ce0d442
+8ce0d46a:	01 70       	add	#1,r0
+8ce0d46c:	c0 af       	bra	0x8ce0d3f0
+8ce0d46e:	10 41       	dt	r1
+8ce0d470:	c7 af       	bra	0x8ce0d402
+8ce0d472:	04 73       	add	#4,r3
+8ce0d474:	12 84       	mov.b	@(2,r1),r0
+8ce0d476:	0c 67       	extu.b	r0,r7
+8ce0d478:	13 84       	mov.b	@(3,r1),r0
+8ce0d47a:	03 68       	mov	r0,r8
+8ce0d47c:	11 84       	mov.b	@(1,r1),r0
+8ce0d47e:	18 48       	shll8	r8
+8ce0d480:	7b 28       	or	r7,r8
+8ce0d482:	10 67       	mov.b	@r1,r7
+8ce0d484:	0c 60       	extu.b	r0,r0
+8ce0d486:	7c 67       	extu.b	r7,r7
+8ce0d488:	08 60       	swap.b	r0,r0
+8ce0d48a:	28 48       	shll16	r8
+8ce0d48c:	7b 20       	or	r7,r0
+8ce0d48e:	bc af       	bra	0x8ce0d40a
+8ce0d490:	0b 28       	or	r0,r8
+8ce0d492:	00 fd       	fadd	fr0,fr13
+8ce0d494:	ff 02       	mac.l	@r15+,@r2+
+8ce0d496:	09 00       	nop
+8ce0d498:	00 fd       	fadd	fr0,fr13
+8ce0d49a:	bf 00       	mac.l	@r11+,@r0+
+8ce0d49c:	64 d0       	mov.l	0x8ce0d630,r0	! 6c938fd7
+8ce0d49e:	e0 8c       	.word 0x8ce0
+8ce0d4a0:	ff ff       	.word 0xffff
+8ce0d4a2:	ff 1f       	mov.l	r15,@(60,r15)
+8ce0d4a4:	ff ff       	.word 0xffff
+8ce0d4a6:	00 0c       	.word 0x0c00
+8ce0d4a8:	00 00       	.word 0x0000
+8ce0d4aa:	00 0d       	.word 0x0d00
+8ce0d4ac:	ad de       	mov.l	0x8ce0d764,r14	! e75e63e3
+8ce0d4ae:	ad de       	mov.l	0x8ce0d764,r14	! e75e63e3
+8ce0d4b0:	66 38       	cmp/hi	r6,r8
+8ce0d4b2:	c5 89       	bt	0x8ce0d440
+8ce0d4b4:	33 67       	mov	r3,r7
+8ce0d4b6:	08 77       	add	#8,r7
+8ce0d4b8:	72 3c       	cmp/hs	r7,r12
+8ce0d4ba:	d9 8d       	bt.s	0x8ce0d470
+8ce0d4bc:	04 71       	add	#4,r1
+8ce0d4be:	f4 50       	mov.l	@(16,r15),r0
+8ce0d4c0:	ff 88       	cmp/eq	#-1,r0
+8ce0d4c2:	59 8d       	bt.s	0x8ce0d578
+8ce0d4c4:	00 e5       	mov	#0,r5
+8ce0d4c6:	69 92       	mov.w	0x8ce0d59c,r2	! e000
+8ce0d4c8:	d3 61       	mov	r13,r1
+8ce0d4ca:	37 de       	mov.l	0x8ce0d5a8,r14	! 9000
+8ce0d4cc:	04 71       	add	#4,r1
+8ce0d4ce:	66 98       	mov.w	0x8ce0d59e,r8	! fff
+8ce0d4d0:	b0 63       	mov.b	@r11,r3
+8ce0d4d2:	b1 84       	mov.b	@(1,r11),r0
+8ce0d4d4:	3c 63       	extu.b	r3,r3
+8ce0d4d6:	35 d6       	mov.l	0x8ce0d5ac,r6	! a000
+8ce0d4d8:	18 40       	shll8	r0
+8ce0d4da:	3b 20       	or	r3,r0
+8ce0d4dc:	03 63       	mov	r0,r3
+8ce0d4de:	29 23       	and	r2,r3
+8ce0d4e0:	3d 63       	extu.w	r3,r3
+8ce0d4e2:	60 33       	cmp/eq	r6,r3
+8ce0d4e4:	0c 8f       	bf.s	0x8ce0d500
+8ce0d4e6:	03 67       	mov	r0,r7
+8ce0d4e8:	08 60       	swap.b	r0,r0
+8ce0d4ea:	08 c8       	tst	#8,r0
+8ce0d4ec:	02 8d       	bt.s	0x8ce0d4f4
+8ce0d4ee:	89 27       	and	r8,r7
+8ce0d4f0:	56 90       	mov.w	0x8ce0d5a0,r0	! f000
+8ce0d4f2:	0c 37       	add	r0,r7
+8ce0d4f4:	7c 37       	add	r7,r7
+8ce0d4f6:	f5 53       	mov.l	@(20,r15),r3
+8ce0d4f8:	2a a0       	bra	0x8ce0d550
+8ce0d4fa:	1c 37       	add	r1,r7
+8ce0d4fc:	da af       	bra	0x8ce0d4b4
+8ce0d4fe:	34 1f       	mov.l	r3,@(16,r15)
+8ce0d500:	4f 93       	mov.w	0x8ce0d5a2,r3	! f900
+8ce0d502:	2b d6       	mov.l	0x8ce0d5b0,r6	! 8900
+8ce0d504:	09 23       	and	r0,r3
+8ce0d506:	3d 63       	extu.w	r3,r3
+8ce0d508:	60 33       	cmp/eq	r6,r3
+8ce0d50a:	05 8f       	bf.s	0x8ce0d518
+8ce0d50c:	80 c8       	tst	#128,r0
+8ce0d50e:	f1 8d       	bt.s	0x8ce0d4f4
+8ce0d510:	0c 67       	extu.b	r0,r7
+8ce0d512:	47 90       	mov.w	0x8ce0d5a4,r0	! ff00
+8ce0d514:	ee af       	bra	0x8ce0d4f4
+8ce0d516:	0c 37       	add	r0,r7
+8ce0d518:	44 96       	mov.w	0x8ce0d5a4,r6	! ff00
+8ce0d51a:	26 d3       	mov.l	0x8ce0d5b4,r3	! c700
+8ce0d51c:	40 97       	mov.w	0x8ce0d5a0,r7	! f000
+8ce0d51e:	09 26       	and	r0,r6
+8ce0d520:	6d 66       	extu.w	r6,r6
+8ce0d522:	30 36       	cmp/eq	r3,r6
+8ce0d524:	09 27       	and	r0,r7
+8ce0d526:	24 d3       	mov.l	0x8ce0d5b8,r3	! d000
+8ce0d528:	7d 67       	extu.w	r7,r7
+8ce0d52a:	29 04       	movt	r4
+8ce0d52c:	30 37       	cmp/eq	r3,r7
+8ce0d52e:	29 03       	movt	r3
+8ce0d530:	4b 23       	or	r4,r3
+8ce0d532:	38 23       	tst	r3,r3
+8ce0d534:	2b 8d       	bt.s	0x8ce0d58e
+8ce0d536:	f4 54       	mov.l	@(16,r15),r4
+8ce0d538:	0c 60       	extu.b	r0,r0
+8ce0d53a:	fc e7       	mov	#-4,r7
+8ce0d53c:	08 40       	shll2	r0
+8ce0d53e:	19 27       	and	r1,r7
+8ce0d540:	0c 37       	add	r0,r7
+8ce0d542:	dc 34       	add	r13,r4
+8ce0d544:	70 34       	cmp/eq	r7,r4
+8ce0d546:	03 8b       	bf	0x8ce0d550
+8ce0d548:	1c d4       	mov.l	0x8ce0d5bc,r4	! df00
+8ce0d54a:	40 36       	cmp/eq	r4,r6
+8ce0d54c:	14 8f       	bf.s	0x8ce0d578
+8ce0d54e:	01 75       	add	#1,r5
+8ce0d550:	f6 50       	mov.l	@(24,r15),r0
+8ce0d552:	02 37       	cmp/hs	r0,r7
+8ce0d554:	29 06       	movt	r6
+8ce0d556:	76 3a       	cmp/hi	r7,r10
+8ce0d558:	29 07       	movt	r7
+8ce0d55a:	78 26       	tst	r7,r6
+8ce0d55c:	02 8d       	bt.s	0x8ce0d564
+8ce0d55e:	38 23       	tst	r3,r3
+8ce0d560:	0b 8f       	bf.s	0x8ce0d57a
+8ce0d562:	93 60       	mov	r9,r0
+8ce0d564:	02 71       	add	#2,r1
+8ce0d566:	13 63       	mov	r1,r3
+8ce0d568:	d8 33       	sub	r13,r3
+8ce0d56a:	fe 73       	add	#-2,r3
+8ce0d56c:	32 3c       	cmp/hs	r3,r12
+8ce0d56e:	af 8d       	bt.s	0x8ce0d4d0
+8ce0d570:	02 7b       	add	#2,r11
+8ce0d572:	58 25       	tst	r5,r5
+8ce0d574:	ff e9       	mov	#-1,r9
+8ce0d576:	9a 69       	negc	r9,r9
+8ce0d578:	93 60       	mov	r9,r0
+8ce0d57a:	1c 7f       	add	#28,r15
+8ce0d57c:	26 4f       	lds.l	@r15+,pr
+8ce0d57e:	f6 6e       	mov.l	@r15+,r14
+8ce0d580:	f6 6d       	mov.l	@r15+,r13
+8ce0d582:	f6 6c       	mov.l	@r15+,r12
+8ce0d584:	f6 6b       	mov.l	@r15+,r11
+8ce0d586:	f6 6a       	mov.l	@r15+,r10
+8ce0d588:	f6 69       	mov.l	@r15+,r9
+8ce0d58a:	0b 00       	rts
+8ce0d58c:	f6 68       	mov.l	@r15+,r8
+8ce0d58e:	e0 37       	cmp/eq	r14,r7
+8ce0d590:	de 8f       	bf.s	0x8ce0d550
+8ce0d592:	00 e7       	mov	#0,r7
+8ce0d594:	0c 60       	extu.b	r0,r0
+8ce0d596:	0c 30       	add	r0,r0
+8ce0d598:	ad af       	bra	0x8ce0d4f6
+8ce0d59a:	03 67       	mov	r0,r7
+8ce0d59c:	00 e0       	mov	#0,r0
+8ce0d59e:	ff 0f       	mac.l	@r15+,@r15+
+## route discovery's vector scan 8CE2117C-8CE211CA and its u32 8CE20AF8-8CE20B14
+8ce20af8:	41 84       	mov.b	@(1,r4),r0
+8ce20afa:	40 62       	mov.b	@r4,r2
+8ce20afc:	0c 60       	extu.b	r0,r0
+8ce20afe:	08 61       	swap.b	r0,r1
+8ce20b00:	42 84       	mov.b	@(2,r4),r0
+8ce20b02:	2c 62       	extu.b	r2,r2
+8ce20b04:	0c 60       	extu.b	r0,r0
+8ce20b06:	2b 21       	or	r2,r1
+8ce20b08:	28 40       	shll16	r0
+8ce20b0a:	0b 21       	or	r0,r1
+8ce20b0c:	43 84       	mov.b	@(3,r4),r0
+8ce20b0e:	28 40       	shll16	r0
+8ce20b10:	18 40       	shll8	r0
+8ce20b12:	0b 00       	rts
+8ce20b14:	1b 20       	or	r1,r0
+8ce2117c:	3f e1       	mov	#63,r1
+8ce2117e:	83 62       	mov	r8,r2
+8ce21180:	c8 32       	sub	r12,r2
+8ce21182:	16 32       	cmp/hi	r1,r2
+8ce21184:	22 8b       	bf	0x8ce211cc
+8ce21186:	31 de       	mov.l	0x8ce2124c,r14	! 8ce20af8
+8ce21188:	0b 4e       	jsr	@r14
+8ce2118a:	b3 64       	mov	r11,r4
+8ce2118c:	d0 30       	cmp/eq	r13,r0
+8ce2118e:	19 8b       	bf	0x8ce211c4
+8ce21190:	b3 64       	mov	r11,r4
+8ce21192:	0b 4e       	jsr	@r14
+8ce21194:	04 74       	add	#4,r4
+8ce21196:	d0 30       	cmp/eq	r13,r0
+8ce21198:	14 8b       	bf	0x8ce211c4
+8ce2119a:	b3 64       	mov	r11,r4
+8ce2119c:	0b 4e       	jsr	@r14
+8ce2119e:	08 74       	add	#8,r4
+8ce211a0:	2b d6       	mov.l	0x8ce21250,r6	! 9a00d
+8ce211a2:	60 30       	cmp/eq	r6,r0
+8ce211a4:	0e 8b       	bf	0x8ce211c4
+8ce211a6:	2b d0       	mov.l	0x8ce21254,r0	! 8ce20ba8
+8ce211a8:	40 e5       	mov	#64,r5
+8ce211aa:	2b d6       	mov.l	0x8ce21258,r6	! 8ce46384
+8ce211ac:	0b 40       	jsr	@r0
+8ce211ae:	b3 64       	mov	r11,r4
+8ce211b0:	08 20       	tst	r0,r0
+8ce211b2:	07 89       	bt	0x8ce211c4
+8ce211b4:	f4 51       	mov.l	@(16,r15),r1
+8ce211b6:	01 71       	add	#1,r1
+8ce211b8:	14 1f       	mov.l	r1,@(16,r15)
+8ce211ba:	01 e1       	mov	#1,r1
+8ce211bc:	f4 52       	mov.l	@(16,r15),r2
+8ce211be:	16 32       	cmp/hi	r1,r2
+8ce211c0:	23 89       	bt	0x8ce2120a
+8ce211c2:	c3 6a       	mov	r12,r10
+8ce211c4:	04 7c       	add	#4,r12
+8ce211c6:	c6 38       	cmp/hi	r12,r8
+8ce211c8:	d8 8d       	bt.s	0x8ce2117c
+8ce211ca:	04 7b       	add	#4,r11

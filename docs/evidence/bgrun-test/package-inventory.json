@@ -1,0 +1,34 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Run reader, Dead or Alive 2: two console launches (control, run reader)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "run": "Makefile.native-standalone-bgrun-test at a3dd159b5f96 (record docs/bgrun-test.md)",
+    "control": "SCI3 stage 1 as delivered (docs/sci3-stage1-result.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-CONTROL/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 (the control): the module delivered on 20 December in KUI-SCI3-Stage1-DOA2-20DEC2026-0825CST-2b6b9115bd54.zip, folder 2-SCI3, byte for byte; Makefile.native-standalone-bgrun-test KUI_BG_RUN=0 BUILD_ID=2b6b9115bd54 rebuilds it",
+      "bytes": 73556,
+      "sha256": "553b2b0bf64af7cf72cd0b73f7da66810dd25fb301426fe7ee6e2917658407cc",
+      "build": "2b6b9115bd54"
+    },
+    "2-RUNS/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the run reader: SCI3 stage 1 with KUI_BG_RUN=1 (Makefile.native-standalone-bgrun-test, docs/background-run-spec.md)",
+      "bytes": 76168,
+      "sha256": "943d3b5df28343cb5a5bef292aa1b55720c4882473490a984415efc9b3fdfaf9",
+      "build": "a3dd159b5f96"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

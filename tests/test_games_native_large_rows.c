@@ -1,0 +1,178 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* N1 (docs/cdda-sg2-plasma-study.md 7.3): the reviewed rows of programs K-UI
+ * reads in pieces, and K-UI's launch check with them (the fixture
+ * tests/test_games_native_cache.c, built with KUI_NATIVE_LARGE_ROWS).
+ * Without programs:
+ *  - each row decodes at the current detector epoch, its digest matches, its
+ *    size and CRC are a memory-fit row's of reader M, its SHA-256 the study's;
+ *    the record's image is that program's; its pool is the start-up
+ *    arithmetic from the memory-fit row's new list word W; it passes the pool
+ *    rules with the standard lease; sizes are distinct;
+ *  - a module without bit 2, or a size with no row, never enters N1; a CRC or
+ *    SHA-256 mismatch logs the line and gives the witness answer.
+ * With program paths (read in place): each program with a row has its size,
+ * CRC and SHA-256, the row's record replays on it (the stage's call) and not
+ * on the edited copy. Steps 2 and 3 (the two discoveries) are
+ * tools/native_large_rows.sh --check, run by test_games_native_large_rows.py.
+ * usage: test-games-native-large-rows [PROGRAM...] */
+#define KUI_GAMES_NATIVE_CACHE_TEST_MAIN native_cache_tests
+#include "test_games_native_cache.c"
+#include "kui/game_memory_fit.h"
+#if !defined(KUI_NATIVE_LARGE_ROWS) || !KUI_NATIVE_LARGE_ROWS || !defined(KUI_NATIVE_SG2) || !KUI_NATIVE_SG2
+#error "build with KUI_NATIVE_LARGE_ROWS=1 and KUI_NATIVE_SG2=1"
+#endif
+enum {ROWS=sizeof(native_large_rows)/sizeof(native_large_rows[0])};
+/* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4). */
+static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];} study[]={
+    {"6107181",9513816u,0x780dcabau,
+        {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
+         0x1e,0xad,0x3c,0xd5,0xb3,0x92,0xe6,0xb4,0x7d,0xad,0x1e,0x08,0x8c,0x18,0xbb,0x5f}},
+    {"T1204M",9514072u,0x3235bbf6u,
+        {0x7b,0x33,0xbd,0xd5,0xa6,0x6a,0x91,0x9d,0x8b,0x92,0x59,0x4d,0xca,0x8a,0x28,0xa3,
+         0xd5,0xb5,0xc4,0x84,0x84,0x34,0x2c,0x58,0x7c,0x0d,0x4d,0x5a,0x63,0x4d,0x60,0x37}},
+    {"T1207N",9514104u,0x0b9bd71cu,
+        {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
+         0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d}},
+};
+static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
+    const struct kui_game_vga_profile *found=NULL;
+    for(size_t i=0;i<KUI_GAME_MEMORY_FIT_COUNT;i++)
+        if(kui_game_memory_fit_profiles[i].bytes==bytes && kui_game_memory_fit_profiles[i].crc==crc) {
+            CHECK(!found);found=&kui_game_memory_fit_profiles[i];
+        }
+    return found;
+}
+static void row_tests(void) {
+    CHECK(ROWS==3u && KUI_VMU_NATIVE_RESOLUTION_DETECTOR_EPOCH==8u);
+    for(unsigned i=0;i<ROWS;i++) {
+        const struct native_large_row *row=&native_large_rows[i];
+        uint8_t d[32];struct kui_vmu_native_resolution r;
+        CHECK(get32(row->wire+16u)==KUI_VMU_NATIVE_RESOLUTION_DETECTOR_EPOCH);
+        CHECK(kui_vmu_native_resolution_cache_record_digest(row->wire,sizeof(row->wire),d) &&
+              !memcmp(d,row->digest,32u));
+        CHECK(kui_vmu_native_resolution_cache_inspect_config(row->wire,sizeof(row->wire),&r));
+        /* The study's program, in its order. */
+        CHECK(row->bytes==study[i].bytes && row->crc==study[i].crc && !memcmp(row->sha256,study[i].sha256,32u));
+        const struct kui_game_vga_profile *fit=fit_row(row->bytes,row->crc);
+        CHECK(fit && !strcmp(fit->product,study[i].product) && fit->count==6u);
+        CHECK(r.driver.image_bytes==row->bytes && r.driver.load_address==KUI_RETAIL_EXEC_ADDRESS &&
+              !memcmp(r.driver.image_sha256,row->sha256,32u));
+        /* W: the memory-fit row's padding pair; the pool the start-up
+         * computes from it, to the end of main RAM. */
+        CHECK(fit->edits[3].offset==fit->edits[2].offset+2u &&
+              fit->edits[2].expected==0x0900u && fit->edits[3].expected==0x0900u);
+        const uint32_t w=(uint32_t)fit->edits[3].replacement<<16|fit->edits[2].replacement;
+        CHECK(r.call.entry_begin==w+32u && r.call.entry_bytes==UINT32_C(0x8d000000)-w-32u);
+        /* The pool rules with the standard lease, and an initializer. */
+        const uint32_t lease=KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES;
+        CHECK(!kui_vmu_native_pool_overlaps_program(&r) && !native_cache_pool_small(lease,&r) &&
+              !kui_vmu_native_pool_meets_stage(lease,&r));
+        CHECK(r.heap.family!=KUI_VMU_NATIVE_HEAP_ARENA && r.heap.initializer_slot);
+        for(unsigned k=0;k<i;k++)CHECK(native_large_rows[k].bytes!=row->bytes);
+        printf("row %u: %s %u bytes, CRC %08X, pool %08X+%u, digest %02x%02x%02x%02x...\n",i,fit->product,
+            (unsigned)row->bytes,(unsigned)row->crc,(unsigned)r.call.entry_begin,(unsigned)r.call.entry_bytes,
+            row->digest[0],row->digest[1],row->digest[2],row->digest[3]);
+    }
+}
+/* The last four bytes of a buffer, set so that its CRC-32 is crc. */
+static void force_crc(uint8_t *p,size_t n,uint32_t crc) {
+    static uint32_t table[256];
+    for(unsigned i=0;i<256u;i++) {
+        uint32_t v=i;for(unsigned b=0;b<8u;b++)v=(v>>1)^(UINT32_C(0xedb88320)&(0u-(v&1u)));table[i]=v;
+    }
+    uint32_t r=~crc;uint8_t index[4];
+    for(int k=3;k>=0;k--) {
+        unsigned i=0;while((table[i]>>24)!=(r>>24))++i;
+        index[k]=(uint8_t)i;r=(r^table[i])<<8;
+    }
+    uint32_t state=~kui_crc32(0u,p,n-4u);
+    for(unsigned k=0;k<4u;k++) {
+        p[n-4u+k]=(uint8_t)((state^index[k])&0xffu);state=(state>>8)^table[index[k]];
+    }
+    CHECK(kui_crc32(0u,p,n)==crc);
+}
+/* One launch of a program the launcher cannot hold (as large_launch), with
+ * the extension word's bits (none: no word). */
+static enum native_cache_result rows_launch(const uint8_t *boot,size_t bytes,bool word,uint32_t bits,
+    struct native_cache_source_proof *proof) {
+    /* A combined module with its seed off the word's place (rule_module). */
+    rule_module(boot,bytes,false,0u);
+    if(word) {
+        const uint8_t entry[16]={'K','U','I','X','R','L','0','2',1,0,0,0,
+            (uint8_t)bits,(uint8_t)(bits>>8),(uint8_t)(bits>>16),(uint8_t)(bits>>24)};
+        memcpy(module+KUI_NATIVE_EXTENSION_OFFSET,entry,sizeof(entry));
+    }
+    memcpy(before,module,sizeof(module));package.info.crc32=kui_crc32(0,module,sizeof(module));
+    io.allocation_at=1u;log_used=0u;log_text[0]=0;
+    bool standalone=true;*proof=(struct native_cache_source_proof){0};
+    enum native_cache_result result=native_cache_prepare(&game,&map,true,KUI_RETAIL_READER_ASYNC,false,
+        &package,"/Games/Large",false,logger,cancelled,proof,&standalone);
+    CHECK(!standalone && !memcmp(module,before,sizeof(module)) && io.opens==io.closed);
+    CHECK(!io.writes && !io.renames && !io.builds && !io.replays && !io.extent_calls && !io.source_sha_calls);
+    return result;
+}
+static void entry_tests(void) {
+    const struct native_large_row *row=&native_large_rows[0];
+    uint8_t *boot=malloc(row->bytes+2u);CHECK(boot);
+    for(size_t i=0;i<row->bytes+2u;i++)boot[i]=(uint8_t)(i*37u+(i>>9)+5u);
+    CHECK(!witness_anywhere(boot,row->bytes+2u));
+    char line[96];
+    snprintf(line,sizeof(line),"Native reader: this %u-byte program is not the reviewed one",(unsigned)row->bytes);
+    struct native_cache_source_proof proof;
+    /* The row's size, another CRC: bit 2 logs the line and gives the
+     * witness answer; no word, or a word without bit 2, never enters N1. */
+    const struct {bool word;uint32_t bits;bool entered;} modules[]={
+        {true,KUI_NATIVE_LARGE_ROWS_BIT,true},{true,KUI_NATIVE_LARGE_ROWS_BIT|KUI_NATIVE_AIRFORCE_BIT,true},
+        {false,0u,false},{true,KUI_NATIVE_AIRFORCE_BIT,false},{true,0u,false}};
+    for(unsigned k=0;k<sizeof(modules)/sizeof(modules[0]);k++) {
+        CHECK(rows_launch(boot,row->bytes,modules[k].word,modules[k].bits,&proof)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(proof.crc_known && !proof.complete && proof.crc32==kui_crc32(0u,boot,row->bytes));
+        CHECK(io.reads==(row->bytes+16u*2048u-1u)/(16u*2048u));
+        CHECK(logged(line)==modules[k].entered);
+        CHECK(!strstr(log_text,"reviewed record"));
+    }
+    /* A size with no row: never entered. */
+    CHECK(rows_launch(boot,row->bytes+2u,true,KUI_NATIVE_LARGE_ROWS_BIT,&proof)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(proof.crc_known && !proof.complete && !strstr(log_text,"reviewed"));
+    /* The row's size and CRC, another SHA-256: the line, the witness answer. */
+    force_crc(boot,row->bytes,row->crc);
+    CHECK(rows_launch(boot,row->bytes,true,KUI_NATIVE_LARGE_ROWS_BIT,&proof)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(proof.crc_known && !proof.complete && proof.crc32==row->crc && logged(line));
+    /* And with the Maple witness in it: the witness answer is UNCHECKED. */
+    witness_plant(boot,0x53cu);force_crc(boot,row->bytes,row->crc);
+    CHECK(rows_launch(boot,row->bytes,true,KUI_NATIVE_LARGE_ROWS_BIT,&proof)==NATIVE_CACHE_UNCHECKED);
+    CHECK(proof.crc32==row->crc && !proof.complete && logged(line));
+    free(boot);
+    printf("N1 entry: bit 2 and the size only; a CRC or SHA-256 mismatch gives the witness answer\n");
+}
+static void program_tests(int count,char **paths) {
+    unsigned matched=0u;
+    for(int a=0;a<count;a++) {
+        FILE *f=fopen(paths[a],"rb");CHECK(f);
+        fseek(f,0,SEEK_END);long n=ftell(f);rewind(f);
+        uint8_t *boot=malloc((size_t)n),*edited=malloc((size_t)n);
+        CHECK(boot && edited && fread(boot,1,(size_t)n,f)==(size_t)n);fclose(f);
+        const struct native_large_row *row=NULL;
+        for(unsigned i=0;i<ROWS;i++)if(native_large_rows[i].bytes==(uint32_t)n)row=&native_large_rows[i];
+        if(!row) {printf("%s: no row\n",paths[a]);free(boot);free(edited);continue;}
+        uint8_t sha[32];digest(boot,(size_t)n,sha);
+        CHECK(kui_crc32(0u,boot,(size_t)n)==row->crc && !memcmp(sha,row->sha256,32u));
+        struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,(size_t)n,KUI_RETAIL_EXEC_ADDRESS,row->wire,
+            sizeof(row->wire),row->digest,&out));
+        uint8_t wire[1024];CHECK(kui_vmu_native_resolution_cache_encode(&out,wire,sizeof(wire)) &&
+            !memcmp(wire,row->wire,sizeof(wire)));
+        memcpy(edited,boot,(size_t)n);
+        CHECK(kui_game_memory_fit_apply(fit_row(row->bytes,row->crc),edited,(uint32_t)n,row->crc));
+        CHECK(!kui_vmu_native_resolution_cache_replay(edited,(size_t)n,KUI_RETAIL_EXEC_ADDRESS,row->wire,
+            sizeof(row->wire),row->digest,&out));
+        printf("%s: size, CRC and SHA-256 match; the record replays on it, not on the edited copy\n",paths[a]);
+        ++matched;free(boot);free(edited);
+    }
+    if(count)printf("%u program(s) with a row\n",matched);
+}
+int main(int argc,char **argv) {
+    row_tests();entry_tests();program_tests(argc-1,argv+1);
+    printf("test_games_native_large_rows: pass\n");
+    return 0;
+}

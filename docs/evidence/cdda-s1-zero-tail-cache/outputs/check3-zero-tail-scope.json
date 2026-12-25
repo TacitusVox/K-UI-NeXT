@@ -1,0 +1,52 @@
+{
+  "elf_sha256": "6464d1aaa47349d071c579e28ade1ad61307fd6e7bdfd54a711e5f061b11941f",
+  "extent_scope": {
+    "actual_instruction_model_cases": 6144,
+    "bytes": 140,
+    "entry": "0x8ce241c0",
+    "mutation_rejections": 20
+  },
+  "old": {
+    "elf_sha256": "084df180119a86f2e9d45c1404a55d399f1b7ab965823ef74749db80f290b54a",
+    "marker_absent": true,
+    "select": {
+      "calls": "_kui_vmu_native_program_zero_tail",
+      "proof_literals_outside_scope": null,
+      "select": "0x8ce016b8",
+      "select_bytes": 144,
+      "target": "0x8ce0d370"
+    }
+  },
+  "select": {
+    "calls": "_kui_vmu_native_cached_zero_tail",
+    "proof_literals_outside_scope": 0,
+    "select": "0x8ce016b8",
+    "select_bytes": 144,
+    "target": "0x8ce2424c"
+  },
+  "status": "PASS",
+  "zero_tail_scope": {
+    "actual_instruction_model_cases": 6144,
+    "arguments_forwarded_unchanged": 4,
+    "bytes": 140,
+    "cache_write_nops": [
+      8,
+      8
+    ],
+    "callee_preserved_integer_frame_bytes": 12,
+    "complete_linked_assembly_pinned": true,
+    "console_speed_verified": false,
+    "eligible_entry_ccr": "0x100",
+    "enabled": true,
+    "entry": "0x8ce2424c",
+    "full_ram_purge_bytes": 16777216,
+    "mutation_rejections": 20,
+    "operand_cache_restored_off": true,
+    "other_ccr_profiles_unchanged": true,
+    "output_writes": 0,
+    "proof": "_kui_vmu_native_program_zero_tail",
+    "proof_address": "0x8ce0d370",
+    "proof_ccr": "0x101",
+    "same_code_as_extent_scope": true
+  }
+}

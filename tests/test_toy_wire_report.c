@@ -110,6 +110,12 @@ struct kui_toy_cdda_mail kui_toy_cdda_mail;
 #include "kui/toy_cdda_output.h"
 struct kui_toy_cdda_output kui_toy_cdda_output;
 #endif
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 9: the worker's four run counters, which the
+ * report's last row writes. */
+static uint32_t run_counts[4];
+const uint32_t *kui_toy_cdda_run_counts(void) { return run_counts; }
+#endif
 #include "toy_suite_report_save.inc"
 
 #if KUI_TOY_WIRE_ANY

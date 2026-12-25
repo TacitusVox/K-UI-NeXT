@@ -1,0 +1,13 @@
+reader_inputs_sha256 in config/distribution.json, by commit (tools/stage_distribution.py --print-reader-inputs equals the pin at each pin commit)
+847986ed  b09e5b5ffd75b70b5e0dd26ebb0f8464b9cb8fa5193ea5690e895a56270c95f6  base (combined round)
+e451460d  b09e5b5f... (stale)                                              commit 1: reader M's switch
+c276be10  df0004929a1b7cd25a310e0b08b12e7ee015f3a4bea95bc4dd557d66b410bf54  pin after commit 1
+9a07b12f  df000492... (stale)                                              commit 3: N1, switch off
+11c2144f  f6cbd42dc57c186c0d16ff0ef47cab75bbc01b76ef7716a101a88700a33c9672  pin after commit 3
+c32612fe  f6cbd42d... (stale)                                              commit 4: N1 on, trial rows
+6e6ba115  b69112361c34d0d653948a9fedbd75edbb0d59c97d8f774b15784ead64df7ac3  pin after commit 4 (the K-UI build)
+9d45ffeb  b69112361c34d0d653948a9fedbd75edbb0d59c97d8f774b15784ead64df7ac3  printed at the docs commit
+Before each pin, the twelve accepted readers and M were rebuilt byte for byte (reader-builds-c1/c3/c4.txt).
+reader-builds-c3.txt ran at 6b1eb102, and reader-builds-c4.txt at 60b47db9. Both are earlier spellings
+of commits 3 and 4 before the history was rewritten. Their trees differ from 9a07b12f and c32612fe only in
+tests/test_games_native_witness.py and config/distribution.json, and neither is read when a reader is built.

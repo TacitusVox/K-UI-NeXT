@@ -1,0 +1,26 @@
+$ python3 tests/test_stage_hook_putback.py --build build/new
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+rc=0
+$ python3 tests/test_stage_tv60.py --build build/new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4FC8
+rc=0
+$ python3 tests/test_stage_memory_fit.py --build build/new
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED4FC8
+rc=0
+$ python3 tests/test_stage_low_keep.py --build build/new
+  File "/home/user/K-UI-NeXT/tests/test_stage_hook_putback.py", line 183, in require
+    raise AssertionError(message)
+AssertionError: stage main order is not CRC, clear, VGA, TV, (memory fit), low keep: ([954], 1029, [1120, 1554, 1344, 1355], 1744)
+rc=1
+$ python3 tests/test_stage_distribution.py
+Ran 7 tests in 0.296s
+
+OK
+rc=0
+$ python3 docs/evidence/cdda-unreal-round-2/stack_depth.py build/new
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+rc=0

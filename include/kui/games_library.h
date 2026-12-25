@@ -7,6 +7,10 @@
 #include "kui/games_metadata.h"
 #include "kui/games_identity.h"
 
+/* Only existing catalogue entries can be retried from the latest report.
+ * Look in the two possible containing catalogues without walking the card. */
+bool kui_games_library_retry_entry(const char *path,struct kui_games_entry *entry,
+    kui_log_fn log,kui_cancel_fn cancel);
 /* Resolve a presented member's exact Disc 1 using only resident catalogue
  * records. Missing or ambiguous families fall back to per-image media. */
 bool kui_games_library_media_member(const struct kui_games_entry *entry,unsigned member,char path[KUI_GAMES_FILE_CAP]);
@@ -30,8 +34,12 @@ bool kui_games_library_find_query(const char *root,const char *group,const char 
     const struct kui_games_query *,unsigned *offset,kui_log_fn,kui_cancel_fn);
 bool kui_games_library_jump_query(const char *root,const char *group,char letter,
     const struct kui_games_query *,unsigned *offset,kui_log_fn,kui_cancel_fn);
+bool kui_games_library_step_query(const char *root,const char *group,const struct kui_games_query *,
+    unsigned from,bool forward,unsigned *offset,kui_log_fn,kui_cancel_fn);
 bool kui_games_library_get_edit(const char *root,const char *group,const char *path,
     struct kui_games_library_edit *,kui_log_fn);
+bool kui_games_library_save_edit(const char *root,const char *group,const char *path,
+    const struct kui_games_library_edit *,kui_log_fn,kui_cancel_fn,bool *full);
 bool kui_games_library_set_edit(const char *root,const char *group,const char *path,
     const struct kui_games_library_edit *,kui_log_fn,kui_cancel_fn);
 /* Expensive, explicit selected-image verification. Never called by a scan.
@@ -68,6 +76,9 @@ bool kui_games_library_session_request(const char *root,const char *path,
  * failed replacement preserves the previous complete RAM catalogue. Only
  * KUI/games-library is written (the existing view helper may save its view). */
 bool kui_games_library_scan(const char *root,bool rebuild,kui_log_fn log,kui_cancel_fn cancel);
+/* Explicit GUI refresh. Under /Games, update its catalogue before the
+ * current folder so the child is saved against the new parent generation. */
+bool kui_games_library_refresh(const char *root,kui_log_fn log,kui_cancel_fn cancel);
 /* Drop RAM only (storage switch, launch, memory reclamation). */
 void kui_games_library_clear(void);
 /* RAM-only readiness check, including after a stopped replacement scan. */

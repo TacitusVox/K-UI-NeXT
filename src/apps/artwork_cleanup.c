@@ -4,6 +4,8 @@
 #include "kui/games_covers.h"
 #include "kui/games_media_storage.h"
 #include "kui/games_metadata.h"
+#include "kui/games_storage.h"
+#include "kui/media.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -43,6 +45,56 @@ static bool key_from_name(const char *name,char key[33]) {
         key[i]=(char)c;
     }
     key[32]=0;
+    return true;
+}
+static int by_size(const void *a,const void *b) {
+    uint32_t x=*(const uint32_t *)a,y=*(const uint32_t *)b;
+    return (x>y)-(x<y);
+}
+/* One sequential directory walk avoids release lookups for unique files.
+ * Equal length only suggests candidates. Never use this hint to unlink. */
+bool kui_media_size_inventory(uint32_t **sizes,unsigned *count,kui_cancel_fn cancel) {
+    if(!sizes || !count) return false;
+    *sizes=NULL;
+    *count=0;
+    if((cancel && cancel()) || kui_media_read_cache_active()) return false;
+    DIR dir;
+    FRESULT r=f_opendir(&dir,"0:/KUI/media");
+    if(absent(r)) return true;
+    if(r!=FR_OK) return false;
+    FILINFO info;
+    const unsigned limit=4u*KUI_GAMES_SCAN_MAX;
+    unsigned used=0,capacity=0;
+    uint32_t *items=NULL;
+    bool interrupted=false;
+    while((r=f_readdir(&dir,&info))==FR_OK && info.fname[0]) {
+        if(cancel && cancel()) {interrupted=true;break;}
+        char key[33];
+        if((info.fattrib&AM_DIR) || info.fsize!=(uint32_t)info.fsize || !key_from_name(info.fname,key) ||
+            !(extension(info.fname,".kdm") || extension(info.fname,".pdf") ||
+              extension(info.fname,".kpv") || extension(info.fname,".kp2"))) continue;
+        if(used==capacity) {
+            unsigned next=capacity?2u*capacity:64u;
+            if(next>limit) next=limit;
+            if(next==capacity) break;
+            uint32_t *more=realloc(items,next*sizeof(*items));
+            if(!more) break;
+            items=more;
+            capacity=next;
+        }
+        items[used++]=(uint32_t)info.fsize;
+    }
+    bool ok=f_closedir(&dir)==FR_OK && r==FR_OK && !interrupted && !(cancel && cancel());
+    /* On a capacity or allocation stop, discard the incomplete hint. */
+    if(!ok || info.fname[0] || used<2) {free(items);return ok;}
+    qsort(items,used,sizeof(*items),by_size);
+    for(unsigned i=0;i<used;) {
+        unsigned first=i++;
+        while(i<used && items[i]==items[first]) ++i;
+        if(i-first>1) items[(*count)++]=items[first];
+    }
+    if(*count) *sizes=items;
+    else free(items);
     return true;
 }
 static bool append(struct inventory *list,const char key[33]) {
@@ -98,6 +150,15 @@ static bool download_inventory(struct inventory *list,struct kui_sha256 *stamp,b
     }
     return f_closedir(&dir)==FR_OK && r==FR_OK && ok;
 }
+/* FatFs starts from the first directory entry for every absolute open.
+ * Reuse only path lookups within this walk. Read the reference records
+ * themselves from the card, even if another selector has the same target. */
+static FRESULT open_reference(FIL *file,const char *path) {
+    kui_games_storage_lookup_begin();
+    FRESULT r=f_open(file,path,FA_READ);
+    kui_games_storage_lookup_end();
+    return r;
+}
 static bool links(struct inventory *list) {
     DIR dir;
     FRESULT r=f_opendir(&dir,KUI_DOWNLOADED_COVERS);
@@ -113,7 +174,7 @@ static bool links(struct inventory *list) {
         char path[NATIVE_PATH_CAP];
         snprintf(path,sizeof(path),"%s/%s.%s",KUI_DOWNLOADED_COVERS,key,overlay?"kcu":"kct");
         FIL file;
-        r=f_open(&file,path,FA_READ);
+        r=open_reference(&file,path);
         if(r!=FR_OK) break;
         r=kui_games_cover_reference_keys(&file,overlay,refs);
         if(f_close(&file)!=FR_OK) r=FR_DISK_ERR;
@@ -132,7 +193,7 @@ static void mark_assignment(void *ctx,const char *path) {
             key_from_name(path+sizeof(prefix)-1,key) &&
             (extension(path,".png") || extension(path,".kct"))) mark(ctx,key);
 }
-static bool selector_bases(struct inventory *list,const char *folder) {
+static bool selector_bases(struct inventory *list,const char *folder,kui_download_record_fn visit,void *ctx) {
     DIR dir;
     FRESULT r=f_opendir(&dir,folder);
     if(absent(r)) return true;
@@ -144,11 +205,14 @@ static bool selector_bases(struct inventory *list,const char *folder) {
         if((info.fattrib & AM_DIR) || info.fsize<KUI_COVER_HEADER_BYTES ||
                 !(extension(info.fname,".kcv") || extension(info.fname,".kcb") ||
                   extension(info.fname,".kcd"))) continue;
+        /* Cleanup must protect backups and in-flight versions too. Only
+         * primary download records can identify a previous installation. */
+        if(visit && (info.fsize!=KUI_COVER_HEADER_BYTES || !extension(info.fname,".kcv"))) continue;
         char path[sizeof(KUI_GAMES_COVERS_FOLDER "/by-path/")+FF_MAX_LFN];
         int len=snprintf(path,sizeof(path),"%s/%s",folder,info.fname);
         if(len<0 || (size_t)len>=sizeof(path)) {ok=false;break;}
         FIL file;
-        r=f_open(&file,path,FA_READ);
+        r=open_reference(&file,path);
         if(r!=FR_OK) break;
         uint8_t header[KUI_COVER_HEADER_BYTES];
         UINT got=0;
@@ -157,10 +221,21 @@ static bool selector_bases(struct inventory *list,const char *folder) {
         if(r!=FR_OK) break;
         struct kui_cover_record record;
         char key[33];
-        if(kui_cover_header_decode(&record,header) && kui_games_media_key(record.gdi_path,key))
-            mark(list,key);
+        if(kui_cover_header_decode(&record,header) && kui_games_media_key(record.gdi_path,key)) {
+            if(!visit) mark(list,key);
+            else if(record.source==KUI_COVER_SOURCE_DOWNLOAD) visit(ctx,&record,key);
+        }
     }
     return f_closedir(&dir)==FR_OK && r==FR_OK && ok;
+}
+bool kui_artwork_visit_downloads(kui_download_record_fn visit,void *ctx,kui_cancel_fn cancel) {
+    struct inventory walk={.cancel=cancel};
+    if(!visit || kui_media_read_cache_active()) return false;
+    kui_games_storage_lookup_discard();
+    bool ok=selector_bases(&walk,KUI_GAMES_COVERS_FOLDER,visit,ctx) &&
+        selector_bases(&walk,KUI_GAMES_COVERS_FOLDER "/by-path",visit,ctx);
+    kui_games_storage_lookup_discard();
+    return ok && !stopped(&walk);
 }
 /* A short or torn cache record is a miss. One fixed-size optional record. */
 static bool already_clean(const uint8_t expected[36]) {
@@ -222,12 +297,17 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
     unsigned count=0;
     struct inventory list={.cancel=cancel};
     uint8_t stamp[36];
-    bool ok=scan_stamp(&list,stamp,true);
+    bool ok=!kui_media_read_cache_active() && scan_stamp(&list,stamp,true);
     if(ok && list.count && !already_clean(stamp)) {
         qsort(list.files,list.count,sizeof(*list.files),by_key);
+        /* Start cold, independent of earlier Games lookups. Drop the walk's
+         * scratch on every exit, before verifying or removing any pixels. */
+        kui_games_storage_lookup_discard();
         ok=links(&list) && kui_games_metadata_visit_covers(mark_assignment,&list) &&
-            selector_bases(&list,KUI_GAMES_COVERS_FOLDER) &&
-            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path") && sweep(&list,&count);
+            selector_bases(&list,KUI_GAMES_COVERS_FOLDER,NULL,NULL) &&
+            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path",NULL,NULL);
+        kui_games_storage_lookup_discard();
+        if(ok) ok=sweep(&list,&count);
         /* Record the actual remaining directory after unlinking. Verifying the
          * unchanged inventory on later scans costs no native-pixel reads. */
         if(ok && count) ok=scan_stamp(&list,stamp,false);

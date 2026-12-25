@@ -152,7 +152,7 @@ void retail_display_line(const char *text) {
 #if !(KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC))
     if(row>444) row=124;
 #endif
-#if !(KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
+#if !((KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
     for(unsigned y=row;y<row+RETAIL_LINE_PITCH;y++)
         for(unsigned a=16;a<624;a++) frame[y*stride+a]=0x0864;
 #endif
@@ -198,7 +198,7 @@ void retail_display_line(const char *text) {
                         frame[(row+y*2+dy)*stride+x+a*2+dx]=0xffff;
 #endif
 #else
-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
+#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
         /* This terminal's fixed labels and hex rows contain only ASCII
          * letters, digits and spaces; no title or external string is drawn. */
         if(c>='a')c-=32;
@@ -209,7 +209,7 @@ void retail_display_line(const char *text) {
 #endif
         for(unsigned y=0;y<7;y++) {
             unsigned bits=n>=0?glyph_row((unsigned)n,y):
-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
+#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
                 /* This stopped profile prints only letters, digits and
                  * spaces. Keep its fixed diagnostic pixels unchanged. */
                 0;
@@ -219,7 +219,7 @@ void retail_display_line(const char *text) {
                 c=='/'?1u<<(y<5?y:4):0;
 #endif
             for(unsigned a=0;a<5;a++) if(bits&(16u>>a))
-#if KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)
+#if (KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
             {
                 /* x starts at20 and advances12; every doubled glyph column
                  * is a naturally aligned pair of RGB565 pixels. Preserve
@@ -382,7 +382,8 @@ void retail_display_values(const char *legend,const uint32_t *values,unsigned co
     *next = 0; retail_display_line(out);
 #else
     char out[50]; unsigned n=0;
-#if KUI_NATIVE_OCRAM_BOOTSTRAP
+#if KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_BG_INTRO
+    /* An empty legend draws no line (the intro recorder's ring page). */
     if(*legend)
 #endif
         retail_display_line(legend);

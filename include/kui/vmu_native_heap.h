@@ -27,6 +27,72 @@
 #else
 #define KUI_VMU_NATIVE_HEAP_IS_V201(family) 0
 #endif
+/* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): the direct
+ * allocator of the pd 1.07 programs, with its own code shape (allocate
+ * +0xAA, release +0x166 at 2 mod 4) and its own pool rounding: begin is
+ * (R4+32)&~31, not (R4+31)&~31, and bytes is R5. No dispatch cell or table.
+ * Only KUI_NATIVE_PD107 builds know it. */
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+#if !(defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201)
+#error "KUI_NATIVE_PD107 needs KUI_NATIVE_HEAP_V201 (docs/cdda-early-sdk-pd107-spec.md 3)"
+#endif
+#define KUI_VMU_NATIVE_HEAP_V101 7u
+#define KUI_VMU_NATIVE_HEAP_LAYOUT_V101 4u
+#define KUI_VMU_NATIVE_HEAP_IS_V101(family) ((family)==KUI_VMU_NATIVE_HEAP_V101)
+/* The pool an initializer call makes from its R4: (R4+31)&~31, or 1.01's
+ * (R4+32)&~31. Bytes are R5 for both (the call proof admits only 32-byte
+ * multiples). The call record keeps the R4 and R5 the call passes. */
+#define KUI_VMU_NATIVE_HEAP_POOL_BEGIN(family,r4) \
+    ((KUI_VMU_NATIVE_HEAP_IS_V101(family)?(r4)+32u:(r4)+31u)&~31u)
+/* The initializer offset of the direct allocators' three identity literals
+ * (begin, begin copy, bytes): 1.35's at +0x14C, 1.01's at +0x148. */
+#define KUI_VMU_NATIVE_HEAP_IDENTITY_AT(family) (KUI_VMU_NATIVE_HEAP_IS_V101(family)?0x148u:0x14cu)
+/* The release entry's address mod 4: 2 for 1.01, else 0 (the initializer
+ * is 0 mod 4 for every family). */
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(family) (KUI_VMU_NATIVE_HEAP_IS_V101(family)?2u:0u)
+/* A direct allocator: no dispatch cell or table (1.35, and 1.01). */
+#define KUI_VMU_NATIVE_HEAP_IS_DIRECT(family) \
+    ((family)==KUI_VMU_NATIVE_HEAP_DIRECT32 || KUI_VMU_NATIVE_HEAP_IS_V101(family))
+#else
+/* Without the switch, today's expressions. */
+#define KUI_VMU_NATIVE_HEAP_IS_V101(family) 0
+#define KUI_VMU_NATIVE_HEAP_POOL_BEGIN(family,r4) (((r4)+31u)&~31u)
+#define KUI_VMU_NATIVE_HEAP_IDENTITY_AT(family) 0x14cu
+#define KUI_VMU_NATIVE_HEAP_IS_DIRECT(family) ((family)==KUI_VMU_NATIVE_HEAP_DIRECT32)
+#endif
+/* pd 1.07's RAM-end tolerance (docs/cdda-early-sdk-pd107-round-3-spec.md
+ * 3.2, 3.5, 3.6). The five programs' start-up code makes R4+R5 = 0D000000;
+ * syMalloc 1.01 begins at R4+32 and keeps R5 bytes, so its pool ends at
+ * exactly 0D000020, its last 32-byte unit past main RAM. Only the CD music
+ * reader's stage, worker and entry know it (recipe flag TOY_PD107_RAM_END):
+ * - KUI_VMU_NATIVE_HEAP_RAM_END_POOL: such a pool, family 7 only, with the
+ *   bytes it keeps (R5) and an allowed alias. Nothing beyond 1.01's own 32
+ *   bytes is admitted.
+ * - KUI_VMU_NATIVE_HEAP_POOL_SPAN: a pool's span check, the file's own
+ *   span(begin,bytes), or this rule and the span to the end of RAM
+ *   (bytes-32). The allocator's bytes stay R5 everywhere else.
+ * - The release check's two bounds: a released payload past 0D000000, and a
+ *   free node at or past it, refuse (the body reads through an unbounded
+ *   read; for every pool in RAM, end<=0D000000 already refuses them).
+ * Without the switch each site's macro is today's expression. */
+#if defined(KUI_NATIVE_PD107_RAM_END) && KUI_NATIVE_PD107_RAM_END
+#if !(defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107)
+#error "KUI_NATIVE_PD107_RAM_END needs KUI_NATIVE_PD107 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3)"
+#endif
+#define KUI_VMU_NATIVE_HEAP_RAM_END_POOL(family,begin,bytes) \
+    (KUI_VMU_NATIVE_HEAP_IS_V101(family) && (bytes)>=64u && \
+     ((begin)&UINT32_C(0x1fffffff))<UINT32_C(0x0d000000) && \
+     (bytes)==UINT32_C(0x0d000020)-((begin)&UINT32_C(0x1fffffff)))
+#define KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,family,begin,bytes) \
+    (span(begin,bytes) || \
+     (KUI_VMU_NATIVE_HEAP_RAM_END_POOL(family,begin,bytes) && span(begin,(bytes)-32u)))
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PAST_RAM(at) (at)>UINT32_C(0x0d000000) ||
+#define KUI_VMU_NATIVE_HEAP_NODE_PAST_RAM(at) (at)>=UINT32_C(0x0d000000) ||
+#else
+#define KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,family,begin,bytes) span(begin,bytes)
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PAST_RAM(at)
+#define KUI_VMU_NATIVE_HEAP_NODE_PAST_RAM(at)
+#endif
 #define KUI_VMU_NATIVE_HEAP_FREE_LIMIT 1024u
 enum kui_vmu_native_heap_result {
     KUI_VMU_NATIVE_HEAP_NONE=0, KUI_VMU_NATIVE_HEAP_FOUND=1,
@@ -94,6 +160,61 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *,size_t,uint32_t base,
     const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
 /* Whether an image is one of the listed ones (for K-UI's log line only). */
 bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* docs/cdda-f1-later-round-2-spec.md 3.3: whether an image is one of the
+ * listed call rows, a reviewed second heap start with no data word below
+ * either slot. K-UI's launch check asks the reader's bit 24 for it. */
+bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes);
+#endif
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+/* docs/cdda-f1-later-round-2b-spec.md 3.2: whether an image is one of the
+ * DIRECT32 restart rows. K-UI's launch check asks the reader's bit 22. */
+bool kui_vmu_native_heap_restart_direct_image(const uint8_t sha256[32],uint32_t image_bytes);
+/* 3.3: Roadsters' routine rows: one slot, loaded by the start-up call and by
+ * the restart routine. The call is the ordinary proof's with the routine's
+ * load excused; the routine is proved by its form and its pool. */
+bool kui_vmu_native_heap_restart_routine(const void *image,size_t n,const uint8_t sha256[32],
+    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out);
+#endif
+/* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
+ * the listed images (size and SHA-256), whose start-up call the ordinary
+ * proof above cannot read, a row names the call's load, its JSR and the
+ * pool. The row is given only where the ordinary proof finds no call
+ * (call_discover returns exactly 0), the slot and its one PC-relative load
+ * are the ordinary proof's, the call is the plain form within 16 bytes of
+ * the load, and the pool lies in main RAM. The reader's hook compares the
+ * game's real call with the record before any lease. */
+bool kui_vmu_native_heap_start_row(const void *image,size_t n,
+    const uint8_t sha256[32],const struct kui_vmu_native_heap *h,
+    struct kui_vmu_native_heap_call *out);
+/* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
+bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
+    uint32_t image_bytes);
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+/* Exact whole-image identity of Marionette Handler 2's reviewed start row.
+ * Its JSR reaches the initializer via a JMP. Each literal has one load. */
+bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes);
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
+ * executable K-UI proves for a listed file, in place of the whole file. */
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+/* docs/cdda-s2-prefix-sha-spec.md 3.2: the same answer, with the prefix's
+ * SHA-256 resumed from the whole-file pass's 64 KiB states (marks, made
+ * from this image by kui_sha256_prefix_hash). */
+struct kui_sha256_prefix;
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,
+    const struct kui_sha256_prefix *marks,size_t *out);
+#else
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+/* A whole size only selects candidates. A replay must match both sizes
+ * and the executable digest in the same reviewed row. */
+bool kui_vmu_native_heap_start_row_whole(size_t n);
+bool kui_vmu_native_heap_start_row_prefix(size_t whole,const uint8_t sha256[32],size_t bytes);
+#endif
+#endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
  * discover above, for family 5 only. K-UI runs it only when the reader
@@ -101,10 +222,38 @@ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_
 enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
     const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): the same answers
+ * as discover above, for family 7 only. K-UI runs it only when the reader
+ * publishes bit 28 and the plain and 2.01 scans find no allocator. */
+enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v101(
+    const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
+/* A syMalloc 1.01 start-up call through the wrapper form
+ * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3): the call is not the
+ * plain form 2 to 16 bytes after the load. A direct family-7 call, and a
+ * start-up row's, answer no. For K-UI's launch check only. */
+static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_native_heap *heap,
+    const struct kui_vmu_native_heap_call *call) {
+    return KUI_VMU_NATIVE_HEAP_IS_V101(heap->family) &&
+        (call->call<call->load || call->call-call->load>16u);
+}
+#endif
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif
-/* One reviewed startup clears the complete arena immediately before this
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+/* docs/cdda-early-sdk-leftovers-spec.md 3.2: a program with two identical
+ * system start-up copies, of which it calls only the first. */
+struct kui_vmu_native_twin_start {
+    uint32_t bytes;uint8_t sha256[32];
+    uint32_t slot,call,twin_slot,twin_call,pool,pool_bytes,api_call,twin_api_call;
+};
+const struct kui_vmu_native_twin_start *kui_vmu_native_twin_start_row(
+    const uint8_t sha256[32],uint32_t image_bytes);
+bool kui_vmu_native_heap_twin_start(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out);
+#endif
+/* A reviewed startup may clear its complete arena immediately before this
  * initializer call. That clear also covers a temporary high installer. This
  * cold, immutable-image proof names its sole clear call and complete original
  * helper; it does not authorize omitting any game bytes from the clear. The
@@ -147,6 +296,15 @@ bool kui_vmu_native_heap_fixed_plan(const void *image,size_t n,const uint8_t sha
 bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
     struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_fixed_hook *hook);
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* Round B1 (docs/cdda-b1-build-spec.md 2, 4): the same checks, arguments and
+ * results for six programs that do link an SDK allocator, whose own pool is
+ * too small for a lease. A separate table: neither function answers for the
+ * other's programs. */
+bool kui_vmu_native_heap_b1_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+    struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_fixed_hook *hook);
+#endif
 
 /* The caller must exclude allocator mutation across the entire check; the
  * reader must return cached owner state coherently, without changing it.

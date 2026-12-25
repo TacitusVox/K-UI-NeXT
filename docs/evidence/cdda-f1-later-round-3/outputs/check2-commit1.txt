@@ -1,0 +1,10 @@
+off build:  815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267
+recorded:   815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267
+PASS switch off: byte-identical to ccc4bb8af0f3
+reader compile lines for vmu_native_heap.c in the off build: 2
+compile lines in all (reader and K-UI): 4
+  src/core/vmu_native_heap.c -> build/f3-off/native/src/core/vmu_native_heap.o: equal (60123 bytes)
+  src/core/vmu_native_heap.c -> build/f3-off/stage/src/core/vmu_native_heap.o: equal (61312 bytes)
+  src/core/vmu_native_heap.c -> build/dc/src/core/vmu_native_heap.o: equal (83743 bytes)
+  src/apps/games_retail.c -> build/dc/src/apps/games_retail.o: equal (455253 bytes)
+PASS preprocessed without the switch: equal to 8eec1e9b's in 4 of 4

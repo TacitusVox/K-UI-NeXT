@@ -75,12 +75,17 @@ TOY_CDDA_PICKUP ?= 0
 # this reader only clears and reads, become stand-ins of 20 and 96 bytes. No
 # behaviour changes; worker only (docs/cdda-background-test-103.md).
 TOY_CDDA_SLIM ?= 0
+# Room round 2 (SHARE): the worker's chain copy and arm's list of ranges
+# share the report's 4 KiB workspace, whose three lives never overlap. Worker
+# only, on SLIM; the report still says TEST 105 (docs/cdda-room-round-2-spec.md).
+TOY_CDDA_SHARE ?= 0
 # Test 103 (PAGE): the worker's end, the map of the disc and the shared state
 # lie one 4 KiB page lower, and the page that comes free is a front page of
 # the auxiliary, for code. Every part that holds the layout's numbers gets
 # the switch, both low readers among them. No behaviour changes but one
 # start-up check of the new page (docs/cdda-background-test-103.md).
 TOY_CDDA_PAGE ?= 0
+TOY_LONG_MAP ?= 0
 # Test 104 (WHOSE): whose the stream's timer is. Between waits the timer
 # holds what the title left in it, the stream looks before every write, and
 # a timer the title has touched is let go and not taken again in the session
@@ -90,6 +95,17 @@ TOY_WIRE_WHOSE ?= 0
 # sector fails its check a second time, read whole by the low reader; after
 # three such windows in a row no window is opened (docs/cdda-edc-rule-study.md).
 TOY_WIRE_SHUT ?= 0
+# The serial route bound again (docs/cdda-sci-route-rebind-spec.md): at a
+# stream's take-over, both serial entries of the SDK's table are written
+# with the low reader's callback again where the game's SDK has filled its
+# table anew at the saved vector base. On Test 104's memory and page.
+TOY_ROUTE_REBIND ?= 0
+# The polled fixed wait (docs/cdda-no-timer-stream-study.md, section 6): on
+# Test 101's WAIT, the audio's card stream answers every byte lost inside a
+# run with the fixed wait whether or not it has a timer. Without one the wait
+# ends at the first call that passes by after its time, by the game's clock
+# (Test 79's TITLES). The movie window's stream keeps its rule.
+TOY_CDDA_WAIT_ALL ?= 0
 # The exit rules' record forms (docs/cdda-group-b-exit-study.md, "Round 1's
 # spec"): the stage replays and the worker accepts a record of exit family 12
 # to 17 that K-UI hands them, and the entry publishes which. No rule code:
@@ -97,6 +113,9 @@ TOY_WIRE_SHUT ?= 0
 # the comparison sub-builds, which are started without these variables.
 TOY_EXIT_RULE_FORMS ?= 0
 TOY_EXIT_STACK ?= 0
+TOY_GD_STOP_PAGE ?= 0
+TOY_CART_LEASE ?= 0
+TOY_EXP_LEASE ?= 0
 TOY_LEFTOVER_CLEAR ?= 0
 TOY_LOW_CHECK ?= 0
 TOY_LOW_REPAIR ?= 0
@@ -104,15 +123,102 @@ TOY_HOOK_PUTBACK ?= 0
 # docs/cdda-unreal-stack.md: the first heap call may run on a stack at the
 # top of RAM (the SCI low reader's hook, the installers and the put-back).
 TOY_TOP_STACK ?= 0
+# docs/cdda-magforce-stack-spec.md: the first heap call may also run on a
+# stack in this launch's game window, between the loaded file and the pool
+# (stage only; the SCI low hook's two second-window words are set for it).
+TOY_GAME_STACK ?= 0
+# docs/cdda-tmu2-reset-spec.md: just before bootstrap 2 the stage writes
+# FFFFFFFF to TMU2's reload and count (stage only).
+TOY_TMU2_RESET ?= 0
 TOY_HEAP_RESTART ?= 0
 TOY_DRIVER_RESTART ?= 0
 TOY_HEAP_ROUTINE ?= 0
 # docs/cdda-h2-spec.md section 5 (fix H2-A): four programs that run their
 # whole system start again; on the heap routine recipe.
 TOY_HEAP_START ?= 0
+# docs/cdda-f1-later-round-2-spec.md 3.5 to 3.7: the call rows (Rippin'
+# Riders, Snow Surfers, Spec Ops II); stage and entry only.
+TOY_HEAP_CALL ?= 0
+# docs/cdda-f1-later-round-1b-spec.md 3.5: the second family 3 start-up
+# form (Vigilante 8: Second Offense); stage, worker and entry.
+TOY_EARLY_P2_FORM2 ?= 0
+TOY_F3_TAILS ?= 0
+TOY_EARLY_P2_FORM3 ?= 0
+TOY_VIVA_START ?= 0
+# docs/cdda-viva-stack-spec.md: trial reader V′ (Viva Rock Vegas EU): its
+# memory-fit row, the stack at the top of RAM and the start row's pool size.
+TOY_VIVA_STACK ?= 0
+# docs/cdda-looney-tunes-l1-spec.md: trial reader S (Looney Tunes Space Race
+# EU): its memory-fit row, the game's first pool request 290,880 bytes smaller.
+TOY_SPACE_RACE_FIT ?= 0
+# docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
+# row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
+TOY_YAMAZAKI_FIT ?= 0
+# docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
+# is too small for a lease: the stage takes only their six reviewed arenas.
+TOY_B1_ARENA ?= 0
+TOY_DIRECT_TAIL ?= 0
+# docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
+# beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
+TOY_EXIT_J ?= 0
+TOY_R3_ROWS ?= 0
+TOY_VPOINT ?= 0
+TOY_V8J ?= 0
+# C-L kit C: Lake Masters Pro's 13 inputs (docs/cdda-cl-batch2-review.md).
+TOY_LAKE13 ?= 0
+# C-L kit J: the computed pd 1.09 layout (docs/cdda-cl-batch2-review.md).
+TOY_AIRFORCE ?= 0
+# C-L kit L: Redline Racer in the late table (docs/cdda-cl-batch2-review.md).
+TOY_REDLINE ?= 0
+# docs/cdda-sg2-plasma-study.md 7.1: trial reader M (Star Gladiator 2 J, two
+# pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
+# stage and entry only.
+TOY_SG2 ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
+# docs/cdda-early-sdk-spec.md 3.8 (round 1): pd 1.09's driver (family 4) and
+# syInt 1.05's loop initializer in the CD music reader; publishes bit 29.
+TOY_EARLY_SDK ?= 0
+# docs/cdda-early-sdk-pd107-spec.md 3.8 (round 2): pd 1.07's driver (family
+# 5), syMalloc 1.01 (heap family 7), syBt 1.01's exit pair (family 21) and
+# syInt 1.02/1.03's unrolled initializer in the CD music reader; bit 28.
+TOY_PD107 ?= 0
+# docs/cdda-cleopatra-study.md 4.2: pd 2.02's driver (family 6) and its exit
+# pair (family 26), for Cleopatra Fortune's own CD music reader. It publishes
+# no bit: K-UI knows this reader by its file. Needs TOY_PD107=1.
+TOY_PD202 ?= 0
+# docs/cdda-early-sdk-pd107-round-3-spec.md 3.3: pd 1.07's RAM-end tolerance
+# (bit 27), the CD music reader's stage, worker and entry; needs TOY_PD107=1.
+TOY_PD107_RAM_END ?= 0
+# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the zero tail's record and the
+# top window's reserve for that launch (bit 26); the CD music reader's stage
+# and entry; needs TOY_PD107_RAM_END=1 and TOY_GAME_STACK=1.
+TOY_ZERO_TAIL ?= 0
+# docs/cdda-f1-later-round-3-spec.md 3.4 to 3.7: the late route bind for the
+# listed late programs (bit 25); the CD music reader's stage, front page,
+# worker and entry; built on F-1 later kinds round 1b's reader.
+TOY_LATE_ROUTE ?= 0
+# docs/cdda-disc-check-a1-spec.md 3.7 (fix A1): the stage leaves the exit
+# record's disc check (entries[1]) and the early pair's head unpatched, and
+# the worker witnesses neither; the low resident answers the disc check.
+TOY_DISC_CHECK_PASS ?= 0
+# docs/cdda-s1-zero-tail-cache-spec.md 3.4 (fix S1): the stage's zero-tail
+# check runs in the extent scope's operand-cache scope; the CD music reader's
+# stage only; needs TOY_ZERO_TAIL=1.
+TOY_ZERO_TAIL_CACHED ?= 0
+TOY_ROUTE_BIND_CACHED ?= 0
+# docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the heap restart handler's
+# DIRECT32 replay, Roadsters' direct rows and Cool Boarders Burrrn's call row
+# (bit 22); the CD music reader's stage, worker, handler and entry; built on
+# the call rows' reader.
+TOY_HEAP_DIRECT ?= 0
+TOY_BURRRN ?= 0
+# docs/cdda-sound-memory-read-spec.md 4.5: the CD music reader delivers a
+# game's disc read into sound memory (the low resident's three edits, the
+# worker's sound map, the stage's bind); needs TOY_CDDA_SPARE=1 and
+# TOY_CDDA_AUDIO64=1 (the refused spans).
+TOY_GD_SOUND_READ ?= 0
 # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
 TOY_TV60 ?= 0
 # docs/cdda-speed-devils-5b-spec.md: games that ask for less memory beside
@@ -121,6 +227,9 @@ TOY_MEMORY_FIT ?= 0
 # docs/freestyle-low-keep-spec.md: a game's clear of the readers' low area
 # skipped (stage only).
 TOY_LOW_KEEP ?= 0
+# docs/cdda-stream-ports-spec.md: games that leave the CD music no stream
+# port ask their sound driver for two (stage only).
+TOY_PORT_SPLIT ?= 0
 # docs/cdda-sakatsuku-option-b.md: the stage's live limit (0 is off, else
 # the address, 0x8ce80000 in the CD music reader's recipe).
 TOY_STAGE_LIVE_LIMIT ?= 0
@@ -217,6 +326,11 @@ $(error TOY_WIRE_STAND extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Tes
 endif
 BUILD ?= build/toy-suite-$(TOY_SUITE_MODE)
 include Makefile.vmu-native-toy-playback
+ifeq ($(TOY_LONG_MAP),1)
+# Set this before the legacy reader freezes its flags. The shared
+# read-only stamp tracks the capacity on both setting transitions.
+VMU_RESIDENT_MAP_SLOTS := 224
+endif
 
 # The Toy/CD music suite publishes this Background reader directly or as a
 # numbered copy. Check the actual cold stage before either target is delivered.
@@ -694,6 +808,16 @@ NATIVE_FLAGS += $(TOY_CDDA_SLIM_FLAGS)
 else ifneq ($(TOY_CDDA_SLIM),0)
 $(error TOY_CDDA_SLIM must be 0 or 1)
 endif
+ifeq ($(TOY_CDDA_SHARE),1)
+# Room round 2 (SHARE): see above. The worker alone, in the builds in which
+# reader_only() is the constant true, as SLIM.
+ifneq ($(TOY_CDDA_SLIM),1)
+$(error TOY_CDDA_SHARE builds on Test 103's worker: use TOY_CDDA_SLIM=1)
+endif
+NATIVE_FLAGS += -DKUI_TOY_CDDA_SHARE=1
+else ifneq ($(TOY_CDDA_SHARE),0)
+$(error TOY_CDDA_SHARE must be 0 or 1)
+endif
 ifeq ($(TOY_CDDA_PAGE),1)
 # Test 103 (PAGE): see above. The worker fits its shorter span only with
 # SLIM's stand-ins. The layout is the compact one with the enlarged map and
@@ -708,6 +832,9 @@ ifeq ($(TOY_WIRE_VMU),1)
 $(error TOY_CDDA_PAGE needs the Toy worker: not with TOY_WIRE_VMU=1)
 endif
 TOY_CDDA_PAGE_FLAGS := -DKUI_TOY_CDDA_PAGE=1
+ifeq ($(TOY_LONG_MAP),1)
+TOY_CDDA_PAGE_FLAGS += -DKUI_NATIVE_LONG_MAP=1
+endif
 # The stage, the worker, the auxiliary (its flags are the worker's) and the
 # legacy low reader.
 FLAGS += $(TOY_CDDA_PAGE_FLAGS)
@@ -725,7 +852,12 @@ RA_AUX_SPAN := 0x8000
 $(BUILD)/native-ra-aux.elf: src/loader/toy_cdda_page_aux.ld
 # The worker: its span, and with it its stack, one page lower.
 NATIVE_LAYOUT := src/loader/toy_cdda_page_worker.ld
+ifeq ($(TOY_LONG_MAP),1)
+NATIVE_SPAN := 0x10d00
+$(BUILD)/native-worker.elf: private LINK += -Wl,--defsym=__kui_native_long_map_layout=1
+else
 NATIVE_SPAN := 0x11000
+endif
 $(BUILD)/native-worker.elf: src/loader/toy_cdda_page_worker.ld src/loader/vmu_native_performance.ld
 else ifneq ($(TOY_CDDA_PAGE),0)
 $(error TOY_CDDA_PAGE must be 0 or 1)
@@ -774,6 +906,23 @@ $(error TOY_WIRE_SHUT must be 0 or 1)
 else ifeq ($(TOY_WIRE_SHUT_CONTROL),1)
 $(error TOY_WIRE_SHUT_CONTROL is Test 105's forced build: use TOY_WIRE_SHUT=1)
 endif
+ifeq ($(TOY_ROUTE_REBIND),1)
+# The serial route's re-bind: its code in the auxiliary's front page, its
+# record in Test 104's memory of the session (include/kui/toy_wire_report.h).
+ifneq ($(TOY_WIRE_WHOSE),1)
+$(error TOY_ROUTE_REBIND keeps its record in Test 104's memory: use TOY_WIRE_WHOSE=1)
+endif
+ifneq ($(TOY_CDDA_PAGE),1)
+$(error TOY_ROUTE_REBIND keeps its code in the front page: use TOY_CDDA_PAGE=1)
+endif
+TOY_ROUTE_REBIND_FLAGS := -DKUI_TOY_ROUTE_REBIND=1
+FLAGS += $(TOY_ROUTE_REBIND_FLAGS)
+NATIVE_FLAGS += $(TOY_ROUTE_REBIND_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_ROUTE_REBIND_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_ROUTE_REBIND_FLAGS)
+else ifneq ($(TOY_ROUTE_REBIND),0)
+$(error TOY_ROUTE_REBIND must be 0 or 1)
+endif
 ifeq ($(TOY_EXIT_RULE_FORMS),1)
 # Stage, worker and entry; never the rules' own code (KUI_NATIVE_EXIT_RULES
 # is K-UI's and the host tests').
@@ -790,6 +939,45 @@ FLAGS += -DKUI_TOY_EXIT_STACK=1
 NATIVE_FLAGS += -DKUI_TOY_EXIT_STACK=1
 else ifneq ($(TOY_EXIT_STACK),0)
 $(error TOY_EXIT_STACK must be 0 or 1)
+endif
+ifeq ($(TOY_GD_STOP_PAGE),1)
+# Diagnostic of 13 December (docs/cdda-early-sdk-cart-stop-page-spec.md):
+# a GD service stop prints the service's words, not the stale stack row.
+ifneq ($(TOY_EXIT_STACK),1)
+$(error TOY_GD_STOP_PAGE needs TOY_EXIT_STACK=1)
+endif
+NATIVE_FLAGS += -DKUI_TOY_GD_STOP_PAGE=1
+else ifneq ($(TOY_GD_STOP_PAGE),0)
+$(error TOY_GD_STOP_PAGE must be 0 or 1)
+endif
+ifeq ($(TOY_CART_LEASE),1)
+# docs/cdda-early-sdk-cart-sound-buffer-study.md, "Spec: a 0x37000 lease for
+# CART and Super Speed Racing": the CD music reader's own file for those two
+# programs, with a 0x37000 lease (data area 0x1A000-0x37000, 34 read-ahead
+# slots) and the descriptor's title flag; its stage refuses every other
+# program. The stage, the worker, the auxiliary and both low readers hold
+# the layout's numbers.
+ifneq ($(TOY_EARLY_SDK)$(TOY_CDDA_PAGE)$(TOY_WIRE_APART),111)
+$(error TOY_CART_LEASE is the CD music reader's for CART: it needs TOY_EARLY_SDK=1, TOY_CDDA_PAGE=1 and TOY_WIRE_APART=1)
+endif
+TOY_CART_LEASE_FLAGS := -DKUI_TOY_CART_LEASE=1
+FLAGS += $(TOY_CART_LEASE_FLAGS)
+NATIVE_FLAGS += $(TOY_CART_LEASE_FLAGS)
+LEGACY_FLAGS += $(TOY_CART_LEASE_FLAGS)
+$(RESIDENT_OBJ) $(BUILD)/resident-sci.elf: private FLAGS += $(TOY_CART_LEASE_FLAGS)
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_CART_LEASE),0)
+$(error TOY_CART_LEASE must be 0 or 1)
+endif
+# Private Expendable reader. Keep the proven 0x37000 layout and its
+# descriptor, but substitute a separate stage allowlist for this build.
+ifeq ($(TOY_EXP_LEASE),1)
+ifneq ($(TOY_CART_LEASE)$(TOY_DIRECT_TAIL),11)
+$(error TOY_EXP_LEASE requires TOY_CART_LEASE=1 and TOY_DIRECT_TAIL=1)
+endif
+FLAGS += -DKUI_TOY_EXP_LEASE=1
+else ifneq ($(TOY_EXP_LEASE),0)
+$(error TOY_EXP_LEASE must be 0 or 1)
 endif
 ifeq ($(TOY_CDDA_SURVEY),1)
 # Test 84 (SURVEY): while the drive plays, the worker's heartbeat reads the
@@ -982,6 +1170,21 @@ TOY_WIRE_TICK_FLAG += $(TOY_CDDA_WAIT_FLAGS)
 else ifneq ($(TOY_CDDA_WAIT),0)
 $(error TOY_CDDA_WAIT must be 0 or 1)
 endif
+ifeq ($(TOY_CDDA_WAIT_ALL),1)
+# The polled fixed wait: see above. The auxiliary's behaviour only.
+ifneq ($(TOY_CDDA_WAIT),1)
+$(error TOY_CDDA_WAIT_ALL extends Test 101's fixed wait: use TOY_CDDA_WAIT=1)
+endif
+ifneq ($(TOY_WIRE_TITLES),1)
+$(error TOY_CDDA_WAIT_ALL ends a wait without a timer by the game's clock: use TOY_WIRE_TITLES=1)
+endif
+TOY_CDDA_WAIT_ALL_FLAGS := -DKUI_TOY_CDDA_WAIT_ALL=1
+NATIVE_FLAGS += $(TOY_CDDA_WAIT_ALL_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_CDDA_WAIT_ALL_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_CDDA_WAIT_ALL_FLAGS)
+else ifneq ($(TOY_CDDA_WAIT_ALL),0)
+$(error TOY_CDDA_WAIT_ALL must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_SAVE),1)
 # The stage alone is told, and it alone gains sources: the survey's file
 # format and the read-only lookup of its file. No other part's compilation
@@ -1068,6 +1271,28 @@ $(BUILD)/stage/src/loader/vmu_native_heap_probe_stage.o: include/kui/native_top_
 else ifneq ($(TOY_TOP_STACK),0)
 $(error TOY_TOP_STACK must be 0 or 1)
 endif
+ifeq ($(TOY_GAME_STACK),1)
+# docs/cdda-magforce-stack-spec.md: the stage alone. For the one armed call
+# whose caller's stack lies in this launch's game window, the put-back entry
+# sets the SCI low hook's second-window words to it, and the pool installer
+# puts the linked values back. The words come from the linked reader.
+ifneq ($(TOY_TOP_STACK),1)
+$(error TOY_GAME_STACK is built on the top-stack reader: it needs TOY_TOP_STACK=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GAME_STACK=1
+$(BUILD)/game_stack_symbols.h: $(BUILD)/resident-sci.elf tools/game_stack_symbols.py
+	python3 tools/game_stack_symbols.py $(BUILD)/resident-sci.elf $@
+$(BUILD)/stage/src/loader/vmu_native_heap_probe_stage.o: include/kui/native_game_stack.h $(BUILD)/game_stack_symbols.h
+else ifneq ($(TOY_GAME_STACK),0)
+$(error TOY_GAME_STACK must be 0 or 1)
+endif
+ifeq ($(TOY_TMU2_RESET),1)
+# docs/cdda-tmu2-reset-spec.md: the stage alone. TCOR2, then TCNT2, get
+# FFFFFFFF just before bootstrap 2; TCR2 and the rest of the unit stay.
+$(STAGE_OBJ): private FLAGS += -DKUI_STAGE_TMU2_RESET=1
+else ifneq ($(TOY_TMU2_RESET),0)
+$(error TOY_TMU2_RESET must be 0 or 1)
+endif
 ifeq ($(TOY_HEAP_RESTART),1)
 # docs/cdda-unreal-round-2.md: Unreal Tournament's second heap start, for the
 # two reviewed images only. The stage checks the row and writes the second
@@ -1112,6 +1337,147 @@ NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_START=1
 else ifneq ($(TOY_HEAP_START),0)
 $(error TOY_HEAP_START must be 0 or 1)
 endif
+ifeq ($(TOY_HEAP_CALL),1)
+# docs/cdda-f1-later-round-2-spec.md 3.5 to 3.7: three programs start their
+# pool again through a second slot of their own. The stage proves each call
+# row (0x5C) and points that slot at the heap restart handler, as UT's; the
+# entry publishes bit 24. The worker is unchanged. Built on F-1 later kinds
+# round 1's reader.
+ifneq ($(TOY_HEAP_START),1)
+$(error TOY_HEAP_CALL is built on H2-A's reader: it needs TOY_HEAP_START=1)
+endif
+ifneq ($(TOY_ZERO_TAIL),1)
+$(error TOY_HEAP_CALL is built on F-1 later kinds round 1's reader: it needs TOY_ZERO_TAIL=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
+$(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_HEAP_CALL),0)
+$(error TOY_HEAP_CALL must be 0 or 1)
+endif
+ifeq ($(TOY_EARLY_P2_FORM2),1)
+# docs/cdda-f1-later-round-1b-spec.md 3.2 to 3.5: the shared discovery and
+# resolution cache take a family 3 record of the second start-up form; the
+# entry publishes bit 23. Its records are zero-tail records: built on F-1
+# later kinds round 1's reader.
+ifneq ($(TOY_ZERO_TAIL),1)
+$(error TOY_EARLY_P2_FORM2 is built on F-1 later kinds round 1's reader: it needs TOY_ZERO_TAIL=1)
+endif
+FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1
+NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_EARLY_P2_FORM2),0)
+$(error TOY_EARLY_P2_FORM2 must be 0 or 1)
+endif
+ifeq ($(TOY_F3_TAILS),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_ZERO_TAIL),11)
+$(error TOY_F3_TAILS needs the split startup and zero-tail checks)
+endif
+FLAGS += -DKUI_NATIVE_F3_TAILS=1
+NATIVE_FLAGS += -DKUI_NATIVE_F3_TAILS=1
+else ifneq ($(TOY_F3_TAILS),0)
+$(error TOY_F3_TAILS must be 0 or 1)
+endif
+ifeq ($(TOY_EARLY_P2_FORM3),1)
+ifneq ($(TOY_EARLY_P2_FORM2)$(TOY_LATE_ROUTE)$(TOY_HEAP_CALL),111)
+$(error TOY_EARLY_P2_FORM3 requires the S5 early P2, route and heap features)
+endif
+FLAGS += -DKUI_NATIVE_EARLY_P2_FORM3=1
+NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM3=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_EARLY_P2_FORM3),0)
+$(error TOY_EARLY_P2_FORM3 must be 0 or 1)
+endif
+ifeq ($(TOY_VIVA_START),1)
+ifneq ($(TOY_EARLY_P2_FORM3),1)
+$(error TOY_VIVA_START requires the split startup reader)
+endif
+# The stage replays a reviewed long JSR. Keep the E1b worker intact.
+FLAGS += -DKUI_NATIVE_VIVA_START=1
+else ifneq ($(TOY_VIVA_START),0)
+$(error TOY_VIVA_START must be 0 or 1)
+endif
+ifeq ($(TOY_VIVA_STACK),1)
+# docs/cdda-viva-stack-spec.md 3: on the same lines as TOY_VIVA_START. The
+# memory-fit row decides the stage's IP write; the top window admits the stack.
+ifneq ($(TOY_VIVA_START)$(TOY_TOP_STACK)$(TOY_MEMORY_FIT),111)
+$(error TOY_VIVA_STACK is trial reader V′'s: it needs TOY_VIVA_START=1, TOY_TOP_STACK=1 and TOY_MEMORY_FIT=1)
+endif
+FLAGS += -DKUI_NATIVE_VIVA_STACK=1
+else ifneq ($(TOY_VIVA_STACK),0)
+$(error TOY_VIVA_STACK must be 0 or 1)
+endif
+ifeq ($(TOY_DIRECT_TAIL),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE),111)
+$(error TOY_DIRECT_TAIL requires the Group E1b CD music reader)
+endif
+FLAGS += -DKUI_NATIVE_DIRECT_TAIL=1
+NATIVE_FLAGS += -DKUI_NATIVE_DIRECT_TAIL=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_DIRECT_TAIL),0)
+$(error TOY_DIRECT_TAIL must be 0 or 1)
+endif
+ifeq ($(TOY_EXIT_J),1)
+ifneq ($(TOY_EARLY_P2_FORM3),1)
+$(error TOY_EXIT_J requires the split startup reader)
+endif
+FLAGS += -DKUI_NATIVE_EXIT_J=1
+NATIVE_FLAGS += -DKUI_NATIVE_EXIT_J=1
+else ifneq ($(TOY_EXIT_J),0)
+$(error TOY_EXIT_J must be 0 or 1)
+endif
+ifeq ($(TOY_R3_ROWS),1)
+ifneq ($(TOY_PORT_SPLIT),1)
+$(error TOY_R3_ROWS requires TOY_PORT_SPLIT=1)
+endif
+FLAGS += -DKUI_NATIVE_R3_ROWS=1
+else ifneq ($(TOY_R3_ROWS),0)
+$(error TOY_R3_ROWS must be 0 or 1)
+endif
+ifeq ($(TOY_VPOINT),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE)$(TOY_HEAP_V201)$(TOY_HOOK_PUTBACK),11111)
+$(error TOY_VPOINT requires the Group E1b CD music reader with syMalloc2.01 and hook restoration)
+endif
+FLAGS += -DKUI_NATIVE_VPOINT=1
+NATIVE_FLAGS += -DKUI_NATIVE_VPOINT=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_VPOINT),0)
+$(error TOY_VPOINT must be 0 or 1)
+endif
+ifeq ($(TOY_V8J),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_DISC_CHECK_PASS)$(TOY_ZERO_TAIL_CACHED),111)
+$(error TOY_V8J requires the reviewed Re-Volt reader)
+endif
+FLAGS += -DKUI_NATIVE_V8J=1
+NATIVE_FLAGS += -DKUI_NATIVE_V8J=1
+else ifneq ($(TOY_V8J),0)
+$(error TOY_V8J must be 0 or 1)
+endif
+ifeq ($(TOY_LAKE13),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE)$(TOY_HEAP_DIRECT),1110)
+$(error TOY_LAKE13 requires the split Re-Volt reader)
+endif
+FLAGS += -DKUI_NATIVE_LAKE13=1
+NATIVE_FLAGS += -DKUI_NATIVE_LAKE13=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_LAKE13),0)
+$(error TOY_LAKE13 must be 0 or 1)
+endif
+ifeq ($(TOY_REDLINE),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_LATE_ROUTE)$(TOY_EARLY_SDK),111)
+$(error TOY_REDLINE requires the Group E round 1b reader, late route and pd 1.09)
+endif
+FLAGS += -DKUI_NATIVE_REDLINE=1
+NATIVE_FLAGS += -DKUI_NATIVE_REDLINE=1
+# docs/cdda-kit-l-redline-diagnosis.md, fix L1: the late route adds the
+# family finder to the stage after the early-SDK blocks gave the stage's
+# objects the loop and unrolled switches, so name its object here. Redline's
+# pd 1.09 table uses the loop initializer.
+$(BUILD)/stage/src/core/native_sdk_sci_family.o: private FLAGS += -DKUI_NATIVE_SCI_EARLY_LOOP=1 -DKUI_NATIVE_SCI_EARLY_UNROLLED=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_REDLINE),0)
+$(error TOY_REDLINE must be 0 or 1)
+endif
 ifeq ($(TOY_HEAP_V201),1)
 # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
 # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
@@ -1127,6 +1493,231 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_HEAP_V201),0)
 $(error TOY_HEAP_V201 must be 0 or 1)
 endif
+ifeq ($(TOY_EARLY_SDK),1)
+# docs/cdda-early-sdk-spec.md 3.8: family 4 in the stage, worker and entry;
+# the table's loop initializer in the stage only. The record that carries
+# bit 29 needs the exit-rule forms; the reader is the CD music reader.
+ifneq ($(TOY_CDDA_OUTPUT),1)
+$(error TOY_EARLY_SDK is the CD music reader's: it needs TOY_CDDA_OUTPUT=1)
+endif
+ifneq ($(TOY_EXIT_RULE_FORMS),1)
+$(error TOY_EARLY_SDK publishes its bit in the exit rule record: it needs TOY_EXIT_RULE_FORMS=1)
+endif
+FLAGS += -DKUI_NATIVE_EARLY_SDK=1
+NATIVE_FLAGS += -DKUI_NATIVE_EARLY_SDK=1
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SCI_EARLY_LOOP=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_EARLY_SDK),0)
+$(error TOY_EARLY_SDK must be 0 or 1)
+endif
+ifeq ($(TOY_PD107),1)
+# docs/cdda-early-sdk-pd107-spec.md 3.8: families 5, 7 and 21 in the stage,
+# worker and entry; the unrolled table and its install routine in the stage
+# only. Built on round 1's reader (family 4's tail, 2.01's R5 release hook).
+ifneq ($(TOY_EARLY_SDK),1)
+$(error TOY_PD107 is built on round 1's reader: it needs TOY_EARLY_SDK=1)
+endif
+ifneq ($(TOY_HEAP_V201),1)
+$(error TOY_PD107 needs the R5 release hook: it needs TOY_HEAP_V201=1)
+endif
+ifneq ($(TOY_EXIT_RULE_FORMS),1)
+$(error TOY_PD107 publishes its bit in the exit rule record: it needs TOY_EXIT_RULE_FORMS=1)
+endif
+FLAGS += -DKUI_NATIVE_PD107=1
+NATIVE_FLAGS += -DKUI_NATIVE_PD107=1
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SCI_EARLY_UNROLLED=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_PD107),0)
+$(error TOY_PD107 must be 0 or 1)
+endif
+ifeq ($(TOY_PD202),1)
+# docs/cdda-cleopatra-study.md 4.3: the record's checks, the submit window and
+# its tail, and the third lock gate, in the stage and the worker.
+ifneq ($(TOY_PD107),1)
+$(error TOY_PD202 is built on pd 1.07's reader: it needs TOY_PD107=1)
+endif
+FLAGS += -DKUI_NATIVE_PD202=1
+NATIVE_FLAGS += -DKUI_NATIVE_PD202=1
+else ifneq ($(TOY_PD202),0)
+$(error TOY_PD202 must be 0 or 1)
+endif
+ifeq ($(TOY_PD107_RAM_END),1)
+# docs/cdda-early-sdk-pd107-round-3-spec.md 3.5, 3.6: a syMalloc 1.01 pool
+# that ends exactly at 0D000020 is checked to the end of RAM in the stage
+# and the worker; the release check bounds its payload and nodes; the entry
+# publishes bit 27. Built on round 2's pd 1.07 reader.
+ifneq ($(TOY_PD107),1)
+$(error TOY_PD107_RAM_END is pd 1.07's tolerance: it needs TOY_PD107=1)
+endif
+FLAGS += -DKUI_NATIVE_PD107_RAM_END=1
+NATIVE_FLAGS += -DKUI_NATIVE_PD107_RAM_END=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_PD107_RAM_END),0)
+$(error TOY_PD107_RAM_END must be 0 or 1)
+endif
+ifeq ($(TOY_ZERO_TAIL),1)
+# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the stage replays K-UI's
+# record over a zero tail's prefix and, for that launch, takes the top
+# window with the game's reserve; the entry publishes bit 26. Built on
+# pd 1.07 round 3's reader.
+ifneq ($(TOY_PD107_RAM_END),1)
+$(error TOY_ZERO_TAIL is built on pd 1.07 round 3's reader: it needs TOY_PD107_RAM_END=1)
+endif
+ifneq ($(TOY_GAME_STACK),1)
+$(error TOY_ZERO_TAIL widens the game window's installer check: it needs TOY_GAME_STACK=1)
+endif
+FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+NATIVE_FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_ZERO_TAIL),0)
+$(error TOY_ZERO_TAIL must be 0 or 1)
+endif
+ifeq ($(TOY_LATE_ROUTE),1)
+# docs/cdda-f1-later-round-3-spec.md 3.4 to 3.7: for a reviewed late
+# program the stage leaves a waiting route, the auxiliary's front page
+# binds it under the late rule, the worker's report has its row, and the
+# entry publishes bit 25. Built on F-1 later kinds round 1b's reader (the
+# spec's section 0): the word is 0xFF8003FF.
+ifneq ($(TOY_ZERO_TAIL),1)
+$(error TOY_LATE_ROUTE is built on F-1 later kinds round 1b's reader: it needs TOY_ZERO_TAIL=1)
+endif
+ifneq ($(TOY_HEAP_CALL),1)
+$(error TOY_LATE_ROUTE is built on F-1 later kinds round 1b's reader: it needs TOY_HEAP_CALL=1)
+endif
+ifneq ($(TOY_EARLY_P2_FORM2),1)
+$(error TOY_LATE_ROUTE is built on F-1 later kinds round 1b's reader: it needs TOY_EARLY_P2_FORM2=1)
+endif
+ifneq ($(TOY_ROUTE_REBIND),1)
+$(error TOY_LATE_ROUTE binds in the front page's re-bind routine: it needs TOY_ROUTE_REBIND=1)
+endif
+FLAGS += -DKUI_NATIVE_LATE_ROUTE=1
+NATIVE_FLAGS += -DKUI_NATIVE_LATE_ROUTE=1
+# The front page's host scenarios (tests/test_toy_wire_stream.c) with it.
+TOY_WIRE_TICK_FLAG += -DKUI_NATIVE_LATE_ROUTE=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+# The stage proves the family in the game's image before it leaves the
+# waiting route: the image-only finder K-UI and the reader-only module use.
+override STAGE_SRC += src/core/native_sdk_sci_family.c
+$(BUILD)/stage.elf: $(STAGE_OBJ)
+-include $(BUILD)/stage/src/core/native_sdk_sci_family.d
+else ifneq ($(TOY_LATE_ROUTE),0)
+$(error TOY_LATE_ROUTE must be 0 or 1)
+endif
+ifeq ($(TOY_DISC_CHECK_PASS),1)
+# docs/cdda-disc-check-a1-spec.md 3.7: the disc check left to the CD music
+# reader's resident (the stage's exit loop and the worker's witnesses).
+FLAGS += -DKUI_NATIVE_DISC_CHECK_PASS=1
+NATIVE_FLAGS += -DKUI_NATIVE_DISC_CHECK_PASS=1
+else ifneq ($(TOY_DISC_CHECK_PASS),0)
+$(error TOY_DISC_CHECK_PASS must be 0 or 1)
+endif
+ifeq ($(TOY_ZERO_TAIL_CACHED),1)
+# docs/cdda-s1-zero-tail-cache-spec.md 3.2 to 3.4 (fix S1): the stage calls
+# the zero-tail proof through a copy of the extent scope (operand cache on
+# only for that proof, whole-RAM purge before the relay's CCR returns).
+ifneq ($(TOY_ZERO_TAIL),1)
+$(error TOY_ZERO_TAIL_CACHED caches the zero tail's check: it needs TOY_ZERO_TAIL=1)
+endif
+FLAGS += -DKUI_NATIVE_CACHED_ZERO_TAIL=1
+NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ZERO_TAIL=1
+else ifneq ($(TOY_ZERO_TAIL_CACHED),0)
+$(error TOY_ZERO_TAIL_CACHED must be 0 or 1)
+endif
+ifeq ($(TOY_ROUTE_BIND_CACHED),1)
+# docs/cdda-s5-cached-route-bind-spec.md 3.2 to 3.5 (fix S5): at the heap
+# call, the route bind's discovery and the waiting route's finder run in
+# copies of the standalone's guarded SDK scope admitted only for CCR 0
+# (both caches on for the search, whole-RAM purge, CCR 0x808 on exit).
+ifneq ($(TOY_LATE_ROUTE),1)
+$(error TOY_ROUTE_BIND_CACHED caches the late route bind's searches: it needs TOY_LATE_ROUTE=1)
+endif
+ifneq ($(TOY_ZERO_TAIL_CACHED),1)
+$(error TOY_ROUTE_BIND_CACHED is built on fix S1's reader: it needs TOY_ZERO_TAIL_CACHED=1)
+endif
+FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1
+NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1
+else ifneq ($(TOY_ROUTE_BIND_CACHED),0)
+$(error TOY_ROUTE_BIND_CACHED must be 0 or 1)
+endif
+ifeq ($(TOY_BURRRN),1)
+# The DIRECT32 handler is needed for one additional CALL row. Keep its
+# historical advertisement (bit 22) off: no other DIRECT32 restart rows.
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),11100)
+$(error TOY_BURRRN requires the split-start call reader without TOY_HEAP_DIRECT or TOY_GD_SOUND_READ)
+endif
+FLAGS += -DKUI_NATIVE_BURRRN=1
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+else ifneq ($(TOY_BURRRN),0)
+$(error TOY_BURRRN must be 0 or 1)
+endif
+# Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
+ifeq ($(TOY_AIRFORCE),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
+$(error TOY_AIRFORCE requires the Group E round 1b reader)
+endif
+FLAGS += -DKUI_NATIVE_AIRFORCE=1
+NATIVE_FLAGS += -DKUI_NATIVE_AIRFORCE=1
+else ifneq ($(TOY_AIRFORCE),0)
+$(error TOY_AIRFORCE must be 0 or 1)
+endif
+ifeq ($(TOY_HEAP_DIRECT),1)
+# docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the stage proves the direct
+# rows (0x5D) and Cool Boarders Burrrn's call row with DIRECT32's six
+# instructions; the handler replays a DIRECT32 initializer behind the block's
+# family word; the worker's step 2 takes a third return and checks the family
+# word, its report has the row CD HR N; the entry publishes bit 22. Built on
+# the call rows' reader (the entry's #error names the base's switches).
+ifneq ($(TOY_HEAP_CALL),1)
+$(error TOY_HEAP_DIRECT is built on the call rows' reader: it needs TOY_HEAP_CALL=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+$(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_HEAP_DIRECT),0)
+$(error TOY_HEAP_DIRECT must be 0 or 1)
+endif
+ifeq ($(TOY_GD_SOUND_READ),1)
+# docs/cdda-sound-memory-read-spec.md 4.1 to 4.6: guest() lets the map decide
+# a VALIDATE destination outside main RAM, the start keeps a read's physical
+# address, write_out hands the map its source; the worker's sound map writes
+# sound memory over G2 and jumps to the resident's map for every other
+# address; the stage publishes it once (KSM1). The low resident gives up
+# two diagnostic counters for its room (4.6, T1 and T2). The legacy
+# resident's flags drop every KUI_NATIVE_ flag (Makefile.vmu-native-dual-readers).
+ifneq ($(TOY_CDDA_SPARE)$(TOY_CDDA_AUDIO64),11)
+$(error TOY_GD_SOUND_READ refuses the reader's own rings by TOY_CDDA_SPARE's and TOY_CDDA_AUDIO64's places: it needs both)
+endif
+FLAGS += -DKUI_NATIVE_GD_SOUND_READ=1
+NATIVE_FLAGS += -DKUI_NATIVE_GD_SOUND_READ=1
+NATIVE_SRC += src/loader/native_gd_sound.c
+$(RESIDENT_OBJ) $(BUILD)/resident-sci.elf: private FLAGS += -DKUI_NATIVE_GD_SOUND_READ=1
+$(BUILD)/gd_sound_symbols.h: $(BUILD)/resident-sci.elf tools/gd_sound_symbols.py
+	python3 tools/gd_sound_symbols.py $(BUILD)/resident-sci.elf $@
+$(BUILD)/native/src/loader/native_gd_sound.o: private NATIVE_FLAGS += -I$(BUILD)
+$(BUILD)/native/src/loader/native_gd_sound.o: $(BUILD)/gd_sound_symbols.h
+$(BUILD)/stage/src/loader/vmu_native_heap_probe_stage.o: include/kui/native_gd_sound.h $(BUILD)/gd_sound_symbols.h
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_GD_SOUND_READ),0)
+$(error TOY_GD_SOUND_READ must be 0 or 1)
+endif
+# docs/cdda-sound-memory-read-spec.md section 6: the sound map on a model of
+# the bus and SR with the GD service in front of it, its sixteen mutations,
+# and the linked pins against the same recipe built without the switch
+# (GD_SOUND_BASE=<that build>). Host models and linked bytes only.
+.PHONY: native-gd-sound-host-test native-gd-sound-mutation-check native-gd-sound-linked-check
+native-gd-sound-host-test:
+	@mkdir -p $(BUILD)
+	$(or $(HOST_CC),cc) $(TOY_WIRE_HOST_FLAGS) -DKUI_NATIVE_GD_SOUND_READ=1 -DKUI_RETAIL_GD_ASYNC=1 \
+	 -DKUI_NATIVE_GD_SOUND_HOST_TEST=1 tests/test_native_gd_sound.c src/loader/native_gd_sound.c src/core/retail_gd.c \
+	 -o $(BUILD)/test-native-gd-sound
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-native-gd-sound
+native-gd-sound-mutation-check:
+	HOST_CC="$(or $(HOST_CC),cc)" python3 tests/test_native_gd_sound_mutations.py
+native-gd-sound-linked-check:
+	@test -n "$(GD_SOUND_BASE)" || { echo "GD_SOUND_BASE=<the recipe built without TOY_GD_SOUND_READ>"; exit 2; }
+	python3 tests/test_native_gd_sound_linked.py $(GD_SOUND_BASE) $(BUILD)
 ifeq ($(TOY_DRIVER_RESTART),1)
 # docs/cdda-d1-spec-s-h1.md (fix S): the worker retires a capture whose
 # controller driver shut down and started again (Speed Devils). It is the CD
@@ -1161,6 +1752,52 @@ $(STAGE_OBJ): include/kui/game_memory_fit.h include/kui/game_memory_fit_catalog.
 else ifneq ($(TOY_MEMORY_FIT),0)
 $(error TOY_MEMORY_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SG2),1)
+# docs/cdda-sg2-plasma-study.md 7.1: the three rows of design M in the
+# memory-fit catalog, and the extension word with bit 2 (kit J's word keeps
+# its own bit, so the two never share a build).
+ifneq ($(TOY_MEMORY_FIT)$(TOY_EARLY_SDK)$(TOY_AIRFORCE),110)
+$(error TOY_SG2 is trial reader M's: it needs TOY_MEMORY_FIT=1, TOY_EARLY_SDK=1 and TOY_AIRFORCE=0)
+endif
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_SG2=1
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: include/kui/native_extension_capability.h include/kui/game_memory_fit_catalog.inc
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SG2),0)
+$(error TOY_SG2 must be 0 or 1)
+endif
+ifeq ($(TOY_SPACE_RACE_FIT),1)
+# docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
+# the memory-fit catalog, identified and applied by the stage like the others.
+ifneq ($(TOY_MEMORY_FIT),1)
+$(error TOY_SPACE_RACE_FIT is trial reader S's: it needs TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SPACE_RACE_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SPACE_RACE_FIT),0)
+$(error TOY_SPACE_RACE_FIT must be 0 or 1)
+endif
+ifeq ($(TOY_YAMAZAKI_FIT),1)
+# docs/cdda-yamazaki-study.md 7.2: Yamazaki (Japan)'s row in the memory-fit
+# catalog, identified and applied by the stage like the others.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_LONG_MAP),11)
+$(error TOY_YAMAZAKI_FIT is reader Y's: it needs TOY_MEMORY_FIT=1 and TOY_LONG_MAP=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_YAMAZAKI_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_YAMAZAKI_FIT),0)
+$(error TOY_YAMAZAKI_FIT must be 0 or 1)
+endif
+ifeq ($(TOY_B1_ARENA),1)
+# docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
+# worker and both low readers keep the standard reader's bytes.
+ifneq ($(TOY_GAME_STACK),1)
+$(error TOY_B1_ARENA is built on the game-window reader: it needs TOY_GAME_STACK=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_B1_ARENA=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_B1_ARENA),0)
+$(error TOY_B1_ARENA must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -1172,6 +1809,17 @@ else ifeq ($(TOY_LOW_KEEP),0)
 $(STAGE_OBJ): private FLAGS += -DKUI_GAME_LOW_KEEP=0
 else
 $(error TOY_LOW_KEEP must be 0 or 1)
+endif
+ifeq ($(TOY_PORT_SPLIT),1)
+# docs/cdda-stream-ports-spec.md: the port-split catalog beside the VGA, TV,
+# memory-fit and low-keep catalogs, identified and applied in the stage only.
+ifneq ($(TOY_CDDA_OUTPUT),1)
+$(error TOY_PORT_SPLIT is the CD music output's: it needs TOY_CDDA_OUTPUT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_GAME_PORT_SPLIT=1
+$(STAGE_OBJ): include/kui/game_port_split.h include/kui/game_port_split_catalog.inc
+else ifneq ($(TOY_PORT_SPLIT),0)
+$(error TOY_PORT_SPLIT must be 0 or 1)
 endif
 
 ifneq ($(TOY_STAGE_LIVE_LIMIT),0)
@@ -1197,6 +1845,14 @@ else ifneq ($(TOY_POOL_WATCH),0)
 $(error TOY_POOL_WATCH must be 0 or 1)
 endif
 
+ifeq ($(TOY_LONG_MAP),1)
+ifneq ($(TOY_CDDA_PAGE)$(TOY_EARLY_P2_FORM3)$(TOY_CART_LEASE),110)
+$(error TOY_LONG_MAP requires the complete E1b CD music reader and its full lease)
+endif
+else ifneq ($(TOY_LONG_MAP),0)
+$(error TOY_LONG_MAP is 0 or 1)
+endif
+
 $(BUILD)/toy_return_hardware.o: src/loader/native_return_hardware.S $(BUILD)/readonly-config
 	@mkdir -p $(@D)
 	$(CC) $(NATIVE_FLAGS) -c $< -o $@
@@ -1205,7 +1861,46 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
 
 $(BUILD)/toy-suite-config: force-mode-config
 	@mkdir -p $(BUILD)
-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') > $@.tmp
+	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_VIVA_START)),'TOY_VIVA_START=1') $(if $(filter 1,$(TOY_DIRECT_TAIL)),'TOY_DIRECT_TAIL=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') $(if $(filter 1,$(TOY_VPOINT)),'TOY_VPOINT=1') $(if $(filter 1,$(TOY_BURRRN)),'TOY_BURRRN=1') $(if $(filter 1,$(TOY_V8J)),'TOY_V8J=1') $(if $(filter 1,$(TOY_F3_TAILS)),'TOY_F3_TAILS=1') > $@.tmp
+ifeq ($(TOY_EXP_LEASE),1)
+	@printf '%s\n' 'TOY_EXP_LEASE=1' >> $@.tmp
+endif
+ifeq ($(TOY_EXIT_J),1)
+	@printf '%s\n' 'TOY_EXIT_J=1' >> $@.tmp
+endif
+ifeq ($(TOY_R3_ROWS),1)
+	@printf '%s\n' 'TOY_R3_ROWS=1' >> $@.tmp
+endif
+ifeq ($(TOY_LONG_MAP),1)
+	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
+endif
+ifeq ($(TOY_LAKE13),1)
+	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp
+endif
+ifeq ($(TOY_AIRFORCE),1)
+	@printf '%s\n' 'TOY_AIRFORCE=1' >> $@.tmp
+endif
+ifeq ($(TOY_REDLINE),1)
+	@printf '%s\n' 'TOY_REDLINE=1' >> $@.tmp
+endif
+ifeq ($(TOY_SG2),1)
+	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
+endif
+ifeq ($(TOY_VIVA_STACK),1)
+	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
+endif
+ifeq ($(TOY_SPACE_RACE_FIT),1)
+	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_YAMAZAKI_FIT),1)
+	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_B1_ARENA),1)
+	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+endif
+ifeq ($(TOY_PD202),1)
+	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp
+endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
 
@@ -1281,6 +1976,13 @@ TOY_WIRE_HOST_FLAGS = -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
 .PHONY: toy-wire-host-tests toy-wire-integration-host-test toy-wire-package-test toy-wire-linked-check
 # The linked visit gate: which address the private stack is used at.
 toy-wire-linked-check: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
+ifeq ($(TOY_CDDA_SHARE),1)
+# Room round 2 (SHARE): the shared block's users and their callers, and the
+# hook entries' mask, in the linked worker; then the same check refusing
+# doctored readings (docs/cdda-room-round-2-spec.md).
+	python3 tests/test_toy_cdda_share_linked.py $(BUILD)/native-worker.elf
+	python3 tests/test_toy_cdda_share_linked.py --self-test $(BUILD)/native-worker.elf
+endif
 ifeq ($(TOY_CDDA_PAGE),1)
 # Test 103 (PAGE): the two linker scripts against the ones they extend, and
 # the built auxiliary and worker with their fix-up tables through the
@@ -1317,6 +2019,11 @@ ifeq ($(TOY_CDDA_ADPCM),1)
 # Test 87: the output's coder of eight frames, written by hand, run as linked
 # against a coder of the test's own, and the frames' way into the ring.
 	python3 tests/test_toy_cdda_output_linked.py $(BUILD)/native-worker.elf
+endif
+ifeq ($(TOY_ROUTE_REBIND),1)
+# The serial route bound again: the routine in the front page, its two
+# callers, the table's hook still under a running stream, the stage's end.
+	python3 tests/test_toy_route_rebind_linked.py $(BUILD)
 endif
 ifeq ($(TOY_WIRE_SWIFT),1)
 	python3 tests/test_toy_wire_linked_loops.py $(if $(filter 0,$(TOY_WIRE_MSB)),--no-as-sent) $(BUILD)/native-ra-aux.elf $(TOY_WIRE_LOOP_REFERENCE)
@@ -1402,7 +2109,7 @@ endif
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(TOY_WIRE_TICK_FLAG) tests/test_toy_wire_stream.c \
 	 src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream
-	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS) $(TOY_ROUTE_REBIND_FLAGS) $(TOY_CDDA_WAIT_ALL_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
 	 tests/test_toy_wire_stream.c src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream-before
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-whose.txt $(BUILD)/test-toy-wire-stream > $(BUILD)/toy-wire-stream-whose.txt
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-before.txt $(BUILD)/test-toy-wire-stream-before > $(BUILD)/toy-wire-stream-before.txt
@@ -1443,7 +2150,7 @@ endif
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
 	 $(TOY_CDDA_CARD_OFF) BUILD=$(BUILD)/quiet-test84 toy-wire-integration-host-test > $(BUILD)/quiet-test84/log.txt
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
-	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
+	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) TOY_CDDA_WAIT_ALL=$(TOY_CDDA_WAIT_ALL) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
 	python3 tests/test_toy_cdda_card_quiet.py $(BUILD)/quiet-test84/log.txt $(BUILD)/quiet-test85/log.txt
 # Card Tools' own admission of the packaged module bytes.
 toy-wire-package-test: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
@@ -1497,7 +2204,7 @@ TOY_CDDA_PARTS_READER = $(BUILD)/parts-test83
 # Command-line switches reach a sub-make through its environment: each is
 # said off.
 TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
- TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0
+ TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0 TOY_CDDA_WAIT_ALL=0
 TOY_CDDA_PARTS_YIELD = $(BUILD)/parts-test85-card
 TOY_CDDA_OFF = TOY_CDDA_ROOM=0 TOY_CDDA_HOOK=0 TOY_CDDA_DRIVE=0 TOY_CDDA_KEEP=0 TOY_CDDA_PICKUP=0 TOY_CDDA_SURVEY=0 $(TOY_CDDA_CARD_OFF)
 # Test 92's switch is this recipe's own: the builds of Tests 83 and 84 are said
@@ -1825,6 +2532,22 @@ native-driver-restart-host-tests:
 	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
 	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-on.so
 	KUI_DRIVER_RESTART_BUILD=$(BUILD)/driver-restart python3 tests/test_native_driver_restart.py -v
+# docs/cdda-cleopatra-study.md 4.3, commit 2: the same model with a pd 2.02
+# record, and the hook's three tails in a linked worker built with
+# TOY_PD202=1 (PD202_WORKER=<build>/native-worker.elf).
+.PHONY: native-pd202-submit-host-tests
+native-pd202-submit-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) $(PD202_HOST_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 \
+	 tests/test_native_pd202_worker_host.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/test-pd202-worker
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-pd202-worker
+	$(if $(PD202_WORKER),python3 tests/test_native_pd202_hook_tail.py '$(PD202_WORKER)')
+# Commit 3: the lock gate's shapes, and the linked gate with PD202_WORKER.
+# PD202_PROGRAM names the game's own file, read in place.
+.PHONY: native-pd202-lock-gate-host-tests
+native-pd202-lock-gate-host-tests:
+	HOST_CC="$(HOST_CC)" python3 tests/test_native_pd202_lock_gate.py $(if $(PD202_WORKER),--worker '$(PD202_WORKER)') \
+	 $(if $(PD202_PROGRAM),--program '$(PD202_PROGRAM)')
 toy-wire-save-host-test:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_survey.py
 # Whether those tests notice a defect: each of a list, in a copy of the sources.

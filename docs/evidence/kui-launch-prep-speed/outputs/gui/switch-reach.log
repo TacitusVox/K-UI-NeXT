@@ -1,0 +1,4 @@
+compile lines with K-UI flags (-DKUI_BUILD_ID): 265
+  with -DKUI_NATIVE_SCAN_INDEX=1: 11: src/core/vmu_native_discovery.c  src/core/vmu_native_layout.c  src/core/vmu_native_heap.c  src/core/vmu_native_exit.c  src/core/vmu_native_patch.c  src/core/vmu_native_program.c  src/core/vmu_native_discovery_pd109.c  src/core/vmu_native_discovery_pd107.c  src/core/native_scan_index.c  src/apps/disc_vmu_launcher.c  src/apps/games_retail.c
+  with -DKUI_NATIVE_GMCACHE_LIST=1: 1: src/apps/games_retail.c
+  with -DKUI_SMASH_LAUNCH_TIMING=1: 265

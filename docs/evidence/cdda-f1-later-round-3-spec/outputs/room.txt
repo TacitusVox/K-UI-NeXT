@@ -1,0 +1,55 @@
+Room: the prototype reader against round 1's, both built clean by the same recipe (14 December 2026, CST).
+
+Round 1 (the base): the scratch base tree (e3690f64's source), BUILD=build/zt-new, round 1's flags
+  (TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1).
+  retail-native-dual.kui 369,500 bytes, SHA-256 d48d8fda3af5d052c8fe64bc5aa70a2a02bc2fb0ba7a3f0dbf664b28519d79a8,
+  payload CRC32 C5D54454, word 0xFC0003FF: the delivered reader 005d600b1889's bytes.
+The prototype: the base with proto.patch, BUILD=build/late-room, the same flags and TOY_LATE_ROUTE=1, label
+  BUILD_ID=005d600b1889 (a label only). retail-native-dual.kui 374,120 bytes, SHA-256
+  5244e6c9a9396d848143ea20f40b5e9ffc7a2fa39d9bd19979f7b7a7fbc31382, payload 374,056 bytes, CRC32 F5D2F635,
+  word 0xFE0003FF. A host measurement only: never packaged, never run on a console.
+
+Command (in each tree, PATH with the repository's sh-elf toolchain):
+  make -f Makefile.vmu-native-toy-suite $(cat docs/evidence/cdda-edc-study-2026-12-05/switches.txt) \
+    TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 \
+    TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 \
+    TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 TOY_TMU2_RESET=1 \
+    TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 \
+    [TOY_LATE_ROUTE=1] BUILD_ID=005d600b1889 BUILD=build/<dir> build/<dir>/retail-toy-test-105.kui
+  (the stream-ports recipe's switches, as round 1's build.sh new passes them; the prototype build took 53 s).
+Measured with sh-elf-size -A and sh-elf-nm -S on the two builds' ELF files, and stat on the binaries.
+
+Item                                   Round 1      Prototype    Change
+stage.bin                              361,244      365,864      +4,620
+stage .text                            144,432      148,016      +3,584
+stage .rodata                          137,976      139,012      +1,036
+stage .bss                             517,128      517,128      0
+stage end (__retail_stage_bss_end)     8CED6728     8CED7948     +4,640 (0x1220)
+  room below 8CF00000                  170,200      165,560
+native-worker.bin                      52,864       52,960       +96
+  worker .text                         49,992       50,076       +84
+  worker .rodata                       2,732        2,744        +12
+native-ra-aux.bin                      30,656       30,656       0
+  its front page (.front, 4,096)       1,916        2,236        +320
+  its .text                            22,444       22,444       0
+native-ra-aux.reloc                    2,688        2,688        0
+resident-sci.bin (the low reader)      15,868       15,868       0
+resident-legacy.bin                    15,124       15,124       0
+reader file                            369,500      374,120      +4,620
+
+Stage functions (sh-elf-nm -S):
+  _native_sdk_sci_route_bind           0x3b0 (944)  0x420 (1,056)  +112
+  _native_sdk_sci_route_wait           -            0x1b0 (432)    new
+  _kui_native_sdk_sci_family_find      -            0xa1c (2,588)  new in the stage (the image-only finder)
+Front page: _kui_wire_route_hook       0x190 (400)  0x2d0 (720)    +320
+Worker: the report row "CD RL ST" (toy_suite_report_save.inc): +96 bytes.
+
+K-UI (not linked here; objects compiled by the prototype tree's Makefile.dc rules and measured with sh-elf-size,
+an estimate of the delta):
+  games_retail.o   .text +424, strings +160, the late table +180 (5 rows of 36 bytes)
+  vmu_native_heap.o  start_rows +224 (4 rows of 56 bytes), the extent function +4
+  total about +992 bytes; round 1's K-UI has 3,104 bytes free below 8C21E000, so about 2.1 KB would stay free.
+
+Not measured: the switch-off identity of the final prototype (TOY_LATE_ROUTE=0 gives round 1's bytes). An earlier
+build of the prototype with the switch off gave d48d8fda...79a8, but before the last edit of the stage's .inc;
+the build's check 2 measures it.

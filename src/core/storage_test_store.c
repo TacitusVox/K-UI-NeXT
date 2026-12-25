@@ -48,9 +48,12 @@ static void put32(uint8_t *p, uint32_t n) {
 static void run_path(char path[KUI_STORAGE_TEST_PATH], uint32_t id) {
     snprintf(path, KUI_STORAGE_TEST_PATH, ROOT "/t%06" PRIu32, id);
 }
+static bool valid_driver(const struct kui_storage_test_metadata *m) {
+    return m->transport<=KUI_STORAGE_IDE && (!m->sci2 || m->transport==KUI_STORAGE_SCI);
+}
 static bool valid(const struct kui_storage_test_result *r, bool started) {
     if(!r->id || r->id > MAX_ID || !kui_storage_test_request_valid(&r->request) ||
-       r->metadata.transport > KUI_STORAGE_IDE || r->sample_count > KUI_STORAGE_TEST_SAMPLES ||
+       !valid_driver(&r->metadata) || r->sample_count > KUI_STORAGE_TEST_SAMPLES ||
        r->errors.last_transport > KUI_STORAGE_IDE ||
        (unsigned)r->errors.last_operation > KUI_STORAGE_ERROR_INIT ||
        (unsigned)r->errors.last_result > KUI_STORAGE_ERROR_REJECTED || r->fatfs_error > FR_INVALID_PARAMETER ||
@@ -111,7 +114,10 @@ static bool encode(uint8_t bytes[RECORD_BYTES], const struct kui_storage_test_re
     if(!valid(r,started)) return false;
     memset(bytes,0,RECORD_BYTES); memcpy(bytes,"KUITEST1",8);
     struct wire w={bytes,8,true};
-    put(&w,1,4); put(&w,RECORD_BYTES,4); put(&w,r->id,4);
+    /* Preserve v1 bytes for original drivers. The first v2 extension byte
+     * identifies SCI2. Older software will skip an unsupported result
+     * instead of comparing it as an original SCI measurement. */
+    put(&w,r->metadata.sci2?2u:1u,4); put(&w,RECORD_BYTES,4); put(&w,r->id,4);
     put(&w,r->request.preset,1); put(&w,r->request.repeats,4); put(&w,r->request.soak_minutes,4);
     text_put(&w,r->request.card_label,sizeof(r->request.card_label));
     text_put(&w,r->metadata.build,sizeof(r->metadata.build)); put(&w,r->metadata.transport,1);
@@ -130,11 +136,13 @@ static bool encode(uint8_t bytes[RECORD_BYTES], const struct kui_storage_test_re
     errors_put(&w,&r->errors); put(&w,r->fatfs_error,4); put(&w,r->failure_offset,8);
     text_put(&w,r->failure_phase,sizeof(r->failure_phase)); text_put(&w,r->message,sizeof(r->message));
     put(&w,r->cleanup_failed,1);
+    if(r->metadata.sci2) put(&w,r->metadata.sci2,1);
     put32(bytes+RECORD_BYTES-4,kui_crc32(0,bytes,RECORD_BYTES-4));
     return w.ok;
 }
 static bool decode(struct kui_storage_test_result *r, uint8_t bytes[RECORD_BYTES], uint32_t id, bool started) {
-    if(memcmp(bytes,"KUITEST1",8) || get32(bytes+8)!=1 || get32(bytes+12)!=RECORD_BYTES ||
+    uint32_t version=get32(bytes+8);
+    if(memcmp(bytes,"KUITEST1",8) || (version!=1 && version!=2) || get32(bytes+12)!=RECORD_BYTES ||
        get32(bytes+RECORD_BYTES-4)!=kui_crc32(0,bytes,RECORD_BYTES-4)) return false;
     memset(r,0,sizeof(*r)); struct wire w={bytes,16,true};
     r->id=(uint32_t)get(&w,4); r->request.preset=(unsigned)get(&w,1);
@@ -160,6 +168,10 @@ static bool decode(struct kui_storage_test_result *r, uint8_t bytes[RECORD_BYTES
     errors_get(&w,&r->errors); r->fatfs_error=(unsigned)get(&w,4); r->failure_offset=get(&w,8);
     text_get(&w,r->failure_phase,sizeof(r->failure_phase)); text_get(&w,r->message,sizeof(r->message));
     r->cleanup_failed=boolean_get(&w);
+    if(version==2) {
+        r->metadata.sci2=boolean_get(&w);
+        if(!r->metadata.sci2) return false;
+    }
     while(w.at < RECORD_BYTES-4) if(bytes[w.at++]) w.ok=false;
     if(!w.ok || r->id != id || !valid(r,started)) return false;
     run_path(r->path,r->id); r->saved=!started;
@@ -227,7 +239,7 @@ bool kui_storage_test_begin(struct kui_storage_test_result *r, kui_log_fn log) {
     if(!r) return false;
     r->id=0; r->path[0]=0; r->saved=false; r->outcome=KUI_STORAGE_TEST_RUNNING;
     FATFS fs; FRESULT fr=FR_INVALID_PARAMETER;
-    if(!kui_storage_test_request_valid(&r->request)) goto out;
+    if(!kui_storage_test_request_valid(&r->request) || !valid_driver(&r->metadata)) goto out;
     fr=mount_store(&fs);
     if(fr!=FR_OK) goto out;
     const char *parents[]={"0:/KUI",ROOT};
@@ -308,14 +320,15 @@ static FRESULT reports(const struct kui_storage_test_result *r, bool csv) {
     char path[112]; snprintf(path,sizeof(path),"%s/result.%s",r->path,csv?"csv":"json");
     struct output o; o.error=f_open(&o.file,path,FA_WRITE|FA_CREATE_NEW); if(o.error!=FR_OK) return o.error;
     if(csv) {
-        emit(&o,"id,build,card_label,transport,filesystem,cluster_bytes,music_playing,ui_hz,preset,outcome,repeat,chunk_bytes,bytes,write_us,read_us,sync_us,verified\r\n");
+        emit(&o,"id,build,card_label,transport,filesystem,cluster_bytes,music_playing,ui_hz,preset,outcome,repeat,chunk_bytes,bytes,write_us,read_us,sync_us,verified,driver\r\n");
         for(unsigned i=0;i<r->sample_count;++i) {
             const struct kui_storage_test_sample *s=&r->samples[i];
             format(&o,"%" PRIu32 ",",r->id); quote(&o,r->metadata.build,true); emit(&o,","); quote(&o,r->request.card_label,true);
             format(&o,",%u,",r->metadata.transport); quote(&o,r->metadata.filesystem,true);
-            format(&o,",%" PRIu32 ",%u,%u,%u,%u,%" PRIu32 ",%" PRIu32 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%u\r\n",
+            format(&o,",%" PRIu32 ",%u,%u,%u,%u,%" PRIu32 ",%" PRIu32 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%u,%s\r\n",
                 r->metadata.cluster_bytes,r->metadata.music_playing?1u:0u,r->metadata.ui_hz,r->request.preset,r->outcome,
-                s->repeat,s->chunk_bytes,s->bytes,s->write_us,s->read_us,s->sync_us,s->verified?1u:0u);
+                s->repeat,s->chunk_bytes,s->bytes,s->write_us,s->read_us,s->sync_us,s->verified?1u:0u,
+                kui_storage_test_driver_name(&r->metadata));
         }
     } else {
         format(&o,"{\n  \"schema\":1,\"id\":%" PRIu32 ",\"build\":",r->id); quote(&o,r->metadata.build,false);
@@ -323,6 +336,7 @@ static FRESULT reports(const struct kui_storage_test_result *r, bool csv) {
         format(&o,",\n  \"preset\":%u,\"repeats\":%u,\"soak_minutes\":%u,\"outcome\":%u,\n  \"transport\":%u,\"filesystem\":",
             r->request.preset,r->request.repeats,r->request.soak_minutes,r->outcome,r->metadata.transport);
         quote(&o,r->metadata.filesystem,false);
+        emit(&o,",\"driver\":"); quote(&o,kui_storage_test_driver_name(&r->metadata),false);
         format(&o,",\"cluster_bytes\":%" PRIu32 ",\"volume_start\":%" PRIu32 ",\"volume_sectors\":%" PRIu32
             ",\"free_bytes\":%" PRIu64 ",\n  \"music_playing\":%s,\"ui_hz\":%u,\"local_seconds\":%" PRId64 ",\n",
             r->metadata.cluster_bytes,r->metadata.volume_start,r->metadata.volume_sectors,r->metadata.free_bytes,
@@ -361,6 +375,7 @@ bool kui_storage_test_save(struct kui_storage_test_result *r, kui_log_fn log) {
     FATFS fs; FRESULT fr=mount_store(&fs); if(fr!=FR_OK) goto out;
     struct kui_storage_test_result started; bool present=false;
     if(!read_result(r->id,true,&started,&present) || !present ||
+       started.metadata.transport!=r->metadata.transport || started.metadata.sci2!=r->metadata.sci2 ||
        started.request.preset!=r->request.preset || started.request.repeats!=r->request.repeats ||
        started.request.soak_minutes!=r->request.soak_minutes || strcmp(started.request.card_label,r->request.card_label)) {
         fr=FR_INVALID_OBJECT; goto out;

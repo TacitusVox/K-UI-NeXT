@@ -1,0 +1,4295 @@
+{
+ "002-T36813D-05-102-DALMATIANS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "007-T-9706D-50-4WHEELTHUNDER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "008-T-9708N-4WHEELTHUNDER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "022-T6807M-AERO-DANCING-I": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "032-T9502M-AIRFORCE-DELTA": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c13033e",
+     "default": "8c153064",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c152d50",
+  "stubs": 1
+ },
+ "033-T9501N-AIRFORCE-DELTA": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c12fa1e",
+     "default": "8c152744",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c152430",
+  "stubs": 1
+ },
+ "039-MK-51171-ALIENFRONT-ONLINE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "052-T40509D-50-AQUA-GT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "066-T7011D-50-BANGAI-O": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "067-T40217N-BANGAI-O": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "094-T41802M-BOKU-DORAEMON": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1017-MK-51010-RIPPIN-RIDERS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1018-T22901D-50-ROADSTERS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0be5b8",
+  "stubs": 1
+ },
+ "1019-T22901N-ROADSTERS-RC7": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b8238",
+  "stubs": 1
+ },
+ "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1024-T40001M-RUNE-CASTER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1026-9D-0800-50-RUSH-2049": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1068-T-9707N-RUSH-2049": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "107-T45801M-PACHITTECHONMAGE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1079-MK-5105350-SEGAGT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1080-MK-51053-SEGAGT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0fb694",
+  "stubs": 1
+ },
+ "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0fb6d4",
+  "stubs": 1
+ },
+ "1094-MK51083-50-SWWS-2000-EE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1096-6107747-RAYBLADE-TRIAL1": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1097-T42201M-RAYBLADE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1098-T15003M-EXPENDABLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0e23e8",
+  "stubs": 1
+ },
+ "1102-T38805M-SENGOKUTURB-FID": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1107-T38802M-SEVENTH-CROSS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c13d31a",
+     "default": "8c1598a4",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c159590",
+  "stubs": 1
+ },
+ "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1109-T8104D-58-SHADOWMAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1829fc",
+  "stubs": 1
+ },
+ "1110-T8104D-18-SHADOWMAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c18231c",
+  "stubs": 1
+ },
+ "1111-T-8106N-SHADOWMAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1827dc",
+  "stubs": 1
+ },
+ "1112-T-8106N-SHADOWMAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c18215c",
+  "stubs": 1
+ },
+ "1114-MK-5105950-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1117-MK-5105950-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1118-MK-51059-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1121-MK-51059-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1122-HDR-0016-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1125-HDR-0016-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1126-HDR-0016-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1127-MK-5118450-SHENMUE2-EU": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1131-HDR-0164-SHENMUE2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c097618",
+  "stubs": 1
+ },
+ "1146-6107134-SHUTOKOU-BATTLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0ba42a",
+     "default": "8c0d0030",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0cfd1c",
+  "stubs": 1
+ },
+ "1147-T30801M-SHUTOKOU-BATTLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cd2d8",
+  "stubs": 1
+ },
+ "1167-T15104D-50-SLAVE-ZERO": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13c338",
+  "stubs": 1
+ },
+ "1168-T15106N-SLAVE-ZERO": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13bb78",
+  "stubs": 1
+ },
+ "1169-T15106N-SLAVE-ZERO": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13bd78",
+  "stubs": 1
+ },
+ "1173-MK-5101050-SNOW-SURFERS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1195-T41401D-50-SOUL-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c09cab4",
+  "stubs": 1
+ },
+ "1196-T41401N-SOUL-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c09c2d4",
+  "stubs": 1
+ },
+ "1204-T-8112D-50-SOUTH-PARK-RALLY": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c014d0c",
+  "stubs": 1
+ },
+ "1205-T-8116N-SOUTH-PARK-RALLY": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c014d0c",
+  "stubs": 1
+ },
+ "1208-6107368-SPACECHANNEL5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1209-HDR-0029-SPACECHANNEL5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1218-T17702D-50-SPEED-DEVILS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0f97f8",
+  "stubs": 1
+ },
+ "1219-T17702M-SPEED-DEVILS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0f9664",
+  "stubs": 1
+ },
+ "1220-T17702N-SPEED-DEVILS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0f95e4",
+  "stubs": 1
+ },
+ "1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1223-T13008N-SPIDER-MAN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1224-T13008N-SPIDER-MAN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1230-6107181-STAR-GLADIATOR-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c8d2ec2",
+     "default": "8c8e4a08",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c8e46f4",
+  "stubs": 1
+ },
+ "1231-T1204M-STAR-GLADIATOR-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c8d2fc2",
+     "default": "8c8e4b08",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c8e47f4",
+  "stubs": 1
+ },
+ "1232-T13010D-05-STAR-WARS-DEMOLITION": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1233-T23003N-STAR-WARS-DEMOLITION": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0bf308",
+  "stubs": 1
+ },
+ "1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0d1748",
+  "stubs": 1
+ },
+ "125-T44406M-CARDOFDESTINY": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1251-T15111N-STRIKER-PRO-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c02d920",
+  "stubs": 1
+ },
+ "1252-T22904D-50-STUNT-GP": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1264-T15006M-SUPER-EURO-SOCCER-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1280-HDR-0013-SUPER-SPEED-RACING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0bdec2",
+     "default": "8c0dbcd8",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0db9c4",
+  "stubs": 1
+ },
+ "1282-T17721D-50-SURF-ROCKET-RACERS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1283-T40216N-SURF-ROCKET-RACERS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c100fa0",
+  "stubs": 1
+ },
+ "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c100e68",
+  "stubs": 1
+ },
+ "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160f82",
+     "default": "8c161314",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161000",
+  "stubs": 1
+ },
+ "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160f82",
+     "default": "8c161314",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161000",
+  "stubs": 1
+ },
+ "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160fc2",
+     "default": "8c161354",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161040",
+  "stubs": 1
+ },
+ "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160fc2",
+     "default": "8c161354",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161040",
+  "stubs": 1
+ },
+ "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160fc2",
+     "default": "8c161354",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161040",
+  "stubs": 1
+ },
+ "1294-T1237M-SYDNEY2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c164542",
+     "default": "8c1648d4",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1645c0",
+  "stubs": 1
+ },
+ "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160f82",
+     "default": "8c161314",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c161000",
+  "stubs": 1
+ },
+ "1296-T36808N-SYDNEY-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c160ec2",
+     "default": "8c161254",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c160f40",
+  "stubs": 1
+ },
+ "130-T46901M-SEIMATAISEN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1302-T44401M-TANTEISHINSHIDASH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1303-T44401M-TANTEISHINSHIDASH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "131-T40602N-CENTIPEDE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c024054",
+  "stubs": 1
+ },
+ "1312-T15102N-TEST-DRIVE-6": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0d2574",
+  "stubs": 1
+ },
+ "1313-T15123N-TEST-DRIVE-LE-MANS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1314-T15110N-TEST-DRIVE-V-RALLY": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1315-T20801M-TETRIS-4D": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c092aa2",
+     "default": "8c0b1070",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c0b0d5c",
+  "stubs": 1
+ },
+ "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cc338",
+  "stubs": 1
+ },
+ "1324-T40202N-TOKYO-XTREME-RACER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cc2d8",
+  "stubs": 1
+ },
+ "1326-T45002D-05-ROGUE-SPEAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1352-HDR-0052-TOY-RANGER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1354-MK-5102050-TOY-COMMANDER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1355-MK-57020-TOY-COMMANDER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1356-MK-5114950-TOY-RACER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1358-T-8101D-50-TRICKSTYLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c10db40",
+  "stubs": 1
+ },
+ "1359-T-8102N-TRICKSTYLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1076c0",
+  "stubs": 1
+ },
+ "1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c11384c",
+  "stubs": 1
+ },
+ "1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c114f6c",
+  "stubs": 1
+ },
+ "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1376-HDR-0156-US-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1379-HDR-0156-US-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1388-T15113D-50-UNREAL-TOURNAMENT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1389-T15125N-UNREAL-TOURNAMENT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1395-T-8110D-50-VANISHING-POINT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1396-T-8110N-VANISHING-POINT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045ba8",
+  "stubs": 1
+ },
+ "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c033704",
+  "stubs": 1
+ },
+ "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c033704",
+  "stubs": 1
+ },
+ "142-T36814D-87-CHICKEN-RUN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1421-6107801-VISUALPARK": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1424-T-8103N-50-WWF-ATTITUDE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c131e6c",
+  "stubs": 1
+ },
+ "1426-T-8103N-WWF-ATTITUDE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1323cc",
+  "stubs": 1
+ },
+ "143-T36814D-05-CHICKEN-RUN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c049168",
+  "stubs": 1
+ },
+ "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c049168",
+  "stubs": 1
+ },
+ "1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c108472",
+     "default": "8c108804",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1084f0",
+  "stubs": 1
+ },
+ "1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c108252",
+     "default": "8c1085e4",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1082d0",
+  "stubs": 1
+ },
+ "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "144-T36811N-CHICKEN-RUN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1443-T40504D-50-WETRIXPLUS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c141272",
+     "default": "8c1556dc",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1553c8",
+  "stubs": 1
+ },
+ "1444-T8111N-WETRIXPLUS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c141052",
+     "default": "8c1554bc",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1551a8",
+  "stubs": 1
+ },
+ "1445-6107179-WHATS-SHENMUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1446-T36811D-05-WWTBAM": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1467-T15126N-XTREME-SPORTS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1469-6108099-YS-GAME-WORKS-VOL-1": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1473-T19706M-YUME-NO-TSUBASA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1474-T27801M-PERPETUAL-BLUE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1481-T43301M-ZUSAR-VASAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "1482-6107846-ZUSAR-VASAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "152-6107384-CHUCHUTENTOU": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "153-HDR-0039-CHUCHUROCKET": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "154-MK-5104950-CHUCHU-ROCKET": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "155-MK-51049-CHUCHU-ROCKET": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "156-T16603M-CLEOPATRA-FORTUNE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "159-T19704M-CLOSE-TO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "160-T44903D-50-COASTER-WORKS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "161-T15128N-COASTER-WORKS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "167-T46604D-CONFLICT-ZONE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "168-T17721N-CONFLICT-ZONE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "169-6107174-COOL-BOARDERS-BURRRN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0e99d0",
+  "stubs": 1
+ },
+ "170-T36901M-COOL-BOARDERS-BURRRN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1097c8",
+  "stubs": 1
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045b68",
+  "stubs": 1
+ },
+ "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045b68",
+  "stubs": 1
+ },
+ "220-T9501N-50-DEADLY-SKIES": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c166c5e",
+     "default": "8c189984",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c189670",
+  "stubs": 1
+ },
+ "226-T17704D-05-DEEP-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1867b8",
+  "stubs": 1
+ },
+ "228-T17704D-09-DEEP-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c186af8",
+  "stubs": 1
+ },
+ "230-T17704D-18-DEEP-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1867b8",
+  "stubs": 1
+ },
+ "232-T17705N-DEEP-FIGHTER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1869b8",
+  "stubs": 1
+ },
+ "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0204f2",
+     "default": "8c0296f4",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0293e0",
+  "stubs": 1
+ },
+ "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1443fc",
+  "stubs": 1
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "240-T14305M-NASUBI-NO-HEYA": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c103804",
+  "stubs": 1
+ },
+ "243-T37001M-MY-TRACKMAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c3b4f9a",
+     "default": "8c3c7958",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c3c7644",
+  "stubs": 1
+ },
+ "251-T36813D-50-102-DALMATIANS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "252-T36803N-102-DALMATIANS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "257-T13005D-05-BUZZ-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "258-T13007N-BUZZ-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "259-T13005D-18-BUZZ-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "260-T13005D-09-BUZZ-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "265-T9101M-DOGU-SENKI-HAOH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c02c254",
+  "stubs": 1
+ },
+ "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c03c2bc",
+  "stubs": 1
+ },
+ "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c03e3e4",
+  "stubs": 1
+ },
+ "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c233614",
+  "stubs": 1
+ },
+ "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "285-T12503D-50-DRAGONS-BLOOD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c2329d4",
+  "stubs": 1
+ },
+ "292-6107055-Dream-Passport": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 1
+  },
+  "stubs": 0
+ },
+ "302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "305-610711003-DREAMCAST-EXPRESS-VOL3": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0441dc",
+  "stubs": 1
+ },
+ "308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "325-832006946-DREAMKEY31PORTUGAL": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "327-832004646-DREAMKEY2-C": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "333-8320021-50-DREAMON-HW2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "336-8320002-50-DREAMON-1": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b17f8",
+  "stubs": 1
+ },
+ "337-8320028-50-DREAMON10": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "340-8320032-50-DREAMON-11": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "343-8320043-50-DREAMON-14": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "349-8320001-50-DREAMON-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b1818",
+  "stubs": 1
+ },
+ "354-8320011-50-DREAMON-4": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "355-8320012-50-DREAMON-5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "372-T8119D-50-ECW-ANARCHY-RULZ": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c163520",
+  "stubs": 1
+ },
+ "373-T-8114N-ECW-ANARCHY-RULZ": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c163420",
+  "stubs": 1
+ },
+ "374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c11394c",
+  "stubs": 1
+ },
+ "375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c11328c",
+  "stubs": 1
+ },
+ "376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c11394c",
+  "stubs": 1
+ },
+ "379-T9505N-ESPN-NBA2NIGHT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c2bf338",
+  "stubs": 1
+ },
+ "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c2c2e1c",
+  "stubs": 1
+ },
+ "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c2c0f78",
+  "stubs": 1
+ },
+ "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045fe4",
+  "stubs": 1
+ },
+ "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045fe4",
+  "stubs": 1
+ },
+ "416-T46605D-71-EVILTWIN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "417-T46605D-80-EVILTWIN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "422-T22903D-50-EOS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "423-T44404M-EXODUSGUILTYNEOS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "424-T15104N-EXPENDABLE": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0e4248",
+  "stubs": 1
+ },
+ "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "427-T3001N-F1-WORLD-GRAND-PRIX": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "441-36802D-80-FIGHTING-FORCE-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0fffd0",
+  "stubs": 1
+ },
+ "442-36802D-18-FIGHTING-FORCE-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0ffe90",
+  "stubs": 1
+ },
+ "443-36801N-FIGHTING-FORCE-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c101730",
+  "stubs": 1
+ },
+ "444-36801N-FIGHTING-FORCE-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0ffdd0",
+  "stubs": 1
+ },
+ "449-T18805M-FIRE-PROWRESTLING-D": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "454-T9105M-FISHEYESWILD": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "455-MK-51007-CART-RACING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0be142",
+     "default": "8c0dbf58",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0dbc44",
+  "stubs": 1
+ },
+ "457-T-45003D50-VIVA-ROCK-VEGAS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "464-T40214D-50-FREESTYLE-SCOOTER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "465-T40604N-FROGGER-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "473-HDR-0050-YAMAZAKI": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "481-T9707D-50-GAUNTLET-LEGENDS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043f04",
+  "stubs": 1
+ },
+ "482-T9710N-GAUNTLET-LEGENDS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043f04",
+  "stubs": 1
+ },
+ "483-51034-DREAMCAST-GENERATOR": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c027854",
+  "stubs": 1
+ },
+ "484-51034-DREAMCAST-GENERATOR": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c027774",
+  "stubs": 1
+ },
+ "495-T7008D-50-GIGA-WING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13c890",
+  "stubs": 1
+ },
+ "496-6107358-GIGAWING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1390d0",
+  "stubs": 1
+ },
+ "497-T1208M-GIGAWING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c139230",
+  "stubs": 1
+ },
+ "498-T1209N-GIGAWING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c139970",
+  "stubs": 1
+ },
+ "502-HDR-0004-GODZILLA-GENERATIONS": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c0e9bba",
+     "default": "8c1011dc",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c100ec8",
+  "stubs": 1
+ },
+ "509-T40502D-93-GRAND-THEFT-AUTO-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043f48",
+  "stubs": 1
+ },
+ "511-T42102N-GRAND-THEFT-AUTO-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043d68",
+  "stubs": 1
+ },
+ "512-T17715D-GRANDIA2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "515-T17716N-GRANDIA2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "522-T9503D-THE-GRINCH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "523-T9512N-THE-GRINCH": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "524-T-2402M-GUILTY-GEAR-X": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "529-T13304M-GUNDAM-BATTLE-ONLINE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "550-T2202M-HEISEI-MAJANSOU": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "571-T-9702D-50-HYDRO-THUNDER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1cbb78",
+  "stubs": 1
+ },
+ "573-T-9702N-HYDRO-THUNDER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c1e40b2",
+     "default": "8c1e4444",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c1e4130",
+  "stubs": 1
+ },
+ "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0f4e7c",
+  "stubs": 1
+ },
+ "581-T40701D-50-INCOMING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b5308",
+  "stubs": 1
+ },
+ "582-T12503N-INCOMING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b5408",
+  "stubs": 1
+ },
+ "583-T15001M-INCOMING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c0b47ee",
+     "default": "8c0be458",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c0be144",
+  "stubs": 1
+ },
+ "587-T19505M-RYOKO-INOUE-ROOMMATE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0c8610",
+  "stubs": 1
+ },
+ "597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0c8610",
+  "stubs": 1
+ },
+ "599-T42501M-JRAPAT-FOR-DREAMCAST": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "603-T-43401M-JAH-MONG": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "606-T40902M-JETCOASTER-DREAM": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "607-T41201M-JETCOASTER-DREAM2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "627-T20105M-KANON": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "629-T22902D-50-KAO-THE-KANGAROO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "630-T22903N-KAO-THE-KANGAROO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1d144c",
+  "stubs": 1
+ },
+ "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c1d3f78",
+  "stubs": 1
+ },
+ "653-T14306M-KITAHE-PHOTO-MEMORIES": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c052bec",
+  "stubs": 1
+ },
+ "658-T9905M-KONOHANA-TRUEREPORT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "659-T9906M-KONOHANA2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "662-T2106M-L-O-L": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "665-T44305N-THE-LAST-BLADE-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "668-T15111D-50-LE-MANS-24-HOURS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "670-T36802N-SOUL-REAVER": {
+  "shapes": {
+   "loop": 1,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "671-T36802N-SOUL-REAVER": {
+  "shapes": {
+   "loop": 1,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "672-T36802N-SOUL-REAVER": {
+  "shapes": {
+   "loop": 1,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "673-T36802N-SOUL-REAVER": {
+  "shapes": {
+   "loop": 1,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "674-T36802N-SOUL-REAVER": {
+  "shapes": {
+   "loop": 1,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "681-T12501D-50-MDK2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b48b8",
+  "stubs": 1
+ },
+ "682-T12502N-MDK2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0b45b8",
+  "stubs": 1
+ },
+ "691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "697-T40207D-50-MAGFORCE-RACING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "698-T40208N-MAGFORCE-RACING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "699-HDR-0116-MAGIC-THE-GATHERING": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "703-MK-5105050-MAKEN-X": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "704-T14401M-MAKEN-X": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "705-MK-51050-MAKEN-X": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "714-T2201M-MARIONETTE-HANDLER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0d25c8",
+  "stubs": 1
+ },
+ "715-T2204M-MARIONETTE-HANDLER2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "727-T41402N-MAX-STEEL-COV": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c24e2cc",
+  "stubs": 1
+ },
+ "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "733-T19702M-MEMORIES-OFF-COMPLETE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "742-T15101D-50-MILLENNIUM-SOLDIER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0e4228",
+  "stubs": 1
+ },
+ "748-T40508D-50-MOHO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "752-17701N-MONACO-GRAND-PRIX": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13cd68",
+  "stubs": 1
+ },
+ "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c182716",
+     "default": "8c182ad0",
+     "default_ok": true,
+     "hash": "d55fa601dbab62bb9b040cf18b7be3ac2c9c657bfbfb50096e2fb6dbb7f0a905"
+    }
+   ]
+  },
+  "stub": "8c1827bc",
+  "stubs": 1
+ },
+ "757-T9701D-MORTAL-KOMBAT-GOLD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c046420",
+  "stubs": 1
+ },
+ "758-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c046420",
+  "stubs": 1
+ },
+ "759-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045ea0",
+  "stubs": 1
+ },
+ "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "762-T7020D-MR-DRILLER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "763-T1402M-MR-DRILLER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "764-T1402N-MR-DRILLER": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "770-MK-5100450-NBA-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "771-HDR-0069-NBA-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "775-MK-51178-NBA2K2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "778-T9713D-NBA-HOOPZ": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "779-T9709N-NBA-HOOPZ": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c2eabec",
+  "stubs": 1
+ },
+ "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "783-HDR-0058-NFL-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "784-MK-51003-NFL-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c043968",
+  "stubs": 1
+ },
+ "789-T-9703D-50-NFL-BLITZ-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c240754",
+  "stubs": 1
+ },
+ "790-T-9703N-NFL-BLITZ-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c23de34",
+  "stubs": 1
+ },
+ "791-T-9703N-NFL-BLITZ-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c242a3c",
+  "stubs": 1
+ },
+ "792-T9712N-NFL-BLITZ-2001": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "796-MK-5102550-NHL-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c014334",
+  "stubs": 1
+ },
+ "797-MK-51025-NHL-2K": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c014334",
+  "stubs": 1
+ },
+ "798-MK-51182-NHL2K2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "799-MK-51182-NHL2K2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "801-T1403N-NAMCO-MUSEUM": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c02618c",
+  "stubs": 1
+ },
+ "828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "833-T36805D-61-THE-NOMAD-SOUL": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c027854",
+  "stubs": 1
+ },
+ "850-MK-51140-OOGA-BOOGA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "859-T-17713N-POD-SPEEDZONE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "860-T-17710D50-POD-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "865-T2102M-PANZER-FRONT": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "867-T15103D-50-PENPEN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c12af8c",
+  "stubs": 1
+ },
+ "868-T17001M-PENPEN-TRIICELON": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c0cf2a6",
+     "default": "8c111ec4",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c111bb0",
+  "stubs": 1
+ },
+ "869-6107102-PENPEN-TRIAL-VERSION": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c0ce3da",
+     "default": "8c111024",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c110d10",
+  "stubs": 1
+ },
+ "870-T17001M-PENPEN-TRIICELON": {
+  "common": true,
+  "event_ok": true,
+  "expevt": false,
+  "expevt_differs_at": [
+   "+12: efff here, e1ff in the reference"
+  ],
+  "expevt_hash": "75ad6a3a353ecc9fe5d20acf4c0a13ef5252b1ca2a159fd76be061a22fc7ec26",
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c0c331e",
+     "default": "8c106330",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c10601c",
+  "stubs": 1
+ },
+ "871-T15105N-PENPEN-TRIICELON": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c12b3ec",
+  "stubs": 1
+ },
+ "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "881-T20109M-WELCOME-TO-PIACARROT2-5": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "890-T7005D-50-PLASMA-SWORD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c8d42ae",
+     "default": "8c8e5e08",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c8e5af4",
+  "stubs": 1
+ },
+ "891-T1207N-PLASMA-SWORD": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c8d2fe2",
+     "default": "8c8e4b28",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c8e4814",
+  "stubs": 1
+ },
+ "898-T6806M-POWER-JET-RACING-2001": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "918-T22002M-PRISMATICALLIZATION": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "919-T16801M-PRO-MAHJONG-KIWAME-D": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c05836e",
+     "default": "8c0777fc",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0774e8",
+  "stubs": 1
+ },
+ "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0af40e",
+     "default": "8c0d217c",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0d1e68",
+  "stubs": 1
+ },
+ "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0584ee",
+     "default": "8c07797c",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c077668",
+  "stubs": 1
+ },
+ "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c08fa62",
+     "default": "8c0aeefc",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0aebe8",
+  "stubs": 1
+ },
+ "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c08fc02",
+     "default": "8c0af09c",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0aed88",
+  "stubs": 1
+ },
+ "940-6107109-PUYO4": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c123562",
+     "default": "8c136878",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c136564",
+  "stubs": 1
+ },
+ "941-HDR-0014-PUYOPUYO4": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": [
+    {
+     "at": "8c195fae",
+     "default": "8c1a9174",
+     "default_ok": true,
+     "hash": "58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0"
+    }
+   ]
+  },
+  "stub": "8c1a8e60",
+  "stubs": 1
+ },
+ "944-MK-5106150-QUAKE-3-ARENA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "945-MK-51061-QUAKE-III-ARENA": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "946-T36811D-05-WWTBAM": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c13ce48",
+  "stubs": 1
+ },
+ "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "961-6100003-50-RE-VOLT-DEMO": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c045ac8",
+  "stubs": 1
+ },
+ "962-T8107D-50-REVOLT": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0147f0",
+  "stubs": 1
+ },
+ "963-T-8101M-RE-VOLT": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0147f0",
+  "stubs": 1
+ },
+ "964-T-8109N-RE-VOLT": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0147f0",
+  "stubs": 1
+ },
+ "965-T9704D-50-READY-2-RUMBLE-BOXING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cfd28",
+  "stubs": 1
+ },
+ "966-T9704D-05-READY-2-RUMBLE-BOXING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cfcc8",
+  "stubs": 1
+ },
+ "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0ae4d4",
+  "stubs": 1
+ },
+ "968-T9704N-READY-2-RUMBLE-BOXING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0cf104",
+  "stubs": 1
+ },
+ "969-T9704N-READY-2-RUMBLE-BOXING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0d04c8",
+  "stubs": 1
+ },
+ "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "973-HDR-0051-READY-2-RUMBLE-BOXING": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 1,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [],
+   "unrolled": []
+  },
+  "stub": "8c0d5714",
+  "stubs": 1
+ },
+ "978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "981-T40218N-RECORD-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "982-T27903M-RECODE-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "983-6107816-RECODE-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "984-T27903M-RECODE-OF-LODOSS-WAR": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ },
+ "987-T15002M-REDLINE-RACER": {
+  "common": true,
+  "event_ok": true,
+  "expevt": true,
+  "reviewed_initializers": 0,
+  "selected_is_common": true,
+  "shapes": {
+   "loop": [
+    {
+     "at": "8c0e0dfa",
+     "default": "8c0e118c",
+     "default_ok": true,
+     "hash": "22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519"
+    }
+   ],
+   "unrolled": []
+  },
+  "stub": "8c0e0e78",
+  "stubs": 1
+ },
+ "989-T44303N-REELFISHINGWILD": {
+  "shapes": {
+   "loop": 0,
+   "unrolled": 0
+  },
+  "stubs": 0
+ }
+}

@@ -1,0 +1,18 @@
+$ python3 tests/test_stage_hook_putback.py --build build/magforce-new
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced5228
+PASS the copy is the relay's last call; the 8 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 18 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+rc=0

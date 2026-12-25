@@ -32,6 +32,7 @@ def main():
                 if scenario == "normal":
                     run("fsck.fat" if kind == "fat32" else "fsck.exfat", "-n", str(image))
                     report = json.loads((folder / "result.json").read_text())
+                    assert report["transport"] == 1 and report["driver"] == "SCI"
                     assert report["card_label"] == 'SD "A",\\test'
                     assert report["message"] == 'Quoted "pass" \\ control\n\t\x01'
                     assert report["free_bytes"] == 32_000_000_000
@@ -61,8 +62,17 @@ def main():
                     with (folder / "result.csv").open(newline="") as stream:
                         rows = list(csv.DictReader(stream))
                     assert len(rows) == 1 and rows[0]["card_label"] == report["card_label"]
-                    assert len(rows[0]) == 17
+                    assert len(rows[0]) == 18 and rows[0]["driver"] == "SCI"
                     assert int(rows[0]["read_us"]) == report["samples"][0]["read_us"]
+                    sci2 = json.loads((folder / "sci2.json").read_text())
+                    assert sci2["transport"] == report["transport"] and sci2["driver"] == "SCI2"
+                    assert "sci_profile" not in sci2
+                    with (folder / "sci2.csv").open(newline="") as stream:
+                        rows = list(csv.DictReader(stream))
+                    assert len(rows) == 1 and rows[0]["transport"] == "1" and rows[0]["driver"] == "SCI2"
+                    encoded = (folder / "sci2.bin").read_bytes()
+                    assert len(encoded) == 1536 and encoded[:16] == b"KUITEST1\x02\x00\x00\x00\x00\x06\x00\x00"
+                    assert [(a, b) for a, b in zip(plain[20:-4], encoded[20:-4]) if a != b] == [(0, 1)]
                 print(f"PASS {kind} storage test persistence {scenario}", flush=True)
 
 

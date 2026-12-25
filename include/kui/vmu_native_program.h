@@ -25,4 +25,17 @@
  * identical without it; otherwise the whole file is kept, never refused. */
 bool kui_vmu_native_program_extent(const void *image,size_t source_bytes,
     uint32_t load,size_t *program_bytes);
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.3): whether the bytes
+ * from prefix to the end of the file are the start-up stack's empty memory.
+ * The file ends in the word 0xDEADDEAD, every byte between prefix and that
+ * word is zero, exactly one word of the prefix names the word's address and
+ * the program loads it only into R15 (the first stack pointer), nothing in
+ * the prefix reaches the tail by a PC-relative branch or load, and no other
+ * P1 or P2 word of the prefix names the tail. It gives no extent by itself:
+ * K-UI takes a prefix only from a reviewed start-up row, and a reader only
+ * from K-UI's record. */
+bool kui_vmu_native_program_zero_tail(const void *image,size_t source_bytes,
+    uint32_t load,size_t prefix);
+#endif
 #endif

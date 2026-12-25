@@ -1,0 +1,796 @@
+K-UI STREAM SURVEY FILE 1
+ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== LAUNCH ====
+SURVEY 83 BUILD e6a7c70c3103
+PRODUCT T3101N
+TITLE THE KING OF FIGHTERS DREAM MATCH 1999
+BOOT 1ST_READ.BIN REGION U
+IPCRC 6BCC3355 GDICRC 805EF0C1 BOOTCRC 961A5FE5 BOOTBYTES 002428E4
+EXECCRC 961A5FE5 EXECBYTES 002428E4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 43 RAW 3 COOKED 0 AUDIO 40 HDAUDIO 39 MAPPED 40 OTHER 0 EXTENTS 49
+SESSION 0000AFC8 BOOTLBA 00085C02
+CLEAR 8C2528E4 8CE00000 VB 0A
+                               
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e6a7c70c3103
+HEX / 781250 HZ
+CD W BL AH CU
+0 1D0000 7350084
+CD P P2 PA RE END LAP
+4 0 7 0 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0401 0 0 0 0 D01
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+13E1 39A3 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+7327 773 1D 21 21 0
+CD C HD HO HX REF DCL ERR
+0 20 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3F78 3A5005 13DB 90E 172 7B5D
+CD T ON OFF ST LS COR CNT
+6F 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+12 0 0 3 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+END REPORT
+==== SLOT 001 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== LAUNCH ====
+SURVEY 83 BUILD e6a7c70c3103
+PRODUCT 17701N
+TITLE MONACO GRAND PRIX
+BOOT 1ST_READ.BIN REGION U
+IPCRC E3B58314 GDICRC F10B1132 BOOTCRC 01CEF63A BOOTBYTES 00155B64
+EXECCRC 01CEF63A EXECBYTES 00155B64
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 23 RAW 3 COOKED 0 AUDIO 20 HDAUDIO 19 MAPPED 20 OTHER 0 EXTENTS 23
+SESSION 0000AFC8 BOOTLBA 00085DDC
+CLEAR 8C165B64 8CE00000 VB 0A
+                                                   
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e6a7c70c3103
+HEX / 781250 HZ
+CD W BL AH CU
+10000 860000 87D02E8
+CD P P2 PA RE END LAP
+3 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+C000501 0 0 0 0 133
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+4 1 1 0 0 0
+CD O HB KB SKIP
+15D7 3EFD 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+7D71 892 87 8B 8B 0
+CD C HD HO HX REF DCL ERR
+0 8A 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+4635 3FE6AA 15D1 914 16E 20834
+CD T ON OFF ST LS COR CNT
+0 A1 6 600000 0 0
+CD TF A B
+80000003 200000
+CD E OW ER WT BAD ST SRC
+16 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                               
+END REPORT
+==== SLOT 002 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== LAUNCH ====
+SURVEY 83 BUILD e6a7c70c3103
+PRODUCT T-45006D50
+TITLE MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE
+BOOT 1ST_READ.BIN REGION E
+IPCRC 1791591C GDICRC 228AFE7D BOOTCRC 1679BBC1 BOOTBYTES 001FEEE4
+EXECCRC 1679BBC1 EXECBYTES 001FEEE4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 21 RAW 3 COOKED 0 AUDIO 18 HDAUDIO 17 MAPPED 18 OTHER 0 EXTENTS 23
+SESSION 0000AFC8 BOOTLBA 00085C8A
+CLEAR 8C20EEE4 8CE00000 VB 09
+                   
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e6a7c70c3103
+HEX / 781250 HZ
+CD W BL AH CU
+0 14F0000 5E70722
+CD P P2 PA RE END LAP
+1 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+EFF0101 0 0 0 0 1
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+9 8 8 0 0 0
+CD O HB KB SKIP
+1076 2ED3 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+5C53 624 14F 158 158 0
+CD C HD HO HX REF DCL ERR
+0 157 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3637 3691A0 106B 902 16B 506F2
+CD T ON OFF ST LS COR CNT
+0 1C5 6 0 0 0
+CD TF A B
+80000007 1240000
+CD E OW ER WT BAD ST SRC
+55 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+END REPORT
+==== SLOT 003 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== LAUNCH ====
+SURVEY 83 BUILD e6a7c70c3103
+PRODUCT T41802M
+TITLE BOKU DORAEMON
+BOOT 1ST_READ.BIN REGION J
+IPCRC 9086A962 GDICRC 3F0065D7 BOOTCRC 6C4A64F0 BOOTBYTES 000EECE4
+EXECCRC 6C4A64F0 EXECBYTES 000EECE4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 11
+SESSION 0000AFC8 BOOTLBA 00085EAA
+CLEAR 8C0FECE4 8CE00000 VB 0B
+                                                          
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e6a7c70c3103
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+B7 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+2E 0 0 3 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+END REPORT
+==== SLOT 004 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== LAUNCH ====
+SURVEY 83 BUILD e6a7c70c3103
+PRODUCT 17701D
+TITLE MONACO GRAND PRIX RACING SIMULATION 2
+BOOT 1ST_READ.BIN REGION E
+IPCRC B5E9A8E5 GDICRC 687AAE7C BOOTCRC 99D4954C BOOTBYTES 00155C44
+EXECCRC 99D4954C EXECBYTES 00155C44
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 23 RAW 3 COOKED 0 AUDIO 20 HDAUDIO 19 MAPPED 20 OTHER 0 EXTENTS 27
+SESSION 0000AFC8 BOOTLBA 00085DDC
+CLEAR 8C165C44 8CE00000 VB 0A
+                               
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e6a7c70c3103
+HEX / 781250 HZ
+CD W BL AH CU
+0 550000 6210166
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+D000301 0 0 0 0 95
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+6 4 4 0 0 0
+CD O HB KB SKIP
+E02 300E 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+5FC6 627 55 59 5B 0
+CD C HD HO HX REF DCL ERR
+0 5A 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+36A4 337D4A DFA 929 168 14E28
+CD T ON OFF ST LS COR CNT
+0 6E 6 400000 0 0
+CD TF A B
+80000003 1200000
+CD E OW ER WT BAD ST SRC
+15 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+END REPORT
+==== SLOT 005 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

@@ -1,0 +1,33 @@
+BEFORE 24e67e824a4caa9f27e62fbd4292089ab11b1e7e; AFTER e2779aa454e1cf4caf12d86230f797c36c42391f
+build inputs changed: Makefile.vmu-native-toy-suite include/kui/vmu_native_exit.h src/loader/vmu_native_passive.c src/loader/vmu_native_passive_stage.inc 
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da  build/cdda/retail-toy-test-105.kui
+B 3547bf732c010e407956d24a44d0622596eb6bccd8d67785360837c64d672f8e  build/cmp-installed/retail-native-dual.kui
+B 82f6f7a313b6c75c496c8ea221170c2ffc340545cc7874958035cfa9081dc114  build/cmp-t84/retail-native-dual.kui
+B 0ec0719d3d05c07527a2cf65fd1cb7375bafc539122266f379816bff0e07e61f  build/retail-physical/retail-physical.kui
+ok   A-cdda
+ok   A-dual-installed
+ok   A-dual-t84
+ok   A-physical
+A a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da  build/cdda/retail-toy-test-105.kui
+A 3547bf732c010e407956d24a44d0622596eb6bccd8d67785360837c64d672f8e  build/cmp-installed/retail-native-dual.kui
+A 82f6f7a313b6c75c496c8ea221170c2ffc340545cc7874958035cfa9081dc114  build/cmp-t84/retail-native-dual.kui
+A 0ec0719d3d05c07527a2cf65fd1cb7375bafc539122266f379816bff0e07e61f  build/retail-physical/retail-physical.kui
+delivered CD music reader 2169b7ca8619: a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da
+packaged:  a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da  -
+BEFORE CD music reader = packaged bytes
+AFTER CD music reader = packaged bytes
+readers: BEFORE = AFTER for all four
+ok   ce-compare
+24 recipes, 0 differ or failed
+worktree changes after: B 0 A 0
+done
+cart lease build rc=0
+rebuilt:  7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5  -
+packaged: 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5  -
+CART lease title reader: rebuilt = be05b52800ec's packaged bytes
+worktree changes after: 0
+check5 rc=0

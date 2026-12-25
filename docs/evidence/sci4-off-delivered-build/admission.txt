@@ -1,0 +1,6 @@
+K-UI source 8132389774cc54ea7c9a0285a83b33846543bee5
+  reference resources/distribution/apps/games/retail-physical.kui (build 5032d31d211d, CRC32 e6ec7b4d, payload 101008): foreground=0 layout=1 layout_ce=0 layout_zso=0 physical=1 standard=1
+  PASS release/retail-physical.kui (build 9209cc9e1e42, CRC32 08a51045, payload 100220): layout and capability admit it; every answer as the reference
+K-UI source 90dc5a7618f508e9cccc19f46df994ecd3434df1
+  reference resources/distribution/apps/games/retail-physical.kui (build 5032d31d211d, CRC32 e6ec7b4d, payload 101008): foreground=0 layout=1 layout_ce=0 layout_zso=0 physical=1 standard=1
+  PASS release/retail-physical.kui (build 9209cc9e1e42, CRC32 08a51045, payload 100220): layout and capability admit it; every answer as the reference

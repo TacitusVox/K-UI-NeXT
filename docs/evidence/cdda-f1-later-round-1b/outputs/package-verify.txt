@@ -1,0 +1,5 @@
+# the archive extracted to a fresh folder: sha256sum -c SHA256SUMS.txt all OK, ten files, no other; KUI/boot.kui = KUI/runtime.kui; runtime_package.py verify:
+KUI/runtime.kui: {"format":1,"build":"8eec1e9b3db7","payload_bytes":3897352,"memory_bytes":8265124,"crc32":"d04f8233"}
+KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"ccc4bb8af0f3","payload_bytes":371452,"memory_bytes":371452,"crc32":"2fdd2c84"}
+CONTROL/KUI/runtime.kui: {"format":1,"build":"31305dc93085","payload_bytes":3896988,"memory_bytes":8264740,"crc32":"56a15702"}
+CONTROL/KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"76ed0379abc9","payload_bytes":369880,"memory_bytes":369880,"crc32":"afcf90e8"}

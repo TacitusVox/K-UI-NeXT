@@ -1,0 +1,22 @@
+# The CONTROL rebuild: tools/build_startup_fixes.py at 116aa23527c4, against the low-keep package's inventory
+retail-physical.kui            bfc271627d22a30b20eb91f1aca835292e3f0c33eb73bce6016dc944dd928b84 = delivered
+retail-native-standalone.kui   108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d = delivered
+retail-native-dual.kui         2c69b5987646c78c8260d18a82ec7d9d84b58780008647ce0100493233516f56 = delivered
+retail-native-dual-a1.kui      d5a0aca13c932ab8762d3993c7ef18f692a6a1dbee29af0a02d1931e64b44571 = delivered
+zso-boot.kui                   da17b06684fc4f8e5c4fe5c24e5edaf10761a011826b3eba8a6d7b72f09019cd = delivered
+lzo-boot.kui                   918719f6f4f2bacde15392d4e7b7ff4037a693d4871e91f5db2ba5d6c6fcb8c3 = delivered
+ALL SIX EQUAL TO THE DELIVERED FILES
+
+# Files of this round
+retail-native-standalone-51494846b661.kui bytes 74192 sha256 1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847 build 51494846b661 payload 74128 CRC32 1ECE2350 RAM-map-line True
+retail-native-standalone.kui bytes 74476 sha256 108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d build 116aa23527c4 payload 74412 CRC32 BECA2782 RAM-map-line False
+retail-native-dual.kui bytes 315348 sha256 2c69b5987646c78c8260d18a82ec7d9d84b58780008647ce0100493233516f56 build 116aa23527c4 payload 315284 CRC32 09526B2C RAM-map-line False
+
+# Later deliveries that changed either file (package inventories under docs/evidence), by date
+2026-12-05 23:20 CST (America/Chicago) KUI/apps/games/retail-native-standalone.kui 6df3ccca1988
+2026-12-07 16:54 CST (America/Chicago) KUI/apps/games/retail-native-standalone.kui 51494846b661
+2026-12-09 11:49 CST (America/Chicago) KUI/apps/games/retail-native-dual.kui 116aa23527c4
+2026-12-09 11:49 CST (America/Chicago) KUI/apps/games/retail-native-standalone.kui 116aa23527c4
+
+# The installed K-UI (docs/gui-lines.json)
+installed 3b9385f0698b source 3b9385f0698b2e0bdfa0eec8451a101483272514

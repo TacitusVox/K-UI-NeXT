@@ -1,0 +1,9 @@
+$ python3 tools/runtime_package.py verify docs/evidence/cdda-magforce-stack-round-1/retail-native-cdda-4cb9553b3834.kui
+{
+  "format": 1,
+  "build": "4cb9553b3834",
+  "payload_bytes": 364076,
+  "memory_bytes": 364076,
+  "crc32": "ae6c8bf6"
+}
+rc=0

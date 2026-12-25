@@ -122,7 +122,11 @@ static void damage_newest(const char *kind) {
     else if(!strcmp(kind, "oversize")) size = KUI_SYSTEM_SETTINGS_RECORD_SIZE + 1;
     else if(!strcmp(kind, "version")) { put32(record + 8, 5); put32(record + 36, kui_crc32(0, record, 36)); }
     else if(!strcmp(kind, "flags")) { record[25] = 16; put32(record + 36, kui_crc32(0, record, 36)); }
-    else if(!strcmp(kind, "startup-app")) { record[27] = KUI_STARTUP_APP_COUNT; put32(record + 36, kui_crc32(0, record, 36)); }
+    else if(!strcmp(kind, "new-app-corrupt")) record[27] = KUI_STARTUP_APP_COUNT;
+    else if(!strcmp(kind, "new-app-malformed")) {
+        record[27] = KUI_STARTUP_APP_COUNT; record[26] = 101;
+        put32(record + 36, kui_crc32(0, record, 36));
+    }
     else if(!strcmp(kind, "safe-area")) { record[28] = 3; put32(record + 36, kui_crc32(0, record, 36)); }
     else if(!strcmp(kind, "repeat")) { record[29] = 3; put32(record + 36, kui_crc32(0, record, 36)); }
     else if(!strcmp(kind, "deadzone")) { record[30] = 3; put32(record + 36, kui_crc32(0, record, 36)); }
@@ -155,6 +159,42 @@ int main(int argc, char **argv) {
         remount(); check_loaded(&changed); check_slot(0, &previous, 1); check_slot(1, &changed, 2);
         assert(kui_system_settings_save(&third, log_line));
         remount(); check_loaded(&third); check_slot(0, &third, 3); check_slot(1, &changed, 2);
+    } else if(!strcmp(name, "games")) {
+        struct kui_system_settings games=third;
+        games.startup_app=KUI_STARTUP_GAMES;
+        assert(kui_system_settings_save(&games,log_line));
+        remount(); check_loaded(&games); check_slot(1,&games,2);
+        games.music_volume=7;
+        assert(kui_system_settings_save(&games,log_line));
+        remount(); check_loaded(&games); check_slot(0,&games,3);
+    } else if(!strcmp(name,"version") || !strcmp(name,"startup-app") ||
+              !strcmp(name,"new-app-tied") || !strcmp(name,"new-app-only") ||
+              !strcmp(name,"new-app-both") || !strcmp(name,"new-app-older")) {
+        uint8_t next[KUI_SYSTEM_SETTINGS_RECORD_SIZE];
+        assert(kui_system_settings_encode(next,&changed,!strcmp(name,"new-app-tied")?1:2));
+        if(!strcmp(name,"version")) put32(next+8,5);
+        else next[27]=KUI_STARTUP_APP_COUNT;
+        put32(next+36,kui_crc32(0,next,36));
+        write_file(slots[1],next,sizeof(next));
+        if(!strcmp(name,"new-app-only")) assert(f_unlink(slots[0])==FR_OK);
+        if(!strcmp(name,"new-app-both")) write_file(slots[0],next,sizeof(next));
+        if(!strcmp(name,"new-app-older")) {
+            uint8_t later[KUI_SYSTEM_SETTINGS_RECORD_SIZE];
+            assert(kui_system_settings_encode(later,&previous,3)); write_file(slots[0],later,sizeof(later));
+        }
+        remount(); unsigned before=test.writes;
+        check_loaded(!strcmp(name,"new-app-only") || !strcmp(name,"new-app-both")?&changed:&previous);
+        assert(test.writes==before);
+        if(!strcmp(name,"new-app-older")) {
+            assert(kui_system_settings_save(&third,log_line));
+            remount(); check_loaded(&third); check_slot(0,&previous,3); check_slot(1,&third,4);
+        } else {
+            assert(!kui_system_settings_save(&third,log_line));
+            assert(test.writes==before);
+            remount(); check_file(slots[1],next,sizeof(next));
+            if(!strcmp(name,"new-app-both")) check_file(slots[0],next,sizeof(next));
+            else if(strcmp(name,"new-app-only")) check_slot(0,&previous,1);
+        }
     } else if(!strcmp(name, "v1-migrate") || !strcmp(name, "v1-fallback") || !strcmp(name,"v2-migrate") || !strcmp(name,"v3-migrate")) {
         uint8_t legacy[KUI_SYSTEM_SETTINGS_RECORD_SIZE];
         assert(kui_system_settings_encode(legacy,&previous,1));
@@ -167,8 +207,13 @@ int main(int argc, char **argv) {
         if(!v2 && !v3) {migrated.startup_chime=true;migrated.startup_app=KUI_STARTUP_HOME;}if(!v3) {migrated.screen_inset=0;migrated.menu_sounds=false;}migrated.menu_repeat=migrated.stick_deadzone=0;
         check_loaded(&migrated);assert(test.writes==before);
         check_file(slots[0],legacy,sizeof(legacy));
-        assert(kui_system_settings_save(&third,log_line));
-        remount();check_loaded(&third);check_slot(1,&third,2);
+        if(!strcmp(name,"v1-fallback")) {
+            assert(!kui_system_settings_save(&third,log_line)); assert(test.writes==before);
+            remount(); check_loaded(&migrated);
+        } else {
+            assert(kui_system_settings_save(&third,log_line));
+            remount();check_loaded(&third);check_slot(1,&third,2);
+        }
         check_file(slots[0],legacy,sizeof(legacy));
     } else if(!strcmp(name, "both-invalid")) {
         uint8_t bad[KUI_SYSTEM_SETTINGS_RECORD_SIZE] = {0}; write_file(slots[0], bad, sizeof(bad)); write_file(slots[1], bad, sizeof(bad));

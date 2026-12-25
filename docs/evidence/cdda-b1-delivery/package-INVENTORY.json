@@ -1,0 +1,87 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Six-Games-24DEC2026-1859-CST-24bbf42dda98.zip",
+  "prepared": "2026-12-24 18:59 CST (America/Chicago)",
+  "round": "CD music: a fixed home for the reader in six refused games (docs/cdda-b1-build-spec.md)",
+  "packaged_at": "8481403e6790558a1a1a208ca412cde2b382db42",
+  "gui": {
+    "build": "24bbf42dda98",
+    "replaced": true,
+    "status": "replaces 9697e21d4a05; every other game keeps its reader and its route"
+  },
+  "changed": [
+    {
+      "path": "1-NEW/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4040824,
+      "sha256": "db8821c28fc858b4a8cba4770ef064bc685a4337cc1703362c798e4d417231c6",
+      "runtime": {
+        "format": 1,
+        "build": "24bbf42dda98",
+        "payload_bytes": 4040760,
+        "memory_bytes": 8058468,
+        "crc32": "3af35607"
+      }
+    },
+    {
+      "path": "1-NEW/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4040824,
+      "sha256": "db8821c28fc858b4a8cba4770ef064bc685a4337cc1703362c798e4d417231c6",
+      "runtime": {
+        "format": 1,
+        "build": "24bbf42dda98",
+        "payload_bytes": 4040760,
+        "memory_bytes": 8058468,
+        "crc32": "3af35607"
+      }
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-b1.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-b1.kui",
+      "bytes": 375692,
+      "sha256": "3a32140ac738528680d1ff1f63bc44545b4e87cd8ec6216bbe03b9172bd88a87",
+      "runtime": {
+        "format": 1,
+        "build": "9b45e89e94cc",
+        "payload_bytes": 375628,
+        "memory_bytes": 375628,
+        "crc32": "75b6a64f"
+      },
+      "games": "the six games of this round, no other"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

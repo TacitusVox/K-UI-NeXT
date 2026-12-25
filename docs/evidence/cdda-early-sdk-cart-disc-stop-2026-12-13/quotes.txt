@@ -1,0 +1,97 @@
+== low resident (resident-sci.elf): the GD hook sets its stack, then calls the dispatch
+8c0071ec: stc sr,r1
+8c0071ee: mov.l r1,@-r15
+8c0071f6: sts.l pr,@-r15
+8c0071f8: mov.l r8,@-r15
+8c007204: mov.l r14,@-r15
+8c00720a: mov r15,r8
+8c007226: mov.l r8,@r0
+8c007228: mov.l 8c007290 <_kui_retail_gd_10f0_hook+0xa6>,r15 ! 8c007fd0
+8c00722c: jsr @r0
+== the dispatch's prologue: eight pushes (r8..r14, pr) and 12 bytes
+8c006d10: mov.l r8,@-r15
+8c006d12: mov r7,r8
+8c006d1e: mov r5,r12
+8c006d22: mov.l r14,@-r15
+8c006d26: sts.l pr,@-r15
+8c006d30: add #-12,r15
+== check A (service.error == 1 and toy_suite_active == 0), then the one jsr to the low failure
+8c006e8a: mov.l @r10,r1
+8c006e8c: mov.w 8c006ece <.LM4646+0x14>,r2 ! 33c
+8c006e8e: add r1,r2
+8c006e90: mov.l @(48,r2),r0
+8c006e92: cmp/eq #1,r0
+8c006e96: mov.w 8c006ec6 <.LM4646+0xc>,r0 ! 4a0
+8c006e98: add r1,r0
+8c006e9a: mov.b @(13,r0),r0
+8c006e9c: tst r0,r0
+8c006e9e: bt 8c006ea4 <.LM4634+0xa>
+8c006ea4: mov.l 8c006f00 <.LM4646+0x46>,r1 ! 8c005ad0 <_kui_vmu_observe_low_failure>
+8c006ea6: jsr @r1
+8c006eaa: mov.l @(48,r12),r1
+== the low failure's prologue: eight pushes and 8 bytes
+8c005ad0: mov.l r8,@-r15
+8c005adc: mov.l r14,@-r15
+8c005ae0: sts.l pr,@-r15
+8c005ae4: add #-8,r15
+== every reference to the low failure (8c005ad0)
+8c005cfc: bsr 8c005ad0 <_kui_vmu_observe_low_failure>
+8c006ea4: mov.l 8c006f00 <.LM4646+0x46>,r1 ! 8c005ad0 <_kui_vmu_observe_low_failure>
+8c007516: mov.l 8c007524 <_kui_vmu_observe_return_hook+0x18>,r0 ! 8c005ad0 <_kui_vmu_observe_low_failure>
+== CART: the CHECK driver (slot 4) maps the BIOS status; only status 3 gives 7
+8c0bcb06: cmp/eq #-1,r0
+8c0bcb0c: cmp/eq #0,r0
+8c0bcb10: cmp/eq #1,r0
+8c0bcb14: cmp/eq #2,r0
+8c0bcb18: cmp/eq #3,r0
+8c0bcb1a: bt 0x8c0bcb38
+8c0bcb1c: cmp/eq #4,r0
+8c0bcb38: bra 0x8c0bcba4
+8c0bcb3a: mov #7,r4
+== CART: the server goes to slot 9 (function 7) only on code 7
+8c08fa16: cmp/eq #7,r0
+8c08fa18: bf 0x8c08fa1e
+8c08fa1a: bra 0x8c08fb1c
+8c08fb20: mov.l @(12,r2),r3
+8c08fb22: mov.l @(36,r3),r1
+8c08fb24: jsr @r1
+== CART: the only REQ_STAT call (slot 18): three fixed pointers and request+4
+8c08fad0: mov r4,r0
+8c08fad2: cmp/eq #8,r0
+8c08fade: mov.l 0x8c08fbb8,r5 ! 8c312398
+8c08fae2: mov.l 0x8c08fbbc,r4 ! 8c312394
+8c08fae4: mov.l @(r0,r11),r11
+8c08fae6: mov.l 0x8c08fbb4,r7 ! 8c31239c
+8c08fae8: jsr @r11
+8c08faea: mov.l @(4,r14),r6
+== CART: the GET_VERS call (slot 19, offset 76) and a false slot-19 match of the scan
+8c08fdfa: mov #76,r0
+8c08fe00: mov.l @(12,r3),r2
+8c08fe02: mov.l @(r0,r2),r1
+8c08fe04: jsr @r1
+8c08fe06: mov r9,r4
+8c08eba0: mov #76,r0
+8c08ebac: mov.l @(r0,r14),r3
+8c08ebb0: mov.l 0x8c08eca4,r3 ! 8c0b778a
+8c08ebb2: jsr @r3
+== CART: the four state-8 sites set request+4 (r14+4) to a fixed word
+8c0907ca: mov.l 0x8c09083c,r1 ! 8c3123b0
+8c0907d2: mov.l r1,@(4,r14)
+8c09089e: mov.l 0x8c090960,r0 ! 8c3123b4
+8c0908a2: mov.l r0,@(4,r14)
+8c090946: mov.l 0x8c090960,r0 ! 8c3123b4
+8c09094a: mov.l r0,@(4,r14)
+8c090a2c: mov.l 0x8c090a4c,r3 ! 8c3123b0
+8c090a38: mov.l r3,@(4,r14)
+== CART: two request builders keep the parameter block at their stack top (r14 = r15 = r5)
+8c0bcca8: add #-8,r15
+8c0bccaa: mov r15,r14
+8c0bccae: mov.l r4,@r14
+8c0bccb0: mov.l r5,@(4,r14)
+8c0bccb2: mov r14,r5
+8c0bccb6: mov #19,r4
+8c0bcd1a: add #-8,r15
+8c0bcd20: mov r15,r14
+8c0bcd22: mov r14,r5
+8c0bcd24: mov.l r4,@r14
+8c0bcd2a: mov #40,r4

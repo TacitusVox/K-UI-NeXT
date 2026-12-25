@@ -1,0 +1,10 @@
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "a95d29752500",
+  "payload_bytes": 4021860,
+  "memory_bytes": 8039140,
+  "crc32": "c634826a"
+}
+1265e22a075fe1b5b02a9addb5fdfc802bf06472e120f01e2ad0deaf7a10773f  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/r3m/kui/runtime.kui
+4021924 bytes

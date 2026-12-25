@@ -1,0 +1,483 @@
+diff --git a/Makefile.retail-physical-sci4-test b/Makefile.retail-physical-sci4-test
+new file mode 100644
+index 00000000..e582b99d
+--- /dev/null
++++ b/Makefile.retail-physical-sci4-test
+@@ -0,0 +1,53 @@
++# SPDX-License-Identifier: GPL-3.0-only
++# SCI3 and SCI4 for the Standard reader without the virtual VMU
++# (docs/sci4-off-spec.md 8): Makefile.dc's retail-physical module with its
++# ordinary SCI resident (build/retail/resident-sci.elf) linked with
++# src/experimental/sci3/sci3.c in place of sd_reader.c, retail_sd.c and
++# sci_sd_bus.c.
++#   KUI_SCI3=1 (the default here)  SCI3 in that resident, with -DKUI_SCI3=1
++#   KUI_SCI4=1 (the default here)  and its speed step, with -DKUI_SCI4=1
++#   KUI_SCI3=0 KUI_SCI4=0          Makefile.dc's commands, unchanged
++# The module's three other residents, its stage and its entry stay
++# Makefile.dc's, and so do Windows CE, ZSO and LZO, which share the lists.
++#
++# The module goes to a directory of its own, named after the driver, so that
++# build/retail-physical always holds Makefile.dc's module. The SCI resident
++# itself has one fixed place (retail_stage.S names build/retail/
++# resident-sci.bin): Makefile.dc links it again on every run, because its
++# display object carries the build ID, and this recipe compiles the new
++# driver again on every run for the same reason, so neither recipe can pick
++# up the other's resident or an object from other switches.
++#
++# This recipe builds that one module and nothing else of Makefile.dc's.
++# A test recipe: the reader-inputs digest leaves it out, and no delivered
++# recipe changes.
++KUI_SCI3 ?= 1
++KUI_SCI4 ?= $(KUI_SCI3)
++ifeq ($(filter 00 10 11,$(KUI_SCI3)$(KUI_SCI4)),)
++$(error KUI_SCI3 and KUI_SCI4 are 0 or 1, and SCI4 is SCI3 with its speed step: KUI_SCI4=1 needs KUI_SCI3=1)
++endif
++ifneq ($(filter-out retail-physical,$(MAKECMDGOALS)),)
++$(error this recipe builds retail-physical only)
++endif
++override RETAIL_PHYSICAL_DIR := build/retail-physical-$(if $(filter 1,$(KUI_SCI4)),sci4,$(if $(filter 1,$(KUI_SCI3)),sci3,control))-test
++include Makefile.dc
++.DEFAULT_GOAL := retail-physical
++
++ifeq ($(KUI_SCI3),1)
++SCI3_OLD_DRIVER := src/loader/sd_reader.c src/loader/retail_sd.c src/loader/sci_sd_bus.c
++SCI3_OBJ := build/retail/sci/src/experimental/sci3/sci3.o
++SCI3_OLD_EXPORT := -Wl,-u,_kui_loader_sd_stream_next
++ifneq ($(words $(filter $(SCI3_OLD_DRIVER),$(RETAIL_SCI_SRC))),3)
++$(error SCI3 replaces sd_reader.c, retail_sd.c and sci_sd_bus.c, and the SCI resident's list no longer has all three)
++endif
++ifneq ($(words $(filter $(SCI3_OLD_EXPORT),$(RETAIL_SCI_LINK))),1)
++$(error the SCI resident's link no longer exports the old run reader)
++endif
++# Only this resident's link takes the changed list and exports. SCI3 stands
++# where sd_reader.o stood; the old engine's entry point does not exist in it.
++build/retail/resident-sci.elf: private RETAIL_SCI := $(patsubst build/retail/sci/src/loader/sd_reader.o,$(SCI3_OBJ),$(filter-out build/retail/sci/src/loader/retail_sd.o build/retail/sci/src/loader/sci_sd_bus.o,$(RETAIL_SCI)))
++build/retail/resident-sci.elf: private RETAIL_SCI_LINK := $(filter-out $(SCI3_OLD_EXPORT),$(RETAIL_SCI_LINK))
++build/retail/resident-sci.elf: $(SCI3_OBJ) force-build-id
++$(SCI3_OBJ): private RETAIL_NATIVE_SCI_DEFS += -DKUI_SCI3=1 $(if $(filter 1,$(KUI_SCI4)),-DKUI_SCI4=1)
++$(SCI3_OBJ): force-build-id
++endif
+diff --git a/src/experimental/sci3/sci3.c b/src/experimental/sci3/sci3.c
+index 0aa3675b..a7fa37ad 100644
+--- a/src/experimental/sci3/sci3.c
++++ b/src/experimental/sci3/sci3.c
+@@ -17,6 +17,9 @@
+  *   KUI_NATIVE_VMU_SCI_RX_PACED      the block capture waits for each byte to
+  *                                    be stored (Standard, Virtual VMU On);
+  *                                    otherwise it is the delivered unpaced one
++ *   KUI_SCI4                         the block capture's speed step, for
++ *                                    either of the two (docs/sci4-spec.md,
++ *                                    docs/sci4-off-spec.md)
+  * Options, all off by default:
+  *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream)
+  *   KUI_SCI3_REVIVE  bring a faulted port back, three tries (stream, no loan)
+@@ -73,17 +76,28 @@ __asm__(".global __kui_sci3_resident\n"
+ #if KUI_SCI3_RETRY && STREAM
+ #error "SCI3 block retry belongs to the block reader"
+ #endif
+-#if KUI_SCI4 && (STREAM || !KUI_NATIVE_VMU_SCI_RX_PACED)
+-#error "SCI4 is the speed step of the paced block capture"
++#if KUI_SCI4 && STREAM
++#error "SCI4 is the speed step of the block capture"
+ #endif
+ #if KUI_SCI4 && !defined(SCI3_HOST)
+ /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
+- * is SCI4's, and its credit wait has this bound. */
++ * is SCI4's. The paced capture's credit wait has the bound named here; the
++ * unpaced capture has no such wait and no such mark. */
+ __asm__(".global __kui_sci4_resident\n"
+-        ".set __kui_sci4_resident,1\n"
+-        ".global __kui_sci4_credit_max_polls\n"
++        ".set __kui_sci4_resident,1\n");
++#if KUI_NATIVE_VMU_SCI_RX_PACED
++__asm__(".global __kui_sci4_credit_max_polls\n"
+         ".set __kui_sci4_credit_max_polls,200000\n");
+ #endif
++#endif
++#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
++/* SCI4's unpaced feed makes its flag wait and its CRC step between two
++ * clocks, where a call and the registers it saves would cost a fifth of the
++ * byte's time. Both are always in line in that reader. */
++#define BETWEEN_CLOCKS __attribute__((always_inline))
++#else
++#define BETWEEN_CLOCKS
++#endif
+ 
+ #define SCI_SCR UINT32_C(0xffe00008)
+ #define RDR_PHYSICAL UINT32_C(0x1fe00014)
+@@ -290,7 +304,7 @@ static uint32_t reverse(uint32_t x) {
+     t = (x ^ (x >> 4)) & UINT32_C(0x0f0f0f0f);
+     return x ^ t ^ (t << 4);
+ }
+-static inline uint32_t crc16(uint32_t crc, uint32_t data) {
++static inline BETWEEN_CLOCKS uint32_t crc16(uint32_t crc, uint32_t data) {
+     uint32_t x = (crc >> 8) ^ data;
+     x ^= x >> 4;
+     return ((crc << 8) ^ (x << 12) ^ (x << 5) ^ x) & 0xffffu;
+@@ -585,7 +599,7 @@ static bool __attribute__((noinline, noclone)) feed_read(void) {
+ }
+ #endif
+ #else
+-static bool flag(struct sci_registers *sci, unsigned wanted) {
++static inline BETWEEN_CLOCKS bool flag(struct sci_registers *sci, unsigned wanted) {
+     for(unsigned n = FLAG_POLLS; n; --n) {
+         unsigned status = SCI_R(sci, ssr);
+         if(status & ERRORS) break;
+@@ -599,6 +613,11 @@ static bool flag(struct sci_registers *sci, unsigned wanted) {
+  * -1: the channel is in use and nothing was touched (programmed bytes
+  * instead). 0: failed, the fault is latched. 1: the block is in p (SCI4:
+  * its CRC16 with bit 16 set). */
++#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
++/* Kept as one function, so that the linked reader's check can read its body
++ * for the uncached alias (tools/check_retail_loader_layout.py). */
++__attribute__((noinline, noclone))
++#endif
+ static int capture(uint8_t *p, uint32_t address) {
+     struct dmac_registers *dmac = dmac_base();
+     struct sci_registers *sci = sci_base();
+@@ -630,13 +649,45 @@ static int capture(uint8_t *p, uint32_t address) {
+         DMA_W(dmac, chcr, RX_CHANNEL);
+         SCI_W(sci, scr, CAPTURE);
+         bool ok = true;
+-#if KUI_SCI4
++#if KUI_SCI4 && KUI_NATIVE_VMU_SCI_RX_PACED
+ #ifdef SCI3_HOST
+         uint32_t fed = feed_read((uintptr_t)p);
+ #else
+         uint32_t fed = feed_read(address);
+ #endif
+         ok = fed != 0;
++#elif KUI_SCI4
++        /* SCI4's unpaced feed (Standard, Virtual VMU Off; docs/sci4-off-spec.md
++         * 5). The bytes are clocked exactly as delivered: the next one is put
++         * behind the one on the wire as soon as TDRE shows. What differs is
++         * what the CPU does while a byte is on the wire. The receiver delivers
++         * the bytes as sent (asked for above), so nothing is turned round
++         * afterwards, and the CRC16 is taken here: one byte for every byte
++         * clocked, from words the channel has counted, read past the cache
++         * (an uncached read waits for the bus, where the channel goes first).
++         * The check stays a few bytes behind the wire and the clocking never
++         * waits for it; its last bytes are taken below, once the count is 0. */
++#ifdef SCI3_HOST
++        const volatile alias_word *words = (const volatile alias_word *)p; /* the test's buffer */
++#else
++        const volatile alias_word *words = (const volatile alias_word *)(address | UINT32_C(0xa0000000));
++#endif
++        uint32_t fed = 0, word = 0, taken = 0;
++        ok = flag(sci, TDRE);
++        if(ok) {
++            SCI_W(sci, tdr, 0xffu);
++            for(unsigned left = 512u;;) {
++                SCI_W(sci, ssr, CLEAR_TDRE);
++                /* A new word once the channel has counted its four bytes. */
++                if((taken & 3u) || taken + 4u <= 512u - DMA_R(dmac, tcr)) {
++                    if(!(taken & 3u)) word = words[taken >> 2];
++                    fed = crc16(fed, word & 0xffu); word >>= 8; ++taken;
++                }
++                if(!--left) break;
++                ok = flag(sci, TDRE);
++                if(!ok) break;
++            }
++        }
+ #elif KUI_NATIVE_VMU_SCI_RX_PACED
+         ok = feed_read();
+ #else
+@@ -655,6 +706,16 @@ static int capture(uint8_t *p, uint32_t address) {
+         for(unsigned n = FLAG_POLLS; ok && !(DMA_R(dmac, chcr) & 2u);)
+             if(!--n || (SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u) ok = false;
+         ok = ok && (DMA_R(dmac, dmaor) & 7u) == 1u && !DMA_R(dmac, tcr) && flag(sci, TEND);
++#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
++        /* The count is 0: every byte has landed. The check's last bytes. */
++        if(ok) {
++            for(; taken < 512u; ++taken) {
++                if(!(taken & 3u)) word = words[taken >> 2];
++                fed = crc16(fed, word & 0xffu); word >>= 8;
++            }
++            fed |= UINT32_C(0x10000);
++        }
++#endif
+         if(ok) settle(32); /* TEND can rise during the last bit: let its edge pass */
+         SCI_W(sci, scr, 0);
+ #if KUI_SCI4
+diff --git a/tests/run_sci3.sh b/tests/run_sci3.sh
+index 5d40617b..53272d06 100755
+--- a/tests/run_sci3.sh
++++ b/tests/run_sci3.sh
+@@ -6,7 +6,7 @@
+ #   tests/run_sci3.sh [output directory] [sci3.c]
+ #
+ # Builds SCI3 (src/experimental/sci3/sci3.c unless another copy is named), its
+-# SCI4 switch in the Standard reader's paced capture, and
++# SCI4 switch in the Standard readers' two captures, and
+ # the delivered stream engine, bus and block reader from this tree on one
+ # model (tests/sci3_model.h), runs the same scenarios through both, and
+ # compares the transcripts. Lines marked "[by design]" are the differences
+@@ -112,11 +112,16 @@ build block-new-vmu "$NEW_PACED" "$SCI3" "$HERE/test_sci3_block.c"
+ build block-new-off "$NEW_PLAIN" "$SCI3" "$HERE/test_sci3_block.c"
+ build block-new-vmu-retry "$NEW_PACED -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
+ build block-new-off-retry "$NEW_PLAIN -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
+-# SCI4 (docs/sci4-spec.md): the speed step of the paced capture.
++# SCI4 (docs/sci4-spec.md, docs/sci4-off-spec.md): the speed step of the
++# paced capture and of the unpaced one.
+ build block-sci4-vmu "$NEW_PACED -DKUI_SCI4=1" "$SCI3" "$HERE/test_sci3_block.c"
+ build block-sci4-vmu-retry "$NEW_PACED -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
++build block-sci4-off "$NEW_PLAIN -DKUI_SCI4=1" "$SCI3" "$HERE/test_sci3_block.c"
++build block-sci4-off-retry "$NEW_PLAIN -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
+ same block-old-vmu block-new-vmu
+ same block-old-off block-new-off
+ same block-old-vmu block-sci4-vmu
+-for v in block-new-vmu block-new-off block-new-vmu-retry block-new-off-retry block-sci4-vmu block-sci4-vmu-retry; do own $v; done
++same block-old-off block-sci4-off
++for v in block-new-vmu block-new-off block-new-vmu-retry block-new-off-retry block-sci4-vmu block-sci4-vmu-retry \
++    block-sci4-off block-sci4-off-retry; do own $v; done
+ exit $status
+diff --git a/tests/sci3_faults.py b/tests/sci3_faults.py
+index 86497355..8c70b394 100644
+--- a/tests/sci3_faults.py
++++ b/tests/sci3_faults.py
+@@ -173,6 +173,38 @@ FAULTS = [
+     ("sci4-ask-leaves-port-off", "the question does not start the port again",
+      "    settle(64); /* more than one bit time at 12.5 MHz */\n    SCI_W(sci, scr, DUPLEX);\n",
+      "    settle(64); /* more than one bit time at 12.5 MHz */\n"),
++    ("sci4-crc-flag-lost", "SCI4's feed hands on a CRC16 of 0 as a failed capture",
++     "    return crc16(crc, *bytes) | UINT32_C(0x10000);",
++     "    return crc16(crc, *bytes);"),
++    # SCI4 for the unpaced capture (docs/sci4-off-spec.md 9.4).
++    ("sci4-off-word-ahead", "SCI4's unpaced check reads a word before the channel has counted its last byte",
++     "                if((taken & 3u) || taken + 4u <= 512u - DMA_R(dmac, tcr)) {",
++     "                if((taken & 3u) || taken + 3u <= 512u - DMA_R(dmac, tcr)) {"),
++    ("sci4-off-count-unread", "SCI4's unpaced check reads its words without looking at the channel's count",
++     "                if((taken & 3u) || taken + 4u <= 512u - DMA_R(dmac, tcr)) {",
++     "                if(left < 510u) {"),
++    ("sci4-off-tail-dropped", "SCI4's unpaced check leaves out the bytes the channel had not counted at the last clock",
++     "            for(; taken < 512u; ++taken) {\n                if(!(taken & 3u)) word = words[taken >> 2];\n"
++     "                fed = crc16(fed, word & 0xffu); word >>= 8;\n            }\n            fed |= UINT32_C(0x10000);",
++     "            fed |= UINT32_C(0x10000);"),
++    ("sci4-off-tail-early", "SCI4's unpaced check takes its last bytes before the channel has ended",
++     "                ok = flag(sci, TDRE);\n                if(!ok) break;\n            }\n        }\n",
++     "                ok = flag(sci, TDRE);\n                if(!ok) break;\n            }\n        }\n"
++     "        for(; ok && taken < 512u; ++taken) {\n            if(!(taken & 3u)) word = words[taken >> 2];\n"
++     "            fed = crc16(fed, word & 0xffu); word >>= 8;\n        }\n"),
++    ("sci4-off-word-not-shifted", "SCI4's unpaced check takes the first byte of every word four times",
++     "                    fed = crc16(fed, word & 0xffu); word >>= 8; ++taken;",
++     "                    fed = crc16(fed, word & 0xffu); ++taken;"),
++    ("sci4-off-crc-flag-lost", "SCI4's unpaced capture hands on a CRC16 of 0 as a failed capture",
++     "            }\n            fed |= UINT32_C(0x10000);\n", "            }\n"),
++    ("sci4-off-no-witness", "SCI4's unpaced feed clears TDRE without having read it set",
++     "                if(!--left) break;\n                ok = flag(sci, TDRE);\n                if(!ok) break;",
++     "                if(!--left) break;"),
++    ("sci4-off-one-short", "SCI4's unpaced feed clocks one byte too few",
++     "            for(unsigned left = 512u;;) {", "            for(unsigned left = 511u;;) {"),
++    ("sci4-off-order-unasked", "SCI4's unpaced capture runs without the bit-order request",
++     "#if KUI_SCI4\n        /* The receiver is asked for bytes as sent (SCSCMR1.SDIR), with the",
++     "#if KUI_SCI4 && KUI_NATIVE_VMU_SCI_RX_PACED\n        /* The receiver is asked for bytes as sent (SCSCMR1.SDIR), with the"),
+     # What other programs read and write in the driver's state.
+     ("state-renumbered", "the receiving and lost states swap numbers",
+      "enum { CLOSED, PAUSED, DMA, LOST, TOKEN_WAIT = 5, STOP_WAIT, START_WAIT };",
+diff --git a/tests/sci3_model.h b/tests/sci3_model.h
+index 19350bbf..b7daf57b 100644
+--- a/tests/sci3_model.h
++++ b/tests/sci3_model.h
+@@ -60,7 +60,10 @@ static uint16_t model_crc16(const uint8_t *p, size_t n) {
+     }
+     return crc;
+ }
++/* A test may name one block that holds only zeros: its CRC16 is 0. */
++static uint32_t model_zero_lba = UINT32_MAX;
+ static uint8_t data_at(uint32_t lba, unsigned i) {
++    if(lba == model_zero_lba) return 0;
+     return (uint8_t)(lba * 7u + i * 13u + (i >> 8) * 3u + (lba >> 3) + 0x5a);
+ }
+ 
+@@ -540,6 +543,7 @@ static uint32_t model_address(const void *buffer) {
+     return 0;
+ }
+ static void model_reset(void) {
++    model_zero_lba = UINT32_MAX;
+     memset(&card, 0, sizeof(card));
+     card.nac = 1; card.nac_first = 40; card.busy = 6; card.blocks = 100000; card.high_capacity = true;
+     memset(&m, 0, sizeof(m));
+diff --git a/tests/test_sci3_block.c b/tests/test_sci3_block.c
+index 9ea6be3e..735cfeff 100644
+--- a/tests/test_sci3_block.c
++++ b/tests/test_sci3_block.c
+@@ -818,6 +818,7 @@ static void bit_order(void) {
+         "fault under the question: %s SCR=%02x SCMR=%02x", sn(r), m.scr, m.scmr);
+     kui_sci_sd_release();
+     CHECK(!m.scmr && (m.stbcr & 1u), "fault under the question: release");
++#if KUI_VMU_NATIVE_PERSISTENT_PROBE
+     /* The port lent before any answer: the block comes by programmed bytes. */
+     fresh();
+     CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+@@ -836,9 +837,49 @@ static void bit_order(void) {
+         good(blocks[0], 100) && m.paced_starts == 0 && m.sdir_asks == 0,
+         "lent before an answer: token %02x, %u captures", value, m.paced_starts);
+     kui_sci_sd_release();
++#endif
+     quiet = false;
+     pass("the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture");
+ }
++/* SCI4's capture hands the block's CRC16 on in its result, marked so that it
++ * is never 0. A block whose CRC16 is 0 is a block like any other. */
++static void zero_check(void) {
++    quiet = true;
++    fresh();
++    model_zero_lba = 101;
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    for(unsigned i = 0; i < 3u; ++i)
++        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "zeros: block %u", i);
++    CHECK(m.paced_starts == 3u && !blocks[1][0] && !blocks[1][511] && blocks[2][0],
++        "zeros: %u captures", m.paced_starts);
++    kui_sci_sd_release();
++    quiet = false;
++    pass("a block whose CRC16 is 0 is captured and checked like any other");
++}
++#ifndef PACED_CHECK
++/* SCI4's unpaced check reads a word only once the channel has counted it. A
++ * store that comes late by less than a byte's time, at whichever byte, costs
++ * no byte, as delivered, and the check still fits the bytes that landed. */
++static void late_store(void) {
++    quiet = true;
++    unsigned cases = 0;
++    for(unsigned late = 1; late <= 3u; ++late)
++        for(unsigned at = 0; at < 512u; ++at) {
++            fresh();
++            CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++            CHECK(read(100, 3, blocks[0]) == KUI_LOADER_SD_OK, "the block before");
++            m.hold_armed = true; m.hold_at = at; m.hold_for = late;
++            CHECK(read(101, 2, blocks[1]) == KUI_LOADER_SD_OK && !m.hold_armed, "late by %u at %u", late, at);
++            CHECK(read(102, 1, blocks[2]) == KUI_LOADER_SD_OK && m.paced_starts == 3u, "after late by %u at %u",
++                late, at);
++            kui_sci_sd_release();
++            ++cases;
++        }
++    quiet = false;
++    printf("     %u late-store cases (512 positions x 3 lengths)\n", cases);
++    pass("unpaced SCI4: a store late by less than a byte, at any position, costs no byte and no check");
++}
++#endif
+ #endif
+ #if KUI_SCI3_RETRY
+ static void retries(void) {
+@@ -913,6 +954,10 @@ int main(int argc, char **argv) {
+ #endif
+ #if KUI_SCI4
+         bit_order();
++        zero_check();
++#ifndef PACED_CHECK
++        late_store();
++#endif
+ #endif
+ #if KUI_SCI3_RETRY
+         retries();
+diff --git a/tools/check_retail_loader_layout.py b/tools/check_retail_loader_layout.py
+index 244ad3a8..25501c37 100644
+--- a/tools/check_retail_loader_layout.py
++++ b/tools/check_retail_loader_layout.py
+@@ -48,6 +48,53 @@ CE_READAHEAD_STACK_BOTTOM=0x8c00dc00
+ # (KUI_ARMADA_CE_STREAM_SMALL_STACK): 1 KiB stack, code still below d800.
+ CE_CDDA_SMALL_STACK_BOTTOM=0x8c00dc00
+ CDDA_SMALL_STACK_MARKER='__kui_ce_cdda_small_stack_resident'
++# SCI3 (src/experimental/sci3/sci3.c) in the ordinary SCI resident, and its
++# speed step SCI4 (docs/sci3-spec.md 13.2, docs/sci4-off-spec.md 8.3).
++SCI3_MARKER='__kui_sci3_resident'
++SCI4_MARKER='__kui_sci4_resident'
++SCI4_CAPTURE='_capture'
++SCI4_CAPTURE_MAX_BYTES=1024
++SCI_RECEIVE_SOURCE=0x1fe00014
++UNCACHED_ALIAS=0xa0000000
++SAVE_RETURN_ADDRESS=0x4f22 # sts.l pr,@-r15
++
++
++def local_function(data,name,base,payload):
++    """The bytes of the one function symbol called name, which may be local."""
++    h=EH.unpack(region(data,0,EH.size,'ELF header'))
++    sections=[SH.unpack(region(data,h[6]+i*SH.size,SH.size,'ELF section')) for i in range(h[12])]
++    tables=[s for s in sections if s[1]==2]
++    if len(tables)!=1:raise ValueError('Requires one static symbol table')
++    table=tables[0];strings=sections[table[6]]
++    names=region(data,strings[4],strings[5],'symbol strings');found=[]
++    for at in range(table[4],table[4]+table[5],SYM.size):
++        start,value,size,info,_,index=SYM.unpack(region(data,at,SYM.size,'symbol'))
++        end=names.find(b'\0',start)
++        if start and names[start:end].decode('ascii')==name and info&15==2:found.append((value,size))
++    if len(found)!=1:raise ValueError(f'Requires exactly one function {name}')
++    value,size=found[0]
++    if value%2 or not base<=value<value+size<=base+len(payload):raise ValueError(f'{name} is outside the reader')
++    return payload[value-base:value-base+size]
++
++
++def check_sci4_capture(data,resident,base):
++    """SCI4's unpaced capture takes the block's check between two clocks, from
++    words the channel has counted. The one function that does it holds the
++    channel's source (the receive register) and the uncached alias its reads
++    go through, and calls nothing: it never saves its return address."""
++    symbols=resident['symbols']
++    if '__kui_native_vmu_sci_rx_paced_bus' in symbols or '__kui_sci4_credit_max_polls' in symbols:
++        raise ValueError('The ordinary SCI resident carries the paced capture')
++    body=local_function(data,SCI4_CAPTURE,base,resident['payload'])
++    if not 0<len(body)<=SCI4_CAPTURE_MAX_BYTES:
++        raise ValueError('SCI4 capture is not one bounded function')
++    words={struct.unpack_from('<H',body,at)[0] for at in range(0,len(body)-1,2)}
++    literals={struct.unpack_from('<I',body,at)[0] for at in range(0,len(body)-3,2)}
++    if not {SCI_RECEIVE_SOURCE,UNCACHED_ALIAS}<=literals:
++        raise ValueError('SCI4 capture lacks its receive source or its uncached alias')
++    if SAVE_RETURN_ADDRESS in words:
++        raise ValueError('SCI4 capture makes a call between two clocks')
++    return {'function':SCI4_CAPTURE,'bytes':len(body),'leaf':True}
+ 
+ 
+ def exact_profile_marker(data,name):
+@@ -157,9 +204,13 @@ def check_stack_usage(directory, symbols, transport="scif", ce=False, low=False)
+                 raise ValueError(f"Invalid resident stack frame: {name}")
+             frames[name] = max(frames.get(name, 0), frame)
+             emitted_frames.append(frame)
++    # SCI3 has no old engine: its run reader is part of the image reader. The
++    # frame asked for in its place is its claim, which the link always keeps.
++    sci3 = transport == "sci" and symbols.get(SCI3_MARKER) == 1
+     for name in ("kui_retail_resident_dispatch", "kui_retail_gd_dispatch",
+                  "kui_retail_image_read",
+-                 "kui_ata_read_run" if transport == "ide" else "kui_loader_sd_stream_next"):
++                 "kui_ata_read_run" if transport == "ide" else
++                 "kui_sci_sd_acquire" if sci3 else "kui_loader_sd_stream_next"):
+         if name not in frames or "_" + name not in symbols:
+             raise ValueError(f"Missing runtime stack-usage frame: {name}")
+     available = (stack_top(transport, ce, low) - stack_bottom(transport, ce, low) -
+@@ -240,6 +291,7 @@ def check_directory(directory, ce=False):
+     check_bss(stage, stage_address, "__retail_stage")
+     ss, es = stage["symbols"], entry["symbols"]
+     stacks = {}
++    drivers = {}  # residents that carry SCI3, and what was read of SCI4's capture
+     for transport in RESIDENTS:
+         name = "resident-" + transport
+         resident = images[name]
+@@ -268,7 +320,20 @@ def check_directory(directory, ce=False):
+         elif transport == "ide":
+             required += ["_kui_ata_read_run", "_kui_ata_read_stop"]
+         else:
+-            required += ["_kui_loader_sd_stream_next"]
++            data = (directory / (name + ".elf")).read_bytes()
++            sci3 = exact_profile_marker(data, SCI3_MARKER)
++            sci4 = exact_profile_marker(data, SCI4_MARKER)
++            if (sci3 or sci4) and (transport != "sci" or ce):
++                raise ValueError("SCI3 belongs to the ordinary SCI resident only")
++            if sci4 and not sci3:
++                raise ValueError("SCI4 is SCI3 with its speed step")
++            if sci3:
++                if "_kui_loader_sd_stream_next" in resident["symbols"]:
++                    raise ValueError("An SCI3 reader carries the old engine's entry")
++            else:
++                required += ["_kui_loader_sd_stream_next"]
++            if sci3:
++                drivers[transport] = {"sci4_capture": check_sci4_capture(data, resident, resident_address)} if sci4 else {}
+             prefix = "_kui_retail_sd_" if transport == "scif" else "_kui_sci_sd_"
+             required += [prefix + "acquire", prefix + "release"]
+         for symbol in required:
+@@ -336,6 +401,7 @@ def check_directory(directory, ce=False):
+                      "memory_end": f"0x{image['memory_end']:08x}",
+                      "unresolved_symbols": 0} for name, image in images.items()}
+     result["resident_stacks"] = stacks
++    if drivers:result['sci3']=drivers
+     if runtime:result['write_runtime_profile']=True
+     if probe:result['wce_probe']=True
+     return result

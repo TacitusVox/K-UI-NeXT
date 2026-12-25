@@ -1,0 +1,18 @@
+input sha256 a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08 bytes 1492928
+mov #59,r0 at 8c02165e: store 8c02167c 0144 (mov.b r4,@(r0,r1)); store 8c021680 09e4 (mov.b r14,@(r0,r9)); store 8c021684 0b44 (mov.b r4,@(r0,r11)); store 8c021688 0ae4 (mov.b r14,@(r0,r10))
+mov #59,r0 at 8c02259c: load  8c0225a0 024c (mov.b @(r0,r4),r2)
+mov #59,r0 at 8c0228ae: load  8c0228b8 012c (mov.b @(r0,r2),r1)
+mov #59,r0 at 8c02298e: load  8c022998 02cc (mov.b @(r0,r12),r2)
+mov #59,r0 at 8c024240: load  8c024248 03ec (mov.b @(r0,r14),r3)
+mov #59,r0 at 8c024e80: load  8c024e86 011c (mov.b @(r0,r1),r1)
+mov #59,r0 at 8c024f0a: load  8c024f10 011c (mov.b @(r0,r1),r1)
+mov #59,r0 at 8c024ff6: load  8c025004 03cc (mov.b @(r0,r12),r3)
+mov #59,r0 at 8c0250be: load  8c0250c4 04cc (mov.b @(r0,r12),r4)
+mov #59,r0 at 8c025412: load  8c025414 02cc (mov.b @(r0,r12),r2)
+mov #59,r0 at 8c0254c4: load  8c0254ca 04cc (mov.b @(r0,r12),r4)
+mov #59,r0 at 8c025a82: load  8c025a84 012c (mov.b @(r0,r2),r1)
+mov #59,r0 at 8c027bf2: load  8c027bf8 044c (mov.b @(r0,r4),r4)
+mov #59,r0 at 8c027c10: load  8c027c14 044c (mov.b @(r0,r4),r4)
+mov #59,r0 at 8c02980a: load  8c029816 037c (mov.b @(r0,r7),r3)
+mov #59,r0 at 8c0b5e38: no indexed use on the line
+16 loads of the constant, 4 indexed stores, 14 indexed loads

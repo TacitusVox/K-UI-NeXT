@@ -1,0 +1,4 @@
+rerun.sh reads Flycast's core/reios/reios.cpp (GPL-2.0, its authors' file) and no copy is kept here.
+Source: https://raw.githubusercontent.com/flyinghead/flycast/04669ebe4164bb589e6a2050aa1559724aa94291/core/reios/reios.cpp
+SHA-256 of the file read: 5622108341846a3b6884e0cf15de4cdec8abcf97013a801a615003493614d2b6
+Removed 24 December 2026, before the CD music work goes to Main (docs/cdda-run-review.md).

@@ -1,0 +1,2993 @@
+{
+ "parts": {
+  "api": {
+   "bytes": "dc",
+   "differing_halfwords": 20,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [
+    "+32",
+    "+ca"
+   ],
+   "hash_with_differing_zeroed": {
+    "483a64598800e66c262a7aeab4407ba35619574da761360493dd7012df2347e4": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "block": {
+   "bytes": "1bc",
+   "differing_halfwords": 8,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "a4ae2d8fad4ac070795428476546755ca774b913e90a3652853ef48fbac019ee": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "constructor": {
+   "bytes": "124",
+   "differing_halfwords": 8,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "d3e78e5627f86a0c12c42d1b7a37c893ddf1407b330ca225fd0022045c3871e6": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "entry": {
+   "bytes": "138",
+   "differing_halfwords": 13,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [
+    "+116"
+   ],
+   "hash_with_differing_zeroed": {
+    "912a400036c01c2426b2b642fdadff1f14fd2f97b73f3a8afd11c5b2313aa575": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "server": {
+   "bytes": "40",
+   "differing_halfwords": 0,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "c00cd4758e1da6efe97fc5c9e846bf8b60536f2017cfbae087419252595d4576": 10
+   },
+   "missing": [],
+   "mod4": {
+    "2": 10
+   },
+   "programs": 10
+  },
+  "timer1_dispatcher": {
+   "bytes": "24",
+   "differing_halfwords": 0,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "158b69a55b793f43b85af4db30a4de3b5494e73afb0ccf1b61bfd6843c6c06e9": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "timer1_registration": {
+   "bytes": "10",
+   "differing_halfwords": 0,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "2c561667103e113690a9f4c9efa1c8de153711f9da3af9ffa19864d66552960e": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "timer2_dispatcher": {
+   "bytes": "24",
+   "differing_halfwords": 0,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "aa4db60ae00b6d9f4f21ff52238a6d67fbbab72a0243184ff91138fa5c248e4a": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "timer2_registration": {
+   "bytes": "10",
+   "differing_halfwords": 0,
+   "differing_outside_literals": [],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "b8e50cd1205a8ff297070554ef6a41046eae4f86c8e73104d6e27285feb12f34": 10
+   },
+   "missing": [],
+   "mod4": {
+    "2": 10
+   },
+   "programs": 10
+  },
+  "wrapper": {
+   "bytes": "f4",
+   "differing_halfwords": 74,
+   "differing_outside_literals": [
+    "+4",
+    "+24",
+    "+26",
+    "+28",
+    "+2a",
+    "+2c",
+    "+34",
+    "+38",
+    "+40",
+    "+44",
+    "+4c",
+    "+50",
+    "+58",
+    "+5c",
+    "+62",
+    "+64",
+    "+6c",
+    "+6e",
+    "+74",
+    "+76",
+    "+7c",
+    "+80",
+    "+8c",
+    "+8e",
+    "+90",
+    "+92",
+    "+94",
+    "+96",
+    "+98",
+    "+9a",
+    "+9c",
+    "+9e",
+    "+a0",
+    "+a2",
+    "+a4",
+    "+a6",
+    "+a8",
+    "+aa",
+    "+b6"
+   ],
+   "differing_pads_0000_or_ffff": [],
+   "hash_with_differing_zeroed": {
+    "bfc4bfddb4d5a14e7dc86ee045d3058a6a8e7b7556d1aac3d98b54ddbcec0499": 10
+   },
+   "missing": [],
+   "mod4": {
+    "0": 10
+   },
+   "programs": 10
+  },
+  "wrapper_versions": [
+   {
+    "masked_hash_0_8c": "a95c8d60bb7ebd6c1715f3179530456ae4906f9432a12cc4d3de26b33042284d",
+    "programs": [
+     "502-HDR-0004-GODZILLA-GENERATIONS",
+     "583-T15001M-INCOMING",
+     "868-T17001M-PENPEN-TRIICELON",
+     "869-6107102-PENPEN-TRIAL-VERSION",
+     "870-T17001M-PENPEN-TRIICELON"
+    ],
+    "sets_A05F6920_after_call": false
+   },
+   {
+    "masked_hash_0_8c": "a95c8d60bb7ebd6c1715f3179530456ae4906f9432a12cc4d3de26b33042284d",
+    "programs": [
+     "1107-T38802M-SEVENTH-CROSS",
+     "1315-T20801M-TETRIS-4D",
+     "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2",
+     "940-6107109-PUYO4",
+     "941-HDR-0014-PUYOPUYO4"
+    ],
+    "sets_A05F6920_after_call": true
+   }
+  ]
+ },
+ "pd107_vs_pd109": {
+  "block_halfwords": 222,
+  "common_instructions_masked": 174,
+  "entry_head_common_masked": 11,
+  "entry_head_equal_to_pd109": false,
+  "longest_common_run": 24,
+  "pd109_block_halfwords": 218,
+  "server_differs_at": [
+   "+0",
+   "+2",
+   "+4",
+   "+6",
+   "+8",
+   "+a",
+   "+c",
+   "+e",
+   "+10",
+   "+12",
+   "+20",
+   "+22",
+   "+24",
+   "+3c",
+   "+3e"
+  ],
+  "server_equal_to_pd109_server": false
+ },
+ "programs": {
+  "002-T36813D-05-102-DALMATIANS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "007-T-9706D-50-4WHEELTHUNDER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "008-T-9708N-4WHEELTHUNDER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "022-T6807M-AERO-DANCING-I": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "032-T9502M-AIRFORCE-DELTA": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "033-T9501N-AIRFORCE-DELTA": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "039-MK-51171-ALIENFRONT-ONLINE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "052-T40509D-50-AQUA-GT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "066-T7011D-50-BANGAI-O": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "067-T40217N-BANGAI-O": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "094-T41802M-BOKU-DORAEMON": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1017-MK-51010-RIPPIN-RIDERS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1018-T22901D-50-ROADSTERS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1019-T22901N-ROADSTERS-RC7": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1024-T40001M-RUNE-CASTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1026-9D-0800-50-RUSH-2049": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1068-T-9707N-RUSH-2049": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "107-T45801M-PACHITTECHONMAGE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1079-MK-5105350-SEGAGT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1080-MK-51053-SEGAGT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1094-MK51083-50-SWWS-2000-EE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1096-6107747-RAYBLADE-TRIAL1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1097-T42201M-RAYBLADE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1098-T15003M-EXPENDABLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1102-T38805M-SENGOKUTURB-FID": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1107-T38802M-SEVENTH-CROSS": {
+   "facts": {
+    "S": "8c0c18ee",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c109760",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c4a9cf0",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c159968",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c0c1868",
+    "server_entry": "8c0ba1fa",
+    "servers": 1,
+    "static": "8c4a8bfc",
+    "timer1": {
+     "callback": "8c7732bc",
+     "dispatcher": "8c10b1a4",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c7732c4",
+     "dispatcher": "8c10b1c8",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c0b9fa8",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c0c18ee"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1109-T8104D-58-SHADOWMAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1110-T8104D-18-SHADOWMAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1111-T-8106N-SHADOWMAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1112-T-8106N-SHADOWMAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1114-MK-5105950-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1117-MK-5105950-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1118-MK-51059-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1121-MK-51059-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1122-HDR-0016-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1125-HDR-0016-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1126-HDR-0016-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1127-MK-5118450-SHENMUE2-EU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "1131-HDR-0164-SHENMUE2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1146-6107134-SHUTOKOU-BATTLE": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1147-T30801M-SHUTOKOU-BATTLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1167-T15104D-50-SLAVE-ZERO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1168-T15106N-SLAVE-ZERO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1169-T15106N-SLAVE-ZERO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1173-MK-5101050-SNOW-SURFERS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1195-T41401D-50-SOUL-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1196-T41401N-SOUL-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1204-T-8112D-50-SOUTH-PARK-RALLY": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1205-T-8116N-SOUTH-PARK-RALLY": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1208-6107368-SPACECHANNEL5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1209-HDR-0029-SPACECHANNEL5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1218-T17702D-50-SPEED-DEVILS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1219-T17702M-SPEED-DEVILS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1220-T17702N-SPEED-DEVILS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1223-T13008N-SPIDER-MAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1224-T13008N-SPIDER-MAN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1230-6107181-STAR-GLADIATOR-2": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1231-T1204M-STAR-GLADIATOR-2": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1232-T13010D-05-STAR-WARS-DEMOLITION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1233-T23003N-STAR-WARS-DEMOLITION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "125-T44406M-CARDOFDESTINY": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "1251-T15111N-STRIKER-PRO-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1252-T22904D-50-STUNT-GP": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1264-T15006M-SUPER-EURO-SOCCER-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1280-HDR-0013-SUPER-SPEED-RACING": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1282-T17721D-50-SURF-ROCKET-RACERS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1283-T40216N-SURF-ROCKET-RACERS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1294-T1237M-SYDNEY2000": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1296-T36808N-SYDNEY-2000": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "130-T46901M-SEIMATAISEN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1302-T44401M-TANTEISHINSHIDASH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1303-T44401M-TANTEISHINSHIDASH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "131-T40602N-CENTIPEDE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1312-T15102N-TEST-DRIVE-6": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1313-T15123N-TEST-DRIVE-LE-MANS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1314-T15110N-TEST-DRIVE-V-RALLY": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1315-T20801M-TETRIS-4D": {
+   "facts": {
+    "S": "8c02d68e",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c03c760",
+    "api_words": 1,
+    "branches_into_window": [
+     "8c02c790"
+    ],
+    "cell": "8c187a50",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c0b1134",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c02d608",
+    "server_entry": "8c02b5e6",
+    "servers": 1,
+    "static": "8c18695c",
+    "timer1": {
+     "callback": "8c1aa718",
+     "dispatcher": "8c092d18",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c1aa720",
+     "dispatcher": "8c092d3c",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c02b394",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c02d68e"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1324-T40202N-TOKYO-XTREME-RACER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1326-T45002D-05-ROGUE-SPEAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1352-HDR-0052-TOY-RANGER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1354-MK-5102050-TOY-COMMANDER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1355-MK-57020-TOY-COMMANDER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1356-MK-5114950-TOY-RACER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1358-T-8101D-50-TRICKSTYLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1359-T-8102N-TRICKSTYLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1376-HDR-0156-US-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1379-HDR-0156-US-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1388-T15113D-50-UNREAL-TOURNAMENT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1389-T15125N-UNREAL-TOURNAMENT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1395-T-8110D-50-VANISHING-POINT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1396-T-8110N-VANISHING-POINT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "142-T36814D-87-CHICKEN-RUN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1421-6107801-VISUALPARK": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1424-T-8103N-50-WWF-ATTITUDE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1426-T-8103N-WWF-ATTITUDE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "143-T36814D-05-CHICKEN-RUN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "144-T36811N-CHICKEN-RUN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1443-T40504D-50-WETRIXPLUS": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1444-T8111N-WETRIXPLUS": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "1445-6107179-WHATS-SHENMUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1446-T36811D-05-WWTBAM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1467-T15126N-XTREME-SPORTS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1469-6108099-YS-GAME-WORKS-VOL-1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "1473-T19706M-YUME-NO-TSUBASA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1474-T27801M-PERPETUAL-BLUE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1481-T43301M-ZUSAR-VASAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "1482-6107846-ZUSAR-VASAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "152-6107384-CHUCHUTENTOU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "153-HDR-0039-CHUCHUROCKET": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "154-MK-5104950-CHUCHU-ROCKET": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "155-MK-51049-CHUCHU-ROCKET": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "156-T16603M-CLEOPATRA-FORTUNE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "159-T19704M-CLOSE-TO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "160-T44903D-50-COASTER-WORKS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "161-T15128N-COASTER-WORKS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "167-T46604D-CONFLICT-ZONE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "168-T17721N-CONFLICT-ZONE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "169-6107174-COOL-BOARDERS-BURRRN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "170-T36901M-COOL-BOARDERS-BURRRN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "220-T9501N-50-DEADLY-SKIES": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "226-T17704D-05-DEEP-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "228-T17704D-09-DEEP-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "230-T17704D-18-DEEP-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "232-T17705N-DEEP-FIGHTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "240-T14305M-NASUBI-NO-HEYA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "243-T37001M-MY-TRACKMAN": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "251-T36813D-50-102-DALMATIANS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "252-T36803N-102-DALMATIANS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "257-T13005D-05-BUZZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "258-T13007N-BUZZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "259-T13005D-18-BUZZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "260-T13005D-09-BUZZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "265-T9101M-DOGU-SENKI-HAOH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "285-T12503D-50-DRAGONS-BLOOD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "292-6107055-Dream-Passport": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "305-610711003-DREAMCAST-EXPRESS-VOL3": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "325-832006946-DREAMKEY31PORTUGAL": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "327-832004646-DREAMKEY2-C": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "333-8320021-50-DREAMON-HW2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "336-8320002-50-DREAMON-1": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "337-8320028-50-DREAMON10": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "340-8320032-50-DREAMON-11": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "343-8320043-50-DREAMON-14": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "349-8320001-50-DREAMON-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "354-8320011-50-DREAMON-4": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "355-8320012-50-DREAMON-5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "372-T8119D-50-ECW-ANARCHY-RULZ": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "373-T-8114N-ECW-ANARCHY-RULZ": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "379-T9505N-ESPN-NBA2NIGHT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "416-T46605D-71-EVILTWIN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "417-T46605D-80-EVILTWIN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "422-T22903D-50-EOS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "423-T44404M-EXODUSGUILTYNEOS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "424-T15104N-EXPENDABLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "427-T3001N-F1-WORLD-GRAND-PRIX": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "441-36802D-80-FIGHTING-FORCE-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "442-36802D-18-FIGHTING-FORCE-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "443-36801N-FIGHTING-FORCE-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "444-36801N-FIGHTING-FORCE-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "449-T18805M-FIRE-PROWRESTLING-D": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "454-T9105M-FISHEYESWILD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "455-MK-51007-CART-RACING": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "457-T-45003D50-VIVA-ROCK-VEGAS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "464-T40214D-50-FREESTYLE-SCOOTER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "465-T40604N-FROGGER-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "473-HDR-0050-YAMAZAKI": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "481-T9707D-50-GAUNTLET-LEGENDS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "482-T9710N-GAUNTLET-LEGENDS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "483-51034-DREAMCAST-GENERATOR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "484-51034-DREAMCAST-GENERATOR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "495-T7008D-50-GIGA-WING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "496-6107358-GIGAWING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "497-T1208M-GIGAWING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "498-T1209N-GIGAWING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "502-HDR-0004-GODZILLA-GENERATIONS": {
+   "facts": {
+    "S": "8c051516",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c0d1510",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c2c1df0",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c1012a0",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c051490",
+    "server_entry": "8c049872",
+    "servers": 1,
+    "static": "8c2c0cfc",
+    "timer1": {
+     "callback": "8c364408",
+     "dispatcher": "8c0d26e0",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c364410",
+     "dispatcher": "8c0d2704",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c049630",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c051516"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "509-T40502D-93-GRAND-THEFT-AUTO-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "511-T42102N-GRAND-THEFT-AUTO-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "512-T17715D-GRANDIA2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "515-T17716N-GRANDIA2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "522-T9503D-THE-GRINCH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "523-T9512N-THE-GRINCH": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "524-T-2402M-GUILTY-GEAR-X": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "529-T13304M-GUNDAM-BATTLE-ONLINE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "550-T2202M-HEISEI-MAJANSOU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "571-T-9702D-50-HYDRO-THUNDER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "573-T-9702N-HYDRO-THUNDER": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "581-T40701D-50-INCOMING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "582-T12503N-INCOMING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "583-T15001M-INCOMING": {
+   "facts": {
+    "S": "8c06c3c2",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c0a9490",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8cac7000",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c0be51c",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c06c33c",
+    "server_entry": "8c064416",
+    "servers": 1,
+    "static": "8cac5f0c",
+    "timer1": {
+     "callback": "8cac7608",
+     "dispatcher": "8c0aa660",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8cac7610",
+     "dispatcher": "8c0aa684",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c0641d4",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c06c3c2"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "587-T19505M-RYOKO-INOUE-ROOMMATE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "599-T42501M-JRAPAT-FOR-DREAMCAST": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "603-T-43401M-JAH-MONG": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "606-T40902M-JETCOASTER-DREAM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "607-T41201M-JETCOASTER-DREAM2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "627-T20105M-KANON": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "629-T22902D-50-KAO-THE-KANGAROO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "630-T22903N-KAO-THE-KANGAROO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "653-T14306M-KITAHE-PHOTO-MEMORIES": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "658-T9905M-KONOHANA-TRUEREPORT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "659-T9906M-KONOHANA2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "662-T2106M-L-O-L": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "665-T44305N-THE-LAST-BLADE-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "668-T15111D-50-LE-MANS-24-HOURS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "670-T36802N-SOUL-REAVER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "671-T36802N-SOUL-REAVER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "672-T36802N-SOUL-REAVER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "673-T36802N-SOUL-REAVER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "674-T36802N-SOUL-REAVER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "681-T12501D-50-MDK2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "682-T12502N-MDK2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "697-T40207D-50-MAGFORCE-RACING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "698-T40208N-MAGFORCE-RACING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "699-HDR-0116-MAGIC-THE-GATHERING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "703-MK-5105050-MAKEN-X": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "704-T14401M-MAKEN-X": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "705-MK-51050-MAKEN-X": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "714-T2201M-MARIONETTE-HANDLER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "715-T2204M-MARIONETTE-HANDLER2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "727-T41402N-MAX-STEEL-COV": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "733-T19702M-MEMORIES-OFF-COMPLETE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "742-T15101D-50-MILLENNIUM-SOLDIER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "748-T40508D-50-MOHO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "752-17701N-MONACO-GRAND-PRIX": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+   "facts": {
+    "S": "8c146612",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c15e204",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c44774c",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c182c38",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c14658c",
+    "server_entry": "8c1381b6",
+    "servers": 1,
+    "static": "8c446658",
+    "timer1": {
+     "callback": "8c44ce60",
+     "dispatcher": "8c15f3d4",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c44ce68",
+     "dispatcher": "8c15f3f8",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c137f64",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c146612"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "757-T9701D-MORTAL-KOMBAT-GOLD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "758-T-9701N-MORTAL-KOMBAT-GOLD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "759-T-9701N-MORTAL-KOMBAT-GOLD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "762-T7020D-MR-DRILLER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "763-T1402M-MR-DRILLER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "764-T1402N-MR-DRILLER": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "770-MK-5100450-NBA-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "771-HDR-0069-NBA-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "775-MK-51178-NBA2K2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "778-T9713D-NBA-HOOPZ": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "779-T9709N-NBA-HOOPZ": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "783-HDR-0058-NFL-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "784-MK-51003-NFL-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "789-T-9703D-50-NFL-BLITZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "790-T-9703N-NFL-BLITZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "791-T-9703N-NFL-BLITZ-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "792-T9712N-NFL-BLITZ-2001": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "796-MK-5102550-NHL-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "797-MK-51025-NHL-2K": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "798-MK-51182-NHL2K2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "799-MK-51182-NHL2K2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "801-T1403N-NAMCO-MUSEUM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "833-T36805D-61-THE-NOMAD-SOUL": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "850-MK-51140-OOGA-BOOGA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "859-T-17713N-POD-SPEEDZONE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "860-T-17710D50-POD-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "865-T2102M-PANZER-FRONT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "867-T15103D-50-PENPEN": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "868-T17001M-PENPEN-TRIICELON": {
+   "facts": {
+    "S": "8c0727a6",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c098ad8",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c1a0040",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c111f88",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c072720",
+    "server_entry": "8c06b75a",
+    "servers": 1,
+    "static": "8c19ef4c",
+    "timer1": {
+     "callback": "8c1a7740",
+     "dispatcher": "8c099ca8",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c1a7748",
+     "dispatcher": "8c099ccc",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c06b518",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c0727a6"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "869-6107102-PENPEN-TRIAL-VERSION": {
+   "facts": {
+    "S": "8c071872",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c097c38",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c19f1a0",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c1110e8",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c0717ec",
+    "server_entry": "8c06a83e",
+    "servers": 1,
+    "static": "8c19e0ac",
+    "timer1": {
+     "callback": "8c1a68a0",
+     "dispatcher": "8c098e08",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c1a68a8",
+     "dispatcher": "8c098e2c",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c06a5fc",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c071872"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "870-T17001M-PENPEN-TRIICELON": {
+   "facts": {
+    "S": "8c06b82a",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c08d198",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c194a88",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c1063f4",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c06b7a4",
+    "server_entry": "8c064cd2",
+    "servers": 1,
+    "static": "8c193994",
+    "timer1": {
+     "callback": "8c1b75a0",
+     "dispatcher": "8c0c3594",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c1b75a8",
+     "dispatcher": "8c0c35b8",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c064a90",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c06b82a"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "871-T15105N-PENPEN-TRIICELON": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "881-T20109M-WELCOME-TO-PIACARROT2-5": {
+   "w107": [],
+   "w109": 0,
+   "w150": 0
+  },
+  "890-T7005D-50-PLASMA-SWORD": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "891-T1207N-PLASMA-SWORD": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "898-T6806M-POWER-JET-RACING-2001": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "918-T22002M-PRISMATICALLIZATION": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "919-T16801M-PRO-MAHJONG-KIWAME-D": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "940-6107109-PUYO4": {
+   "facts": {
+    "S": "8c0a523a",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c1139f4",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c2a8b20",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c13693c",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c0a51b4",
+    "server_entry": "8c09d832",
+    "servers": 1,
+    "static": "8c2a7a2c",
+    "timer1": {
+     "callback": "8c2b00c8",
+     "dispatcher": "8c114bc4",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c2b00d0",
+     "dispatcher": "8c114be8",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c09d5e0",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c0a523a"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "941-HDR-0014-PUYOPUYO4": {
+   "facts": {
+    "S": "8c0f6da6",
+    "S+12": "9050",
+    "S+12_literal": "0fd0",
+    "S+14": "0356",
+    "S+2_literal": "10ec",
+    "S_mod4": 2,
+    "api": "8c1847b4",
+    "api_words": 1,
+    "branches_into_window": [],
+    "cell": "8c33c770",
+    "cell_minus_static": "10f4",
+    "consumer_is_S+10e": true,
+    "consumer_slot_loads": 1,
+    "consumer_words": 1,
+    "dispatchers": [
+     1,
+     1
+    ],
+    "entry_cell_literal": true,
+    "entry_words": 1,
+    "gate_is_S+90": true,
+    "gate_ready_consumer_cell_loads": [
+     "+92",
+     "+fc",
+     "+10e"
+    ],
+    "gate_ready_consumer_lock_loads": [
+     "+da",
+     "+104"
+    ],
+    "lock": "8c1a9238",
+    "lock_image_word_is_lock_plus_4": true,
+    "lock_load_at": "+-66",
+    "lock_words_loads_stores": [
+     11,
+     56,
+     0
+    ],
+    "ready_is_S+f8": true,
+    "routine_r14_literal_at": "8c0f6d20",
+    "server_entry": "8c0ef39e",
+    "servers": 1,
+    "static": "8c33b67c",
+    "timer1": {
+     "callback": "8c343d28",
+     "dispatcher": "8c185984",
+     "pd107_registration": true,
+     "today_registration_words": false
+    },
+    "timer2": {
+     "callback": "8c343d30",
+     "dispatcher": "8c1859a8",
+     "pd107_registration": true,
+     "today_registration_words": true
+    },
+    "wrapper": "8c0ef14c",
+    "wrapper_capacity": "c000",
+    "wrapper_words": 1
+   },
+   "w107": [
+    "8c0f6da6"
+   ],
+   "w109": 0,
+   "w150": 0
+  },
+  "944-MK-5106150-QUAKE-3-ARENA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "945-MK-51061-QUAKE-III-ARENA": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "946-T36811D-05-WWTBAM": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "961-6100003-50-RE-VOLT-DEMO": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "962-T8107D-50-REVOLT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "963-T-8101M-RE-VOLT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "964-T-8109N-RE-VOLT": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "965-T9704D-50-READY-2-RUMBLE-BOXING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "966-T9704D-05-READY-2-RUMBLE-BOXING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "968-T9704N-READY-2-RUMBLE-BOXING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "969-T9704N-READY-2-RUMBLE-BOXING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "973-HDR-0051-READY-2-RUMBLE-BOXING": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "981-T40218N-RECORD-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "982-T27903M-RECODE-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "983-6107816-RECODE-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "984-T27903M-RECODE-OF-LODOSS-WAR": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  },
+  "987-T15002M-REDLINE-RACER": {
+   "w107": [],
+   "w109": 1,
+   "w150": 0
+  },
+  "989-T44303N-REELFISHINGWILD": {
+   "w107": [],
+   "w109": 0,
+   "w150": 1
+  }
+ }
+}

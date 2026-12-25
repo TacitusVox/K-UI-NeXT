@@ -1,0 +1,5 @@
+map build  retail-native-standalone-51494846b661.kui build 51494846b661 CRC32 1ece2350: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+control    retail-native-standalone.kui build 8ba142e721b5 CRC32 bd31b1e7: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+combined   retail-native-dual.kui build 5032d31d211d CRC32 7874ce5d: dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+answers that differ: none
+PASS K-UI 9697e21d4a05 admits retail-native-standalone-51494846b661.kui (build 51494846b661, CRC32 1ece2350) on the standalone route; control retail-native-standalone.kui (build 8ba142e721b5, CRC32 bd31b1e7) admitted too

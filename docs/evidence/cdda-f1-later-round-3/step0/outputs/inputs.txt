@@ -1,0 +1,34 @@
+stage end 8CED8148
+9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1  docs/evidence/cdda-early-sdk-pd107-round-3/retail-native-cdda-36dda6dc085a.kui
+65d79cf7487977a6c0aefd1939b19611b37bacd5f2ec73456e929f4a14421192  docs/evidence/cdda-f1-later-round-1b-spec/route_run.sh
+988880eb575e9f16d159debefb2a8a408ba77f0afe258863bd26192d8b00032d  docs/evidence/cdda-f1-later-round-1b-spec/terms.c
+fc561d6a88bce99d943c5cc800919bb28eaa90369bce6b255d768d50b07f884e  docs/evidence/cdda-f1-later-round-1b-spec/p2join.py
+072c9d5b0cf47fc9f57bb9ccbda7772bf44eeabcaa976eb4c539df259fac8a87  docs/evidence/cdda-f1-later-round-1b-spec/cmp_rows.py
+26ee30b13a2e24d15d2348a324ff83076f546107929308ad40fadea90e2eed61  docs/evidence/cdda-f1-later-round-1/console-2026-12-14/diagnosis/lockcheck.c
+93c9d96441af6e3699523d0095cf790a3a7365e6b158519a25adeab949a3514b  docs/evidence/cdda-f1-later-round-1/console-2026-12-14/diagnosis/drivers426.c
+5778149f9752c545a90d76e0cbf4084d2601e781ba3188223973148fa0f6ed86  docs/evidence/cdda-f1-later-round-3-spec/step0_late.sh
+42fecbbbd27d89f9471f12dc0069ded75440ad27ec583fd68a9a7e0d9cd419a5  docs/evidence/cdda-f1-later-round-3-spec/late_points.py
+f0088c68efcf5f1b7fcfaeeb6d5c86ca439cb47e60c8b083e19ae6676f2de28f  docs/evidence/cdda-f1-later-round-3-spec/lease_guard.py
+42ef46efb2be88dca986ff19f9a9d239a78f19daa16752eaa2dbb55045b43532  docs/evidence/cdda-f1-later-round-3-spec/late_probe.c
+a0bd98b8a2004fb7551ad14f68fd65ca5ef67c68ee4eb479afce44bdae1b2043  docs/evidence/cdda-f1-later-round-3-spec/make_emu_late.py
+8a11bb80c38487465c1e889424ca1114cdc60929ff4f6d214d661ee2ac6d44db  docs/evidence/cdda-f1-later-round-3-spec/module_bits.py
+10553e42011b31a3797350820ad8d2736ac73205d88edad47b6f403cf67e99ca  $W/mod/module-fd8.kui
+cbb089d576737dc618597462c3fd60905674f75b3bee0e2ef6e823bb43f3578b  $W/mod/module-ff8.kui
+8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63  $W/bin/emu_r3s.c
+838a61f79245ad0a93a11e6229b111ce8a256a59798e6322ac685a1b19c70bee  $W/bin/emu_late.c
+35d305714769c50fd22ac3077e7650c3c57c84a40c65166085e2fc6c71bfe48a  <games>/1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING/1ST_READ.BIN
+006e8610a2e7925d6fa267eaf1e7fb4eb96a8f85bd462ae4d08789c1d84e284c  <games>/1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING/IP.BIN
+41d5fbc3fcb4ac619a79670e1f0d269e3e4e6736a7a178f1c7f844747c2b9ecd  <games>/1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING/1ST_READ.BIN
+ea00520187d012d3d08a66c3f0866a1740ccd81f19730a7ea1ec4cf61dd81e44  <games>/1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING/IP.BIN
+230b694e6445c6d0e91e8f350ad950bf27166776ba0117a16537b37ddaebe552  <games>/206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX/1ST_READ.BIN
+f9e3f8ac01db97e0c93775ec698fc251723e15eddc1d5d951571ffea1d19c59c  <games>/206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX/IP.BIN
+92a401674dce43cd6c8239b1954fca133228285569db74e3c7f36a4f867e7fbf  <games>/207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX/1ST_READ.BIN
+c9f1dcdd1958b02f64fd896360dc3651ec4a308680b17e1e381f463e9f70673c  <games>/207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX/IP.BIN
+cf06ad94dd54ca6dec5e6c4161cf58594bec1cb6fe31c8ae9b34cf3a5131511d  <games>/425-17706D-50-F1-RACING-CHAMPIONSHIP/1ST_READ.BIN
+b6ae867e099915353978e4690ecf794c164ae9d7bff1a8dc89f375eb0b27dd98  <games>/425-17706D-50-F1-RACING-CHAMPIONSHIP/IP.BIN
+aeddd1f5f6ab7e4707d2608167d7a3a2afd70d7399d03d4085ba17516b36ea50  <games>/752-17701N-MONACO-GRAND-PRIX/1ST_READ.BIN
+27a41cbf6a070eee6c9b0ee9a4058b27b9943a52ddbc67e1af6660c406fabb94  <games>/752-17701N-MONACO-GRAND-PRIX/IP.BIN
+7c20be7e7bf8160c0d2b6f1ea405ec8bfe4bf02094f29423a9d6ec557e8b5cac  <games>/859-T-17713N-POD-SPEEDZONE/1ST_READ.BIN
+0a65025fe82a336e0feb3f2c11471808f11071a62891edf04567723ee972fd2f  <games>/859-T-17713N-POD-SPEEDZONE/IP.BIN
+426 paths read: 426
+host cc: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; python: Python 3.13.18

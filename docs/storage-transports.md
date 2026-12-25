@@ -1,5 +1,9 @@
 # Standalone SCIF, SCI and IDE/CF storage
 
+This page records the 1.8.5 transport setup. [Current SCI2 builds](sci2-closeout.md)
+use the same SCI microSD hardware. The GUI and [V4 disc](sci2-boot-candidates.md)
+use SCI2 on that adapter. Game readers keep their established SCI driver.
+
 Release 1.8.5 uses the selected transport for the CD bootstrap, runtime and
 native Games reader. SCIF and SCI have scoped console storage/game results;
 IDE/CF remains untested synchronous PIO. Read the

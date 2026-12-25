@@ -17,8 +17,14 @@ static const char authenticated[]=
 static const char synced[]=
     "4b4e52310105010034120000000000000200000000000000000000000000000000000000000000007098911f00000000"
     "8cbfcd67e1f8b745486d2055189b6ccbf99f9a422136f0aaf0d4eba44459f8f7";
+static const char wrote_8[]=
+    "4b4e523101040100341200000000000002000000000000000a00000008000000000000000000000088486fce00000000"
+    "ec7b544c431cf6db1d7e83c1a33a1cfbab06e43567b14168c805e92c21b303bb";
+static const char wrote_32[]=
+    "4b4e52310104010034120000000000000300000000000000120000002000000000000000000000001888f41500000000"
+    "dc561491015de96cec127d1369fe66f6e739dd3c570e6eef59a75da48648cae1";
 static struct model {
-    uint8_t input[1024],output[2048];size_t length,at,written;
+    uint8_t input[1024],output[40*512+512];size_t length,at,written,window,sends;
     uint64_t now;unsigned closes,polls;bool stop,poll_fail,receive_fail,send_fail,connect_wait,close_fail;
 } m;
 static unsigned nibble(char c){return c<='9'?(unsigned)(c-'0'):(unsigned)(c-'a'+10);}
@@ -32,8 +38,16 @@ static bool close_net(void *ctx,unsigned s){(void)ctx;assert(s==0);++m.closes;re
 static bool state(void *ctx,unsigned s,uint8_t *out){(void)ctx;(void)s;*out=m.connect_wait?KUI_NET_CONNECTING:KUI_NET_ESTABLISHED;return true;}
 static bool received(void *ctx,unsigned s,size_t *out){(void)ctx;(void)s;*out=m.length-m.at;if(*out>3)*out=3;return true;}
 static bool receive_net(void *ctx,unsigned s,void *out,size_t n){(void)ctx;(void)s;assert(n<=3&&n<=m.length-m.at);if(m.receive_fail)return false;memcpy(out,m.input+m.at,n);m.at+=n;return true;}
-static bool room(void *ctx,unsigned s,size_t *out){(void)ctx;(void)s;*out=2;return true;}
-static bool send_net(void *ctx,unsigned s,const void *p,size_t n){(void)ctx;(void)s;assert(n<=2&&m.written+n<=sizeof(m.output));if(m.send_fail)return false;memcpy(m.output+m.written,p,n);m.written+=n;return true;}
+static bool room(void *ctx,unsigned s,size_t *out){(void)ctx;(void)s;*out=m.window;return true;}
+static bool send_net(void *ctx,unsigned s,const void *p,size_t n){
+    (void)ctx;(void)s;
+    assert(n<=m.window && m.written+n<=sizeof(m.output));
+    if(m.send_fail)return false;
+    memcpy(m.output+m.written,p,n);
+    m.written+=n;
+    ++m.sends;
+    return true;
+}
 static const struct kui_net_sockets net={.count=1,.connect=connect_net,.close=close_net,.state=state,.received=received,.receive=receive_net,.room=room,.send=send_net};
 static const struct kui_network_rip_hooks hooks={.now_ms=now,.pause=pause_ms,.cancel=cancel,.poll=poll_net};
 static struct kui_network_rip_config config(void){struct kui_network_rip_config c={.host={10,0,0,2},.port=7412};memset(c.key,0x11,32);memset(c.volume,0x22,16);return c;}
@@ -54,7 +68,25 @@ static void configuration(void){
     expected=config();memset(expected.key,0,32);assert(!kui_network_rip_config_valid(&expected));
     puts("PASS strict bounded PC destination configuration and unchanged failure output");
 }
-static void clear_model(void){memset(&m,0,sizeof(m));}
+static void clear_model(void){memset(&m,0,sizeof(m));m.window=2;}
+static void frame_windows(struct kui_network_rip *c,const struct kui_network_rip_config *cfg){
+    clear_model();
+    m.window=8192;
+    append(challenge);append(authenticated);append(wrote_8);append(wrote_32);
+    assert(kui_network_rip_open(c,&net,0,cfg,&hooks) && m.sends==1);
+    struct kui_media_ops media;
+    kui_network_rip_media(c,&media);
+    uint8_t payload[KUI_NETWORK_RIP_BYTES];
+    for(size_t i=0;i<sizeof(payload);i++)payload[i]=(uint8_t)(i*7u);
+    assert(!media.write(media.ctx,10,8,payload));
+    assert(m.sends==2 && !memcmp(m.output+112+48,payload,4096));
+    assert(!media.write(media.ctx,18,32,payload));
+    assert(m.sends==5 && !memcmp(m.output+112+4096+80+48,payload,sizeof(payload)));
+    assert(m.at==m.length && m.written==112+40*512+2*80);
+    m.stop=true;
+    kui_network_rip_close(c);
+    puts("PASS 8 KiB transmit window: one SEND for 4 KiB, three for 16 KiB");
+}
 static void expect_failed(struct kui_network_rip *c,const struct kui_network_rip_config *cfg,const char *message){
     assert(!kui_network_rip_open(c,&net,0,cfg,&hooks));assert(!c->live&&!c->connected&&m.closes==1&&strstr(c->problem,message));
     struct kui_media_ops media;kui_network_rip_media(c,&media);assert(!media.blocks&&!media.write&&!media.read&&!media.sync);
@@ -62,6 +94,7 @@ static void expect_failed(struct kui_network_rip *c,const struct kui_network_rip
 }
 int main(void){
     configuration();struct kui_network_rip *c=calloc(1,sizeof(*c));assert(c);struct kui_network_rip_config cfg=config();
+    frame_windows(c,&cfg);
     clear_model();append(challenge);append(authenticated);append(synced);
     assert(kui_network_rip_open(c,&net,0,&cfg,&hooks));assert(c->live&&c->blocks==1000&&c->session==0x1234&&c->sequence==1&&m.polls>50);
     struct kui_media_ops media;kui_network_rip_media(c,&media);assert(media.blocks(media.ctx)==1000&&!media.sync(media.ctx));

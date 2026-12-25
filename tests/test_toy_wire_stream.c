@@ -48,6 +48,12 @@
  * This is a model, not a Dreamcast: it checks logic and accounting, never
  * bus timing. */
 #include "toy_wire_stream.h"
+#if KUI_TOY_ROUTE_REBIND
+#include "kui/native_sdk_sci_runtime.h"
+#if KUI_NATIVE_LATE_ROUTE
+#include "kui/native_sdk_sci_late.h"
+#endif
+#endif
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -151,7 +157,14 @@ static bool log_began;
 #error "The rule's scenarios use the fixed wait of Test 101"
 #endif
 /* What the streams of one session know of the title's timers. */
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route's re-bind keeps its record in the same memory, which
+ * it is given as the report's (docs/cdda-sci-route-rebind-spec.md, 2.9). */
+static struct kui_toy_wire_report route_report;
+#define timers route_report.timers
+#else
 static struct kui_wire_timers timers;
+#endif
 #define wire_begin(w, n, ring, tables, sptr, callback) \
     (log_phase = 'B', log_began = kui_wire_start(w, n, ring, tables, sptr, callback, title_vbr, title_default, &timers), \
      log_phase = 'R', log_began)
@@ -191,6 +204,81 @@ static void hw_new(void) {
     held_vbr = 0; underflow_before = 0; quirk_control = quirk_count = quirk_reload = port_stuck = false;
 #endif
 }
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route's re-bind (docs/cdda-sci-route-rebind-spec.md): the low
+ * reader's entry word, its descriptor and its region word, as the reader
+ * at 2169b7ca8619 has them; the reader's region, its place as the region
+ * word names it; and an uncached read-back that may not show a write
+ * (VERIFY). Any other read of the low reader's memory stops the fixture. */
+#define ROUTE_BASE 0x8c004000u
+#define ROUTE_LIMIT 0x8c007e80u
+#define ROUTE_DESCRIPTOR 0x8c007de8u
+#define ROUTE_CALLBACK 0x8c0072e4u
+#define ROUTE_STORAGE 0x8c007e14u
+#define ROUTE_REGION 0x8c4bf000u
+static struct { uint32_t entry, words[5], storage, region; } low;
+static _Alignas(32) uint8_t route_region[0x540];
+/* Nonzero: what the uncached view of both entries shows, whatever was
+ * written. */
+static uint32_t route_stuck;
+uint32_t kui_wire_test_low_base(void) { return ROUTE_BASE; }
+uint32_t kui_wire_test_low_limit(void) { return ROUTE_LIMIT; }
+uint32_t kui_wire_test_saved_offset(void) { return KUI_NATIVE_SDK_SCI_COOKIE_OFFSET; }
+#if KUI_NATIVE_LATE_ROUTE
+/* The late route bind (docs/cdda-f1-later-round-3-spec.md 3.5): the
+ * waiting route's record is the region's first eight words; the late rule
+ * reads the title's live copy of its vector (VBR + 0x600, 24 words) and the
+ * vector in its image (a full family's, the word before it besides). Every
+ * such read is counted. */
+uint32_t kui_wire_test_late_offset(void) { return KUI_NATIVE_SDK_SCI_LATE_OFFSET; }
+#define LATE_VECTOR 0x8c1da1d4u
+static uint32_t late_copy[24], late_image[25];
+static unsigned late_reads;
+static bool late_read(uint32_t a, uint32_t *value) {
+    if(a - (title_vbr + 0x600u) < sizeof late_copy && !(a & 3u)) {
+        *value = late_copy[(a - (title_vbr + 0x600u)) / 4u]; ++late_reads; return true;
+    }
+    if(a - (LATE_VECTOR - 4u) < sizeof late_image && !(a & 3u)) {
+        *value = late_image[(a - (LATE_VECTOR - 4u)) / 4u]; ++late_reads; return true;
+    }
+    return false;
+}
+#endif
+static bool route_read(uint32_t a, uint32_t *value) {
+#if KUI_NATIVE_LATE_ROUTE
+    if(late_read(a, value)) return true;
+#endif
+    if(a >= ROUTE_BASE && a < ROUTE_LIMIT) {
+        if(a == ROUTE_BASE + 36u) *value = low.entry;
+        else if(a - low.entry < 20u && !(a & 3u)) *value = low.words[(a - low.entry) / 4u];
+        else if(a == low.storage) *value = low.region;
+        else { fprintf(stderr, "low reader read %08x\n", a); abort(); }
+        return true;
+    }
+    if((a & 0x20000000u) && (a ^ 0x20000000u) >= TABLE && (a ^ 0x20000000u) < TABLE + 0x100u) {
+        *value = route_stuck ? route_stuck : hw.slots[((a ^ 0x20000000u) - TABLE) / 4u];
+        return true;
+    }
+    return false;
+}
+#endif
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 6.1: a run's reception lands in an area of its own
+ * (the game's buffer on the console), not in the ring. */
+#define RUN_PHYS 0x0c600000u
+static _Alignas(32) uint8_t run_area[8192];
+/* The port does not take the latch a run's arm writes; the module reset
+ * the hand-back asks for does not happen. */
+static bool run_port_stuck, run_standby_stuck;
+#endif
+/* Where the channel's next byte goes. */
+static uint8_t *dma_at(uint32_t dar) {
+#if KUI_TOY_CDDA_RUN
+    if(dar >= RUN_PHYS && dar < RUN_PHYS + sizeof run_area) return &run_area[dar - RUN_PHYS];
+#endif
+    assert(dar >= PHYS && dar < PHYS + KUI_WIRE_RING_BYTES);
+    return &ring[dar - PHYS];
+}
 static void shift_one(void) {
     const uint32_t now_block = card_block, now_at = card_at;
     const uint8_t sent = card_byte();
@@ -201,23 +289,26 @@ static void shift_one(void) {
     if(stall_every) { if(!until_stall--) { stall = true; if(dense_left) { --dense_left; const uint32_t within = rnd() % 100u < 41u ? 15u : 63u; until_stall = 1u + rnd() % within; } else { until_stall = rnd() % 100u < stall_percent_dense ? (dense_left = 3u + rnd() % 30u, 1u + rnd() % 40u) : 64u + rnd() % (2u * stall_every); } } }
     bool dma = (hw.chcr & 3u) == 1u && hw.count && hw.sar == 0x1fe00014u && (hw.dmaor & 7u) == 1u;
     if(dma && !stall && !(hw.ssr & 0x40)) {
-        assert(hw.dar >= PHYS && hw.dar < PHYS + KUI_WIRE_RING_BYTES);
-        ring[hw.dar - PHYS] = wire; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
+        *dma_at(hw.dar) = wire; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
     } else if(!(hw.ssr & 0x40)) { hw.rdr = wire; hw.ssr |= 0x40; }
     else { hw.ssr |= 0x20; ++overruns;
         if(twice_now) {
             twice_now = false;
             assert(dma);
-            ring[hw.dar - PHYS] = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
+            *dma_at(hw.dar) = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
         } else
         /* the channel, back on the bus, may still take the held byte */
-        if(dma && (rnd() & 1u)) { ring[hw.dar - PHYS] = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u; hw.ssr &= (uint8_t)~0x40; } }
+        if(dma && (rnd() & 1u)) { *dma_at(hw.dar) = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u; hw.ssr &= (uint8_t)~0x40; } }
 }
 static void pump(unsigned n) { while(n-- && receiving()) shift_one(); }
 uint32_t kui_wire_test_read(uint32_t a, unsigned width) {
     (void)width;
 #if KUI_TOY_WIRE_WHOSE
     if(a == 0xffd80004u || (a >= 0xffd80014u && a < 0xffd8002cu) || (a >= TABLE && a < TABLE + 0x100u)) timer_reads(a);
+#endif
+#if KUI_TOY_ROUTE_REBIND
+    uint32_t route_word;
+    if(route_read(a, &route_word)) return route_word;
 #endif
     switch(a) {
     case 0xffc00000u: return hw.frqcr;
@@ -237,8 +328,17 @@ uint32_t kui_wire_test_read(uint32_t a, unsigned width) {
     fprintf(stderr, "read %08x\n", a); abort();
 }
 static bool stale;
+#if KUI_TOY_CDDA_RUN
+/* Every write of a run's card step, in its order, while asked for. */
+static bool run_log_on;
+static struct { uint32_t a, v; } run_log[64];
+static unsigned run_log_n;
+#endif
 void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
     (void)width;
+#if KUI_TOY_CDDA_RUN
+    if(run_log_on) { assert(run_log_n < 64u); run_log[run_log_n].a = a; run_log[run_log_n++].v = v; }
+#endif
 #if KUI_TOY_WIRE_TIMER
     if(a == 0xffd00004u || a == 0xffd80004u || (a >= 0xffd80014u && a < 0xffd8002cu) || (a >= TABLE && a < TABLE + 0x100u)) {
         if(write_log) fprintf(write_log, "%c %08x %08x\n", log_phase, a, v);
@@ -262,13 +362,25 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
         /* Written only with the SCI stopped, and only zero or SDIR. */
         assert(!hw.scr && (v == 0 || v == 8) && (KUI_TOY_WIRE_MSB || !v));
         hw.scmr = (uint8_t)v; return;
+#if KUI_TOY_CDDA_RUN
+    case 0xffe0001cu:
+        if(run_port_stuck) v &= ~0x80u;
 #if KUI_TOY_WIRE_WHOSE
+        hw.sptr = (uint8_t)(port_stuck ? v & ~0x80u : v); return;
+#else
+        hw.sptr = (uint8_t)v; return;
+#endif
+#elif KUI_TOY_WIRE_WHOSE
     case 0xffe0001cu: hw.sptr = (uint8_t)(port_stuck ? v & ~0x80u : v); return;
 #else
     case 0xffe0001cu: hw.sptr = (uint8_t)v; return;
 #endif
     /* The module reset is not relied on to clear SDIR: it is zero already. */
-    case 0xffc00004u: if(!(hw.stbcr & 1u) && (v & 1u)) { assert(!hw.scmr); hw.scr = 0; hw.smr = 0; hw.brr = 0xff; hw.ssr = 0x84; hw.rdr = 0; stale = false; } hw.stbcr = (uint8_t)v; return;
+    case 0xffc00004u:
+#if KUI_TOY_CDDA_RUN
+        if(run_standby_stuck) return;
+#endif
+        if(!(hw.stbcr & 1u) && (v & 1u)) { assert(!hw.scmr); hw.scr = 0; hw.smr = 0; hw.brr = 0xff; hw.ssr = 0x84; hw.rdr = 0; stale = false; } hw.stbcr = (uint8_t)v; return;
     case 0xff800030u: hw.pdtr = (uint16_t)v; return;
     case 0xffa00010u: hw.sar = v; return; case 0xffa00014u: hw.dar = v; return; case 0xffa00018u: hw.count = v; return;
     /* The channel's end flag is cleared by writing it as zero, never set by writing it. */
@@ -294,7 +406,12 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
 }
 void kui_wire_test_settle(unsigned n) { (void)n; }
 void kui_wire_test_fence(void) {}
-uint32_t kui_wire_test_physical(const void *p) { assert(p == ring); return PHYS; }
+uint32_t kui_wire_test_physical(const void *p) {
+#if KUI_TOY_ROUTE_REBIND
+    if(p == route_region) return ROUTE_REGION & 0x1fffffffu;
+#endif
+    assert(p == ring); return PHYS;
+}
 uint32_t kui_wire_test_vbr(void) {
 #if KUI_TOY_WIRE_WHOSE
     timer_reads(0u);
@@ -1448,6 +1565,546 @@ static void whose_rule(void) {
            "callback's entry under a wait judged as any look but for the count; a level of the title's left; a failed "
            "start not counted; the state's three counts stopped at their ends\n");
 }
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md, 2.3
+ * and 2.4): kui_wire_route_hook alone, one scenario for each row. The
+ * title is the one of the scenarios above, at its own vector base; the
+ * stage's bind saved that base and its default in the reader's region. */
+#define A_ERI (TABLE + 0x5cu)
+#define A_RXI (TABLE + 0x60u)
+#define S_ERI 23u
+#define S_RXI 24u
+static unsigned hook_calls, hook_writes;
+static void route_low_hook(void) { ++hook_calls; hook_writes = journal_n; }
+static uint32_t *route_saved(void) { return (uint32_t *)(void *)(route_region + KUI_NATIVE_SDK_SCI_COOKIE_OFFSET); }
+/* A session: the title's table as its SDK set it up, the stage's bind on
+ * it, the low reader as installed. */
+static void route_session(void) {
+    whose_session(401u);
+    route_saved()[0] = KUI_NATIVE_SDK_SCI_COOKIE;
+    route_saved()[1] = title_default;
+    route_saved()[2] = title_vbr;
+    hw.slots[S_ERI] = hw.slots[S_RXI] = ROUTE_CALLBACK;
+    low.entry = ROUTE_DESCRIPTOR;
+    low.words[0] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_MAGIC; low.words[1] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_VERSION;
+    low.words[2] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES; low.words[3] = ROUTE_CALLBACK; low.words[4] = ROUTE_STORAGE;
+    low.storage = ROUTE_STORAGE; low.region = ROUTE_REGION;
+    route_stuck = 0;
+}
+/* The SDK fills its table anew. */
+static void route_fill(void) { hw.slots[S_ERI] = hw.slots[S_RXI] = title_default; }
+#define CAUSE() (timers.lost[0] >> 18 & 7u)
+#define COUNT() (timers.lost[0] >> 21)
+/* One take-over: hook() called once, last, behind every write. */
+static void route_take(void) {
+    journal_n = looked_n = 0;
+    hook_calls = 0;
+    kui_wire_route_hook(&route_report, route_region, route_low_hook);
+    assert(hook_calls == 1u && hook_writes == journal_n);
+}
+/* A refusal: nothing written, the cause recorded, nothing counted. */
+static void route_refused(int line, uint32_t cause) {
+    const uint32_t eri = hw.slots[S_ERI], rxi = hw.slots[S_RXI];
+    route_take();
+    if(journal_n || CAUSE() != cause || COUNT() || hw.slots[S_ERI] != eri || hw.slots[S_RXI] != rxi) {
+        fprintf(stderr, "line %d: refusal %u expected; cause %u, count %u, %u writes\n", line, cause, CAUSE(), COUNT(),
+            journal_n);
+        abort();
+    }
+}
+static void route_rule(void) {
+    /* ---- The route whole: nothing written. ---- */
+    route_session();
+    route_take();
+    wrote(0);
+    assert(!timers.lost[0] && hw.slots[S_ERI] == ROUTE_CALLBACK && hw.slots[S_RXI] == ROUTE_CALLBACK);
+    /* ---- Both entries the default: ERI, then RXI, then hook(). ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() && hw.slots[S_ERI] == ROUTE_CALLBACK && hw.slots[S_RXI] == ROUTE_CALLBACK);
+    /* Every other entry of the table as it was. */
+    for(unsigned i = 0; i < 64u; ++i) assert(i == S_ERI || i == S_RXI || hw.slots[i] == title_default);
+    /* The route whole again: nothing more. */
+    route_take();
+    wrote(0);
+    assert(COUNT() == 1u);
+    /* ---- A second fill: counted again. ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(timers.lost[0] == 2u << 21);
+    /* A timer let go afterwards keeps bits 18 to 31 and stores its own
+     * below them (the title starts the timer between two waits: reason 2,
+     * toy_wire_stream.c timer_look). */
+    whose_stream(&n);
+    whose_cut();
+    whose_underflow(2u, true);
+    hw.tstr |= 4u;
+    const uint32_t tstr = hw.tstr, cr = hw.tcr[2];
+    whose_cut();
+    assert(!w.mode && (timers.state >> 8 & 15u) == 2u);
+    assert(timers.lost[0] == (2u << 21 | tstr | cr << 8));
+    whose_clock_ends();
+    assert(kui_wire_stop(&w));
+    /* And the re-bind keeps the timer's bits. */
+    route_fill();
+    route_take();
+    assert(timers.lost[0] == (3u << 21 | tstr | cr << 8));
+
+    /* ---- First refusals: nothing written, the cause, hook() once. ---- */
+    /* BASE: the live vector base moved. */
+    route_session(); route_fill();
+    live_vbr = 0x8c1ae400u; held_vbr = title_vbr;
+    route_refused(__LINE__, 1u);
+    /* OTHER: a handler in both, or in one with the callback in the other. */
+    route_session(); hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u);
+    route_session(); hw.slots[S_ERI] = HANDLER; route_refused(__LINE__, 2u);
+    route_session(); hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u);
+    /* HALF, both ways, beside the callback or beside a handler. */
+    route_session(); hw.slots[S_ERI] = title_default; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_RXI] = title_default; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_ERI] = title_default; hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_ERI] = HANDLER; hw.slots[S_RXI] = title_default; route_refused(__LINE__, 3u);
+    /* WORDS: no cookie; the default 0; a vector base the check refuses. */
+    for(unsigned c = 0; c < 5u; ++c) {
+        route_session(); route_fill();
+        switch(c) {
+        case 0: route_saved()[0] = 0u; break;
+        case 1: route_saved()[0] = KUI_NATIVE_SDK_SCI_COOKIE ^ 1u; break;
+        case 2: route_saved()[1] = 0u; break;
+        case 3: route_saved()[2] = title_vbr + 4u; break;
+        default: route_saved()[2] = 0x8d000000u; break;
+        }
+        route_refused(__LINE__, 5u);
+    }
+    /* RESIDENT: each bound, the magic, the version, the size, an odd
+     * callback, another region. */
+    for(unsigned c = 0; c < 17u; ++c) {
+        route_session(); route_fill();
+        switch(c) {
+        case 0: low.entry = ROUTE_DESCRIPTOR + 2u; break;
+        case 1: low.entry = ROUTE_BASE + 36u; break;
+        case 2: low.entry = ROUTE_LIMIT - 16u; break;
+        case 3: low.words[0] ^= 1u; break;
+        case 4: low.words[1] = 2u; break;
+        case 5: low.words[2] = 24u; break;
+        case 6: low.words[3] = ROUTE_CALLBACK + 1u; break;
+        case 7: low.words[3] = ROUTE_BASE + 36u; break;
+        case 8: low.words[3] = ROUTE_LIMIT; break;
+        case 9: low.words[4] = low.storage = ROUTE_STORAGE + 2u; break;
+        case 10: low.words[4] = low.storage = ROUTE_DESCRIPTOR + 16u; break;
+        case 11: low.words[4] = low.storage = ROUTE_LIMIT; break;
+        case 12: low.region = ROUTE_REGION + 0x1000u; break;
+        case 13: low.region = ROUTE_REGION + 4u; break;
+        case 14: /* the same place by its uncached address: the same region */
+            low.region = ROUTE_REGION | 0x20000000u; break;
+        case 15: /* the highest places that prove: the region word at limit - 4 behind the descriptor */
+            low.entry = ROUTE_LIMIT - 24u; low.words[3] = ROUTE_LIMIT - 2u; low.words[4] = low.storage = ROUTE_LIMIT - 4u;
+            break;
+        default: /* the lowest places that prove */
+            low.entry = ROUTE_BASE + 40u; low.words[3] = ROUTE_BASE + 40u; low.words[4] = low.storage = ROUTE_BASE + 60u;
+            break;
+        }
+        if(c >= 14u) {
+            route_take();
+            wrote(2, A_ERI, low.words[3], A_RXI, low.words[3]);
+            assert(COUNT() == 1u && !CAUSE());
+        } else route_refused(__LINE__, 4u);
+    }
+    /* ---- A first refusal stays when another follows, and a later pair of
+     * defaults is still bound again. ---- */
+    route_session(); hw.slots[S_ERI] = title_default; route_refused(__LINE__, 3u);
+    hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER;
+    route_take();
+    wrote(0);
+    assert(CAUSE() == 3u && !COUNT());
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(CAUSE() == 3u && COUNT() == 1u);
+    live_vbr = 0x8c1ae400u; held_vbr = title_vbr;
+    route_take();
+    wrote(0);
+    assert(CAUSE() == 3u && COUNT() == 1u);
+    /* ---- VERIFY: the entries do not read back. The default goes back into
+     * both, and the next pair of defaults is not written. ---- */
+    for(unsigned c = 0; c < 2u; ++c) {
+        route_session(); route_fill();
+        if(c) { hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u); route_fill(); }
+        route_stuck = title_default;
+        route_take();
+        wrote(4, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK, A_ERI, title_default, A_RXI, title_default);
+        assert(CAUSE() == 6u && !COUNT() && hw.slots[S_ERI] == title_default && hw.slots[S_RXI] == title_default);
+        route_stuck = 0;
+        route_take();
+        wrote(0);
+        assert(CAUSE() == 6u && !COUNT());
+    }
+    /* Only one of the two read back: the same. */
+    route_session(); route_fill();
+    route_stuck = ROUTE_CALLBACK ^ 0x10u;
+    route_take();
+    wrote(4, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK, A_ERI, title_default, A_RXI, title_default);
+    assert(CAUSE() == 6u);
+    /* ---- FULL: at 2,047 nothing is written, the cause 7, and no more. ---- */
+    route_session(); route_fill();
+    timers.lost[0] = 2046u << 21 | 1u << 18 | 0x2abcdu;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(timers.lost[0] == (2047u << 21 | 1u << 18 | 0x2abcdu));
+    route_fill();
+    route_take();
+    wrote(0);
+    assert(timers.lost[0] == (2047u << 21 | 7u << 18 | 0x2abcdu));
+    route_fill();
+    route_take();
+    wrote(0);
+    assert(timers.lost[0] == (2047u << 21 | 7u << 18 | 0x2abcdu));
+    title_vbr = live_vbr = 0x8c00f400u; title_default = 0x8c0be408u; held_vbr = 0;
+    printf("  the serial route bound again: the route whole, nothing written; both entries the default, the callback "
+           "into ERI then RXI, counted, then hook(); a second fill counted again; a timer let go keeps bits 18 to 31; "
+           "BASE, OTHER, HALF both ways, WORDS and RESIDENT (each bound, magic, version, size, an odd callback, another "
+           "region) write nothing and record their cause; a first refusal stays and a later pair is bound again; "
+           "VERIFY writes the default back and stops; FULL at 2,047; hook() called once, last, every time\n");
+}
+#if KUI_NATIVE_LATE_ROUTE
+/* The late route bind (docs/cdda-f1-later-round-3-spec.md 3.5, section 4):
+ * the stage left its record and bound nothing; every re-bind first proves
+ * the live table by the late rule. A full family's vector: 24 words, the
+ * scratch word 20, the common word 22. */
+#define LATE_NORMAL (LATE_VECTOR + 0x8cu)
+#define LATE_FPU (LATE_VECTOR + 0x1f4u)
+static uint32_t *late_record(void) { return (uint32_t *)(void *)route_region; }
+#define LATE_STATE() (late_record()[KUI_NATIVE_SDK_SCI_LATE_STATE])
+/* A session waiting: the stage's record of the title's vector, its copy
+ * equal to the image but for the scratch word. */
+static void late_session(void) {
+    route_session();
+    for(unsigned i = 0; i < 25u; ++i) late_image[i] = 0x6000a000u + 0x01010101u * i;
+    late_image[1u + 20u] = 0x11111111u;
+    late_image[1u + 22u] = LATE_FPU;
+    for(unsigned i = 0; i < 24u; ++i) late_copy[i] = late_image[1u + i];
+    late_copy[20] = 0x22222222u;
+    uint32_t mark = KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+    for(unsigned i = 0; i < 24u; ++i) if(i != 20u && i != 22u) mark = kui_native_sdk_sci_late_mix(mark, late_image[1u + i]);
+    memset(route_region, 0, 32u);
+    uint32_t *const r = late_record();
+    r[KUI_NATIVE_SDK_SCI_LATE_VECTOR] = LATE_VECTOR; r[KUI_NATIVE_SDK_SCI_LATE_NORMAL] = LATE_NORMAL;
+    r[KUI_NATIVE_SDK_SCI_LATE_FPU] = LATE_FPU; r[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL] = title_default;
+    r[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] = KUI_NATIVE_SDK_SCI_LATE_MAGIC; r[KUI_NATIVE_SDK_SCI_LATE_MARK] = mark;
+    /* The stage bound nothing: the table as the SDK left it. */
+    hw.slots[S_ERI] = hw.slots[S_RXI] = title_default;
+    late_reads = 0u;
+}
+/* A late refusal: nothing written, the route's cause and count unchanged,
+ * hook() once (route_take), the record's words but the state unchanged, and
+ * the state's refusal `first`. */
+static void late_refused(int line, uint32_t first) {
+    const uint32_t lost = timers.lost[0];
+    uint32_t words[8];
+    memcpy(words, route_region, sizeof words);
+    route_take();
+    bool ok = !journal_n && timers.lost[0] == lost && hw.slots[S_ERI] == title_default && hw.slots[S_RXI] == title_default;
+    for(unsigned i = 0; i < 8u; ++i) ok = ok && (i == KUI_NATIVE_SDK_SCI_LATE_STATE || late_record()[i] == words[i]);
+    ok = ok && (LATE_STATE() & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK) == first << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT &&
+        (LATE_STATE() & ~KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK) == (words[KUI_NATIVE_SDK_SCI_LATE_STATE] & 1u);
+    if(!ok) {
+        fprintf(stderr, "line %d: late refusal %08x expected; state %08x, %u writes, record %08x\n", line, first,
+            LATE_STATE(), journal_n, timers.lost[0]);
+        abort();
+    }
+}
+static void late_rule(void) {
+    /* ---- Waiting, the copy equal to the image: the bind, count 1, state 1. ---- */
+    late_session();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND && late_reads);
+    /* The route whole again: the rule not run, nothing written. */
+    late_reads = 0u;
+    route_take();
+    wrote(0);
+    assert(COUNT() == 1u && !late_reads && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+    /* ---- A second fill after the bind: bound again under the rule, count 2. ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 2u && !CAUSE() && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND && late_reads);
+    /* ...and a second fill that the rule refuses: nothing written, count 2,
+     * the bound bit kept beside the refusal. */
+    route_fill();
+    late_copy[3] ^= 0x100u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 3u << 8);
+    assert(COUNT() == 2u && (LATE_STATE() & KUI_NATIVE_SDK_SCI_LATE_BOUND));
+    /* The scratch word of the copy is the copy's own: it binds. */
+    late_session();
+    late_copy[20] = 0u;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+    /* The common word the plain handler in both: it binds. */
+    late_session();
+    late_image[1u + 22u] = late_copy[22] = LATE_NORMAL;
+    /* (The common word is not in the mark.) */
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+
+    /* ---- Waiting, each refusal: nothing written, the cause and the count
+     * unchanged, hook() once, the state's refusal the first one. ---- */
+    /* ROLES: the magic kept, the spare word set; a default other than the saved one. */
+    late_session(); late_record()[KUI_NATIVE_SDK_SCI_LATE_SPARE] = 1u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_ROLES);
+    late_session(); late_record()[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL] = title_default + 4u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_ROLES);
+    /* STUB: each fixed word alone, its index in bits 16 to 20. */
+    for(unsigned i = 0; i < 24u; ++i) {
+        if(i == 20u || i == 22u) continue;
+        late_session(); late_copy[i] ^= 0x80000000u;
+        late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | i << 8);
+        assert((LATE_STATE() >> 16 & 31u) == i);
+    }
+    /* COMMON: the live word neither handler; the image's neither. */
+    late_session(); late_copy[22] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_COMMON);
+    late_session(); late_image[1u + 22u] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_COMMON);
+    /* MARK_LOST: the image and the copy changed alike after the mark. */
+    late_session(); late_image[1u + 5u] ^= 0x40u; late_copy[5] ^= 0x40u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_MARK_LOST);
+    /* A second, other refusal keeps the first; then a good table binds and
+     * sets bit 0 beside it. */
+    late_session(); late_copy[7] ^= 1u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8);
+    late_copy[7] ^= 1u; late_copy[22] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8);
+    late_copy[22] = LATE_FPU;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() &&
+        LATE_STATE() == (KUI_NATIVE_SDK_SCI_LATE_BOUND | (KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8) << 8));
+
+    /* ---- Waiting, the entries HALF or OTHER: today's causes, the rule not
+     * run, the state unchanged. ---- */
+    late_session(); hw.slots[S_ERI] = ROUTE_CALLBACK;
+    route_refused(__LINE__, 3u);
+    assert(!late_reads && !LATE_STATE());
+    late_session(); hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER;
+    route_refused(__LINE__, 2u);
+    assert(!late_reads && !LATE_STATE());
+
+    /* ---- Not waiting: the record's words without the magic are not read
+     * as a record and are left as they were; the bind is today's. ---- */
+    route_session(); route_fill();
+    for(unsigned i = 0; i < 8u; ++i) late_record()[i] = 0x5a5a0000u + i;
+    late_reads = 0u;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !late_reads);
+    for(unsigned i = 0; i < 8u; ++i) assert(late_record()[i] == 0x5a5a0000u + i);
+    memset(route_region, 0, 32u);
+    title_vbr = live_vbr = 0x8c00f400u; title_default = 0x8c0be408u; held_vbr = 0;
+    printf("  the late route bind: waiting, a copy equal to the image bound under the late rule (count 1, state 1), a "
+           "second fill bound again (count 2); any scratch word, either handler in the common word; ROLES, STUB for "
+           "each fixed word, COMMON both ways and MARK_LOST write nothing, keep the route's cause and count and record "
+           "the first refusal; a later good table binds beside it; HALF and OTHER as today with the rule not run; "
+           "without the record's magic the bind is today's and the region's first words are untouched\n");
+}
+#endif
+#endif
+#endif
+
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 11.1: a run's three card steps on the model. The
+ * low reader's stream stands paused in front of a block (command framing,
+ * the card deselected inside its CMD18); the channel holds its owner's
+ * registers. */
+static const uint32_t run_saved_hw[4] = {0x11u, 0x22u, 0x33u, 0u};
+static void run_paused(uint32_t block) {
+    hw_new(); hw.dmaor = 0x8201u;
+    for(unsigned i = 0; i < 64; ++i) hw.slots[i] = 0x8c0be408u;
+    command_framing();
+    hw.sar = run_saved_hw[0]; hw.dar = run_saved_hw[1]; hw.count = run_saved_hw[2]; hw.chcr = run_saved_hw[3];
+    stall_every = 0; until_stall = 100u; dense_left = 0; lose_count = 0;
+    sdir_answer = 1u;
+    card_block = block; card_at = 0;
+    memset(&w, 0, sizeof w);
+    memset(run_area, 0xa5, sizeof run_area);
+    run_port_stuck = run_standby_stuck = false;
+}
+/* The card's bytes from (block, at) on, as sent, without clocking it. */
+static void run_expect(uint32_t block, uint32_t at, uint8_t *out, unsigned count) {
+    const uint32_t keep_block = card_block, keep_at = card_at;
+    const bool keep_token = card_token;
+    const uint64_t keep_clocked = clocked;
+    card_block = block; card_at = at;
+    for(unsigned i = 0; i < count; ++i) out[i] = card_byte();
+    card_block = keep_block; card_at = keep_at; card_token = keep_token; clocked = keep_clocked;
+}
+/* Command framing as the low reader left it, the card deselected, the
+ * channel its owner's (or as `channel` names). */
+static void run_framed(const uint32_t *channel) {
+    assert(hw.scr == 0x30u && hw.smr == 0x80u && hw.brr == 0u && hw.scmr == 0u && hw.sptr == 0x05u);
+    assert((hw.pdtr & 0x80u) && !(hw.stbcr & 1u) && !(hw.ssr & 0x78u));
+    assert(hw.sar == channel[0] && hw.dar == channel[1] && hw.count == channel[2] && hw.chcr == channel[3]);
+}
+static void run_steps(void) {
+    const unsigned long overruns_kept = overruns;
+    uint32_t saved[4];
+    const uint32_t to = RUN_PHYS, bytes = 4096u;
+    bool running;
+    unsigned refusals = 0;
+    /* 1. Every refusal of arm by a precondition: nothing written, nothing
+     * clocked, the saved array untouched. */
+    for(unsigned k = 0; k < 13u; ++k) {
+        run_paused(5u);
+        uint32_t sptr = 0x05u;
+        switch(k) {
+        case 0: sptr = 0x0du; break;                 /* the port's output enables */
+        case 1: sptr = 0x07u; break;
+        case 2: hw.scr = 0x00u; break;               /* not command framing */
+        case 3: hw.smr = 0x00u; break;
+        case 4: hw.brr = 1u; break;
+        case 5: hw.ssr |= 0x40u; break;              /* a byte held */
+        case 6: hw.ssr |= 0x20u; break;              /* an error flag */
+        case 7: hw.ssr |= 0x08u; break;
+        case 8: hw.pdtr &= (uint16_t)~0x80u; break;  /* the card selected */
+        case 9: hw.stbcr = 1u; break;                /* the module stopped */
+        case 10: hw.chcr = 1u; break;                /* the channel busy */
+        case 11: hw.chcr = 4u; break;
+        default: hw.dmaor = 0x8205u; break;          /* the DMAC not sound */
+        }
+        const __typeof__(hw) before = hw;
+        const uint64_t clocked_before = clocked;
+        for(unsigned i = 0; i < 4u; ++i) saved[i] = 0xdead0000u + i;
+        run_log_on = true; run_log_n = 0;
+        assert(!kui_wire_run_arm(to, bytes, sptr, saved));
+        run_log_on = false;
+        assert(!run_log_n && !memcmp(&before, &hw, sizeof hw) && clocked == clocked_before);
+        for(unsigned i = 0; i < 4u; ++i) assert(saved[i] == 0xdead0000u + i);
+        ++refusals;
+    }
+    /* 2. The refusal at the port's read-back: the card selected and let go
+     * again with nothing clocked, the port as it was, SCR, SCMR and the
+     * channel never written. */
+    run_paused(5u);
+    run_port_stuck = true;
+    {
+        const uint64_t clocked_before = clocked;
+        run_log_on = true; run_log_n = 0;
+        assert(!kui_wire_run_arm(to, bytes, 0x05u, saved));
+        run_log_on = false;
+        assert(clocked == clocked_before);
+        run_framed(run_saved_hw);
+        assert(run_log_n == 4u && run_log[0].a == 0xff800030u && !(run_log[0].v & 0x80u) &&
+            run_log[1].a == 0xffe0001cu && run_log[1].v == 0x83u &&
+            run_log[2].a == 0xff800030u && (run_log[2].v & 0x80u) &&
+            run_log[3].a == 0xffe0001cu && run_log[3].v == 0x05u);
+    }
+    /* 3. The write order of arm, and the channel's registers saved for
+     * their owner. */
+    run_paused(5u);
+    run_log_on = true; run_log_n = 0;
+    assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+    run_log_on = false;
+    {
+        static const uint32_t order[][2] = {
+            {0xffe0001cu, 0x83u}, {0xffe00008u, 0u}, {0xffe00018u, 8u}, {0xffa0001cu, 0u},
+            {0xffa00010u, 0x1fe00014u}, {0xffa00014u, RUN_PHYS}, {0xffa00018u, 4096u},
+            {0xffa0001cu, 0x4911u}, {0xffe00008u, 0x50u},
+        };
+        assert(run_log_n == 10u && run_log[0].a == 0xff800030u && !(run_log[0].v & 0x80u));
+        for(unsigned i = 0; i < 9u; ++i) assert(run_log[i + 1u].a == order[i][0] && run_log[i + 1u].v == order[i][1]);
+        for(unsigned i = 0; i < 4u; ++i) assert(saved[i] == run_saved_hw[i]);
+    }
+    /* 4. Stored and running in each state of the channel. */
+    assert(kui_wire_run_stored(to, bytes, &running) == 0u && running);
+    pump(700u);
+    assert(kui_wire_run_stored(to, bytes, &running) == 700u && running);
+    /* (A look at the status clocks a byte every fourth time: not this one,
+     * while the channel does not take it.) */
+    hw.dmaor = 0x8205u; looks = 0;
+    assert(kui_wire_run_stored(to, bytes, &running) == 700u && !running);
+    hw.dmaor = 0x8201u;
+    hw.dar = to + bytes + 1u;
+    assert(kui_wire_run_stored(to, bytes, &running) == UINT32_C(0xffffffff));
+    hw.dar = to + 700u; hw.sar = 0x0c001234u;
+    assert(kui_wire_run_stored(to, bytes, &running) == UINT32_C(0xffffffff));
+    hw.sar = 0x1fe00014u;
+    pump(100000u);  /* to the count's end: the next byte held, the one after it lost */
+    assert((hw.chcr & 2u) && (hw.ssr & 0x20u));
+    assert(kui_wire_run_stored(to, bytes, &running) == bytes && !running);
+    /* An overrun in the middle: the channel stops short, ORER stands. */
+    run_paused(9u);
+    lose_byte(10u, 37u);
+    assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+    pump(100000u);
+    {
+        const uint32_t at = kui_wire_run_stored(to, bytes, &running);
+        assert(!running && (hw.ssr & 0x20u) && !(hw.chcr & 2u) && at && at < bytes);
+    }
+    lose_count = 0;
+    /* 5. End on a live reception: stopped on a whole byte (the model
+     * asserts that SCR is never cleared while it receives), two bytes
+     * clocked at most, the bytes stored the card's as sent, the SCI in
+     * command framing and the channel its owner's again. */
+    for(unsigned n = 1u; n < 4000u; n += 397u) {
+        static uint8_t expect[8192];
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(n);
+        uint32_t left = 0xffffu;
+        const uint64_t clocked_before = clocked;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == 1);
+        assert(clocked - clocked_before <= 2u && left < bytes && bytes - left >= n - 1u);
+        run_framed(run_saved_hw);
+        run_expect(5u, 0u, expect, bytes - left);
+        assert(!memcmp(run_area, expect, bytes - left));
+        for(uint32_t i = bytes - left; i < bytes; ++i) assert(run_area[i] == 0xa5u);
+    }
+    /* 6. End on one that ended by itself: all of it stored. */
+    {
+        static uint8_t expect[8192];
+        run_paused(7u);
+        assert(kui_wire_run_arm(to, 2064u, 0x05u, saved));
+        pump(100000u);
+        uint32_t left = 0xffffu;
+        const uint64_t clocked_before = clocked;
+        assert(kui_wire_run_end(&w, to, 2064u, 0x05u, saved, &left) == 1 && !left && clocked == clocked_before);
+        run_framed(run_saved_hw);
+        run_expect(7u, 0u, expect, 2064u);
+        assert(!memcmp(run_area, expect, 2064u) && run_area[2064] == 0xa5u);
+    }
+    /* 7. End on a channel that became someone else's: left as they set it,
+     * the SCI handed back all the same. */
+    {
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(300u);
+        static const uint32_t theirs[4] = {0x0c100000u, 0x0c200000u, 0x40u, 0x1234u & ~1u};
+        hw.sar = theirs[0]; hw.dar = theirs[1]; hw.count = theirs[2]; hw.chcr = theirs[3];
+        uint32_t left = 0xffffu;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == 0 && left == 0xffffu);
+        run_framed(theirs);
+    }
+    /* 8. End with a hand-back that fails: -1, the channel's registers not
+     * written back. */
+    {
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(300u);
+        run_standby_stuck = true;
+        uint32_t left = 0xffffu;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == -1 && left == 0xffffu);
+        assert(hw.sar == 0x1fe00014u && hw.dar != run_saved_hw[1]);
+        run_standby_stuck = false;
+    }
+    printf("  runs' card steps (docs/cdda-run-spec.md 11.1): %u refusals of arm touch nothing; the read-back's refusal "
+           "clocks nothing; arm's writes in order; stored and running in every channel state; ends live, by itself, "
+           "on a foreign channel and on a failed hand-back as the spec has them\n", refusals);
+    overruns = overruns_kept;
+}
 #endif
 int main(int argc, char **argv) {
     /* What the statements below rest on besides the CRC16 is the card's:
@@ -1460,6 +2117,9 @@ int main(int argc, char **argv) {
         const uint16_t crc = crc16(data, 512u);
         assert(crc >> 8 != 0xffu && (crc & 0xffu) != 0xffu);
     }
+#if KUI_TOY_CDDA_RUN
+    run_steps();
+#endif
     unsigned long total = 0, restarts = 0, wrong[3] = {0}, wrong_same = 0, rewinds[4] = {0};
 #if KUI_TOY_WIRE_TITLES
     unsigned long waits_held = 0, waits_ended = 0;
@@ -1834,6 +2494,14 @@ int main(int argc, char **argv) {
 #endif
 #if KUI_TOY_WIRE_WHOSE
     whose_rule();
+#endif
+#if KUI_TOY_ROUTE_REBIND
+    route_rule();
+    /* Today's scenarios left the waiting route's words as they found them. */
+    for(unsigned i = 0; i < 32u; ++i) assert(!route_region[i]);
+#if KUI_NATIVE_LATE_ROUTE
+    late_rule();
+#endif
 #endif
 #endif
 #if KUI_TOY_WIRE_MEASURE && !KUI_TOY_WIRE_PACE

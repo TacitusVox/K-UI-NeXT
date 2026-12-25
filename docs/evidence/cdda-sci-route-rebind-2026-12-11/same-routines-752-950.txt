@@ -1,0 +1,14 @@
+8c0c5540:8c0c56f0 in A is at 8c0c5620 in B (shift +0xe0, head of 64 bytes unique): 187 words same, 29 in moved addresses, 0 other
+8c0cb8a0:8c0cbae4 in A is at 8c0cb980 in B (shift +0xe0, head of 64 bytes unique): 261 words same, 29 in moved addresses, 0 other
+8c0cd730:8c0cd7e8 in A is at 8c0cd810 in B (shift +0xe0, head of 64 bytes unique): 86 words same, 6 in moved addresses, 0 other
+8c0cd92a:8c0cd9a0 in A is at 8c0cda0a in B (shift +0xe0, head of 64 bytes unique): 59 words same, 0 in moved addresses, 0 other
+8c12825c:8c128334 in A is at 8c12833c in B (shift +0xe0, head of 64 bytes unique): 105 words same, 3 in moved addresses, 0 other
+8c13cb94:8c13cd34 in A is at 8c13cc74 in B (shift +0xe0, head of 64 bytes unique): 195 words same, 13 in moved addresses, 0 other
+8c13cd34:8c13cd9c in A is at 8c13ce14 in B (shift +0xe0, head of 32 bytes unique): 48 words same, 4 in moved addresses, 0 other
+8c13cd9c:8c13cee8 in A is at 8c13ce7c in B (shift +0xe0, head of 64 bytes unique): 165 words same, 1 in moved addresses, 0 other
+8c13cee8:8c13d06c in A is at 8c13cfc8 in B (shift +0xe0, head of 64 bytes unique): 193 words same, 1 in moved addresses, 0 other
+8c13d07c:8c13d140 in A is at 8c13d15c in B (shift +0xe0, head of 64 bytes unique): 95 words same, 3 in moved addresses, 0 other
+8c128088:8c128134 in A is at 8c128168 in B (shift +0xe0, head of 64 bytes unique): 81 words same, 5 in moved addresses, 0 other
+8c127aac:8c127ada in A is at 8c127b8c in B (shift +0xe0, head of 46 bytes unique): 23 words same, 0 in moved addresses, 0 other
+8c139978:8c139982 in A is at 8c139a58 in B (shift +0xe0, head of 10 bytes unique): 5 words same, 0 in moved addresses, 0 other
+address shifts seen between A and B: +0x60 +0xc0 +0xe0 +0xe8

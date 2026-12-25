@@ -1,0 +1,67 @@
+== 455-MK-51007-CART-RACING: 59 literal words naming these registers
+8C069AA2 load FFD00000 (ICR) into r3: 8C069AA6 write.w; 8C069AB2 write.w
+8C069AA8 load FFD00004 (IPRA) into r2: 8C069AAA write.w; 8C069AC0 write.l
+8C069AAC load FFD00008 (IPRB) into r1: 8C069AAE write.w
+8C069C8E load FF800030 (PDTRA) into r3: 8C069C92 read.w
+8C091BB6 load FFD00004 (IPRA) into r6: 8C091BB8 read.w; 8C091BC0 write.w
+8C091CDA load FFD00004 (IPRA) into r5: 8C091CDC read.w; 8C091CE2 write.w
+8C0C96E2 load FF800000 (BSC other) into r3: no direct use seen
+8C0CFDE8 load FFE00000 (SCI) into r3: no direct use seen
+8C0CFF92 load FFD00000 (ICR) into r3: no direct use seen
+8C0FEEF6 load FFA00040 (DMAOR) into r2: 8C0FEEFA write.l
+8C101B02 load FF800000 (BSC other) into r3: no direct use seen
+-- summary: register: loads, writes seen, reads seen
+   BSC other: 2, 0, 0
+   DMAC ch2: 18, 18, 3
+   DMAOR: 1, 1, 0
+   ICR: 2, 2, 0
+   IPRA: 3, 4, 2
+   IPRB: 1, 1, 0
+   PDTRA: 1, 0, 1
+   SCI: 1, 0, 0
+   TMU: 34, 29, 33
+== 1280-HDR-0013-SUPER-SPEED-RACING: 59 literal words naming these registers
+8C069816 load FFD00000 (ICR) into r3: 8C06981A write.w; 8C069826 write.w
+8C06981C load FFD00004 (IPRA) into r2: 8C06981E write.w; 8C069834 write.l
+8C069820 load FFD00008 (IPRB) into r1: 8C069822 write.w
+8C069850 load FFD00008 (IPRB) into r15: no direct use seen
+8C069A02 load FF800030 (PDTRA) into r3: 8C069A06 read.w
+8C091936 load FFD00004 (IPRA) into r6: 8C091938 read.w; 8C091940 write.w
+8C091A5A load FFD00004 (IPRA) into r5: 8C091A5C read.w; 8C091A62 write.w
+8C0C9462 load FF800000 (BSC other) into r3: no direct use seen
+8C0CFB68 load FFE00000 (SCI) into r3: no direct use seen
+8C0CFD12 load FFD00000 (ICR) into r3: no direct use seen
+8C0FEC76 load FFA00040 (DMAOR) into r2: 8C0FEC7A write.l
+8C101882 load FF800000 (BSC other) into r3: no direct use seen
+-- summary: register: loads, writes seen, reads seen
+   BSC other: 2, 0, 0
+   DMAC ch2: 18, 18, 3
+   DMAOR: 1, 1, 0
+   ICR: 2, 2, 0
+   IPRA: 3, 4, 2
+   IPRB: 2, 1, 0
+   PDTRA: 1, 0, 1
+   SCI: 1, 0, 0
+   TMU: 34, 29, 33
+== 1444-T8111N-WETRIXPLUS: 86 literal words naming these registers
+8C02F852 load FFD00000 (ICR) into r3: 8C02F856 write.w; 8C02F862 write.w
+8C02F858 load FFD00004 (IPRA) into r2: 8C02F85A write.w; 8C02F870 write.l
+8C02F85C load FFD00008 (IPRB) into r1: 8C02F85E write.w
+8C02FB3A load FF800030 (PDTRA) into r3: 8C02FB3E read.w
+8C136776 load FFD00004 (IPRA) into r6: 8C136778 read.w; 8C136780 write.w
+8C13689A load FFD00004 (IPRA) into r5: 8C13689C read.w; 8C1368A2 write.w
+8C143F64 load FF800000 (BSC other) into r3: no direct use seen
+8C151DC8 load FFE00000 (SCI) into r3: no direct use seen
+8C151F72 load FFD00000 (ICR) into r3: no direct use seen
+8C162076 load FFA00040 (DMAOR) into r2: 8C16207A write.l
+8C164C0E load FF800000 (BSC other) into r3: no direct use seen
+-- summary: register: loads, writes seen, reads seen
+   BSC other: 2, 0, 0
+   DMAC ch2: 18, 18, 3
+   DMAOR: 1, 1, 0
+   ICR: 2, 2, 0
+   IPRA: 3, 4, 2
+   IPRB: 1, 1, 0
+   PDTRA: 1, 0, 1
+   SCI: 1, 0, 0
+   TMU: 34, 29, 33

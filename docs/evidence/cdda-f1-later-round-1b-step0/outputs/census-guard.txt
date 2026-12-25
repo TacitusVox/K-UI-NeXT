@@ -1,0 +1,5 @@
+census guard (cached-lock READY records with a P2 store), base then build:
+  build: 780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC
+  base:  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE
+  base:  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE
+  base:  780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC

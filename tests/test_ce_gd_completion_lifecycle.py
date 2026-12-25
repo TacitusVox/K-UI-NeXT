@@ -38,9 +38,10 @@ CALLBACK_FIX='''#endif
          * Keeping a due flag with no callback can never be drained by EXEC
          * and would permanently prevent an otherwise idle VMU loan. */
 '''
-# A later reviewed CE change, off in this test's build: DMA stream pieces in
-# PVR memory (KUI_RETAIL_CE_VRAM_DMA, docs/wince-vram-stream.md). Each
-# (current, historical) pair must occur exactly once.
+# Later changes, off in this test's build, are undone to rebuild the baseline.
+# Each (current, historical) pair must occur exactly once.
+# A later reviewed CE change: DMA stream pieces in PVR memory
+# (KUI_RETAIL_CE_VRAM_DMA, docs/wince-vram-stream.md).
 VRAM_STREAM_HELPER='''#if KUI_RETAIL_CE_VRAM_DMA
 /* A DMA stream's transfer may also name PVR video memory: CE's driver sends
  * a locked buffer's body straight to the 64-bit window, between RAM bounce
@@ -63,11 +64,70 @@ VRAM_CPU_GUARD='''#if KUI_RETAIL_CE_VRAM_DMA
         if((address >> 29) - 4u < 2u) return NULL;
 #endif
 '''
+# A later native change, off in this test's build and in every native profile
+# below: the CD music reader's sound-memory read (KUI_NATIVE_GD_SOUND_READ,
+# docs/cdda-sound-memory-read-spec.md).
+SOUND_READ_INCLUDE='''#if KUI_NATIVE_GD_SOUND_READ
+/* docs/cdda-sound-memory-read-spec.md 4.1: the CD music reader's resident,
+ * whose VALIDATE callers are the REQUEST's read destination and GETSCD. */
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS || KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_NATIVE_GD_LEGACY_STREAM || KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_VRAM_DMA
+#error "The sound-memory read is built for the native background reader's plain RAM service"
+#endif
+#include "kui/native_gd_sound.h"
+#endif
+'''
+SOUND_READ_AREA='''#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.1 (a): a VALIDATE caller's
+     * destination outside main RAM is the map's to decide, with the
+     * alignment in its access (0x60 DMA, 0x42 PIO, 0x41 GETSCD). Before the
+     * stage's bind the resident's map stops on it, as before; after it the
+     * worker's sound map admits sound memory clear of the reader's rings. */
+    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u)
+        return writing == KUI_RETAIL_MAP_VALIDATE ?
+            s->ops.map(s->ops.context, address, bytes, (int)(KUI_RETAIL_MAP_SOUND_VALIDATE + align)) : NULL;
+#else
+    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;
+#endif
+'''
+SOUND_READ_REQUESTS='''#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T2: the low resident's room.
+     * Only the GD stop page reads the count, not in this recipe; it stays 0. */
+#else
+    DIAG_OBSERVE(++s->diag.requests);
+#endif
+'''
+SOUND_READ_EXEC='''#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T1: the low resident's room.
+     * Nothing in this recipe reads the count; it stays 0. */
+#else
+    DIAG_OBSERVE(++s->diag.exec_calls);
+#endif
+'''
 LATER_CHANGES=((VRAM_STREAM_HELPER,''),(VRAM_CPU_GUARD,''),
     ('    uint8_t *out = STREAM_GUEST(s, s->xfer_destination, n, 1);\n',
      '    uint8_t *out = dma_guest(s, s->xfer_destination, n, 32, 1);\n'),
     ('       !STREAM_GUEST(s, destination, bytes, KUI_RETAIL_MAP_VALIDATE)) return -1;\n',
-     '       !dma_guest(s, destination, bytes, 32, KUI_RETAIL_MAP_VALIDATE)) return -1;\n'))
+     '       !dma_guest(s, destination, bytes, 32, KUI_RETAIL_MAP_VALIDATE)) return -1;\n'),
+    (SOUND_READ_INCLUDE,''),
+    (SOUND_READ_AREA,
+     '    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;\n'),
+    (SOUND_READ_REQUESTS,'    DIAG_OBSERVE(++s->diag.requests);\n'),
+    (SOUND_READ_EXEC,'    DIAG_OBSERVE(++s->diag.exec_calls);\n'),
+    ('#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))\n'
+     '        DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);\n#endif\n',
+     '        DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);\n'),
+    ('#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)\n'
+     "    /* Diag A: the stop page shows none of the dropped counters, and\n"
+     "     * diag.rejected holds the reader's STEP word. */\n"
+     '    DIAG_OBSERVE(s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n#else\n'
+     '    DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n#endif\n',
+     '    DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n'),
+    ('#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))\n'
+     '    DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);\n#endif\n',
+     '    DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);\n'))
 NATIVE_PROFILES={
     'native-sync':(),
     'native-background':('KUI_RETAIL_GD_ASYNC=1',),

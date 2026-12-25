@@ -15,9 +15,12 @@ from test_media_tls import create_test_ca, HOST
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = bytes(range(256)) * 39
+# Re-Volt USA page 2 response size, with an artificial pause at 17 / 56 KiB.
+PAGE = (DATA * 6)[:56410]
+PAGE_SPLIT = 17796
 PREFIX = b"HTTP/1.1 200 OK\r\n"
 LENGTH = b"Content-Length: " + str(len(DATA)).encode() + b"\r\n\r\n"
-OK, MISSING, LIMITED, STOPPED, ERROR, LARGE, RANGE_IGNORED, CONNECT_FAILED, NOT_MODIFIED = range(9)
+OK, MISSING, LIMITED, STOPPED, ERROR, LARGE, RANGE_IGNORED, CONNECT_FAILED, NOT_MODIFIED, SERVER_ERROR, IDLE_TIMEOUT = range(11)
 
 
 ALT_HOST = "other.example.invalid"
@@ -27,12 +30,48 @@ DATE = "Sat, 14 Nov 2026 01:02:03 GMT"
 class Origin(BaseHTTPRequestHandler):
     counts = {}
     validation_log = []
+    book_log = []
     responses = []
 
     def log_message(self, *args):
         pass
 
     def do_GET(self):
+        if self.path.startswith("/book-"):
+            self.book_log.append((self.client_address, self.request_version, self.headers["Host"], self.path))
+            # Keep this handler alive across HTTP/1.1 requests. For an
+            # advertised close leave disconnection to the client so we can
+            # detect any attempt to reuse the forbidden connection.
+            self.close_connection = (self.path in ("/book-stale", "/book-partial") or
+                                     self.headers.get("Connection", "").lower() == "close")
+            if self.path == "/book-race" and self.client_address == self.book_log[0][0]:
+                # The connection goes stale after the socket preflight and
+                # before a single response byte. Accept a fresh GET once.
+                self.close_connection = True
+                return
+            if self.path == "/book-chunk":
+                self.wfile.write(PREFIX + b"Transfer-Encoding: chunked\r\n\r\n3\r\nsec\r\n")
+                self.wfile.write(b"3\r\nond\r\n0\r\nX-Page: 2\r\n\r\n")
+            elif self.path == "/book-partial":
+                self.wfile.write(PREFIX + b"Content-Length: 6\r\n\r\nsec")
+            else:
+                body = b"last" if self.path in ("/book-last", "/book-race") else b"first"
+                close = b"Connection: close\r\n" if self.path == "/book-close" else b""
+                extra = PREFIX + b"Content-Length: 4\r\n\r\njunk" if self.path == "/book-extra" else b""
+                self.wfile.write(PREFIX + close + f"Content-Length: {len(body)}\r\n\r\n".encode() + body + extra)
+            return
+        if self.path in ("/manual-page", "/manual-trickle", "/manual-steady"):
+            # Separate TLS records allow clock jumps while waiting for the
+            # page to render and after receiving part of its body.
+            self.wfile.write(PREFIX + f"Content-Length: {len(PAGE)}\r\n\r\n".encode())
+            # Complete a full progress window right at PAGE_SPLIT rather
+            # than carrying a fragment from the first 16 KiB TLS record.
+            self.wfile.write(PAGE[:PAGE_SPLIT-2048])
+            self.wfile.write(PAGE[PAGE_SPLIT-2048:PAGE_SPLIT])
+            size = {"/manual-trickle": 256, "/manual-steady": 2048}.get(self.path, len(PAGE))
+            for at in range(PAGE_SPLIT, len(PAGE), size):
+                self.wfile.write(PAGE[at:at+size])
+            return
         if self.path.startswith("/art-"):
             self.validation_log.append((self.headers["Host"], self.path, self.headers.get("If-None-Match"),
                                         self.headers.get("If-Modified-Since"), self.headers.get("X-Bad")))
@@ -194,6 +233,121 @@ def validation_cases(work, server):
     return count
 
 
+def page_cases(work, server):
+    count = 0
+
+    def run(path, expected=OK, body=PAGE, *, page=True, cancel=0, final=None, **options):
+        nonlocal count
+        env = os.environ.copy()
+        env.update({"KUI_TEST_" + key: str(value) for key, value in options.items()})
+        if page:
+            env["KUI_TEST_PAGE"] = "1"
+        output = work / "manual-body"
+        url = f"https://{HOST}/{path}"
+        reply = subprocess.run([work / "client", url, output, str(len(PAGE)),
+                                str(server.server_port), str(cancel)], env=env, capture_output=True, timeout=10)
+        assert reply.returncode == (0 if expected == OK else expected + 10), (path, options, reply.stdout, reply.stderr)
+        assert output.read_bytes() == body, (path, options, output.stat().st_size, reply.stdout)
+        log = reply.stdout.decode()
+        if page:
+            if final is None:
+                final = url if expected == OK or (expected == IDLE_TIMEOUT and path.startswith("manual-")) else ""
+            assert f"final [{final}]" in log, log
+        count += 1
+        return log
+
+    # Limit only manual page body stalls. A provider may take longer
+    # preparing the first byte. Cancellation wins over a coincident stall.
+    cases = [
+        (True, 0, 25000, 0, OK),
+        (True, 0, 90001, 0, IDLE_TIMEOUT),
+        (True, PAGE_SPLIT, 13000, 0, OK),
+        (True, PAGE_SPLIT, 15001, 0, IDLE_TIMEOUT),
+        (True, PAGE_SPLIT, 15001, PAGE_SPLIT, STOPPED),
+        (False, PAGE_SPLIT, 25000, 0, OK),
+    ]
+    for page, offset, gap, cancel, expected in cases:
+        log = run("manual-page", expected, PAGE if expected == OK else PAGE[:offset],
+                  page=page, cancel=cancel, IDLE_MS=gap, IDLE_AT=offset)
+        if expected == IDLE_TIMEOUT:
+            message = f"{offset} bytes (15s idle)" if offset else "timed out during transfer"
+            assert message in log, log
+        if page and not offset and expected == OK:
+            assert "status wait 25" in log, log
+
+    last = dict(LAST=1, IDLE_AT=PAGE_SPLIT)
+    run("manual-page", IDLE_MS=40000, **last)
+    log = run("manual-page", IDLE_TIMEOUT, PAGE[:PAGE_SPLIT], IDLE_MS=45001, ALIAS=1, **last)
+    assert f"{PAGE_SPLIT} bytes (45s idle)" in log and f"bytes={PAGE_SPLIT}/{len(PAGE)}" in log, log
+    assert f"attempt {HOST} ms=45" in log, log
+    run("manual-page", STOPPED, PAGE[:PAGE_SPLIT], cancel=PAGE_SPLIT, IDLE_MS=45001, **last)
+
+    # Four 256-byte TLS records over 39 simulated seconds. Every gap is
+    # shorter than the idle timeout. Recover on the third gap (29.25 s).
+    slow = dict(IDLE_AT=PAGE_SPLIT, IDLE_MS=9750, GAPS=4)
+    partial = PAGE[:PAGE_SPLIT + 2*256]
+    log = run("manual-trickle", IDLE_TIMEOUT, partial, **slow)
+    assert log.count("status receive ") >= 2 and "Manual page too slow" in log, log
+    run("manual-trickle", STOPPED, partial, cancel=len(partial), **slow)
+    run("manual-trickle", LAST=1, **slow)
+    run("manual-trickle", IDLE_TIMEOUT, PAGE[:PAGE_SPLIT + 6*256], LAST=1,
+        IDLE_AT=PAGE_SPLIT, IDLE_MS=9750, GAPS=7)
+    run("manual-steady", **slow)
+    run("manual-trickle", page=False, **slow)
+
+    # Budget the first response across both hops. A direct URL on its
+    # final attempt retains the full allowance. Never publish a stale,
+    # truncated or intermediate URL, even when the buffers alias.
+    final = f"https://{HOST}/ok"
+    log = run("go", body=DATA, final=final, HOP_MS=20000, ALIAS=1)
+    assert "status connect 20" in log and "status connect 40" in log, log
+    run("go", IDLE_TIMEOUT, b"", HOP_MS=46000, ALIAS=1)
+    run("go", IDLE_TIMEOUT, b"", HOP_MS=16000, DIRECT=1)
+    run("go", body=DATA, final=final, HOP_MS=16000, DIRECT=1, LAST=1)
+    run("go", body=DATA, final="", SHORT=1)
+    run("go", CONNECT_FAILED, b"", DIRECT=1, DNS_DOWN=1)
+    run("go", ERROR, b"", DNS_DOWN=1)
+    return count
+
+
+def book_cases(work, server):
+    output = work / "book-body"
+    cases = [
+        # A chunked response including its trailers must be fully consumed
+        # before the next request starts on this same TLS connection.
+        (("first", "chunk", "last"), HOST, 1, OK, b"firstsecondlast"),
+        (("close", "last"), HOST, 2, OK, b"firstlast"),
+        (("stale", "last"), HOST, 2, OK, b"firstlast"),
+        (("first", "race"), HOST, 2, OK, b"firstlast"),
+        (("extra", "last"), HOST, 2, OK, b"firstlast"),
+        (("first", "last"), ALT_HOST, 2, OK, b"firstlast"),
+        # Never transparently replay a GET after passing any of its bytes to the sink.
+        (("first", "partial"), HOST, 1, ERROR, b"firstsec"),
+    ]
+    for pages, end_host, attempts, result, body in cases:
+        requests = [(HOST, "/book-" + name) for name in pages[:-1]] + [(end_host, "/book-" + pages[-1])]
+        urls = [f"https://{host}{path}" for host, path in requests]
+        env = dict(os.environ, KUI_TEST_BOOK="\n".join(urls[1:]), KUI_TEST_ATTEMPTS=str(attempts))
+        Origin.book_log.clear()
+        reply = subprocess.run([work / "client", urls[0], output, "6", str(server.server_port)],
+                               env=env, capture_output=True, timeout=10)
+        assert reply.returncode == (0 if result == OK else result + 10), (pages, reply.stdout, reply.stderr)
+        assert output.read_bytes() == body, (pages, output.read_bytes())
+        if len(pages)==3 and attempts==1:
+            assert reply.stdout.count(b"reused=1 retries=0")==2,reply.stdout
+        if pages[-1] == "race":
+            assert b"reused=0 retries=1" in reply.stdout,reply.stdout
+            requests.append(requests[-1])
+        assert [(version, host, path) for _, version, host, path in Origin.book_log] == [
+            ("HTTP/1.1", host, path) for host, path in requests], Origin.book_log
+        assert len({peer for peer, *_ in Origin.book_log}) == attempts, Origin.book_log
+        finals = [line for line in reply.stdout.decode().splitlines() if line.startswith("final ")]
+        if result != OK:
+            urls[-1] = ""
+        assert finals == [f"final [{url}]" for url in urls], finals
+    return len(cases)
+
+
 def test():
     Origin.counts.clear()
     subprocess.run(["make", "-s", "-j4", "-f", "config/media-tls.mk", "media-tls-host"],
@@ -227,13 +381,15 @@ def test():
                 ("missing", MISSING, 300, 0), ("limit", LIMITED, 100, 0),
                 ("ok", STOPPED, len(DATA), 1),
                 *[(f"temporary-{code}-once", OK, len(DATA), 0) for code in (408, 502, 503, 504)],
-                ("temporary-503-persistent", ERROR, len(DATA), 0),
+                ("temporary-500-failed", SERVER_ERROR, len(DATA), 0),
+                *[(f"temporary-{code}-persistent", SERVER_ERROR, len(DATA), 0) for code in (502, 503, 504)],
                 ("temporary-503-later", ERROR, len(DATA), 0),
                 ("temporary-503-date", ERROR, len(DATA), 0),
                 ("temporary-503-cancel", STOPPED, len(DATA), 0),
             ] + [(path, ERROR, len(DATA), 0) for path in
                  ("truncated", "unclean", "ambiguous", "dup", "encoding", "chunk-end", "overline", "loop", "downgrade")]
             cases = [(*case, 0) for case in cases] + [
+                ("ok", IDLE_TIMEOUT, len(DATA), 0, 0),
                 ("prefix-length", OK, 1024, 0, 1024), ("prefix-chunk", OK, 700, 0, 700),
                 ("prefix-length", LARGE, 512, 0, 1024), ("prefix-chunk", LARGE, 512, 0, 1024),
                 ("prefix-error", ERROR, 8192, 0, 4096), ("missing", MISSING, 1024, 0, 1),
@@ -242,6 +398,8 @@ def test():
                 for path, expected, cap, cancel, prefix in cases:
                     output = work / "body"
                     env = os.environ.copy()
+                    if expected == IDLE_TIMEOUT:
+                        env["KUI_TEST_IDLE_MS"] = "90001"
                     if path.startswith("range"):
                         env["KUI_TEST_RANGE"] = "1024"
                     if path.endswith("-cancel"):
@@ -252,6 +410,8 @@ def test():
                     assert reply.returncode == (0 if expected == OK else expected + 10), (path, actual, reply.stderr)
                     assert int(actual[0]) == expected
                     data = output.read_bytes()
+                    if expected == IDLE_TIMEOUT:
+                        assert 0 < len(data) < len(DATA) and "timed out during transfer" in reply.stdout.decode()
                     assert len(data) <= cap, (path, len(data))
                     reference = DATA[1024:] if path.startswith("range") else DATA
                     if path in ("range-ignored", "range-bad", "range-missing", "range-duplicate", "range-wrong-size"):
@@ -282,7 +442,7 @@ def test():
                     assert output.read_bytes() == (DATA if expected == OK else b"")
                     if mode == "persistent":
                         assert f"{HOST}:443".encode() in reply.stdout
-                validations = validation_cases(work, server)
+                validations = validation_cases(work, server) + page_cases(work, server) + book_cases(work, server)
             finally:
                 server.shutdown()
                 thread.join()

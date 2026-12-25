@@ -1,0 +1,20 @@
+== 1018
+bytes 840576 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 1019
+bytes 815104 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 169
+bytes 1232256 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 170
+bytes 1360672 plain 0 family 0 count 0
+rules (bits 3ff) 0 family 0
+proof (no bit) 0 family 0
+proof (bits 3ff) 0 family 0

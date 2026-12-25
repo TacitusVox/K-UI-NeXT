@@ -7,6 +7,10 @@
 
 /* Curated trailers can skip a short publisher intro before the ten-second clip. */
 #define KUI_PREVIEW_START_MAX_SECONDS 20u
+/* Reserved for the US Generator Vol. 1 recording. Its BIOS lead-in and
+ * commentary are excluded. All other curated sources keep the 20 s limit. */
+#define KUI_PREVIEW_GENERATOR_START 95u
+#define KUI_PREVIEW_GENERATOR_LIMIT (4500u * 1024u)
 
 /* Start zeroed, then set an optional curated start in whole seconds.
  * Track Ogg page boundaries independently of HTTP/TLS chunks. */

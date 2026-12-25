@@ -1,0 +1,60 @@
+input model-base.jsonl: 503,401 bytes, SHA-256 5c75b56cdfecb029b3e12c64d575856e9508e0aa39d5c2209fe47dfdc387e0e4
+input corpus-rows-on.json: 566,724 bytes, SHA-256 c6dd68b300ef2b501c132cd62a164a155950fc67c7ae06c79af33d9c82414f16
+426 model rows, 426 corpus rows; the same programs: True
+K-UI gives a record to 221 of them
+
+the caller's stack pointer at the first heap call:
+  IP window: 341 programs, 207 of them with a K-UI record
+  the initializer not reached in the model: 42 programs, 8 of them with a K-UI record
+  no allocator initializer found by the study: 30 programs, 0 of them with a K-UI record
+  top window: 10 programs, 4 of them with a K-UI record
+  game window: 2 programs, 1 of them with a K-UI record
+  inside the loaded file: 1 programs, 1 of them with a K-UI record
+  (0 unaligned stack pointers)
+programs with a record whose call names another pool than the record: 0; another return address: 0
+programs with a record whose first heap call the model did not reach (8): 522 THE GRINCH (E); 523 THE GRINCH (U); 691 MTV SPORTS SKATEBOARDING (E); 692 MTV SPORTS SKATEBOARDING (U); 1352 TOY RANGER (J); 1354 TOY COMMANDER (E); 1355 TOY COMMANDER (U); 1356 TOY RACER (E)
+
+every program whose stack is not in the IP window:
+  id    region  stack     pool      pool end  record  route    where                    today -> designed  title
+  697   E       8C15BD48  8C600000  8D000000  yes     SCI      game window              BUILD-only page (fault 11) -> goes on to the lease  MAGFORCE RACING
+  698   U       8C15B768  8C600000  8D000000  no      SCI      game window              BUILD-only page (fault 11) -> goes on to the lease  MAGFORCE RACING
+  131   U       8C29D19C  8C31D960  8D000000  yes     SCI      inside the loaded file   BUILD-only page (fault 11) -> BUILD-only page (fault 11)  CENTIPEDE
+  881   J       8CFFFFD4  8C1485E0  8CC00000  no      SCI      top window               goes on to the lease -> goes on to the lease  WELCOME TO PIACARROT2.5
+  1077  E       8CFFFFE8  8C716540  8CFC0000  yes     SCI      top window               goes on to the lease -> goes on to the lease  SEGA EXTREME SPORTS
+  1078  J       8CFFFFE8  8C71FF20  8CFC0000  yes     SCI      top window               goes on to the lease -> goes on to the lease  SEGA EXTREME SPORTS
+  1232  E       8CFFFF78  8C392BC0  8CFFC000  no      SCI      top window               stage page 5 -> stage page 5  STAR WARS:DEMOLITION
+  1233  U       8CFFFF78  8C392F80  8CFFC000  no      SCI      top window               stage page 5 -> stage page 5  STAR WARS DEMOLITION
+  1388  E       8CFFFE6C  8C313760  8CFDD000  yes     SCI      top window               goes on to the lease -> goes on to the lease  UNREAL TOURNAMENT
+  1398  J       8CFFFF8C  8C354400  8CFFC000  no      SCI      top window               stage page 5 -> stage page 5  VIGILANTE8 SECOND BATTLE
+  1399  E       8CFFFF8C  8C34E1C0  8CFFC000  no      SCI      top window               stage page 5 -> stage page 5  VIGILANTE 8 SECOND OFFENSE
+  1400  U       8CFFFF90  8C34DEA0  8CFFC000  no      SCI      top window               stage page 5 -> stage page 5  VIGILANTE 8 SECOND OFFENSE
+  1467  U       8CFFFFE8  8C716120  8CFC0000  yes     SCI      top window               goes on to the lease -> goes on to the lease  XTREME SPORTS
+
+programs whose outcome at the first heap call differs under the design: 2
+  697 MAGFORCE RACING (E): stack 8C15BD48, window 0C093420..0C600000, K-UI record yes: BUILD-only page (fault 11) -> goes on to the lease
+  698 MAGFORCE RACING (U): stack 8C15B768, window 0C092E48..0C600000, K-UI record no: BUILD-only page (fault 11) -> goes on to the lease
+
+the six programs that hold the same ten-byte ending as MagForce's stack-move routine:
+  833 THE NOMAD SOUL (E): stack 8C00F2D4, IP window; goes on to the lease -> goes on to the lease
+  965 READY 2 RUMBLE BOXING (E): stack 8C00F370, IP window; goes on to the lease -> goes on to the lease
+  966 READY 2 RUMBLE BOXING (E): stack 8C00F370, IP window; goes on to the lease -> goes on to the lease
+  968 READY 2 RUMBLE BOXING (U): stack 8C00F370, IP window; goes on to the lease -> goes on to the lease
+  969 READY 2 RUMBLE BOXING (U): stack 8C00F370, IP window; goes on to the lease -> goes on to the lease
+  973 READY 2 RUMBLE BOXING (J): stack 8C00F368, IP window; goes on to the lease -> goes on to the lease
+
+the stored model's rows for the programs in a game window (the model's own write ranges):
+  697: SR at the call 600000F1 (interrupt mask 15); before the call, writes to the low reader's area 0C004000..0C008000: none; to 0CE00000..0CFF0000 (the stage up to the relay stack): none; in the 20,000,000 model steps after the call, writes to the low reader's area: none
+  698: SR at the call 600000F1 (interrupt mask 15); before the call, writes to the low reader's area 0C004000..0C008000: none; to 0CE00000..0CFF0000 (the stage up to the relay stack): none; in the 20,000,000 model steps after the call, writes to the low reader's area: none
+
+the reader's reviewed exact-image rows, by image size: 10 (8 second-heap-start rows, 1 fixed-call plan, 1 arena plan)
+  390,788 bytes (second heap start): 1102 SENGOKUTURB FID (J): stack 8C00F36C, IP window
+  812,268 bytes (arena plan): no program of that size in the bundle
+  847,492 bytes (second heap start): 1217 SPECOPS OMEGA SQUAD (U): stack 8C00F38C, IP window
+  944,260 bytes (second heap start): 1096 RAYBLADE TRIAL1 (J): stack 8C00F3CC, IP window
+  978,148 bytes (second heap start): 094 BOKU DORAEMON (J): stack 8C00F3BC, IP window
+  1,135,588 bytes (second heap start): 1097 RAYBLADE (J): stack 8C00F3BC, IP window
+  1,452,148 bytes (fixed-call plan): no program of that size in the bundle
+  1,806,532 bytes (second heap start): 550 HEISEI MAJANSOU (J): stack 8C00F394, IP window
+  2,609,020 bytes (second heap start): no program of that size in the bundle
+  2,611,836 bytes (second heap start): 1388 UNREAL TOURNAMENT (E): stack 8CFFFE6C, top window
+  MagForce's two sizes (537,376 and 535,880) are in none of the three tables: True

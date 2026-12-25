@@ -1,0 +1,11 @@
+reference initializer 8C092DF0
+1017 initializer 8C0C71F0 allocate 8C0C72D2 release 8C0C73A0 differing halfwords 15 (1 outside a literal) at +126 +128L +12AL +12CL +12EL +130L +132L +134L +136L +138L +13AL +13CL +13EL +140L +142L
+1173 initializer 8C0C75B0 allocate 8C0C7692 release 8C0C7760 differing halfwords 15 (1 outside a literal) at +126 +128L +12AL +12CL +12EL +130L +132L +134L +136L +138L +13AL +13CL +13EL +140L +142L
+1216 initializer 8C0CE18C allocate 8C0CE26E release 8C0CE33C differing halfwords 14 (0 outside a literal) at +128L +12AL +12CL +12EL +130L +132L +134L +136L +138L +13AL +13CL +13EL +140L +142L
+550 initializer 8C0E9BBC allocate 8C0E9C9E release 8C0E9D6C differing halfwords 14 (0 outside a literal) at +128L +12AL +12CL +12EL +130L +132L +134L +136L +138L +13AL +13CL +13EL +140L +142L
+1388 initializer 8C0163FC allocate 8C0164DE release 8C0165AC differing halfwords 14 (0 outside a literal) at +128L +12AL +12CL +12EL +130L +132L +134L +136L +138L +13AL +13CL +13EL +140L +142L
+Read by hand (dis.py) in 1017 and in the reference 1217: at +0x120 a BRA to +0x154 (A018), its delay slot at +0x122;
+so +0x124..+0x153 is data: a 16-bit word at +0x124, one halfword of padding at +0x126 and the 32-bit literal pool
+from +0x128. The comparison above holds +0x120..+0x124 equal in all six (a BRA compares exactly). So every differing
+halfword lies in that data: the literals (L, +0x128..+0x143) and, in 1017 and 1173, the padding (+0x126). None is an
+instruction.

@@ -1,0 +1,24 @@
+shut-down 8c863728 reaches the Maple finish 8c8bf5ee: 8c863728 > 8c8b4f5c > 8c8b78d8 > 8c8bf5ee
+  the proof's first 58 of 82 halfwords match (loads by their top byte)
+  at +116 the proof wants a007; the program has a026
+  both are branches to the second wait's head: the proof's to +134, the program's to +196
+  the delay slot in place and the other 23 halfwords 62 bytes later match: yes
+  long at +14: 8c8c72d2 (timer helper)
+  long at +20: 8c8c72dc (delta helper)
+  long at +24: 8c7cc9cc (manager cell)
+  long at +26: 000186a0 (first limit, the proof wants 000186a0)
+  long at +82: 6155404f (the proof wants 6155404f)
+  long at +94: c3500000 (the proof wants c3500000)
+  long at +106: 0cff0000 (the proof wants 0cff0000)
+  word at +46: 10ec (the proof wants 10f4)
+  word at +58: 10ec (the proof wants 10f4)
+  word at +86: 008c (the proof wants 008c)
+  word at +90: 10ec (the proof wants 10f4)
+  word at +98: 0080 (the proof wants 0080)
+  word at +102: 10ec (the proof wants 10f4)
+  word at +114: 4268 (the proof wants 4268)
+  word at +196: 10ec (the proof wants 10f4)
+the call of 8c8b78d8 at 8c8b4f72 is skipped when the byte at 8c7ae181 is 0
+the start-up's callee 8c8b4b80 (called at 8c863642) stores 1 to 8c7ae181 at 8c8b4bbe
+  it keeps R5 at @(4,r15) and R6 at @r15, and reads both back before the store: yes
+  the start-up passes r4 = 0, r5 = 8c6c61c0, r6 = 8c6d21e0

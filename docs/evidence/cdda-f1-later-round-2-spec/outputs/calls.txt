@@ -1,0 +1,21 @@
+rr: file 1395392 bytes; initializer 8C0C71F0: six words 2FE6 6E53 741F D249 D347 E5E0
+  TAIL32 six words: True
+  aligned words holding the initializer: 8C081938 8C081A44 (the rows name 8C081938, 8C081A44): True
+  startup slot 8C081938: long loads of it at 8C0818B2; aligned words naming it: 0
+  second slot 8C081A44: long loads of it at 8C0819E8; aligned words naming it: 0
+  start-up call: load 8C0818B2 D321 (R3, literal 8C081938 = slot: True); between 3508 1F03 6403 75E0; JSR 430B at 8C0818BC (True); delay 7420 (not checked); return 8C0818C0
+  second call (the row): load 8C0819E8 D316 (R3, literal 8C081A44 = slot: True); between 3508 2F02 6403 75E0 (the R3 form: True); JSR 430B at 8C0819F2 (True); delay 7420 (row word 7420: True); return 8C0819F6
+ss: file 1396352 bytes; initializer 8C0C75B0: six words 2FE6 6E53 741F D249 D347 E5E0
+  TAIL32 six words: True
+  aligned words holding the initializer: 8C081C78 8C081D84 (the rows name 8C081C78, 8C081D84): True
+  startup slot 8C081C78: long loads of it at 8C081BF2; aligned words naming it: 0
+  second slot 8C081D84: long loads of it at 8C081D28; aligned words naming it: 0
+  start-up call: load 8C081BF2 D321 (R3, literal 8C081C78 = slot: True); between 3508 1F03 6403 75E0; JSR 430B at 8C081BFC (True); delay 7420 (not checked); return 8C081C00
+  second call (the row): load 8C081D28 D316 (R3, literal 8C081D84 = slot: True); between 3508 2F02 6403 75E0 (the R3 form: True); JSR 430B at 8C081D32 (True); delay 7420 (row word 7420: True); return 8C081D36
+so: file 1004180 bytes; initializer 8C0CE18C: six words 2FE6 6E53 741F D249 D347 E5E0
+  TAIL32 six words: True
+  aligned words holding the initializer: 8C04F2F0 8C04F3F0 (the rows name 8C04F2F0, 8C04F3F0): True
+  startup slot 8C04F2F0: long loads of it at 8C04F21E; aligned words naming it: 0
+  second slot 8C04F3F0: long loads of it at 8C04F3CE; aligned words naming it: 0
+  start-up call: load 8C04F21E D034 (R0, literal 8C04F2F0 = slot: True); between -; JSR 400B at 8C04F220 (True); delay 0009 (not checked); return 8C04F224
+  second call (the row): load 8C04F3CE D008 (R0, literal 8C04F3F0 = slot: True); between -; JSR 400B at 8C04F3D0 (True); delay 0009 (row word 0009: True); return 8C04F3D4

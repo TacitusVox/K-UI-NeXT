@@ -1,0 +1,10 @@
+READY on round 3 route E: 3; exit record found by production discovery: 3
+exit families (family, early head) -> programs: {(7, True): 3}
+programs losing 1 hooked exit entry (entries[1]): 0; losing 2 (entries[0] head and entries[1]): 3
+hooked exit entries over these programs: before 6, after 0
+programs whose disc-check routine is named in their code (diagnosis 1.6): 0
+early-pair programs whose function 1 head (entries[0]) is named in their code: 3 of 3
+  head named: 962-T8107D-50-REVOLT family 7 (3 references)
+  head named: 963-T-8101M-RE-VOLT family 7 (3 references)
+  head named: 964-T-8109N-RE-VOLT family 7 (3 references)
+check failures: 0

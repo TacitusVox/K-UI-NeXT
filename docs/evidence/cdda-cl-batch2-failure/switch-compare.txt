@@ -1,0 +1,11 @@
+differs     data
+differs     hash
+same code   vmu_native_cache_seed
+same code   vmu_native_discovery
+same code   vmu_native_discovery_pd107
+same code   vmu_native_discovery_pd109
+differs     vmu_native_exit
+differs     vmu_native_heap
+same code   vmu_native_layout
+differs     vmu_native_program
+same code   vmu_native_resolution_cache

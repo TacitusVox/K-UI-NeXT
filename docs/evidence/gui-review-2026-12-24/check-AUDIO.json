@@ -1,0 +1,161 @@
+{
+ "verdicts": [
+  {
+   "id": "AUDIO-H1",
+   "verdict": "partly",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "corrected_claim": "A next-song read that has already begun is not interrupted by a Games cover request, a due hover clip or a Flow tile, because its cancel test sees only foreground state (src/dreamcast/main.c:1067-1072). It does not jump ahead of them: music_idle_work() runs only after the hover, layout, Flow, art and selection-store steps of the same pass had nothing to do (main.c:4530-4533). The NeXT songs are 1,102,558-1,488,434 bytes (1.05-1.42 MiB; the reviewer's MiB figures are megabytes). At the card rates on record for SCI2 the hold-up is an estimated 0.8-1.5 s once per song; nothing on record supports the 3.7-5 s end.",
+   "notes": "All paths are relative to /home/user/K-UI-NeXT. The behaviour is real: the song read (src/apps/music.c:739-746, reached through main.c:1086-1099) is handed music_preload_cancelled(), which tests busy, pending, video_preview and cancel_requested only, so the worker cannot serve a cover, clip or tile that is asked for after the read began. Three corrections. (1) Order: see the corrected claim. (2) Units: megabytes were labelled MiB. (3) Rate: no console read rate for menu files exists; the SCI2 rates on record are 1,285-1,485 KiB/s (docs/sci2-ripper.md:46-47) and about 1 MiB/s for FTP (docs/sci2-adpcm.md:13-16), which gives 0.8-1.5 s per song (estimate). It happens once per song (every 2-3.5 minutes in NeXT) and only if the owner moves in Games during that second; the cursor itself stays responsive, only the cover, clip or tile is late. On the proposal: the wanted conditions already exist as games_warm_cancelled() (main.c:4037-4045). tests/test_music_dispatch.py replaces music_preload_cancelled with a stub (line 77) and only checks that it is the callback (lines 88, 91), so part (1) neither breaks that test nor is covered by it: a new case is needed. tests/test_games_flow_dispatch.py:136-138,202 and tests/test_games_layout_dispatch.py:80-82,225 cut the idle block out of main.c by its text and assert other_idle==4u, so reordering (part 2) breaks both until they follow. Not behaviour-preserving: under steady browsing the next song arrives late and the playing one repeats, so the 'stop yielding under 20 s left' rule is required, and without AUDIO-H2 every yield throws the read away. Do it only together with H2. Host reasoning; nothing here is a console timing.",
+   "tests": "make test-vmu-menu (tests/test_music_dispatch.py, tests/test_menu_audio_dispatch.py); make test-v3-medium (tests/test_games_flow_dispatch.py, tests/test_games_layout_dispatch.py)"
+  },
+  {
+   "id": "AUDIO-H2",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Reproduced with the reviewer's harness rebuilt against the unmodified sources: cancels after 327,680, 655,360 and 1,015,808 bytes, then the full 1,323,058: 3,321,906 bytes read (2.51 times), 4 opens, 4 allocations, 3 frees. cache_path() tests cancel before each 32 KiB read and frees the buffer on cancel (src/apps/music.c:739-746, 765-778); the next idle pass starts again at byte 0 (src/dreamcast/main.c:1114, 1141). Limits on the claim: the four card sessions occur only while Games holds no session (main.c:1087-1098 reuses the Games session); the 'never completes at 300 KiB/s' case rests on a rate nothing on record supports (see H1). At about 1 MiB/s a read is thrown away only when a menu job lands inside a 1-1.5 s window. On the proposal: (a) the parked buffer sits where the finished next song would sit, so the RAM peak does not rise, but it must be freed by Clear cache (music.c:849-859), by kui_music_shutdown, by the disc-launch release and by reserve_locked() when another song needs the room (music.c:657-678), and the allocation ledger in tests/test_music.c must follow; (b) the pinned whole-file CRC stays the judge; custom files must not resume; re-check the file size on reopen; (c) drop 'test cancel every 8 KiB': one 32 KiB read is one 64-sector card command, and four 16-sector commands would slow every preload to save about 25 ms of waiting. It adds code and static state against a GUI link margin recorded as 3,900 bytes (docs/gui-quick-guides.md:33; limit at include/kui/runtime.h:10). On its own the gain is low; it is the prerequisite for H1.",
+   "tests": "make build/test-music build/test-music-thread (cancellation and the allocation ledger); make test-vmu-menu (tests/test_music_dispatch.py)"
+  },
+  {
+   "id": "AUDIO-H3",
+   "verdict": "confirmed",
+   "revised_gain": "medium",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Reproduced. Action 21 runs with busy set (src/dreamcast/main.c:4965-4981), applies the level (audible at once), then system_transfer(true) opens a writable session, mounts, saves and closes (main.c:1193-1252). With the real FatFs on fresh 300 MB images the save is 30 single-sector reads, 8 single-sector writes and 1 sync on FAT32, and 29, 4 and 1 on exFAT, before the session's own two card start-ups and 64-sector samples (src/dreamcast/sci2_native.c:77-158). Presses are dropped while busy (src/core/shell.c:3763-3769) and the page falls to two repaints a second (main.c:7510). Action 21 is in games_action_invalidates() (main.c:3596-3605), so the Games catalogue, covers and titles are freed (main.c:4547, 3236-3240) and the Games session is released (main.c:4454). The 0.3-0.6 s per press is an estimate; no console timing exists. Four presses from 30% to Off is then an estimated 1.2-2.4 s of locked menu, and the next visit to Games starts cold. The direction is right but the effort is medium, not small: (1) 'apply without busy' must not make the UI thread wait for the audio lock (rule stated at main.c:1165-1168), so the level needs a mailbox like kui_music_request_select or must still be applied by the worker; (2) the deferred save must go through the Games session or release it, as games_selection_store() does; (3) a pending save must be flushed before a launch (as main.c:5301 does for the selection), before Restart and before update jobs, or the last level is lost; (4) the 'not saved' notice then arrives up to 1.5 s late; (5) tests/test_music_dispatch.py replays the action-21 block and asserts a synchronous save and the write-failure case, and must be rewritten with it. Taking 21 out of games_action_invalidates() is the same edit as STORE-H12: do it once. It is an occasional control, which is why this is medium and not high.",
+   "tests": "make test-vmu-menu (tests/test_music_dispatch.py: volume retry and the action-21 save); make build/test-system-settings"
+  },
+  {
+   "id": "AUDIO-H4",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Startup: needs the owner's word; report only, no patch plan. Code and measurement agree. Action 27 reads the settings, plays the chime on the I/O worker and only then ends the splash (src/dreamcast/main.c:5404-5414); the chime loop sleeps up to 8 ms a pass until the cue ends or startup_sound_cancelled() fires (src/apps/startup_sound.c:45-82; main.c:1341-1346); the splash deadline is 3,000 ms after start (main.c:6728). The worker cannot begin the first song read before that. I measured the cue again: 116,865 samples, 2.65 s; -17.6 dBFS at 0.5 s, -26.9 at 1.0, -37.6 at 1.5, -48.7 at 2.0, -59.7 at 2.4. Correction to the estimate: 'music 1.4-4.6 s after the menu appears' uses the unsupported 300 KiB/s rate; at the SCI2 rates on record the first song (1.26 MiB) is about 1-1.5 s plus a session open, so about 1.2-2 s of silent menu once per boot (estimate). AGENTS.md keeps the v2.0.0 startup sequence and the splash and chime timing and warns against work moved behind the splash, so this needs an explicit yes from the owner. If the owner agrees, the risks are the chime ring's 93 ms refill margin (16,384 bytes at 44.1 kHz mono) once card reads share the bus with it, and a first-song read that is cancelled when B skips the splash.",
+   "tests": "make build/test-startup-sound; python3 tests/test_startup_first_frame.py; make test-vmu-menu (tests/test_menu_audio_dispatch.py)"
+  },
+  {
+   "id": "AUDIO-H5",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Reproduced with the reviewer's rotation harness: All peaks at 4,641,856 bytes and then stays between 4,200,854 and 4,641,856 (six Classic songs, 1,830,364 bytes, plus two NeXT); NeXT peaks at 2,811,492. docs/sci2-adpcm.md:31-38 records the same All peak. The figures are megabytes labelled MiB (4.64 MB is 4.43 MiB). reserve_locked() evicts NeXT indices only (src/apps/music.c:657-678); only Clear cache (music.c:849-859), shutdown and the disc-launch release give music RAM back; SD launches shut music down after preparation (src/dreamcast/main.c:5352). This is a RAM finding, not a speed-up, and All is not the default collection. Evicting played Classic songs in All costs a re-read of each (1.83 MB per cycle) and makes L a card read there too. The trim hook is the useful half, but its worth depends on callers in other areas: docs/gui-preview-ram.md records eight H.264 memory errors on the console and says cached music stays in memory during a scan; no measurement ties those errors to the music cache. Low for speed; whether it helps preview reliability only a console scan can show.",
+   "tests": "make build/test-music build/test-music-thread (cache bounds, eviction, allocation ledger)"
+  },
+  {
+   "id": "AUDIO-H6",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Code as described. music_preload_cancelled() does not look at music_request_generation (src/dreamcast/main.c:1067-1072), so a read begun for the first R press finishes before the second starts. Because music_step() replaces the request (main.c:1169-1182), at most one stale whole-song read happens per burst of presses, and its result is not selected (generation test at main.c:1118). The rolling pair drops the previous song when the next is loaded (src/apps/music.c:664-674), so L after a join is a card read. The cost is an estimated 1-1.5 s at the rates on record, not up to 5 s. Two cautions: tests/test_music_dispatch.py asserts that the cancel callback is exactly music_preload_cancelled (lines 88, 91), so the generation test must live inside that function or the test changes; and 'L restarts the song after 3 s' is a visible change of meaning for the owner to decide, separate from the cancel fix.",
+   "tests": "make test-vmu-menu (tests/test_music_dispatch.py); make build/test-music"
+  },
+  {
+   "id": "AUDIO-H7",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Reproduced: Classic fills with 6 sessions for 1,830,364 bytes, all in the first 25 s of the model; with the NeXT files absent the model opens 14 sessions, 8 of them only to learn that a file is missing. Each load outside Games opens and closes its own session (src/dreamcast/main.c:1097-1098; src/apps/music.c:689-698). Limits: only while Games holds no session, in idle time, once per boot; the default card has the NeXT files, where it is one session per song as it comes up. The 0.1-0.2 s per session is an estimate. A longer single session must keep testing cancel between files and must be given up for a foreground job. STORE-H7(a) proposes the same thing from the storage side: do it once, there.",
+   "tests": "make build/test-music; make test-vmu-menu (tests/test_music_dispatch.py asserts how music_cache opens and releases sessions)"
+  },
+  {
+   "id": "AUDIO-H8",
+   "verdict": "confirmed",
+   "revised_gain": "none",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "The code is as described: music_idle_work() calls kui_music_select_cached() between mutex_lock(&lock) and mutex_unlock(&lock) (src/dreamcast/main.c:1117-1123), and that call restarts the stream under the audio lock (src/apps/music.c:467-504, 811-836). It is not worth changing. The select is inside the lock so that the generation test and the select are one step against music_step(), which changes the generation under the same lock (main.c:1169-1182). Selecting after the unlock lets a stale select mark a newer request as seen (supersede_request_locked, music.c:143-146) and start the old song; the newer one still wins an idle pass later, but the stale one can sound first. Posting kui_music_request_select() from the worker gives the mailbox a second writer, against the one-writer rule at music.c:136-140. The cost is one block of an estimated 15-40 ms, only when a song that needed a card read starts (boot, L or R to an uncached song, a playlist change); joins between cached songs never take this path. tests/test_music_dispatch.py asserts the select under the lock.",
+   "tests": "make test-vmu-menu (tests/test_music_dispatch.py)"
+  },
+  {
+   "id": "AUDIO-H9",
+   "verdict": "partly",
+   "revised_gain": "none",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "corrected_claim": "The field facts are right: music_notice, music_loading_bytes and music_peak_file_bytes are filled and hashed (src/dreamcast/main.c:6091, 6099-6100) but drawn nowhere, and music_cache_bytes is drawn only on the Music page (src/dreamcast/shell_draw.c:3188-3189). They cost nothing today, because no idle check is ever skipped: the main loop stores the clock in shell.games_flow_now on every pass (main.c:7053; src/core/shell.c:1252) and the fingerprint hashes the whole shell (main.c:5946). That is FRAME-H1 and SHELL-H1. Once that is fixed every still page is repainted once a second anyway (KUI_UI_IDLE_REFRESH_MS, include/kui/ui_rate.h:120, 164; main.c:6193), so the Music page's seconds tick adds no frames, and music_loading_bytes changes twice per song load (set at src/apps/music.c:627, cleared at 773 or 789), which is two frames per song.",
+   "notes": "No gain as a change of its own; the 2-4% CPU in the finding is the cost of the once-a-second repaint that every page has by design, not of these fields. The same edit is already part of FRAME-H8 (stop hashing the two undrawn byte counters, count the cache size only on the Music page): do it once, there, in main.c. Do not remove music_notice from include/kui/shell.h: the reviewer's own AUDIO-U5 and AUDIO-B2 want that text drawn. Stopping the hash of undrawn fields cannot change a pixel (no reader outside main.c; tests/render_shell.c:308 and tests/test_shell.c:2766 set only music_cache_bytes).",
+   "tests": "make build/test-shell build/test-ui-rate; build/render-shell for the page set"
+  },
+  {
+   "id": "AUDIO-H10",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Code as described, and it is in the delivered GUI: music.o is built with KUI_SCI2_STORAGE_GUI=1 by default (config/gui-scan-storage.mk:67, 76, 113). The skip rule covers ADPCM (256 ms) and compressed mono at 22,050 Hz or below (160 ms) only (src/apps/music.c:525-530). Every other stream runs the full poll on each 32 ms wake: one cursor read over the G2 bus inside snd_stream_poll (.deps/kos/kernel/arch/dreamcast/sound/snd_stream.c:807) and one SCI2 receive permit (music.c:532). That is 31 polls a second against 3.9. Scope: a custom WAV, a stereo song or a 44.1 kHz Ogg, and it matters only while the card or network is busy at the same time (the comment at music.c:30-36 records the FTP retries behind the 32 ms period). The bundled music is ADPCM and already skips. The change alters refill timing; the 44.1 kHz stereo case must keep its margin (half ring 371 ms, so a quarter is a 93 ms interval), and a pending request, a preview and the first poll must never be delayed (music.c:524, 528). Stereo cannot be tried on a console until AUDIO-B1 is fixed.",
+   "tests": "make build/test-music build/test-music-thread (poll-skip cases)"
+  },
+  {
+   "id": "AUDIO-H11",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Both halves are real; only the checksum table is behaviour-preserving, and I do not recommend it now. The page check walks every byte with two 4-bit table steps (src/apps/music_ogg.c:62-68) when a file is first opened (music.c:754); reopening a cached song does not repeat it (music.c:821). My own host run of the production loop: 21.0 instructions per byte (the reviewer has 20.1), 132 million for 6 MiB. A 256-entry table is an exact drop-in: its entries equal two nibble steps for all 256 byte values, and on 15,040 random pages of 0-65,307 bytes the sums and the number of cancel calls were identical (harness: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/AUDIO-check/h11/crc2.c). Tested shape: keep the loop, the zeroing of bytes 22-25 (line 65) and the cancel test (line 64); replace lines 66-67 by crc=(crc<<8)^page_crc8[crc>>24]. That gives 16.0 instructions per byte (24% less). Lifting the mask and the cancel test out of the inner loop gives about 10, but tests/test_music_ogg.c:36-42 pins the cancel calls (the third must come at byte 4,096 of a page). Estimated effect on the console: 0.3 s (0.6 s restructured) on the largest allowed file, once per custom Ogg chosen, on the worker, beside a card read of several seconds; nothing for the bundled music. Costs: 960 more bytes of read-only data against a link margin recorded as 3,900 bytes (docs/gui-quick-guides.md:33; include/kui/runtime.h:10), and the same check opens the startup chime (src/apps/startup_sound.c:55; 16,989 bytes), so the chime would start a fraction of a millisecond earlier, which is the owner's ground. The table must stay const (comment at music_ogg.c:39-40). The decode-ahead half changes timing and buffers, is not behaviour-preserving, and the bundled music does not need it.",
+   "invariant": "If the table is ever taken: pages_valid() accepts and rejects exactly the same files and calls cancel at the same byte positions; decoder, audio and bundled songs untouched.",
+   "tests": "make build/test-music-ogg build/test-music-ogg-seek build/test-startup-sound build/test-music build/music-asset-check; python3 tests/test_music_assets.py. tests/test_music_ogg.c already computes the checksum bit by bit (lines 18-29) and compares every open against it."
+  },
+  {
+   "id": "AUDIO-H12",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "As described: qualify() starts the card, mounts read-only, samples, closes, starts the card a second time and compares (src/dreamcast/sci2_native.c:77-158), with 8-sector samples for a read-only session and 64-sector samples for a writable one. Every music load outside Games (src/apps/music.c:689-698 through src/dreamcast/main.c:1097-1098) and every volume save (main.c:1193-1252) pays it. This is STORE-H7 seen from the audio side; the storage area owns the decision, and the double check exists to catch a swapped card. From the audio side nothing more is needed once H3 (no write per press) and H7 (one session for the fill) are done. Not measured on a console. sci2_native.c is not a reader input, but AGENTS.md treats SCI2 as its own thread with its own gates.",
+   "tests": "bash tests/run_sci2_network_gate.sh (Makefile:1862)"
+  },
+  {
+   "id": "AUDIO-B1",
+   "verdict": "confirmed",
+   "revised_gain": "high",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Confirmed by reading KOS at the pinned commit and by my own model; no console result exists either way, and only the owner can run one. resume_locked() enables queueing, starts the stream, calls set_song_gain_locked() and only then queue_go (src/apps/music.c:492-500). In KOS (.deps/kos/kernel/arch/dreamcast/sound) a queued start keeps queue_proc_mutex: snd_sh4_to_aica_stop() locks it (snd_iface.c:126-129, called at snd_stream.c:551) and the start releases it only if(!streams[hnd].queueing) (snd_stream.c:589-590); queue_go releases it (snd_stream.c:607-611). snd_stream_volume() locks it again when channels == 2 (snd_stream.c:877-879). It is a normal mutex (snd_iface.c:33; include/kos/mutex.h:83), and a second lock by the holder reaches assert(m->type == MUTEX_TYPE_RECURSIVE) (kernel/thread/mutex.c:159-160). The assertion is compiled in: NDEBUG is commented out (environ.sh:132) and the assertion text is present in the built kernel/thread/mutex.o. The assert ends in abort: K-UI stops. Reach: any stereo 16-bit WAV or stereo Ogg picked in Music or Files with music on and volume above zero (frame_bytes==4 at music.c:498). Mono, ADPCM, the chime (src/apps/startup_sound.c:61-68) and hover previews (music.c:263-267) never take the two-channel branch, and everything bundled is mono, which is why it has not been seen. The other gain calls on a stereo stream (music.c:200, 268, 612) are outside the queued window. My check (folder /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/AUDIO-check/b1/, built with the Makefile's host flags and sanitizers): a copy of tests/test_music.c with a model of the queue mutex aborts at the first stereo start with the unmodified music.c (11 nested locks across the existing stereo cases); with the reorder there are none, and the unmodified test still passes in the plain and the thread build. Today's fakes cannot see the fault: snd_stream_queue_go only asserts fake.volume<=255 (tests/test_music.c:225-304). Residual of the fix: KOS starts the channels at volume 255 (snd_stream.c:566) and the level now follows as a second batch; the sound chip reads its queue about every 2.3 ms, so a stereo song can, rarely, play one such interval at full volume before the level applies (longer only if the audio thread is preempted between the two calls). No ordering without that window exists outside KOS, because the channel numbers are private to it. The fix adds a few dozen bytes of code. Gain is 'high' as a correctness fix for anyone who plays a stereo file, not as a speed-up.",
+   "patch_plan": "src/apps/music.c, resume_locked(), lines 499-500. Compute bool stereo=!music.status.adpcm && music.loop.frame_bytes==4. Mono and ADPCM keep today's order: set_song_gain_locked(); snd_stream_queue_go(music.stream); snd_stream_queue_disable(music.stream). Stereo: snd_stream_queue_go(music.stream); snd_stream_queue_disable(music.stream); then set_song_gain_locked(). In tests/test_music.c give the stream fakes a queue-mutex model: both fake starts set a 'held' flag (asserting it was clear) and record the channel count; snd_stream_queue_go asserts it is held and clears it; snd_stream_volume aborts when called for a two-channel stream while it is held. One behaviour change in one commit; say in the record that it is host-checked and not console-run.",
+   "invariant": "For mono PCM and ADPCM the sequence of KOS calls is exactly the same as today. For stereo, K-UI never calls snd_stream_volume between a queued snd_stream_start and snd_stream_queue_go, and the level is set immediately after the start is released.",
+   "tests": "make build/test-music build/test-music-thread (both pass with the reorder; with the model added they fail on today's code); make test-vmu-menu (tests/test_menu_audio_dispatch.py, tests/test_music_dispatch.py). Console, owner only: one stereo WAV and one stereo Ogg chosen in Music."
+  },
+  {
+   "id": "AUDIO-B2",
+   "verdict": "confirmed",
+   "revised_gain": "medium",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Reproduced with the reviewer's harness against the unmodified helpers. One FR_DISK_ERR on the first song: no music for the whole 6-minute run and 1 card session, because next_after_missing() answers -1 for anything that is not missing or damaged and the request is dropped (src/dreamcast/main.c:1075-1082, 1116-1120). One on the next song: Midnight Express repeats at 121, 241, 361 and 481 s, music_cache_attempted stays 0x0080 and Next still names Shibuya Rain (main.c:1129-1142; the ring join only walks cached songs, src/apps/music.c:386-392). The failures that take this path: a session or mount error, an open error other than no-file, 'Not enough cache space', 'Not enough RAM; previous song retained', 'Track read failed' and close errors (music.c:696-697, 717, 734-735, 743, 766-769). Two additions. (1) In All and in Classic the damage is wider than reported: see the first item under missed. (2) The proposed fix has a hole: 'keep the requested song alive and retry every 5 s' has no cap. While music_requested stays at or above 0 the Games warm-up does not run (main.c:4214-4215) and the page keeps showing a queued change (main.c:6097). With no card, a bad card or a RAM shortage that does not clear, that is a session attempt every 5 s without end and a Games catalogue that never warms on Home; the reviewer's own prototype made 25 sessions in 6 minutes with an always-failing next song. The requested song needs the same give-up rule as the next song (for example three tries with a growing pause, then the notice), or the warm-up gate must ignore a request that is waiting out a pause. On a console the likely trigger is not a card fault but a failed 1.1-1.5 MB allocation after long use, which a quick retry does not cure. The reason reaches only the log because music_notice is never drawn (AUDIO-U5). Host model only.",
+   "tests": "make test-vmu-menu (tests/test_music_dispatch.py: the failed-read and next_after_missing cases, to be extended for retry, cap and expiry); make build/test-music build/test-music-thread; make test-v3-medium (the two Games dispatch tests) if the warm-up gate changes"
+  },
+  {
+   "id": "AUDIO-B3",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "The code does what is described, and in the delivered GUI (music.o is built with KUI_SCI2_STORAGE_GUI=1 by default, config/gui-scan-storage.mk:67, 76, 113). The per-song level is applied by clock_locked() when the SH-4 clock passes the join (src/apps/music.c:405-414), and clock_locked() runs only on a poll that is not skipped (music.c:542); for ADPCM the skip window is 256 ms on a 32 ms wake (music.c:526-530), so the correction lands 0 to about 290 ms after the join. The steps between neighbouring Classic songs are 1.3 to 2.5 dB (table 92, 107, 92, 122, 104, 79 at music.c:184). Whether a step of that size in the first third of a second can be heard is not something a host check can settle: treat audibility as open until the owner listens. One further inference, not verified: the join time is advanced on the SH-4 timer (started_ms+=duration_ms, music.c:410) and is never tied back to the sound chip's own sample clock, so over hours of unbroken play the displayed time and the correction point can drift from what is heard by the difference between the two crystals. The proposed fix (do not skip while a join is queued and under 300 ms away) costs about nine extra cursor reads per song and looks safe; it changes poll timing.",
+   "tests": "make build/test-music build/test-music-thread (poll-skip and join cases)"
+  }
+ ],
+ "missed": [
+  {
+   "title": "One failed song read in All confines the rotation to the songs already in RAM; in Classic the failed song is dropped for the session",
+   "where": "src/dreamcast/main.c:1129-1142 (early return at 1135-1137, Classic fallback at 1138-1139); src/apps/music.c:386-392",
+   "detail": "Extends AUDIO-B2, which reported the NeXT cases only. With the reviewer's rotation harness on the unmodified helpers and one FR_DISK_ERR injected: in All, a failure on the fourth song left the rotation on the three songs cached so far (After Hours, Neon Circuit, Orbital Drift) for the whole 8-minute run and the other 11 songs were never loaded, because for collection All the worker returns on every pass once the next song is in the skip mask (main.c:1135-1137) and the ring join only walks cached songs (music.c:386-390). In Classic the same failure silently removes that one song until a new request, a playlist change or Clear cache: five songs rotate. Next keeps naming the song that will not play. Host model, not a console result. The B2 fix (letting music_cache_attempted expire, plus a give-up count) covers it only if All and Classic are in its tests."
+  },
+  {
+   "title": "[FRAME] FRAME-H8: music_loading_bytes does not move at every check during a song load",
+   "where": "src/apps/music.c:627, 773, 789; src/dreamcast/main.c:6099",
+   "detail": "For the FRAME checker: the counter is set once when the buffer is allocated and cleared once when the load ends, so it changes the fingerprint twice per song load, not on every 33 ms check; the 'back to 25-45% of the CPU during preloads' estimate does not follow from it."
+  },
+  {
+   "title": "[SHELL] The 3,900-byte link margin limits what this area can take",
+   "where": "docs/gui-quick-guides.md:33; include/kui/runtime.h:10; tools/runtime_package.py:46",
+   "detail": "Not a new finding (SHELL-H6), but it decides choices here: the parked buffer of AUDIO-H2, the deferred save of AUDIO-H3, the retry state of AUDIO-B2 and the 960-byte table of AUDIO-H11 all add code or static data to a GUI recorded at 8,384,708 of 8,388,608 bytes. The AUDIO-B1 fix needs only a few dozen bytes."
+  }
+ ]
+}

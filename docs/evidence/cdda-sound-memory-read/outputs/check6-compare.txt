@@ -1,0 +1,6 @@
+records 198; the same record and the same stage answers at 8CED8588 and 8CED8908: 198; differ: 0
+at 8CED8908, replay true: 198
+at 8CED8908, release_head true: 198
+at 8CED8908, coherence true: 198
+at 8CED8908, placed true: 198
+against round 2b's check 6 at 8CED8588 (reader 9d30e9155a1e): ids equal True; records equal 198; stage answers equal 198 of 198

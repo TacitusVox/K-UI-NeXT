@@ -1,0 +1,6 @@
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+FAIL tests/test_toy_cdda_page_relocate.c:135: word(e,36u)==lease+p2+span-WORKER_STACK
+  auxiliary at lease 0x8c40e000: front page 0x8c420000, header 0x8c421000, visit 0x8c427224, probe's word 0x8c427224, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  auxiliary at lease 0x8c40c000: front page 0x8c41e000, header 0x8c41f000, visit 0x8c425224, probe's word 0x8c425224, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  auxiliary at lease 0x8c410000: front page 0x8c422000, header 0x8c423000, visit 0x8c429224, probe's word 0x8c429224, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code

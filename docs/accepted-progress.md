@@ -128,6 +128,473 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## All-tests round Part A: on the console 19 December, K-UI cc6766ddcea1 with reader V′, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-all-tests-19dec.md),
+[console evidence](evidence/cdda-all-tests-19dec/console-2026-12-19/)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept Viva reader". **Accepted: reader V′ `639839a7adba` for
+Viva Rock Vegas (PAL, T-45003D50, `148A42B9`): menus and a race with
+music ([stack diagnosis](cdda-viva-stack-diagnosis.md),
+[spec](cdda-viva-stack-spec.md)). K-UI `cc6766ddcea1` is accepted for
+that route.** The owner noted "pretty decent input lag" and a frame
+rate under 30; whether the prototype runs this way without a reader is
+not established. Not accepted yet: design M (Star Gladiator 2 trial ran
+and saved a report; Star Gladiator 2 J froze; Plasma Sword U was refused
+for card fragmentation) and Looney Tunes round A (froze after the
+bootstrap); both are under diagnosis. No control: host checks cover
+every other route. Not measured: Background Off and CD music Off for
+Viva, repeat launches, Virtual VMU On.
+
+## Combined round: on the console 19 December, K-UI 3b9385f0698b with kit L fix L1, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-combined-19dec.md),
+[console evidence](evidence/cdda-combined-19dec/console-2026-12-19/README.md)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept all three". **Accepted: kit L fix L1 `c40c5bbee67a` for
+Redline Racer (J, T15002M, `48F9DCCB`) ([diagnosis](cdda-kit-l-redline-diagnosis.md));
+Jet Coaster Dream (J, T40902M, `8075A988`) and MagForce Racing (US,
+T40208N, `FF1143D5`) on the standard CD music reader `78b9fec622e6`.
+K-UI `3b9385f0698b` is accepted for those routes; it keeps the accepted
+kits C, F, G, H, I and J unchanged.** Not accepted: reader V
+`eefb4ae97ab7` for Viva Rock Vegas (PAL), which dies after choosing a
+race type (and, on the standalone with CD music Off, after choosing a
+vehicle); Background Off is not measured. The 17 copies were not run. No
+control: host checks cover every other route. Not measured: CD music Off
+for these games, repeat launches, Virtual VMU On.
+
+## C-L batch 2 trial readers: on the console 19 December, K-UI 0bc8f83d42a4 with kits C and J, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch2-port.md),
+[console evidence](evidence/cdda-cl-batch2-port/console-2026-12-19b/README.md)).
+Background New (X), CD music On, Virtual VMU Off. The owner: "Accept C and
+J". **Accepted: kit C `03257f9f6577` for Lake Masters Pro (J); kit J
+`f9f17ea86b5e` for Airforce Delta (J, US) and Deadly Skies (EU). K-UI
+`0bc8f83d42a4` is accepted for those routes; it keeps batch 1's accepted
+kits G, F, H and I (Disney) unchanged.** Deadly Skies' picture sits a third
+low, the known 50 Hz picture on the owner's TV. The control Re-Volt (US)
+played. Not accepted: kit L `273f0f6037af` for Redline Racer (J), which
+stops at its allocator probe (not yet diagnosed). Not measured: CD music
+Off for these games, repeat launches, Virtual VMU On.
+
+## C-L batch 1 trial readers: on the console 19 December, K-UI 91be66b004e8 with kits F, G, H and I, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch1-port.md),
+[console evidence](evidence/cdda-cl-batch1-port/console-2026-12-19/README.md)).
+CD music On. The owner: "Accept those four". **Accepted: kit G `b3ece7eaa825`
+for Cool Boarders Burrrn (J); kit F `0ccfad3329b7` for Vanishing Point (US and
+EU); kit H `b945d92b2d6a` for Vigilante 8 Second Battle (J); kit I
+`3a739b73687d` for Disney's Magical Racing Tour (US and EU). K-UI
+`91be66b004e8` is accepted for those routes.** The standard `78b9fec622e6`,
+Expendable `1ad3ccc4bb61` and CART `be05b52800ec` readers stay; the control
+Re-Volt (US) played. Vanishing Point, Vigilante 8 and Disney play with input
+lag or choppiness; the owner thinks Disney is slow with CD music Off too, so
+the lag is shelved as deeper than CD music ([shelved.md](shelved.md)). Not
+accepted: kit I for Centipede (US), which stops with 0x100 and is shelved
+([diagnosis](cdda-kit-i-centipede-diagnosis.md)); kit D `1926a68fb9b8` for
+Yamazaki (J) and Rogue Spear (EU), under diagnosis
+([diagnosis](cdda-kit-d-diagnosis.md)). Not measured: CD music Off for the
+accepted games, repeat launches, Virtual VMU On.
+
+## The combined build: the installed pair K-UI 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
+
+The combining spec ([cdda-combining-build-spec.md](cdda-combining-build-spec.md)) found [code] [record] that
+this pair already carries every accepted piece: F-1 later kinds rounds 1, 1b, 2 and 3; A1, S1 and S5 in the
+reader; S2 and the launch-preparation speed-up in K-UI. Left out: round 2b's reader switch `TOY_HEAP_DIRECT`
+(delivered, not accepted; it would admit Cool Boarders Burrrn 169 and readmit the shelved Roadsters) and the
+shelved sound-memory read. The owner: "Installed pair is it". **K-UI `58dc682931a2` with the CD music reader
+`713ffc33dbcf` (and the CART reader `be05b52800ec` retained) is the combined build.** Nothing was built; no
+console run beyond the accepted rounds'. Cool Boarders 169 stays refused.
+
+## K-UI launch-preparation speed-up (scan index, K2, appended timing file) on the console 15 December, 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
+
+Seven first launches, no video, timed by `launch-timing.txt`
+([delivery](kui-launch-prep-speed-delivery.md),
+[console evidence](evidence/kui-launch-prep-speed/console-2026-12-15/README.md),
+[independent read](evidence/kui-launch-prep-speed/independent-read.md)).
+Part A on CONTROL `4a668b1a8459` (timing file only), Part B on
+`58dc682931a2` (plus the scan index and the K2 GMCACHE presence map; the
+owner chose the three changes in one build and accepted the second 8 KiB
+step). CD music On, Background New (X), Virtual VMU Off.
+**`total.action_to_ready`: Vigilante 8 (PAL) 23.1 s to 11.2 s, Star Wars
+Demolition (PAL) 19.6 s to 10.7 s, Dave Mirra (PAL) 16.8 s to 11.3 s;
+Suzuki Alstare (PAL, control) 4.6 s on a stored-record hit.** The owner:
+all four reached their titles with music. Not measured: repeat launches,
+K-UI's free heap during preparation, Virtual VMU On, the physical disc
+preflight and launches that build the index but search little (record
+Not established). The owner: "All played, accept". **K-UI `58dc682931a2`
+is accepted for launch preparation with the S5 reader `713ffc33dbcf`; it
+carries S2 and round 2b's rows, and is carried into the next combining
+build.**
+
+## CD music reader, fix S5: the cached route bind on the console 14 December, 713ffc33dbcf with K-UI 5e555cf70a86, 2026-12-15
+
+Four launches on the CD music reader `713ffc33dbcf` with S2's K-UI
+`5e555cf70a86` ([delivery](cdda-s5-cached-route-bind-delivery.md),
+[console evidence](evidence/cdda-s5-cached-route-bind/console-2026-12-14/README.md)).
+Baseline: the S2 run (same K-UI, S1's reader `84b6a23bde6c`). CD music On,
+Background New (X), one launch per game. Under `TOY_ROUTE_BIND_CACHED` the
+late route bind's discovery and finder run in a guarded cached scope when
+CCR reads 0. **COLD 40 took about 2 s instead of about 18 s on Dave Mirra
+(PAL), which reached its game 16 s sooner; about 1 s instead of about 5 s
+on F1 Racing Championship (PAL); about 1 s on Suzuki Alstare (PAL), first
+measured.** Each read `COLD 40 CCR 00000000`. The control, Vigilante 8:
+Second Offense (PAL), read `00000121` and timed as before. Not run: music
+and play past the intros; the independent read of `713ffc33`. The owner:
+"Accept S5 and spec". **The CD music reader `713ffc33dbcf` with K-UI
+`5e555cf70a86` is accepted for the cached route bind; every title accepted
+on S1's reader `84b6a23bde6c` keeps that acceptance, and S5 is carried into
+the next combining build.**
+
+## K-UI, fix S2: the prefix SHA from the whole-file pass on the console 14 December, 5e555cf70a86 with the CD music reader 84b6a23bde6c, 2026-12-15
+
+Four launches on K-UI `5e555cf70a86` with S1's CD music reader
+`84b6a23bde6c` unchanged ([delivery](cdda-s2-prefix-sha-delivery.md),
+[console evidence](evidence/cdda-s2-prefix-sha/console-2026-12-14/README.md),
+[independent read](evidence/cdda-s2-prefix-sha/independent-read.md)). The
+baseline is S1 Part B: the same reader with K-UI `24e67e824a4c`. CD music
+On, Background New (X), one launch per game. K-UI takes the zero-tail
+prefix SHA-256 from the whole-file pass's 64 KiB marks. **K-UI's phase (A
+to the reader's first screen) was about 2 to 3 s shorter on Dave Mirra
+(PAL), Star Wars Demolition (PAL) and Vigilante 8: Second Offense (PAL)**
+(18/20, 21/23, 24/27 s; video marks, +/-1 s); each reached its game.
+F1 Racing Championship (PAL), which S2 does not change, reached its intro;
+its shorter K-UI phase (about 8.5 s against 16 s) is probably its stored
+repeat record on the same reader, not S2 (inference; no
+`launch-timing.txt`). Dave Mirra still waits about 18 s on COLD 40 (fix
+S5). Not run: music and play past the intros. The owner: "Accept S2 and
+build S5 with Suzuki". **K-UI `5e555cf70a86` is accepted for the prefix
+SHA speed-up with the CD music reader `84b6a23bde6c`; S2 is carried into
+the next combining build, which starts from a clean `build/` (the
+independent read's M1).**
+
+## CD music reader, fix S1: the cached zero-tail check on the console 14 December, 84b6a23bde6c with K-UI 24e67e824a4c, 2026-12-15
+
+Four launch rows from the CD music reader `84b6a23bde6c`, K-UI
+`24e67e824a4c` unchanged ([delivery](cdda-s1-zero-tail-cache-delivery.md),
+[baseline](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-baseline/README.md),
+[console evidence](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-partB/README.md)).
+CD music On, Background New (X), one launch per game. Under
+`TOY_ZERO_TAIL_CACHED` the stage's zero-tail check runs in the extent
+scope's operand-cache scope. **The check took about 1 s instead of about
+3 s on Dave Mirra (PAL), Star Wars Demolition (PAL) and Vigilante 8: Second
+Offense (PAL)** (video marks, +/-1 s each); each reached its game or the
+black before it. Control F1 Racing Championship (PAL) reached its intro.
+Dave Mirra still waits about 18 s on COLD 40 (the caches-off route bind,
+[diagnosis](evidence/cdda-cold40-dave-mirra-diagnosis/README.md); fix S5).
+Not run: music and play past the intros. The owner: "Accept S1 and spec
+S5". **The CD music reader `84b6a23bde6c` with K-UI `24e67e824a4c` is
+accepted for the zero-tail speed-up; every title accepted on A1's reader
+`75805fbde542` keeps that acceptance, and S1 is carried into the next
+combining build.**
+
+## CD music reader, fix A1: Dave Mirra on the console 15 December, 75805fbde542 with K-UI 24e67e824a4c, 2026-12-15
+
+Four slots from the CD music reader `75805fbde542`, K-UI `24e67e824a4c`
+unchanged ([delivery](cdda-disc-check-a1-delivery.md),
+[console evidence](evidence/cdda-disc-check-a1/console-2026-12-15/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, the reader leaves
+the game's BIOS disc check (and the early pair's head) unhooked under
+`TOY_DISC_CHECK_PASS`. **Dave Mirra Freestyle BMX (PAL and US) went past
+their start with no page and played with CD music** (92.1 s and 115.4 s,
+none dry; `CD RL ST` 1). Controls Suzuki Alstare (US disc, not the PAL the
+README named) and F1 Racing Championship (PAL) played as in round 3 (32.0 s
+and 58.9 s, none dry; the reader's heartbeat costs equal round 3's). The
+owner found the input lag "a bit better... still noticeable but games are
+playable now" (not measured; nothing in A1 aims at it) and Dave Mirra's
+launch still slow into and out of the bootstrap (the zero-tail cost, fixes
+S1 to S4 not built). Not run: the games' own exit, saves. The owner: "Accept
+Dave Mirra". **The CD music reader `75805fbde542` with K-UI `24e67e824a4c`
+is accepted for Dave Mirra ×2; Suzuki ×2 and F1 Racing Championship keep
+their round 3 acceptance and played again on it.**
+
+## K-UI, F-1 later kinds round 3: Suzuki and F1 Racing Championship on the console 14 December, 24e67e824a4c with 40a75f064390, 2026-12-14
+
+Seven slots from the CD music reader `40a75f064390`, K-UI `24e67e824a4c`
+([delivery](cdda-f1-later-round-3-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-3/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, the reader waits
+for programs that set their interrupt table up after their start and binds
+the serial route at a later take-over (bit 25). **Suzuki Alstare Extreme
+Racing (PAL and US) and F1 Racing Championship (PAL) played with CD music**
+(50.1 s, 73.1 s and 73.6 s, none dry; `CD RL ST` 1, no refusal). Controls
+POD SpeedZone (US) and Monaco Grand Prix Racing Simulation 2 On-line (PAL)
+played (51.8 s, none dry; 54.6 s, 2 dry). **Dave Mirra Freestyle BMX ×2
+stopped** at the 0x100 page: the stage hooks the game's BIOS disc check as
+an exit ([diagnosis](evidence/cdda-f1-later-round-3/console-2026-12-14/diagnosis.md));
+fix A1 is specified ([spec](cdda-disc-check-a1-spec.md)). The owner
+reported input lag in Suzuki (less in F1 Racing Championship), not measured
+with CD music Off, and slow zero-tail launches (diagnosed as ours, unrelated
+to the stop). Not run: the games' own exit, saves. The owner: "Accept and
+build A1". **K-UI `24e67e824a4c` with the CD music reader `40a75f064390` is
+accepted for Suzuki ×2 and F1 Racing Championship; Dave Mirra ×2 wait for
+A1.**
+
+## K-UI, F-1 later kinds round 1b: Vigilante 8 on the console 14 December, 8eec1e9b3db7 with ccc4bb8af0f3, 2026-12-14
+
+Four slots from the CD music reader `ccc4bb8af0f3`, K-UI `8eec1e9b3db7`
+([delivery](cdda-f1-later-round-1b-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-1b/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI recognises
+the second start-up form of controller driver family 3 (bit 23).
+**Vigilante 8: Second Offense (PAL and US) played with CD music** (38.5 s
+and 36.9 s, none dry); round 1's fault code 5 stop is gone. Control MDK2
+(PAL) played (27.0 s, none dry); Star Wars Demolition (PAL) as in round 1
+(46.8 s, 8.97 dry a minute). The owner reported input lag of nearly a
+second in Vigilante 8 and less in Star Wars, and the same lag with CD music
+Off, so it is not the CD music reader's. The slower start with CD music On
+is round 1's unstored zero-tail record (each launch hashes the prefix
+again). Not run: the games' own exit, saves; the lag with Background
+loading Off. The owner: "Accept Vigilante 8".
+**K-UI `8eec1e9b3db7` with the CD music reader `ccc4bb8af0f3` is accepted.**
+
+## K-UI, F-1 later kinds round 2: on the console 14 December, 31305dc93085 with 76ed0379abc9, 2026-12-14
+
+Five slots from the CD music reader `76ed0379abc9`, K-UI `31305dc93085`
+([delivery](cdda-f1-later-round-2-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-2/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI admits the
+three programs that call their heap initializer a second time through a
+second slot (reviewed call rows, reader bit 24; the reader points the second
+slot at Unreal Tournament's accepted heap-restart handler). **Rippin'
+Riders (US), Snow Surfers (PAL) and Spec Ops II (PAL) played with CD
+music** (80.5 s, 18.2 s and 214.8 s; none dry); each got past its second
+heap start to the report save. Spec Ops II's music is quiet because of the
+game's own music level (CD mixers 6 of 15 at the save), not the reader.
+Controls: Spec Ops (US) and POD SpeedZone (US) played (61.6 s, 66.2 s;
+none dry). Not run: the games' own exit, saves. The owner: "Snow Surfers
+worked and I accept Round 2's results".
+**K-UI `31305dc93085` with the CD music reader `76ed0379abc9` is accepted.**
+
+## K-UI, F-1 later kinds round 1: Star Wars Demolition on the console 14 December, e3690f642191 with 005d600b1889, 2026-12-14
+
+Seven slots from the CD music reader `005d600b1889`, K-UI `e3690f642191`
+([delivery](cdda-f1-later-round-1-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-1/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI admits the
+four programs whose file ends in the start-up stack's zero tail, by
+reviewed rows (reader bit 26). **Star Wars Demolition (PAL T13010D-05 and
+US T23003N) played with CD music** (72.2 s and 93.5 s; 12 and 9 rings run
+dry, 9.98 and 5.77 a minute). **Vigilante 8: Second Offense (PAL and US)
+stops** on the reader's page, fault code 5 at `8C0305F8` (value
+`AC0305FC`, expected `FFFFFFFF`), with no report saved: under diagnosis,
+not accepted. Controls: POD SpeedZone (US) played (43.9 s, 0 dry); Sega
+Extreme Sports (E) stopped once on the shelved 0x100 page (the same values
+as 11 December, on another reader) and played on its second launch
+(108.9 s, 1 dry). Not run: the games' own exit, saves. The owner accepted
+Star Wars Demolition ×2 as heard: "Yes to both questions, no need to wait
+for Fable".
+
+## K-UI, pd 1.07 round 4: on the console 14 December, fb41effd8238 with 36dda6dc085a, 2026-12-14
+
+Two slots from the CD music reader `36dda6dc085a`, K-UI `fb41effd8238`
+([delivery and result](cdda-early-sdk-pd107-round-4-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits the last
+two pd 1.07 programs: Godzilla Generations (J), whose syMalloc 1.01
+start-up call goes through a wrapper, and Monaco Grand Prix Racing
+Simulation 2 (J), by layout rule D2 for family 5 and a reviewed start-up
+row. No other program's answer changes on the host. Both played with CD
+music (122.6 s and 60.5 s), none dry; Monaco 2's serial route was bound
+again twice with no refusal. Not run: the games' own exit, saves. The
+owner: "Yes accept it, and start the F-1 study on Opus max".
+**K-UI `fb41effd8238` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `c7da5740ecbcf5ba8cc7576b96f0efa764d0a8dd1920a8d06a26352b792af717`,
+payload CRC32 `6E9593C4`); it supersedes `98e7183e1f40`. **`36dda6dc085a`
+stays the accepted CD music reader**, unchanged. The CART lease reader
+`be05b52800ec` stays accepted for CART and Super Speed Racing.
+
+## CD music reader and K-UI, pd 1.07 round 3: on the console 13 December, 36dda6dc085a with 98e7183e1f40, 2026-12-13
+
+Seven slots from the CD music reader `36dda6dc085a`, K-UI `98e7183e1f40`
+([delivery and result](cdda-early-sdk-pd107-round-3-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits five more
+pd 1.07 programs whose syMalloc 1.01 pool ends exactly 32 bytes past main
+RAM (the RAM-end tolerance): Incoming (J), Puyo Puyoon (J, retail and
+Taikenban), Seventh Cross (J) and Tetris 4D (J); no other program's answer
+changes on the host. All five started and played, none dry; the owner
+heard music in all but Seventh Cross, whose CD track the game paused after
+5.9 s. The controls PenPen TriIcelon (J) and POD SpeedZone (US) played as
+before. Open, listed in [shelved.md](shelved.md): the report pages' Start
+did not reboot for Tetris 4D and both Puyo Puyoon discs. Not run: the
+games' own exit, saves. The owner: "Yes accept it, and start the round 4
+study on Opus max".
+**K-UI `98e7183e1f40` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd`,
+payload CRC32 `1A03FAF3`); it supersedes `3ec361b0fabb`. **`36dda6dc085a`
+is the accepted CD music reader** (SHA-256
+`9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1`, payload
+CRC32 `E09EB6B7`); it supersedes `372697beaff9`. The CART lease reader
+`be05b52800ec` stays accepted for CART and Super Speed Racing.
+
+## CD music reader and K-UI, pd 1.07 round 2: on the console 13 December, 372697beaff9 with 3ec361b0fabb, 2026-12-13
+
+Five slots from the CD music reader `372697beaff9`, K-UI `3ec361b0fabb`
+([delivery and result](cdda-early-sdk-pd107-round-2-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits the three
+Japanese PenPen programs (868, 869, 870: controller pd 1.07 as family 5,
+syMalloc 1.01 as family 7, syBt 1.01 exits as rule 21), and changes no other
+program's answer on the host. The three played 45.7, 44.1 and 28.3 s of
+music, none dry; the controls Wetrix+ (U) and POD SpeedZone (US) played as
+before. The independent read found no defect (four notes in the record).
+Not run: saves, longer play. The owner: "Yes accept it, and write round 3's
+spec on Opus Extra".
+**K-UI `3ec361b0fabb` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `79bbe379…a1a14d24`, payload CRC32 `16658C6C`); it
+supersedes `d72ce8cbc8c1`. **`372697beaff9` is the accepted CD music
+reader** (SHA-256 `df4e520a…d65dbba5`, payload CRC32 `0FCE9C54`); it
+supersedes `2e92c839c1aa`. The CART lease reader `be05b52800ec` stays
+accepted for CART Flag to Flag (U) and Super Speed Racing (J). The three
+PenPen programs (J) count as playable with CD music.
+
+## CART lease reader and K-UI: on the console 13 December, be05b52800ec with d72ce8cbc8c1, 2026-12-13
+
+Two slots from the CART lease reader `be05b52800ec`, K-UI `d72ce8cbc8c1`
+([delivery and result](cdda-early-sdk-cart-lease-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI sends CART Flag
+to Flag (U) and Super Speed Racing (J), and only those two programs (size
+and CRC-32), to `KUI/apps/games/retail-native-cdda-cart.kui`: the CD
+music reader with a 0x37000 lease (34 read-ahead slots, the 32 KiB ring
+unchanged), the CART table-check fix (`8f3c7cac`) and the GD stop page.
+The 0x47000 lease had starved both games' pools at start-up
+([study](cdda-early-sdk-cart-sound-buffer-study.md)). CART played 51.6 s
+and Super Speed Racing 55.6 s of music, none dry. Not run: a control,
+saves, loading time. The owner: "Yes accept it, and build round 2 on Opus
+high with the PenPen memory check first".
+**K-UI `d72ce8cbc8c1` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256
+`689a70ba4765f2f11184ce17cf714b3b233ff249c1211ca80b980cd72d15a802`,
+payload CRC32 `82D75FCF`); it supersedes `daa1ec0316e1`. **`be05b52800ec`
+is the accepted CART lease reader** (SHA-256
+`7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5`,
+payload CRC32 `248E4A31`), for those two programs only. The CD music
+reader for every other game stays `2e92c839c1aa`. CART Flag to Flag (U)
+and Super Speed Racing (J) count as playable with CD music.
+
+## CD music reader and K-UI, early SDK round 1: on the console 12 December, 2e92c839c1aa with daa1ec0316e1, 2026-12-12
+
+Six slots from reader `2e92c839c1aa`, K-UI `daa1ec0316e1`
+([delivery and result](cdda-early-sdk-round-1-delivery.md)). K-UI and
+the stage learn pd 1.09's controller driver as family 4 and syInt
+1.05's loop-built interrupt table (`TOY_EARLY_SDK`, bit 29, Virtual VMU
+Off only). Wetrix+ (US) played 99.8 s of music, none dry, refused
+before. CART Flag to Flag (US) stops before the game at the stage's
+table check (phase 0A, 07): it selects syInt's nesting mode, whose
+install routine the stage does not yet recognise in syInt 1.05
+([diagnosis and fix spec](cdda-early-sdk-cart-spec.md)); a fix round
+follows. Controls KOF Dream Match 1999 (US), POD SpeedZone (US) and Toy
+Commander (PAL) play, none dry; Toy Commander's overruns were higher
+(26.5 a second against 11.8, one run each; not established whether the
+build). Not run: Super Speed Racing (J), the one-track discs. The owner:
+"Yes accept it, and build the CART fix".
+**`2e92c839c1aa` is the accepted CD music reader,** SHA-256
+`2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865`,
+payload CRC32 `0AFE03D3`; it supersedes `87b0cf7e4123`. **K-UI
+`daa1ec0316e1` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256
+`c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec`,
+payload CRC32 `4703A32C`); it supersedes `70cec325e38a`. Wetrix+ (US)
+counts as playable with CD music; Wetrix+ (PAL) as a copy by evidence.
+
+## CD music reader, stream ports round 1: on the console 12 December, 87b0cf7e4123, 2026-12-12
+
+Eight slots from build `87b0cf7e4123`, K-UI `70cec325e38a`
+([delivery and result](cdda-stream-ports-round-1-delivery.md)). The
+stage's port-split list (`TOY_PORT_SPLIT`) rewrites the sound split of
+seven exact programs from 0/64/0 to 0/62/2 before the game starts; for
+Bangai-O also 29 voice pairs to 28. Coaster Works (US) 66.0 s, Boku no
+Tennis Jinsei (J) 54.8 s, Bangai-O (US) 177.1 s and Bangai-O (PAL)
+43.8 s of music, each silent before; controls Toy Commander (PAL), POD
+SpeedZone (US) and ChuChu Rocket as before; none dry, no error. Jet
+Coaster Dream 2 (J) played 21.0 s of music with no picture on the
+owner's composite cable; cause not established, shelved
+([shelved.md](shelved.md)). Not run: Jet Coaster Dream (J), Coaster
+Works (PAL), Bakuretsu Muteki Bangaioh (J). The owner: "Yes accept it, I'm on a regular composite. I don't know that I've ever seen Jet Coaster Dream 2's picture, but this is kind of a side issue I suppose. Just leave it in a shelved section with the note that it's almost done. I think the issues in that game are aside from the CD audio work."
+**`87b0cf7e4123` is the accepted CD music reader,** SHA-256
+`971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701`,
+payload CRC32 `941D4D47`; it supersedes `99d6c6eb6b93`. Coaster Works
+(US), Boku no Tennis Jinsei and Bangai-O (US, PAL) count as playable
+with CD music.
+
+## CD music reader, room round 2: on the console 12 December, 99d6c6eb6b93, 2026-12-12
+
+Four slots from build `99d6c6eb6b93`, K-UI `70cec325e38a`
+([delivery and result](cdda-room-round-2-delivery.md)). Three worker
+buffers that are never alive together share the report's 4 KiB block
+(`TOY_CDDA_SHARE`); the worker has 4,612 bytes free below its stack (was
+4). POD SpeedZone (US), KOF Dream Match 1999 (US), Toy Commander (PAL)
+and Ms. Pac-Man (US) played and saved their reports, none dry, no error.
+Open: Toy Commander's card rates are above its 8 December session (not
+yet compared with `CONTROL/`); Ms. Pac-Man fell silent between screens
+until a pause (roadmap round 5). The owner, asked whether to accept:
+"Yes accept it". **`99d6c6eb6b93` is the accepted CD music reader,**
+SHA-256 `81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd`,
+payload CRC32 `066693A1`; it supersedes `5e4a7842d3c6`.
+
+## CD music reader, TMU2 set back before the game: on the console 11-12 December, 5e4a7842d3c6, 2026-12-12
+
+Three slots from build `5e4a7842d3c6`, K-UI `70cec325e38a`
+([delivery and result](cdda-tmu2-reset-round-1-delivery.md)). The stage
+writes FFFFFFFF to TMU2's reload and count just before bootstrap 2.
+KOF Dream Match 1999 (US) 47.8 s, MagForce Racing (E) 44.1 s, EOS (E)
+57.0 s of music, none dry, no error. MagForce's TMU2 control reads
+`0020` at the first stream (`0120` on `4cb9553b3834`): no underflow, so
+its clock runs true. The owner: "Magforce worked that time without
+issues. Strange. No games had issues that round". Asked whether to
+accept: "Yes accept it and count magforce as playable".
+**`5e4a7842d3c6` is the accepted CD music reader,** SHA-256
+`75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650`,
+payload CRC32 `38C335E8`; it supersedes `4cb9553b3834`. MagForce Racing
+(E) counts as playable with CD music. The US disc still has no CD music.
+
+## CD music reader, the game window for MagForce's stack: on the console 11 December, 4cb9553b3834, 2026-12-11
+
+Five slots from build `4cb9553b3834`, K-UI `70cec325e38a`
+([delivery and result](cdda-magforce-stack-round-1-delivery.md)).
+MagForce Racing (E) now starts and plays music (20.6 s, 0 dry); it goes
+to its demo at the main menu, as the US disc does with CD music Off
+(the cause is K-UI's leftover timer reload, not the reader:
+[study](cdda-magforce-title-demo-study.md); a reader with the fix,
+`5e4a7842d3c6`, was delivered the same night; MagForce, KOF and EOS ran on it without a fault; accepted 12 December:
+[record](cdda-tmu2-reset-round-1-delivery.md)). KOF unchanged. The Sega Extreme Sports control stopped
+once on the 0x100 page, after its loading screen: the game's own
+fatal-error exit, cause not established. Two more launches on this build
+played 101.2 s and 189.0 s, 0 dry; the owner could not repeat the stop,
+and it is listed in [shelved.md](shelved.md). The owner, asked whether
+to accept: "Yeah, proceed with your recommendations".
+**`4cb9553b3834` is the accepted CD music reader,** SHA-256
+`6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f`,
+payload CRC32 `AE6C8BF6`; it supersedes `f44a296bc308`.
+
+## CD music reader, the fixed wait for every stream: on the console 11 December, f44a296bc308, 2026-12-11
+
+Five reports from build `f44a296bc308`, K-UI `70cec325e38a`
+([delivery and result](cdda-wait-all-round-1-delivery.md)). Streams
+without a spare timer now wait 2.62 ms after a lost byte. Monaco GP RS2
+On-line: 0 rings dry (6.90 a minute before), blocks read again 66 (335);
+Monaco Grand Prix (US): 0 dry (1); Racing Simulation - Monaco GP (PAL,
+17701D): 1 dry (4), the only cut the owner heard. POD SpeedZone, also
+without a timer: 0 dry in 119.5 s. KOF unchanged. The owner: "put a pin
+in this ... as working". **`f44a296bc308` is the accepted CD music
+reader,** SHA-256
+`dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db`,
+payload CRC32 `224AC624`; it supersedes `e6a7c70c3103`.
+
+## CD music reader, the serial route re-bind: on the console 11 December, e6a7c70c3103, 2026-12-11
+
+Four reports from build `e6a7c70c3103`, K-UI `70cec325e38a`
+([delivery and result](cdda-sci-route-rebind-round-1-delivery.md)).
+Monaco Grand Prix (US) now plays CD music: 93.6 s, 0 streams not begun
+(2,337 with `2169b7ca8619`), the route bound again 3 times with no
+refusal, one ring run dry; the owner heard it cut out once or twice.
+KOF Dream Match 1999: unchanged, no re-bind. Monaco GP RS2 On-line
+(PAL): no re-bind, 6.90 dry a minute, within its earlier runs. Boku
+Doraemon: no page. **`e6a7c70c3103` is the accepted CD music reader,**
+SHA-256 `3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844`,
+payload CRC32 `37D7A327`; it supersedes `2169b7ca8619`. Monaco GP RS2 (PAL, 17701D), the same day: music, the route bound again
+2 times, no refusal, 3.36 dry a minute; its picture sits low on the
+owner's TV (no TV 60 Hz entry). Not established: the skips of streams
+without a spare timer.
+
 ## CD music reader, the EDC rule (Test 105): on the console 5 December, 0b7ba38f8142, 2026-12-05
 
 Seven reports from build `0b7ba38f8142`
@@ -2590,3 +3057,100 @@ fast CRC only in updater paths, and opens the pinned transport directly.
 KUI/updater-startup.txt records phase timings so another video is unnecessary.
 Cold selection still reads and verifies a distinct bank GUI once; no console
 timing improvement is asserted from host read-budget or integrity tests.
+
+## The stand-alone New reader with SCI3, runs and the call rule, 8ba142e721b5, 2026-12-22
+
+The owner made the call rule the default for Background loading New with Virtual VMU Off and CD music Off
+("Yes, go for it", 22 December; [record](bgcall-delivered.md)). Console: Dead or Alive 2 passed the owner's
+frame gate ([result](bgcall-result.md): longest call 6.89 ms, intro smooth, 42% less time inside calls a sector,
+reads 6% slower, counted by the owner with one CRC and one token retry); Star Wars Demolition and Vigilante 8:
+Second Offense held every call under 8 ms ([result](bgcall-games-result.md); no baseline with CD music Off).
+**`retail-native-standalone.kui` build `8ba142e721b5` (sha256
+`0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0`, 76,232 bytes, payload CRC32 `BD31B1E7`) is
+the distributed stand-alone New reader**, the exact bytes the console ran, read timer included. Its parent
+`0b657f02…` is what `tools/build_vga_sd.py` still makes for this role; `tools/build_standalone_runs.py
+--revision ab14b1b1` rebuilds this one. `reader_inputs_sha256` becomes
+`a3f1f65251ac119b712fa120137ad4959e4022ad42707a39c4539ce237b799f4`
+([proof](evidence/bgcall-delivered/proof.txt)). Commit `ab14b1b1` must stay reachable: merge with a merge
+commit. Not run: other games, long sessions, saves. CD music On, Virtual VMU On, Legacy and Plain readers are
+unchanged and have no runs.
+
+## SCI4 in the distributed Standard reader without the virtual VMU, 9209cc9e1e42, 2026-12-20
+
+The owner chose to exchange only the SD driver of the distributed `retail-physical.kui` for SCI4
+([spec](sci4-off-delivered-spec.md)). Built by `tools/build_sci4_physical.py` from the reader's recorded
+source with Main's VGA stage: the three other residents are the parent's bytes and every other word is
+accounted for ([build record](evidence/sci4-off-delivered-build/README.md)). Console, 20 December
+evening, Background loading Off, Virtual VMU Off, CD music Off
+([record](evidence/sci4-off-delivered-test/console-2026-12-20.md)): Dead or Alive 2 on the same card
+COST16 1,020 with the release's reader and 936 with the new module (8.2% less time per sector, 3.56 to
+4.15 sectors per step); Skies of Arcadia's opening FMV played to its end. The owner: "I think if DOA2 and
+Skies pass, we're probably good", then accepted it. **`retail-physical.kui` build `9209cc9e1e42` (sha256
+`3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18`, 100,284 bytes, payload CRC32
+`08A51045`) is the distributed Virtual VMU Off Standard reader**; its stage and its SCIF, IDE and SCIA
+residents keep `f8807cb16561`. Its parent `fa0ef218…` is what `tools/build_vga_sd.py` still makes for
+this role.
+
+The reader inputs gain exactly `tools/build_sci4_physical.py`, `Makefile.retail-physical-sci4-test` and
+`src/experimental/sci3/sci3.c`; no existing input changed, so no other reader's inputs moved.
+`reader_inputs_sha256` becomes `d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634`. From a
+clean worktree, six SD readers rebuild to their distributed bytes with `tools/build_vga_sd.py --revision
+5032d31d211d`, and this one with `tools/build_sci4_physical.py --revision 9209cc9e1e42`
+([proof](evidence/sci4-off-delivered-accept/proof.txt)). That rebuild reads commit `9209cc9e` and must
+stay reachable: merge its pull request with a merge commit, or tag that commit. Not run on the console:
+launches through the module's IDE, SCIF and SCIA residents (the parent's bytes), other games, long
+sessions.
+
+- 21-22 December 2026 (CST): CD music on SCI3, built and delivered for stage C1, not console-tested. The standard
+  CD music reader with SCI3 in its New low resident: build `0c3dccf39d6a`, SHA-256 `37159ab1…3b50d`, payload
+  CRC-32 `C38D0BB1`. Control: the delivered `78b9fec622e6`. Host checks only; accepted readers keep their
+  delivered bytes. Record: [cdda-sci3-c1-delivery.md](cdda-sci3-c1-delivery.md).
+
+## CD music readers with SCI3 and runs, 24 December 2026
+
+**Accepted by the owner on 24 December 2026** (chose "Accept them" on the question "Accept the run readers as your CD
+music readers?"). They are manual-copy only, as the CD music readers before them. On K-UI `55e8593d95a2`:
+
+| Reader | Games | Build |
+|---|---|---|
+| standard | every CD music game without a reader of its own | `5feb45896865` |
+| cart | CART, Super Speed Racing | `3f236a39e576` |
+| exp | Expendable, Millennium Soldier | `64aaf27f67c3` |
+| f | Vanishing Point | `5f4ca741dcf0` |
+| g | Cool Boarders Burrrn | `7fafa36ce7f1` |
+| h | Vigilante 8 Second Battle | `da3eaa4922b6` |
+| i | Disney's Magical Racing Tour | `e9718a3d2e29` |
+| c | Lake Masters Pro | `41f8a3f1c956` |
+| l | Redline Racer | `b8f5f7ae4986` |
+| v | Viva Rock Vegas (PAL) | `8a2a75445dff` |
+| j | Airforce Delta, Deadly Skies | `4c43369e3437` |
+
+Console: seven games on the standard reader and ten on the others, one launch each, no fault page. 331,890 card blocks
+came by runs; four runs ended on a failed check, all in UEFA Dream Soccer, and those blocks were read again. The owner found
+Re-Volt "playable now, input lag is mostly gone" and Expendable "a LOT more playable". Records:
+[cdda-run-build.md](cdda-run-build.md), [cdda-run-readers.md](cdda-run-readers.md).
+
+- **The baseline for later builds** is [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt): when the
+  reader-inputs hash moves, run `check-runs-readers.sh` beside it. The readers before them (`reader-builds-c3.txt`) stay
+  valid as fallback; K-UI takes both files at each path. Kit I stays not accepted for Centipede (US).
+- Known and open: input lag in Vanishing Point and Vigilante 8 Second Battle ([shelved.md](shelved.md)); Disney's music
+  underruns, there before runs and not heard by the owner; Lake Masters Pro asked for no CD music in the time played, on either
+  reader, so CD music in it is not shown.
+- Not accepted, not run: the runs build of S (`3064c5959abc`, Looney Tunes Space Race EU). D and M have none.
+- Not checked: long sessions, saves, the other regions of these games. The run code was read independently after acceptance,
+  the same day ([cdda-run-review.md](cdda-run-review.md)): three rare faults, none seen in the 17 games, fixed in the
+  readers of the next entry.
+
+## CD music readers with the runs' three fixes, 24 December 2026
+
+The eleven readers above, rebuilt with `KUI_CDDA_RUN_FIX=1` after the independent reads, take their place. K-UI `9697e21d4a05`. The owner, with
+the files of the round: "Okay yeah if these look good, merge the new run reader with main". Record: [cdda-run-fix.md](cdda-run-fix.md).
+
+- Readers: standard `1897440c59f4`, cart `39128c094353`, exp `8bcc660ce96e`, f `43846b92db87`, g `85afe0144d57`, h `74331c5ed4bb`,
+  i `e2ee7a3bd001`, c `0c291a75ec0c`, l `398ae0c8307d`, v `c957e13a1490`, j `c8cc4d6aa6c2`.
+- Console: UEFA Dream Soccer, Airforce Delta, Expendable and CART, one launch each; no bad run, no CRC error, no underrun, no fault page.
+  The other seven carry the same run code and were not launched.
+- **The baseline for later builds** is now [reader-builds-run-fix.txt](evidence/cdda-run-fix/reader-builds-run-fix.txt), with
+  `check-run-fix-readers.sh` beside it. The readers above stay valid as fallback.
+- Not accepted, not run: the fixed build of S (`5708ddc599b8`, Looney Tunes Space Race EU).
+- The whole line goes to Main with this entry (pull request 45). CD music readers stay manual-copy only.

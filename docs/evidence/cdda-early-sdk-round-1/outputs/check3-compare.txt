@@ -1,0 +1,9 @@
+base (823a004e): results {-1: 41, 0: 256, 1: 129}
+without the switch: results {-1: 41, 0: 256, 1: 129}; equal to the base in 426 of 426 (result and roles)
+without the switch against sci.json (stubs 0 -> 0; one stub, the reviewed initializer, parts true -> 1): agrees in 426 of 426
+sci.json: one loop-shaped initializer with the reviewed default: 31 programs; the pd 1.09 set: True
+with the switch, the 31: results {1: 31}; one loop window each: True; default handler as sci.json: True
+with the switch, the other 395: equal to without it in 395 (result and roles)
+  their loop windows found: {0: 5}
+refusal fixed  applied in 31 of 31: results {-1: 31}
+refusal second applied in 31 of 31: results {-1: 31}

@@ -1,0 +1,63 @@
+== The programs
+714 MARIONETTE HANDLER T2201M V1.002 area J, IP date 19990626: 1194948 bytes, CRC-32 2A88BA17, SHA-256 68802420f68881ab61c58ee0ed2847aab61cd24518d2dc7a34cddd314ad6e002
+  library versions: Shinobi Ver 1.42 Build:Apr 02 1999; pd Ver 1.46 Build:Mar 03 1999; kd Ver 1.45 Build:Mar 02 1999; sd Ver 1.00.18 Build:Apr 05 1999
+  16 tracks, CD tracks 4-15 of 84 220 257 213 274 205 235 105 105 8 8 11 seconds, 28.8 minutes in all; VGA bit in the peripheral flags: yes
+  1114 files on the disc, the largest that is no movie and no program 2157900 bytes
+1108 SEVENTH CROSS EVOLUTION T41301N V1.000 area U, IP date 19991104: 1709892 bytes, CRC-32 84379C0C, SHA-256 876e0589320da3de94d6f5e022e56abab5136a5afb9df88c48efd5c226cffc26
+  library versions: Shinobi Ver 1.58 Build:Jun 28 1999; pd Ver 1.50 Build:Jun 17 1999; kd Ver 1.47 Build:Jun 28 1999; sd Ver 1.00.23 Build:Jun 08 1999
+  17 tracks, CD tracks 4-16 of 225 6 15 45 46 141 26 50 29 87 9 19 50 seconds, 12.5 minutes in all; VGA bit in the peripheral flags: yes
+  2704 files on the disc, the largest that is no movie and no program 1933468 bytes
+715 MARIONETTE HANDLER2 T2204M V1.004 area J, IP date 20000923: 1650382 bytes, CRC-32 0C19FAEA, SHA-256 4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf
+  library versions: Shinobi Ver 1.73 Build:Aug 24 2000; pd Ver 1.50 Build:Jul 30 1999; kd Ver 1.48 Build:Jul 30 1999
+  17 tracks, CD tracks 4-16 of 112 159 168 188 166 184 161 105 105 8 118 167 14 seconds, 27.6 minutes in all; VGA bit in the peripheral flags: yes
+  299 files on the disc, the largest that is no movie and no program 2157900 bytes
+1107 SEVENTH CROSS T38802M V1.000 area J, IP date 19981116: 1725088 bytes, CRC-32 461136BD, SHA-256 8e203043a586966a9f9caa08590a3d77151379a5fc9f67dd1717f6228c01c129
+  library versions: Shinobi Ver 1.25 Build:Nov 05 1998; pd Ver 1.07 Build:Sep 07 1998; kd Ver 1.23 Build:Nov 05 1998; sd Ver 1.00.07 Build:Oct 28 1998
+  17 tracks, CD tracks 4-16 of 225 6 15 45 46 141 26 50 29 87 9 19 50 seconds, 12.5 minutes in all; VGA bit in the peripheral flags: yes
+  2704 files on the disc, the largest that is no movie and no program 1933468 bytes
+
+== The controller library holds two upper start-up wrappers side by side. Who names each
+714 one-buffer upper wrapper 8C097C54: NOTHING
+714 array upper wrapper 8C097D2C: load 8C015C96 (R2, call at 8C015C9C)
+1108 one-buffer upper wrapper 8C0ED968: load 8C0100DC (R3, call at 8C0100E2)
+1108 array upper wrapper 8C0EDA40: NOTHING
+715 one-buffer upper wrapper 8C1585BC: branch 8C1579D0
+715 array upper wrapper 8C158694: load 8C049638 (R0, call at 8C04963A)
+
+== K-UI's instruction tables against the routines each game really starts its controllers with
+714 array upper wrapper at 8C097D2C: 0 of 34 halfwords differ
+714 pd 1.50 wrapper, array at 8C0B1F76: 10 of 23 halfwords differ
+714 pd 1.50 initializer, array at 8C0D2ABC: 57 of 118 halfwords differ
+1108 one-buffer upper wrapper at 8C0ED968: 0 of 31 halfwords differ
+1108 pd 1.50 wrapper, one buffer at 8C1247AC: 0 of 20 halfwords differ
+1108 pd 1.50 initializer, one buffer at 8C14BB20: 0 of 49 halfwords differ
+1108 pd 1.50 constructor, one buffer at 8C14C4C8: 0 of 52 halfwords differ
+1108 pd 1.46 constructor, one buffer at 8C14C4C8: 35 of 53 halfwords differ
+
+== Every start of the memory pool
+714 pool initializer 8C098348: load 8C015C70 (R2, call at 8C015C7C), load 8C018CDE (R3, jump at 8C018CE0)
+714 its second-start routine 8C018CB0: load 8C0154D6 (R2, call at 8C0154D8), load 8C02409C (R3, call at 8C02409E), load 8C02B2D2 (R3, call at 8C02B2D4), load 8C050716 (R2, call at 8C05071C), load 8C053D88 (R3, call at 8C053D8A)
+714 start-up routine 8C015C34: load 8C01883C (R2, call at 8C018842), load 8C01885C (R2, call at 8C018862)
+714 shut-down routine 8C015D0C: load 8C018CAA (R2, jump at 8C018CAC), branch 8C015CD8, branch 8C015CF2
+1108 pool initializer 8C0EE8F4: load 8C0100BC (R2, call at 8C0100C8)
+1108 start-up routine 8C010080: load 8C01029E (R2, call at 8C0102A0), word 8C193C30
+1108 shut-down routine 8C010134: load 8C01067A (R3, call at 8C01067C), load 8C0106A6 (R2, call at 8C0106A8)
+
+== The sound driver on each disc
+714 MANATEE.DRV: 33408 bytes, CRC-32 258785B6, SHA-256 906e3b8a1336be01..., MANATEE 1.01.3b
+1108 SOUND/DATA/MANATEE.DRV: 33288 bytes, CRC-32 E262C507, SHA-256 8631470a329d0675..., MANATEE 1.01.37
+1108 SOUND/MANATEE.DRV: 33568 bytes, CRC-32 133998EA, SHA-256 64c38a8d253c82ee..., MANATEE 1.01.40
+715 DATAFILE/MANATEE.DRV: 36768 bytes, CRC-32 1297AA07, SHA-256 509589f6b96de210..., MANATEE 2.02.07
+715 DPETC/MANATEE.DRV: 36768 bytes, CRC-32 D27ADC6C, SHA-256 3f6aabe1fc731f4b..., MANATEE 2.02.05
+1107 SOUND/DATA/MANATEE.DRV: 33288 bytes, CRC-32 E262C507, SHA-256 8631470a329d0675..., MANATEE 1.01.37
+1107 SOUND/MANATEE.DRV: 33288 bytes, CRC-32 E262C507, SHA-256 8631470a329d0675..., MANATEE 1.01.37
+
+== Who asks for a CD track (the library routine that sends the drive command PLAY, and the game above it)
+714 library 8C097B9C: load 8C03E03A (R3, call at 8C03E042)
+1108 library 8C0ED8B0: load 8C0723C4 (R3, jump at 8C0723C8)
+1108 game routine 8C0723B6: load 8C012860 (R3, jump at 8C012862), load 8C0153CE (R1, call at 8C0153D2), load 8C09A600 (R3, call at 8C09A604)
+1108 game routine 8C012844: load 8C018D74 (R3, call at 8C018D76), load 8C033480 (R3, call at 8C033484)
+
+== The sound command "stop everything" that Marionette Handler sends at each mode
+714 library 8C0955F4: load 8C03D862 (R3, call at 8C03D864), load 8C09561A (R4); the game routine that sends it, 8C03D852: load 8C018B74 (R2, call at 8C018B78), load 8C01F8E2 (R1, call at 8C01F8E4), load 8C01F970 (R13), load 8C01F9FA (R3, call at 8C01F9FC), load 8C02B37A (R1, call at 8C02B37C), load 8C03F7B8 (R2, jump at 8C03F7C6), load 8C04474A (R2, call at 8C04474C), branch 8C03D56A, branch 8C03DE38
+715 library 8C19AAA8: load 8C048BE4 (R0, call at 8C048BE8), load 8C048C1E (R0, call at 8C048C20), load 8C19AACE (R4); the game routine that sends it, 8C048BD8: load 8C014946 (R0, call at 8C014948), load 8C03E174 (R0, call at 8C03E176), load 8C048D7E (R0, call at 8C048D80), load 8C05D0A0 (R0, call at 8C05D0A2), load 8C05D0CA (R0, call at 8C05D0CC), load 8C09173E (R0, call at 8C091740), load 8C093B9C (R0, call at 8C093B9E)

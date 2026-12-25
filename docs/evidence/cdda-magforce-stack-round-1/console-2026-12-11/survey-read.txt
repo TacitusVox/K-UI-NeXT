@@ -1,0 +1,4 @@
+STREAM.TXT: ID 4EEA392F9234289CBD140FED5D135DC8, 3 of 100 slots used
+slot 000: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build 4cb9553b3834; source 1; tracks 43, CD music tracks 39); cleared 8C2528E4-8CE00000 in 9 VB
+slot 001: launched, no report saved: MK-5108150 SEGA EXTREME SPORTS (build 4cb9553b3834; source 1; tracks 38, CD music tracks 34); cleared 8C1ECC64-8CE00000 in 10 VB
+slot 002: report saved: T40207D 50 MAGFORCE RACING (build 4cb9553b3834; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 11 VB

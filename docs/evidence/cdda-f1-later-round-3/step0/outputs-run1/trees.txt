@@ -1,0 +1,15 @@
+tree: git archive 8eec1e9b (8eec1e9b3db72860569da57e139966382c42561e)
+proto: b45cb8cfc967360bab55eeee8706b5c7d6868430 with the working tree's src include tests; diff against HEAD:
+ Makefile.dc                                   |  9 +++
+ Makefile.vmu-native-toy-suite                 | 35 +++++++++++-
+ include/kui/native_exit_rule_capability.h     | 20 +++++++
+ src/apps/games_native_cache.inc               | 19 +++++++
+ src/core/vmu_native_heap.c                    | 23 ++++++++
+ src/loader/retail_entry.S                     | 10 +++-
+ src/loader/toy_suite_report_save.inc          | 15 +++++
+ src/loader/toy_wire_stream.c                  | 35 +++++++++++-
+ src/loader/vmu_native_sdk_sci_route_stage.inc | 82 +++++++++++++++++++++++++++
+ 9 files changed, 244 insertions(+), 4 deletions(-)
+?? include/kui/native_sdk_sci_late.h
+proto diff SHA-256 cff86d7b8d8fe43bc005d481d8bfa1c3e7a5db3afaa5023a6d2cc1117a959579
+new header SHA-256 7d64bd5246b5c5d2c4c313b43193db1f942aa096971ae9b49576adfd7baa2397

@@ -9,11 +9,15 @@
 #define KUI_GAMES_MEDIA_MANUAL 2u
 #define KUI_GAMES_MEDIA_PREVIEW 4u
 
+/* These labels describe the catalogue offering, never an owner-supplied file. */
+#define KUI_SAMPLE_DORIMAGA_1 "Online sample: Sengoku Turb (retail)"
+#define KUI_SAMPLE_BURRRN_TRIAL "Online sample: Rippin' Riders (US retail)"
+
 struct kui_games_media_job {
     struct kui_games_entry selected;
     char selected_root[KUI_DEST_ROOT_CAP];
     unsigned kinds;
-    bool all;
+    bool all,retry_failed;
     enum kui_artwork_mode artwork_mode;
     enum kui_internet_route route;
 };

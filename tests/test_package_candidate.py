@@ -131,6 +131,16 @@ class CandidateInstallation(unittest.TestCase):
             self.assertEqual(archive.read("source/kui-source.tar.gz"),
                              (self.source / "kui-source.tar.gz").read_bytes())
 
+    def test_release_selects_preencoded_menu_music_even_with_older_oggs_present(self):
+        music = ROOT / "resources/music"
+        self.music = json.loads((music / "manifest.json").read_text())
+        expected = {track["adpcm"]["file"]: track["adpcm"]["sha256"] for track in self.music["tracks"]}
+        for name in expected:
+            (self.sd / "apps/music" / name).write_bytes((music / name).read_bytes())
+        bundle, _ = self.assemble(True)
+        self.assertEqual({p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in (bundle / "KUI/apps/music").iterdir()}, expected)
+
     def test_candidate_cannot_pass_existing_public_release_verification(self):
         _, release = self.assemble(True)
         with self.assertRaisesRegex(SystemExit, "Refusing a diagnostic or candidate package"):

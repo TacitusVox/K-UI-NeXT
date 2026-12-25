@@ -1,0 +1,32 @@
+$ room.sh <a1 worktree at c656f666 (step 0, build/f3-new = 40a75f064390, 9d66064f...316a)> <clean worktree at commit 2 (build/a1-new = 75805fbde542)>
+== f3-new (in a1)
+stage.bin 367912
+  .text      149584 at 8CE00060
+  .rodata    139492 at 8CE248C0
+  .bss       517128 at 8CE59D40
+  stage end 8CED8148; room below 8CF00000 163512
+native-worker.bin 52960; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+reader file 376168
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== a1-new (in c2)
+stage.bin 367976
+  .text      149616 at 8CE00060
+  .rodata    139524 at 8CE248E0
+  .bss       517128 at 8CE59D80
+  stage end 8CED8188; room below 8CF00000 163448
+native-worker.bin 52992; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+reader file 376232
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+labels: base 40a75f064390, new 75805fbde542
+stage.bin growth: 64 bytes (within the 128-byte stop)
+native-worker.bin growth: 32 bytes (within the 64-byte stop)
+front page: 2236 -> 2236 bytes of 4096 (unchanged)
+native-ra-aux.bin: 30656 bytes, byte-identical
+resident-sci.bin: 15868 -> 15868 bytes; equal with the label replaced (1 places)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes)
+the changed functions (sh-elf-nm -S, the base's and the new):
+  stage _native_passive_run 000009f4 -> 00000a1c
+  native-worker _kui_vmu_native_passive_arm 00000964 -> 0000098c
+reader file: 376168 -> 376232 bytes (64)

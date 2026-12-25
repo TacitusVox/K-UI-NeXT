@@ -538,11 +538,24 @@ static void cd_lost(unsigned kind) {
  * for a stream that found no timer, whose take-over leaves it the ladder).
  * Test 101's stream with its timer waits 2,048 ticks behind the first lost
  * byte: the burst passes, the block is rebuilt and handed on, and the
- * stream is never given up. The consumer has the image's bytes either way. */
+ * stream is never given up. With the polled fixed wait (WAIT_ALL) the
+ * stream that found no timer waits the same 2,048 ticks, by the game's
+ * clock, and the first call that passes by after them ends the wait: no
+ * timer is armed, and the block is rebuilt too. The consumer has the
+ * image's bytes either way. */
 static void cd_burst(bool timer) {
     cd_open();
     const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
     if(!timer) wx.tstr = 7u; /* both spare timers run for the game */
+#if KUI_TOY_CDDA_WAIT_ALL
+    /* Without a timer the wait is reckoned by the game's clock, the one the
+     * heartbeat sees. The spare timers as the game left them, to show the
+     * stream writes none of them. */
+    if(!timer) wire_clock_shared = true;
+    const uint16_t tcr[3] = {wx.tcr[0], wx.tcr[1], wx.tcr[2]};
+    const uint32_t tcor[3] = {wx.tcor[0], wx.tcor[1], wx.tcor[2]}, tcnt[3] = {wx.tcnt[0], wx.tcnt[1], wx.tcnt[2]};
+    const uint16_t ipra = wx.ipra;
+#endif
     cut_lba = cd_tracks[cd_a - 1u].first_block + 40u;
     cut_index = 100u;
     cut_burst = 30u;
@@ -553,12 +566,21 @@ static void cd_burst(bool timer) {
     cd_counts();
     /* A stream that found no timer is answered by none. */
     if(!timer) CHECK(!timers);
-    if(KUI_TOY_CDDA_WAIT && timer) {
+    if(KUI_TOY_CDDA_WAIT && (timer || KUI_TOY_CDDA_WAIT_ALL)) {
         CHECK(mail->rebuilt >= 1u && !mail->rereads && !mail->wire.holed && mail->seek_blocks == 1u &&
             mail->wire.starts == 1u && !mail->other_halts);
         /* One byte lost inside a run, and one wait for it, of the fixed
          * length: the model's clock gives each look at it three ticks. */
-        CHECK(mail->wire.cuts == 1u && mail->wire.waits == 1u && timers == 1u);
+        CHECK(mail->wire.cuts == 1u && mail->wire.waits == 1u && timers == (timer ? 1u : 0u));
+#if KUI_TOY_CDDA_WAIT_ALL
+        if(!timer) {
+            /* Ended by the clock (wire_waited), its whole length; no timer
+             * was armed, started or written, nor its priority. */
+            CHECK(mail->wire.wait_ticks >= KUI_WIRE_FIXED_WAIT && wx.tstr == 7u && wx.ipra == ipra);
+            for(unsigned k = 0u; k < 3u; ++k)
+                CHECK(wx.tcr[k] == tcr[k] && wx.tcor[k] == tcor[k] && wx.tcnt[k] == tcnt[k]);
+        }
+#endif
     } else {
         CHECK(mail->rereads == 1u && mail->wire.holed == 1u && mail->seek_blocks == 2u && mail->wire.starts == 2u &&
             mail->other_halts == 1u);
@@ -1525,9 +1547,16 @@ static void cd_unable(void) {
     /* The SCI's interrupt is not routed to the reader: no stream. */
     cd_open();
     R.vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX] = 0u;
+#if KUI_TOY_ROUTE_REBIND
+    /* Nor is the route bound again: there was no bind (WORDS). */
+    route_words_expected = true;
+#endif
     cd_play(cd_a, cd_a, 15u);
     cd_frames(20u, 3u);
     CHECK(mail->declined >= 15u && !mail->wire.starts && !mail->first_error && !stream_on() && cap.bytes == 512u);
+#if KUI_TOY_ROUTE_REBIND
+    CHECK(report()->timers.lost[0] >> 18 == KUI_WIRE_ROUTE_WORDS && eri_slot == callback() && rxi_slot == callback());
+#endif
     R.vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX] = KUI_NATIVE_SDK_SCI_COOKIE;
     cd_frames(20u, 3u);
     CHECK(mail->wire.starts == 1u && stream_on() && cap.bytes > 512u);
@@ -1825,6 +1854,45 @@ static void cd_place(void) {
     cd_close();
 }
 
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md). The
+ * game's SDK fills its table anew before the music's first stream: the
+ * music's take-over binds the route again and its stream begins with no
+ * decline. Then a fill while that stream runs: no table write until the
+ * stream ends, and the re-bind at the next take-over. */
+static void cd_route(void) {
+    const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
+    cd_open();
+    route_case_running = true;
+    CHECK(!(report()->timers.lost[0] >> 18) && eri_slot == callback() && rxi_slot == callback());
+    eri_slot = rxi_slot = R.vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX];
+    cd_play(cd_a, cd_a, 15u);
+    cd_frames(20u, 3u);
+    CHECK(mail->wire.starts == 1u && !mail->declined && !mail->first_error && stream_on() && cap.bytes > 512u);
+    CHECK(report()->timers.lost[0] >> 18 == 1u << 3 && eri_slot == callback() && rxi_slot == callback());
+    /* The SDK fills its table again under the running stream. */
+    const uint32_t fallback = R.vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX], bytes = cap.bytes;
+    eri_slot = rxi_slot = fallback;
+    cd_frames(20u, 3u);
+    CHECK(mail->wire.starts == 1u && stream_on() && eri_slot == fallback && rxi_slot == fallback);
+    CHECK(report()->timers.lost[0] >> 18 == 1u << 3 && !(hw.iprb & 0x00f0u));
+    plain_command(KUI_GD_STOP, 0u);
+    cd_frames(2u, 0u);
+    CHECK(!stream_on() && eri_slot == fallback && rxi_slot == fallback && report()->timers.lost[0] >> 18 == 1u << 3);
+    /* The next play: its take-over binds the route again. */
+    cd_play(cd_a, cd_a, 15u);
+    cd_frames(20u, 3u);
+    CHECK(mail->wire.starts == 2u && !mail->declined && !mail->first_error && stream_on() && cap.bytes > bytes);
+    CHECK(report()->timers.lost[0] >> 18 == 2u << 3 && eri_slot == callback() && rxi_slot == callback());
+    plain_command(KUI_GD_STOP, 0u);
+    cd_frames(2u, 0u);
+    cd_close();
+    route_case_running = false;
+    printf("  the serial route bound again: the SDK's table filled anew before the music's first stream, bound "
+           "again at its take-over and the stream begun with no decline; filled again under the running stream, "
+           "no table write until it ended, then bound again at the next play's take-over\n");
+}
+#endif
 static void cd_scenarios(void) {
     printf(" Test 85, the audio from the card:\n");
     cd_place();
@@ -1845,7 +1913,10 @@ static void cd_scenarios(void) {
     cd_lost_at_piece_end();
     cd_burst(true);
     cd_burst(false);
-    printf("  a burst of two holds 30 bytes apart far into a run: %s\n", KUI_TOY_CDDA_WAIT ?
+    printf("  a burst of two holds 30 bytes apart far into a run: %s\n", KUI_TOY_CDDA_WAIT_ALL ?
+        "Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; "
+        "one that found no timer waits the same fixed time by the game's clock, ended at the next call after it "
+        "with no timer armed, and the block is rebuilt and handed on too" : KUI_TOY_CDDA_WAIT ?
         "Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; "
         "one that found no timer keeps the ladder, and the block is read again" :
         "the block loses two bytes and is read again, with a timer and without");
@@ -1891,6 +1962,9 @@ static void cd_scenarios(void) {
     cd_unable();
     cd_misplaced();
     cd_rebound();
+#if KUI_TOY_ROUTE_REBIND
+    cd_route();
+#endif
     cd_quiet();
     printf("  the card's wait in the seek cut into slices over heartbeats, one block by programmed transfers a "
            "heartbeat at most; a loan's quiesce stops the stream; the heartbeat's visits within its window and the "

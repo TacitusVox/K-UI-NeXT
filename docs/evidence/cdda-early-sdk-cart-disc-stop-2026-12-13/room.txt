@@ -1,0 +1,25 @@
+== worker (native-worker.map)
+last object ends ac10f8dc, bss end (ALIGN 0x20) ac10f8e0, stack limit ac110840, stack 1984 bytes
+free to the stack: 3940 bytes from the last object, 3936 from the aligned end
+report() at 0x8c101b08, 0x6f8 bytes; native-worker.bin 52512 bytes
+reader_capture_region() present at 0x8c100124       0x64
+== low resident (resident-sci.map)
+0x8c007dfc __retail_resident_binary_end
+0x8c007e00 __retail_resident_bss_begin
+0x8c007e80 __retail_resident_bss_end
+0x00000001 ASSERT
+image end to the BSS: 4 bytes
+== stage (stage.map)
+0x8ce23d60 _native_worker_blob_begin
+0x8ce30a80 _native_worker_reloc_begin
+0x8ce32670 _native_worker_reloc_end
+0x8ce576e4 __retail_stage_binary_end
+0x8ced5ae8 __retail_stage_live_end
+definitions of __retail_stage_live_limit: 0
+ASSERT ((. <= 0x8cf00000), retail stage binary too large
+ASSERT ((. <= 0x8cfe0000), retail stage overlaps high stack
+== stop page line budget (src/loader/retail_display.c)
+128:#define RETAIL_LINE_PITCH 22u
+153:    if(row>444) row=124;
+298:    row=108;
+content rows per page: 108, 130, ... 438 = 16 lines before the wrap

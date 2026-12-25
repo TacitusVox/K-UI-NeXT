@@ -1,0 +1,14 @@
+# S2/S3 step 0: K-UI builds (kui_build.sh), each packaged with --build-id 24e67e824a4c. Worktree at 04cab01c
+# (the spec's base commit; K-UI's sources there equal 24e67e82's). Delivered K-UI 24e67e824a4c (round 3's evidence):
+# ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c
+clean 24e67e82, no override                               ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c  equal
+clean 04cab01c, no override (source-verified bit 0)        1977829df8b0fb5f2a6fa8f9aac4f6a6f71008d524e3317f7a8ff978223ef2a0  differs: HEAD is not the build ID
+clean 04cab01c, KUI_CLEAN_HEAD=24e67e824a4c                ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c  equal
+S2 prototype, GUI_ZERO_TAIL_MARKS=0                       ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c  equal (switch off)
+S2 prototype, switch on (2 compile lines carry it)         12ebd787e2c95009a7ab16abd1a206d329af039dd61ed43528c6ec5c416305a5
+S3 prototype, GUI_ZERO_TAIL_STORE=0                       ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c  equal (switch off)
+S3 prototype, switch on (2 compile lines carry it)         de055e9ae08676ac2c0b9981388a3564933fb9073bf45bda9456c37e5efb2e84
+S2 and S3 prototypes, both switches 0                      ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c  equal (switches off)
+S2 and S3 prototypes, both on                              b6ebcf3421a4999d938cb511348c722203a2dd95613c940b9d8a0ef1e204ab9a
+# The prototypes' shared files change the reader-inputs record, so --gui-inputs refuses in their trees; the bundle
+# (BUNDLE) was made by --gui-inputs in the clean tree at 04cab01c. Its bytes are the same at 24e67e82 and 04cab01c.

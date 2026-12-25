@@ -1,0 +1,10 @@
+$ run_all.py REPO BUNDLE HARNESS old.json 1ff 8ced4fa8
+426 programs
+$ run_all.py REPO BUNDLE HARNESS new.json 1ff 8ced5228
+426 programs
+$ python3 -I -B docs/evidence/cdda-bd-round/same.py old.json new.json "stage end 8ced5228 vs 8ced4fa8:"
+stage end 8ced5228 vs 8ced4fa8: identical
+rc=0
+harness: round 3's g3_c9_on (bdr/h), SHA-256 0ccc66813ffbf82fd80d2b6d10ae5086a93989d2ce39102846dd9f2b6d074295; the 8ced4fa8 run is byte-identical to the accepted round's 8ced4fa8 run (placement.txt of cdda-wait-all-round-1)
+11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  old.json
+11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  new.json

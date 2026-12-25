@@ -7,7 +7,7 @@
  * gd-cards-linked, gd-cards-empty, gd-cards-imports, gd-cards-link, gd-cards-share,
  * gd-cards-copy, gd-cards-blank, gd-cards-default, gd-cards-ask, gd-cards-loading, gd-cards-error,
  * music-queued, advanced-destination, clock, clock-confirm, defaults,
- * vmu-restore, vmu-restore-confirm, vmu-card-backup, vmu-image, vmu-image-working,
+ * vmu-restore, vmu-restore-confirm, vmu-restore-images, vmu-restore-warning, vmu-card-backup, vmu-image, vmu-image-working,
  * vmu-copy-all, vmu-copy-all-confirm, vmu-copy-all-partial, vmu-import-pick,
  * vmu-import-preview, vmu-import-complete,
  * system-compare, bios-image-pick, flash-image-pick, crc-scan, scan-folder, home-games,
@@ -472,6 +472,19 @@ int main(int argc,char **argv) {
             strcpy(shell.games_listing.message,"Choose a disc.");
         }
     } else if(!strcmp(argv[1],"games-list-art")) library(&shell,KUI_GAMES_VIEW_LIST);
+    else if(!strcmp(argv[1],"games-regions")) {
+        library(&shell,KUI_GAMES_VIEW_LIST);
+        static const char *names[]={"Power Stone", "Re-Volt", "Re-Volt", "Re-Volt",
+            "Silver", "Skies of Arcadia", "Toy Commander", "Toy Commander"};
+        static const unsigned markets[]={0,KUI_GAMES_REGION_EUROPE,KUI_GAMES_REGION_JAPAN,
+            KUI_GAMES_REGION_USA,0,0,KUI_GAMES_REGION_EUROPE,KUI_GAMES_REGION_USA};
+        shell.games_listing.entries[0].directory=false;
+        for(unsigned i=0;i<8;i++) {
+            struct kui_games_entry *entry=&shell.games_listing.entries[i];
+            strcpy(entry->name,names[i]);strcpy(entry->title,names[i]);entry->display_region=markets[i];
+            entry->cover=false;
+        }
+    }
     else if(!strcmp(argv[1],"games-favorites") || !strcmp(argv[1],"games-recent")) {
         library(&shell,KUI_GAMES_VIEW_LIST);
         shell.games_filter=!strcmp(argv[1],"games-favorites")?KUI_GAMES_FILTER_FAVORITES:KUI_GAMES_FILTER_RECENT;
@@ -493,6 +506,85 @@ int main(int argc,char **argv) {
     else if(!strcmp(argv[1],"games-variants") || !strcmp(argv[1],"games-variants-2048")) {
         library(&shell,KUI_GAMES_VIEW_LIST);shell.page=KUI_SHELL_GAMES_VARIANTS;
         game_pair(&shell,!strcmp(argv[1],"games-variants-2048"));
+    }
+    else if(!strcmp(argv[1],"internet-avc")) {
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_report=true;view.busy=true;
+        view.app_status=&status;
+        status=(struct kui_app_status){.line_count=3};
+        strcpy(status.message,"Converting video   47%   Panzer Front (Japan)");
+        strcpy(status.lines[0],"Games checked: 0   Installed: 0   Already present: 0");
+        strcpy(status.lines[1],"Unavailable assets: 0   Unmatched games: 0");
+        strcpy(status.lines[2],"Connection: Broadband Adapter + SCI2");
+    }
+    else if(!strcmp(argv[1],"internet-retry-failed")) {
+        shell.page=KUI_SHELL_GAMES_MEDIA;
+        shell.games_media_row=KUI_GAMES_MEDIA_ROW_RETRY;
+        shell.games_media_route=KUI_INTERNET_BBA;
+    }
+    else if(!strcmp(argv[1],"internet-retry") || !strcmp(argv[1],"internet-copy")) {
+        bool copy=!strcmp(argv[1],"internet-copy");
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_report=true;view.busy=true;
+        view.app_status=&status;
+        status=(struct kui_app_status){.line_count=3,.done=copy?777579:17796,.total=copy?777579:56410};
+        strcpy(status.message,copy?"Copying manual: Re-Volt (Japan)":"Retrying page 2 of 12: Re-Volt (Europe) (En,Fr,De,Es,It)");
+        strcpy(status.lines[0],copy?"Games checked: 1   Installed: 1   Already present: 2":
+                                     "Games checked: 0   Installed: 0   Already present: 1");
+        strcpy(status.lines[1],"Unavailable assets: 0   Unmatched games: 0");
+        strcpy(status.lines[2],"Connection: Broadband Adapter");
+    }
+    else if(!strcmp(argv[1],"internet-page-wait") || !strcmp(argv[1],"internet-page-data") ||
+            !strcmp(argv[1],"internet-page-resume")) {
+        bool resume=!strcmp(argv[1],"internet-page-resume");
+        bool wait=resume || !strcmp(argv[1],"internet-page-wait");
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_report=true;view.busy=true;
+        view.app_status=&status;
+        status=(struct kui_app_status){.line_count=3,.done=wait?0:19544,.total=wait?0:65186};
+        strcpy(status.message,resume?"Resuming page 11 of 17: Dave Mirra Freestyle BMX (Europe)":
+               "Manual page 11 of 17: Dave Mirra Freestyle BMX (Europe)");
+        strcpy(status.lines[0],"Games checked: 1   Installed: 0   Already present: 2");
+        strcpy(status.lines[1],wait?"Waiting for page data    8s elapsed":"Receiving page data    11s elapsed");
+        strcpy(status.lines[2],resume?"Connection: Broadband Adapter + SCI2":"Connection: Broadband Adapter");
+    }
+    else if(!strcmp(argv[1],"internet-folder")) {
+        static const struct kui_media_report_page report={
+            .scope="All games",.status="Completed",.kinds="Artwork Manual Preview",
+            .total=1,.count=1,.entries={
+                {.title="FTP test17.bin",.asset="BIN file",.category="Check folder",
+                 .reason="No disc ID. Possible extra BIN. Check the GDI/CUE track list and file location. File kept.",
+                 .path="/Games/Racing/FTP test17.bin"}
+            }};
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_details.open=true;
+        shell.games_media_details.item=true;
+        shell.games_media_details.result=KUI_MEDIA_REPORT_OK;shell.games_media_details.page=&report;
+    } else if(!strcmp(argv[1],"internet-folder-result")) {
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_report=shell.games_media_saved=true;
+        strcpy(status.message,"Scan finished. Check possible extra BIN files.");
+        strcpy(status.lines[0],"Games checked: 1   Installed: 0   Already present: 3");
+        strcpy(status.lines[1],"Unavailable assets: 0   Unmatched games: 0");
+        strcpy(status.lines[2],"Review 1 possible extra BIN file. Files kept.");
+        strcpy(status.lines[3],"Scan report: /KUI/media/last-scan.txt");
+        status.line_count=4;view.app_status=&status;
+    }
+    else if(!strcmp(argv[1],"internet-findings")) {
+        static const struct kui_media_report_page report={
+            .scope="All games",.status="Completed",.kinds="Artwork Preview",
+            .total=4,.count=4,.entries={
+                {.title="Sample disc A",.asset="Preview",.category="Unavailable",.reason="No source listed for this asset"},
+                {.title="Sample disc B",.asset="Artwork",.category="Unavailable",.reason="Provider reported the file missing (404/410)"},
+                {.title="Sample disc C",.asset="Artwork",.category="Unmatched",.reason="No matching release in the media catalogue"},
+                {.title="Sample disc D",.asset="Preview",.category="Unavailable",.reason="Downloaded preview is damaged or unsupported"}
+            }};
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_details.open=true;
+        shell.games_media_details.result=KUI_MEDIA_REPORT_OK;shell.games_media_details.page=&report;
+    } else if(!strcmp(argv[1],"internet-incomplete")) {
+        shell.page=KUI_SHELL_GAMES_MEDIA;shell.games_media_report=shell.games_media_saved=true;
+        strcpy(status.message,"Scan finished. Some media unavailable.");
+        strcpy(status.lines[0],"Games checked: 1   Installed: 1   Already present: 0");
+        strcpy(status.lines[1],"Unavailable assets: 1   Unmatched games: 0");
+        strcpy(status.lines[2],"Preview   No source listed for this asset");
+        strcpy(status.lines[3],"Connection: Broadband Adapter");
+        strcpy(status.lines[4],"Scan report: /KUI/media/last-scan.txt");
+        status.line_count=5;view.app_status=&status;
     }
     else if(!strcmp(argv[1],"games-compact")) library(&shell,KUI_GAMES_VIEW_COMPACT);
     else if(!strcmp(argv[1],"games-gallery")) {library(&shell,KUI_GAMES_VIEW_GALLERY);shell.games_selected=5;}
@@ -556,10 +648,11 @@ int main(int argc,char **argv) {
             shell.page=KUI_SHELL_GAMES_EXTRA_OPTIONS;shell.game_tools_selected=KUI_SHELL_GAME_TOOL_PATCHES;
         }
         if(!strcmp(argv[1],"games-zso-information")) shell.page=KUI_SHELL_GAMES_INFO;
-    } else if(!strcmp(argv[1],"games-advanced") || !strcmp(argv[1],"games-layout-flow") || !strcmp(argv[1],"games-layout-unsaved")) {
+    } else if(!strcmp(argv[1],"games-refresh") || !strcmp(argv[1],"games-advanced") || !strcmp(argv[1],"games-layout-flow") || !strcmp(argv[1],"games-layout-unsaved")) {
         library(&shell,KUI_GAMES_VIEW_LIST);shell.games_selected=1;shell.games_listing.entries[1].favorite=true;
-        shell.page=KUI_SHELL_GAMES_ADVANCED;shell.games_advanced_selected=6;
-        if(strcmp(argv[1],"games-advanced")) {
+        shell.page=KUI_SHELL_GAMES_ADVANCED;shell.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
+        if(!strcmp(argv[1],"games-refresh"))shell.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
+        else if(strcmp(argv[1],"games-advanced")) {
             (void)kui_shell_input(&shell,KUI_SHELL_LEFT,false);
             (void)kui_shell_set_games_layout_saved(&shell,shell.games_layout_generation,shell.games_view,
                 strcmp(argv[1],"games-layout-unsaved")!=0,NULL);
@@ -692,7 +785,7 @@ int main(int argc,char **argv) {
         shell.page=KUI_SHELL_VMU_ACTIONS;shell.vmu.present=true;shell.vmu_action_selected=2;shell.vmu_copy_slot=1;
         view.app_status=&status;strcpy(status.message,"Card image saved and read back successfully.");
     } else if(!strcmp(argv[1],"vmu-image") || !strcmp(argv[1],"vmu-image-working")) {
-        shell.page=KUI_SHELL_VMU_IMAGE;shell.vmu_image.present=true;
+        shell.page=KUI_SHELL_VMU_IMAGE;shell.vmu_image.present=true;shell.vmu_image.copy_ready=true;
         shell.vmu_image.count=8;shell.vmu_image.total=14;shell.vmu_image_selected=7;
         strcpy(shell.vmu_image_path,"/KUI/backups/vmu/A1-0001/card.vmd");
         for(unsigned i=0;i<8;i++) {
@@ -945,15 +1038,51 @@ int main(int argc,char **argv) {
         shell.clock_selected=2;shell.confirm_clock=!strcmp(argv[1],"clock-confirm");
     } else if(!strcmp(argv[1],"defaults")) {
         shell.page=KUI_SHELL_SETTINGS;shell.system_selected=7;shell.confirm_defaults=true;
-    } else if(!strcmp(argv[1],"vmu-restore") || !strcmp(argv[1],"vmu-restore-confirm")) {
-        shell.page=KUI_SHELL_VMU_RESTORE;shell.vmu_slot=5;shell.backups.total=12;shell.backups.count=8;
-        for(unsigned i=0;i<8;i++) {
-            snprintf(shell.backups.entries[i].name,16,"SAVE_%02u",i);
-            snprintf(shell.backups.entries[i].folder,16,"v%04u",i+1);
+    } else if(!strcmp(argv[1],"vmu-restore") || !strcmp(argv[1],"vmu-restore-confirm") ||
+            !strcmp(argv[1],"vmu-restore-images") || !strcmp(argv[1],"vmu-restore-warning")) {
+        bool images=!strcmp(argv[1],"vmu-restore-images");
+        bool warning=!strcmp(argv[1],"vmu-restore-warning");
+        shell.page=KUI_SHELL_VMU_RESTORE;shell.restore_slot=0;shell.backups.total=63;
+        shell.backup_page=shell.backups.page=images?7:5;shell.backups.count=images?7:8;
+        struct sample { const char *title,*folder,*file,*time; };
+        static const struct sample games[]={
+            {"Silver","A1-0014","006_SILVER.vms","2026-10-20 13:38:58"},
+            {"Skies of Arcadia","A1-0014","005_S_ARCADIA001.vms","2026-10-20 13:38:56"},
+            {"Sonic Adventure 2","A1-0016","001_SONIC2.vms","Time unknown"},
+            {"Tetsuman Menkyokaiden","A1-0010","001_TETSUMAN.vms","2026-11-19 10:38:16"},
+            {"Toy Commander","A1-0046","001_TOY_COMM_001.vms","2026-12-16 08:08:42"},
+            {"Toy Commander","A1-0045","001_TOY_COMM_001.vms","2026-12-16 08:07:42"},
+            {"Toy Commander","A1-0017","001_TOY_COMM_001.vms","2026-11-19 10:53:50"},
+            {"Toy Commander","A1-0001","001_TOY_COMM_001.vms","2026-10-20 13:34:26"}
+        };
+        static const struct sample cards[]={
+            {"Virtua Cop 2","A1-0009","001_VCOP2.vms","2026-11-19 10:38:02"},
+            {"VMU icon","A1-0014","007_ICONDATA_VMS.vms","2026-10-20 13:38:58"},
+            {"Zombie Revenge","A1-0014","004_ZOMBIE_U_001.vms","2026-10-20 13:38:54"},
+            {"Full VMU image","A1-0027","card.vmd","2026-12-03 11:15:22"},
+            {"Virtual VMU recovery","VS-0013","card.vmd","2026-12-10 14:18:14"},
+            {"VMU save collection","A1-0031","saves.vmd","2026-12-05 19:52:44"},
+            {"VMU save collection","A1-0002","saves.vmd","2026-11-03 15:12:16"}
+        };
+        for(unsigned i=0;i<shell.backups.count;i++) {
+            const struct sample *item=images?&cards[i]:&games[i];
+            struct kui_vmu_backup_entry *row=&shell.backups.entries[i];
+            snprintf(row->name,sizeof(row->name),"%.15s",item->file);
+            strcpy(row->folder,item->folder);strcpy(row->titles,item->title);strcpy(row->label,item->time);
+            if(!images && i>=4) snprintf(row->games,sizeof(row->games),"Same title %u of 12",i-3);
+            snprintf(row->path,sizeof(row->path),"0:/KUI/backups/vmu/%s/%s",item->folder,item->file);
         }
-        shell.backup_selected=2;strcpy(shell.restore_name,"MDK2_SAVE");shell.restore_bytes=4096;
-        strcpy(shell.backups.status.message,"Select a backup, then choose the target VMU.");
+        shell.backup_selected=images?6:warning?1:5;
+        if(warning) strcpy(shell.backups.entries[1].contents,"Unverified details. Press A to check this backup.");
+        strcpy(shell.backups.status.message,"63 backups. Choose a save or browse a VMU image.");
+        shell.backups.status.complete=shell.backups.status.passed=true;
         shell.confirm_vmu_restore=!strcmp(argv[1],"vmu-restore-confirm");
+        if(shell.confirm_vmu_restore) {
+            strcpy(shell.restore_name,"TOY_COMM.001");shell.restore_bytes=4096;shell.restore_free_blocks=139;
+            shell.backups.status.line_count=2;
+            strcpy(shell.backups.status.lines[0],"Toy Commander");
+            strcpy(shell.backups.status.lines[1],"SD backup A1-0045   2026-12-16 08:07:42");
+        }
     } else if(!strcmp(argv[1],"crc-scan")) {
         shell.page=KUI_SHELL_CRC_SCAN;strcpy(shell.browse_path,"/Games/ARMADA");
         view.app_status=&status;status.done=status.total=1187764704;status.line_count=7;
@@ -987,7 +1116,8 @@ int main(int argc,char **argv) {
         strcpy(u->running,"0123456789ab");strcpy(u->selected,"0123456789ab");strcpy(u->previous,"abcdef012345");
         for(unsigned i=0;i<u->count;i++) {
             snprintf(u->rows[i].name,sizeof(u->rows[i].name),"K-UI-%s-%012u.kup",i&1u?"testing":"stable",i+123u);
-            snprintf(u->rows[i].path,sizeof(u->rows[i].path),"0:/KUI/updates/%s",u->rows[i].name);
+            char filename[sizeof(u->rows[i].name)];strcpy(filename,u->rows[i].name);
+            snprintf(u->rows[i].path,sizeof(u->rows[i].path),"0:/KUI/updates/%s",filename);
             u->rows[i].bytes=(uint64_t)(12u+i)*1048576u+i*1011u;
         }
         shell.update_selected=3u;
@@ -1345,7 +1475,7 @@ int main(int argc,char **argv) {
         if(!strcmp(argv[1],"advanced-destination")) shell.advanced_selected=4;
         if(!strcmp(argv[1],"advanced-repair")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR;
         if(!strcmp(argv[1],"advanced-new-copy")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR_NEW_COPY;
-        if(!strcmp(argv[1],"new-copy")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=4;strcpy(shell.browse_path,"/Games/Changed source");}
+        if(!strcmp(argv[1],"new-copy")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=4;shell.repair_copy_review=true;strcpy(shell.browse_path,"/Games/Changed source");}
         if(!strcmp(argv[1],"advanced-inplace")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR_IN_PLACE;
         if(!strcmp(argv[1],"inplace-confirm")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=3;shell.confirm_repair_in_place=true;strcpy(shell.browse_path,"/Games/Recovered disc");}
         if(!strcmp(argv[1],"advanced-network")) {shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_NETWORK;shell.capture_network=true;}
@@ -1479,7 +1609,7 @@ int main(int argc,char **argv) {
         for(unsigned i=0;i<8;i++) {shell.vmu_history.entries[i].sequence=24u-i;shell.vmu_history.entries[i].timestamp_seconds=1793664000u-i*3600u;strcpy(shell.vmu_history.entries[i].label,i==0?"After return":"Before launch");}
         strcpy(shell.vmu_history.notice,"8 verified checkpoints. Current card stays available.");shell.confirm_vmu_history_restore=!strcmp(argv[1],"medium-restore");
     } else if(!strcmp(argv[1],"medium-browser")) {
-        shell.page=KUI_SHELL_BROWSER;view.busy=true;shell.browser.state=KUI_BROWSER_READY;strcpy(shell.browser.url,"http://192.168.1.10:8080/");strcpy(shell.browser.message,"Ready for downloads");strcpy(shell.browser.adapter,"W5500 Ethernet");shell.browser.requests=18;shell.browser.downloads=4;
+        shell.page=KUI_SHELL_BROWSER;view.busy=true;shell.browser.state=KUI_BROWSER_READY;shell.browser.link=true;strcpy(shell.browser.url,"http://192.168.1.10:8080/");strcpy(shell.browser.message,"Ready for downloads");strcpy(shell.browser.adapter,"W5500 Ethernet");shell.browser.requests=18;shell.browser.downloads=4;
     } else if(!strcmp(argv[1],"medium-report")) {
         shell.page=KUI_SHELL_REPORT;shell.problem_report.status.complete=shell.problem_report.status.passed=true;strcpy(shell.problem_report.status.message,"Verified problem report saved");strcpy(shell.problem_report.path,"0:/KUI/reports/support/report-0001");
     } else if(!strcmp(argv[1],"medium-profile")) {

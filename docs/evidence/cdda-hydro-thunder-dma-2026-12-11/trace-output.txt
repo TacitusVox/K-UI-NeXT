@@ -1,0 +1,372 @@
+== Inputs
+  571-T-9702D-50-HYDRO-THUNDER/1ST_READ.BIN  1888290 bytes  sha256 d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c
+  571-T-9702D-50-HYDRO-THUNDER/startup-info.json  23023 bytes  sha256 20fe180b1c8fc16f4545d0e17753b184053a65241e31b215f62936ba35c2bee5
+  573-T-9702N-HYDRO-THUNDER/1ST_READ.BIN  1922582 bytes  sha256 5749211daa4bb371e4d9da4f600bcda38fb5b4c1b1450762f72a58ef337fb1dc
+  573-T-9702N-HYDRO-THUNDER/startup-info.json  23020 bytes  sha256 73344c815a51dab9ddc4057a5d73faa367e2072bf5ccf9acb023f399158a5b2c
+CHECK ok    PAL program is 1,888,290 bytes
+
+== The disc file the request names
+  console request: LBA 85C77 (= FAD-150) = 547959, count 117 sectors, dest 00830040
+  inventory: WRAP.KAT LBA 547959 (85C77), 241448 bytes = 117 full sectors + 1832 bytes
+  inventory: 1ST_READ.BIN LBA 548077 (85CED); the console log says BOOTLBA 00085CED
+CHECK ok    the bundle layout matches the console run (1ST_READ.BIN at BOOTLBA 85CED)
+CHECK ok    the request starts at WRAP.KAT's first sector
+CHECK ok    the request is WRAP.KAT's whole sectors (117)
+CHECK ok    no other file holds that sector: ['WRAP.KAT']
+
+== The disc read routine that holds the caller PR 8C1C97B2
+
+--- GD driver read: (r4 FAD, r5 count, r6 buffer, r7 1=DMA/0=PIO): 8C1C976E..8C1C97E2
+  8c1c976e: mov.l r14,@-r15
+  8c1c9770: mov.l r13,@-r15
+  8c1c9772: sts.l pr,@-r15
+  8c1c9774: add #-20,r15
+  8c1c9776: mov r15,r14
+  8c1c9778: add #4,r14
+  8c1c977a: mov.l r5,@r15
+  8c1c977c: mov r6,r13
+  8c1c977e: mov #0,r2
+  8c1c9780: mov.l 0x8c1c9954,r6 ! 1fffffff
+  8c1c9782: mov r14,r5
+  8c1c9784: mov r7,r0
+  8c1c9786: cmp/eq #1,r0
+  8c1c9788: add #8,r5
+  8c1c978a: mov.l r4,@r14
+  8c1c978c: mov.l @r15,r3
+  8c1c978e: mov.l r3,@(4,r14)
+  8c1c9790: mov.l r2,@(12,r14)
+  8c1c9792: bf.s 0x8c1c979a
+  8c1c9794: and r13,r6
+  8c1c9796: bra 0x8c1c97a4
+  8c1c9798: mov #17,r4
+  8c1c979a: tst r7,r7
+  8c1c979c: bf 0x8c1c97a8
+  8c1c979e: mov.l 0x8c1c9958,r2 ! a0000000
+  8c1c97a0: mov #16,r4
+  8c1c97a2: or r2,r6
+  8c1c97a4: bra 0x8c1c97ac
+  8c1c97a6: mov.l r6,@r5
+  8c1c97a8: bra 0x8c1c97e4
+  8c1c97aa: mov #-18,r0
+  8c1c97ac: mov.l 0x8c1c995c,r2 ! 8c09ee44
+  8c1c97ae: jsr @r2
+  8c1c97b0: mov r14,r5
+  8c1c97b2: mov r0,r14
+  8c1c97b4: tst r14,r14
+  8c1c97b6: bt 0x8c1c97e2
+  8c1c97b8: mov #-28,r3
+  8c1c97ba: mov r13,r0
+  8c1c97bc: shad r3,r0
+  8c1c97be: and #14,r0
+  8c1c97c0: cmp/eq #10,r0
+  8c1c97c2: bt 0x8c1c97e2
+  8c1c97c4: mov.l @r15,r5
+  8c1c97c6: mov #31,r3
+  8c1c97c8: shll8 r5
+  8c1c97ca: shll2 r5
+  8c1c97cc: shll r5
+  8c1c97ce: tst r13,r3
+  8c1c97d0: bf 0x8c1c97dc
+  8c1c97d2: mov.l 0x8c1c9960,r3 ! 8c1d08e0
+  8c1c97d4: jsr @r3
+  8c1c97d6: mov r13,r4
+  8c1c97d8: bra 0x8c1c97e2
+  8c1c97da: nop 
+  8c1c97dc: mov.l 0x8c1c9964,r3 ! 8c1d0b3e
+  8c1c97de: jsr @r3
+  8c1c97e0: mov r13,r4
+  8c1c97e2: mov r14,r0
+CHECK ok    literal at 8C1C9954 is the mask 1FFFFFFF
+CHECK ok    literal at 8C1C9958 is A0000000 (PIO only)
+CHECK ok    the request goes to 8C09EE44
+
+--- 8C09EE44: the console GD service, function 0 (request a command): 8C09EE44..8C09EE4E
+  8c09ee44: mov #0,r6
+  8c09ee46: mov.l 0x8c09ee50,r7 ! 0
+  8c09ee48: mov.l 0x8c09ee54,r0 ! 8c0000bc
+  8c09ee4a: mov.l @r0,r0
+  8c09ee4c: jmp @r0
+  8c09ee4e: nop 
+CHECK ok    the service vector is 8C0000BC
+
+  driver table at 8C1D4564 (returned by 8C1C9AA0): 8C1C9760 8C1C976E 8C1C97EE 8C1C980A
+CHECK ok    table slot +4 is the read routine
+
+--- GDFS: buffer alignment check, then table slot +4 with the caller's buffer in r6: 8C1BDC20..8C1BDC2E
+  8c1bdc20: mov.l @r14,r2
+  8c1bdc22: mov #78,r0
+  8c1bdc24: mov.w @(r0,r14),r7
+  8c1bdc26: mov r13,r5
+  8c1bdc28: mov.l @(12,r2),r3
+  8c1bdc2a: mov.l @(4,r3),r1
+  8c1bdc2c: jsr @r1
+  8c1bdc2e: mov r12,r4
+
+== The file layer between the sound library and GDFS
+
+--- file handler 8C098EDE, operation 4 (load): size, open, read, close: 8C098F2E..8C098F5A
+  8c098f2e: mov r4,r0
+  8c098f30: cmp/eq #4,r0
+  8c098f32: bf 0x8c098f6c
+  8c098f34: mov r15,r5
+  8c098f36: add #4,r5
+  8c098f38: bsr 0x8c099326
+  8c098f3a: mov r13,r4
+  8c098f3c: tst r0,r0
+  8c098f3e: bt 0x8c098f8c
+  8c098f40: mov r15,r5
+  8c098f42: bsr 0x8c099222
+  8c098f44: mov r13,r4
+  8c098f46: tst r0,r0
+  8c098f48: bt 0x8c098f8c
+  8c098f4a: mov.l @(8,r15),r5
+  8c098f4c: mov.l @(4,r15),r6
+  8c098f4e: bsr 0x8c0990d0
+  8c098f50: mov.l @r15,r4
+  8c098f52: tst r0,r0
+  8c098f54: bt 0x8c098f8c
+  8c098f56: bsr 0x8c0992a8
+  8c098f58: mov.l @r15,r4
+  8c098f5a: tst r0,r0
+
+--- MyFileRead 8C0990D0: whole sectors straight into the buffer: 8C099126..8C09915C
+  8c099126: mov.l 0x8c0991b8,r3 ! 8c09a664
+  8c099128: mov r6,r1
+  8c09912a: jsr @r3
+  8c09912c: mov r5,r0
+  8c09912e: mov r0,r13
+  8c099130: tst r13,r13
+  8c099132: bt.s 0x8c099140
+  8c099134: mov r5,r0
+  8c099136: mov r6,r4
+  8c099138: add r5,r4
+  8c09913a: sub r13,r4
+  8c09913c: bra 0x8c099142
+  8c09913e: mov r4,r1
+  8c099140: mov r6,r1
+  8c099142: mov.l 0x8c0991bc,r3 ! 8c09a4f4
+  8c099144: jsr @r3
+  8c099146: nop 
+  8c099148: tst r13,r13
+  8c09914a: bf.s 0x8c099166
+  8c09914c: mov r0,r8
+  8c09914e: mov.l 0x8c0991c0,r3 ! 8c1bda3e
+  8c099150: mov r12,r0
+  8c099152: mov r10,r6
+  8c099154: mov r8,r5
+  8c099156: jsr @r3
+  8c099158: mov.l @(r0,r9),r4
+  8c09915a: tst r0,r0
+  8c09915c: bt 0x8c09920a
+
+--- MyFileRead: the last part sector through a stack buffer, copied by the CPU to buffer+n*2048: 8C099166..8C09917C
+  8c099166: mov.l 0x8c0991c8,r3 ! 8c09a87c
+  8c099168: mov #0,r5
+  8c09916a: mov r13,r6
+  8c09916c: jsr @r3
+  8c09916e: mov.l @r15,r4
+  8c099170: mov.l 0x8c0991c0,r3 ! 8c1bda3e
+  8c099172: add #-1,r8
+  8c099174: mov r12,r0
+  8c099176: mov r8,r5
+  8c099178: mov.l r8,@r15
+  8c09917a: mov r10,r6
+  8c09917c: jsr @r3
+
+--- MyFileRead: memcpy(buffer + (n-1)*2048, stack buffer, remainder): 8C0991F8..8C099208
+  8c0991f8: mov.l @r15,r4
+  8c0991fa: mov r13,r6
+  8c0991fc: mov.l 0x8c0992e0,r3 ! 8c09a970
+  8c0991fe: shll8 r4
+  8c099200: shll2 r4
+  8c099202: shll r4
+  8c099204: add r10,r4
+  8c099206: jsr @r3
+  8c099208: mov r11,r5
+
+--- amFileLoad 8C09DB2C: calls the installed handler with operation 4: 8C09DB2C..8C09DB42
+  8c09db2c: sts.l pr,@-r15
+  8c09db2e: add #-4,r15
+  8c09db30: mov #4,r1
+  8c09db32: mov.l 0x8c09dc1c,r2 ! 8c1b4510
+  8c09db34: mov.l r5,@r15
+  8c09db36: mov #0,r7
+  8c09db38: mov.l @r2,r3
+  8c09db3a: mov.l r1,@-r15
+  8c09db3c: mov.l @(4,r15),r6
+  8c09db3e: jsr @r3
+  8c09db40: mov r7,r5
+  8c09db42: tst r0,r0
+
+--- sound start-up 8C076290 installs the handler (8C09DC70): 8C0762A4..8C0762AA
+  8c0762a4: mov.l 0x8c076328,r2 ! 8c09dc70
+  8c0762a6: mov.l 0x8c076324,r4 ! 8c098ede
+  8c0762a8: jsr @r2
+  8c0762aa: nop 
+
+== The game's bank loader
+
+--- 8C075D86: size, amHeapAlloc(&buf,size,32,2), amFileLoad(name,buf): 8C075D96..8C075DE8
+  8c075d96: mov.w 0x8c075e30,r13 ! ff
+  8c075d98: mov r15,r5
+  8c075d9a: mov.l 0x8c075e44,r12 ! 8c1ac97c
+  8c075d9c: mov #0,r10
+  8c075d9e: mov.l 0x8c075e48,r14 ! 8c09a970
+  8c075da0: add #4,r5
+  8c075da2: mov.l 0x8c075e4c,r3 ! 8c09dc38
+  8c075da4: mov r4,r11
+  8c075da6: mov.l 0x8c075e40,r9 ! 8c09c91e
+  8c075da8: mov.l r10,@(4,r15)
+  8c075daa: mov.l r10,@r15
+  8c075dac: jsr @r3
+  8c075dae: mov r11,r4
+  8c075db0: tst r0,r0
+  8c075db2: bf 0x8c075dbe
+  8c075db4: jsr @r9
+  8c075db6: nop 
+  8c075db8: mov.l r0,@(8,r15)
+  8c075dba: bra 0x8c075df0
+  8c075dbc: nop 
+  8c075dbe: mov.l r10,@-r15
+  8c075dc0: mov #2,r7
+  8c075dc2: mov.l @(8,r15),r5
+  8c075dc4: mov r15,r4
+  8c075dc6: mov.l 0x8c075e50,r3 ! 8c09ca44
+  8c075dc8: mov #32,r6
+  8c075dca: jsr @r3
+  8c075dcc: add #4,r4
+  8c075dce: tst r0,r0
+  8c075dd0: bf.s 0x8c075dde
+  8c075dd2: add #4,r15
+  8c075dd4: jsr @r9
+  8c075dd6: nop 
+  8c075dd8: mov.l r0,@(8,r15)
+  8c075dda: bra 0x8c075df0
+  8c075ddc: nop 
+  8c075dde: mov.l 0x8c075e54,r3 ! 8c09db2c
+  8c075de0: mov.l @r15,r5
+  8c075de2: jsr @r3
+  8c075de4: mov r11,r4
+  8c075de6: tst r0,r0
+  8c075de8: bf 0x8c075dfc
+
+  name table entry 8C0D854C -> 8C0A494C WRAP.KAT
+
+== Sound memory addresses in the sound library
+
+--- 8C09C268: "in sound memory" = A0800000 <= p <= A0800000 + [8C1B4504]: 8C09C268..8C09C27E
+  8c09c268: mov.l 0x8c09c34c,r5 ! a0800000
+  8c09c26a: cmp/hs r5,r4
+  8c09c26c: bf 0x8c09c27c
+  8c09c26e: mov.l 0x8c09c350,r3 ! 8c1b4504
+  8c09c270: mov.l @r3,r2
+  8c09c272: add r5,r2
+  8c09c274: cmp/hi r2,r4
+  8c09c276: bt 0x8c09c27c
+  8c09c278: rts 
+  8c09c27a: mov #1,r0
+  8c09c27c: mov #0,r0
+  8c09c27e: rts 
+  [8C1B4504] initial value: 001F4000
+
+--- amHeapGetInfo: free = 001F4000 - (base + 5F800000), i.e. base - A0800000: 8C09C9EE..8C09CA06
+  8c09c9ee: mov.l 0x8c09ca90,r3 ! 8c09c566
+  8c09c9f0: jsr @r3
+  8c09c9f2: nop 
+  8c09c9f4: mov.l @(4,r15),r2
+  8c09c9f6: mov r0,r4
+  8c09c9f8: mov.l 0x8c09ca94,r3 ! 5f800000
+  8c09c9fa: mov #1,r0
+  8c09c9fc: mov.l r4,@r2
+  8c09c9fe: mov.l 0x8c09ca98,r2 ! 1f4000
+  8c09ca00: add r3,r4
+  8c09ca02: mov.l @r15,r1
+  8c09ca04: sub r4,r2
+  8c09ca06: mov.l r2,@r1
+
+--- amBankLoad refuses a sound-memory buffer: 8C0A05DE..8C0A05EC
+  8c0a05de: mov.l 0x8c0a0654,r2 ! 8c09c268
+  8c0a05e0: jsr @r2
+  8c0a05e2: mov r14,r4
+  8c0a05e4: cmp/eq #1,r0
+  8c0a05e6: bf 0x8c0a05f4
+  8c0a05e8: mov.w 0x8c0a063e,r4 ! 205
+  8c0a05ea: mov.l 0x8c0a0658,r5 ! 8c0d6fbc
+  8c0a05ec: jsr @r13
+
+--- acSystem start-up: A0800000 and AICA registers A0702C00, A07028BC: 8C09C6A0..8C09C6B2
+  8c09c6a0: mov.l 0x8c09c78c,r3 ! a0800000
+  8c09c6a2: mov r15,r5
+  8c09c6a4: mov.l 0x8c09c788,r14 ! 8c3a0038
+  8c09c6a6: mov #100,r0
+  8c09c6a8: mov.l 0x8c09c790,r2 ! a0702c00
+  8c09c6aa: add #4,r5
+  8c09c6ac: mov.l r3,@(4,r14)
+  8c09c6ae: mov.l 0x8c09c794,r3 ! a07028bc
+  8c09c6b0: mov.l 0x8c09c798,r13 ! 8c0a1c94
+  8c09c6b2: mov.l r2,@r14
+
+== SDK strings at the addresses above
+  8C0D6FBC  amBankLoad - can't read an asset into aica memory using gdfs
+  8C0D6EF0  amBankTransfer - target buffer must be in sound memory
+  8C0D5700  amHeapAlloc - audio heap not initialized
+  8C0D578C  amHeapAlloc - memory type must be AM_FIXED_MEMORY or AM_PURGABLE_MEMORY
+  8C0D42EC  amHeapAlloc(0x%x,%u,%u,AM_PURGABLE_MEMORY,KTNULL) FAIL
+  8C0D4324  amFileLoad(%s,0x%x) FAIL// get the size of the bank
+  8C0D410C  MyFileRead - gdFsRead failed
+  8C0D40C8  MyFileRead - buffer is not 32 byte aligned
+  8C0AFC14  Loading bank %s %d
+  8C0A46E0  STATEMGR: COULD NOT LOAD THE WRAPPER BANK
+  8C0A4740  Found Uncached Audio Bank %d - %s
+
+== Literal words for the destination
+  00830040 at none
+  A0830040 at none
+  80830040 at none
+  8C830040 at none
+  0C830040 at none
+  A0800000 at 8C09C34C 8C09C78C
+  80800000 at 8C1C0EC0
+
+== US program (T-9702N): the same read routine?
+  mask-then-command-17 sites: 8C1E2E3C
+
+--- US driver read (same instruction sequence, other addresses): 8C1E2E2A..8C1E2E6C
+  8c1e2e2a: mov.l r14,@-r15
+  8c1e2e2c: mov.l r13,@-r15
+  8c1e2e2e: sts.l pr,@-r15
+  8c1e2e30: add #-20,r15
+  8c1e2e32: mov r15,r14
+  8c1e2e34: add #4,r14
+  8c1e2e36: mov.l r5,@r15
+  8c1e2e38: mov r6,r13
+  8c1e2e3a: mov #0,r2
+  8c1e2e3c: mov.l 0x8c1e3014,r6 ! 1fffffff
+  8c1e2e3e: mov r14,r5
+  8c1e2e40: mov r7,r0
+  8c1e2e42: cmp/eq #1,r0
+  8c1e2e44: add #8,r5
+  8c1e2e46: mov.l r4,@r14
+  8c1e2e48: mov.l @r15,r3
+  8c1e2e4a: mov.l r3,@(4,r14)
+  8c1e2e4c: mov.l r2,@(12,r14)
+  8c1e2e4e: bf.s 0x8c1e2e56
+  8c1e2e50: and r13,r6
+  8c1e2e52: bra 0x8c1e2e60
+  8c1e2e54: mov #17,r4
+  8c1e2e56: tst r7,r7
+  8c1e2e58: bf 0x8c1e2e64
+  8c1e2e5a: mov.l 0x8c1e3018,r2 ! a0000000
+  8c1e2e5c: mov #16,r4
+  8c1e2e5e: or r2,r6
+  8c1e2e60: bra 0x8c1e2e68
+  8c1e2e62: mov.l r6,@r5
+  8c1e2e64: bra 0x8c1e2ea0
+  8c1e2e66: mov #-18,r0
+  8c1e2e68: mov.l 0x8c1e301c,r2 ! 8c0b7970
+  8c1e2e6a: jsr @r2
+  8c1e2e6c: mov r14,r5
+CHECK ok    the US program has one such routine
+  US: "amBankLoad - can't read an asset into aica memory using gdfs" present: False
+
+== 0 check(s) failed

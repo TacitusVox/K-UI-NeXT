@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-#include "kui/capture_export.h"
+#include "capture_export_internal.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -10,12 +10,16 @@ struct export_files {
     const char *dir;
     FIL source,output;
     unsigned track;
-    bool source_open,create;
+    bool source_open;
     uint64_t started;
 };
+static bool seek_exact(FIL *file,uint64_t offset) {
+    if(f_tell(file)==offset) return true;
+    return offset<=(uint64_t)(FSIZE_t)-1 && f_lseek(file,(FSIZE_t)offset)==FR_OK && f_tell(file)==offset;
+}
 static bool read_exact(FIL *file,uint64_t offset,void *data,size_t bytes) {
-    if(offset>(uint64_t)(FSIZE_t)-1 || bytes>UINT32_MAX ||
-       offset>f_size(file) || bytes>f_size(file)-offset || f_lseek(file,(FSIZE_t)offset)!=FR_OK) return false;
+    if(bytes>UINT32_MAX || offset>f_size(file) || bytes>f_size(file)-offset ||
+       !seek_exact(file,offset)) return false;
     UINT got=0;return f_read(file,data,(UINT)bytes,&got)==FR_OK && got==bytes;
 }
 static bool track_read(void *arg,unsigned track,uint64_t offset,void *data,size_t bytes) {
@@ -39,14 +43,11 @@ static bool output_read(void *arg,uint64_t offset,void *data,size_t bytes) {
 }
 static bool output_write(void *arg,uint64_t offset,const void *data,size_t bytes) {
     struct export_files *files=arg;
-    /* Verify reconstructs the expected container without touching the card.
-     * The core subsequently decodes and compares the actual on-card image. */
-    if(!files->create) return true;
-    if(offset>(uint64_t)(FSIZE_t)-1 || bytes>UINT32_MAX || f_lseek(&files->output,(FSIZE_t)offset)!=FR_OK) return false;
+    if(bytes>UINT32_MAX || !seek_exact(&files->output,offset)) return false;
     UINT put=0;return f_write(&files->output,data,(UINT)bytes,&put)==FR_OK && put==bytes;
 }
 static bool output_sync(void *arg) {
-    struct export_files *files=arg;return !files->create || f_sync(&files->output)==FR_OK;
+    struct export_files *files=arg;return f_sync(&files->output)==FR_OK;
 }
 static bool cancelled(void *arg) {
     struct export_files *files=arg;
@@ -75,7 +76,7 @@ static bool existing_matches(const char *path,const struct kui_capture_export_re
         if(ops->cancelled && ops->cancelled(ops->ctx)) {ok=false;break;}
         size_t n=report->bytes-offset>sizeof(data)?sizeof(data):(size_t)(report->bytes-offset);
         ok=read_exact(&file,offset,data,n);
-        if(ok) {kui_sha256_update(&hash,data,n);crc=kui_crc32(crc,data,n);offset+=n;}
+        if(ok) {kui_sha256_update(&hash,data,n);crc=kui_crc32_capture(crc,data,n);offset+=n;}
     }
     if(f_close(&file)!=FR_OK) ok=false;
     kui_sha256_digest(&hash,digest);
@@ -103,9 +104,8 @@ enum kui_capture_export_result kui_capture_export_file(const struct kui_capture_
             if(info.fattrib&AM_DIR) return KUI_EXPORT_FAILED;
             /* A crash after atomic rename but before manifest publication
              * resumes with no duplicate derivative storage allocation. */
-            return kui_capture_export_file(plan,state,ops,dir,primary,false,report);
-        }
-        if(existing!=FR_NO_FILE) return KUI_EXPORT_FAILED;
+            create=false;
+        } else if(existing!=FR_NO_FILE) return KUI_EXPORT_FAILED;
     }
     if(ops->log) {
         ops->log(create?"Exporting %s; raw capture remains authoritative":"Verifying existing %s without writes",primary);
@@ -113,9 +113,9 @@ enum kui_capture_export_result kui_capture_export_file(const struct kui_capture_
             ops->log("Cooked high-density data only; raw framing, low-density tracks and CDDA remain in source files");
         if(state->format==KUI_CAPTURE_FORMAT_ZSO) ops->log("ZSO codec: DreamShell LZO1X (not LZ4)");
         if(state->format==KUI_CAPTURE_FORMAT_CHD)
-            ops->log("CHDv4: captured mainchannel/audio, declared zero gap padding, absent subchannels; CUE extraction recommended");
+            ops->log("CHDv4: captured data and audio, zero gap padding, no subchannels. Use tools/game_image_import.py for GDI.");
     }
-    struct export_files files={.plan=plan,.ops=ops,.dir=dir,.create=create};
+    struct export_files files={.plan=plan,.ops=ops,.dir=dir};
     if(ops->now_ms) files.started=ops->now_ms(ops->ctx);
     if(create) {
         FRESULT removed=f_unlink(temporary);
@@ -125,7 +125,9 @@ enum kui_capture_export_result kui_capture_export_file(const struct kui_capture_
         return KUI_EXPORT_FAILED;
     struct kui_capture_export_io io={.ctx=&files,.track_read=track_read,.read=output_read,.write=output_write,
         .sync=output_sync,.cancelled=cancelled,.progress=export_progress};
-    enum kui_capture_export_result result=kui_capture_export_write(plan,state,state->format,&io,report);
+    enum kui_capture_export_result result=create?
+        kui_capture_export_write(plan,state,state->format,&io,report):
+        kui_export_verify(plan,state,&io,f_size(&files.output),report);
     if(result==KUI_EXPORT_COMPLETE && f_size(&files.output)!=report->bytes) result=KUI_EXPORT_FAILED;
     if(files.source_open && f_close(&files.source)!=FR_OK) result=KUI_EXPORT_FAILED;
     if(f_close(&files.output)!=FR_OK) result=KUI_EXPORT_FAILED;
@@ -145,7 +147,8 @@ enum kui_capture_export_result kui_capture_export_file(const struct kui_capture_
     if(result!=KUI_EXPORT_COMPLETE) {
         memset(report,0,sizeof(*report));
         if(ops->log) ops->log(result==KUI_EXPORT_STOPPED?
-            "Export stopped; raw capture is safe, Resume restarts export":"Export failed; raw capture and existing final output preserved");
+            (create?"Export stopped; raw capture is safe, Resume restarts export":"Stopped checking the existing export"):
+            "Export failed; raw capture and existing final output preserved");
     } else if(ops->log) ops->log("Decoded output verified: %s (%" PRIu64 " bytes)",primary,report->bytes);
     return result;
 }

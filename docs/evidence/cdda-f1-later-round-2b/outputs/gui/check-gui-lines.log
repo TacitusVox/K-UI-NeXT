@@ -1,0 +1,22 @@
+ok    main                                 12bda8fa3a1c contained
+MISS  claude/hopeful-franklin-iw92h9       98cae0f32061 AGENTS.md: one launch per game (owner, 15 Dec); S1 Part A run order
+MISS  claude/hopeful-franklin-iw92h9       78a4d0baeff5 Merge branch 's1-build' into claude/hopeful-franklin-iw92h9
+MISS  claude/hopeful-franklin-iw92h9       7da1cf887f0d CD music fix S1: the reader-inputs record
+MISS  claude/hopeful-franklin-iw92h9       84b6a23bde6c CD music fix S1: the stage's zero-tail check in the extent scope's cached scope
+MISS  claude/hopeful-franklin-iw92h9       01d86798b500 Merge remote Main 12bda8fa into the S1 build branch
+docs  claude/hopeful-franklin-iw92h9       8ef6f2f3352f Merge branch 'cold40-diag' into claude/hopeful-franklin-iw92h9
+docs  claude/hopeful-franklin-iw92h9       bca20e3bae83 Evidence: why Dave Mirra waits 18 s on COLD 40 (caches off at the heap call)
+docs  claude/hopeful-franklin-iw92h9       d366feb43251 K-UI launch preparation on the CD music route: diagnosis (docs and host counts o
+docs  claude/hopeful-franklin-iw92h9       334c385bc9ac S1 run Part A: baseline timings from the owner's four videos (one launch per gam
+docs  claude/hopeful-franklin-iw92h9       50a471027a98 S1: record the independent read (no high or medium defects; three low test notes
+docs  claude/hopeful-franklin-iw92h9       823b6a83fd63 Merge branch 'ge-spec' into claude/hopeful-franklin-iw92h9
+docs  claude/hopeful-franklin-iw92h9       0b5a199414cd CD music fix S1: delivery record
+docs  claude/hopeful-franklin-iw92h9       75e71e1f852b CD music group E: the study of the 14 and round 1's spec (Re-Volt)
+docs  claude/hopeful-franklin-iw92h9       37f2e6217d7e CD music fix S1: build evidence (step 0, checks 1-10, package)
+docs  claude/hopeful-franklin-iw92h9       67a6fe496d56 Merge branch 's23-spec' into claude/hopeful-franklin-iw92h9
+docs  claude/hopeful-franklin-iw92h9       8fd7323c0315 S2 and S3 specs: zero-tail prefix SHA from the whole-file pass; zero-tail record
+docs  claude/hopeful-franklin-iw92h9       56b372099f21 Merge branch 's4-spec' into claude/hopeful-franklin-iw92h9
+docs  claude/hopeful-franklin-iw92h9       4deca08dcb5e S4 spec: the waiting route reuses the discovery's family (docs only)
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+FAIL  claude/hopeful-franklin-iw92h9: 5 commit(s) with code this build lacks; merge origin/claude/hopeful-franklin-iw92h9 first (regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains)
+FAIL K-UI build fdec3387be2a lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI

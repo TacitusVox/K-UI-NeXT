@@ -1,0 +1,30 @@
+$ unzip KUI-CD-Music-CART-Lease-13DEC2026-0940-CST-d72ce8cbc8c1-be05b52800ec.zip; sha256sum -c SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda-cart.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+rc=0
+./INVENTORY.json
+./KUI/SURVEY/STREAM.TXT
+./KUI/apps/games/retail-native-cdda-cart.kui
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+boot.kui = runtime.kui
+OK  KUI/boot.kui 3877004 689a70ba4765f2f1
+OK  KUI/runtime.kui 3877004 689a70ba4765f2f1
+OK  KUI/apps/games/retail-native-cdda-cart.kui 367660 7806f089a52463c7
+OK  KUI/apps/games/retail-native-cdda.kui 366120 2fa4d805807f8831
+OK  KUI/SURVEY/STREAM.TXT 154112 420f3d6f973d4f71
+extra files: []
+PASS
+{"format":1,"build":"d72ce8cbc8c1","payload_bytes":3876940,"memory_bytes":8244708,"crc32":"82d75fcf"}
+{"format":1,"build":"be05b52800ec","payload_bytes":367596,"memory_bytes":367596,"crc32":"248e4a31"}
+{"format":1,"build":"2e92c839c1aa","payload_bytes":366056,"memory_bytes":366056,"crc32":"0afe03d3"}
+<scratch>/cartlease/verify-zip/INVENTORY.json:0
+<scratch>/cartlease/verify-zip/README.txt:0

@@ -1,0 +1,12 @@
+# check 2 at commit 2 (1465c372): bash check2.sh <worktree at 1465c372> <worktree at fb41effd> <off build log> <base K-UI build log>
+off build:  9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+recorded:   9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+PASS switch off: byte-identical to 36dda6dc085a
+reader compile lines for the two files in the off build: 3
+compile lines in all (reader and K-UI): 5
+  src/core/vmu_native_heap.c -> build/zt-off/native/src/core/vmu_native_heap.o: equal (57414 bytes)
+  src/core/vmu_native_program.c -> build/zt-off/stage/src/core/vmu_native_program.o: equal (22286 bytes)
+  src/core/vmu_native_heap.c -> build/zt-off/stage/src/core/vmu_native_heap.o: equal (58603 bytes)
+  src/core/vmu_native_heap.c -> build/dc/src/core/vmu_native_heap.o: equal (78008 bytes)
+  src/core/vmu_native_program.c -> build/dc/src/core/vmu_native_program.o: equal (22362 bytes)
+PASS preprocessed without the switch: equal to fb41effd's in 5 of 5

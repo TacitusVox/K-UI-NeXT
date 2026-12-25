@@ -67,10 +67,13 @@ class Distribution(unittest.TestCase):
             dist.checked_inventory(self.root)
 
     def test_user_data_cannot_be_staged(self):
-        self.config["files"] = {"apps/games/vmu-session.bin": "0" * 64}
-        self.write(dist.CONFIG, json.dumps(self.config).encode())
-        with self.assertRaisesRegex(ValueError, "Invalid distribution software"):
-            dist.checked_inventory(self.root)
+        for name in ("apps/games/vmu-session.bin", "assets/guides/player.kdm",
+                     "assets/other.kav", "assets/guides/12345678.kdm.bak"):
+            with self.subTest(name=name):
+                self.config["files"] = {name: "0" * 64}
+                self.write(dist.CONFIG, json.dumps(self.config).encode())
+                with self.assertRaisesRegex(ValueError, "Invalid distribution software"):
+                    dist.checked_inventory(self.root)
 
     def test_kernel_modules_need_every_matching_record(self):
         modules = {}
@@ -99,6 +102,12 @@ class Distribution(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Personalized Armada"):
             dist.verify_routes({dist.ARMADA_PRIVATE: b"personalized"}, self.root)
 
+    def fixture_revision(self):
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "-qm", "fixture"], cwd=self.root, check=True)
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+
     def test_historical_assets_are_read_from_the_requested_commit(self):
         # Use a real prepared theme pack and the project's fixed G3 fixture.
         import shutil
@@ -106,21 +115,102 @@ class Distribution(unittest.TestCase):
         shutil.copytree(ROOT / "resources/themes/chrome-muramasa", themes / "chrome-muramasa")
         self.write("data/known-dumps/redump.db", b"old catalog")
         self.write("data/known-dumps/tosec.db", b"another catalog")
-        self.write("resources/music/manifest.json", b'{"tracks":[]}')
-        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
-        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                        "commit", "-qm", "fixture"], cwd=self.root, check=True)
-        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+        music = ROOT / "resources/music"
+        manifest = json.loads((music / "manifest.json").read_text())
+        tracks = manifest["tracks"]
+        classic = [track for track in tracks if "ogg" in track]
+        self.assertEqual((len(classic), len(tracks)), (6, 14))
+        for track in classic:
+            name = track["ogg"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json",
+                   json.dumps({"tracks": [{"ogg": track["ogg"]} for track in classic]}).encode())
+        old_revision = self.fixture_revision()
+        for track in classic:
+            name = track["adpcm"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json", json.dumps({"tracks": classic}).encode())
+        classic_revision = self.fixture_revision()
+        for track in tracks[len(classic):]:
+            name = track["adpcm"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json", json.dumps(manifest).encode())
+        revision = self.fixture_revision()
         self.write("data/known-dumps/redump.db", b"new uncommitted catalog")
-        hashes = dist.derived_hashes(revision, self.root)
+        self.write("resources/music/menu-aica.wav", b"damaged")
+        for version, codec, songs in ((old_revision, "ogg", classic), (classic_revision, "adpcm", classic),
+                                      (revision, "adpcm", tracks)):
+            hashes = dist.derived_hashes(version, self.root)
+            self.assertEqual({name: digest for name, digest in hashes.items() if name.startswith("apps/music/")},
+                             {"apps/music/" + t[codec]["file"]: t[codec]["sha256"] for t in songs})
+        with self.assertRaisesRegex(ValueError, "Music differs"):
+            dist.stage_assets(self.root / "out", self.root)
+        self.assertFalse((self.root / "out").exists())
         self.assertEqual(hashes["redump.db"], hashlib.sha256(b"old catalog").hexdigest())
         self.assertEqual(hashes["assets/themes/index.txt"], hashlib.sha256(b"chrome-muramasa\n").hexdigest())
         self.assertEqual(hashes["apps/games/probe.dat"], dist.PROBE_SHA256)
         self.assertNotIn("assets/themes/chrome-muramasa/source.json", hashes)
 
+    def test_rejects_mixed_or_unexpected_music_members(self):
+        manifest = json.loads((ROOT / "resources/music/manifest.json").read_text())
+        tracks = manifest["tracks"]
+        for name in ("menu.wav", "../menu-aica.wav", tracks[1]["adpcm"]["file"]):
+            tracks[0]["adpcm"]["file"] = name
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Invalid bundled music"):
+                dist.music_records(manifest)
+        del tracks[0]["adpcm"]
+        with self.assertRaisesRegex(ValueError, "Incomplete bundled music"):
+            dist.music_records(manifest)
+
+    def test_preencoded_only_track_needs_matching_crc_even_with_correct_sha(self):
+        music = ROOT / "resources/music"
+        manifest = json.loads((music / "manifest.json").read_text())
+        track = manifest["tracks"][-1]
+        self.assertNotIn("ogg", track)
+        data = track["adpcm"]
+        data["crc32"] = f"{int(data['crc32'], 16) ^ 1:08x}"
+        with self.assertRaisesRegex(ValueError, "Music differs"):
+            dist.music_files(music, {"tracks": [track]})
+
     def test_empty_output_cannot_overwrite_an_install(self):
         with self.assertRaisesRegex(ValueError, "empty"):
             dist.empty_output(self.root)
+
+
+class DistributionMedia(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        owners = dist.checked_inventory()
+        cls.files = {name: data for name, data in owners.items() if name.startswith("assets/")}
+        cls.books = json.loads((ROOT / "config/quick-guides.json").read_text())
+
+    def test_missing_extra_and_damaged_media(self):
+        for name in self.files:
+            with self.subTest(name=name):
+                incomplete = self.files.copy()
+                data = incomplete.pop(name)
+                with self.assertRaisesRegex(ValueError, "Media inventory"):
+                    dist.media_header(incomplete)
+                incomplete[name] = data[:-1]
+                with self.assertRaisesRegex(ValueError, "Media checksum"):
+                    dist.media_header(incomplete)
+        with self.assertRaisesRegex(ValueError, "Media inventory"):
+            dist.media_header({**self.files, "assets/guides/12345678.kdm": b"unlisted"})
+
+    def test_gui_requires_current_paths_guide_table_and_both_decoder_pins(self):
+        kav = self.files["assets/preview.kav"]
+        _, size, memory, relocs = struct.unpack_from("<4I", kav)
+        end = 16 + size + 4 * relocs
+        width = 40 * len(json.loads((ROOT / "config/media-avc/catalog.json").read_text()))
+        chunks = [b"0:/KUI/assets/preview.kav", b"0:/KUI/assets/guides/",
+                  b"".join(struct.pack("<I", int(b["key"], 16)) for b in self.books),
+                  hashlib.sha256(kav[:end]).digest(), hashlib.sha256(kav[end:end+width]).digest()]
+        header = dist.media_header(self.files, b"\0".join(chunks))
+        self.assertIn(f"#define KUI_AVC_MEMORY_BYTES {memory}u", header)
+        self.assertIn(f"#define KUI_AVC_DIRECTORY_BYTES {width}u", header)
+        for i in range(len(chunks)):
+            with self.subTest(omit=i), self.assertRaisesRegex(ValueError, "GUI lacks"):
+                dist.media_header(self.files, b"\0".join(chunks[:i] + chunks[i+1:]))
 
 
 if __name__ == "__main__":

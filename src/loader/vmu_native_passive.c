@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "kui/toy_test_build.h"
 /* Passive one-pair proof, or a separately enabled bounded read-only bridge. */
 #include "kui/vmu_native_passive.h"
@@ -35,6 +38,9 @@
 #if KUI_NATIVE_TOY_CACHE_CAPTURE && (!KUI_NATIVE_BACKGROUND_COMPACT || \
      !KUI_NATIVE_SPLIT_CONTROLLER_STREAM_GUARD || !KUI_NATIVE_REQUEST_TIMING)
 #error "Toy cache capture requires the compact X stream guard and request timing"
+#endif
+#if KUI_NATIVE_DISC_CHECK_PASS && !KUI_VMU_NATIVE_PERSISTENT_PROBE
+#error "KUI_NATIVE_DISC_CHECK_PASS drops exit witnesses of the persistent worker only"
 #endif
 #include "retail_display.h"
 #include <string.h>
@@ -133,19 +139,31 @@ __asm__(".global __kui_native_vmu_only_worker\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
 #elif KUI_NATIVE_BACKGROUND_COMPACT
-#if KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
+    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
+    "The 224-slot map preserves the full stack and complete E1b lease");
+#elif KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background worker and its complete reader lease");
 #else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background worker and its complete reader lease");
 #endif
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+__asm__(".global __kui_native_background_compact_worker\n"
+        ".set __kui_native_background_compact_worker,1\n"
+        ".global __kui_native_isolation_lease_bytes\n"
+        ".set __kui_native_isolation_lease_bytes,0x37000\n");
+#else
 __asm__(".global __kui_native_background_compact_worker\n"
         ".set __kui_native_background_compact_worker,1\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x47000\n");
+#endif
 #elif KUI_NATIVE_GENERAL_LEAN_LAYOUT
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x51000),
     "General isolation owns its exact compact lease");
@@ -254,6 +272,9 @@ __asm__(".global __kui_native_general_unbounded_pairs_worker\n"
 #endif
 extern const struct kui_vmu_native_passive_exports kui_vmu_native_worker_exports;
 extern uint32_t kui_vmu_native_passive_resume,kui_vmu_native_passive_consumer;
+#if KUI_NATIVE_EARLY_SDK
+extern uint32_t kui_vmu_native_passive_submit_pd109;
+#endif
 extern uint32_t stack_bottom[] __asm__("__vmu_native_worker_stack_bottom");
 extern uint32_t stack_top[] __asm__("__vmu_native_worker_stack_top");
 static struct kui_vmu_native_passive_config config NATIVE_METADATA_OBJECT(config);
@@ -268,7 +289,13 @@ static struct {
     uint32_t frame_address,frame_pr,frame_sr;
 #endif
 } state;
+#if KUI_TOY_CDDA_SHARE
+#if !KUI_TOY_CDDA_SLIM || !KUI_TOY_SUITE_MODE
+#error "KUI_TOY_CDDA_SHARE needs the builds in which reader_only() is the constant true"
+#endif
+#else
 static uint32_t captured[TX_WORDS];
+#endif
 static uint32_t receivers[48];
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -293,11 +320,30 @@ static union {
         uint8_t reserved[2048];
         struct kui_native_return_controller_workspace controller;
     } terminal;
+#if KUI_TOY_CDDA_SHARE
+    /* Room round 2 (SHARE): arm's ranges, then play's chain copy, then the
+     * report's workspace. Their lives never overlap: arm runs before any
+     * hook, chain() only under the hooks, and the report never returns
+     * (docs/cdda-room-round-2-spec.md). */
+    uint32_t chain_copy[TX_WORDS];
+    struct kui_vmu_native_lifetime_range arm_ranges[KUI_VMU_NATIVE_LIFETIME_RANGES];
+#endif
 } issued_chain_storage;
 #define issued_chain issued_chain_storage.bytes
 _Static_assert(sizeof(issued_chain_storage)==ISSUED_CHAIN_BYTES,
     "Terminal Maple workspace fits the retired issued chain");
+#if KUI_TOY_CDDA_SHARE
+#define captured issued_chain_storage.chain_copy
+#define protected_ranges issued_chain_storage.arm_ranges
+_Static_assert(sizeof(captured)==ISSUED_CHAIN_BYTES &&
+    sizeof(protected_ranges)<=ISSUED_CHAIN_BYTES &&
+    offsetof(__typeof__(issued_chain_storage),terminal.controller)==2048u,
+    "Room round 2: the three share the terminal's block as laid out today");
+#endif
 #else
+#if KUI_TOY_CDDA_SHARE
+#error "KUI_TOY_CDDA_SHARE needs the builds in which reader_only() is the constant true"
+#endif
 static _Alignas(32) uint8_t issued_chain[ISSUED_CHAIN_BYTES];
 #endif
 static struct kui_vmu_volatile_chain_frame chain_frames[KUI_VMU_VOLATILE_CHAIN_FRAMES];
@@ -318,7 +364,9 @@ enum native_controller_pending {
     NATIVE_CONTROLLER_IDLE=0u,NATIVE_CONTROLLER_PREPARED=1u,NATIVE_CONTROLLER_CAPTURED=2u,
     NATIVE_CONTROLLER_STOPPED=3u
 };
+#if !KUI_TOY_CDDA_SHARE
 static struct kui_vmu_native_lifetime_range protected_ranges[KUI_VMU_NATIVE_LIFETIME_RANGES];
+#endif
 static unsigned protected_count;
 static struct kui_vmu_native_lifetime_plan lifetime_plan NATIVE_METADATA_OBJECT(lifetime);
 #if KUI_SMASH_NATIVE_MENU
@@ -431,7 +479,8 @@ _Static_assert(offsetof(struct toy_cdda_slim_overlay,stats)==offsetof(struct kui
     offsetof(struct toy_cdda_slim_overlay,address)==offsetof(struct kui_vmu_readonly_overlay,address) &&
     offsetof(struct toy_cdda_slim_overlay,target_count)==offsetof(struct kui_vmu_readonly_overlay,target_count),
     "The stand-in is the head of the reply state, member for member");
-#ifdef __sh__
+#include "kui/target.h"
+#ifdef KUI_SH_COMPILER
 _Static_assert(sizeof(struct toy_cdda_slim_overlay)==96u &&
     offsetof(struct kui_vmu_readonly_overlay,frames)==96u && sizeof(durable_card)==20u,
     "The stand-ins are 96 and 20 bytes");
@@ -994,14 +1043,19 @@ static bool protect_sdk(void) {
     if(config.layout.inputs>KUI_VMU_NATIVE_LAYOUT_INPUTS || !config.layout.inputs) return false;
     protected_count=0u;
     if(!protect_range(config.driver.load_address,config.driver.image_bytes) ||
-       !protect_range(config.tx_base,2u*KUI_VMU_NATIVE_TX_BANK_BYTES) ||
+       !protect_range(config.tx_base,2u*KUI_NATIVE_TX_STRIDE(config.layout.inputs)) ||
        !protect_range(config.driver.manager_initial,0x1100u) ||
        !protect_range(config.driver.manager_cell,4u) || !protect_range(config.driver.lock_cell,5u) ||
        !protect_range(config.driver.completion_slot,4u) ||
        !protect_range(config.layout.rx_base,4u) ||
        !protect_range(config.layout.input_array,config.layout.inputs*4u) ||
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+       !protect_range(config.layout.index_array,
+            config.layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION?0x3cu:config.layout.inputs*4u) ||
+#else
        !protect_range(config.layout.index_array,config.layout.inputs*4u) ||
-       !protect_range(config.layout.gun_flag,4u) ||
+#endif
+       (kui_vmu_native_has_gun(config.driver.family) && !protect_range(config.layout.gun_flag,4u)) ||
        !protect_range(config.layout.timer1_callback,4u) ||
        !protect_range(config.layout.timer2_callback,4u)) return false;
     for(unsigned i=0;i<KUI_VMU_NATIVE_RX_SLOTS;i++)
@@ -1040,20 +1094,34 @@ static bool prepare_hook_entry(uint32_t address,uint32_t target,unsigned bytes) 
 #ifndef KUI_VMU_NATIVE_PASSIVE_HOST_TEST
 static bool prepare_sdk_coherence_hook(void) {
     extern const uint32_t kui_vmu_native_trace_exports[10];
-    /* No coherence gate is installed for a pd 1.46 driver. */
-    if(config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_V1) return true;
+    /* No coherence gate is installed for a pd 1.46 or pd 1.09 driver. */
+    if(kui_vmu_native_cached_lock(config.driver.family)) return true;
     const uint32_t *table=kui_vmu_native_trace_exports;
     unsigned kind=config.layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?0u:1u;
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: this file has pd 2.02's gate in the
+     * variable gate's place, and its wrapper loads the call at +0x32. */
+    if(kind) return false;
+    kind=kui_vmu_native_pd202(config.driver.family)?1u:0u;
+    uint32_t pc=config.layout.initializer_wrapper+(kind?50u:
+        config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#else
     uint32_t pc=config.layout.initializer_wrapper+(kind?46u:
         config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#endif
     uint32_t begin=physical(config.driver.load_address),bytes=config.driver.image_bytes;
     if(table[0]!=UINT32_C(0x4b545231) || table[1]!=2u || table[2]!=40u ||
        !ram(pc,10u,2u) || physical(pc)<begin || bytes<10u ||
        physical(pc)-begin>bytes-10u || !read_value(NULL,pc,2u,&op) || (op&0xff00u)!=0xd300u)
         return false;
     const uint16_t uniform[4]={0x66f2u,0x6573u,0x430bu,0x54f1u};
+#if KUI_NATIVE_PD202
+    const uint16_t variable[3]={0x430bu,0x0009u,0x1f01u};
+    for(unsigned i=0;i<(kind?3u:4u);i++)
+#else
     const uint16_t variable[4]={0x67f2u,0x56f1u,0x430bu,0x54f3u};
     for(unsigned i=0;i<4u;i++)
+#endif
         if(!read_value(NULL,pc+2u+2u*i,2u,&word) || word!=(kind?variable[i]:uniform[i]))
             return false;
     uint32_t slot=((pc+4u)&~3u)+4u*(op&255u);
@@ -1068,7 +1136,21 @@ static bool prepare_installed_hooks(void) {
     /* An arena lease has no allocator, hence no release or initializer entry
      * to hook; its borrowed literal still holds the low heap hook. */
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
+#if KUI_NATIVE_PD107
+    /* docs/cdda-early-sdk-pd107-spec.md 3.8: syMalloc 1.01's release sits
+     * at 2 mod 4. */
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
+       (config.lease.owner.initializer&3u) ||
+       (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
+#else
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
+       (config.lease.owner.release|config.lease.owner.initializer)&3u ||
+#endif
+#else
     if((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u ||
+#endif
        !prepare_hook_entry(config.driver.submit,kui_vmu_native_worker_exports.submit_hook,12u) ||
        (allocator &&
         (!prepare_hook_entry(config.lease.owner.release,kui_vmu_native_worker_exports.release_hook,12u) ||
@@ -1084,6 +1166,11 @@ static bool prepare_installed_hooks(void) {
 #endif
        !hook_word(config.driver.completion_slot,kui_vmu_native_worker_exports.complete_hook,UINT32_MAX)) return false;
     for(unsigned i=0;i<config.exits.count;i++)
+#if KUI_NATIVE_DISC_CHECK_PASS
+        /* docs/cdda-disc-check-a1-spec.md 3.4: the stage leaves these
+         * windows to the game, so no word of theirs is witnessed. */
+        if(kui_vmu_native_exit_hooked(&config.exits,i))
+#endif
         if(!prepare_hook_entry(config.exits.entries[i],config.low_terminal,
                                kui_vmu_native_exit_window(&config.exits,i))) return false;
 #if KUI_TOY_POOL_WATCH
@@ -1583,9 +1670,116 @@ static void toy_exit_byte_rows(const uint8_t *bytes) {
         retail_display_line(line);
     }
 }
+#if KUI_TOY_GD_STOP_PAGE
+#if !KUI_TOY_EXIT_STACK || !KUI_NATIVE_READER_DIAGNOSTIC || \
+    !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_TOY_SUITE_MODE
+#error "KUI_TOY_GD_STOP_PAGE needs the exit stack page, the reader diagnostic and the toy suite"
+#endif
+#include "toy_gd_stop_which.h"
+/* Diagnostic of 13 December (docs/cdda-early-sdk-cart-stop-page-spec.md):
+ * when the low resident's GD dispatch stops the game, the page prints the
+ * GD service's words in place of the stale register rows. The worker sees
+ * the region through its own flags: every offset read here must equal the
+ * resident's linked layout
+ * (docs/evidence/cdda-early-sdk-cart-disc-stop-2026-12-13/region_offsets.txt). */
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.lba) == 0x28C, "engine.cursor.lba");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.done) == 0x298, "engine.cursor.done");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.offset) == 0x29C, "engine.cursor.offset");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.track) == 0x2A0, "engine.cursor.track");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.block) == 0x2A4, "engine.cursor.block");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.active) == 0x2BC, "engine.active");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.failed) == 0x2C0, "engine.failed");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.opened) == 0x2C4, "engine.opened");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.retries) == 0x2C8, "engine.retries");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.native_loan_state) == 0x2F4, "engine.native_loan_state");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.command) == 0x350, "shared.service.command");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.error) == 0x36C, "shared.service.error");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.pending) == 0x370, "shared.service.pending");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.executing) == 0x374, "shared.service.executing");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.outputs) == 0x394, "shared.service.outputs");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.status) == 0x3A8, "shared.service.status");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.calls) == 0x3B0, "shared.service.diag.calls");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.requests) == 0x3B4, "shared.service.diag.requests");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.rejected) == 0x3C4, "shared.service.diag.rejected");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_function) == 0x3C8, "shared.service.diag.last_function");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_command) == 0x3CC, "shared.service.diag.last_command");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_lba) == 0x3D0, "shared.service.diag.last_lba");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_count) == 0x3D4, "shared.service.diag.last_count");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_destination) == 0x3D8, "shared.service.diag.last_destination");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_result) == 0x3E0, "shared.service.diag.last_result");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.state) == 0x470, "shared.stream.state");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.toy_suite_active) == 0x4AD, "shared.stream.toy_suite_active");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.blocks) == 0x4B0, "shared.stream.stats.blocks");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.overruns) == 0x4C0, "shared.stream.stats.overruns");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.crc_errors) == 0x4C4, "shared.stream.stats.crc_errors");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.token_errors) == 0x4C8, "shared.stream.stats.token_errors");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.port.acquired) == 0x4EB, "shared.port.acquired");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.port.fault) == 0x4EC, "shared.port.fault");
+/* Words in memory order, five to a line, through the cached alias. */
+static void toy_gd_word_rows(uint32_t address,unsigned count) {
+    const uint32_t *words=(const uint32_t *)(uintptr_t)
+        ((address&UINT32_C(0x1fffffff))|UINT32_C(0x80000000));
+    for(unsigned i=0u;i<count;i+=5u) {
+        char line[48],*out=line;
+        for(unsigned k=i;k<i+5u && k<count;k++) {
+            uint32_t value=words[k];
+            for(unsigned d=0u;d<8u;d++) *out++="0123456789ABCDEF"[(value>>(28u-4u*d))&15u];
+            *out++=' ';
+        }
+        out[-1]=0;
+        retail_display_line(line);
+    }
+}
+/* Only the dispatch's stop: a caught 0x100 on the low hook stack (saved)
+ * with SP in the cached alias (8C007F7C), not a hooked game exit on the
+ * return hook's uncached stack (AC007FB8). 12 lines on each page. */
+static bool toy_gd_stop_rows(unsigned page,uint32_t sp) {
+    const kui_retail_async_region_type *r=reader_capture_region();
+    if(!r || (sp&UINT32_C(0xe0000000))!=UINT32_C(0x80000000) || !toy_exit_saved())
+        return false;
+    const struct kui_retail_gd *s=&r->shared.service;
+    const struct kui_retail_async *e=&r->engine;
+    const struct kui_sci_stream_state *st=&r->shared.stream;
+    if(!page) {
+        retail_display_values("WHICH FN CMD RESULT ERROR",(uint32_t[5]){
+            kui_toy_gd_stop_which(s->error,r->shared.stream.toy_suite_active,s->diag.last_function,
+                s->command,(int32_t)s->diag.last_result),
+            s->diag.last_function,s->diag.last_command,(uint32_t)s->diag.last_result,s->error},5u);
+        retail_display_values("LBA COUNT DEST OWNED BUSY",(uint32_t[5]){
+            s->diag.last_lba,s->diag.last_count,s->diag.last_destination,s->command,
+            s->pending|s->executing<<8},5u);
+        retail_display_values("OUT0 OUT1 OUT2 OUT3 STATUS",(uint32_t[5]){
+            s->outputs[0],s->outputs[1],s->outputs[2],s->outputs[3],(uint32_t)s->status},5u);
+        retail_display_values("FAILED TRIES OPEN ACTIVE LOAN",(uint32_t[5]){
+            e->failed,e->retries,e->opened,e->active,e->native_loan_state},5u);
+        retail_display_values("CURSOR DONE OFFSET TRACK BLOCK",(uint32_t[5]){
+            e->cursor.lba,e->cursor.done,e->cursor.offset,e->cursor.track,e->cursor.block},5u);
+        retail_display_values("STATE PORT CRC TOKEN OVERRUN",(uint32_t[5]){
+            st->state,(uint32_t)r->shared.port.acquired|(uint32_t)r->shared.port.fault<<8|
+            (uint32_t)st->toy_suite_active<<16,
+            st->stats.crc_errors,st->stats.token_errors,st->stats.overruns},5u);
+        return true;
+    }
+    retail_display_values("CALLS REQS REJECTED BLOCKS SP",(uint32_t[5]){
+        s->diag.calls,s->diag.requests,s->diag.rejected,st->stats.blocks,kui_toy_exit_witness[1]},5u);
+    retail_display_line("HOOK STACK FROM SP");
+    toy_gd_word_rows(sp,25u);
+    /* The hook's pushes: SP+80 holds the game frame F. */
+    uint32_t frame=*(const uint32_t *)(uintptr_t)(((sp&UINT32_C(0x1fffffff))|UINT32_C(0x80000000))+80u);
+    uint32_t physical=frame&UINT32_C(0x1fffffff);
+    if(!(frame&3u) && physical>=UINT32_C(0x0c008000) && physical<=UINT32_C(0x0cffffc4)) {
+        retail_display_line("GAME FRAME THEN GAME STACK");
+        toy_gd_word_rows(frame,15u);
+    } else retail_display_values("FRAME NOT IN RAM",(uint32_t[1]){frame},1u);
+    return true;
+}
+#endif
 static bool toy_exit_stack_rows(unsigned page) {
     uint32_t sp=kui_toy_exit_witness[1];
     if(state.error!=UINT32_C(0x100) || !sp) return false;
+#if KUI_TOY_GD_STOP_PAGE
+    if(toy_gd_stop_rows(page,sp)) return true;
+#endif
     const uint32_t *saved=toy_exit_saved();
     if(saved) {
         /* Kanon only (docs/cdda-kanon-monaco-diagnosis.md, the third page).
@@ -1923,7 +2117,11 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
        c->driver.version!=1u || c->driver.bytes!=sizeof(c->driver) ||
        !kui_vmu_native_family_valid(c->driver.family) || c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+        && !kui_native_airforce_pair(&c->layout,&c->driver)
+#endif
+       ) || c->layout.bytes!=sizeof(c->layout) ||
        c->layout.tx_base!=c->tx_base || c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
        c->lease.lease_bytes!=KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES ||
        !ram(c->lease.payload,c->lease.lease_bytes,32u) ||
@@ -1935,7 +2133,7 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
        c->runtime.lease_header_bytes!=32u || c->runtime.required_lease_bytes<WORKER_SPAN ||
        c->runtime.required_lease_bytes>c->runtime.lease_bytes ||
        c->runtime.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
-       !ram(c->tx_base,UINT32_C(0x6000),32u) || (c->tx_base&UINT32_C(0xe0000000))!=UINT32_C(0xa0000000) ||
+       !ram(c->tx_base,2u*KUI_NATIVE_TX_STRIDE(c->layout.inputs),32u) || (c->tx_base&UINT32_C(0xe0000000))!=UINT32_C(0xa0000000) ||
        kui_vmu_native_passive_resume!=c->driver.resume || kui_vmu_native_passive_consumer!=c->driver.consumer)
         return -1;
     /* The stage-owned input object is copied, not retained. */
@@ -1944,6 +2142,16 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
 #endif
 
     memcpy(&config,c,sizeof(config));
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.7: the submit hook's tail. */
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: any other word is pd 2.02's manager
+     * cell, which its window loads and its tail replays. */
+    if(kui_vmu_native_pd202(c->driver.family)) kui_vmu_native_passive_submit_pd109=c->driver.manager_cell;
+    else
+#endif
+    kui_vmu_native_passive_submit_pd109=kui_vmu_native_pd109(c->driver.family)?1u:0u;
+#endif
 
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     memset(&live_plan,0,sizeof(live_plan));
@@ -1982,7 +2190,18 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
     }
     /* Initialize callbacks only after relocation, at their final P2 addresses. */
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_PD107
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
+       (config.lease.owner.initializer&3u) ||
+       (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
+#else
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
+       ((config.lease.owner.release|config.lease.owner.initializer)&3u) ||
+#endif
+#else
     if(((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u) ||
+#endif
 #if KUI_NATIVE_PHYSICAL_DISC
        !kui_disc_vmu_support_entry_owned(config.lease.payload,config.sd_lease) ||
        !kui_disc_vmu_support_entry_owned(config.lease.payload,config.low_terminal) ||
@@ -2300,6 +2519,8 @@ static bool context_reject(unsigned code,uint32_t address,uint32_t value,uint32_
      * comparison instead of leaving a stale successful chain read on screen. */
     return failure_witness(UINT32_C(0x20000)|code,address,value,expected);
 }
+/* The submit frame's manager cell: R14, or the record's for pd 2.02. */
+#define MANAGER_REGISTER(f) kui_vmu_native_manager_register(f,NATIVE_HOT_CONFIG.driver)
 static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
     unsigned bank,unsigned phase) {
 #if KUI_NATIVE_METADATA_CACHE_ISOLATION
@@ -2322,14 +2543,15 @@ static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
     if(phase>1u) return context_reject(7u,0u,phase,1u);
     /* An early server runs at its caller's level, holding the TAS lock
      * witnessed below instead. */
-    if(mask!=6u && mask!=15u && !kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family))
+    if(mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family))
         return context_reject(8u,0u,f->sr,0xf0u);
-    uint32_t source=physical(NATIVE_HOT_CONFIG.tx_base)+bank*KUI_VMU_NATIVE_TX_BANK_BYTES;
+    uint32_t source=physical(NATIVE_HOT_CONFIG.tx_base)+bank*KUI_NATIVE_TX_STRIDE(NATIVE_HOT_CONFIG.layout.inputs);
     if(state.source!=source) return context_reject(9u,0u,state.source,source);
     if(!phase) {
-        if(f->r12!=1u) return context_reject(10u,0u,f->r12,1u);
-        if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell))
-            return context_reject(11u,0u,f->r14,NATIVE_HOT_CONFIG.driver.manager_cell);
+        if(kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u)
+            return context_reject(10u,0u,kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family),1u);
+        if(!ram(MANAGER_REGISTER(f),4u,4u) || physical(MANAGER_REGISTER(f))!=physical(NATIVE_HOT_CONFIG.driver.manager_cell))
+            return context_reject(11u,0u,MANAGER_REGISTER(f),NATIVE_HOT_CONFIG.driver.manager_cell);
     } else if(!ram(f->pr,2u,2u) || physical(f->pr)!=physical(NATIVE_HOT_CONFIG.driver.completion_call)+4u)
         return context_reject(12u,0u,f->pr,NATIVE_HOT_CONFIG.driver.completion_call+4u);
     if(kui_vmu_native_passive_resume!=NATIVE_HOT_CONFIG.driver.resume)
@@ -2345,7 +2567,8 @@ static bool transfer_sdk_context_valid(unsigned bank,unsigned phase) {
     /* Recheck live selectors and the lock around an MDSTAR change or scoped
      * storage call. The full geometry proof belongs to this same IMASK15
      * scope; these operations cannot resume game code between witnesses. */
-    const uint32_t offsets[6]={0xfc0u,0x10b0u,0x10b4u,0x10b8u,0x10c4u,0x10f4u};
+    const uint32_t shift=kui_vmu_native_manager_shift(NATIVE_HOT_CONFIG.driver.family);
+    const uint32_t offsets[6]={0xfc0u-shift,0x10b0u-shift,0x10b4u-shift,0x10b8u-shift,0x10c4u-shift,0x10f4u-shift};
     const uint32_t values[6]={phase?0u:1u,state.source|UINT32_C(0xa0000000),
         bank^phase,bank^phase,0u,UINT32_C(0xa05f6c00)};
     uint32_t manager,lock,value;
@@ -2434,11 +2657,13 @@ static bool controller_layout_valid(void) {
         return controller_reject(0x24u,(index),(address),UINT32_MAX,(expected)); \
     if(value!=(expected)) return controller_reject(0x25u,(index),(address),value,(expected)); \
 } while(0)
-    CONTROLLER_EXPECT(0u,manager+0xfc4u,NATIVE_HOT_LIVE.tx);
-    CONTROLLER_EXPECT(1u,manager+0xfc8u,NATIVE_HOT_LIVE.rx);
-    CONTROLLER_EXPECT(2u,manager+0x10a8u,NATIVE_HOT_LIVE.tx);
-    CONTROLLER_EXPECT(3u,manager+0x10acu,NATIVE_HOT_LIVE.tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
-    CONTROLLER_EXPECT(4u,NATIVE_HOT_LIVE.gun,0u);
+    const uint32_t shift=kui_vmu_native_manager_shift(NATIVE_HOT_CONFIG.driver.family);
+    CONTROLLER_EXPECT(0u,manager+0xfc4u-shift,NATIVE_HOT_LIVE.tx);
+    CONTROLLER_EXPECT(1u,manager+0xfc8u-shift,NATIVE_HOT_LIVE.rx);
+    CONTROLLER_EXPECT(2u,manager+0x10a8u-shift,NATIVE_HOT_LIVE.tx);
+    CONTROLLER_EXPECT(3u,manager+0x10acu-shift,NATIVE_HOT_LIVE.tx+KUI_NATIVE_TX_STRIDE(NATIVE_HOT_LIVE.input_count));
+    if(kui_vmu_native_has_gun(NATIVE_HOT_CONFIG.driver.family))
+        CONTROLLER_EXPECT(4u,NATIVE_HOT_LIVE.gun,0u);
     for(unsigned i=0;i<2u;i++) {
         uint32_t address=i?NATIVE_HOT_LIVE.timer2:NATIVE_HOT_LIVE.timer1;
         if(!read_value(NULL,address,4u,&value))
@@ -2453,7 +2678,7 @@ static bool controller_layout_valid(void) {
     for(unsigned i=0;i<count;i++) {
         unsigned slot=i;
         if(!stopped) slot=controller_pair.bank*24u+((controller_pair.frames[i].header>>14)&3u)*6u;
-        CONTROLLER_EXPECT(32u+slot,manager+0xfe8u+slot*4u,NATIVE_HOT_CONFIG.runtime.rx_slots[slot]);
+        CONTROLLER_EXPECT(32u+slot,manager+0xfe8u-shift+slot*4u,NATIVE_HOT_CONFIG.runtime.rx_slots[slot]);
     }
 #undef CONTROLLER_EXPECT
     return true;
@@ -2473,7 +2698,7 @@ static bool controller_prepare(const struct kui_vmu_native_passive_frame *f) {
     controller_pair.count=controller_pair.nops=controller_pair.words=0u;
     controller_pair.source=state.source;controller_pair.parent=CONTROLLER_FRAMES;
     if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)) controller_pair.bank=0u;
-    else if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)+KUI_VMU_NATIVE_TX_BANK_BYTES) controller_pair.bank=1u;
+    else if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)+KUI_NATIVE_TX_STRIDE(NATIVE_HOT_CONFIG.layout.inputs)) controller_pair.bank=1u;
     else return false;
     unsigned at=0u,ports=0u;
     while(at<CONTROLLER_WORDS) {
@@ -2597,13 +2822,13 @@ static bool controller_complete(const struct kui_vmu_native_passive_frame *f) {
             if(command==9u) {
 #else
 #if KUI_TOY_TEST_BUILD
-            if((kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family)
+            if((kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family)
 #if KUI_NATIVE_TOY_CACHE_CAPTURE || KUI_NATIVE_TOY_MOVIE_CAPTURE
                 || reader_only()
 #endif
                ) && command==9u) {
 #else
-            if(kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) && command==9u) {
+            if(kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) && command==9u) {
 #endif
 #endif
                 uint32_t controls;
@@ -2690,7 +2915,8 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(!installed_hooks_valid()) fail(0x45u);
 #endif
-    if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) || f->r12!=1u) fail(2u);
+    if(!ram(MANAGER_REGISTER(f),4u,4u) || physical(MANAGER_REGISTER(f))!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) ||
+       kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u) fail(2u);
     if(!poll_lease_valid()) fail(3u);
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(kui_vmu_native_passive_resume!=NATIVE_HOT_CONFIG.driver.resume) {
@@ -2710,7 +2936,7 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
 #endif
     uint32_t source;
     if(!read_value(NULL,UINT32_C(0xa05f6c04),4u,&source) || source!=physical(source) ||
-       !ram(source,KUI_VMU_NATIVE_TX_BANK_BYTES,32u)) fail(4u);
+       !ram(source,KUI_NATIVE_TX_STRIDE(config.layout.inputs),32u)) fail(4u);
     state.source=source;
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     /* Finish may land between completed transfers, so no canceled capture
@@ -2840,21 +3066,21 @@ void kui_vmu_native_passive_complete(const struct kui_vmu_native_passive_frame *
          * not add optional masked PIO/CRC windows during discovery/polling.
          * Keep the early GETCOND opportunities and other drivers' established
          * scheduling. The private parent/header survives completion intact. */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             reader_cooperative_service();
 #endif
 #if KUI_TOY_CDDA_SURVEY
         /* Test 84 (SURVEY): the sound chip's survey after the reader's
          * service, under the same rule for the early SDK's drivers. */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             kui_toy_cdda_survey_heartbeat();
 #endif
 #if KUI_TOY_CDDA_CARD
         /* Test 85 (CARD): then the audio's consumer, under the same rule: it
          * asks the auxiliary for the play's sectors (src/loader/toy_cdda_card.c). */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             kui_toy_cdda_consumer_heartbeat();
 #endif

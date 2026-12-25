@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CASES = ('clean', 'partial', 'prefix-tail', 'crc-mismatch', 'maps', 'bad-map', 'bad-suspect',
          'baseline', 'baseline-corrupt', 'baseline-nontarget', 'audio-baseline', 'wrong-disc',
          'transient', 'invalid-transient', 'fatal', 'source-unstable', 'missing', 'no-identity', 'guard', 'state-range',
-         'state-cooked', 'absent', 'cancel', 'cd-audio', 'cd-mode2', 'cd-silence', 'cd-repeated')
+         'state-cooked', 'absent', 'cancel', 'cd-audio', 'cd-mode2', 'cd-silence', 'cd-constant-pcm', 'cd-repeated')
 
 def crc_record(i, start, count, data):
     tag = zlib.crc32(f'{i} {start} {count} 2352'.encode())
@@ -32,6 +32,7 @@ def fixture(folder, case):
     for i, start, control, count in tracks:
         data = b''.join((mode2_sector if case == 'cd-mode2' else sector)(fad, fad) for fad in range(start, start + count)) if control else bytes((j * 31 + i) & 255 for j in range(count * 2352))
         if case == "cd-silence":data=bytes(count*2352)
+        if case == "cd-constant-pcm":data=bytes((i,0))*(count*2352//2)
         if case == "cd-repeated":data=bytes(j&255 for j in range(2352))*count
         content.append(data)
         name = f'track{i:02d}.{"bin" if control else "raw"}'

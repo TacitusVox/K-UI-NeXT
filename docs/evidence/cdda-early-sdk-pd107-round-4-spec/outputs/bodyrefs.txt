@@ -1,0 +1,4 @@
+words naming the wrapper (entry included): 8c0102d4 names 8c0355a0
+MOVA into the wrapper or at the slot: none
+word loads (mov.w) reaching the slot: none
+branches reaching the slot: none

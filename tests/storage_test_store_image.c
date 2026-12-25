@@ -33,14 +33,16 @@ static void reset_media(void) {
 }
 static void mount(void) { reset_media(); assert(f_mount(&fs,"0:",1)==FR_OK); }
 static void refresh(void) { reset_media(); assert(kui_storage_test_load_history(&history,NULL)); }
-static void create(struct kui_storage_test_result *r) {
+static void create_driver(struct kui_storage_test_result *r, bool sci2) {
     memset(r,0,sizeof(*r)); kui_storage_test_defaults(&r->request);
     strcpy(r->request.card_label,"SD \"A\",\\test"); strcpy(r->metadata.build,"0123456789ab");
     r->metadata.transport=KUI_STORAGE_SCI; r->metadata.ui_hz=30;
+    r->metadata.sci2=sci2;
     r->metadata.music_playing=true; r->metadata.local_seconds=1790850000;
     assert(kui_storage_test_begin(r,NULL));
     assert(r->id && !r->saved && r->outcome==KUI_STORAGE_TEST_RUNNING);
 }
+static void create(struct kui_storage_test_result *r) { create_driver(r,false); }
 static void complete(struct kui_storage_test_result *r, unsigned outcome) {
     r->outcome=outcome; r->sample_count=1; r->elapsed_us=UINT64_C(100000000);
     r->written_bytes=r->verified_bytes=4*1048576u; r->cycles=1;
@@ -70,8 +72,10 @@ static void mutate(const char *path, unsigned mode) {
     mount(); assert(f_open(&f,path,FA_READ)==FR_OK);
     assert(f_read(&f,bytes,sizeof(bytes),&done)==FR_OK && done==sizeof(bytes)); assert(f_close(&f)==FR_OK);
     if(mode==0) bytes[30]^=1; /* Bad CRC. */
-    if(mode==1) { /* Valid CRC but an unknown enum must still be rejected. */
-        bytes[20]=99; uint32_t crc=kui_crc32(0,bytes,1532);
+    if(mode==1 || mode==3) { /* Valid CRC, invalid enum or missing driver marker. */
+        if(mode==1) bytes[20]=99;
+        else bytes[8]=2;
+        uint32_t crc=kui_crc32(0,bytes,1532);
         for(unsigned i=0;i<4;++i) bytes[1532+i]=(uint8_t)(crc>>(8*i));
     }
     write_file(path,bytes,mode==2?200:sizeof(bytes)); reset_media();
@@ -160,6 +164,28 @@ static void regular_tests(const char *folder) {
     export_file("0:/KUI/tests/t000202/result.bin",folder,"unprofiled.bin");
     create(&r); assert(r.id==203); with_profile(&r); complete(&r,KUI_STORAGE_TEST_PASSED);
     export_file("0:/KUI/tests/t000203/result.bin",folder,"profiled.bin");
+    /* A mismatched marker cannot create a result. The original baseline
+     * remains comparable with an equivalent recipe on the new driver. */
+    create_driver(&r,true); assert(r.id==204);
+    refresh(); assert(!history.rows[0].saved && history.rows[0].metadata.sci2);
+    r.outcome=KUI_STORAGE_TEST_STOPPED; r.metadata.sci2=false;
+    assert(!kui_storage_test_save(&r,NULL));
+    r.metadata.sci2=true; complete(&r,KUI_STORAGE_TEST_PASSED);
+    export_file("0:/KUI/tests/t000204/result.bin",folder,"sci2.bin");
+    export_file("0:/KUI/tests/t000204/result.json",folder,"sci2.json");
+    export_file("0:/KUI/tests/t000204/result.csv",folder,"sci2.csv");
+    refresh();
+    assert(history.rows[0].saved && history.rows[0].metadata.transport==KUI_STORAGE_SCI);
+    assert(history.rows[0].metadata.sci2 && !history.rows[1].metadata.sci2);
+    assert(history.baseline_valid && !history.baseline.metadata.sci2);
+    assert(kui_storage_test_comparable(&history.rows[0],&history.baseline));
+    assert(kui_storage_test_set_baseline(204,NULL));
+    refresh(); assert(history.baseline_valid && history.baseline.metadata.sci2);
+    mutate("0:/KUI/tests/t000203/result.bin",3);
+    refresh(); assert(!history.rows[1].saved && history.rows[1].outcome==KUI_STORAGE_TEST_FAILED);
+    r.metadata.transport=KUI_STORAGE_SCIF;
+    assert(!kui_storage_test_begin(&r,NULL) && !r.id);
+    create(&r); assert(r.id==205);
 }
 static void fault_tests(const char *kind) {
     struct kui_storage_test_result r;

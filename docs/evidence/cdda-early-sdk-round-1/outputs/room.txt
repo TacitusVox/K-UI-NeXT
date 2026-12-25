@@ -1,0 +1,46 @@
+Spec 3.11: the room. Builds in a clean worktree at c0f17b54 (build.sh): esdk-off = 87b0cf7e4123's bytes, esdk-ctl = the
+same source and label as the new reader with TOY_EARLY_SDK=0, esdk-new = the new reader. Stop rule: worker growth over
+1 KiB or stage growth over 4 KiB. Stage end = the stage's .bss start + size; worker free = share_layout.py's room.
+
+== esdk-off
+stage.bin 356796
+  .text      142000 at 8CE00060
+  .rodata    135960 at 8CE22B20
+  .bss       517096 at 8CE571C0
+  stage end 8CED55A8
+native-worker.bin 51840
+  .text       48976
+  .rodata      2744
+  .data          12
+  .bss        11200
+  .stack       1984
+  bss begins ac10ca80; stack bottom ac110840; 26 input sections
+  as linked: last object ends ac10f63c, aligned end ac10f640, free to the stack 4612 bytes; placement reproduces the map: yes
+== esdk-ctl
+stage.bin 356796
+  .text      142000 at 8CE00060
+  .rodata    135960 at 8CE22B20
+  .bss       517096 at 8CE571C0
+  stage end 8CED55A8
+native-worker.bin 51840
+  .text       48976
+  .rodata      2744
+  .data          12
+  .bss        11200
+  .stack       1984
+  bss begins ac10ca80; stack bottom ac110840; 26 input sections
+  as linked: last object ends ac10f63c, aligned end ac10f640, free to the stack 4612 bytes; placement reproduces the map: yes
+== esdk-new
+stage.bin 357864
+  .text      142288 at 8CE00060
+  .rodata    136740 at 8CE22C40
+  .bss       517096 at 8CE57600
+  stage end 8CED59E8
+native-worker.bin 52512
+  .text       49648
+  .rodata      2720
+  .data          16
+  .bss        11200
+  .stack       1984
+  bss begins ac10cd20; stack bottom ac110840; 26 input sections
+  as linked: last object ends ac10f8dc, aligned end ac10f8e0, free to the stack 3940 bytes; placement reproduces the map: yes

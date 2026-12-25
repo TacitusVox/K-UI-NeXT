@@ -24,6 +24,7 @@ static int sync_blocks(void *context){(void)context;return 0;}
 static const struct kui_media_ops media={NULL,blocks,read_blocks,write_blocks,sync_blocks};
 bool kui_sd_connect(void) {CHECK(!connected);connected=true;++sessions;kui_media_set(&media);return true;}
 void kui_sd_disconnect(void) {CHECK(connected);connected=false;}
+#include "disc_menu_storage.h"
 bool kui_mount(FATFS *mounted,kui_log_fn log) {
     CHECK(connected && log);return f_mount(mounted,"0:",1)==FR_OK;
 }
@@ -39,7 +40,11 @@ static void file_write(const char *path,const void *data,size_t bytes) {
     CHECK(f_write(&f,data,(UINT)bytes,&done)==FR_OK && done==bytes && f_close(&f)==FR_OK);
 }
 static bool load(bool *enabled) {
-    bool result=kui_disc_region_load(enabled,NULL,NULL);CHECK(!connected);return result;
+    bool launch=*enabled;unsigned before=writes;
+    bool result=kui_disc_region_menu_load(enabled,NULL,NULL);CHECK(!connected);
+    CHECK(kui_disc_region_load(&launch,NULL,NULL)==result && launch==*enabled);
+    CHECK(!connected && writes==before);
+    return result;
 }
 static bool save(bool enabled) {
     bool result=kui_disc_region_save(enabled,NULL,NULL);CHECK(!connected);return result;

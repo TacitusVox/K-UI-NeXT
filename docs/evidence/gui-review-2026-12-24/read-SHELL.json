@@ -1,0 +1,428 @@
+{
+ "overview": "K-UI's menus are one reducer plus one renderer, driven by the UI thread's loop in src/dreamcast/main.c:6776-7777. Each pass (about every 8-10 ms when idle, every 33 ms while a job runs, include/kui/ui_rate.h:44-54) it: reads the pad, turning the analog stick into D-pad bits (main.c:6419-6439); takes the lock and copies finished worker results into the shell through about 50 kui_shell_set_* functions (6787-7024); advances the Flow clock (7053); handles the L+R+Y screenshot chord (7057); adds auto-repeat for the four directions only, 250 ms then 80 ms by default (7060; src/apps/system_settings.c:29-40); then calls kui_shell_input (src/core/shell.c:3270-5523) on every pass, pressed or not (main.c:7067). The reducer returns one of 143 actions; worker_action maps it to a job number (6279-6416); main copies the request into *_pending variables and sets pending and busy (7166-7527). The single worker takes it (4419-4422; when idle it looks for work every 16 ms, 4535). The redraw decision follows (7729-7771).\n\nReducer order: video-mode trial; Games box-art results; Appearance pages (own handler, shell.c:3150); the B chain (3306-3744: Stop when busy, then about 25 confirm flags, then one parent per page, default Home); L/R change song on Home and Ripper; L writes a memory line to the log on most other pages (3760); while busy every other press is dropped (3763-3769); confirmations answer A; then a switch over 72 pages (3940-5521). Every page has a B route; I found no page without a way out.\n\nPage map (the on-screen legend is footer(), src/dreamcast/shell_draw.c:247-429). Home: eight apps, A open, Y volume, L/R song. Games: A opens a game (inspection, then straight to the launch page), B parent folder or Home, X favourite, Y next tab (All, Favorites, Recently played), L/R previous or next first letter, START Library options (11 rows: library, browse, box-art scan, tests, refresh, layout, search and filters, edit, identity, internet scan, artwork source). List: UP/DOWN rows across pages, LEFT/RIGHT a page of eight; Compact and Gallery are grids; Flow moves one row or eight. Launch page: A launch, Y options (START launches from there). File Manager: A open, X actions, Y new folder, R refresh, B parent, START Home; UP/DOWN only. Music: A play or open, LEFT/RIGHT page, Y stop, X clear cache, R refresh, L Audio CD. VMU lists: LEFT/RIGHT slot, START next page, A or X actions, R backups. Settings: 14 rows, LEFT/RIGHT change, A saves or opens, B discards. Keyboard: 43 keys, three layers, X backspace, Y layer, START done.\n\nSizes (host build; SH-4 slightly less). struct kui_shell is 149,536 bytes, static in main.c:159: VMU pages 33 KiB, Flow neighbour pages 25 KiB, File Manager 19 KiB, storage tests 14 KiB, the Games page 12.5 KiB, Updates 12 KiB. A Games row is 1,496 bytes (three 384-byte paths); a page of eight is 12,484; the 1,120-byte status block is embedded 13 times. main.c keeps a second, worker-side copy of nearly every view (201-516). All of struct kui_shell is hashed at each idle check (main.c:5946).\n\nThe three findings that matter most: the idle repaint skip never engages, so idle menus repaint all the time (SHELL-H1); looking at a card's save history changes the card the game launches with (SHELL-B2); and a page turn outside Flow costs a worker round trip, two repaints and a locked pad (SHELL-H2).",
+ "prior_work": [
+  "docs/evidence/t1-ui-census-2026-09-19.json (quoted in src/core/options.c:28-33): the only console measurement of what the UI thread costs. Build 8387322aa7e9, SCIF card: a free-running UI loop took 29-34% of the CPU, about 26 ms per redraw; SD reads 471.7 KiB/s free-running, 644.3 at 2 redraws a second, 676.5 with the UI quiet (+36.6% / +43.4%); SD writes 782.9 / 1122.2 / 1184.5. This is why busy screens are capped at 2 Hz. Idle screens were left uncapped.",
+  "docs/menu-controls.md: Settings > Controls. Repeat Normal 250/80 ms, Slow 400/120, Fast 180/50; deadzone 48, 32, 64; A saves, X restores, B keeps the draft; settings record version 4, 40 bytes. Matches the code (src/apps/system_settings.c:29-40; src/core/shell.c:4677-4687). No console result recorded.",
+  "docs/m15-shell-test.md: the first shell acceptance checklist (September). Console check requested, no result in the doc. Stale against the code in three places: Ripper R is now next song, not destination (shell.c:3755-3758); Diagnostics R opens Storage tests (5439-5442) and START opens the problem report page when idle, 'latest lines' only while busy (5433, 3767, 3219-3220); the system settings record is 40 bytes, not 32.",
+  "docs/gui-priority-fixes.md: seven GUI fixes on build 6dae1d88593d (stale VMU replies, delete page correction, delete report, read-only confirmation, repair-copy review, Verify stop text, settings save-failure text). 'Console confirmation is pending.' Host: 80 shell checks in each configuration. Memory span then 8,327,140 bytes, 61,468 below the limit.",
+  "docs/gui-quick-guides.md: 20 offline guides, opened through START > Scan from internet > Open manual or quick guide; previous scan took 68.276 s on the console. The linked GUI used 8,384,708 of 8,388,608 bytes: 3,900 left. 'Still needs a physical Dreamcast test.' Stale: it names /KUI/guides; the code reads 0:/KUI/assets/guides/ (src/apps/media_download.c:27), as docs/quick-guides-dec17.md and docs/gui-media-update.md:7 say.",
+  "docs/quick-guides-dec17.md: four more guides (24 books, 27 pages); host checks only. The lookup is a 24-entry linear table (src/apps/quick_guides.inc, media_download.c:282-294): nothing to speed up.",
+  "docs/recovery-menus-test.md: recovery dashboard (Continue, New, Options, Diagnostics), B back to the dashboard then Disc tools, Y details during recovery. Matches the code (shell.c:5280-5343, 3444-3453, 3764-3766). Console check requested, none recorded.",
+  "docs/games-flow.md: Flow layout: highlight moves at once, camera eases over 60 ms, 16 ms redraw deadline during motion, at most two neighbour pages cached, stale worker results fenced by epoch. 'Physical Dreamcast animation cadence, input response, SD-edge latency ... remain acceptance items.'",
+  "docs/games-favorites-recent.md: three tabs on Y, favourite on X, 128 activity records, 'Tab changes start at the first page of /Games'. Console acceptance pending.",
+  "docs/games-search-editing.md: search text up to 64 bytes, region and disc filters, letter buckets A-Z and #, all on the catalogue in RAM. docs/games-menu-performance.md: 'a reading of the current code, not a console measurement'; stage 1 built (one storage session, held page turns, background preparation); stage 2 (one continuous list, sort orders) not built.",
+  "docs/gui-save-safety.md:67 says the problem-report export records idle redraw checks, skipped draws and hash time for Home, Files and Flow (src/dreamcast/main.c:5927-5936). No such numbers are recorded in any doc, so the idle skip has never been confirmed on the console.",
+  "docs/sci2-shared-storage.md:22 and docs/sci2-music.md:114: GUI memory image 8,384,708 and 8,384,868 bytes within the 8 MiB limit. Any proposal that adds code or static data must fit a few kilobytes unless something is moved out (SHELL-H6)."
+ ],
+ "hotspots": [
+  {
+   "id": "SHELL-H1",
+   "title": "Idle menus repaint all the time: a clock inside the hashed state defeats the idle skip",
+   "where": "src/core/shell.c:1252; src/dreamcast/main.c:7053, 5946-5948, 6182-6203; include/kui/ui_rate.h:164-168",
+   "what_happens": "kui_shell_games_flow_tick stores the current millisecond in shell.games_flow_now on every pass of the main loop, on every page. draw_shell_frame hashes all of `shell` to decide whether the screen changed. The hash therefore differs at every idle check and kui_ui_frame_unchanged never returns true: each check repaints the whole frame (background, content, 614 KiB copy to video memory, wait for vertical blank, flip).",
+   "frequency": "Per idle check on every page: a new repaint starts 33-40 ms after the previous one finished (estimate: 13-17 repaints a second on the console).",
+   "cost_estimate": "Estimate. One repaint was measured at about 26 ms on the console in September (src/core/options.c:30). Cycle = 26 ms draw + up to 16.7 ms blank wait + 33-40 ms gap, so about 30-40% of the CPU repaints an unchanged screen. The recorded console effect of a free-running UI loop is the same size: UI thread 29-34% of the CPU, SD reads 471.7 KiB/s against 676.5 with the UI quiet (+43%). Background title, cover and prefetch reads in Games run while the menu is idle, so they pay this. With the skip working: about 1 repaint a second plus the hash checks (SHELL-H5). The pad is not read while a frame is painted, so a press can wait 26-43 ms before it is seen; with the skip working the pad is read every 8-10 ms.",
+   "evidence": "Read, and modelled on the host with the real shell.c and ui_rate.h (measurements 2 and 3): 2,000 idle checks in 80 s give 0 skipped as built, 1,920 skipped (1.0 repaint a second) with the clock left out. The renderer reads the clock in one place only, src/dreamcast/shell_draw.c:3337-3338, behind games_folder_turn. tests/test_ui_rate.c:184-230 tests the pure function with made-up numbers, never a real shell, so no test could notice.",
+   "proposal": "Hash everything except games_flow_now, and add the one value the renderer derives from it (games_folder_turn and 160 ms passed since games_folder_started). Move the shell part of the fingerprint into shell.c as kui_shell_fingerprint(const struct kui_shell *, struct kui_ui_fingerprint *) and call it from main.c in place of lines 5946-5948, so a host test can run 1,000 tick-plus-empty-input passes and require the value not to move, and require it to move after any press that changes state. Keep storing the clock every pass: flow_target and games_change_folder read it at input time (shell.c:1304, 1904). The owner can confirm the defect today with no new build: Diagnostics, START, A exports lines 'UI Home hash ... checks, ... skipped' (main.c:5927-5936); skipped will read 0.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/shell.c",
+    "include/kui/shell.h",
+    "src/dreamcast/main.c",
+    "tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The pixels of every painted frame are unchanged; only repaints of an identical screen stop, and the 1 s refresh and every forced repaint (input, published results, busy edges, motion) stay. If something on screen is fed neither through `shell`, the view nor a forced repaint, it would now lag by up to 1 s; I checked log lines, toasts, music fields, covers, preview frames and theme images and found none, but this needs the owner's eyes on Home, Music and Games.",
+   "tests": "tests/test_ui_rate.c (build/test-ui-rate), tests/test_shell.c (build/test-shell, make test-v3-medium), python3 tests/test_games_flow_dispatch.py. No drawing change, so the golden pages stay identical.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "SHELL-H2",
+   "title": "A page turn in List, Compact or Gallery costs a worker round trip, two full repaints and a locked pad",
+   "where": "src/core/shell.c:1972-1983, 4042-4055, 1869-1885, 3763-3769; src/dreamcast/main.c:7509-7510, 7733-7737, 7773, 4535; include/kui/ui_rate.h:19-23, 44-54; src/dreamcast/shell_draw.c:179, 258-261",
+   "what_happens": "Every LEFT/RIGHT, and every eighth UP/DOWN, returns KUI_SHELL_GAMES_LIST. main sets busy; the busy edge forces a repaint at once. That frame shows the same rows; only 'WORKING' in the header and 'B Stop safely' in the footer differ (2,922 pixels, measurement 9). The worker notices the job at its next 16 ms idle poll. main then sleeps 33 ms per pass while busy before it sees the rows, and repaints again. Presses made in between are dropped. Flow avoids all of this with two cached neighbour pages; those 25 KiB sit unused in the other three layouts.",
+   "frequency": "Per page turn.",
+   "cost_estimate": "Estimate: 26 ms first repaint + up to 20 ms until the worker wakes + the job + up to 40 ms busy poll + 26 ms second repaint, plus blank waits: about 90-120 ms per page even when the rows are already in RAM. The Fast repeat (50 ms) cannot be reached. A held RIGHT crosses the 125 pages of a 1,000-game list in about 11-15 s. Every turn flashes the header and footer text. The job time itself is in the Diagnostics log ('Games list: N ms', main.c:5066).",
+   "evidence": "Read; measurement 9 (first frame of a turn rendered with the real renderer).",
+   "proposal": "Step 1, small: for a Games list job younger than about 120 ms do not paint the busy-edge frame and poll every 8 ms; one repaint per turn, no flash. Step 2, medium: let List, Compact and Gallery use the Flow neighbour slots: key kui_shell_games_flow_needed, kui_shell_set_games_flow_rows and games_flow_idle_work on the page instead of on the Flow layout, and adopt a cached neighbour inside the reducer as shell.c:2010-2028 does, so a warm turn is one repaint and no job. While there, rotate an index among the three page buffers instead of the four 12.5 KiB copies at shell.c:2016-2022 and 1376-1379.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/shell.c",
+    "include/kui/shell.h",
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h",
+    "tests/test_shell.c",
+    "tests/test_ui_rate.c",
+    "tests/test_games_flow_dispatch.py"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium for step 2: the stale-reply fences (generation, epoch, root, group, query) must cover the new path, and Compact/Gallery tiles are published separately and must follow the adopted page. Low for step 1.",
+   "tests": "tests/test_shell.c (Games paging and Flow sections), python3 tests/test_games_flow_dispatch.py, tests/test_ui_rate.c, make test-games-library.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "SHELL-H3",
+   "title": "Every option toggle is a foreground save that locks the menu; one row starts a card read when the cursor merely passes",
+   "where": "src/core/shell.c:1757-1764, 4343-4360, 4379-4428, 1946-1961, 4153-4159, 3995, 3374-3397, 3763-3769; src/dreamcast/main.c:5257, 997-1003",
+   "what_happens": "LEFT/RIGHT/A on Background loading, CD music, encoding, speed, VMU slot or a RAM patch calls save_game_launch, job 76: an SD write with check. Until it ends the menu is busy: the next press is dropped, B is taken as Stop and does not go back, and two busy-edge repaints are painted. In Library options, moving the cursor onto 'Artwork source' starts a storage read (4155-4156); START resets the 'known' flag each visit (3995) and UP from the first row wraps straight onto that row (measurement 10, item 4).",
+   "frequency": "Per toggle; per cursor pass over the Artwork source row.",
+   "cost_estimate": "Estimate: 0.15-0.5 s of locked pad per toggle on the serial card (small file write, sync, read back) plus about 52 ms of repaints. Changing three options in a row loses presses.",
+   "evidence": "Read; the Artwork source wrap reproduced with the real reducer.",
+   "proposal": "Save these the way the layout already is (shell.c:1442-1457; main.c:3756-3793): the reducer changes RAM at once, the worker's idle pass writes the newest value, the result comes back through kui_shell_game_launch_saved. Write before a launch and when the image is left. Read the artwork source once when Library options opens, in idle time, not when the cursor arrives.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/shell.c",
+    "include/kui/shell.h",
+    "src/dreamcast/main.c",
+    "tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium-low. A power-off inside the delay loses the last toggle (a power-off during today's job does too). The launch does not depend on the file: the choices travel in the launch request (shell.c:1820-1847).",
+   "tests": "tests/test_shell.c (launch options sections), make test-v3-medium.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "SHELL-H4",
+   "title": "The remembered Games position is written to the card 0.75 s after every pause on a game",
+   "where": "src/dreamcast/main.c:7075-7079, 3794-3809, 4531; src/apps/games_selection.c:43-68; src/core/shell.c:1183-1190",
+   "what_happens": "Whenever the highlighted game changes, main arms a 750 ms deadline. The idle worker then reads both slot files, creates the other slot, writes 512 bytes, syncs, reopens and reads back. It cannot be cancelled, so a key that needs the worker (A to open the game, a page turn) waits for it.",
+   "frequency": "Once per rest of 0.75 s or more on a different game.",
+   "cost_estimate": "Estimate: 10-20 sector reads and 4-6 sector writes, 0.1-0.3 s on the serial card. The write starts 0.75 s after the cursor stops, about when a user who has found the game presses A, so it adds to 'open game'.",
+   "evidence": "Read.",
+   "proposal": "Lengthen the delay to about 5 s and also save when Games is left. The launch already forces a save (main.c:5301).",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. After a power cut within 5 s of the last move, the previous position comes back instead of the newest.",
+   "tests": "make test-games-library; python3 tests/test_games_flow_dispatch.py (idle scheduler block).",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "SHELL-H5",
+   "title": "Each idle check hashes all 149,536 bytes of menu state",
+   "where": "src/dreamcast/main.c:5944-5977 (5946-5948), 159; include/kui/shell.h:323-620",
+   "what_happens": "The fingerprint walks the whole struct in 32-bit words, although a page reads a small part of it. With Home or Games on screen it still hashes VMU pages (33 KiB), File Manager (19 KiB), storage tests (14 KiB), Updates (12 KiB) and, outside Flow, the Flow neighbour pages (25 KiB).",
+   "frequency": "Per idle check, about 25-30 a second, on every page.",
+   "cost_estimate": "Host: 186,929 instructions per check (callgrind, measurement 4), about 5.6 million a second, as much as 3-4 full repaints a second by the host counts. SH-4 estimate: 149,536 bytes are 4,673 cache lines, nine times the 16 KiB data cache, so every check is all misses and pushes the worker's and audio thread's data out: 1.5-3 ms per check, 4-9% of the CPU. Today this hides under the repaints of SHELL-H1; after that fix it is the main idle cost. The console already records the real figure: 'UI Home hash <us> / <checks>' in a problem report.",
+   "evidence": "Measured on the host; sizes from measurement 1.",
+   "proposal": "Two steps. Small: once SHELL-H1 is fixed, make the unforced check 10 a second instead of 30 (ui_rate.h:31, the 33 ms term). Changes that arrive without input or a publication (status text, song title) then show up to 100 ms later; cost falls to a third. Medium and exact: hash the small core plus only the blobs of the page family on screen, from a table of offset, size and pages kept beside the struct, and prove the table with a mutation test: for each golden page, scramble the excluded blobs and require a byte-identical frame. That leaves about 34 KiB on Home and Games (-77%).",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "include/kui/ui_rate.h",
+    "src/dreamcast/main.c",
+    "src/core/shell.c",
+    "include/kui/shell.h",
+    "tests/test_ui_rate.c",
+    "tests/render_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Small step: a 100 ms delay on unforced changes only. Exact step: if a page later reads a blob outside its family the screen can be stale until the 1 s refresh; the mutation test catches that for every rendered page. Home reads the Games page (shell_draw.c:489-495), so that blob stays in the core.",
+   "tests": "tests/test_ui_rate.c; the golden set at /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/golden/before for the mutation test.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "SHELL-H6",
+   "title": "146 KiB of menu state sits inside the 8 MiB link budget that has 3,900 bytes left",
+   "where": "src/dreamcast/main.c:159, 6672, 6551; include/kui/shell.h:323-620; tools/runtime_package.py:46; docs/gui-quick-guides.md:33",
+   "what_happens": "`static struct kui_shell shell` is zero-initialised static data. The runtime's memory size is the end of that data (runtime_package.py:46) and may not pass 8 MiB; the GUI stands at 8,384,708 of 8,388,608 bytes. The same RAM taken from the heap at start does not count. Inside the struct: 24 Games rows carry two usually empty 384-byte paths each (18.4 KiB); 13 embedded 1,120-byte status blocks (14.6 KiB); the storage-test history (12.3 KiB) duplicates main.c:312; the nightly build list is held twice (2 x 2,444).",
+   "frequency": "Per build: it is a link-time limit.",
+   "cost_estimate": "149,536 bytes (host; a little less on SH-4) of a budget with 3,900 bytes free. main.c:201-516 holds about as much again in worker-side copies. This blocks any feature that adds code or static data.",
+   "evidence": "Sizes measured (measurement 1); limit read in tools/runtime_package.py and include/kui/runtime.h:10.",
+   "proposal": "Allocate the shell once before its first use and keep the name: `static struct kui_shell *shell_ptr;` with `#define shell (*shell_ptr)`. Same RAM, 146 KiB more link room, no other source change (sizeof(shell) and &shell keep working). It must happen before the first pad read, which uses shell.system_saved (main.c:6551, 6426), not only before kui_shell_init at 6672. Later, optionally: borrow the storage-test history from the worker's copy the way update.changes is borrowed (shell.h:114-116), and drop the second nightly list.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low, but it adds one allocation to startup: needs the owner's word. No change to splash or chime timing is expected (static data is cleared at boot either way). An allocation failure at start must stop with a message.",
+   "tests": "tests that lift blocks out of main.c declare their own `shell` (tests/test_games_flow_dispatch.py:53) and keep compiling; the SH-4 build's memory figure is the proof.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "SHELL-H7",
+   "title": "Favourite toggle: card write, prefetch thrown away and a relist, all with the pad locked",
+   "where": "src/core/shell.c:3999-4013; src/dreamcast/main.c:5013-5015, 5028-5035",
+   "what_happens": "X starts job 109: write the activity file, reset the background prefetch state, then find the row again by name and reload the page, busy throughout.",
+   "frequency": "Per X press.",
+   "cost_estimate": "Estimate: 0.3-0.6 s locked on the serial card; the neighbour pages' prepared titles and covers are fetched again afterwards.",
+   "evidence": "Read.",
+   "proposal": "Flip the star in the row at once, save in idle time (as SHELL-H3), keep the prefetch state (the order of All does not change), and reload only in the Favorites tab where the row must disappear.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/shell.c",
+    "src/dreamcast/main.c",
+    "tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium-low: a failed save must put the star back and say so, as today's message does.",
+   "tests": "tests/test_shell.c (favourites), make test-games-library.",
+   "gain": "low",
+   "effort": "medium"
+  },
+  {
+   "id": "SHELL-H8",
+   "title": "Selection bookkeeping runs on every poll, not on every change",
+   "where": "src/dreamcast/main.c:7067, 7075-7079, 7535-7543; src/core/shell.c:3275, 1183-1190, 1515-1529; src/core/games_selection.c:12-20",
+   "what_happens": "The reducer runs on every pass. On the Games page it rebuilds the remembered selection with two snprintf calls and a path normalisation. main then validates and compares it again (three more normalisations), rebuilds a 948-byte artwork key and copies a 1,496-byte row. All of it under the global lock, which the worker also needs to publish.",
+   "frequency": "Per poll, about 100 a second on the Games page.",
+   "cost_estimate": "Host: 4,113 + 8,992 + 1,629 = 14,734 instructions per poll (callgrind, measurement 4), about 1.5 million a second, the cost of one extra repaint every second. Estimate 1-3% of the CPU.",
+   "evidence": "Measured on the host.",
+   "proposal": "Do the work when something changed: keep the page, row and a listing counter last remembered and return early when they match; in main compare selections only when that counter moved. The reducer must still run every pass (the disc auto-launch at shell.c:3770-3771 depends on it).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/shell.c",
+    "include/kui/shell.h",
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low: a missed change would leave the saved position one move behind.",
+   "tests": "tests/test_shell.c (remembered selection), python3 tests/test_games_flow_dispatch.py.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "SHELL-H9",
+   "title": "[TOOLS] File Manager reads the whole folder again for every eight rows scrolled",
+   "where": "src/apps/files.c:131-229 (loop 165-201); request from src/core/shell.c:2260-2279",
+   "what_happens": "Each chunk request walks every directory entry and keeps the eight names after the anchor. Scrolling a folder is therefore quadratic.",
+   "frequency": "Per eight rows scrolled in File Manager or a picker.",
+   "cost_estimate": "Estimate for /Games with 1,000 folders: 100-160 KiB of directory per chunk, 0.3-0.6 s each on the serial card, 125 chunks to reach the end.",
+   "evidence": "Read only.",
+   "proposal": "For the TOOLS review: keep the sorted names of the open folder, or return several chunks per pass.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/files.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Not assessed here.",
+   "tests": "File Manager image tests named in docs/gui-priority-fixes.md.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "SHELL-H10",
+   "title": "[STORE] Every menu job waits on two polling sleeps",
+   "where": "src/dreamcast/main.c:4535 (worker sleeps 16 ms between looks at `pending`), 7773 with include/kui/ui_rate.h:44-54 (UI sleeps 33 ms per pass while busy)",
+   "what_happens": "A job set by a key press is noticed by the worker at its next poll, and its result by the UI at its next busy poll, however short the job is.",
+   "frequency": "Per menu job.",
+   "cost_estimate": "Estimate: up to 20 ms + 40 ms (KOS wakes sleepers on its 10 ms tick), about 30 ms on average, added to every short job.",
+   "evidence": "Read (KOS scheduler in .deps/kos/kernel/thread/thread.c:690-692, 812-828).",
+   "proposal": "For the STORE review: wake the worker with a semaphore when `pending` is set, and poll at 8 ms while a job is young.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Not assessed here.",
+   "tests": "tests/test_ui_rate.c.",
+   "gain": "medium",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "SHELL-B1",
+   "title": "The idle repaint skip can never trigger",
+   "where": "src/core/shell.c:1252; src/dreamcast/main.c:7053, 5946-5948, 6193-6203",
+   "detail": "Same defect as SHELL-H1, listed here because it is a correctness fault in a finished feature. Every pass stores the clock in shell.games_flow_now; the idle fingerprint hashes all of `shell`; kui_ui_frame_unchanged compares fingerprints, so it is always false. Host model with the real reducer: 0 of 2,000 idle checks skipped on Home and on Settings; 1,920 skipped when the clock is left out. The export line 'UI Home hash ... skipped' on the owner's console will read 0 skipped.",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "As in SHELL-H1: leave games_flow_now out of the fingerprint, add the folder-turn boolean derived from it, and test it against a real shell."
+  },
+  {
+   "id": "SHELL-B2",
+   "title": "Looking at a card's save history changes the card the next launch uses",
+   "where": "src/core/shell.c:4300-4304, 3471-3474, 263-297; src/dreamcast/main.c:7384; src/apps/games_retail.c:2219-2223",
+   "detail": "On 'Choose virtual VMU card', START opens Save history for the highlighted card by calling kui_vmu_game_info_choose straight into s->games_vmu_selection, which is the launch selection. B, B returns to Options. Options still shows 'Saving: <default card>' because games_vmu_label is not updated, and the launch then carries the browsed card: main copies shell.games_vmu_selection into the launch request and games_retail.c prepares exactly that card when it is marked selected. Reproduced with the real reducer (measurement 6): default pair 11; after START on the second card and B, B the launch request holds pair 22 while the label still names the default. R (card actions) on the same page uses a local copy and has no such effect (4286-4297). Result: the game runs on, and saves to, a card the user did not choose. Nothing is deleted, but saves seem to vanish until the card is switched back.",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "Build the history request from a local selection, as R does, and leave games_vmu_selection alone unless a restore succeeded (shell.c:2784 already handles that case). Add a test: history on a non-default card, back out, launch, expect the default pair."
+  },
+  {
+   "id": "SHELL-B3",
+   "title": "B while a Games page is loading leaves an empty list",
+   "where": "src/core/shell.c:3374-3397 (only folder turns are restored, 3375), 1907-1918, 1363-1418; src/dreamcast/main.c:4689-4699, 5054-5072, 4321-4326",
+   "detail": "Any Games list job (page turn outside Flow, tab change, letter jump, favourite, first open) makes the menu busy, and B then means Stop. The worker answers a stopped job with an empty page ('Games browse stopped.'), which passes games_reply_matches and replaces the rows. Reproduced with the real reducer and renderer (measurement 7): on page 4 of 125, RIGHT then B gives 0 rows, 'No selectable disc images or folders in this view.', and a footer that still offers 'A Open ... X Favorite'. RIGHT, DOWN and A do nothing; only LEFT (not on page 1), Y, START or B bring rows back. Every page turn is a job of about 0.1 s (SHELL-H2) and a favourite or first open takes longer, so a quick B lands in that window. Flow's cold edge is already protected (shell.c:1369-1375).",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Keep the rows when a list job is stopped: in the busy B branch restore the shown page and selection and bump games_generation for page turns, as games_cancel_folder does for folders; for other list jobs treat an empty stopped reply like the Flow cold-edge case (keep rows, show the message)."
+  },
+  {
+   "id": "SHELL-B4",
+   "title": "'A Launch' is ignored without a word while the virtual-VMU check runs, and for good after it fails",
+   "where": "src/core/shell.c:1796-1805, 4277-4278, 1607-1614, 229-239; src/dreamcast/shell_draw.c:3830-3856, 415-416; src/dreamcast/main.c:3867-3887",
+   "detail": "The launch page opens and at once asks the idle worker for the game's cards (card reads: preference, assignments, card headers). Until that returns, A reaches games_launch_choice, which writes 'Checking virtual VMU cards; please wait.' into games_launch_notice and returns no action. The launch page never draws that notice; only the Options page does. If the lookup failed (product set, not known), A is refused every time, again with the reason shown only on Options. Reproduced with the real reducer and renderer (measurement 5): the 16 texts on screen are identical before and after the press and the footer still says 'A Launch'. The length of the window on the console is an estimate: 0.2-1 s after the page appears, which is when a practised user presses A.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Draw games_launch_notice on the launch page in place of 'Y opens saved game options.' when it is set. Better, also remember the A and let the card result start the launch, as kui_shell_games_detail_arrived already continues after the inspection (shell.c:1607-1614); B cancels the pending launch; several cards with no default still open the picker."
+  },
+  {
+   "id": "SHELL-B5",
+   "title": "Holding B while a direction repeats sends Back again and again",
+   "where": "src/dreamcast/main.c:7060-7063; include/kui/ui_rate.h:91-99",
+   "detail": "Line 7063 adds B whenever `pressed` is non-zero and B is down, but by then `pressed` also holds auto-repeat steps. With B held, every repeat (80 ms) becomes B plus a direction and the B chain runs each time. Model with the real functions (measurement 10, item 6): B and DOWN held for one second make 11 Back steps, from /Games/A/B/C to Home. On the way it would also discard a Settings draft. Trigger: the stick or D-pad is still held when B is pressed.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Add B only when this poll has a real new press (buttons & ~previous), not a repeat step."
+  },
+  {
+   "id": "SHELL-B6",
+   "title": "A pressed in the same poll as a repeat step acts on the row after the move",
+   "where": "src/dreamcast/main.c:7060; src/core/shell.c:4056-4063 (same shape at 3946-3947, 4467-4468, 4626 with 4672)",
+   "detail": "The reducer moves the cursor, then tests A. When a held direction's repeat and an A press fall in one poll, the row the user never saw highlighted is opened. Reproduced (measurement 10, item 1): 'Game 2' highlighted, DOWN plus A opens 'Game 3'. Chance per A press while a direction is held is about the poll time over the repeat interval: 10 of 80 ms, more while frames are being painted. Destructive actions have confirmations, so the harm is a wrong game or row opened.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "In main.c, when an action button arrives as a new press, drop repeat-made directions for that poll. Real simultaneous presses stay as they are."
+  },
+  {
+   "id": "SHELL-B7",
+   "title": "Games messages without the notice flag are never drawn in Flow and are hidden behind hints in the other layouts",
+   "where": "src/core/shell.c:4066-4069, 4108; src/dreamcast/main.c:5046-5048; src/dreamcast/shell_draw.c:3384-3387, 3462-3465",
+   "detail": "Reproduced (measurement 8): A on a row the shell disabled sets 'This entry cannot be opened; check its name and path.' It is drawn in List when a box-art folder exists, not in List without one ('No box art yet: press START, then Scan box art.' wins) and not in Flow, where only messages with activity_notice are shown. By the same rule 'Library refresh incomplete. Check storage.' after Refresh library is not shown in Flow, nor in other layouts when the selected row is a disc set or a paired game (that part read, not run).",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Set activity_notice at those three places, or let both views prefer any non-empty message over the fixed hints."
+  },
+  {
+   "id": "SHELL-B8",
+   "title": "Library options shows one old notice under every row",
+   "where": "src/core/shell.c:4175, 3887, 2957, 3994; src/dreamcast/shell_draw.c:3676-3683",
+   "detail": "'Select a game first.' or the identity result stays in games_activity_notice and replaces each row's description until START is pressed again from the Games list. Reproduced (measurement 10, item 5).",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Clear it on UP/DOWN in Library options, or show it only on the row that produced it."
+  }
+ ],
+ "utility": [
+  {
+   "id": "SHELL-U1",
+   "title": "Tabs should keep their place",
+   "detail": "Y always reloads /Games at page 1 row 1 (reproduced, measurement 10 item 3). From 'S' in All games, one look at Favorites and back (three Y presses) lands on the first row again. Keep one remembered game name per tab (three names of 128 bytes) and seek to it, as folders already do with games_recent (shell.h:435, shell.c:4083-4087). Y could also show the next tab's name in the legend.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/core/shell.c:4014-4019; docs/games-favorites-recent.md:8"
+  },
+  {
+   "id": "SHELL-U2",
+   "title": "Search in a few presses, and one press to clear it",
+   "detail": "Today: START, DOWN six times, A, A, type, START, DOWN three times, A: thirteen presses plus typing. The cursor always restarts on 'Game library', and 'Developer tests' sits above 'Search and filters'. Clearing a filter needs the same trip. Proposal: put Search first (or remember the last row), let DONE on the keyboard apply at once, and let B on the Games list clear an active filter before it goes back. The header already shows 'Filter:'.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/core/shell.c:3992-3997, 4222-4245, 2973-2984; src/dreamcast/shell_draw.c:3652-3653"
+  },
+  {
+   "id": "SHELL-U3",
+   "title": "Manual, guide and preview one press from the game",
+   "detail": "Opening a game's manual is START, UP, UP, A, UP three times, A: eight presses, and the first UP starts the artwork-source card read of SHELL-H3. X and START are unused on the launch page. Offer 'X Manual' there (and a preview key); the reducer already has the actions KUI_SHELL_MEDIA_OPEN_MANUAL and KUI_SHELL_MEDIA_PLAY_PREVIEW and the highlighted row is still held.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/core/shell.c:4166-4172, 2883-2936, 4277-4283; docs/gui-quick-guides.md:12"
+  },
+  {
+   "id": "SHELL-U4",
+   "title": "Reach any part of a 1,000-game list: real wrap-around and hold to accelerate",
+   "detail": "UP on the very first row jumps to the bottom of page 1, and DOWN on the last row to the top of the last page (reproduced, measurement 10 item 2); Flow stops dead at both ends. Make UP at the top go to the last game and DOWN at the end to the first in every layout (the total is known, include/kui/games.h:43-44). After about 1.5 s of holding UP or DOWN, step by a page. There is no acceleration today: repeat is a fixed 80 ms (50 ms Fast), so 1,000 rows take 50-80 s row by row.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "src/core/shell.c:4049-4056, 3055-3063, 1998-2004; include/kui/ui_rate.h:91-99"
+  },
+  {
+   "id": "SHELL-U5",
+   "title": "Settings: a Save that works from any row",
+   "detail": "A saves only while the cursor is on a value row. On Clock, Defaults, System tools, Controls, Updates and Appearance, A opens that page instead, and B discards a changed draft without asking. So: change the volume, move down to Appearance, look, come back, press B, and the volume change is gone. Add START as Save on Settings and Controls, and ask before discarding a changed draft.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:4625-4676, 3734-3737; src/dreamcast/shell_draw.c:222-231"
+  },
+  {
+   "id": "SHELL-U6",
+   "title": "Keyboard: hold X to delete, clear all, edit in the middle",
+   "detail": "Only the D-pad repeats, so replacing a name means one X press per character; Rename pre-fills the old name (shell.c:2306), so a 32-character folder name is 32 presses. Text can only be appended. L and R do nothing useful here (L writes a memory line to the log, shell.c:3760). Repeat X while held; give R 'clear' and L/R a text cursor, or similar.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:3025-3049, 2628-2637; src/dreamcast/main.c:6781-6782"
+  },
+  {
+   "id": "SHELL-U7",
+   "title": "One meaning per button across pages",
+   "detail": "Refresh is X on Clock, VMU tools, disc options, Games edit, Wi-Fi, Updates, Disc cards, Appearance, storage history and backups (shell.c:4690, 4716, 5166, 4248, 2724, 5098, 5134, 3194, 5519, 4934); R in File Manager, Music and Audio CD (2408, 5219, 5205); Y in the VMU collection and save history (4967, 4265); A on the VMU and VMU image pages (5419, 5014). Paging is LEFT/RIGHT in Games, Music, Destination, Updates and Disc cards (4042-4048, 5235-5239, 4587-4591, 5122-5124, 5155-5157) but START on the four VMU lists (5422, 4942, 4970, 5021), where LEFT/RIGHT change the slot or target instead (5407-5411, 4923-4926). START is Home in File Manager, Music and Audio CD (2407, 5216, 5203) and something different on a dozen other pages. Suggest: X refresh, LEFT/RIGHT page, everywhere they are free.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/core/shell.c (lines in the detail); legend in src/dreamcast/shell_draw.c:247-429"
+  },
+  {
+   "id": "SHELL-U8",
+   "title": "Page and end jumps in File Manager, pickers and VMU lists",
+   "detail": "File Manager and its pickers move one row at a time with UP/DOWN and nothing else; LEFT, RIGHT and L are unused there. VMU lists page forward only, with START. Add LEFT/RIGHT for one screen and L/R for first and last. In a folder of 1,000 entries this is the difference between minutes and seconds, together with SHELL-H9.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:2260-2279, 2406-2418, 701-718, 5422-5429"
+  },
+  {
+   "id": "SHELL-U9",
+   "title": "Analog stick: one direction at a time",
+   "detail": "The two stick axes are tested separately, so a slightly diagonal push sends DOWN and RIGHT together, and a wobble adds a fresh LEFT or RIGHT press while scrolling. In the Games list that is a page turn, in Settings a changed value on the row just reached, on the VMU page a slot change with a card read. Use only the larger axis for the stick; leave the D-pad as it is.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:6424-6431; src/core/shell.c:4042-4048, 4626-4641, 5407-5411"
+  },
+  {
+   "id": "SHELL-U10",
+   "title": "Continue the last game from Home",
+   "detail": "Home already shows 'Last highlighted' for Games. Getting back into that game is A, wait for the list, A, wait for the inspection, A. Offer one key on Home (X is free) that opens that game's launch page directly, or the first entry of Recently played.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/core/shell.c:3962-3989; src/dreamcast/shell_draw.c:489-495"
+  },
+  {
+   "id": "SHELL-U11",
+   "title": "Legends that hide or mislead",
+   "detail": "Games footer never mentions LEFT/RIGHT page; only Flow has a hint line (shell_draw.c:375-378, 3387). VMU page: 'A Open' and 'X Actions' do the same thing, and unlisted L opens the actions with Delete already highlighted (shell.c:5399-5405). System tools: unlisted X and Y start the flash and BIOS backups at once (5352-5353). GD Play: unlisted R saves the log (5200). Settings: unlisted X skips the song (4674). 'Verify a saved dump' from Disc tools cannot leave the destination folder and typing a path is disabled there (3711-3714, 4558). B at the card root of the destination picker does nothing (3721-3727), and START from a picker opened in Advanced returns to the Ripper, not Advanced (4553-4554). L writes a memory line to the log on most pages (3760): fine for testing, odd for a release.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/dreamcast/shell_draw.c:247-429; src/core/shell.c (lines in the detail)"
+  },
+  {
+   "id": "SHELL-U12",
+   "title": "[SCAN] Sort orders",
+   "detail": "The list has one order (title) plus the three tabs. Sorting by region or by date added was planned in stage 2 and never built. One line for the SCAN review; the reducer side is a small addition next to the tab key.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "docs/games-menu-performance.md:86; src/core/shell.c:4014-4019"
+  }
+ ],
+ "measurements": [
+  "All measurements are host runs (x86-64) of the real src/core/shell.c, include/kui/ui_rate.h and, where a screen is involved, src/dreamcast/shell_draw.c and shell_font.c, compiled out of tree with cc. Sources and binaries are in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/. They are relative evidence, never console timings. The repository was not modified (git status clean).",
+  "1. Sizes (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/members.c and types.c, offsetof and sizeof per member): struct kui_shell 149,536 bytes, 416 members. By feature: VMU browser, backups, collection, card, image, import 33,434; Flow neighbour pages 25,063; File Manager 18,958; storage tests 13,752; current Games page 12,484; Updates 11,952; VMU wizard 6,767; other Games state 5,854; disc cards 5,843; per-game cards and history 4,831; network 3,196; ripper and recovery 3,129; music 2,513; everything else under 1,700. Types: kui_games_entry 1,496; kui_games_page 12,484; kui_app_status 1,120; kui_vmu_view 2,984; kui_storage_test_history 12,304; kui_shell_update_view 7,528; kui_shell_view 800. 72 pages, 143 actions. No SH-4 compiler is installed here, so the 32-bit size was not measured.",
+  "2. Idle model as built (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/idle_fp.c): 10,000 passes of 8 ms, each calling kui_shell_games_flow_tick and kui_shell_input with no buttons as main.c does, hashing `shell` as main.c:5946-5948 does when a check is due. Home: 2,000 checks, 0 skipped, 2,000 repaints. Settings: the same. Without the per-pass tick: 1,920 skipped, 80 repaints.",
+  "3. Idle model with the proposed fingerprint (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/idle_fp2.c): clock field left out, folder-turn boolean added, tick still running every pass. Home: 1,920 of 2,000 checks skipped, 1.0 repaint a second. Settings with one key press every 2 s: 1,920 skipped, 81 repaints.",
+  "4. Instruction counts with valgrind --tool=callgrind --toggle-collect=<function> on an -O2 build (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/percall.c), Games page with eight rows: one fingerprint of struct kui_shell 186,929 instructions (5 per 32-bit word); one reducer call with no buttons 4,113; main's selection fetch and compare 8,992; artwork key rebuild and compare 1,629; one DOWN in List about 1,000; one DOWN in Flow 4,029 on average including the eight-row boundary. Byte copies are single instructions on this host, so the Flow figure understates its four 12.5 KiB copies.",
+  "5. Launch page (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/launch_silent.c): game opened through the real reducer, detail installed, launch page reached with the card check pending. A returns action 0 and sets the notice; the 16 texts drawn by kui_shell_draw are identical before and after. After a failed card result, A again returns 0 and the reason is not among the drawn texts.",
+  "6. Save history (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/history_selects.c): two cards, default pair 11. Options, card picker, DOWN, START (history), result installed, B, B. Selection pair is now 22; the label shown on Options still reads the default card; START returns the launch action.",
+  "7. Stop during a page turn (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/stop_blank.c): List page 4, RIGHT, then B with busy set returns Stop; the stopped reply main.c publishes is accepted; 0 rows; screen shows 'No selectable disc images or folders in this view.' and 'Games browse stopped.'; RIGHT, DOWN and A return no action; LEFT reloads page 4.",
+  "8. Disabled row (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/disabled_row.c): the refusal text is drawn in List with a box-art folder; not drawn in List without one; not drawn in Flow.",
+  "9. First frame of a List page turn (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/turn_flash.c): compared with the idle page, 2,922 of 307,200 pixels differ; the only text differences are 'WORKING' for 'by TacitusVox / READY' and 'B Stop safely' for the control legend.",
+  "10. Reducer checks (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/misc_checks.c): (1) DOWN plus A with 'Game 2' highlighted opens 'Game 3'; (2) UP on the first row of page 1 goes to row 8 of page 1, DOWN on the last row of page 125 goes to row 1 of page 125; (3) Y on page 61 row 6 gives page 1 row 1 with no seek name; (4) UP from the first row of Library options lands on Artwork source and returns the storage read action; (5) 'Select a game first.' is still the notice after moving to another row; (6) B and DOWN held for 1 s with main.c's repeat logic give 11 Back steps.",
+  "11. Baseline: tests/test_shell.c built out of tree with the Makefile's flags and sanitizers passes on d4db8232 (binary /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL/test-shell). No proposal was implemented or tested against it."
+ ],
+ "not_reviewed": [
+  "No console run: every SH-4 cost above is an estimate. The one console figure used (26 ms per redraw, 29-34% CPU, SD read rates) is from September on the SCIF transport and an older renderer; today's repaint time on the SCI2 card is not known.",
+  "The reducer branches for VMU wizard, collection, card, image, import and physical VMU actions (src/core/shell.c:603-1066, 4712-5027, 5368-5431) were read once and not exercised. They belong to TOOLS.",
+  "The Updates reducer (shell.c:409-591, 3316-3361, 5028-5130) was read but not checked for defects; it is NET's area and the updater is sensitive. The duplicate nightly list is noted only as a size.",
+  "Recovery, ripper and destination branches were read; only the picker dead ends in SHELL-U11 were examined. Appearance pages (shell.c:3064-3218) were read, not exercised.",
+  "src/core/options.c: only skimmed. It is the bench.cfg parser, not on any menu path; no finding. src/core/settings.c and src/apps/system_settings.c: read in full, no defect found.",
+  "The worker side of each action (main.c:4412-5800) was read only where a finding needed it: Games list, launch settings save, selection save, card lookup, cancelled-before-start handling.",
+  "Page bodies in src/dreamcast/shell_draw.c were read for the footer, Home, Games, launch, options, network and library pages. Hint texts inside the other page bodies were not checked against the reducer.",
+  "Whether small saves are slow on a nearly full exFAT card (free-cluster search) was not examined; it would change the estimates in SHELL-H3, H4 and H7. For STORE.",
+  "tests/test_shell.c was run as a baseline only; I did not read all 8,000 lines to list which assertions each proposal would change. The wrap, tab-reset and busy-lock behaviours are probably asserted there.",
+  "No patch was written or built for any proposal, by instruction. The page-family table of SHELL-H5 and the neighbour-page reuse of SHELL-H2 are designs, not measured changes."
+ ]
+}

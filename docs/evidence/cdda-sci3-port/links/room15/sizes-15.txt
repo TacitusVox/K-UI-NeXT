@@ -1,0 +1,61 @@
+program                              code   bss  free    bss end  stack bot
+std New today                       15868   128     0   8c007e80   8c007e80
+std New SCI3 sketch                 14220   128  1632   8c007820   8c007e80
+std Legacy today                    15124   128     0   8c007ba0   8c007ba0
+std Legacy SCI3                     13768   128  1344   8c007660   8c007ba0
+exp New today                       15868   128     0   8c007e80   8c007e80
+exp New SCI3 sketch                 14220   128  1632   8c007820   8c007e80
+exp Legacy today                    15124   128     0   8c007ba0   8c007ba0
+exp Legacy SCI3                     13768   128  1344   8c007660   8c007ba0
+cart New today                      15868   128     0   8c007e80   8c007e80
+cart New SCI3 sketch                14220   128  1632   8c007820   8c007e80
+cart Legacy today                   15124   128     0   8c007ba0   8c007ba0
+cart Legacy SCI3                    13768   128  1344   8c007660   8c007ba0
+D New today                         15868   128     0   8c007e80   8c007e80
+D New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+D Legacy today                      15124   128     0   8c007ba0   8c007ba0
+D Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+F New today                         15868   128     0   8c007e80   8c007e80
+F New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+F Legacy today                      15124   128     0   8c007ba0   8c007ba0
+F Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+G New today                         15868   128     0   8c007e80   8c007e80
+G New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+G Legacy today                      15124   128     0   8c007ba0   8c007ba0
+G Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+H New today                         15868   128     0   8c007e80   8c007e80
+H New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+H Legacy today                      15124   128     0   8c007ba0   8c007ba0
+H Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+I New today                         15868   128     0   8c007e80   8c007e80
+I New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+I Legacy today                      15124   128     0   8c007ba0   8c007ba0
+I Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+C New today                         15868   128     0   8c007e80   8c007e80
+C New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+C Legacy today                      15124   128     0   8c007ba0   8c007ba0
+C Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+J New today                         15868   128     0   8c007e80   8c007e80
+J New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+J Legacy today                      15124   128     0   8c007ba0   8c007ba0
+J Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+L New today                         15868   128     0   8c007e80   8c007e80
+L New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+L Legacy today                      15124   128     0   8c007ba0   8c007ba0
+L Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+V New today                         15868   128     0   8c007e80   8c007e80
+V New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+V Legacy today                      15124   128     0   8c007ba0   8c007ba0
+V Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+M New today                         15868   128     0   8c007e80   8c007e80
+M New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+M Legacy today                      15124   128     0   8c007ba0   8c007ba0
+M Legacy SCI3                       13768   128  1344   8c007660   8c007ba0
+V2 New today                        15868   128     0   8c007e80   8c007e80
+V2 New SCI3 sketch                  14220   128  1632   8c007820   8c007e80
+V2 Legacy today                     15124   128     0   8c007ba0   8c007ba0
+V2 Legacy SCI3                      13768   128  1344   8c007660   8c007ba0
+S New today                         15868   128     0   8c007e80   8c007e80
+S New SCI3 sketch                   14220   128  1632   8c007820   8c007e80
+S Legacy today                      15124   128     0   8c007ba0   8c007ba0
+S Legacy SCI3                       13768   128  1344   8c007660   8c007ba0

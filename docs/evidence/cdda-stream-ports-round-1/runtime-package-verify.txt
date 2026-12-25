@@ -1,0 +1,9 @@
+$ python3 tools/runtime_package.py verify docs/evidence/cdda-stream-ports-round-1/retail-native-cdda-87b0cf7e4123.kui
+{
+  "format": 1,
+  "build": "87b0cf7e4123",
+  "payload_bytes": 364988,
+  "memory_bytes": 364988,
+  "crc32": "941d4d47"
+}
+rc=0

@@ -1,0 +1,4 @@
+DIFF ./dc/src/dreamcast/sci2_session.o
+DIFF ./dc/src/experimental/sci2/card.o
+DIFF ./dc/src/experimental/sci2/reader.o
+DIFF ./dc/src/experimental/sci2/sh4.o

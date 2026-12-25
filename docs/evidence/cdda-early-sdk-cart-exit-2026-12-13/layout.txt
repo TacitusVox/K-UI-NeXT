@@ -1,0 +1,24 @@
+MK-51007 CART RACING: 24 tracks, 3 data, 131 files
+  warning: Low-density audio tracks 2 may be warning tracks; their presence does not prove gameplay CDDA usage.
+  track 1: LBA 0-689 (689 sectors), 0 files
+  track 3: LBA 45000-115543 (70543 sectors), 1 files, first file sector 45023, last file sector 45023, 70519 sectors to the end
+    kinds: (none) 1
+  track 24: LBA 380022-549150 (169128 sectors), 130 files, first file sector 380022, last file sector 548999, 150 sectors to the end
+    kinds: BIN 79, MPB 31, PVR 1, SFD 19
+  files outside their track: 0
+HDR-0013 SUPER SPEED RACING: 24 tracks, 3 data, 131 files
+  warning: Low-density audio tracks 2 may be warning tracks; their presence does not prove gameplay CDDA usage.
+  track 1: LBA 0-689 (689 sectors), 0 files
+  track 3: LBA 45000-115410 (70410 sectors), 1 files, first file sector 45023, last file sector 45023, 70386 sectors to the end
+    kinds: (none) 1
+  track 24: LBA 380163-549150 (168987 sectors), 130 files, first file sector 380163, last file sector 548999, 150 sectors to the end
+    kinds: BIN 79, MPB 31, PVR 1, SFD 19
+  files outside their track: 0
+T8111N WETRIXPLUS: 13 tracks, 3 data, 607 files
+  warning: Low-density audio tracks 2 may be warning tracks; their presence does not prove gameplay CDDA usage.
+  track 1: LBA 0-450 (450 sectors), 0 files
+  track 3: LBA 45000-370389 (325389 sectors), 19 files, first file sector 45021, last file sector 45046, 325342 sectors to the end
+    kinds: (none) 19
+  track 13: LBA 538242-549150 (10908 sectors), 588 files, first file sector 538242, last file sector 548999, 150 sectors to the end
+    kinds: BIN 47, DRV 1, MLT 1, NJ 66, PVR 473
+  files outside their track: 0

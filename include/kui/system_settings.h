@@ -15,6 +15,7 @@ enum kui_startup_app {
     KUI_STARTUP_VMU,
     KUI_STARTUP_MUSIC,
     KUI_STARTUP_DIAGNOSTICS,
+    KUI_STARTUP_GAMES, /* Append only. Existing values are stored in byte 27. */
     KUI_STARTUP_APP_COUNT
 };
 struct kui_system_settings {
@@ -51,11 +52,19 @@ bool kui_system_settings_encode(uint8_t out[KUI_SYSTEM_SETTINGS_RECORD_SIZE],
                                 const struct kui_system_settings *settings,uint64_t sequence);
 bool kui_system_settings_decode(struct kui_system_settings *settings,uint64_t *sequence,
                                 const void *record,size_t size);
+/* Like decode, but identify an intact, newer record separately. A rejected
+ * record never changes the decoded settings or sequence. newer_sequence is
+ * nonzero only for an unsupported version with the same envelope, or an
+ * otherwise valid v4 record with a startup app added after this build. */
+bool kui_system_settings_inspect(struct kui_system_settings *settings,uint64_t *sequence,
+                                 const void *record,size_t size,uint64_t *newer_sequence);
 /* The caller owns the mounted volume and excludes other file workers.
  * Load never writes. Only when both files are absent does it carry the legacy
  * memory-display preference forward; invalid records fall back to defaults.
  * A genuine read error returns false. Save alternates slots, syncs/closes and
  * rereads exact bytes. It never opens the current valid slot for writing.
+ * A newer unsupported record at least as recent as the last usable one
+ * makes settings read-only until a compatible GUI saves them.
  * Video mode changes/preview confirmation belong to the platform/UI, not here. */
 bool kui_system_settings_load(struct kui_system_settings *out,bool legacy_show_memory,kui_log_fn log);
 bool kui_system_settings_save(const struct kui_system_settings *settings,kui_log_fn log);

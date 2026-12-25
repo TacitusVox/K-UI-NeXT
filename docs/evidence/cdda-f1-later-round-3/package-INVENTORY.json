@@ -1,0 +1,117 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-f1late3-14DEC2026-1522-CST-24e67e824a4c-40a75f064390.zip",
+  "prepared": "2026-12-14 15:22 CST (America/Chicago)",
+  "round": "CD music: F-1 later kinds round 3, the late route bind: F1 Racing Championship (PAL 17706D-50), Suzuki Alstare Extreme Racing (PAL T17703D-50, US T17703N) and Dave Mirra Freestyle BMX (PAL T8120D-50, US T-8120N), whose programs set their interrupt table up after their start (docs/cdda-f1-later-round-3-spec.md; docs/cdda-f1-later-round-3-delivery.md)",
+  "source_commit": "24e67e824a4caa9f27e62fbd4292089ab11b1e7e",
+  "source_commits": "0bf09d3b (the reader's side: the late table, the stage's waiting route, the front page's late rule, the report row CD RL ST, bit 25 and the entry's word, under KUI_NATIVE_LATE_ROUTE / TOY_LATE_ROUTE), 40a75f06 (K-UI's side: the four start rows, the launch check with its withdraw value, the log lines), 24e67e82 (the reader-inputs record)",
+  "packaged_at": "24e67e824a4caa9f27e62fbd4292089ab11b1e7e",
+  "decisions": "the owner approved this round's build as docs/cdda-f1-later-round-3-spec.md writes it, on round 1b's pair (K-UI 8eec1e9b3db7, reader ccc4bb8af0f3), accepted 14 December; the owner's decision of 14 December: F1 Racing Championship's lock check measured at its driver set-up's return",
+  "gui": {
+    "build": "24e67e824a4c",
+    "replaced": true,
+    "recipe": "build 24e67e824a4c (source 24e67e824a4caa9f27e62fbd4292089ab11b1e7e): docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py build --build-id 24e67e824a4c, in a clean worktree at that commit (docs/evidence/cdda-f1-later-round-3/gui.sh)",
+    "lines": "python3 tools/check_gui_lines.py: PASS at 24e67e824a4c (outputs/gui/check-gui-lines.log)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3897980,
+      "sha256": "ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c",
+      "runtime": {
+        "format": 1,
+        "build": "24e67e824a4c",
+        "payload_bytes": 3897916,
+        "memory_bytes": 8265668,
+        "crc32": "ae031f93"
+      },
+      "status": "replaced: K-UI 24e67e824a4c, identical to KUI/runtime.kui. Against 8eec1e9b3db7: K-UI gives Suzuki Alstare (PAL, US) and Dave Mirra (PAL, US) start rows and records, and admits them and F1 Racing Championship only from a reader that publishes bit 25 (the late serial route), with CD music On, Background loading New and Virtual VMU Off; every other route unchanged, the CART title route included"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3897980,
+      "sha256": "ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c",
+      "runtime": {
+        "format": 1,
+        "build": "24e67e824a4c",
+        "payload_bytes": 3897916,
+        "memory_bytes": 8265668,
+        "crc32": "ae031f93"
+      },
+      "status": "replaced: K-UI 24e67e824a4c, identical to KUI/boot.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 376168,
+      "sha256": "9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a",
+      "runtime": {
+        "format": 1,
+        "build": "40a75f064390",
+        "payload_bytes": 376104,
+        "memory_bytes": 376104,
+        "crc32": "deb0fca8"
+      },
+      "status": "replaced: the CD music reader 40a75f064390: round 1b's reader ccc4bb8af0f3 with the late route bind (bit 25): for the five listed programs the stage leaves a waiting record instead of page 0xA detail 7, and the front page binds the serial route at a stream's take-over once the live table passes the late rule; the report row CD RL ST. Replaces ccc4bb8af0f3 on the card",
+      "recipe": "label 40a75f064390 (the reader's side 40a75f064390c83c0fb9ea59779e895586e05d3f, its last source commit), built in a clean worktree at that commit by docs/evidence/cdda-f1-later-round-3/build.sh new: round 1b's recipe (the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 TOY_HEAP_CALL=1 TOY_EARLY_P2_FORM2=1) with TOY_LATE_ROUTE=1; rebuilt from the K-UI's commit 24e67e824a4caa9f27e62fbd4292089ab11b1e7e by gui.sh to the same bytes"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "01d6f0d9ca916c6cec37ee391d1b253e6e1211a7586c55fd1ebccf0b8d165357",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID D996AEE71E35157B28DC8C78B9AE883D; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui",
+      "bytes": 3897416,
+      "sha256": "52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d",
+      "runtime": {
+        "format": 1,
+        "build": "8eec1e9b3db7",
+        "payload_bytes": 3897352,
+        "memory_bytes": 8265124,
+        "crc32": "d04f8233"
+      },
+      "status": "not copied unless going back: K-UI 8eec1e9b3db7, round 1b, on the card today, identical to CONTROL/KUI/runtime.kui"
+    },
+    {
+      "path": "CONTROL/KUI/runtime.kui",
+      "bytes": 3897416,
+      "sha256": "52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d",
+      "runtime": {
+        "format": 1,
+        "build": "8eec1e9b3db7",
+        "payload_bytes": 3897352,
+        "memory_bytes": 8265124,
+        "crc32": "d04f8233"
+      },
+      "status": "not copied unless going back: K-UI 8eec1e9b3db7"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 371516,
+      "sha256": "815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267",
+      "runtime": {
+        "format": 1,
+        "build": "ccc4bb8af0f3",
+        "payload_bytes": 371452,
+        "memory_bytes": 371452,
+        "crc32": "2fdd2c84"
+      },
+      "status": "not copied unless going back: the CD music reader ccc4bb8af0f3, round 1b, on the card today"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched. The new K-UI keeps its title route, and its production admission ran on these exact bytes (outputs/gui/route-packaged.log)",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 24e67e824a4c",
+  "report_file": {
+    "id": "D996AEE71E35157B28DC8C78B9AE883D",
+    "slots": 100
+  },
+  "console": "not run on a console",
+  "controls": "C1 Monaco Grand Prix (US, 17701N), C2 POD SpeedZone (US); their reasons are in README.txt"
+}

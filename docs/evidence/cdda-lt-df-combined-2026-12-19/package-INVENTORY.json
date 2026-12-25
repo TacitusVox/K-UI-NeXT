@@ -1,0 +1,106 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Looney-Tunes-and-Deep-Fighter-Fixes-19DEC2026-2314-CST-8132389774cc-08d46058a9ed-2397bf1951ca.zip",
+  "prepared": "2026-12-19 23:14 CST (America/Chicago)",
+  "round": "Looney Tunes fix L1 (reader S, docs/cdda-looney-tunes-l1-delivery.md) and Deep Fighter fix A (standalone 2397bf1951ca, docs/cdda-deep-fighter-fix-a-delivery.md) in one ZIP; the same file bytes as the two delivered ZIPs",
+  "sources": {
+    "KUI-CD-Music-Looney-Tunes-Fix-19DEC2026-2156-CST-8132389774cc-08d46058a9ed.zip": "3066ef0f09d2f0a73abbd98a99a9d0bd1d11923510107b230b6fe5b6ccf507c4",
+    "KUI-Deep-Fighter-Fix-A-19DEC2026-2258-CST-2397bf1951ca.zip": "9b4c264d3de9babc8bb8c9c518bc854bcdce3f72bfa1ca0d3f7bbb46206a9dc6"
+  },
+  "packaged_at": "06dd7f9b31ba5d3608295fa246d50ab18f731180",
+  "gui": {
+    "build": "8132389774cc",
+    "replaced": true,
+    "status": "changed: K-UI 8132389774cc replaces cc6766ddcea1",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 81323897 and at the delivery merge: PASS"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "runtime": {
+        "format": 1,
+        "build": "8132389774cc",
+        "payload_bytes": 4038888,
+        "memory_bytes": 8056612,
+        "crc32": "798849ca"
+      },
+      "status": "changed: K-UI 8132389774cc; identical to KUI/runtime.kui",
+      "recipe": "build ID 8132389774cc = the source commit 8132389774cc54ea7c9a0285a83b33846543bee5 (K-UI cc6766ddcea1 plus Looney Tunes fix L1: branch lts-build, a no-change merge of Main fa292790, the memory-fit row, its reader-inputs pin, S's recipe and K-UI's trial row; merged into the delivery branch with docs), built in a clean worktree; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "runtime": {
+        "format": 1,
+        "build": "8132389774cc",
+        "payload_bytes": 4038888,
+        "memory_bytes": 8056612,
+        "crc32": "798849ca"
+      },
+      "status": "changed: K-UI 8132389774cc; identical to KUI/boot.kui",
+      "recipe": "build ID 8132389774cc = the source commit 8132389774cc54ea7c9a0285a83b33846543bee5 (K-UI cc6766ddcea1 plus Looney Tunes fix L1: branch lts-build, a no-change merge of Main fa292790, the memory-fit row, its reader-inputs pin, S's recipe and K-UI's trial row; merged into the delivery branch with docs), built in a clean worktree; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "bytes": 380164,
+      "sha256": "f49392c2a7b0c14d2c33831bd1280cc0d46246a7255d3eff5377121e17f182e4",
+      "runtime": {
+        "format": 1,
+        "build": "08d46058a9ed",
+        "payload_bytes": 380100,
+        "memory_bytes": 380100,
+        "crc32": "8ea2f36e"
+      },
+      "status": "added: trial reader S, the standard CD music reader plus the memory-fit row for Looney Tunes Space Race (EU) T15108D V1.001 (SPACERACE.BIN BDDED551)",
+      "recipe": "docs/evidence/cdda-looney-tunes-l1-build/build_s.sh at 08d46058 (TOY_SPACE_RACE_FIT=1)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72884,
+      "sha256": "194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b",
+      "runtime": {
+        "format": 1,
+        "build": "2397bf1951ca",
+        "payload_bytes": 72820,
+        "memory_bytes": 72820,
+        "crc32": "26862e0f"
+      },
+      "status": "replaced: standalone New reader 2397bf1951ca = the installed 5032d31d211d plus fix A (KUI_RETAIL_NATIVE_DISC_HEADER); replaces whatever the card holds (5032d31d211d or the B1 map build 51494846b661)",
+      "recipe": "tools/build_standalone_disc_header.py at 2397bf19 (replay of bcbd183b plus Main's VGA lines, STANDALONE_DISC_HEADER=1)"
+    }
+  ],
+  "report_files": [
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "d7387fa91babf591cc96e20d4f03a1f26c461a7f506bfe4a9045da5c46086f70",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 7A3CB3394F9C096D9893920F937CBE38; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "RESTORE/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "runtime": {
+        "format": 1,
+        "build": "5032d31d211d",
+        "payload_bytes": 72784,
+        "memory_bytes": 72784,
+        "crc32": "c3e5a00e"
+      },
+      "status": "not for copying now: the installed standalone 5032d31d211d, to put back after the test if wanted"
+    }
+  ],
+  "control": [],
+  "retained": {
+    "everything else": "every other reader (standard 78b9fec622e6, trial readers C, D, F, G, H, I, J, L, M and V'), the combined module, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8132389774cc",
+  "console": "not run on a console; host checks only",
+  "controls": "one: Speed Devils (US) T17702N 5CC79176 on the standalone reader (its moved resident layout); reader S needs none (only Space Race EU routes to it; host checks cover every other program)"
+}

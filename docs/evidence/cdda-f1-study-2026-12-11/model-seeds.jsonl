@@ -1,0 +1,62 @@
+{"id": "007-T-9706D-50-4WHEELTHUNDER", "base": "8c3a6100|00c41860|8c015d86|8c00f23c|0|0", "seen": {"8c3a6100|00c41860|8c015d86|8c00f23c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "008-T-9708N-4WHEELTHUNDER", "base": "8c3a6040|00c41920|8c015d86|8c00f23c|0|0", "seen": {"8c3a6040|00c41920|8c015d86|8c00f23c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1017-MK-51010-RIPPIN-RIDERS", "base": "8c1eab20|00e154e0|8c0818c0|8c00f3d0|0|0", "seen": {"8c1eab20|00e154e0|8c0818c0|8c00f3d0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1018-T22901D-50-ROADSTERS", "base": "8cbd0020|0042ffe0|8c015608|8c00f2e0|0|0", "seen": {"8cbd0020|0042ffe0|8c015608|8c00f2e0|0|0": [1, 2, 4, 6]}, "miss": [[3, "the program counter left the program", "00000000"], [5, "the program counter left the program", "00000000"]]}
+{"id": "1019-T22901N-ROADSTERS-RC7", "base": "8cbc8620|004379e0|8c015488|8c00f2e8|0|0", "seen": {"8cbc8620|004379e0|8c015488|8c00f2e8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1173-MK-5101050-SNOW-SURFERS", "base": "8c1eaee0|00e15120|8c081c00|8c00f3cc|0|0", "seen": {"8c1eaee0|00e15120|8c081c00|8c00f3cc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD", "base": "8c54fca0|00ab0360|8c04f224|8c00f37c|0|0", "seen": {"8c54fca0|00ab0360|8c04f224|8c00f37c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1232-T13010D-05-STAR-WARS-DEMOLITION", "base": "8c392bc0|00c69440|8c0c0890|8cffff78|0|0", "seen": {"8c392bc0|00c69440|8c0c0890|8cffff78|0|0": [1, 2, 3, 6]}, "miss": [[4, "jmp to a marked address", "ffffffff"], [5, "jmp to a marked address", "ffffffff"]]}
+{"id": "1233-T23003N-STAR-WARS-DEMOLITION", "base": "8c392f80|00c69080|8c0c0c30|8cffff78|0|0", "seen": {"8c392f80|00c69080|8c0c0c30|8cffff78|0|0": [1, 2, 3, 4, 6]}, "miss": [[5, "jmp to a marked address", "ffffffff"]]}
+{"id": "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER", "base": "8c2b1440|00d4ebc0|8c01688e|8c00f3dc|0|0", "seen": {"8c2b1440|00d4ebc0|8c01688e|8c00f3dc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1237-T23001N-STAR-WARS-EPISODE-1-RACER", "base": "8c2a9300|00d56d00|8c065212|8c00f3dc|0|0", "seen": {"8c2a9300|00d56d00|8c065212|8c00f3dc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "125-T44406M-CARDOFDESTINY", "base": "8c7df920|008206e0|8c07947e|8c00efe4|0|0", "seen": {"8c7df920|008206e0|8c07947e|8c00efe4|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1282-T17721D-50-SURF-ROCKET-RACERS", "base": "8cfa6940|000596c0|8c1f9112|8c00f3e0|0|0", "seen": {"8cfa6940|000596c0|8c1f9112|8c00f3e0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1283-T40216N-SURF-ROCKET-RACERS", "base": "8cfa68c0|00059740|8c1f9092|8c00f3e0|0|0", "seen": {"8cfa68c0|00059740|8c1f9092|8c00f3e0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING", "base": "8c23f500|00dc0b00|8c0aa8c4|8c00f3e0|0|0", "seen": {"8c23f500|00dc0b00|8c0aa8c4|8c00f3e0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING", "base": "8c23f3e0|00dc0c20|8c0aaaa4|8c00f3e0|0|0", "seen": {"8c23f3e0|00dc0c20|8c0aaaa4|8c00f3e0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1398-T36501M-VIGILANTE8-SECOND-BATTLE", "base": "8c354400|00ca7c00|8c05b78e|8cffff8c|0|0", "seen": {"8c354400|00ca7c00|8c05b78e|8cffff8c|0|0": [2, 3, 5, 6]}, "miss": [[1, "an instruction the model does not know", "8c031bc8"], [4, "an instruction the model does not know", "8c031bc8"]]}
+{"id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "base": "8c34e1c0|00cade40|8c05bace|8cffff8c|0|0", "seen": {"8c34e1c0|00cade40|8c05bace|8cffff8c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "base": "8c34dea0|00cae160|8c05bace|8cffff90|0|0", "seen": {"8c34dea0|00cae160|8c05bace|8cffff90|0|0": [1, 2, 3, 4]}, "miss": [[5, "an instruction the model does not know", "8c041888"], [6, "an instruction the model does not know", "8c041888"]]}
+{"id": "1424-T-8103N-50-WWF-ATTITUDE", "base": "8c2f3fe0|00280000|8c0b85ca|8c00f1bc|0|0", "seen": {"8c2f3fe0|00280000|8c0b85ca|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1426-T-8103N-WWF-ATTITUDE", "base": "8c2f4940|00280000|8c0b89fa|8c00f1bc|0|0", "seen": {"8c2f4940|00280000|8c0b89fa|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0", "base": null, "seen": {"8c381ec0|00c4e140|8c06a074|8c00ef38|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET", "base": null, "seen": {"8c390c20|00c3f3e0|8c06b960|8c00ef38|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62", "base": null, "seen": {"8c3de540|00bf1ac0|8c06dc9c|8c00ef34|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "156-T16603M-CLEOPATRA-FORTUNE", "base": "8c18c940|00e736c0|8c03b4de|8c00efd0|0|0", "seen": {"8c18c940|00e736c0|8c03b4de|8c00efd0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "169-6107174-COOL-BOARDERS-BURRRN", "base": "8c1c3ea0|00e3c160|8c063220|8c00f3cc|0|0", "seen": {"8c1c3ea0|00e3c160|8c063220|8c00f3cc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "170-T36901M-COOL-BOARDERS-BURRRN", "base": "8c1f1540|00e0eac0|8c07bae0|8c00f3cc|0|0", "seen": {"8c1f1540|00e0eac0|8c07bae0|8c00f3cc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX", "base": "8c39a5c0|00c65a40|8c1417d8|8c00f330|0|0", "seen": {"8c39a5c0|00c65a40|8c1417d8|8c00f330|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX", "base": "8c3a4cc0|00c5b340|8c147918|8c00f330|0|0", "seen": {"8c3a4cc0|00c5b340|8c147918|8c00f330|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "372-T8119D-50-ECW-ANARCHY-RULZ", "base": "8c453c80|00280000|8c0d461a|8c00f1bc|0|0", "seen": {"8c453c80|00280000|8c0d461a|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "373-T-8114N-ECW-ANARCHY-RULZ", "base": "8c453b80|00280000|8c0d46ae|8c00f1bc|0|0", "seen": {"8c453b80|00280000|8c0d46ae|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "374-T-8111D-50-ECW-HARDCORE-REVOLUTION", "base": "8c2a9f80|00280000|8c0b780e|8c00f1bc|0|0", "seen": {"8c2a9f80|00280000|8c0b780e|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "375-T-8111D-58-ECW-HARDCORE-REVOLUTION", "base": "8c2a94c0|00280000|8c0b728e|8c00f1bc|0|0", "seen": {"8c2a94c0|00280000|8c0b728e|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "376-T-8112N-ECW-HARDCORE-REVOLUTION", "base": "8c2a9f80|00280000|8c0b7812|8c00f1bc|0|0", "seen": {"8c2a9f80|00280000|8c0b7812|8c00f1bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "457-T-45003D50-VIVA-ROCK-VEGAS", "base": "8c20b4e0|00df4b20|8c0b14d4|8c00f3c8|0|0", "seen": {"8c20b4e0|00df4b20|8c0b14d4|8c00f3c8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS", "base": "8c3ed7c0|00c12840|8c0107ca|8c00f3cc|0|0", "seen": {"8c3ed7c0|00c12840|8c0107ca|8c00f3cc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "509-T40502D-93-GRAND-THEFT-AUTO-2", "base": "8c447a60|00bb85a0|8c0c133a|8c00f3d4|0|0", "seen": {"8c447a60|00bb85a0|8c0c133a|8c00f3d4|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "511-T42102N-GRAND-THEFT-AUTO-2", "base": "8c43ab60|00bc54a0|8c0bb23a|8c00f3d0|0|0", "seen": {"8c43ab60|00bc54a0|8c0bb23a|8c00f3d0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "571-T-9702D-50-HYDRO-THUNDER", "base": "8c3f32e0|00c0cd20|8c09643e|8c00f32c|0|0", "seen": {"8c3f32e0|00c0cd20|8c09643e|8c00f32c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER", "base": "8ce80000|00180000|8c159da8|8c00f390|0|0", "seen": {"8ce80000|00180000|8c159da8|8c00f390|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "599-T42501M-JRAPAT-FOR-DREAMCAST", "base": "8c2b81c0|00d47e40|8c01043a|8c00f3b8|0|0", "seen": {"8c2b81c0|00d47e40|8c01043a|8c00f3b8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS", "base": "8c2bc080|00d43f80|8c0107ec|8c00f3a0|0|0", "seen": {"8c2bc080|00d43f80|8c0107ec|8c00f3a0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "665-T44305N-THE-LAST-BLADE-2", "base": "8ce465e0|001b9a20|8c0cd482|8c00efc8|0|0", "seen": {"8ce465e0|001b9a20|8c0cd482|8c00efc8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "715-T2204M-MARIONETTE-HANDLER2", "base": "8c3c9fc0|00c36040|8c049616|8c00f3d0|0|0", "seen": {"8c3c9fc0|00c36040|8c049616|8c00f3d0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "726-T13005N-MAT-HOFFMANS-PRO-BMX", "base": "8c697080|00968f80|8c139b4c|8c00f3bc|0|0", "seen": {"8c697080|00968f80|8c139b4c|8c00f3bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "752-17701N-MONACO-GRAND-PRIX", "base": "8c44eda0|00bb1260|8c0cd7a6|8c00b39c|0|0", "seen": {"8c44eda0|00bb1260|8c0cd7a6|8c00b39c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "792-T9712N-NFL-BLITZ-2001", "base": "8c493fe0|00b6c020|8c115436|8c00f38c|0|0", "seen": {"8c493fe0|00b6c020|8c115436|8c00f38c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "796-MK-5102550-NHL-2K", "base": "8cfee768|00000800|8c04711e|8c00f3a4|0|0", "seen": {"8cfee768|00000800|8c04711e|8c00f3a4|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "797-MK-51025-NHL-2K", "base": "8cfee768|00000800|8c046c5e|8c00f3cc|0|0", "seen": {"8cfee768|00000800|8c046c5e|8c00f3cc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "798-MK-51182-NHL2K2", "base": "8cffeb80|00000800|8c046cfe|8c00f3c8|0|0", "seen": {"8cffeb80|00000800|8c046cfe|8c00f3c8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "799-MK-51182-NHL2K2", "base": "8cffeb80|00000800|8c046cfe|8c00f3c8|0|0", "seen": {"8cffeb80|00000800|8c046cfe|8c00f3c8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "867-T15103D-50-PENPEN", "base": "8c23e460|00c01ba0|8c0101c6|8c00f3b8|0|0", "seen": {"8c23e460|00c01ba0|8c0101c6|8c00f3b8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "871-T15105N-PENPEN-TRIICELON", "base": "8c23e8c0|00c01740|8c0101c6|8c00f3b8|0|0", "seen": {"8c23e8c0|00c01740|8c0101c6|8c00f3b8|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO", "base": null, "seen": {"8c107980|00ef8680|8c05b472|8c00efd4|0|0": [5]}, "miss": [[1, "step limit", "8c054c4c"], [2, "step limit", "8c054a32"], [3, "step limit", "8c02faf2"], [4, "step limit", "8c054a30"], [6, "step limit", "8c054c58"]]}
+{"id": "881-T20109M-WELCOME-TO-PIACARROT2-5", "base": "8c1485e0|00ab7a20|8c079164|8cffffd4|0|0", "seen": {"8c1485e0|00ab7a20|8c079164|8cffffd4|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "898-T6806M-POWER-JET-RACING-2001", "base": "8cfc0100|0003ff00|8c262d52|8c00f3e0|0|0", "seen": {"8cfc0100|0003ff00|8c262d52|8c00f3e0|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "919-T16801M-PRO-MAHJONG-KIWAME-D", "base": "8c4c84a0|00b37b40|8c039852|8c00f3e4|0|0", "seen": {"8c4c84a0|00b37b40|8c039852|8c00f3e4|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2", "base": "8c44ee80|00bb1180|8c0cd886|8c00b39c|0|0", "seen": {"8c44ee80|00bb1180|8c0cd886|8c00b39c|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "961-6100003-50-RE-VOLT-DEMO", "base": "8c345ee0|00cba120|8c0a09e4|8c00f3bc|0|0", "seen": {"8c345ee0|00cba120|8c0a09e4|8c00f3bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "962-T8107D-50-REVOLT", "base": "8c2bdcc0|00d42340|8c078684|8c00f3bc|0|0", "seen": {"8c2bdcc0|00d42340|8c078684|8c00f3bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "963-T-8101M-RE-VOLT", "base": "8c2bde60|00d421a0|8c078684|8c00f3bc|0|0", "seen": {"8c2bde60|00d421a0|8c078684|8c00f3bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}
+{"id": "964-T-8109N-RE-VOLT", "base": "8c2bd160|00d42ea0|8c0785e4|8c00f3bc|0|0", "seen": {"8c2bd160|00d42ea0|8c0785e4|8c00f3bc|0|0": [1, 2, 3, 4, 5, 6]}, "miss": []}

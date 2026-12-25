@@ -1,0 +1,4 @@
+make test-game-vga; python3 tools/check_native_test_vga.py build/r-V2 (V′) and build/r-V (V)
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS native test reader VGA handoff, catalog and packaged boot stage

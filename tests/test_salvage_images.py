@@ -7,6 +7,7 @@ import shutil
 import importlib.util
 import zlib
 import tempfile
+from unittest.mock import patch
 from test_images import run
 from make_recovery_vectors import sector, mode2_sector
 
@@ -41,7 +42,7 @@ CASES = (
     "complete-sync", "final-publish", "corrupt-header", "corrupt-journal",
     "wrong-disc", "placeholder-changed", "header-readback", "journal-readback",
     "backup-substitute", "queue-error-cancel", "five-passes", "invalid-limit",
-    "latest-wrong-disc", "corrupt-patch", "adaptive", "anchor-interior",
+    "latest-wrong-disc", "latest-reserved", "corrupt-patch", "adaptive", "anchor-interior",
     "legacy-repair", "large-map", "torn-candidate", "candidate-sync", "candidate-readback",
     "index-corrupt", "index-delete", "source-buffer-mutation", "event-buffer-mutation",
     "target-buffer-mutation", "candidate-journal-forgery", "quarantine-resume", "finish-stop", "identity-stop",
@@ -52,9 +53,20 @@ def check_verifier(exported, targets=36):
     spec = importlib.util.spec_from_file_location("salvage_verifier", ROOT / "tools/verify_salvage.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    result = module.verify(exported)
-    assert result["saved_files_verified"] and result["original_targets"] == targets
     packed = (exported / "patches.bin").exists()
+    opens = 0
+    original_open = Path.open
+
+    def counted_open(path, *args, **kwargs):
+        nonlocal opens
+        if path.name == "patches.bin":
+            opens += 1
+        return original_open(path, *args, **kwargs)
+
+    with patch.object(Path, "open", counted_open):
+        result = module.verify(exported)
+    assert result["saved_files_verified"] and result["original_targets"] == targets
+    assert opens == (2 if packed and targets else 0)
     patch_name, patch_bytes = ("patches.bin", 5120) if packed else ("patch-0000.bin", 8192)
     mutations = [("track03.bin" if (exported/"track03.bin").exists() else "track03.raw", 17, False), ("track01.bin" if (exported/"track01.bin").exists() else "track01.raw", 2 * 2352 + 17, False), ("journal.bin", -1, False)]
     if targets:
@@ -85,6 +97,26 @@ def check_verifier(exported, targets=36):
     else:
         raise AssertionError("Verifier accepted a missing COMPLETE event")
     path.write_bytes(original)
+
+    # A plausible but incorrect intermediate prefix must fail even though
+    # the final track baseline, saved bytes and outer record CRC still agree.
+    first_chunk = next(at for at in range(0, len(original), 512)
+                       if int.from_bytes(original[at + 16:at + 20], "little") == 2)
+    next_kind = first_chunk + 512 + 16
+    if int.from_bytes(original[next_kind:next_kind + 4], "little") != 3:
+        forged = bytearray(original)
+        forged[first_chunk + 32] ^= 1
+        forged[first_chunk + 508:first_chunk + 512] = zlib.crc32(
+            forged[first_chunk:first_chunk + 508]).to_bytes(4, "little")
+        path.write_bytes(forged)
+        try:
+            module.verify(exported)
+        except ValueError as error:
+            assert "prefix CRC mismatch" in str(error)
+        else:
+            raise AssertionError("Verifier accepted an incorrect intermediate prefix CRC")
+        finally:
+            path.write_bytes(original)
 
     if packed and targets:
         # Recomputed outer checksums must not authorize a different candidate.

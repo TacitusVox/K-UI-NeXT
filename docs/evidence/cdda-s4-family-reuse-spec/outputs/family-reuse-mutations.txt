@@ -1,0 +1,18 @@
+built: proto 8011a94cbe9b7f9e base c2971bd105d5ce7c finder 7a67f496acfd2fd7 inc d8cb16831d4bc4fa
+206 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+206 LATE F: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+206 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE F: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+425 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+425 LATE F: discovery -1 (waiting route taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+425 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+1284 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1284 LATE F: discovery -1 (waiting route taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1284 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1285 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+1285 LATE F: discovery -1 (waiting route taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+1285 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+images 5 (late rows 5); cases 5015: return equal 5015, plan equal 5015, record NOT_RUN 0, record equal to the flagged finder 5015, to the reader's finder 5015, differs from the reader's 0; mismatches 0
+mutations of late images 5000 (the reader's finder answers -1: 1981, 0: 37, 1: 2982): record equal to the reader's finder 5000, differs 0

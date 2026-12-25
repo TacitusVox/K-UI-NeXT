@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Stream-Ports-12DEC2026-1415-CST-87b0cf7e4123.zip",
+  "prepared": "2026-12-12 14:15 CST (America/Chicago)",
+  "round": "CD music: stream ports round 1, the port-split list for seven discs (docs/cdda-stream-ports-spec.md); Jet Coaster Dream on CONTROL first",
+  "source_commit": "87b0cf7e41235e1a2284cdc8e64e6fe022d6bdd5",
+  "source_commits": "948759b9 (A: four rows), 87b0cf7e (B: three Bangai-O rows), a74158d5 (linked checks), fbdac344 (the reader-inputs record)",
+  "packaged_at": "e8a3fd952bed908b0bbb1f2238e531f83576ae49",
+  "decisions": "the owner, 12 December 2026 (CST): 'Do commits A and B in one reader then run one independent read on Opus at high' and 'Yes, package on Opus medium'",
+  "gui": {
+    "build": "70cec325e38a",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 7b22fd20: PASS; K-UI 70cec325e38a's production admission of this exact file (make test-games-native-cdda-route) and runtime_package verify: PASS"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 365052,
+      "sha256": "971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701",
+      "runtime": {
+        "format": 1,
+        "build": "87b0cf7e4123",
+        "payload_bytes": 364988,
+        "memory_bytes": 364988,
+        "crc32": "941d4d47"
+      },
+      "status": "replaced: the CD music reader 99d6c6eb6b93 with the port-split list (TOY_PORT_SPLIT): for seven exact programs (Coaster Works E and US, Jet Coaster Dream 2 J, Boku no Tennis Jinsei J; Bangai-O E, US and Bakuretsu Muteki Bangaioh J) the stage rewrites the game's sound split 0/64/0 to 0/62/2 before the game starts, and for Bangai-O its engine's 29 voice pairs to 28. Stage only: +912 bytes, stage end 8CED55A8; worker, auxiliary, low readers and VMU profile the baseline's apart from the label. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 87b0cf7e41235e1a2284cdc8e64e6fe022d6bdd5: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 TOY_TMU2_RESET=1 TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 BUILD_ID=87b0cf7e4123 BUILD=build/ports-new build/ports-new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui (99d6c6eb6b93's recipe plus TOY_PORT_SPLIT=1; docs/evidence/cdda-stream-ports-round-1/build.sh)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "21bf26b6e20317821b61b604bcf032f0b8e4196448e2d59b161ba9ff1d9c0f70",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID D16B471AA63775C55D62B05EF572E16B; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 364140,
+      "sha256": "81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd",
+      "runtime": {
+        "format": 1,
+        "build": "99d6c6eb6b93",
+        "payload_bytes": 364076,
+        "memory_bytes": 364076,
+        "crc32": "066693a1"
+      },
+      "status": "only to go back: the CD music reader 99d6c6eb6b93 on the owner's card today, its exact delivered bytes (docs/evidence/cdda-room-round-2-build); also the reader for Jet Coaster Dream's first run"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI 70cec325e38a (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 70cec325e38a",
+  "report_file": {
+    "id": "D16B471AA63775C55D62B05EF572E16B",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

@@ -197,6 +197,17 @@ static void wifi_bursts(void) {
     puts("FTP Wi-Fi bursts: exact bytes/accounting, fair multi-client progress, idle/stall/time/cancel/reset/error bounds");
 }
 int main(void) {
+    reset();
+    transfer_failure(&server, true, "save.vms", "The connection was lost; upload discarded");
+    assert(strstr(status.events[0], "Upload of save.vms stopped: The connection was lost"));
+    for(unsigned i = 0; i < KUI_FTP_EVENTS; ++i) event(&server, "client %u disconnected", i);
+    assert(!strstr(status.events[KUI_FTP_EVENTS - 1], "save.vms"));
+    assert(status.failures == 1 && !strcmp(status.failed_transfer, "Upload: save.vms"));
+    assert(!strcmp(status.failure_reason, "The connection was lost; upload discarded"));
+    transfer_failure(&server, false, "backup.vmd", "The SD card could not be read");
+    assert(status.failures == 2 && !strcmp(status.failed_transfer, "Download: backup.vmd"));
+    assert(!strcmp(status.failure_reason, "The SD card could not be read"));
+    puts("FTP failures survive event rollover and update on the next failure");
     wifi_bursts();
     /* Close promptly after FIN exchange; do not log or close it every poll. */
     reset();

@@ -1,0 +1,31 @@
+== off
+reader file 376232 SHA-256 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+stage.bin 367976
+  .text      149616 at 8CE00060
+  .rodata    139524 at 8CE248E0
+  .bss       517128 at 8CE59D80
+  stage end 8CED8188; room below 8CF00000 163448
+native-worker.bin 52992; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== on
+reader file 376456 SHA-256 a02067858efd7ebef8a2a88f392a1be1f58918e6afbfb3dcdaa3405da4edf4de
+stage.bin 368200
+  .text      149840 at 8CE00060
+  .rodata    139524 at 8CE249C0
+  .bss       517128 at 8CE59E60
+  stage end 8CED8268; room below 8CF00000 163224
+native-worker.bin 52992; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+native-worker.bin: byte-identical (label replaced in 2 places)
+native-ra-aux.bin: byte-identical (label replaced in 0 places)
+resident-sci.bin: byte-identical (label replaced in 1 places)
+low hook object: byte-identical
+stage.bin growth: 224 bytes (within the 384-byte stop)
+the changed functions (sh-elf-nm -S, OFF then ON, sizes in hex; names that occur once in each):
+  _kui_native_sdk_sci_route_discover 00000ec4 -> -
+  _kui_native_sdk_sci_route_discover_family - -> 00000f78
+  _native_sdk_sci_route_bind 00000430 -> 0000044c
+  _native_sdk_sci_route_wait 000001b4 -> 000001c8
+  _overlap.constprop.0 - -> 000000b0

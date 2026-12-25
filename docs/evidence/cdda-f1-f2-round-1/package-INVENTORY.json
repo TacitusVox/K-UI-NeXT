@@ -1,0 +1,79 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-F1-F2-Round-1-11DEC2026-0723-CST-70cec325e38a.zip",
+  "prepared": "2026-12-11 07:23 CST (America/Chicago)",
+  "round": "F-1 round 1, the start-up pool rows (docs/cdda-f1-pool-table.md, 7) and F-2 round 1, direct start (docs/cdda-f2-handover-spec.md, 5), in one K-UI (docs/cdda-f1-f2-round-1-delivery.md)",
+  "source_commit": "70cec325e38a160c7cd8dc5684c3750e084c70c3",
+  "source_commits": "b11dd6bf (F-1: the rows), f22538ee (its reader-inputs record), 85556a4d (F-2: the direct start), 88487137 (its reader-inputs record), 70cec325 (merge of remote Main 4e721153, documentation only)",
+  "decisions": "the owner, 11 December 2026 (CST): accept the existing refusal of RAM patches with CD music On ('RAM patches require a native game with CD music Off') in place of F-2's text A",
+  "gui": {
+    "build": "70cec325e38a",
+    "replaced": true,
+    "previous": "1ea24df141e9",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: every line in docs/gui-lines.json contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3866924,
+      "sha256": "890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d",
+      "runtime": {
+        "format": 1,
+        "build": "70cec325e38a",
+        "payload_bytes": 3866860,
+        "memory_bytes": 8234628,
+        "crc32": "2cda6d64"
+      },
+      "status": "replaced: K-UI 70cec325e38a; identical to KUI/runtime.kui",
+      "recipe": "at commit 70cec325e38a160c7cd8dc5684c3750e084c70c3, from its clean checkout (docs/evidence/cdda-f2-round-1/gui.sh): bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 70cec325e38a (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3866924,
+      "sha256": "890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d",
+      "runtime": {
+        "format": 1,
+        "build": "70cec325e38a",
+        "payload_bytes": 3866860,
+        "memory_bytes": 8234628,
+        "crc32": "2cda6d64"
+      },
+      "status": "replaced: K-UI 70cec325e38a. Against K-UI 1ea24df141e9: only with the CD music reader and Virtual VMU Off, K-UI admits six programs by a reviewed start-up pool row (Hydro Thunder E, Monaco Grand Prix U, Monaco Grand Prix Racing Simulation 2 E, PenPen E, PenPen TriIcelon U, NFL Blitz 2001 U), logging 'Native reader: reviewed start-up pool'; and for Unreal Tournament (US, T15125N) it starts the game program UTDC.BIN in place of the launcher 1ST_READ.BIN, logging 'CD music: this disc's launcher is skipped; starting UTDC.BIN'. No reader, menu, start-up, branding or updater change",
+      "recipe": "at commit 70cec325e38a160c7cd8dc5684c3750e084c70c3, from its clean checkout (docs/evidence/cdda-f2-round-1/gui.sh): bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 70cec325e38a (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "597853efb9e9a9e694bff395e7528657a06118ec25e2ab041de7148b0dfcf00b",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID CDF63D39B46F122493D48BB99188D4E8; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3865720,
+      "sha256": "27152435197c28ca1a1381a07a96c26d22523f8464ea0b5a2d8e3297b7bad7a1",
+      "runtime": {
+        "format": 1,
+        "build": "1ea24df141e9",
+        "payload_bytes": 3865656,
+        "memory_bytes": 8233412,
+        "crc32": "7a9b4f30"
+      },
+      "status": "only to go back: K-UI 1ea24df141e9, the one on the owner's card before this copy, its exact delivered bytes (round 3's archive), the same file twice",
+      "recipe": "docs/evidence/cdda-bd-round/kui-runtime-1ea24df141e9.kui; rebuilt from its commit by docs/evidence/cdda-f2-round-1/gui.sh and equal to the delivered SHA-256"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader 2169b7ca8619 on the owner's card, unchanged and not in this archive",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "readers, updater packages, activation records, banks, every module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics before the copy: Running K-UI 3.0 RC1 SD runtime build 1ea24df141e9; after the cold boot: Running K-UI 3.0 RC1 SD runtime build 70cec325e38a",
+  "report_file": {
+    "id": "CDF63D39B46F122493D48BB99188D4E8",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

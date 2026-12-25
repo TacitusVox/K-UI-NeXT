@@ -2,19 +2,63 @@
 
 K-UI can share the SD card over your home network with FTP, so games,
 music and pictures can be copied to and from a computer without taking the
-card out. FTP checks the Broadband Adapter first. It uses the expansion port
-and leaves SCI available for your SD card. If there is no Broadband Adapter,
-K-UI looks on SCI for a WIZnet W5500, then the [Wi-Fi board](wifi.md). On the owner's console,
-over the W5500, it uploads at about 520 KiB/s and downloads at about
-380 KiB/s in that historical build (2026-09-30). Earlier owner reports also
-confirm Wi-Fi FTP use; this merged 1.8.5 source has no new wireless throughput
-measurement. See [Wi-Fi hardware scope](wifi.md).
+card out. FTP checks the expansion port for a Broadband Adapter (BBA)
+first. That leaves SCI available for the SD card. If there is no BBA and
+SCI is free, K-UI checks for a WIZnet W5500 and then the [Wi-Fi board](wifi.md).
+Earlier tests with the W5500 and SCIF storage on 30 September 2026 measured
+about 520 KiB/s for uploads and 380 KiB/s for downloads. Wi-Fi FTP has
+also worked on the console. See [Wi-Fi hardware scope](wifi.md).
 
 It is independent K-UI code. The W5500 driver is written from WIZnet's
 W5500 datasheet and uses KallistiOS's SCI driver (`dc/sci.h`) only to move
 bytes; it does not use KallistiOS's own W5500 network driver, which also
 probes the serial port the SD adapter uses. The Wi-Fi board runs K-UI's own
 firmware. No DreamShell code is involved.
+
+## Broadband Adapter with an SCI card
+
+The FTP server uses SCI2 for the selected SCI card when the drive is idle
+and available. It pauses playing menu music, pins the card identity and
+compares the first 32 KiB of the selected volume through both drivers.
+It does not create a test file. A full card with a saved FTP password can
+still be opened to retrieve or delete files. The original storage driver
+is restored on exit. A failed handoff stops startup. If the display asks
+for power off, leave the card in place until the console is off.
+
+File transfers request 64 KiB buffers, with a 32 KiB fallback per client.
+The server takes up to eight immediately available socket chunks per pass,
+checking for backpressure and a 5 ms time limit between chunks. A resumed
+download realigns after its first read. Uploads still use temporary files
+and publish only after successful close.
+
+During a download the SCI2 reader receives up to two sectors per DMA
+transfer. K-UI briefly suspends G2 transfers and checks the shared FIFO.
+If the shared bits stay busy before a receive starts, K-UI restores the
+adapter and interrupt state and clocks that slot with SCI2 programmed I/O.
+The next slot can use DMA again. A clean stop logs the fallback count.
+Adapter interrupts can run between receives, including during SD command
+and token waits.
+File requests still use the larger buffers above. A failed storage transfer
+can include the original SCI2 error in the FTP reply. When the console
+requests power off, it will not reopen the card to retry or save a log.
+
+The last upload and download lines show the server's transfer rate, storage
+route, buffer size and time spent in file reads or writes. The remaining
+time includes TCP, scheduling, other clients and file finalization. The
+client can finish later as the last TCP bytes drain. Compare large files
+in binary mode. Stop FTP with **B** before saving Diagnostics with **Y**.
+
+**Console observation, 15 December 2026.** On a VA1 with a Broadband Adapter
+and SCI storage, the operator reported stable single-file downloads and
+uploads around 1.1 MiB/s. Two simultaneous downloads showed 521.8 and
+502.6 KiB/s at one instant. Those are client readings. The run provided
+no FTP timing breakdown or end-to-end checksums.
+
+**Host checks.** Loopback FTP with modeled card hardware covered two
+simultaneous downloads, restart, upload and resume on FAT32 and exFAT.
+The linked SH-4 checks used Flycast handlers with modeled peripherals.
+These tests check transfer behavior and integrity. They cannot establish
+console performance.
 
 ## SCI adapter wiring
 
@@ -106,7 +150,8 @@ sees one device).
 
 The screen shows each connected client and what it is sending or receiving,
 with progress, speed, the totals so far and the latest events. While the
-server runs, the rest of K-UI waits (music already playing keeps playing).
+server runs, the rest of K-UI waits. The BBA with SCI2 pauses menu music
+for the session and resumes it after a safe release.
 
 ### The password
 

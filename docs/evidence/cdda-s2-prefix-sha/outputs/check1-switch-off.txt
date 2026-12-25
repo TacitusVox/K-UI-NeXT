@@ -1,0 +1,14 @@
+# step 0 and check 1 (docs/cdda-s2-prefix-sha-spec.md 7), 15 December 2026. Builds by kui_build.sh (this folder) unless named.
+# The base is the merged base's own K-UI, as the brief directs: Main 12bda8fa's merge alone makes K-UI cross 8C21E000,
+# so no build at 50a47102 or later can equal 24e67e824a4c's bytes (ffe0156e...).
+merged base 50a47102, tools/build_distribution_gui.sh --candidate, packaged --build-id 50a471027a98 (build 50a471027a98):
+  26a3454b718db0e266a9b5cc09dee4a3668cfa54ac482351671f2fb6f4e7814f  3906204 bytes, payload CRC32 7624bfcd
+commit 1 (0b5abffe), GUI_ZERO_TAIL_MARKS=0, BUILD_ID=50a471027a98 KUI_CLEAN_HEAD=50a471027a98:
+  26a3454b718db0e266a9b5cc09dee4a3668cfa54ac482351671f2fb6f4e7814f  3906204 bytes  EQUAL to the merged base
+commit 1 (0b5abffe), switch on (default), BUILD_ID=50a471027a98 KUI_CLEAN_HEAD=50a471027a98:
+  f9057e6b5f8cdc75232f88ef4237117e1875913f0d84127f0b2131c1f58b298d  3906204 bytes  differs from the merged base
+commit 2 (2fba4079), GUI_ZERO_TAIL_MARKS=0, BUILD_ID=50a471027a98 KUI_CLEAN_HEAD=50a471027a98:
+  26a3454b718db0e266a9b5cc09dee4a3668cfa54ac482351671f2fb6f4e7814f  3906204 bytes  EQUAL to the merged base
+check 1: PASS at commits 1 and 2 (switch off = the merged base's K-UI byte for byte).
+K-UI 24e67e824a4c (CONTROL; round 3's kui-runtime-24e67e824a4c.kui): ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c
+Note: commit 2's switch-off build ran while the coordinator's line (AGENTS.md and a docs record) was merged into the worktree; no build input changed.

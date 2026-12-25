@@ -1,0 +1,54 @@
+[
+ {
+  "id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE",
+  "prefix": 3400128,
+  "prefix_sha256": "68806c19084e33a9228359454dbc2302bc3e08145b98c4324d29935239498a73",
+  "whole": 3531172,
+  "whole_sha256": "bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362",
+  "tail": 131044,
+  "load": "8c05bac8",
+  "call": "8c05baca",
+  "begin": "8c34e1c0",
+  "pool_bytes": "00cade40",
+  "pool_end": "8cffc000"
+ },
+ {
+  "id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE",
+  "prefix": 3399328,
+  "prefix_sha256": "66721a604d9f7582cb65917170da5ebefcd99b4a2f670345199e2fd8808df608",
+  "whole": 3530372,
+  "whole_sha256": "06f5a6fcdc9f8e0ef486a1ce1df7fcf61f5a756dbef7248139291ae520e3d3e7",
+  "tail": 131044,
+  "load": "8c05bac8",
+  "call": "8c05baca",
+  "begin": "8c34dea0",
+  "pool_bytes": "00cae160",
+  "pool_end": "8cffc000"
+ },
+ {
+  "id": "1232-T13010D-05-STAR-WARS-DEMOLITION",
+  "prefix": 3681216,
+  "prefix_sha256": "500fe66232dbf6a35cd54d7814b4f467eb8e6ae5777ac2dc6b321f12e80de431",
+  "whole": 3812260,
+  "whole_sha256": "bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3",
+  "tail": 131044,
+  "load": "8c0c088a",
+  "call": "8c0c088c",
+  "begin": "8c392bc0",
+  "pool_bytes": "00c69440",
+  "pool_end": "8cffc000"
+ },
+ {
+  "id": "1233-T23003N-STAR-WARS-DEMOLITION",
+  "prefix": 3682176,
+  "prefix_sha256": "fe890c818483c42788796030c48cdfc12dba6b694690331f54e33a91218a8ced",
+  "whole": 3813220,
+  "whole_sha256": "5a2e46e7b4c0937837923552592319b00f06cf49e433a7da97e24327efbace0f",
+  "tail": 131044,
+  "load": "8c0c0c2a",
+  "call": "8c0c0c2c",
+  "begin": "8c392f80",
+  "pool_bytes": "00c69080",
+  "pool_end": "8cffc000"
+ }
+]

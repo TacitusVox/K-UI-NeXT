@@ -1,0 +1,15 @@
+test_proof (__main__.CallRowTests.test_proof)
+K-UI's reviewed proof with call rows. Each original passes with ... ok
+test_rows (__main__.CallRowTests.test_rows)
+The rows against the originals and K-UI. Each stage row is K-UI's ... ok
+test_calls (__main__.StageTests.test_calls)
+Each program's second call from its routine's entry through the ... ok
+test_other_return (__main__.StageTests.test_other_return)
+The start-up call's return as PR: 0x31 at the frame word, EXPECT ... ok
+test_stage (__main__.StageTests.test_stage)
+Each image binds: the block's slot is the second slot and both ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.490s
+
+OK

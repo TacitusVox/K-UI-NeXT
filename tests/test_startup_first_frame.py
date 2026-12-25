@@ -32,7 +32,7 @@ worker = body(SOURCE, '            if(action==27) {')
 worker_body = body(SOURCE, 'static void *worker(void *unused) {')
 worker_tail = worker_body[worker_body.rindex('        mutex_lock(&lock);\n        busy = false;'):
                           worker_body.rindex('\n    }\n    return NULL;')]
-vmu_marker = 'static void vmu_tools_warm_mounted(void) {'
+system_marker = 'static void system_transfer(bool save,const struct kui_system_settings *live_volume) {'
 settings_marker = 'static void settings_operation(bool save,bool first_frame) {'
 theme_source = (ROOT / 'src/dreamcast/theme_runtime.inc').read_text()
 theme_marker = 'static void theme_first_frame(bool mounted) {'
@@ -78,9 +78,9 @@ static struct video_mode {unsigned width,height,cable_type,flags;} video = {640,
 static const struct video_mode *vid_mode = &video;
 static void *ui_thread;
 static uint16_t *vram_s;
-static struct preferences {bool startup_chime,menu_sounds;unsigned music_volume;} system_current,system_pending;
+static struct preferences {bool startup_chime,menu_sounds;unsigned music_volume;bool music_enabled;} system_current,system_pending;
 static int disc_identity,disc_snapshot;
-struct kui_settings {int marker;};
+struct kui_settings {int marker;bool show_memory;};
 static struct kui_settings settings_current,settings_pending;
 static struct shell_state {int marker;const void *theme_catalog;unsigned vmu_emulation_generation;bool vmu_emulation_background;} shell;
 #if CURRENT_COHORT
@@ -114,7 +114,7 @@ void update_boot_start(void) {
 void kui_splash_draw(uint16_t *frame) {(void)frame;++early_frames;}
 void vid_waitvbl(void) {}
 void vid_flip(int target) {assert(target==-1);}
-void kui_system_settings_default(struct preferences *p) {*p=(struct preferences){true,true,3};}
+void kui_system_settings_default(struct preferences *p) {*p=(struct preferences){true,true,3,false};}
 void kui_music_init(void (*log)(const char *,...)) {assert(log==kui_log);event(3);}
 void kui_disc_identity_init(int *p) {*p=1;}
 void kui_disc_identity_park(int *p) {assert(*p==1);}
@@ -141,17 +141,26 @@ typedef int FATFS;
 static unsigned settings_generation,destination_generation,connect_calls,mount_calls,unmounts;
 static unsigned storage_failure,selected_transport=KUI_STORAGE_SCI;
 static bool destination_ready;
-static bool retain_mount=true,failed_preference,vmu_tools_warm_ready;
+static bool failed_selection,failed_preference,vmu_tools_warm_ready,failed_release;
+static unsigned cursor_reads,worker_opens,worker_closes;
+static struct kui_games_selection {unsigned id;} games_selection_loaded,games_selection_requested;
+static unsigned games_selection_generation,games_selection_request,games_selection_saved;
 static struct {unsigned generation,slot;bool ok,enabled;} vmu_tools_preference;
-static bool screenshot_frame_pending,storage_test_running,salvage_defer_pending,cancel_requested;
+static bool screenshot_frame_pending,storage_test_running,salvage_defer_pending,cancel_requested,
+    vmu_collection_clear_pending;
 static unsigned worker_active_action,ui_hz_busy,vmu_reads;
 static unsigned enter_while_reading;
 #define KUI_OPT_UI_FULL 0
-bool kui_games_storage_active(void) {assert(!busy && startup_finished);return retain_mount && !storage_failure;}
-bool games_idle_cancelled(void) {return false;}
+bool kui_games_selection_load(struct kui_games_selection *out,void (*log)(const char *,...)) {
+    assert(busy && splash_active && log==kui_log && events[event_count-1]==10);
+    assert(worker_opens==1 && !worker_closes);
+    event(11);++cursor_reads;out->id=42;return !failed_selection;
+}
+void kui_games_selection_default(struct kui_games_selection *out) {out->id=0;}
 bool kui_cd_audio_owns_drive(void) {return false;}
 bool kui_vmu_emulation_settings_load_full(bool *enabled,unsigned *slot,void (*log)(const char *,...)) {
-    assert(!busy && !splash_active && log==kui_log && events[event_count-1]==13);
+    assert(busy && splash_active && log==kui_log && events[event_count-1]==11);
+    assert(worker_opens==1 && !worker_closes);
     if(enter_while_reading) {
         shell.vmu_emulation_background=true;shell.vmu_emulation_generation=enter_while_reading;
     }
@@ -161,7 +170,9 @@ static int destination_result;
 static char destination_note[128];
 bool kui_cancelled(void) {return false;}
 unsigned kui_storage_selected(void) {return selected_transport;}
-void kui_sd_set_params(unsigned adapter,bool crc) {assert(adapter==selected_transport && crc);}
+void kui_sd_set_params(unsigned adapter,bool crc) {
+    assert(adapter==(event_count<8?selected_transport:KUI_STORAGE_AUTO) && crc);
+}
 bool kui_sd_connect(void) {++connect_calls;return storage_failure!=1;}
 void kui_sd_disconnect(void) {}
 void kui_theme_startup_splash_prepare(struct theme_bundle *bundle,void (*log)(const char *,...)) {
@@ -188,9 +199,38 @@ bool kui_settings_save(struct kui_settings *p,void (*log)(const char *,...)) {
 bool kui_destination_load(char *p,void (*log)(const char *,...)) {
     assert(p && log==kui_log);return true;
 }
+/* Exercise both real startup callers. The worker must do exactly one
+ * read-only open and one release, including when either record is missing. */
+struct kui_storage_session {bool connected,worker;};
+const char *kui_storage_session_open_media(struct kui_storage_session *card,bool save) {
+    assert(!save && !card->connected);
+    card->worker=event_count>=8;
+    if(card->worker) ++worker_opens;
+    card->connected=kui_sd_connect();
+    return card->connected?NULL:"unavailable";
+}
+const char *kui_storage_session_close(struct kui_storage_session *card) {
+    if(!card->connected)return NULL;
+    if(card->worker)++worker_closes;
+    f_mount(NULL,"0:",0);kui_sd_disconnect();card->connected=false;
+    return card->worker && failed_release?"bad identity":NULL;
+}
+#define kui_system_settings preferences
+#define kui_games_scan_log_show(log) ((void)0)
+#define kui_system_settings_save(value,log) (abort(),false)
+#define theme_startup_load() assert(events[event_count-1]==10)
+#define configure_music(value,volume,resume) assert(worker_closes==1)
+enum {KUI_SYSTEM_CONFIRMED,KUI_SYSTEM_NOTICE,KUI_SYSTEM_SAVE_FAILED,KUI_SYSTEM_LOAD_FAILED};
+static bool system_ok,system_loaded;
+static unsigned system_generation,system_feedback;
+static char system_note[128];
+bool kui_system_settings_load(struct preferences *p,bool legacy,void (*log)(const char *,...)) {
+    (void)legacy;assert(log==kui_log && worker_opens==1 && !worker_closes);
+    kui_system_settings_default(p);p->startup_chime=!disable_chime;event(10);return true;
+}
+#else
+void system_operation(bool save) {assert(!save);system_current.startup_chime=!disable_chime;event(10);event(11);}
 #endif
-void system_operation(bool save) {assert(!save);system_current.startup_chime=!disable_chime;event(10);}
-void games_selection_startup(void) {event(11);}
 bool startup_sound_cancelled(void) {return skip_chime;}
 void kui_music_play_boot_chime(bool (*cancel)(void)) {assert(cancel==startup_sound_cancelled);event(12);}
 bool kui_menu_sound_init(void) {event(13);return true;}
@@ -217,6 +257,8 @@ static void reset(void) {
     event_count=preflights=resets=early_frames=0;startup_finished=false;warm=false;
 #if CURRENT_COHORT
     connect_calls=mount_calls=unmounts=0;
+    cursor_reads=worker_opens=worker_closes=games_selection_generation=0;
+    games_selection_loaded.id=games_selection_requested.id=99;
     vmu_reads=0;vmu_tools_warm_ready=false;
     shell.vmu_emulation_generation=0;shell.vmu_emulation_background=false;
     memset(&vmu_tools_preference,0,sizeof(vmu_tools_preference));
@@ -235,11 +277,14 @@ static void lifecycle(bool skip) {
     assert(event_count>=5 && !memcmp(events,initial,sizeof(initial)));
     unsigned n=5;
 #if CURRENT_COHORT
-    assert(connect_calls==1 && mount_calls==(storage_failure==1?0u:1u));
-    assert(unmounts==(storage_failure?0u:1u));
-    assert(vmu_reads==(unsigned)(retain_mount && !storage_failure));
-    assert(vmu_tools_warm_ready==(vmu_reads && !failed_preference && !enter_while_reading));
-    assert(vmu_tools_preference.ok==(vmu_reads && !failed_preference && enter_while_reading<=1));
+    assert(connect_calls==2 && worker_opens==1 && mount_calls==(storage_failure==1?0u:2u));
+    assert(unmounts==(storage_failure==1?0u:2u) && worker_closes==(unsigned)(storage_failure!=1));
+    assert(cursor_reads==(unsigned)!storage_failure && games_selection_generation==1);
+    assert(games_selection_loaded.id==(!storage_failure && !failed_selection && !failed_release?42u:0u));
+    assert(games_selection_requested.id==games_selection_loaded.id);
+    assert(vmu_reads==(unsigned)(!failed_selection && !storage_failure));
+    assert(vmu_tools_warm_ready==(vmu_reads && !failed_release && !failed_preference && !enter_while_reading));
+    assert(vmu_tools_preference.ok==(vmu_reads && !failed_release && !failed_preference && enter_while_reading<=1));
     if(vmu_tools_preference.ok)assert(vmu_tools_preference.generation==enter_while_reading);
     if(vmu_tools_warm_ready)assert(vmu_tools_preference.ok && !vmu_tools_preference.enabled && vmu_tools_preference.slot==1);
     if(!storage_failure)assert(events[n++]==9); /* already mounted for the first frame */
@@ -248,7 +293,10 @@ static void lifecycle(bool skip) {
 #if !CURRENT_COHORT
     assert(events[n++]==9);
 #endif
-    assert(events[n++]==10 && events[n++]==11);
+#if CURRENT_COHORT
+    if(!storage_failure)
+#endif
+        assert(events[n++]==10 && events[n++]==11);
     if(!skip && !disable_chime)assert(events[n++]==12);
     assert(events[n++]==13 && n==event_count);
 }
@@ -259,7 +307,8 @@ int main(void) {
     for(selected_transport=KUI_STORAGE_SCIF;selected_transport<=KUI_STORAGE_AUTO;selected_transport++)
         lifecycle(false);
     selected_transport=KUI_STORAGE_SCI;
-    retain_mount=false;lifecycle(false);retain_mount=true;
+    failed_selection=true;lifecycle(false);failed_selection=false;
+    failed_release=true;lifecycle(false);failed_release=false;
     failed_preference=true;lifecycle(false);failed_preference=false;
     enter_while_reading=1;lifecycle(false);
     enter_while_reading=2;lifecycle(false);enter_while_reading=0;
@@ -283,6 +332,7 @@ int main(void) {
         reset();kui_update_engine_capability[8]=2;
         assert(startup_prefix()==1 && !event_count && !preflights && !resets);
     }
+    if(CURRENT_COHORT)puts("PASS one protected worker mount for system, Games and VMU settings");
     puts("PASS root startup ordering, first frame before drive STOP and worker, chime and skip, no cold updater preflight, checked warm handoff");
     return 0;
 }
@@ -297,8 +347,10 @@ with tempfile.TemporaryDirectory(prefix='kui-startup-root-') as temporary:
         if label == 'current':
             settings = theme_marker + body(theme_source, theme_marker) + '}\n'
             settings += settings_marker + body(SOURCE, settings_marker) + '}\n'
-            settings += vmu_marker + body(SOURCE, vmu_marker) + '}\n'
-        start_worker = ('unsigned action=27;\n' + worker + worker_tail if label == 'current'
+            settings += system_marker + body(SOURCE, system_marker) + '}\n'
+            op = 'static void system_operation(bool save) {'
+            settings += op + body(SOURCE, op) + '}\n'
+        start_worker = (worker + worker_tail if label == 'current'
                         else 'event(9);\n' + worker)
         source.write_text('#define CURRENT_COHORT '+str(int(label == 'current'))+'\n'+before+settings+
                           worker_begin+start_worker+middle+code+after)

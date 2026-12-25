@@ -2,7 +2,33 @@
 #include "kui/splash.h"
 #include <stdlib.h>
 #include <string.h>
+#if KUI_BOOT_V4
+#include <kos/rtc.h>
+#include <kos/timer.h>
+#include "../../build/boot5/v4/LastTrain.inc"
+#include "../../build/boot5/v4/Afterglow.inc"
+#include "../../build/boot5/v4/NightShift.inc"
+
+static const struct { const uint8_t *data; size_t size; } scenes[]={
+    {kui_last_train,sizeof(kui_last_train)},
+    {kui_afterglow,sizeof(kui_afterglow)},
+    {kui_night_shift,sizeof(kui_night_shift)}
+};
+
+/* Mix the cached RTC at KOS startup with elapsed microseconds. The latter
+ * also varies if the RTC battery is flat. No global PRNG or saved state. */
+static unsigned scene_index(uint32_t seconds,uint32_t elapsed_us) {
+    uint32_t x=seconds ^ (elapsed_us * 0x9e3779b9u);
+    x^=x>>16;
+    x*=0x7feb352du;
+    x^=x>>15;
+    x*=0x846ca68bu;
+    x^=x>>16;
+    return x % (sizeof(scenes)/sizeof(scenes[0]));
+}
+#else
 #include "../../build/boot_splash_art.inc"
+#endif
 
 /* The bootstrap keeps its backdrop for its whole life, so the compressed
  * art is inflated once into RAM on first use. Pixels and dimming are as for
@@ -12,7 +38,16 @@ static bool boot_art_tried;
 static const uint16_t *art(void) {
     if(!boot_art && !boot_art_tried) {
         boot_art_tried=true;
+#if KUI_BOOT_V4
+        /* This cache survives both countdown initializations and all menu
+         * redraws. Only one scene is inflated. Last Train is the fallback. */
+        unsigned i=scene_index((uint32_t)rtc_boot_time(),(uint32_t)timer_us_gettime64());
+        boot_art=kui_splash_art_decode(scenes[i].data,scenes[i].size);
+        if(!boot_art && i!=0)
+            boot_art=kui_splash_art_decode(scenes[0].data,scenes[0].size);
+#else
         boot_art=kui_splash_art_decode(kui_boot_splash_art,sizeof(kui_boot_splash_art));
+#endif
     }
     return boot_art;
 }

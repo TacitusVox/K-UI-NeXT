@@ -3,6 +3,10 @@
 #include "kui/capture_export.h"
 #include "kui/disc_number.h"
 #include "kui/known_dumps.h"
+#include "kui/capture_receipt.h"
+#if KUI_SCI2_RIPPER
+#include "kui/media.h"
+#endif
 #include "kui/timing.h"
 #include "kui/recovery_checks.h"
 #include "kui/recovery_guard.h"
@@ -17,7 +21,9 @@ static struct {
     const struct kui_capture_plan *plan;
     const struct kui_capture_ops *ops;
     struct kui_checkpoint state;
-    struct kui_sha256 hashes[99];
+    /* Checkpoints have at most one partial track. Completed tracks keep
+     * their digest in state. Only the active prefix needs a live SHA. */
+    struct kui_sha256 track_hash;
     /* Two chunk buffers so a DMA read of the next chunk can run while this one is written
      * (opt->read_dma). 32-byte aligned because the DMA engine requires it; the second costs
      * 75 KB of BSS and is untouched unless the option is on. */
@@ -30,16 +36,21 @@ static struct {
     char gdi_name[KUI_DEST_TITLE_CAP+5u];
     char output_name[KUI_DEST_TITLE_CAP+5u];
     unsigned disc_number,disc_total;
-    bool cue_layout_bad,strict_unsupported;
     struct kui_capture_export_report exported;
     bool named_output,reference_checked;
     struct kui_known_summary reference;
     uint64_t started, committed;
-    /* Options for this run (see kui_capture_options). crc_only is the JOB's mode:
-     * chosen for a new job, adopted from the checkpoint on resume. */
+    /* Resume adopts the checkpoint's format and hash mode. */
     const struct kui_capture_options *opt;
-    bool crc_only, size_resume, verified, bench;
-    unsigned sample_every, chunks, sampled,retry_limit;
+    bool size_resume, verified, storage_failed;
+    unsigned chunks,sampled,retry_limit;
+#if KUI_SCI2_RIPPER
+    uint64_t tx_crc,tx_edc,rx_crc;
+#if KUI_SCI2_STORAGE_GUI
+    uint8_t repair_receipt_sha[32];
+    bool repair_bound;
+#endif
+#endif
     struct kui_capture_progress progress;
     struct kui_timing timing;
     struct {
@@ -49,6 +60,20 @@ static struct {
     } track_timing[99];
     uint64_t track_started,track_before[KUI_TIME_BUCKETS];
 } job;
+
+/* The diagnostic CD and normal GUI never consume trial scratch space. */
+static struct kui_capture_windows *windows(void) {
+#if KUI_SCI2_RIPPER
+    return job.opt->windows;
+#else
+    return NULL;
+#endif
+}
+static bool direct_cooked(void) {return job.state.format==KUI_CAPTURE_FORMAT_GDI_DIRECT_2048;}
+static bool derivative(void) {return job.state.format>=KUI_CAPTURE_FORMAT_CSO && !direct_cooked();}
+static unsigned saved_stride(unsigned i) {
+    return direct_cooked() && job.plan->tracks[i].control==4u?KUI_DATA_BYTES:KUI_RAW_BYTES;
+}
 
 static void track_timing_start(unsigned i,uint32_t position) {
     if(!job.ops->now_us) return;
@@ -62,7 +87,7 @@ static void track_timing_finish(unsigned i) {
     if(!job.ops->now_us) return;
     job.track_timing[i].wall_us=job.ops->now_us(job.ops->ctx)-job.track_started;
     job.track_timing[i].next_fad=job.plan->tracks[i].start+job.state.track[i].sectors;
-    job.track_timing[i].bytes=(uint64_t)(job.track_timing[i].next_fad-job.track_timing[i].first_fad)*KUI_RAW_BYTES;
+    job.track_timing[i].bytes=(uint64_t)(job.track_timing[i].next_fad-job.track_timing[i].first_fad)*saved_stride(i);
     for(unsigned b=0;b<KUI_TIME_BUCKETS;b++)
         job.track_timing[i].us[b]=job.timing.samples[KUI_TIME_CAPTURE][b].us-job.track_before[b];
 }
@@ -86,6 +111,13 @@ static void report_timing(void) {
         }
         job.ops->log("other us=%" PRIu64,elapsed>accounted?elapsed-accounted:0);
     }
+#if KUI_SCI2_RIPPER
+    if(windows()) {
+        job.ops->log("SCI2 bytes checked inside SD time (excluded from CPU buckets)");
+        job.ops->log("SCI2 TX crc=%" PRIu64 " edc=%" PRIu64 " RX crc=%" PRIu64,
+                     job.tx_crc,job.tx_edc,job.rx_crc);
+    }
+#endif
     job.ops->log("TRACK TIMING: capture intervals, including checkpoints and close");
     for(unsigned i=0;i<job.plan->count;i++) {
         if(!job.track_timing[i].attempted) continue;
@@ -102,9 +134,9 @@ static void report_timing(void) {
         job.ops->log("track other_us=%" PRIu64,job.track_timing[i].wall_us>=accounted?job.track_timing[i].wall_us-accounted:0);
     }
 }
-static void hash_track(struct kui_sha256 *hash,const void *data,size_t bytes) {
+static void hash_track(const void *data,size_t bytes) {
     uint64_t start=kui_timing_begin(&job.timing);
-    kui_sha256_update(hash,data,bytes);
+    kui_sha256_update(&job.track_hash,data,bytes);
     kui_timing_end(&job.timing,KUI_TIME_SHA256,start,bytes);
 }
 static uint32_t crc_track(uint32_t crc,const void *data,size_t bytes) {
@@ -114,11 +146,6 @@ static uint32_t crc_track(uint32_t crc,const void *data,size_t bytes) {
     return crc;
 }
 static bool cancelled(void) { return job.ops->cancelled(job.ops->ctx); }
-static bool direct_cooked(void) {return job.state.format==KUI_CAPTURE_FORMAT_GDI_DIRECT_2048;}
-static bool derivative(void) {return job.state.format>=KUI_CAPTURE_FORMAT_CSO && !direct_cooked();}
-static unsigned saved_stride(unsigned i) {
-    return direct_cooked() && job.plan->tracks[i].control==4u?KUI_DATA_BYTES:KUI_RAW_BYTES;
-}
 static const char *saved_suffix(unsigned i) {
     return job.plan->tracks[i].control==4u?(direct_cooked()?"iso":"bin"):"raw";
 }
@@ -158,14 +185,19 @@ static void track_path(unsigned i) {
         job.plan->tracks[i].number,saved_suffix(i));
 }
 static void path_for(const char *name) { snprintf(job.path,sizeof(job.path),"%s/%s",job.dir,name); }
+static bool storage_ok(FRESULT r,const char *operation) {
+    if(r==FR_OK) return true;
+    job.storage_failed=true;
+    job.ops->log("%s failed: FatFs=%u",operation,(unsigned)r);
+    return false;
+}
 static bool close_file(FIL *file) {
-    FRESULT r=f_close(file);
-    if(r!=FR_OK) job.ops->log("File close failed: FatFs=%u",(unsigned)r);
-    return r==FR_OK;
+    return storage_ok(f_close(file),"File close");
 }
 static bool exact_read(FIL *file,void *data,UINT bytes) {
     UINT done=0;FRESULT r=f_read(file,data,bytes,&done);
     if(r!=FR_OK || done!=bytes) {
+        job.storage_failed=true;
         job.ops->log("SD read failed: FatFs=%u bytes=%u/%u",(unsigned)r,done,bytes);return false;
     }
     return true;
@@ -173,69 +205,158 @@ static bool exact_read(FIL *file,void *data,UINT bytes) {
 static bool exact_write(FIL *file,const void *data,UINT bytes) {
     UINT done=0;FRESULT r=f_write(file,data,bytes,&done);
     if(r!=FR_OK || done!=bytes) {
+        job.storage_failed=true;
         job.ops->log("SD write failed/full: FatFs=%u bytes=%u/%u",(unsigned)r,done,bytes);return false;
     }
     return true;
 }
 static bool sync_file(FIL *file) {
-    FRESULT r=f_sync(file);
-    if(r!=FR_OK) job.ops->log("SD sync failed: FatFs=%u",(unsigned)r);
-    return r==FR_OK;
+    return storage_ok(f_sync(file),"SD sync");
 }
 
-/* An unsuccessful batch is retried as a single sector at the same FAD.
- * Reducing the request size never resets the selected additional-attempt budget. */
-/* Every data sector's EDC. Shared by the ordinary read and the overlapped one, so both check
- * exactly the same thing. */
-static bool edc_ok(unsigned i,const uint8_t *data,unsigned count,uint32_t fad) {
-    if(job.plan->tracks[i].control!=4) return true;
+/* DMA and PIO feed the same validator. Only transient read/sector errors
+ * may consume another attempt. Unsupported layouts stop immediately. */
+static enum kui_read_result validate_chunk(unsigned i,const uint8_t *data,unsigned count,uint32_t fad) {
+    if(job.plan->tracks[i].control!=4) return KUI_READ_OK;
     uint64_t start=kui_timing_begin(&job.timing);
-    bool ok=true;
+    enum kui_read_result result=KUI_READ_OK;
     unsigned mode=job.state.track[i].sectors?job.state.track[i].sector_mode:data[15];
     unsigned checked=0;
     for(unsigned s=0;s<count;s++) {
+        const uint8_t *sector=data+s*KUI_RAW_BYTES;
         ++checked;
-        if(!kui_sector_edc_valid_at(data+s*KUI_RAW_BYTES,fad+s)) {
-            job.ops->log("Invalid data-sector layout/EDC at FAD=%" PRIu32 " (requested address checked)",fad+s);
-            ok=false;break;
-        }
-        if(job.opt->strict_sectors) {
-            unsigned flags=kui_recovery_sector_check(data+s*KUI_RAW_BYTES,KUI_RAW_BYTES,fad+s);
+        /* Strict Mode 1 already checks sync, address and EDC in addition to
+         * P/Q. Validate other forms before treating Mode 2 as unsupported. */
+        if(job.opt->strict_sectors && sector[15]==1u) {
+            unsigned flags=kui_recovery_sector_check(sector,KUI_RAW_BYTES,fad+s);
             if(flags) {
-                job.strict_unsupported=(flags&KUI_RECOVERY_SECTOR_UNSUPPORTED)!=0;
-                job.ops->log(job.strict_unsupported?
-                    "Strict acquisition supports Mode1 data only; Mode2 refused at FAD=%" PRIu32:
-                    "Strict sync/address/EDC/P/Q acquisition check failed at FAD=%" PRIu32,fad+s);
-                ok=false;break;
+                job.ops->log("Strict sync/address/EDC/P/Q acquisition check failed at FAD=%" PRIu32
+                    " (requested address checked)",fad+s);
+                result=KUI_READ_RETRY;
+                break;
             }
+        } else if(!kui_sector_edc_valid_at(sector,fad+s)) {
+            job.ops->log("Invalid data-sector layout/EDC at FAD=%" PRIu32 " (requested address checked)",fad+s);
+            result=KUI_READ_RETRY;
+            break;
+        } else if(job.opt->strict_sectors) {
+            job.ops->log("Strict acquisition supports Mode1 data only; Mode2 refused at FAD=%" PRIu32,fad+s);
+            result=KUI_READ_FATAL;
+            break;
         }
-        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI && data[s*KUI_RAW_BYTES+15u]!=mode) {
+        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI && sector[15]!=mode) {
             job.ops->log("Unsupported %s layout: mixed data sector modes in track %02u; raw job preserved",
                 kui_capture_format_name(job.state.format),i+1u);
-            job.cue_layout_bad=true;ok=false;break;
+            result=KUI_READ_FATAL;
+            break;
         }
     }
     kui_timing_end(&job.timing,KUI_TIME_EDC,start,checked*KUI_RAW_BYTES);
-    if(ok && job.state.format!=KUI_CAPTURE_FORMAT_GDI) job.state.track[i].sector_mode=(uint8_t)mode;
-    return ok;
+    if(result==KUI_READ_OK && job.state.format!=KUI_CAPTURE_FORMAT_GDI)
+        job.state.track[i].sector_mode=(uint8_t)mode;
+    return result;
 }
-static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out) {
-    for(unsigned attempt=0;attempt<=job.retry_limit;attempt++) {
-        if(cancelled()) return false;
-        uint64_t start=kui_timing_begin(&job.timing);
-        enum kui_read_result r=job.ops->read(job.ops->ctx,fad,*count,out);
-        kui_timing_end(&job.timing,KUI_TIME_DISC,start,r==KUI_READ_OK?*count*KUI_RAW_BYTES:0);
-        if(r==KUI_READ_FATAL) return false;
-        if(r==KUI_READ_OK && !edc_ok(i,out,*count,fad)) {
-            if(job.cue_layout_bad || job.strict_unsupported) return false;
-            r=KUI_READ_RETRY;
+
+#if KUI_SCI2_RIPPER
+/* Job-local work borrowed only for one synchronous FatFs call. TX checks a
+ * released optical window, RX checks a previous successful file read.
+ * Neither operation touches the active source, destination or wire slots.
+ * FatFs may transfer metadata in the opposite direction during the call. */
+struct overlap {
+    const uint8_t *data;
+    uint32_t crc,fad;
+    unsigned count,checked,bytes;
+    bool invalid,verify,retry;
+};
+
+static void overlap_checks(void *arg,uint32_t rx_blocks) {
+    struct overlap *w=arg;
+    if(w->verify) {
+        unsigned n=rx_blocks*512u;
+        if(n>w->count-w->bytes) n=w->count-w->bytes;
+        if(n) {
+            w->crc=kui_crc32_capture(w->crc,w->data+w->bytes,n);
+            w->bytes+=n;
         }
+    } else if(!rx_blocks && !w->invalid && w->checked<w->count) {
+        /* Masked for one frame. Never call the OS or wait on the drive.
+         * Alternate CRC and EDC so each turn costs at most one sector.
+         * The first ordinary window has already warmed both tables. */
+        unsigned offset=w->checked*KUI_RAW_BYTES;
+        if(w->bytes==offset) {
+            w->crc=kui_crc32_capture(w->crc,w->data+offset,KUI_RAW_BYTES);
+            w->bytes+=KUI_RAW_BYTES;
+            if(!w->fad) ++w->checked; /* audio */
+        } else if(kui_sector_edc_valid_at(w->data+offset,w->fad+w->checked)) {
+            ++w->checked;
+        } else {
+            w->invalid=true;
+        }
+    }
+}
+
+/* Unstreamed blocks, tiny bursts, and short writes may offer no work slots.
+ * Finish the exact suffix on the CPU, once the transfer has returned. */
+static uint32_t finish_crc(const struct overlap *w,unsigned size) {
+    return w->bytes==size?w->crc:crc_track(w->crc,w->data+w->bytes,size-w->bytes);
+}
+#endif
+
+struct lookahead {
+    uint8_t *dst;
+    unsigned count;
+    bool issued;
+#if KUI_SCI2_RIPPER
+    struct overlap *ready;
+#endif
+};
+
+/* A begun DMA is the first attempt for this request. Always release it,
+ * even on cancellation. Subsequent attempts use one sector at the same FAD. */
+static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out,bool dma,
+                     struct lookahead *next) {
+    for(unsigned attempt=0;attempt<=job.retry_limit;attempt++) {
+        if(!dma && cancelled()) return false;
+        if(attempt) {
+            if(job.state.retries!=UINT32_MAX) ++job.state.retries;
+            *count=1;
+            job.ops->log("Read retry %u/%u: track %02u FAD=%" PRIu32,
+                attempt,job.retry_limit,i+1,fad);
+        }
+        enum kui_read_result r;
+        unsigned checked=0;
+#if KUI_SCI2_RIPPER
+        struct overlap *w=next?next->ready:NULL;
+        if(w && w->count) {
+            /* The previous iteration joined this DMA. The next request, if
+             * issued, must still be drained on an EDC error or retry. */
+            checked=w->checked;
+            job.tx_crc+=w->bytes;
+            if(w->fad) job.tx_edc+=(checked+w->invalid)*KUI_RAW_BYTES;
+            if(w->invalid)
+                job.ops->log("Invalid data-sector layout/EDC at FAD=%" PRIu32 " (requested address checked)",fad+checked);
+            r=w->invalid || w->retry?KUI_READ_RETRY:KUI_READ_OK;
+        } else
+#endif
+        {
+            uint64_t start=kui_timing_begin(&job.timing);
+            r=dma?job.ops->read_end(job.ops->ctx):job.ops->read(job.ops->ctx,fad,*count,out);
+            kui_timing_end(&job.timing,KUI_TIME_DISC,start,r==KUI_READ_OK?*count*KUI_RAW_BYTES:0);
+            if(r==KUI_READ_OK && next && next->count && !attempt && !cancelled())
+                next->issued=job.ops->read_begin(job.ops->ctx,fad+*count,next->count,next->dst);
+        }
+        if(r==KUI_READ_OK && checked<*count)
+            r=validate_chunk(i,out+checked*KUI_RAW_BYTES,*count-checked,fad+checked);
+#if KUI_SCI2_RIPPER
+        if(r!=KUI_READ_OK && w) w->count=0; /* discard provisional CRC on retry */
+#endif
+        if(r!=KUI_READ_OK && next && next->issued) {
+            next->issued=false;
+            if(job.ops->read_end(job.ops->ctx)==KUI_READ_FATAL) return false;
+        }
+        if(r==KUI_READ_FATAL) return false;
         if(r==KUI_READ_OK) return true;
-        if(attempt==job.retry_limit) break;
-        if(job.state.retries!=UINT32_MAX) ++job.state.retries;
-        *count=1;
-        job.ops->log("Read retry %u/%u: track %02u FAD=%" PRIu32,
-            attempt+1,job.retry_limit,i+1,fad);
+        dma=false;
     }
     job.ops->log("Read retries exhausted: track %02u FAD=%" PRIu32,i+1,fad);
     return false;
@@ -263,7 +384,7 @@ static bool identify(void) {
         uint32_t points[3]={t->start,t->start+(t->end-t->start-1)/2,t->end-1};
         for(unsigned k=0;k<3;k++) {
             unsigned one=1;
-            if(!read_raw(i,points[k],&one,job.data)) return false;
+            if(!read_raw(i,points[k],&one,job.data,false,NULL)) return false;
             hash_u32(&hash,points[k]);kui_sha256_update(&hash,job.data,KUI_RAW_BYTES);
             if((job.plan->profile==KUI_CAPTURE_PROFILE_GD && t->start==45150 && k==0) ||
                (job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && t->control==4u && k==0)) {
@@ -329,24 +450,34 @@ static bool choose_legacy_dir(enum kui_capture_mode mode) {
     }
     job.ops->log("Job: %s",job.dir+2);return true;
 }
-/* Discovery reads only checkpoint records. It does not trust a game title to
- * identify media, change the stored state or touch any track file. A second
- * load through load_checkpoint retains its existing conflict/prefix checks. */
+enum checkpoint_status { CHECKPOINT_MISSING, CHECKPOINT_INVALID, CHECKPOINT_VALID, CHECKPOINT_IO_ERROR };
+
+/* Discovery and Resume must agree on what can be skipped. A corrupt slot can
+ * be superseded by its peer. An I/O error leaves its sequence unknown. */
+static enum checkpoint_status read_checkpoint(const char *directory,unsigned slot,
+                                              struct kui_checkpoint *candidate) {
+    snprintf(job.path,sizeof(job.path),"%s/checkpoint-%c.bin",directory,slot?'b':'a');
+    FIL file;
+    FRESULT r=f_open(&file,job.path,FA_READ);
+    if(r==FR_NO_FILE) return CHECKPOINT_MISSING;
+    if(r!=FR_OK) {
+        job.ops->log("Checkpoint read failed: FatFs=%u",(unsigned)r);
+        return CHECKPOINT_IO_ERROR;
+    }
+    bool sized=f_size(&file)==sizeof(job.record);
+    bool ok=!sized || exact_read(&file,job.record,sizeof(job.record));
+    if(!close_file(&file) || !ok) return CHECKPOINT_IO_ERROR;
+    if(!sized || !kui_checkpoint_decode(job.record,job.plan,job.state.identity,candidate))
+        return CHECKPOINT_INVALID;
+    return CHECKPOINT_VALID;
+}
 static bool candidate_matches(const char *directory,bool *matches) {
     *matches=false;
     struct kui_checkpoint candidate;
     for(unsigned i=0;i<2;i++) {
-        char path[KUI_DEST_PATH_CAP];
-        snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",directory,i?'b':'a');
-        FIL file;FRESULT r=f_open(&file,path,FA_READ);
-        if(r==FR_NO_FILE) continue;
-        if(r!=FR_OK) {job.ops->log("Job checkpoint scan failed: FatFs=%u",(unsigned)r);return false;}
-        bool sized=f_size(&file)==sizeof(job.record);
-        bool good=!sized || exact_read(&file,job.record,sizeof(job.record));
-        if(!close_file(&file)) good=false;
-        if(!good) return false;
-        if(sized && kui_checkpoint_decode(job.record,job.plan,job.state.identity,&candidate)) *matches=true;
-        if(cancelled()) return false;
+        enum checkpoint_status status=read_checkpoint(directory,i,&candidate);
+        if(status==CHECKPOINT_IO_ERROR || cancelled()) return false;
+        if(status==CHECKPOINT_VALID) *matches=true;
     }
     return true;
 }
@@ -512,7 +643,7 @@ static bool choose_dir(enum kui_capture_mode mode) {
     if(job.exact_dir[0])return choose_exact_dir();
     /* Bench output remains byte-for-byte compatible with the accepted harness,
      * even if the caller carried normal application output preferences. */
-    return !job.bench && job.opt->output && job.opt->output->game_names?
+    return !job.opt->bench && job.opt->output && job.opt->output->game_names?
         choose_named_dir(mode):choose_legacy_dir(mode);
 }
 static void output_names(void) {
@@ -523,13 +654,12 @@ static void output_names(void) {
         snprintf(job.gdi_name,sizeof(job.gdi_name),"%s",KUI_CAPTURE_INTERNAL_GDI);
     } else snprintf(job.output_name,sizeof(job.output_name),"%s",job.gdi_name);
 }
-static bool save_checkpoint_inner(FIL *track) {
+static bool save_checkpoint_inner(FIL *track,unsigned i) {
     if(track && !sync_file(track)) return false;
     if(job.state.sequence>=UINT64_MAX-1) return false;
     ++job.state.sequence;
-    job.state.crc_only=job.crc_only;
-    if(!job.crc_only) for(unsigned i=0;i<job.plan->count;i++) if(job.state.track[i].sectors)
-        kui_sha256_digest(&job.hashes[i],job.state.track[i].sha256);
+    if(track && !job.state.crc_only)
+        kui_sha256_digest(&job.track_hash,job.state.track[i].sha256);
     kui_checkpoint_encode(&job.state,job.record);
     path_for(job.state.sequence&1?"checkpoint-a.bin":"checkpoint-b.bin");
     FIL file;
@@ -545,40 +675,40 @@ static bool save_checkpoint_inner(FIL *track) {
     }
     job.committed=saved_bytes();return true;
 }
-static bool save_checkpoint(FIL *track) {
+static bool save_checkpoint(FIL *track,unsigned i) {
     uint64_t start=kui_timing_begin(&job.timing);
-    bool ok=save_checkpoint_inner(track);
+    bool ok=save_checkpoint_inner(track,i);
     kui_timing_end(&job.timing,KUI_TIME_CHECKPOINT,start,ok?sizeof(job.record):0);
     return ok;
 }
 static bool load_checkpoint(void) {
-    struct kui_checkpoint best={0},candidate;
+    struct kui_checkpoint candidate;
+    uint32_t identification_retries=job.state.retries;
     for(unsigned i=0;i<2;i++) {
-        path_for(i?"checkpoint-b.bin":"checkpoint-a.bin");
-        FIL file;FRESULT r=f_open(&file,job.path,FA_READ);
-        if(r==FR_NO_FILE) continue;
-        if(r!=FR_OK) {job.ops->log("Checkpoint read failed: FatFs=%u",(unsigned)r);return false;}
-        bool good=f_size(&file)==sizeof(job.record) && exact_read(&file,job.record,sizeof(job.record));
-        if(!close_file(&file)) return false;
-        if(good && kui_checkpoint_decode(job.record,job.plan,job.state.identity,&candidate)) {
-            if(best.sequence==candidate.sequence && (best.retries!=candidate.retries ||
-               best.format!=candidate.format || best.crc_only!=candidate.crc_only ||
-               memcmp(best.build,candidate.build,sizeof(best.build)) ||
-               memcmp(best.track,candidate.track,sizeof(best.track)))) {
-                job.ops->log("Conflicting checkpoint records; preserving job");return false;
-            }
-            if(candidate.sequence>best.sequence) {
-                best=candidate;struct kui_sha256 loaded_hash;kui_sha256_init(&loaded_hash);
-                kui_sha256_update(&loaded_hash,job.record,sizeof(job.record));kui_sha256_digest(&loaded_hash,job.loaded_checkpoint_sha);
-            }
-        } else job.ops->log("Ignoring invalid checkpoint %c",i?'B':'A');
+        enum checkpoint_status status=read_checkpoint(job.dir,i,&candidate);
+        if(status==CHECKPOINT_IO_ERROR || cancelled()) return false;
+        if(status==CHECKPOINT_INVALID) job.ops->log("Ignoring invalid checkpoint %c",i?'B':'A');
+        if(status!=CHECKPOINT_VALID || candidate.sequence<job.state.sequence) continue;
+
+        /* Bind the exact encoded bytes for repair receipts and equal-sequence
+         * conflicts. Comparing C struct padding would be unreliable. */
+        struct kui_sha256 hash;
+        uint8_t digest[32];
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,job.record,sizeof(job.record));
+        kui_sha256_digest(&hash,digest);
+        if(candidate.sequence==job.state.sequence &&
+           memcmp(digest,job.loaded_checkpoint_sha,sizeof(digest))) {
+            job.ops->log("Conflicting checkpoint records; preserving job");
+            return false;
+        }
+        job.state=candidate;
+        memcpy(job.loaded_checkpoint_sha,digest,sizeof(digest));
     }
-    if(!best.sequence) {job.ops->log("No valid checkpoint for this disc/profile; preserving job");return false;}
-    if(job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && best.format!=KUI_CAPTURE_FORMAT_BIN_CUE) {
+    if(!job.state.sequence) {job.ops->log("No valid checkpoint for this disc/profile; preserving job");return false;}
+    if(job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && job.state.format!=KUI_CAPTURE_FORMAT_BIN_CUE) {
         job.ops->log("Unsupported saved CD format; preserving job");return false;
     }
-    uint32_t identification_retries=job.state.retries;
-    job.state=best;
     job.state.retries=UINT32_MAX-job.state.retries<identification_retries?UINT32_MAX:job.state.retries+identification_retries;
     job.committed=saved_bytes();
     job.ops->log("Checkpoint #%" PRIu64 ": %" PRIu64 " committed bytes",job.state.sequence,job.committed);
@@ -588,6 +718,15 @@ static bool load_checkpoint(void) {
  * first incomplete file may contain a later uncommitted suffix after reset.
  * Other unexpected files/sizes cause refusal, never silent replacement. */
 static bool check_files(bool exact,enum kui_capture_phase phase) {
+    uint8_t *buffer=job.data;
+    UINT capacity=sizeof(job.data);
+    if(windows() && job.state.format==KUI_CAPTURE_FORMAT_GDI) {
+        /* Raw verification hashes bytes. It needs no optical sector
+         * alignment, so consume one 128 KiB exFAT cluster per call. */
+        _Static_assert(sizeof(windows()->data[0])>=131072,"verify window");
+        buffer=windows()->data[0];
+        capacity=131072;
+    }
     kui_timing_phase(&job.timing,exact?KUI_TIME_VERIFY:KUI_TIME_RESUME);
     uint64_t done=0,total=saved_bytes();bool partial_seen=false,read_all=true;
     for(unsigned i=0;i<job.plan->count;i++) {
@@ -596,7 +735,6 @@ static bool check_files(bool exact,enum kui_capture_phase phase) {
         uint64_t expected=(uint64_t)(job.plan->tracks[i].end-job.plan->tracks[i].start)*saved_stride(i);
         bool first_partial=!partial_seen && bytes<expected;
         if(bytes<expected) partial_seen=true;
-        if(!job.crc_only) kui_sha256_init(&job.hashes[i]);
         track_path(i);
         FILINFO info;FRESULT r=f_stat(job.path,&info);
         if(r==FR_NO_FILE && bytes==0 && !exact) continue;
@@ -607,54 +745,86 @@ static bool check_files(bool exact,enum kui_capture_phase phase) {
         }
         /* Sizes are checked above. The running CRC32 continues from the checkpoint,
          * so a CRC-only resume can skip re-reading the bytes (resume_check=size). */
-        if(!exact && job.size_resume) {if(bytes) read_all=false;continue;}
+        if(!bytes) continue;
+        if(!exact && job.size_resume) {read_all=false;continue;}
+        /* The last nonempty prefix is the only one Resume can append to.
+         * Do not reset its SHA when inspecting absent later tracks. */
+        if(!job.state.crc_only) kui_sha256_init(&job.track_hash);
         FIL file;r=f_open(&file,job.path,FA_READ);
         if(r!=FR_OK) {job.ops->log("Cannot reopen track %02u: FatFs=%u",i+1,(unsigned)r);return false;}
         uint32_t crc=0;uint64_t offset=0;bool ok=true;
+#if KUI_SCI2_RIPPER
+        struct overlap previous={0};
+        const bool stream=windows() && windows()->schedule && job.state.crc_only &&
+            job.state.format==KUI_CAPTURE_FORMAT_GDI;
+        /* A standalone check may be the first user of the slicing tables.
+         * Build them before the first DMA callback has a deadline. */
+        if(stream) (void)kui_crc32_capture(0,buffer,0);
+#endif
         while(offset<bytes && !cancelled()) {
-            UINT n=bytes-offset>sizeof(job.data)?sizeof(job.data):(UINT)(bytes-offset);
+            UINT n=bytes-offset>capacity?capacity:(UINT)(bytes-offset);
             uint64_t start=kui_timing_begin(&job.timing);
-            bool read_ok=exact_read(&file,job.data,n);
+#if KUI_SCI2_RIPPER
+            if(previous.count) windows()->schedule(overlap_checks,&previous);
+#endif
+            bool read_ok=exact_read(&file,buffer,n);
+#if KUI_SCI2_RIPPER
+            if(previous.count) windows()->schedule(NULL,NULL);
+#endif
             kui_timing_end(&job.timing,KUI_TIME_READ,start,read_ok?n:0);
             if(!read_ok) {ok=false;break;}
             if(job.state.format!=KUI_CAPTURE_FORMAT_GDI && !direct_cooked() && job.plan->tracks[i].control==4u) {
                 for(UINT sector=0;sector<n/KUI_RAW_BYTES;sector++)
-                    if(job.data[sector*KUI_RAW_BYTES+15u]!=job.state.track[i].sector_mode) {ok=false;break;}
+                    if(buffer[sector*KUI_RAW_BYTES+15u]!=job.state.track[i].sector_mode) {ok=false;break;}
                 if(!ok) {job.ops->log("Saved %s sector mode mismatch in track %02u; job preserved",
                     kui_capture_format_name(job.state.format),i+1u);break;}
             }
-            if(!job.crc_only) hash_track(&job.hashes[i],job.data,n);
-            crc=crc_track(crc,job.data,n);
+#if KUI_SCI2_RIPPER
+            if(stream) {
+                if(previous.count) {
+                    job.rx_crc+=previous.bytes;
+                    crc=finish_crc(&previous,previous.count);
+                    done+=previous.count;
+                    progress(phase,i,done,total);
+                }
+                previous=(struct overlap){.data=buffer,.crc=crc,.count=n,.verify=true};
+                buffer=windows()->data[buffer==windows()->data[0]];
+                offset+=n;
+                continue;
+            }
+#endif
+            if(!job.state.crc_only) hash_track(buffer,n);
+            crc=crc_track(crc,buffer,n);
             offset+=n;done+=n;progress(phase,i,done,total);
         }
+#if KUI_SCI2_RIPPER
+        if(previous.count && ok && !cancelled()) {
+            crc=finish_crc(&previous,previous.count);
+            done+=previous.count;
+            progress(phase,i,done,total);
+        }
+#endif
         if(!close_file(&file)) ok=false;
         if(!ok || cancelled()) return false;
         uint8_t digest[32]={0};
-        if(!job.crc_only) {
+        if(!job.state.crc_only) {
             uint64_t start=kui_timing_begin(&job.timing);
-            kui_sha256_digest(&job.hashes[i],digest);
+            kui_sha256_digest(&job.track_hash,digest);
             kui_timing_end(&job.timing,KUI_TIME_SHA256,start,0);
         }
-        if(bytes && (crc!=job.state.track[i].crc32 ||
-                     (!job.crc_only && memcmp(digest,job.state.track[i].sha256,32)))) {
+        if(crc!=job.state.track[i].crc32 ||
+           (!job.state.crc_only && memcmp(digest,job.state.track[i].sha256,32))) {
             job.ops->log("Saved data mismatch: track %02u; refusing further writes",i+1);return false;
         }
-        if(bytes) {
-            job.ops->log("T%02u verified %" PRIu64 " bytes; CRC32=%08" PRIx32,i+1,bytes,crc);
-            if(!job.crc_only) {char hex[65];kui_hex(digest,32,hex);job.ops->log("SHA256: %s",hex);}
-        }
+        job.ops->log("T%02u verified %" PRIu64 " bytes; CRC32=%08" PRIx32,i+1,bytes,crc);
+        if(!job.state.crc_only) {char hex[65];kui_hex(digest,32,hex);job.ops->log("SHA256: %s",hex);}
     }
     /* "Verified" means every saved byte was re-read and matched, nothing less. */
     job.verified=read_all && all_captured() && !cancelled();
     return !cancelled();
 }
-/* Re-read the chunk just written and compare it byte for byte with the copy still
- * in memory (in 4 KiB slices, so no second buffer). The chunk-aligned offsets are
- * whole sectors, so FatFs reads them from the card rather than a cache. The file
- * pointer ends where it started: at the end of the chunk. */
-/* `data` is the chunk as it was written. It is NOT always job.data: with the overlapped read
- * the chunks alternate between the two buffers, and comparing against the wrong one reported a
- * mismatch on every other chunk. */
+/* Compare the chunk just written against the active buffer. DMA may still
+ * own the other buffer. Successful readback leaves the file at chunk end. */
 static bool sample_readback(FIL *file,FSIZE_t offset,UINT bytes,const uint8_t *data) {
     uint8_t slice[4096];
     uint64_t start=kui_timing_begin(&job.timing);
@@ -683,23 +853,38 @@ static uint32_t capture_tail_start(unsigned i) {
     uint32_t sectors=t->end-t->start;
     return t->end-(sectors<150u?sectors:150u);
 }
-static unsigned capture_read_count(unsigned i,uint32_t position) {
+static unsigned capture_read_count(unsigned i,uint32_t position,unsigned limit) {
     const struct kui_capture_track *t=&job.plan->tracks[i];
     uint32_t fad=t->start+position,left=t->end-fad,tail=capture_tail_start(i);
     if(!left) return 0;
     if(fad>=tail) return 1;
     if(left>tail-fad) left=tail-fad;
-    return left>KUI_CAPTURE_CHUNK?KUI_CAPTURE_CHUNK:(unsigned)left;
+    return left>limit?limit:(unsigned)left;
+}
+/* Never prefetch across the next checkpoint, the single-sector
+ * leadout or a track boundary. Multiples of 32 raw sectors keep full
+ * data writes aligned to SD sectors. */
+static unsigned wide_next(unsigned i,uint32_t position,uint32_t checkpoint_at) {
+    uint32_t since=position-checkpoint_at;
+    unsigned room=since>=KUI_CHECKPOINT_SECTORS?KUI_CHECKPOINT_SECTORS:
+        KUI_CHECKPOINT_SECTORS-since;
+    unsigned n=capture_read_count(i,position,
+        room<KUI_CAPTURE_DMA_SECTORS?room:KUI_CAPTURE_DMA_SECTORS);
+    if(n>KUI_CAPTURE_CHUNK) n-=n%KUI_CAPTURE_CHUNK;
+    return (n&1u)?0:n;
 }
 static bool capture_tracks(void) {
-    job.dma_chunks=job.pio_chunks=0;
+    uint64_t captured=job.committed;
+    const uint64_t total_bytes=stored_total();
     kui_timing_phase(&job.timing,KUI_TIME_CAPTURE);
     if(job.ops->read_phase) job.ops->read_phase(job.ops->ctx,true);
+    if(windows()) job.ops->log("SCI2 GD DMA max=%u sectors, verify=128 KiB",KUI_CAPTURE_DMA_SECTORS);
     for(unsigned i=0;i<job.plan->count;i++) {
         const struct kui_capture_track *t=&job.plan->tracks[i];
         uint32_t total=t->end-t->start,position=job.state.track[i].sectors;
         if(position==total) continue;
         if(cancelled()) return false;
+        if(!position && !job.state.crc_only) kui_sha256_init(&job.track_hash);
         track_timing_start(i,position);
         track_path(i);FIL file;
         FRESULT r=f_open(&file,job.path,FA_READ|FA_WRITE|FA_OPEN_ALWAYS);   /* READ: sampled read-back */
@@ -714,53 +899,59 @@ static bool capture_tracks(void) {
         uint32_t tail=capture_tail_start(i);
         if(tail<t->end) job.ops->log("GD leadout approach FAD=[%" PRIu32 ",%" PRIu32
             "): single-sector PIO; every TOC sector retained",tail,t->end);
-        bool storage_failed=!ok;
-        /* Two buffers, so the drive can fill the next chunk while this one is written and
-         * hashed (opt->read_dma). `pending` means a DMA read is in flight into buf[cur^1];
-         * from the moment it is begun the firmware owns that buffer, so EVERY path out of
-         * this loop must end it. Anything the overlap cannot handle - an odd sector count,
-         * the single-sector reads that follow a bad sector, a completion that fails or whose
-         * EDC fails - falls back to the ordinary PIO read for that chunk, which keeps the
-         * retry and recovery behaviour exactly as it was. */
-        uint8_t *buf[2]={job.data,job.data_b};
+        if(!ok) job.storage_failed=true;
+        /* At most one G1 read is active. A third window allows a released
+         * read to sit between the current write and that active read. */
+        uint8_t *buf[3]={job.data,job.data_b};
+#if KUI_SCI2_RIPPER
+        struct overlap ready={0};
+#endif
         unsigned cur=0;
-        bool pending=false;
-        uint32_t pending_fad=0;unsigned pending_n=0;
-        const bool overlap=job.opt&&job.opt->read_dma&&job.ops->read_begin&&job.ops->read_end;
+        unsigned pending=0;
+        const bool overlap=job.opt->read_dma && job.ops->read_begin && job.ops->read_end;
+        const bool wide=overlap && windows() && !job.opt->bench &&
+            job.state.format==KUI_CAPTURE_FORMAT_GDI && job.state.crc_only &&
+            !job.opt->sample_every && !job.opt->strict_sectors;
+        if(wide) {
+            for(unsigned k=0;k<3;k++) buf[k]=windows()->data[k];
+        }
         while(ok && position<total && !cancelled()) {
-            unsigned n=capture_read_count(i,position);
-            if(position<recovery_until) n=1;
-            unsigned requested=n;
+            /* Only a successful begin authorizes a wide read. The PIO
+             * command and its guards remain bounded to 32 sectors. */
+            unsigned n=pending?pending:position<recovery_until?1:
+                capture_read_count(i,position,KUI_CAPTURE_CHUNK);
+            unsigned after=wide?(cur+1==3?0:cur+1):cur^1;
             uint8_t *data=buf[cur];
-            bool have=false;
-            if(pending) {
-                /* Use it only if it is exactly the chunk now wanted; otherwise finish and drop it. */
-                bool wanted=pending_fad==t->start+position && pending_n==n;
-                uint64_t start=kui_timing_begin(&job.timing);
-                enum kui_read_result r=job.ops->read_end(job.ops->ctx);
-                kui_timing_end(&job.timing,KUI_TIME_DISC,start,
-                    wanted&&r==KUI_READ_OK?(uint64_t)n*KUI_RAW_BYTES:0);
-                pending=false;
-                /* FATAL means do not continue (media changed, cancelled, or the bus is
-                 * poisoned), so it ends the capture rather than falling back: a PIO read
-                 * would fail the same way, and retrying it would only hide the reason.
-                 * RETRY and a failed EDC do fall back, which is the ordinary retry path. */
-                if(r==KUI_READ_FATAL) {ok=false;break;}
-                have=wanted&&r==KUI_READ_OK&&edc_ok(i,data,n,t->start+position);
-                if(job.cue_layout_bad || job.strict_unsupported) {ok=false;break;}
+            struct lookahead next={.dst=buf[after]};
+            bool dma=pending!=0;
+#if KUI_SCI2_RIPPER
+            if(ready.count) {
+                n=ready.count;
+                dma=true;
+                next.ready=&ready;
+                next.count=pending;
+                next.issued=pending!=0;
+            } else
+#endif
+            if(wide && position+n>=recovery_until)
+                next.count=wide_next(i,position+n,checkpoint_at);
+            unsigned requested=n;
+            ok=read_raw(i,t->start+position,&n,data,dma,wide?&next:NULL);
+            /* DMA requests are even-sized. A successful fallback is a
+             * single PIO sector and starts a one-sector recovery window. */
+            if(ok) {
+                if(dma && n==requested) ++job.dma_chunks;
+                else ++job.pio_chunks;
             }
-            if(!have&&!read_raw(i,t->start+position,&n,data)) {ok=false;break;}
-            if(have) ++job.dma_chunks; else ++job.pio_chunks;
+            pending=next.issued?next.count:0;
+            if(!ok) break;
             if(n<requested) recovery_until=position+requested;
             if(cancelled()) break;
-            /* Start the next chunk's read NOW: it runs while this one is written and hashed. */
-            if(overlap&&!pending) {
-                uint32_t done=position+n,left=total-done;
-                unsigned next=capture_read_count(i,done);
-                if(left&&!(next&1u)&&done>=recovery_until&&
-                   job.ops->read_begin(job.ops->ctx,t->start+done,next,buf[cur^1])) {
-                    pending=true;pending_fad=t->start+done;pending_n=next;
-                }
+            if(!wide && overlap && position+n>=recovery_until) {
+                unsigned count=capture_read_count(i,position+n,KUI_CAPTURE_CHUNK);
+                if(count && !(count&1u) &&
+                   job.ops->read_begin(job.ops->ctx,t->start+position+n,count,buf[cur^1]))
+                    pending=count;
             }
             if(!pack_saved(i,data,n)) {ok=false;break;}
             UINT bytes=n*saved_stride(i);
@@ -768,9 +959,41 @@ static bool capture_tracks(void) {
              * still live. Check both sides of it; hashing only the post-write
              * bytes could bless a changed source. The accepted CRC is reused
              * as the running track CRC, so there are exactly two CRC passes. */
-            uint32_t next_crc=crc_track(job.state.track[i].crc32,data,bytes);
+            uint32_t next_crc;
+#if KUI_SCI2_RIPPER
+            if(ready.count) next_crc=finish_crc(&ready,bytes);
+            else
+#endif
+            next_crc=crc_track(job.state.track[i].crc32,data,bytes);
+#if KUI_SCI2_RIPPER
+            ready.count=0;
+            if(wide && pending && n>=2u*KUI_CAPTURE_CHUNK && windows()->schedule) {
+                /* Prime once, then join one completed read per write. Never
+                 * check the G1 destination before a successful read_end. */
+                uint64_t begin=kui_timing_begin(&job.timing);
+                enum kui_read_result result=job.ops->read_end(job.ops->ctx);
+                kui_timing_end(&job.timing,KUI_TIME_DISC,begin,result==KUI_READ_OK?pending*KUI_RAW_BYTES:0);
+                unsigned released=pending;
+                pending=0;
+                if(result==KUI_READ_FATAL) {ok=false;break;}
+                if(cancelled()) break;
+                ready=(struct overlap){.data=buf[after],.crc=next_crc,.count=released,
+                    .fad=t->control==4?t->start+position+n:0,.retry=result!=KUI_READ_OK};
+                if(!ready.retry) {
+                    uint32_t pos=position+n,following=pos+released;
+                    uint32_t base=pos-checkpoint_at>=KUI_CHECKPOINT_SECTORS?pos:checkpoint_at;
+                    unsigned k=wide_next(i,following,base);
+                    if(k && job.ops->read_begin(job.ops->ctx,t->start+following,k,buf[after==2?0:after+1]))
+                        pending=k;
+                    windows()->schedule(overlap_checks,&ready);
+                }
+            }
+#endif
             uint64_t start=kui_timing_begin(&job.timing);
             bool write_ok=exact_write(&file,data,bytes);
+#if KUI_SCI2_RIPPER
+            if(ready.count && !ready.retry) windows()->schedule(NULL,NULL);
+#endif
             kui_timing_end(&job.timing,KUI_TIME_WRITE,start,write_ok?bytes:0);
             uint32_t after_crc=crc_track(job.state.track[i].crc32,data,bytes);
             if(after_crc!=next_crc) {
@@ -780,18 +1003,19 @@ static bool capture_tracks(void) {
                 /* Do not advance the checkpoint or hashes over this span.
                  * Both ordinary and Quick Resume truncate/reread everything
                  * after the last committed checkpoint, including this write. */
-                ok=false;storage_failed=true;break;
+                ok=false;job.storage_failed=true;break;
             }
-            if(!write_ok) {ok=false;storage_failed=true;break;}
-            if(!job.crc_only) hash_track(&job.hashes[i],data,bytes);
+            if(!write_ok) {ok=false;job.storage_failed=true;break;}
+            if(!job.state.crc_only) hash_track(data,bytes);
             job.state.track[i].crc32=next_crc;
-            if(job.sample_every && ++job.chunks%job.sample_every==0 &&
-               !sample_readback(&file,(FSIZE_t)position*saved_stride(i),bytes,data)) {ok=false;storage_failed=true;break;}
+            if(job.opt->sample_every && ++job.chunks%job.opt->sample_every==0 &&
+               !sample_readback(&file,(FSIZE_t)position*saved_stride(i),bytes,data)) {ok=false;job.storage_failed=true;break;}
             position+=n;job.state.track[i].sectors=position;
-            cur^=1;   /* next iteration reads from where the prefetch landed */
-            progress(KUI_CAPTURING,i,saved_bytes(),stored_total());
+            cur=after;   /* advance only after the post-write CRC agrees */
+            captured+=bytes;
+            progress(KUI_CAPTURING,i,captured,total_bytes);
             if(position-checkpoint_at>=KUI_CHECKPOINT_SECTORS || position==total) {
-                if(!save_checkpoint(&file)) {ok=false;storage_failed=true;break;}
+                if(!save_checkpoint(&file,i)) {ok=false;job.storage_failed=true;break;}
                 checkpoint_at=position;
                 job.ops->log("T%02u %" PRIu32 "/%" PRIu32 " sectors; checkpoint saved",i+1,position,total);
             }
@@ -800,10 +1024,11 @@ static bool capture_tracks(void) {
         if(pending) job.ops->read_end(job.ops->ctx);
         /* Stop/read errors can still commit the successfully written prefix.
          * Storage failures never advance the committed checkpoint. */
-        if(!storage_failed && position!=checkpoint_at && !save_checkpoint(&file)) ok=false;
-        if(!close_file(&file)) ok=false;
+        if(!job.storage_failed && position!=checkpoint_at && !save_checkpoint(&file,i))
+            job.storage_failed=true;
+        if(!close_file(&file)) job.storage_failed=true;
         track_timing_finish(i);
-        if(!ok || cancelled()) return false;
+        if(job.storage_failed || !ok || cancelled()) return false;
     }
     return all_captured();
 }
@@ -814,23 +1039,13 @@ static bool append(size_t *used,const char *format,...) {
     *used+=(size_t)n;return true;
 }
 static bool matches_file(const char *path,const char *text,size_t bytes) {
-    FIL file;if(f_open(&file,path,FA_READ)!=FR_OK) return false;
+    FIL file;if(!storage_ok(f_open(&file,path,FA_READ),"Metadata open")) return false;
     bool ok=f_size(&file)==bytes;size_t at=0;
     while(ok && at<bytes) {
         UINT n=bytes-at>sizeof(job.data)?sizeof(job.data):(UINT)(bytes-at);
         ok=exact_read(&file,job.data,n) && !memcmp(job.data,text+at,n);at+=n;
     }
     if(!close_file(&file)) ok=false;
-    /* A request for DMA that was never honoured used to be silent: the capture just ran at PIO
-     * speed. Every track's first chunk and any odd-length tail are always PIO, so only zero DMA
-     * chunks means something is wrong (a drive that refuses DMA, or DMA switched off after a
-     * failed read). */
-    if(job.opt&&job.opt->read_dma) {
-        job.ops->log("Disc read: %u chunks by DMA, %u by PIO",job.dma_chunks,job.pio_chunks);
-        if(!job.dma_chunks&&job.pio_chunks)
-            job.ops->log("WARNING: capture_read=dma was asked for, but no chunk was read by DMA; "
-                         "this capture ran at PIO speed");
-    }
     return ok;
 }
 /* Publish only verified complete jobs. Existing final metadata must match;
@@ -843,14 +1058,15 @@ static bool publish(const char *name,size_t size,bool create) {
         if(matches_file(final,job.text,size)) return true;
         job.ops->log("Existing %s differs from verified checkpoint; preserved",name);return false;
     }
-    if(r!=FR_NO_FILE || !create || cancelled()) {job.ops->log("Missing/unreadable %s",name);return false;}
+    if(r!=FR_NO_FILE) return storage_ok(r,"Metadata lookup");
+    if(!create || cancelled()) {job.ops->log("Missing/unreadable %s",name);return false;}
     snprintf(temp,sizeof(temp),"%s.tmp",final);
     FIL file;r=f_open(&file,temp,FA_WRITE|FA_CREATE_ALWAYS);
-    if(r!=FR_OK) return false;
+    if(!storage_ok(r,"Metadata create")) return false;
     bool ok=exact_write(&file,job.text,(UINT)size) && sync_file(&file);
     if(!close_file(&file)) ok=false;
     if(!ok || cancelled()) return false;
-    if(f_rename(temp,final)!=FR_OK) return false;
+    if(!storage_ok(f_rename(temp,final),"Metadata rename")) return false;
     return matches_file(final,job.text,size);
 }
 static uint32_t receipt32(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
@@ -872,6 +1088,22 @@ static bool metadata_digest(const char *name,size_t limit,uint8_t digest[32],boo
     if(retain)job.text[at]=0;
     kui_sha256_digest(&hash,digest);return true;
 }
+/* The producer and the in-place repair verifier compare the same bytes. */
+static bool encode_gdi(size_t *used) {
+    *used=0;
+    if(!append(used,"%u\n",job.plan->count)) return false;
+    for(unsigned i=0;i<job.plan->count;i++) {
+        const struct kui_capture_track *t=&job.plan->tracks[i];uint32_t lba;
+        if(!kui_fad_to_lba(t->start,&lba) || !append(used,"%u %" PRIu32 " %" PRIu32 " %u track%02u.%s 0\n",
+            i+1,lba,t->control,saved_stride(i),i+1,saved_suffix(i))) return false;
+    }
+    return true;
+}
+static bool encode_cue(size_t *used) {
+    uint8_t modes[99]={0};
+    for(unsigned i=0;i<job.plan->count;i++) modes[i]=job.state.track[i].sector_mode;
+    return kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),used);
+}
 /* A finalized explicit in-place repair retains provenance in a receipt. It is
  * not permission to trust arbitrary metadata: every saved byte has already
  * been checked, the exact checkpoint/manifest/descriptor bytes are bound, and
@@ -881,6 +1113,9 @@ static int repaired_metadata(bool require_verified) {
     if(r!=FR_NO_FILE)return -1;
     path_for(".kui-inplace-complete");r=f_stat(job.path,&info);
     if(r==FR_NO_FILE) {
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+        if(job.repair_bound) return -1;
+#endif
         const char *backups[]={"manifest.json.kui-repair-original","checkpoint-a.bin.kui-repair-original","checkpoint-b.bin.kui-repair-original",
             ".kui-inplace-history",".kui-inplace-history.part"};
         for(unsigned i=0;i<sizeof(backups)/sizeof(backups[0]);i++) {path_for(backups[i]);if(f_stat(job.path,&info)!=FR_NO_FILE)return -1;}
@@ -908,18 +1143,27 @@ static int repaired_metadata(bool require_verified) {
            (manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE && manifest.track[i].sector_mode!=job.state.track[i].sector_mode))return -1;
     }
     if(!metadata_digest(manifest.gdi,8192,digest,false) || memcmp(receipt+112,digest,32))return -1;
-    size_t used=0;if(!append(&used,"%u\n",job.plan->count))return -1;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];
-        if(!append(&used,"%u %" PRIu32 " %" PRIu32 " 2352 track%02u.%s 0\n",i+1,t->start-150,t->control,i+1,t->control==4?"bin":"raw"))return -1;
-    }
-    path_for(manifest.gdi);if(!matches_file(job.path,job.text,used))return -1;
+    size_t used;
+    path_for(manifest.gdi);
+    if(!encode_gdi(&used) || !matches_file(job.path,job.text,used))return -1;
     if(manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE) {
-        uint8_t modes[99]={0};for(unsigned i=0;i<job.plan->count;i++)modes[i]=job.state.track[i].sector_mode;
         if(!metadata_digest(manifest.cue,16384,digest,false) || memcmp(receipt+144,digest,32) ||
-           !kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),&used))return -1;
+           !encode_cue(&used))return -1;
         path_for(manifest.cue);if(!matches_file(job.path,job.text,used))return -1;
     } else for(unsigned i=144;i<176;i++)if(receipt[i])return -1;
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+    /* Bind all 512 bytes across the driver handoff and final check. In
+     * particular, a second internally valid receipt is not interchangeable. */
+    if(job.opt->reopen_saved) {
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,receipt,sizeof(receipt));
+        kui_sha256_digest(&hash,digest);
+        if(job.repair_bound && memcmp(digest,job.repair_receipt_sha,sizeof(digest))) return -1;
+        if(!job.repair_bound && require_verified) return -1;
+        memcpy(job.repair_receipt_sha,digest,sizeof(digest));
+        job.repair_bound=true;
+    }
+#endif
     snprintf(job.gdi_name,sizeof(job.gdi_name),"%s",manifest.gdi);
     snprintf(job.output_name,sizeof(job.output_name),"%s",manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE?manifest.cue:manifest.gdi);
     if(require_verified)job.ops->log("Finalized in-place repair verified: saved bytes, receipt, checkpoint and descriptors agree");
@@ -941,119 +1185,87 @@ static bool disc_manifest_fields(char out[80]) {
     if(emit)snprintf(out,80u,"  \"disc_number\":%u,\"disc_total\":%u,\n",job.disc_number,job.disc_total);
     return true;
 }
+/* Published manifests are compared byte-for-byte on Resume and Verify.
+ * Preserve key order, spacing and the original hash fields for each schema. */
+static bool manifest_header(size_t *used,const char *disc_fields) {
+    const char *profile=kui_capture_profile_name(job.plan);
+    if(direct_cooked()) {
+        return append(used,"{\n  \"schema\":3,\"complete\":true,\"saved_data_verified\":true,\n"
+            "  \"profile\":\"gdi-direct2048-rawaudio-v1\",\"optical_profile\":\"%s\",\n"
+            "  \"identity\":\"%s\",\"capture_build\":\"%s\",\"title\":\"%s\",\n%s"
+            "  \"output_format\":\"gdi_direct_2048\",\"gdi_file\":\"%s\",\"crc_only\":%s,\n"
+            "  \"hash_scope\":\"saved payload bytes; raw catalogue comparison unavailable\",\n",
+            profile,job.identity,job.state.build,job.title,disc_fields,job.gdi_name,job.state.crc_only?"true":"false");
+    }
+    /* Schema 2 records a CRC, with no claim about the current readback. */
+    if(!append(used,"{\n  %s\n  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
+               "  \"title\":\"%s\",\"sector_bytes\":2352,%s\n%s",
+               job.state.crc_only?"\"schema\":2,\"complete\":true,\"hashes\":[\"crc32\"],":
+                                  "\"schema\":1,\"complete\":true,\"saved_data_verified\":true,",
+               profile,job.identity,job.state.build,job.title,
+               job.state.crc_only?"":"\"reference\":\"not compared\",",disc_fields)) return false;
+    if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE)
+        return append(used,"  \"output_format\":\"bin_cue\",\"cue_file\":\"%s\",\n  \"gdi_file\":\"%s\",\n",
+                      job.output_name,job.gdi_name);
+    if(derivative()) {
+        char sha[65];
+        kui_hex(job.exported.sha256,32,sha);
+        return append(used,
+            "  \"output_format\":\"%s\",\"output_file\":\"%s\",\"gdi_file\":\"%s\",\n"
+            "  \"output_bytes\":%" PRIu64 ",\"output_crc32\":\"%08" PRIx32 "\",\"output_sha256\":\"%s\",\n"
+            "  \"output_logical_bytes\":%" PRIu64 ",\"output_data_track\":%u,\n",
+            kui_capture_format_key(job.state.format),job.output_name,job.gdi_name,
+            job.exported.bytes,job.exported.crc32,sha,job.exported.logical_bytes,job.exported.data_track);
+    }
+    return !job.named_output || append(used,"  \"gdi_file\":\"%s\",\n",job.gdi_name);
+}
+
+static bool manifest_track(size_t *used,unsigned i) {
+    const struct kui_capture_track *t=&job.plan->tracks[i];
+    if(!append(used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
+        ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
+        ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\"",
+        i+1,t->session,t->control,t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,saved_suffix(i))) return false;
+    if(direct_cooked() && !append(used,",\"sector_bytes\":%u",saved_stride(i))) return false;
+    if(!append(used,",\"bytes\":%" PRIu64 ",\"crc32\":\"%08" PRIx32 "\"",
+               (uint64_t)job.state.track[i].sectors*saved_stride(i),job.state.track[i].crc32)) return false;
+    /* Schema 3 retains a zeroed SHA field even for CRC-only direct output. */
+    if(!job.state.crc_only || direct_cooked()) {
+        char sha[65];
+        kui_hex(job.state.track[i].sha256,32,sha);
+        if(!append(used,",\"sha256\":\"%s\"",sha)) return false;
+    }
+    if(job.state.format!=KUI_CAPTURE_FORMAT_GDI &&
+       !append(used,",\"sector_mode\":%u",job.state.track[i].sector_mode)) return false;
+    return append(used,"}%s\n",i+1==job.plan->count?"":",");
+}
 static bool final_metadata(bool create) {
-    int repaired=repaired_metadata(true);if(repaired<0) {job.ops->log("Finalized in-place repair receipt/metadata mismatch; source preserved");return false;}
+    if((!job.state.crc_only || direct_cooked() || derivative()) && !job.verified) {
+        job.ops->log("Output requires full saved-byte readback");
+        return false;
+    }
+    int repaired=repaired_metadata(true);
+    if(repaired<0) {
+        job.ops->log("Finalized in-place repair receipt/metadata mismatch; source preserved");
+        return false;
+    }
     if(repaired>0)return true;
     char disc_fields[80];if(!disc_manifest_fields(disc_fields))return false;
-    size_t used=0;
-    if(!append(&used,"%u\n",job.plan->count)) return false;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];uint32_t lba;
-        if(!kui_fad_to_lba(t->start,&lba) || !append(&used,"%u %" PRIu32 " %" PRIu32 " %u track%02u.%s 0\n",
-            i+1,lba,t->control,saved_stride(i),i+1,saved_suffix(i))) return false;
-    }
-    if(!publish(job.gdi_name,used,create)) return false;
+    size_t used;
+    if(!encode_gdi(&used) || !publish(job.gdi_name,used,create)) return false;
     if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE) {
-        uint8_t modes[99]={0};
-        for(unsigned i=0;i<job.plan->count;i++) modes[i]=job.state.track[i].sector_mode;
-        if(!kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),&used) ||
-           !publish(job.output_name,used,create)) return false;
+        if(!encode_cue(&used) || !publish(job.output_name,used,create)) return false;
     } else if(derivative()) {
-        char reason[160];
-        if(!job.verified) {job.ops->log("Exported output requires full raw-track readback");return false;}
-        if(!kui_capture_export_preflight(job.plan,&job.state,job.state.format,reason,sizeof(reason))) {
-            job.ops->log("%s export refused: %s",kui_capture_format_name(job.state.format),reason);return false;
-        }
         if(kui_capture_export_file(job.plan,&job.state,job.ops,job.dir,job.output_name,create,&job.exported)!=KUI_EXPORT_COMPLETE)
             return false;
     }
     used=0;
-    if(direct_cooked()) {
-        if(!job.verified) {job.ops->log("Direct 2048 output requires full saved-byte readback");return false;}
-        if(!append(&used,"{\n  \"schema\":3,\"complete\":true,\"saved_data_verified\":true,\n"
-            "  \"profile\":\"gdi-direct2048-rawaudio-v1\",\"optical_profile\":\"%s\",\n"
-            "  \"identity\":\"%s\",\"capture_build\":\"%s\",\"title\":\"%s\",\n%s"
-            "  \"output_format\":\"gdi_direct_2048\",\"gdi_file\":\"%s\",\"crc_only\":%s,\n"
-            "  \"hash_scope\":\"saved payload bytes; raw catalogue comparison unavailable\",\n"
-            "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-            kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,job.gdi_name,job.crc_only?"true":"false"))return false;
-        for(unsigned i=0;i<job.plan->count;i++) {
-            const struct kui_capture_track *t=&job.plan->tracks[i];char sha[65];kui_hex(job.state.track[i].sha256,32,sha);
-            if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-                ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-                ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"sector_bytes\":%u,\"bytes\":%" PRIu64
-                ",\"crc32\":\"%08" PRIx32 "\",\"sha256\":\"%s\",\"sector_mode\":%u}%s\n",
-                i+1,t->session,t->control,t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,saved_suffix(i),saved_stride(i),
-                (uint64_t)job.state.track[i].sectors*saved_stride(i),job.state.track[i].crc32,sha,job.state.track[i].sector_mode,
-                i+1==job.plan->count?"":","))return false;
-        }
-        return append(&used,"  ]\n}\n") && publish("manifest.json",used,create);
-    }
-    char descriptor[768]={0};
-    if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE)
-        snprintf(descriptor,sizeof(descriptor),"  \"output_format\":\"bin_cue\",\"cue_file\":\"%s\",\n  \"gdi_file\":\"%s\",\n",
-            job.output_name,job.gdi_name);
-    else if(derivative()) {
-        char sha[65];kui_hex(job.exported.sha256,32,sha);
-        snprintf(descriptor,sizeof(descriptor),
-            "  \"output_format\":\"%s\",\"output_file\":\"%s\",\"gdi_file\":\"%s\",\n"
-            "  \"output_bytes\":%" PRIu64 ",\"output_crc32\":\"%08" PRIx32 "\",\"output_sha256\":\"%s\",\n"
-            "  \"output_logical_bytes\":%" PRIu64 ",\"output_data_track\":%u,\n",
-            job.state.format==KUI_CAPTURE_FORMAT_CSO?"cso":job.state.format==KUI_CAPTURE_FORMAT_ZSO?"zso":
-                job.state.format==KUI_CAPTURE_FORMAT_GDI_2048?"gdi_2048":"chd",
-            job.output_name,job.gdi_name,job.exported.bytes,job.exported.crc32,sha,
-            job.exported.logical_bytes,job.exported.data_track);
-    }
-    else if(job.named_output)
-        snprintf(descriptor,sizeof(descriptor),"  \"gdi_file\":\"%s\",\n",job.gdi_name);
-    /* Schema 1 (SHA-256 jobs) promises a passed console read-back, so it is only
-     * written after one. Schema 2 (CRC-only jobs) states facts about the content
-     * and makes no verification claim: how a run verified belongs in its report,
-     * and a claim in the manifest could never be upgraded by a later Verify, since
-     * published metadata is never overwritten. */
-    if(job.crc_only) {
-        if(!append(&used,"{\n  \"schema\":2,\"complete\":true,\"hashes\":[\"crc32\"],\n"
-            "  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
-            "  \"title\":\"%s\",\"sector_bytes\":2352,\n%s%s"
-            "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-            kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,descriptor)) return false;
-        for(unsigned i=0;i<job.plan->count;i++) {
-            const struct kui_capture_track *t=&job.plan->tracks[i];
-            char mode[32]={0};
-            if(job.state.format!=KUI_CAPTURE_FORMAT_GDI)
-                snprintf(mode,sizeof(mode),",\"sector_mode\":%u",job.state.track[i].sector_mode);
-            if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-                ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-                ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"bytes\":%" PRIu64
-                ",\"crc32\":\"%08" PRIx32 "\"%s}%s\n",i+1,t->session,t->control,
-                t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,t->control==4?"bin":"raw",
-                (uint64_t)job.state.track[i].sectors*KUI_RAW_BYTES,job.state.track[i].crc32,
-                mode,i+1==job.plan->count?"":",")) return false;
-        }
-        if(!append(&used,"  ]\n}\n")) return false;
-        return publish("manifest.json",used,create);
-    }
-    if(!append(&used,"{\n  \"schema\":1,\"complete\":true,\"saved_data_verified\":true,\n"
-        "  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
-        "  \"title\":\"%s\",\"sector_bytes\":2352,\"reference\":\"not compared\",\n%s%s"
-        "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-        kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,descriptor)) return false;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];char sha[65];
-        char mode[32]={0};
-        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI)
-            snprintf(mode,sizeof(mode),",\"sector_mode\":%u",job.state.track[i].sector_mode);
-        kui_hex(job.state.track[i].sha256,32,sha);
-        if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-            ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-            ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"bytes\":%" PRIu64
-            ",\"crc32\":\"%08" PRIx32 "\",\"sha256\":\"%s\"%s}%s\n",i+1,t->session,t->control,
-            t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,t->control==4?"bin":"raw",
-            (uint64_t)job.state.track[i].sectors*KUI_RAW_BYTES,job.state.track[i].crc32,sha,
-            mode,i+1==job.plan->count?"":",")) return false;
-    }
-    if(!append(&used,"  ]\n}\n")) return false;
-    return publish("manifest.json",used,create);
+    if(!manifest_header(&used,disc_fields) ||
+       !append(&used,"  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n"))
+        return false;
+    for(unsigned i=0;i<job.plan->count;i++)
+        if(!manifest_track(&used,i)) return false;
+    return append(&used,"  ]\n}\n") && publish("manifest.json",used,create);
 }
 static bool enough_space(FATFS *fs) {
     DWORD clusters;FATFS *mounted;
@@ -1091,7 +1303,7 @@ static void publish_stats(void) {
     memset(out,0,sizeof(*out));
     for(unsigned p=0;p<KUI_TIME_PHASES;p++) out->phase_us[p]=job.timing.elapsed[p];
     for(unsigned b=0;b<KUI_TIME_BUCKETS;b++) out->capture_bucket_us[b]=job.timing.samples[KUI_TIME_CAPTURE][b].us;
-    out->bytes=saved_bytes();out->sampled=job.sampled;out->verified=job.verified;out->crc_only=job.crc_only;
+    out->bytes=saved_bytes();out->sampled=job.sampled;out->verified=job.verified;out->crc_only=job.state.crc_only;
     snprintf(out->job_dir,sizeof(out->job_dir),"%s",job.dir);
     snprintf(out->disc_title,sizeof(out->disc_title),"%s",job.title);
     snprintf(out->gdi_name,sizeof(out->gdi_name),"%s",job.gdi_name);
@@ -1135,6 +1347,91 @@ static void report_known_dump(void) {
             job.ops->log("  Some tracks differ from the reference; compare independent dumps");
     }
 }
+/* Read-only admission, including the repair and backup guards, must finish
+ * before any track can be opened for append or truncation. */
+static int admit_saved(bool first_mount) {
+    /* A partial explicit in-place repair can contain placeholders or new
+     * hashes not yet published to its original metadata. Only that repair
+     * engine may continue it until its durable marker is retired. */
+    const char *markers[]={".kui-inplace-active",".kui-inplace-active.part"};
+    for(unsigned i=0;i<2;i++) {
+        FILINFO info;path_for(markers[i]);FRESULT r=f_stat(job.path,&info);
+        if(r!=FR_NO_FILE) {job.ops->log("In-place repair is active or cannot be inspected; finish Repair before normal Resume/Verify");return -1;}
+    }
+    if(!kui_recovery_guard_check(job.dir,job.ops->log))return -1;
+    if(!load_checkpoint()) return -1;
+    /* A conversion moves the public name to output_name and replaces
+     * gdi_name with .capture.gdi. Do not derive .capture.cue (etc.) from
+     * that internal descriptor during the remount identity check. */
+    if(first_mount) output_names();
+    int repaired=repaired_metadata(false);
+    if(repaired<0) job.ops->log("In-place repair receipt preflight refused; source preserved");
+    return repaired;
+}
+
+#if KUI_SCI2_RIPPER
+static bool switch_saved(FATFS *fs,enum kui_capture_mode mode,uint32_t identification_retries,int repaired) {
+    struct kui_volume original=*kui_media_volume();
+    unsigned type=fs->fs_type,cluster=fs->csize;
+    uint8_t digest[32];
+    memcpy(digest,job.loaded_checkpoint_sha,sizeof(digest));
+    /* The adapter may reserve large DMA windows for raw GDI only. Advertise
+     * the elected format, which can differ from the current preferences. */
+    if(job.ops->stats) job.ops->stats->format=job.state.format;
+    /* A finalized in-place repair has no data to append. Even Resume must
+     * reacquire a write-protected volume and verify the whole receipt. */
+    if(f_mount(NULL,"0:",0)!=FR_OK || cancelled() ||
+       !job.opt->reopen_saved(job.ops->ctx,mode==KUI_CAPTURE_RESUME && !repaired) ||
+       cancelled() || !kui_mount(fs,job.ops->log)) return false;
+    const struct kui_volume *v=kui_media_volume();
+    if(v->start!=original.start || v->count!=original.count || v->partitioned!=original.partitioned ||
+       fs->fs_type!=type || fs->csize!=cluster) {
+        job.ops->log("Volume changed after remount. Saved job preserved");
+        return false;
+    }
+    /* Never run automatic selection twice. Start a fresh slot election in
+     * the same folder, preserving the optical ID and counting its retries once. */
+    job.state.sequence=0;
+    job.state.retries=identification_retries;
+    if(admit_saved(false)!=repaired || memcmp(digest,job.loaded_checkpoint_sha,sizeof(digest))) {
+        job.ops->log("Saved job changed after remount. Refusing further I/O");
+        return false;
+    }
+    return !cancelled();
+}
+#endif
+
+static struct kui_capture_receipt *receipt;
+void kui_capture_set_receipt(struct kui_capture_receipt *value) {
+    receipt=value;
+    if(receipt) receipt->ready=false;
+}
+
+/* Outside the capture loop, bind the exact elected checkpoint and folder
+ * to the same volume fingerprint as the recovery guard. */
+static bool record_receipt(bool wrote_checkpoint) {
+    uint8_t binding[64];
+    if(!kui_recovery_guard_binding(job.dir+2,binding)) return false;
+    struct kui_sha256 hash;
+    if(wrote_checkpoint) {
+        /* Only the last committed record is authoritative. A loaded record
+         * may include a different retry count than the in-memory state. */
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,job.record,sizeof(job.record));
+        kui_sha256_digest(&hash,job.loaded_checkpoint_sha);
+    }
+    kui_sha256_init(&hash);
+    kui_sha256_update(&hash,binding,sizeof(binding));
+    kui_sha256_update(&hash,job.loaded_checkpoint_sha,sizeof(job.loaded_checkpoint_sha));
+    uint8_t key[32];
+    kui_sha256_digest(&hash,key);
+    if(receipt->guarded && memcmp(key,receipt->key,sizeof(key))) return false;
+    memcpy(receipt->key,key,sizeof(key));
+    receipt->cd=job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC;
+    receipt->ready=true;
+    return true;
+}
+
 enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     const struct kui_capture_ops *ops,enum kui_capture_mode mode) {
     if(!plan || !plan->count || plan->count>99 || !ops || !ops->read || !ops->cancelled ||
@@ -1146,17 +1443,16 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     if(ops->stats)memset(ops->stats,0,sizeof(*ops->stats));
     static const struct kui_capture_options defaults={0};
     job.opt=ops->options?ops->options:&defaults;
-    job.bench=job.opt->bench;job.sample_every=job.opt->sample_every;
     if(!kui_capture_profile_name(plan) || !kui_capture_retry_limit_valid(job.opt->retry_limit)) {
         ops->log("Unsupported capture profile or retry limit; no I/O performed");return KUI_CAPTURE_FAILED;
     }
     job.retry_limit=job.opt->retry_limit?job.opt->retry_limit:KUI_CAPTURE_RETRIES;
-    if(plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && (job.bench || (mode==KUI_CAPTURE_NEW &&
+    if(plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && (job.opt->bench || (mode==KUI_CAPTURE_NEW &&
        (!job.opt->output || job.opt->output->format!=KUI_CAPTURE_FORMAT_BIN_CUE)))) {
         ops->log("Single-session CD capture requires BIN/CUE output; no I/O performed");return KUI_CAPTURE_FAILED;
     }
     if(job.opt->job_directory && job.opt->job_directory[0]) {
-        if(job.bench || mode==KUI_CAPTURE_NEW) {
+        if(job.opt->bench || mode==KUI_CAPTURE_NEW) {
             ops->log("An exact job folder is valid only for normal Resume or Verify; no I/O performed");return KUI_CAPTURE_FAILED;
         }
         char selected[KUI_DEST_JOB_CAP];
@@ -1165,21 +1461,25 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
         }
         snprintf(job.exact_dir,sizeof(job.exact_dir),"0:%.*s",(int)KUI_DEST_JOB_CAP-3,selected);
     }
-    if(!job.bench && job.opt->output && (job.opt->output->format<KUI_CAPTURE_FORMAT_GDI ||
+    if(receipt && receipt->guarded && (mode!=KUI_CAPTURE_VERIFY || !job.exact_dir[0])) {
+        ops->log("Recent dump requires Verify with its exact folder");return KUI_CAPTURE_FAILED;
+    }
+    if(!job.opt->bench && job.opt->output && (job.opt->output->format<KUI_CAPTURE_FORMAT_GDI ||
        job.opt->output->format>=KUI_CAPTURE_FORMAT_COUNT))
         return KUI_CAPTURE_FAILED;
-    job.state.format=!job.bench && job.opt->output?job.opt->output->format:KUI_CAPTURE_FORMAT_GDI;
-    job.crc_only=job.opt->crc_only;   /* new jobs; a resumed job's own mode replaces it below */
+    job.state.format=!job.opt->bench && job.opt->output?job.opt->output->format:KUI_CAPTURE_FORMAT_GDI;
+    job.state.crc_only=job.opt->crc_only;   /* new jobs; a resumed job's own mode replaces it below */
     if(ops->read_phase) ops->read_phase(ops->ctx,false);
     kui_timing_start(&job.timing,ops->now_us,ops->ctx);
     job.started=ops->now_ms(ops->ctx);job.state.count=plan->count;memcpy(job.state.build,ops->build,12);
-    for(unsigned i=0;i<plan->count;i++) kui_sha256_init(&job.hashes[i]);
     FATFS fs;enum kui_capture_result result=KUI_CAPTURE_FAILED;
+    static const char verify_stopped[]="Verification stopped. Dump unchanged. Run Verify again.";
     ops->log("%s: guarded raw reads, data EDC, no zero-fill",mode==KUI_CAPTURE_NEW?"NEW CAPTURE":
         mode==KUI_CAPTURE_RESUME?(job.exact_dir[0]?"RESUME SELECTED JOB":"RESUME LATEST MATCHING JOB"):
         job.exact_dir[0]?"VERIFY SELECTED JOB":"VERIFY LATEST MATCHING JOB");
     if(cancelled() || !identify()) {
         result=cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
+        if(mode==KUI_CAPTURE_VERIFY && result==KUI_CAPTURE_STOPPED) ops->log("%s",verify_stopped);
         report_timing();publish_stats();return result;
     }
     if(mode==KUI_CAPTURE_NEW && derivative()) {
@@ -1193,56 +1493,57 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     if(cancelled()) goto out;
     if(mode==KUI_CAPTURE_NEW && !enough_space(&fs)) goto out;
     if(!choose_dir(mode) || cancelled()) goto out;
-    if(mode!=KUI_CAPTURE_NEW) {
-        /* A partial explicit in-place repair can contain placeholders or new
-         * hashes not yet published to its original metadata. Only that repair
-         * engine may continue it until its durable marker is retired. */
-        const char *markers[]={".kui-inplace-active",".kui-inplace-active.part"};
-        for(unsigned i=0;i<2;i++) {
-            FILINFO info;path_for(markers[i]);FRESULT r=f_stat(job.path,&info);
-            if(r!=FR_NO_FILE) {ops->log("In-place repair is active or cannot be inspected; finish Repair before normal Resume/Verify");goto out;}
-        }
-        if(!kui_recovery_guard_check(job.dir,ops->log))goto out;
-    }
     if(mode==KUI_CAPTURE_NEW) {
         output_names();
-        if(!save_checkpoint(NULL)) goto out;
+        if(!save_checkpoint(NULL,0)) {job.storage_failed=true;goto out;}
     } else {
-        if(!load_checkpoint()) goto out;
-        output_names();
-        /* Receipt and repair-backup admission is read-only and precedes every
-         * possible prefix truncation/capture write. A completed repair receipt
-         * can never authorize resuming an unrelated partial checkpoint. */
-        if(repaired_metadata(false)<0) {ops->log("In-place repair receipt preflight refused; source preserved");goto out;}
+#if KUI_SCI2_RIPPER
+        uint32_t identification_retries=job.state.retries;
+#endif
+        int repaired=admit_saved(true);
+        if(repaired<0 || cancelled()) goto out;
+        if(mode==KUI_CAPTURE_VERIFY && !all_captured()) {ops->log("Job is incomplete; use Resume");goto out;}
+#if KUI_SCI2_RIPPER
+        if(job.opt->reopen_saved && !job.opt->bench &&
+#if !KUI_SCI2_STORAGE_GUI
+           !repaired && plan->profile==KUI_CAPTURE_PROFILE_GD && job.state.format==KUI_CAPTURE_FORMAT_GDI &&
+#endif
+           !switch_saved(&fs,mode,identification_retries,repaired)) goto out;
+#endif
         if(job.opt->output && job.opt->output->format!=job.state.format)
             ops->log("This job uses %s; keeping its output format",kui_capture_format_name(job.state.format));
         /* SHA-256 state cannot be resumed from a digest, so a job keeps the hash mode
          * it started with whatever the options now say. */
         if(mode==KUI_CAPTURE_RESUME && job.opt->crc_only!=job.state.crc_only)
             ops->log("This job records %s; resuming it that way",job.state.crc_only?"CRC32 only":"SHA-256 and CRC32");
-        job.crc_only=job.state.crc_only;
-        job.size_resume=job.opt->resume_size_only && job.crc_only;
-        if(job.size_resume) {
-            path_for(".kui-inplace-complete");FILINFO receipt_info;FRESULT receipt=f_stat(job.path,&receipt_info);
-            if(receipt!=FR_NO_FILE)job.size_resume=false;
-        }
-        if(job.opt->resume_size_only && !job.crc_only)
+        job.size_resume=mode==KUI_CAPTURE_RESUME && job.opt->resume_size_only &&
+            job.state.crc_only && !repaired;
+        if(job.opt->resume_size_only && !job.state.crc_only)
             ops->log("This job records SHA-256, so every committed byte is re-read to rebuild it");
-        if(mode==KUI_CAPTURE_VERIFY && !all_captured()) {ops->log("Job is incomplete; use Resume");goto out;}
-        ops->log(job.size_resume?"Checking saved file sizes before any resume writes (bytes not re-read)...":
-                                 "Checking saved bytes before any resume writes...");
-        if(!check_files(mode==KUI_CAPTURE_VERIFY,KUI_PREFIX_CHECK)) goto out;
+        if(mode==KUI_CAPTURE_VERIFY) {
+            /* Admission and any storage handoff have finished. A stale
+             * shortcut cannot fall back to another matching job. */
+            if(receipt && !job.opt->bench && !record_receipt(false) && receipt->guarded) {
+                ops->log("Recent dump: card or checkpoint changed or unreadable");goto out;
+            }
+            ops->log("Checking all saved bytes...");
+            if(!check_files(true,KUI_VERIFYING)) goto out;
+        } else {
+            ops->log(job.size_resume?"Checking saved file sizes before any resume writes (bytes not re-read)...":
+                                     "Checking saved bytes before any resume writes...");
+            if(!check_files(false,KUI_PREFIX_CHECK)) goto out;
+        }
     }
     bool already_complete=all_captured();
     /* Skipping the end read-back is only for CRC-only jobs (or a benchmark): a SHA-256
      * job's manifest promises one. The Verify action always re-reads. */
-    bool skip_end=job.opt->skip_end_readback && (job.crc_only || job.bench) && mode!=KUI_CAPTURE_VERIFY;
+    bool skip_end=job.opt->skip_end_readback && (job.state.crc_only || job.opt->bench) && mode!=KUI_CAPTURE_VERIFY;
     if(derivative() || direct_cooked()) skip_end=false;
     if(job.opt->skip_end_readback && !skip_end && mode!=KUI_CAPTURE_VERIFY)
         ops->log(direct_cooked()?"End read-back stays on: direct 2048 output requires every saved byte verified":derivative()?
             "End read-back stays on: exported output requires every raw byte verified":
             "End read-back stays on: this job records SHA-256");
-    if(mode!=KUI_CAPTURE_VERIFY && !already_complete) {
+    if(!already_complete) {
         if(!enough_space(&fs) || !capture_tracks() || cancelled()) goto out;
         if(!skip_end) {
             kui_timing_phase(&job.timing,KUI_TIME_VERIFY);
@@ -1252,35 +1553,55 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
         } else ops->log("Capture written. Saved tracks NOT re-read (end read-back off)");
     }
     if(cancelled() || !all_captured()) goto out;
-    if((derivative() || direct_cooked()) && !job.verified) {
-        /* Quick Resume can deliberately skip the committed prefix, including
-         * an already-complete CRC-only job. Direct payload output still needs
-         * a complete saved-byte check before its verified metadata is admitted. */
+    if(!skip_end && !job.verified && !job.opt->bench) {
+        /* Quick Resume can skip a prefix that already fills every track.
+         * Honor the selected end readback even if no new bytes were written. */
         ops->log(direct_cooked()?"Direct 2048 output: rereading every saved payload/audio byte":
-            "Exported output: rereading every saved raw byte before export");
+            derivative()?"Exported output: rereading every saved raw byte before export":
+            "Rereading all saved tracks...");
         if(!check_files(true,KUI_VERIFYING)) goto out;
     }
     kui_timing_phase(&job.timing,KUI_TIME_FINISH);
-    if(!job.bench && !final_metadata(mode!=KUI_CAPTURE_VERIFY)) goto out;
-    result=KUI_CAPTURE_COMPLETE;progress(KUI_FINISHED,plan->count-1,stored_total(),stored_total());
-    if(job.bench) ops->log("Benchmark run complete; no metadata published");
+    if(!job.opt->bench && !final_metadata(mode!=KUI_CAPTURE_VERIFY)) goto out;
+    if(receipt && !job.opt->bench && mode!=KUI_CAPTURE_VERIFY)
+        (void)record_receipt(!already_complete);
+    result=KUI_CAPTURE_COMPLETE;
+    progress(KUI_FINISHED,plan->count-1,job.committed,job.committed);
+    if(job.opt->bench) ops->log("Benchmark run complete; no metadata published");
     else {
         if(job.verified)
-            ops->log("SAVED DATA VERIFIED: all %u tracks; CRC32%s",plan->count,job.crc_only?"":" and SHA-256");
+            ops->log("SAVED DATA VERIFIED: all %u tracks; CRC32%s",plan->count,job.state.crc_only?"":" and SHA-256");
         else if(job.sampled)
             ops->log("CAPTURED: all %u tracks; stream CRC32; %u chunks re-read while capturing (1 in %u); saved data NOT fully re-read",
-                plan->count,job.sampled,job.sample_every);
+                plan->count,job.sampled,job.opt->sample_every);
         else ops->log("CAPTURED: all %u tracks; stream CRC32 recorded; saved data NOT re-read",plan->count);
         if(!direct_cooked())report_known_dump();
         else ops->log("Raw catalogue comparison unavailable: direct 2048 hashes cover saved payloads, not raw sectors");
         ops->log("Output: %s/%s",job.dir+2,job.output_name);
     }
 out:
+    if(job.opt->read_dma && (job.dma_chunks || job.pio_chunks)) {
+        job.ops->log("Disc read: %u chunks by DMA, %u by PIO",job.dma_chunks,job.pio_chunks);
+        if(!job.dma_chunks)
+            job.ops->log("WARNING: capture_read=dma was asked for, but no chunk was read by DMA; "
+                         "this capture ran at PIO speed");
+    }
     if(result!=KUI_CAPTURE_COMPLETE) {
-        if(cancelled()) result=KUI_CAPTURE_STOPPED;
+        /* A concurrent Stop must not hide a failed checkpoint or metadata write. */
+        if(cancelled() && !job.storage_failed) result=KUI_CAPTURE_STOPPED;
         ops->log("%s: last committed bytes=%" PRIu64 "; retries=%" PRIu32,
             result==KUI_CAPTURE_STOPPED?"STOPPED":"CAPTURE/VERIFY FAILED",job.committed,job.state.retries);
-        if(job.dir[0]) ops->log("Partial job preserved: %s; Resume checks saved bytes first",job.dir+2);
+        if(mode==KUI_CAPTURE_VERIFY) {
+            /* Raw tracks may have passed before a check of the exported file stopped. */
+            job.verified=false;
+            if(result==KUI_CAPTURE_STOPPED) ops->log("%s",verify_stopped);
+            else if(job.dir[0]) ops->log("Verification failed. Saved job unchanged: %s",job.dir+2);
+        } else if(job.dir[0]) {
+            if(result==KUI_CAPTURE_STOPPED && job.progress.phase==KUI_PREFIX_CHECK && !job.verified)
+                ops->log("Prefix check stopped. Resume to repeat the check: %s",job.dir+2);
+            else if(job.progress.phase==KUI_VERIFYING || job.verified) ops->log("Saved tracks kept: %s",job.dir+2);
+            else ops->log("Partial job preserved: %s; Resume checks saved bytes first",job.dir+2);
+        }
     }
     if(f_mount(NULL,"0:",0)!=FR_OK) result=KUI_CAPTURE_FAILED;
     report_timing();publish_stats();
@@ -1289,7 +1610,7 @@ out:
 enum kui_capture_result kui_capture_bench(const struct kui_capture_ops *ops,
     uint32_t fad,unsigned sectors,bool audio,enum kui_capture_mode mode) {
     static struct kui_capture_plan plan;   /* 2.4 KB: not on the worker's stack */
-    if(!ops || fad<150 || !sectors || sectors>0x1000000u-fad ||
+    if(!ops || fad<150 || fad>=0x1000000u || !sectors || sectors>0x1000000u-fad ||
        (uint64_t)sectors*KUI_RAW_BYTES>UINT32_MAX) return KUI_CAPTURE_FAILED;
     memset(&plan,0,sizeof(plan));
     plan.tracks[0]=(struct kui_capture_track){3,audio?0u:4u,1,fad,fad+sectors,fad+sectors};

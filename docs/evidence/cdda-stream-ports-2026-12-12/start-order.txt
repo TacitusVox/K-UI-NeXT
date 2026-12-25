@@ -1,0 +1,113 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  sound initializer 8c0504f0: called at 8c0100f0; one call, the one programs.py names: yes
+  the split call 8c05055a lies in the sound initializer: yes
+  the call at 8c0100f0 lies in the routine 8c0100c0, called at 8c0100a4
+  the call at 8c0100a4 lies in the routine 8c010080, called at 8c05e780
+  heap initializer by its shape: 8c061de0; the one programs.py names: yes
+    called at 8c010904
+    the call at 8c010904 lies in the routine 8c0108bc (the system start), called at 8c0100a0
+      8c0100a0 lies in the routine 8c010080 before its call at 8c0100a4
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  sound initializer 8c051584: called at 8c010162; one call, the one programs.py names: yes
+  the split call 8c0515ee lies in the sound initializer: yes
+  the call at 8c010162 lies in the routine 8c010132, called at 8c0100e8
+  the call at 8c0100e8 lies in the routine 8c010080, called at 8c05f8c0
+  heap initializer by its shape: 8c062f20; the one programs.py names: yes
+    called at 8c010976
+    the call at 8c010976 lies in the routine 8c01092e (the system start), called at 8c0100d4 8c0100e0
+      8c0100d4 lies in the routine 8c010080 before its call at 8c0100e8
+      8c0100e0 lies in the routine 8c010080 before its call at 8c0100e8
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  sound initializer 8c0513c4: called at 8c01016c; one call, the one programs.py names: yes
+  the split call 8c05142e lies in the sound initializer: yes
+  the call at 8c01016c lies in the routine 8c01013c, called at 8c0100f2
+  the call at 8c0100f2 lies in the routine 8c010080, called at 8c05f8c0
+  heap initializer by its shape: 8c062f20; the one programs.py names: yes
+    called at 8c010982
+    the call at 8c010982 lies in the routine 8c01093a (the system start), called at 8c0100ce 8c0100de 8c0100ea
+      8c0100ce lies in the routine 8c010080 before its call at 8c0100f2
+      8c0100de lies in the routine 8c010080 before its call at 8c0100f2
+      8c0100ea lies in the routine 8c010080 before its call at 8c0100f2
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  sound initializer 8c013e76: called at 8c010292; one call, the one programs.py names: yes
+  the split call 8c013ea0 lies in the sound initializer: yes
+  the call at 8c010292 lies in the routine 8c0100d8, called at 8c0100ae
+  the call at 8c0100ae lies in the routine 8c0100ac, called at 8c107c80
+  heap initializer by its shape: 8c10b448; the one programs.py names: yes
+    called at 8c021250
+    the call at 8c021250 lies in the routine 8c021208 (the system start), called at 8c0100f6 8c01010a
+      8c0100f6 lies in the routine 8c0100d8 before its call at 8c010292
+      8c01010a lies in the routine 8c0100d8 before its call at 8c010292
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: no (entry 8c010000)
+        the calls are made when the routine 8c10c204 answers 3 (at 8c0100f6) and 0 (at 8c01010a);
+        that routine reads the cable type (FF800030, bits 8 and 9): 0 VGA, 2 RGB, 3 composite
+        so the path without the system start is the one where the cable type is neither
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  sound initializer 8c020b9a: called at 8c010252; one call, the one programs.py names: yes
+  the split call 8c020bc4 lies in the sound initializer: yes
+  the call at 8c010252 lies in the routine 8c0100c4, called at 8c0100a6
+  the call at 8c0100a6 lies in the routine 8c0100a4, called at 8c08b840
+  heap initializer by its shape: 8c08f06c; the one programs.py names: yes
+    called at 8c0260e8
+    the call at 8c0260e8 lies in the routine 8c0260a0 (the system start), called at 8c010100 8c01010c 8c010144
+      8c010100 lies in the routine 8c0100c4 before its call at 8c010252
+      8c01010c lies in the routine 8c0100c4 before its call at 8c010252
+      8c010144 lies in the routine 8c0100c4 before its call at 8c010252
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: yes
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  sound initializer 8c02063e: called at 8c01029c; one call, the one programs.py names: yes
+  the split call 8c020668 lies in the sound initializer: yes
+  the call at 8c01029c lies in the routine 8c0100c8, called at 8c0100a4
+  the call at 8c0100a4 lies in the routine 8c0100a2, called at 8c0714a0
+  heap initializer by its shape: 8c074ccc; the one programs.py names: yes
+    called at 8c025aa4
+    the call at 8c025aa4 lies in the routine 8c025a5c (the system start), called at 8c0100e8 8c0100fc
+      8c0100e8 lies in the routine 8c0100c8 before its call at 8c01029c
+      8c0100fc lies in the routine 8c0100c8 before its call at 8c01029c
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: no (entry 8c010000)
+        the calls are made when the routine 8c075a74 answers 3 (at 8c0100e8) and 0 (at 8c0100fc);
+        that routine reads the cable type (FF800030, bits 8 and 9): 0 VGA, 2 RGB, 3 composite
+        so the path without the system start is the one where the cable type is neither
+== 606 Jet Coaster Dream (J) T40902M
+program 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65, 1035136 bytes
+  sound initializer 8c01ff86: called at 8c0102b6; one call, the one programs.py names: yes
+  no split call (MANATEE 1)
+  the call at 8c0102b6 lies in the routine 8c0100d8, called at 8c0100ae
+  the call at 8c0100ae lies in the routine 8c0100ac, called at 8c0705e0
+  heap initializer by its shape: 8c073934; the one programs.py names: yes
+    called at 8c024fb8 8c073a60
+    the call at 8c024fb8 lies in the routine 8c024f7c (the system start), called at 8c024360
+      none of them lies in the two routines above: not followed
+    the call at 8c073a60: no routine start found before it
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  sound initializer 8c026836: called at 8c0101dc; one call, the one programs.py names: yes
+  the split call 8c026860 lies in the sound initializer: yes
+  the call at 8c0101dc lies in the routine 8c0100e4, called at 8c0100b6
+  the call at 8c0100b6 lies in the routine 8c0100b4, called at 8c1a03e0
+  heap initializer by its shape: 8c1a3c0c; the one programs.py names: yes
+    called at 8c02e3cc
+    the call at 8c02e3cc lies in the routine 8c02e384 (the system start), called at 8c010102 8c010116
+      8c010102 lies in the routine 8c0100e4 before its call at 8c0101dc
+      8c010116 lies in the routine 8c0100e4 before its call at 8c0101dc
+      a call that leads to the sound initializer can run before one of them: no
+      every path to the sound initializer's call passes one of them first: no (entry 8c010000)
+        the calls are made when the routine 8c1a49b4 answers 3 (at 8c010102) and 0 (at 8c010116);
+        that routine reads the cable type (FF800030, bits 8 and 9): 0 VGA, 2 RGB, 3 composite
+        so the path without the system start is the one where the cable type is neither
+8 of 8 programs as expected

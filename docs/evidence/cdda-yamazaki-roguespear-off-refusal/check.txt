@@ -1,0 +1,6 @@
+473-HDR-0050-YAMAZAKI: program 911140 bytes CRC32 D6A1CBD6; 99 tracks, 3 data tracks; module slots 64; tracks > slots: True
+  pieces 3: "Background map exceeds 64 slots: 99 tracks + 3 data pieces need 102. Use a reader with more map slots."
+  pieces 11: "Background map exceeds 64 slots: 99 tracks + 11 data pieces need 110. Use a reader with more map slots."
+1326-T45002D-05-ROGUE-SPEAR: program 169120 bytes CRC32 6FD4BAEC; 98 tracks, 3 data tracks; module slots 64; tracks > slots: True
+  pieces 3: "Background map exceeds 64 slots: 98 tracks + 3 data pieces need 101. Use a reader with more map slots."
+  pieces 19: "Background map exceeds 64 slots: 98 tracks + 19 data pieces need 117. Use a reader with more map slots."

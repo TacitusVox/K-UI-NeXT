@@ -1,0 +1,75 @@
+206 zero_tail=1 discover=-1 find=1 vector=8c045b68
+206 vmu_native_program.c.gcov:    #####:   69:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+206 vmu_native_program.c.gcov:  131041*:  135:    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+206 vmu_native_program.c.gcov:   928113:  139:    for(size_t at=0;at+4u<=prefix;at+=4u) {
+206 vmu_native_program.c.gcov:  1856225:  147:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+206 native_sdk_sci_route.c.gcov:    #####:   20:    for(size_t at=0u;at<bytes;at+=4u) {
+206 native_sdk_sci_route.c.gcov:   928098:  157:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+206 native_sdk_sci_route.c.gcov:    #####:  211:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+206 native_sdk_sci_family.c.gcov:   928098:   34:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+206 native_sdk_sci_family.c.gcov:    #####:   66:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+206 native_sdk_sci_family.inc.gcov:  1855984:  293:    for(size_t at=EARLY_STUB_BYTES;at<n && n-at>=2u*EARLY_STUB_BYTES+EARLY_COMMON_BYTES;at+=4u) {
+206 native_sdk_sci_family.inc.gcov:  3712406:  312:    for(size_t at=0u;at<n && n-at>=0x2eu;at+=2u) {
+206 native_sdk_sci_family.inc.gcov:  3712402:  322:    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+206 native_sdk_sci_family.inc.gcov:  3712362:  333:    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+206 hash.c.gcov:       48:   12:static void compress(struct kui_sha256 *s, const uint8_t *b) {
+207 zero_tail=1 discover=-1 find=1 vector=8c045b68
+207 vmu_native_program.c.gcov:    #####:   69:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+207 vmu_native_program.c.gcov:  131041*:  135:    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+207 vmu_native_program.c.gcov:   938801:  139:    for(size_t at=0;at+4u<=prefix;at+=4u) {
+207 vmu_native_program.c.gcov:  1877601:  147:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+207 native_sdk_sci_route.c.gcov:    #####:   20:    for(size_t at=0u;at<bytes;at+=4u) {
+207 native_sdk_sci_route.c.gcov:   938786:  157:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+207 native_sdk_sci_route.c.gcov:    #####:  211:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+207 native_sdk_sci_family.c.gcov:   938786:   34:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+207 native_sdk_sci_family.c.gcov:    #####:   66:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+207 native_sdk_sci_family.inc.gcov:  1877360:  293:    for(size_t at=EARLY_STUB_BYTES;at<n && n-at>=2u*EARLY_STUB_BYTES+EARLY_COMMON_BYTES;at+=4u) {
+207 native_sdk_sci_family.inc.gcov:  3755158:  312:    for(size_t at=0u;at<n && n-at>=0x2eu;at+=2u) {
+207 native_sdk_sci_family.inc.gcov:  3755154:  322:    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+207 native_sdk_sci_family.inc.gcov:  3755114:  333:    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+207 hash.c.gcov:       48:   12:static void compress(struct kui_sha256 *s, const uint8_t *b) {
+1284 zero_tail=-1 discover=-1 find=1 vector=8c100fa0
+1284 vmu_native_program.c.gcov:    #####:   69:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+1284 vmu_native_program.c.gcov:    #####:  135:    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+1284 vmu_native_program.c.gcov:    #####:  139:    for(size_t at=0;at+4u<=prefix;at+=4u) {
+1284 vmu_native_program.c.gcov:    #####:  147:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+1284 native_sdk_sci_route.c.gcov:    #####:   20:    for(size_t at=0u;at<bytes;at+=4u) {
+1284 native_sdk_sci_route.c.gcov:   258274:  157:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+1284 native_sdk_sci_route.c.gcov:    #####:  211:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+1284 native_sdk_sci_family.c.gcov:   258274:   34:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+1284 native_sdk_sci_family.c.gcov:    #####:   66:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+1284 native_sdk_sci_family.inc.gcov:   516336:  293:    for(size_t at=EARLY_STUB_BYTES;at<n && n-at>=2u*EARLY_STUB_BYTES+EARLY_COMMON_BYTES;at+=4u) {
+1284 native_sdk_sci_family.inc.gcov:  1033110:  312:    for(size_t at=0u;at<n && n-at>=0x2eu;at+=2u) {
+1284 native_sdk_sci_family.inc.gcov:  1033106:  322:    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+1284 native_sdk_sci_family.inc.gcov:  1033066:  333:    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+1284 hash.c.gcov:       48:   12:static void compress(struct kui_sha256 *s, const uint8_t *b) {
+1285 zero_tail=-1 discover=-1 find=1 vector=8c100e68
+1285 vmu_native_program.c.gcov:    #####:   69:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+1285 vmu_native_program.c.gcov:    #####:  135:    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+1285 vmu_native_program.c.gcov:    #####:  139:    for(size_t at=0;at+4u<=prefix;at+=4u) {
+1285 vmu_native_program.c.gcov:    #####:  147:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+1285 native_sdk_sci_route.c.gcov:    #####:   20:    for(size_t at=0u;at<bytes;at+=4u) {
+1285 native_sdk_sci_route.c.gcov:   258178:  157:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+1285 native_sdk_sci_route.c.gcov:    #####:  211:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+1285 native_sdk_sci_family.c.gcov:   258178:   34:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+1285 native_sdk_sci_family.c.gcov:    #####:   66:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+1285 native_sdk_sci_family.inc.gcov:   516144:  293:    for(size_t at=EARLY_STUB_BYTES;at<n && n-at>=2u*EARLY_STUB_BYTES+EARLY_COMMON_BYTES;at+=4u) {
+1285 native_sdk_sci_family.inc.gcov:  1032726:  312:    for(size_t at=0u;at<n && n-at>=0x2eu;at+=2u) {
+1285 native_sdk_sci_family.inc.gcov:  1032722:  322:    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+1285 native_sdk_sci_family.inc.gcov:  1032682:  333:    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+1285 hash.c.gcov:       48:   12:static void compress(struct kui_sha256 *s, const uint8_t *b) {
+425 zero_tail=-1 discover=-1 find=1 vector=8c1da1d4
+425 vmu_native_program.c.gcov:    #####:   69:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+425 vmu_native_program.c.gcov:    #####:  135:    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+425 vmu_native_program.c.gcov:    #####:  139:    for(size_t at=0;at+4u<=prefix;at+=4u) {
+425 vmu_native_program.c.gcov:    #####:  147:    for(size_t at=0;at+2u<=prefix;at+=2u) {
+425 native_sdk_sci_route.c.gcov:    #####:   20:    for(size_t at=0u;at<bytes;at+=4u) {
+425 native_sdk_sci_route.c.gcov:   516131:  157:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+425 native_sdk_sci_route.c.gcov:  1032269:  211:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+425 native_sdk_sci_family.c.gcov:   516131:   34:    for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+425 native_sdk_sci_family.c.gcov:  1032269:   66:    for(size_t at=0u;at<image_bytes && image_bytes-at>=0x2eu;at+=2u) {
+425 native_sdk_sci_family.inc.gcov:    #####:  293:    for(size_t at=EARLY_STUB_BYTES;at<n && n-at>=2u*EARLY_STUB_BYTES+EARLY_COMMON_BYTES;at+=4u) {
+425 native_sdk_sci_family.inc.gcov:    #####:  312:    for(size_t at=0u;at<n && n-at>=0x2eu;at+=2u) {
+425 native_sdk_sci_family.inc.gcov:    #####:  322:    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+425 native_sdk_sci_family.inc.gcov:    #####:  333:    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+425 hash.c.gcov:       52:   12:static void compress(struct kui_sha256 *s, const uint8_t *b) {

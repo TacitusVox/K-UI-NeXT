@@ -20,6 +20,7 @@ struct kui_storage_test_metadata {
     char build[16];
     unsigned transport;
     bool music_playing;
+    bool sci2; /* Driver used for this measurement. Transport remains SCI. */
     unsigned ui_hz;
     int64_t local_seconds; /* 0 means clock unavailable; IDs never depend on it. */
     uint32_t volume_start, volume_sectors, cluster_bytes;
@@ -89,6 +90,7 @@ void kui_storage_test_defaults(struct kui_storage_test_request *request);
 bool kui_storage_test_request_valid(const struct kui_storage_test_request *request);
 const char *kui_storage_test_preset_name(unsigned preset);
 const char *kui_storage_test_outcome_name(unsigned outcome);
+const char *kui_storage_test_driver_name(const struct kui_storage_test_metadata *metadata);
 /* Sole filesystem worker, connected selected device, no other mounted files.
  * Does not select/reconnect transports or alter bench.cfg. Creates its own run
  * directory and scratch file, never overwrites user files. Returns unmounted.

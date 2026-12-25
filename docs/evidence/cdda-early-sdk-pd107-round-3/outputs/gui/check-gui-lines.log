@@ -1,0 +1,4 @@
+ok    main                                 2a1679b417c5 contained
+ok    claude/hopeful-franklin-iw92h9       4f4253603afd contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 98e7183e1f40 contains every active line of docs/gui-lines.json

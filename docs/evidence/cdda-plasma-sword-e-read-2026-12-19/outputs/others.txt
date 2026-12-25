@@ -1,0 +1,14 @@
+== calls of 8c863728: 10
+  8c806db2 (call); next: jmp 8c8c7838
+  8c80716c (a tail jump: the caller's caller goes on)
+  8c80729a (call); next: jsr 8c8a0d20, jsr 8c866b80
+  8c862152 (call); next: jsr 8c8c7838, jsr (computed)
+  8c86367e (call); next: jsr (computed), bsr 8c863728
+  8c86370e (call); next: jsr (computed)
+  8c866bd4 (call); next: jsr 8c8c7838, jsr 8c8b49c0
+  8c89fe98 (call); next: jmp 8c8c7838
+  8c8a2a26 (call); next: jmp 8c8c7838
+  8c8b47c4 (call); next: jmp 8c8c7838
+== calls of 8c8635e0: 2
+  8c806e4c (call); next: jsr 8c8d1d68, jsr 8c8c9c92
+  8c8b3fca (call); next: jsr 8c8c9c92, bsr 8c8b4120

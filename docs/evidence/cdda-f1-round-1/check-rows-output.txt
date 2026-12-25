@@ -1,0 +1,12 @@
+571   flag off: record False; flag on: record True rule 0 pool 8c3f32e0+00c0cd20 equals row True; stage: replay True placed True stack True coherence True (skipped by family True) budget none -> ok
+752   flag off: record False; flag on: record True rule 1 pool 8c44eda0+00bb1260 equals row True; stage: replay True placed True stack True coherence True (skipped by family True) budget none -> ok
+950   flag off: record False; flag on: record True rule 1 pool 8c44ee80+00bb1180 equals row True; stage: replay True placed True stack True coherence True (skipped by family True) budget none -> ok
+867   flag off: record False; flag on: record True rule 0 pool 8c23e460+00c01ba0 equals row True; stage: replay True placed True stack True coherence True (skipped by family True) budget none -> ok
+871   flag off: record False; flag on: record True rule 0 pool 8c23e8c0+00c01740 equals row True; stage: replay True placed True stack True coherence True (skipped by family True) budget none -> ok
+792   flag off: record False; flag on: record True rule 0 pool 8c493fe0+00b6c020 equals row True; stage: replay True placed True stack True coherence True (skipped by family False) budget 0 -> ok
+control plays_today_951 {"production_record": true, "prototype_record": true, "proof": false, "stage": {"stage_replay": true, "release_head": true, "aligned_entries": true, "placed": true, "owner_stack": true, "tail_call": false, "driver_family": 1, "heap_family": 1, "exit_family": 12, "call": [2349924484, 2349924486, 2349924490], "pool": [2353610048, 11977408], "coherence": true, "coherence_skipped_by_family": false, "unmapped_reads": 0, "budget": 0}}
+control record_571_on_program_752 {"stage_replay": false}
+control record_571_one_bit_changed {"stage_replay": false}
+control stack_outside_both_windows {"owner_stack": false}
+control coherence_792_wrapper_moved_2 {"coherence": false}
+all ok: True

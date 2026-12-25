@@ -1,0 +1,43 @@
+Independent read, 13 December 2026: sh tests/run_native_exit_rules.sh on the
+working tree at 2adbcc3e, exit code 0. The full log has 256 lines; these are its last 40.
+
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and K-UI's value, unaligned records admitted only there
+PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's switch and bits, no record stored for a rule's layout
+PASS pd 1.09 in the launch check: bit 29, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's text
+PASS pd 1.07 in the launch check: bit 28, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rules, syMalloc 1.01's pool past RAM refused with today's sentence, the proof's text, rule 21's record and line
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 154076 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+pd 1.09 discovery: 4126 checks passed
+pd 1.07 discovery: 6639 checks passed
+syMalloc 2.01: 42 targeted cases
+syMalloc 1.01: 93 targeted cases
+Native bottom allocator code: 5141038 checks, 17664 bit mutants refused, 0 external originals accepted
+Layout rules: 2521 checks passed
+Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; the flag reaches no pass; a row is a proof record
+Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record
+Exit rule builder: pd 1.09's discovery only with its flag where the layout proof finds nothing; the flag reaches no pass
+Exit rule builder: the syMalloc 2.01 scan only when asked and no allocator was found, only its FOUND taken, with release's save 6503; no other entry point scans
+Exit rule builder: pd 1.07's discovery only with its flag where the layout proof and pd 1.09's find nothing; the flag reaches no pass
+Exit rule builder: the syMalloc 1.01 scan only with the pd 1.07 flag and no allocator found, only its FOUND taken, with release's save 6503 at 2 mod 4
+Exit rule builder: 92704 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+PASS mixed-pool guard: 1458 synthetic and original checks
+Exit rules: the host tests passed in each build state

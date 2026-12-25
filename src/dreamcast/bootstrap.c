@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
+#if KUI_SCI2_BOOT
+#include "boot_storage.h"
+#endif
 #include "kui/runtime.h"
 #include "kui/boot_image.h"
 #include "kui/media.h"
@@ -25,21 +28,40 @@ static enum kui_runtime_result bootstrap_load(unsigned transport_filter,
         if(candidate==KUI_STORAGE_AUTO) break;
         if(cancelled()) {result=KUI_RUNTIME_CANCELLED;break;}
         result=KUI_RUNTIME_IO;
+#if KUI_SCI2_BOOT
+        if(kui_boot_storage_halted()) break;
+        struct kui_media_ops raw={0};
+#else
         kui_sd_set_params(candidate,true);
+#endif
         uint64_t init_start=timer_us_gettime64();
+#if KUI_SCI2_BOOT
+        bool connected=kui_boot_read_open(candidate,&raw);
+#else
         bool connected=kui_sd_connect();
+#endif
         uint64_t init_us=timer_us_gettime64()-init_start;
         if(!connected) {
             kui_sd_disconnect();
             kui_log("%s init: %" PRIu64 " ms; unavailable",kui_storage_name(candidate),init_us/1000u);
             continue;
         }
-        struct kui_media_ops raw;
         uint64_t load_start=timer_us_gettime64();
+#if KUI_SCI2_BOOT
+        if(raw.read && raw.blocks && !raw.write && !raw.sync)
+#else
+        struct kui_media_ops raw;
         if(kui_sd_raw_read_ops(&raw))
+#endif
             result=kui_boot_image_read_mode(&raw,candidate,mode,&image,kui_log,cancelled);
         uint64_t load_us=timer_us_gettime64()-load_start;
         kui_sd_disconnect();
+#if KUI_SCI2_BOOT
+        if(kui_boot_storage_halted()) {
+            result=KUI_RUNTIME_IO;
+            break; /* never use a staged image after an uncertain release */
+        }
+#endif
         kui_log("%s: init %" PRIu64 " ms; load/check %" PRIu64 " ms",
             kui_storage_name(candidate),init_us/1000u,load_us/1000u);
         if(result==KUI_RUNTIME_OK) {
@@ -66,6 +88,9 @@ static enum kui_runtime_result bootstrap_load(unsigned transport_filter,
         kui_runtime_free(&image);
         return result;
     }
+#if KUI_SCI2_BOOT
+    if(kui_boot_storage_halted()) {kui_runtime_free(&image);return KUI_RUNTIME_IO;}
+#endif
     if(!execute) {
         kui_log("Measured %s build %s; no image started",kui_storage_name(chosen_transport),image.info.build);
         kui_runtime_free(&image);

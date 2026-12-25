@@ -1,0 +1,24 @@
+## build/retail-physical-control-test
+### python3 tools/check_retail_physical.py --allow-dirty build/retail-physical-control-test
+Physical Standard audit refused: Physical loader contains a VMU/native-worker symbol: stage:_native_vga_profile
+### python3 docs/evidence/sci4-off-spec/physical_aside.py . build/retail-physical-control-test
+passes with these stage symbols put aside: _kui_native_vga_handoff _native_low_keep_profile _native_tv60_profile _native_vga_adler _native_vga_profile _native_vga_sha
+{"console_execution_verified": false, "existing_plain_resident_bytes_identical": true, "instruction_audit": {"entry": 16, "resident-ide": 4271, "resident-sci": 4637, "resident-scia": 4926, "resident-scif": 4408, "stage": 10296}, "module_sha256": "cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1", "ram_patch_seed_blank": true, "reader": 0, "schema": "kui.native.physical-standard.audit.v1", "standard_only_runtime_guard": true, "transport_mask": 7, "virtual_cards": 0}
+{"resident-sci": {"binary_sha256": "ee3ccab405997209ece5ae389cffa71b1ec3336bd90a3f19530a8616abc4702c", "elf_sha256": "2dcc64ab7fc7fcd7690486f2cc0cd0091bb65597203b14c443ee3ba4511e459a"}, "resident-sci stack": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1108, "retained_c_frames": 42}, "sci3": null}
+
+## build/retail-physical-sci3-test
+### python3 tools/check_retail_physical.py --allow-dirty build/retail-physical-sci3-test
+Physical Standard audit refused: Physical loader contains a VMU/native-worker symbol: stage:_native_vga_profile
+### python3 docs/evidence/sci4-off-spec/physical_aside.py . build/retail-physical-sci3-test
+passes with these stage symbols put aside: _kui_native_vga_handoff _native_low_keep_profile _native_tv60_profile _native_vga_adler _native_vga_profile _native_vga_sha
+{"console_execution_verified": false, "existing_plain_resident_bytes_identical": true, "instruction_audit": {"entry": 16, "resident-ide": 4271, "resident-sci": 4203, "resident-scia": 4926, "resident-scif": 4408, "stage": 10296}, "module_sha256": "c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e", "ram_patch_seed_blank": true, "reader": 0, "schema": "kui.native.physical-standard.audit.v1", "standard_only_runtime_guard": true, "transport_mask": 7, "virtual_cards": 0}
+{"resident-sci": {"binary_sha256": "c626456b7ca50c8f074984f487f103cdceb4d134ec973efee384fcae0050ab31", "elf_sha256": "4a641c75742530cb622a22aa048e951e5a5ff4d0087707158462ed05a553b803"}, "resident-sci stack": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 944, "retained_c_frames": 31}, "sci3": {"sci": {}}}
+
+## build/retail-physical-sci4-test
+### python3 tools/check_retail_physical.py --allow-dirty build/retail-physical-sci4-test
+Physical Standard audit refused: Physical loader contains a VMU/native-worker symbol: stage:_native_vga_profile
+### python3 docs/evidence/sci4-off-spec/physical_aside.py . build/retail-physical-sci4-test
+passes with these stage symbols put aside: _kui_native_vga_handoff _native_low_keep_profile _native_tv60_profile _native_vga_adler _native_vga_profile _native_vga_sha
+{"console_execution_verified": false, "existing_plain_resident_bytes_identical": true, "instruction_audit": {"entry": 16, "resident-ide": 4271, "resident-sci": 4312, "resident-scia": 4926, "resident-scif": 4408, "stage": 10296}, "module_sha256": "906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3", "ram_patch_seed_blank": true, "reader": 0, "schema": "kui.native.physical-standard.audit.v1", "standard_only_runtime_guard": true, "transport_mask": 7, "virtual_cards": 0}
+{"resident-sci": {"binary_sha256": "febd104c821619e5c6f50b0898fce2eaacf43856d8e0ad6a8f481426035cfd07", "elf_sha256": "391b85a473492f2f43f9533b45855f9b4dbd1814709ecdc83dbac0a4d95bdde8"}, "resident-sci stack": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 976, "retained_c_frames": 33}, "sci3": {"sci": {"sci4_capture": {"bytes": 552, "function": "_capture", "leaf": true}}}}
+

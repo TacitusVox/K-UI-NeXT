@@ -1,0 +1,8 @@
+MISS  main                                 fa292790b4e3 Merge pull request #40 from TacitusVox/claude/project-thread-inrmqp
+ok    claude/hopeful-franklin-iw92h9       01eb9d75ee24 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+FAIL  main: 1 commit(s) with code this build lacks; merge origin/main first (Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP)
+FAIL K-UI build 01eb9d75ee24 lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI

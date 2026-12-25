@@ -12,6 +12,7 @@
 #include "kui/hash.h"
 #include "kui/clock.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +59,7 @@ static bool stopped(struct operation *s) {
 }
 static bool pin(struct kui_vmu_game_candidates_storage *out) {
     struct kui_vmu_sd_identity id={0};const struct kui_volume *volume=kui_media_volume();
-    if(!volume || !volume->count || !kui_sd_vmu_profile_identity(&id) || !id.sectors ||
+    if(!volume || !volume->count || !kui_storage_session_identity(&id) || !id.sectors ||
        (uint64_t)volume->start+volume->count>id.sectors) return false;
     memset(out,0,sizeof(*out));memcpy(out->cid,id.cid,16u);
     out->card_sectors=id.sectors;out->high_capacity=id.high_capacity?1u:0u;

@@ -1,0 +1,114 @@
+== Builder calibration: console discovery ms / host builder Ir (ns per host instruction)
+  1112-T-8106N-SHADOWMAN                             1610812 bytes  host Ir   183392162  console  1840 ms  10.03 ns/Ir
+  651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999   2369764 bytes  host Ir   268283903  console  2749 ms  10.25 ns/Ir
+  1354-MK-5102050-TOY-COMMANDER                       748444 bytes  host Ir   108543721  console  1119 ms  10.31 ns/Ir
+  765-T1404N-MS-PAC-MAN-MAZE-MADNESS                 1375232 bytes  host Ir   321679296  console  3369 ms  10.47 ns/Ir
+  155-MK-51049-CHUCHU-ROCKET                         1532256 bytes  host Ir   156024708  console  1665 ms  10.67 ns/Ir
+  859-T-17713N-POD-SPEEDZONE                         1758340 bytes  host Ir   181035178  console  1966 ms  10.86 ns/Ir
+  764-T1402N-MR-DRILLER                               939488 bytes  host Ir    94723407  console  1032 ms  10.89 ns/Ir
+  828-T18701M-TETSUMAN-MENKYOKAIDEN                   391680 bytes  host Ir    46750825  console   510 ms  10.91 ns/Ir
+  range 10.03 to 10.91 ns/Ir, median 10.57
+  SHA-256: 64.1 host Ir per byte; console median 0.462 ms/KiB -> 7.04 ns/Ir (not used for scans)
+
+== Per program, K-UI's executable work on the CD music route, first launch (no stored record)
+   ms: (low, median, high); rates as above
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE  3531172 bytes, asked 12, builds 1, stored False
+   read             4073   4248   5762
+   SHA whole file   1397   1593   3524
+   SHA prefix (S2)  1368   1560   3451
+   CRC-32            124    128    307
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      341    360    371  (host Ir 34014572)
+   zero-tail check   585    616    636  (host Ir 58281817)
+   SDK discovery   10877  11462  11826  (host Ir 1084112604)
+   executable work total  19521  20724  26635
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE  3530372 bytes, asked 12, builds 1, stored False
+   read             4072   4247   5761
+   SHA whole file   1396   1593   3523
+   SHA prefix (S2)  1367   1559   3450
+   CRC-32            124    128    307
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      341    360    371  (host Ir 34007024)
+   zero-tail check   585    616    636  (host Ir 58271228)
+   SDK discovery   10875  11459  11824  (host Ir 1083911751)
+   executable work total  19517  20719  26629
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX  3843492 bytes, asked 12, builds 1, stored False
+   read             4433   4624   6272
+   SHA whole file   1520   1734   3836
+   SHA prefix (S2)  1485   1694   3748
+   CRC-32            135    139    334
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      390    411    424  (host Ir 38909903)
+   zero-tail check   633    667    688  (host Ir 63099962)
+   SDK discovery    4444   4683   4832  (host Ir 442936250)
+   executable work total  13798  14710  20891
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX  3886244 bytes, asked 12, builds 1, stored False
+   read             4482   4676   6342
+   SHA whole file   1537   1753   3879
+   SHA prefix (S2)  1493   1703   3767
+   CRC-32            137    140    338
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      395    416    430  (host Ir 39392221)
+   zero-tail check   640    674    696  (host Ir 63771930)
+   SDK discovery    4485   4726   4877  (host Ir 447022906)
+   executable work total  13926  14846  21085
+1232-T13010D-05-STAR-WARS-DEMOLITION  3812260 bytes, asked 12, builds 1, stored False
+   read             4397   4587   6221
+   SHA whole file   1508   1720   3805
+   SHA prefix (S2)  1460   1666   3685
+   CRC-32            134    138    331
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      222    234    242  (host Ir 22169338)
+   zero-tail check   637    671    693  (host Ir 63494523)
+   SDK discovery    7720   8135   8394  (host Ir 769421862)
+   executable work total  16835  17907  24127
+1233-T23003N-STAR-WARS-DEMOLITION  3813220 bytes, asked 12, builds 1, stored False
+   read             4398   4588   6223
+   SHA whole file   1508   1720   3806
+   SHA prefix (S2)  1461   1667   3687
+   CRC-32            134    138    331
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof      222    234    242  (host Ir 22174618)
+   zero-tail check   637    671    693  (host Ir 63514340)
+   SDK discovery    7722   8137   8396  (host Ir 769690718)
+   executable work total  16840  17913  24135
+425-17706D-50-F1-RACING-CHAMPIONSHIP  2064580 bytes, asked 12, builds 1, stored True
+   read             2381   2484   3369
+   SHA whole file    817    931   2061
+   SHA prefix (S2)     0      0      0
+   CRC-32             73     75    179
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof       67     71     73  (host Ir 6689691)
+   zero-tail check     0      0      0  (host Ir 0)
+   SDK discovery    5041   5312   5481  (host Ir 502435678)
+   executable work total   9135   9630  11920
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING  1033152 bytes, asked 5, builds 1, stored True
+   read             1192   1243   1686
+   SHA whole file    409    466   1031
+   SHA prefix (S2)     0      0      0
+   CRC-32             36     37     90
+   GMCACHE misses    315  (5 names at 2ef39f4e's 63 ms per miss)
+   extent proof        5      5      5  (host Ir 463745)
+   zero-tail check     0      0      0  (host Ir 0)
+   SDK discovery    1276   1344   1387  (host Ir 127139702)
+   executable work total   3232   3411   4514
+1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING  1032768 bytes, asked 5, builds 1, stored True
+   read             1191   1243   1685
+   SHA whole file    408    466   1031
+   SHA prefix (S2)     0      0      0
+   CRC-32             36     37     90
+   GMCACHE misses    315  (5 names at 2ef39f4e's 63 ms per miss)
+   extent proof        5      5      5  (host Ir 464075)
+   zero-tail check     0      0      0  (host Ir 0)
+   SDK discovery    1275   1343   1386  (host Ir 127064530)
+   executable work total   3231   3410   4512
+765-T1404N-MS-PAC-MAN-MAZE-MADNESS  1375232 bytes, asked 12, builds 1, stored True
+   read             1586   1655   2244
+   SHA whole file    544    620   1373
+   SHA prefix (S2)     0      0      0
+   CRC-32             48     50    120
+   GMCACHE misses    757  (12 names at 2ef39f4e's 63 ms per miss)
+   extent proof        5      5      5  (host Ir 460535)
+   zero-tail check     0      0      0  (host Ir 0)
+   SDK discovery    3227   3401   3509  (host Ir 321679296)
+   executable work total   6167   6487   8007

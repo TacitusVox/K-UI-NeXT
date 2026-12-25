@@ -1,0 +1,6392 @@
+{
+ "002-T36813D-05-102-DALMATIANS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "007-T-9706D-50-4WHEELTHUNDER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "008-T-9708N-4WHEELTHUNDER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "022-T6807M-AERO-DANCING-I": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "032-T9502M-AIRFORCE-DELTA": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "033-T9501N-AIRFORCE-DELTA": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "039-MK-51171-ALIENFRONT-ONLINE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "052-T40509D-50-AQUA-GT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "066-T7011D-50-BANGAI-O": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "067-T40217N-BANGAI-O": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "094-T41802M-BOKU-DORAEMON": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1017-MK-51010-RIPPIN-RIDERS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1018-T22901D-50-ROADSTERS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1019-T22901N-ROADSTERS-RC7": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1024-T40001M-RUNE-CASTER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1026-9D-0800-50-RUSH-2049": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": true,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": true,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1068-T-9707N-RUSH-2049": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "107-T45801M-PACHITTECHONMAGE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1079-MK-5105350-SEGAGT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1080-MK-51053-SEGAGT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1094-MK51083-50-SWWS-2000-EE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1096-6107747-RAYBLADE-TRIAL1": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1097-T42201M-RAYBLADE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1098-T15003M-EXPENDABLE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1102-T38805M-SENGOKUTURB-FID": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1107-T38802M-SEVENTH-CROSS": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1109-T8104D-58-SHADOWMAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1110-T8104D-18-SHADOWMAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1111-T-8106N-SHADOWMAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1112-T-8106N-SHADOWMAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1114-MK-5105950-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1117-MK-5105950-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1118-MK-51059-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1121-MK-51059-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1122-HDR-0016-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1125-HDR-0016-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1126-HDR-0016-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1127-MK-5118450-SHENMUE2-EU": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1131-HDR-0164-SHENMUE2": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1146-6107134-SHUTOKOU-BATTLE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1147-T30801M-SHUTOKOU-BATTLE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "4+"
+ },
+ "1167-T15104D-50-SLAVE-ZERO": {
+  "gates": {
+   "call": true,
+   "driver": -3,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1168-T15106N-SLAVE-ZERO": {
+  "gates": {
+   "call": true,
+   "driver": -3,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1169-T15106N-SLAVE-ZERO": {
+  "gates": {
+   "call": true,
+   "driver": -3,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1173-MK-5101050-SNOW-SURFERS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1195-T41401D-50-SOUL-FIGHTER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1196-T41401N-SOUL-FIGHTER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1204-T-8112D-50-SOUTH-PARK-RALLY": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1205-T-8116N-SOUTH-PARK-RALLY": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1208-6107368-SPACECHANNEL5": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1209-HDR-0029-SPACECHANNEL5": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1218-T17702D-50-SPEED-DEVILS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1219-T17702M-SPEED-DEVILS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1220-T17702N-SPEED-DEVILS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1223-T13008N-SPIDER-MAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1224-T13008N-SPIDER-MAN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1230-6107181-STAR-GLADIATOR-2": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1231-T1204M-STAR-GLADIATOR-2": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1232-T13010D-05-STAR-WARS-DEMOLITION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1233-T23003N-STAR-WARS-DEMOLITION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "125-T44406M-CARDOFDESTINY": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1251-T15111N-STRIKER-PRO-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1252-T22904D-50-STUNT-GP": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1264-T15006M-SUPER-EURO-SOCCER-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1280-HDR-0013-SUPER-SPEED-RACING": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1282-T17721D-50-SURF-ROCKET-RACERS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1283-T40216N-SURF-ROCKET-RACERS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1294-T1237M-SYDNEY2000": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1296-T36808N-SYDNEY-2000": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "130-T46901M-SEIMATAISEN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1302-T44401M-TANTEISHINSHIDASH": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1303-T44401M-TANTEISHINSHIDASH": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "131-T40602N-CENTIPEDE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1312-T15102N-TEST-DRIVE-6": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1313-T15123N-TEST-DRIVE-LE-MANS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1314-T15110N-TEST-DRIVE-V-RALLY": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1315-T20801M-TETRIS-4D": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "4+"
+ },
+ "1324-T40202N-TOKYO-XTREME-RACER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "4+"
+ },
+ "1326-T45002D-05-ROGUE-SPEAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1352-HDR-0052-TOY-RANGER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1354-MK-5102050-TOY-COMMANDER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1355-MK-57020-TOY-COMMANDER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1356-MK-5114950-TOY-RACER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1358-T-8101D-50-TRICKSTYLE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1359-T-8102N-TRICKSTYLE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1376-HDR-0156-US-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1379-HDR-0156-US-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1388-T15113D-50-UNREAL-TOURNAMENT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1389-T15125N-UNREAL-TOURNAMENT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1395-T-8110D-50-VANISHING-POINT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1396-T-8110N-VANISHING-POINT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "142-T36814D-87-CHICKEN-RUN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1421-6107801-VISUALPARK": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1424-T-8103N-50-WWF-ATTITUDE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1426-T-8103N-WWF-ATTITUDE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "143-T36814D-05-CHICKEN-RUN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "144-T36811N-CHICKEN-RUN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1443-T40504D-50-WETRIXPLUS": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1444-T8111N-WETRIXPLUS": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1445-6107179-WHATS-SHENMUE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "1446-T36811D-05-WWTBAM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1467-T15126N-XTREME-SPORTS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1469-6108099-YS-GAME-WORKS-VOL-1": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "1473-T19706M-YUME-NO-TSUBASA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "1474-T27801M-PERPETUAL-BLUE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "1481-T43301M-ZUSAR-VASAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "1482-6107846-ZUSAR-VASAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "152-6107384-CHUCHUTENTOU": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "153-HDR-0039-CHUCHUROCKET": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "154-MK-5104950-CHUCHU-ROCKET": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "155-MK-51049-CHUCHU-ROCKET": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "156-T16603M-CLEOPATRA-FORTUNE": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "159-T19704M-CLOSE-TO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "160-T44903D-50-COASTER-WORKS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "161-T15128N-COASTER-WORKS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "167-T46604D-CONFLICT-ZONE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "168-T17721N-CONFLICT-ZONE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "169-6107174-COOL-BOARDERS-BURRRN": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "170-T36901M-COOL-BOARDERS-BURRRN": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "220-T9501N-50-DEADLY-SKIES": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "226-T17704D-05-DEEP-FIGHTER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "228-T17704D-09-DEEP-FIGHTER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "230-T17704D-18-DEEP-FIGHTER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "232-T17705N-DEEP-FIGHTER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "4+"
+ },
+ "240-T14305M-NASUBI-NO-HEYA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "243-T37001M-MY-TRACKMAN": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "251-T36813D-50-102-DALMATIANS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "252-T36803N-102-DALMATIANS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "257-T13005D-05-BUZZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "258-T13007N-BUZZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "short"
+ },
+ "259-T13005D-18-BUZZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "260-T13005D-09-BUZZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "265-T9101M-DOGU-SENKI-HAOH": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "285-T12503D-50-DRAGONS-BLOOD": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "292-6107055-Dream-Passport": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "305-610711003-DREAMCAST-EXPRESS-VOL3": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "325-832006946-DREAMKEY31PORTUGAL": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "327-832004646-DREAMKEY2-C": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "333-8320021-50-DREAMON-HW2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "336-8320002-50-DREAMON-1": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "337-8320028-50-DREAMON10": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "340-8320032-50-DREAMON-11": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "343-8320043-50-DREAMON-14": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "349-8320001-50-DREAMON-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "354-8320011-50-DREAMON-4": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "355-8320012-50-DREAMON-5": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "372-T8119D-50-ECW-ANARCHY-RULZ": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "373-T-8114N-ECW-ANARCHY-RULZ": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "379-T9505N-ESPN-NBA2NIGHT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "416-T46605D-71-EVILTWIN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "417-T46605D-80-EVILTWIN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "422-T22903D-50-EOS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "423-T44404M-EXODUSGUILTYNEOS": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "424-T15104N-EXPENDABLE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "427-T3001N-F1-WORLD-GRAND-PRIX": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "441-36802D-80-FIGHTING-FORCE-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "442-36802D-18-FIGHTING-FORCE-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "443-36801N-FIGHTING-FORCE-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "444-36801N-FIGHTING-FORCE-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "449-T18805M-FIRE-PROWRESTLING-D": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "454-T9105M-FISHEYESWILD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "455-MK-51007-CART-RACING": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "457-T-45003D50-VIVA-ROCK-VEGAS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "464-T40214D-50-FREESTYLE-SCOOTER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "465-T40604N-FROGGER-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "473-HDR-0050-YAMAZAKI": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "481-T9707D-50-GAUNTLET-LEGENDS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "482-T9710N-GAUNTLET-LEGENDS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "483-51034-DREAMCAST-GENERATOR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "484-51034-DREAMCAST-GENERATOR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "495-T7008D-50-GIGA-WING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "496-6107358-GIGAWING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "497-T1208M-GIGAWING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "498-T1209N-GIGAWING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "502-HDR-0004-GODZILLA-GENERATIONS": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "509-T40502D-93-GRAND-THEFT-AUTO-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "511-T42102N-GRAND-THEFT-AUTO-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "512-T17715D-GRANDIA2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "515-T17716N-GRANDIA2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "522-T9503D-THE-GRINCH": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "523-T9512N-THE-GRINCH": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "524-T-2402M-GUILTY-GEAR-X": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "529-T13304M-GUNDAM-BATTLE-ONLINE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "550-T2202M-HEISEI-MAJANSOU": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "571-T-9702D-50-HYDRO-THUNDER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "573-T-9702N-HYDRO-THUNDER": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "581-T40701D-50-INCOMING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "582-T12503N-INCOMING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "583-T15001M-INCOMING": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "587-T19505M-RYOKO-INOUE-ROOMMATE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "599-T42501M-JRAPAT-FOR-DREAMCAST": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "603-T-43401M-JAH-MONG": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "short"
+ },
+ "606-T40902M-JETCOASTER-DREAM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "607-T41201M-JETCOASTER-DREAM2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "627-T20105M-KANON": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "629-T22902D-50-KAO-THE-KANGAROO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "630-T22903N-KAO-THE-KANGAROO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "653-T14306M-KITAHE-PHOTO-MEMORIES": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "658-T9905M-KONOHANA-TRUEREPORT": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "659-T9906M-KONOHANA2": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "662-T2106M-L-O-L": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "665-T44305N-THE-LAST-BLADE-2": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "668-T15111D-50-LE-MANS-24-HOURS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "670-T36802N-SOUL-REAVER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": -1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "671-T36802N-SOUL-REAVER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": -1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "672-T36802N-SOUL-REAVER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": -1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "673-T36802N-SOUL-REAVER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": -1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "674-T36802N-SOUL-REAVER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": -1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "681-T12501D-50-MDK2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "682-T12502N-MDK2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "697-T40207D-50-MAGFORCE-RACING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "698-T40208N-MAGFORCE-RACING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "699-HDR-0116-MAGIC-THE-GATHERING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "703-MK-5105050-MAKEN-X": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "704-T14401M-MAKEN-X": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "705-MK-51050-MAKEN-X": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "714-T2201M-MARIONETTE-HANDLER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "715-T2204M-MARIONETTE-HANDLER2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": -2,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "727-T41402N-MAX-STEEL-COV": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "733-T19702M-MEMORIES-OFF-COMPLETE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "742-T15101D-50-MILLENNIUM-SOLDIER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "748-T40508D-50-MOHO": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "752-17701N-MONACO-GRAND-PRIX": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "757-T9701D-MORTAL-KOMBAT-GOLD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "758-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "759-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "762-T7020D-MR-DRILLER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "763-T1402M-MR-DRILLER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "764-T1402N-MR-DRILLER": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "770-MK-5100450-NBA-2K": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "771-HDR-0069-NBA-2K": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "775-MK-51178-NBA2K2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "778-T9713D-NBA-HOOPZ": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "779-T9709N-NBA-HOOPZ": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "783-HDR-0058-NFL-2K": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "784-MK-51003-NFL-2K": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "789-T-9703D-50-NFL-BLITZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "790-T-9703N-NFL-BLITZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "791-T-9703N-NFL-BLITZ-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "792-T9712N-NFL-BLITZ-2001": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "796-MK-5102550-NHL-2K": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "797-MK-51025-NHL-2K": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "798-MK-51182-NHL2K2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "799-MK-51182-NHL2K2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "801-T1403N-NAMCO-MUSEUM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "833-T36805D-61-THE-NOMAD-SOUL": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "850-MK-51140-OOGA-BOOGA": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": 0,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "859-T-17713N-POD-SPEEDZONE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "860-T-17710D50-POD-2": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "865-T2102M-PANZER-FRONT": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "867-T15103D-50-PENPEN": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "868-T17001M-PENPEN-TRIICELON": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "869-6107102-PENPEN-TRIAL-VERSION": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "870-T17001M-PENPEN-TRIICELON": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "871-T15105N-PENPEN-TRIICELON": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "881-T20109M-WELCOME-TO-PIACARROT2-5": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "890-T7005D-50-PLASMA-SWORD": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "891-T1207N-PLASMA-SWORD": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "898-T6806M-POWER-JET-RACING-2001": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "918-T22002M-PRISMATICALLIZATION": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "919-T16801M-PRO-MAHJONG-KIWAME-D": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": true
+  },
+  "tracks": "1-3"
+ },
+ "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "gates": {
+   "call": true,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "940-6107109-PUYO4": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "941-HDR-0014-PUYOPUYO4": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 0,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": false,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "944-MK-5106150-QUAKE-3-ARENA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "945-MK-51061-QUAKE-III-ARENA": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "946-T36811D-05-WWTBAM": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "4+"
+ },
+ "961-6100003-50-RE-VOLT-DEMO": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "962-T8107D-50-REVOLT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "963-T-8101M-RE-VOLT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "964-T-8109N-RE-VOLT": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "965-T9704D-50-READY-2-RUMBLE-BOXING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "966-T9704D-05-READY-2-RUMBLE-BOXING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "968-T9704N-READY-2-RUMBLE-BOXING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "969-T9704N-READY-2-RUMBLE-BOXING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "short"
+ },
+ "973-HDR-0051-READY-2-RUMBLE-BOXING": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": true,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "981-T40218N-RECORD-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "short"
+ },
+ "982-T27903M-RECODE-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "983-6107816-RECODE-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "1-3"
+ },
+ "984-T27903M-RECODE-OF-LODOSS-WAR": {
+  "gates": {
+   "call": true,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": false,
+   "overlap": false,
+   "record": true,
+   "release": true,
+   "rule_layout": true,
+   "sci": 1,
+   "small": false
+  },
+  "tracks": "1-3"
+ },
+ "987-T15002M-REDLINE-RACER": {
+  "gates": {
+   "call": false,
+   "driver": 0,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": -1,
+   "small": null
+  },
+  "tracks": "4+"
+ },
+ "989-T44303N-REELFISHINGWILD": {
+  "gates": {
+   "call": false,
+   "driver": 1,
+   "heap": 1,
+   "meets_stage": null,
+   "overlap": null,
+   "record": false,
+   "release": true,
+   "rule_layout": false,
+   "sci": 1,
+   "small": null
+  },
+  "tracks": "4+"
+ }
+}

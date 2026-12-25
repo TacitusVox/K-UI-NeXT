@@ -2,6 +2,8 @@
 #ifndef KUI_SHELL_H
 #define KUI_SHELL_H
 #include "kui/settings.h"
+#include "kui/capture.h"
+#include "kui/capture_receipt.h"
 #include "kui/destination.h"
 #include "kui/known_dumps.h"
 #include "kui/system_settings.h"
@@ -40,14 +42,23 @@
 #define KUI_SHELL_HEIGHT 480u
 #define KUI_SHELL_LOG_ROWS 10u
 #define KUI_SHELL_SYSTEM_ROWS 14u
-enum { KUI_GAMES_OPTION_ART_SOURCE=11, KUI_GAMES_OPTION_COUNT };
 enum {
-    KUI_GAMES_MEDIA_ROW_START, KUI_GAMES_MEDIA_ROW_RESULTS, KUI_GAMES_MEDIA_ROW_SCOPE,
+    KUI_GAMES_OPTION_LIBRARY, KUI_GAMES_OPTION_BROWSE, KUI_GAMES_OPTION_COVERS, KUI_GAMES_OPTION_TESTS,
+    KUI_GAMES_OPTION_REFRESH, KUI_GAMES_OPTION_LAYOUT, KUI_GAMES_OPTION_QUERY, KUI_GAMES_OPTION_EDIT,
+    KUI_GAMES_OPTION_IDENTITY, KUI_GAMES_OPTION_MEDIA, KUI_GAMES_OPTION_ART_SOURCE, KUI_GAMES_OPTION_COUNT
+};
+enum {
+    KUI_GAMES_MEDIA_ROW_START, KUI_GAMES_MEDIA_ROW_RESULTS, KUI_GAMES_MEDIA_ROW_RETRY, KUI_GAMES_MEDIA_ROW_SCOPE,
     KUI_GAMES_MEDIA_ROW_ART, KUI_GAMES_MEDIA_ROW_MANUAL, KUI_GAMES_MEDIA_ROW_PREVIEW,
     KUI_GAMES_MEDIA_ROW_CONNECTION, KUI_GAMES_MEDIA_ROW_OPEN_MANUAL, KUI_GAMES_MEDIA_ROW_PLAY_PREVIEW,
     KUI_GAMES_MEDIA_ROW_ARTWORK_MODE, KUI_GAMES_MEDIA_ROW_COUNT
 };
 #define KUI_THEME_PICKER_ROWS 8u
+enum kui_appearance_row {
+    KUI_APPEAR_THEME, KUI_APPEAR_SPLASH, KUI_APPEAR_BANNER, KUI_APPEAR_BACKGROUND,
+    KUI_APPEAR_COLORS, KUI_APPEAR_SOUNDTRACK, KUI_APPEAR_PLAYBACK,
+    KUI_APPEAR_PREVIEW, KUI_APPEAR_APPLY, KUI_APPEAR_DEFAULTS, KUI_APPEAR_ROWS
+};
 #define KUI_SHELL_UPDATE_ROWS 8u
 #define KUI_SHELL_NIGHTLY_ROWS 4u
 #define KUI_SHELL_UPDATE_PATH_BYTES 192u
@@ -109,6 +120,7 @@ struct kui_shell_update_view {
 struct kui_shell_games_art_key {
     unsigned generation,page,view,row;
     char root[KUI_DEST_ROOT_CAP],path[KUI_GAMES_FILE_CAP];
+    char group[33],cover_path[KUI_GAMES_FILE_CAP];
 };
 /* An idle selection earns one cache lookup, including a missing preview. */
 #define KUI_SHELL_PREVIEW_DWELL_MS 3000u
@@ -163,7 +175,7 @@ enum kui_shell_page { KUI_SHELL_HOME, KUI_SHELL_RIPPER,
     KUI_SHELL_SALVAGE_OPTIONS, KUI_SHELL_GAMES_VMU_CARD, KUI_SHELL_GD_OPTIONS, KUI_SHELL_CONTROLS, KUI_SHELL_BROWSER, KUI_SHELL_VMU_HISTORY, KUI_SHELL_GAMES_QUERY, KUI_SHELL_GAMES_EDIT, KUI_SHELL_REPORT, KUI_SHELL_GAME_PROFILE,
     KUI_SHELL_DISC_CARDS,KUI_SHELL_UPDATES,KUI_SHELL_GAMES_MEDIA,
     KUI_SHELL_APPEARANCE,KUI_SHELL_THEME_COLORS,KUI_SHELL_THEME_SPLASH_PREVIEW,KUI_SHELL_THEME_MENU_PREVIEW,
-    KUI_SHELL_THEME_PICKER };
+    KUI_SHELL_THEME_PICKER, KUI_SHELL_SCI2_CHECK };
 enum kui_shell_recovery_row {
     KUI_SHELL_RECOVERY_CONTINUE, KUI_SHELL_RECOVERY_NEW, KUI_SHELL_RECOVERY_OPTIONS,
     KUI_SHELL_RECOVERY_DIAGNOSTICS, KUI_SHELL_RECOVERY_COUNT
@@ -276,8 +288,24 @@ enum kui_shell_action {
     KUI_SHELL_MEDIA_DOWNLOAD,
     KUI_SHELL_MEDIA_OPEN_MANUAL, KUI_SHELL_MEDIA_PLAY_PREVIEW,
     KUI_SHELL_THEME_SCAN, KUI_SHELL_THEME_PREVIEW, KUI_SHELL_THEME_APPLY, KUI_SHELL_THEME_CANCEL,
-    KUI_SHELL_GAMES_ART_SOURCE_READ, KUI_SHELL_GAMES_ART_SOURCE_SAVE, KUI_SHELL_MEDIA_SCAN_DETAILS
+    KUI_SHELL_GAMES_ART_SOURCE_READ, KUI_SHELL_GAMES_ART_SOURCE_SAVE, KUI_SHELL_MEDIA_SCAN_DETAILS,
+    KUI_SHELL_VERIFY_RECENT, KUI_SHELL_SCI2_RUN
 };
+/* Keep the existing UI values and worker numbers for the five folder actions. */
+enum kui_shell_picker {
+    KUI_PICK_SCAN, KUI_PICK_RESUME_COPY, KUI_PICK_REREAD, KUI_PICK_IN_PLACE,
+    KUI_PICK_NEW_COPY, KUI_PICK_COUNT
+};
+enum kui_shell_picker_worker {
+    KUI_WORK_SCAN=30, KUI_WORK_RESUME_COPY=81, KUI_WORK_REREAD=82,
+    KUI_WORK_IN_PLACE=96, KUI_WORK_NEW_COPY=97
+};
+struct kui_shell_picker_info {
+    enum kui_shell_ripper_tool tool;
+    enum kui_shell_action action;
+    const char *title,*controls,*detail;
+};
+extern const struct kui_shell_picker_info kui_shell_pickers[KUI_PICK_COUNT];
 struct kui_shell_media_details {
     /* Read-only worker snapshot, borrowed until the next page request. */
     const struct kui_media_report_page *page;
@@ -365,7 +393,8 @@ struct kui_shell {
     bool vmu_select_last, backup_select_last, vmu_collection_select_last, vmu_image_select_last;
     struct kui_vmu_view vmu;
     struct kui_vmu_backup_view backups;
-    unsigned backup_page, backup_selected;
+    unsigned backup_page, backup_selected, backup_generation;
+    char backup_focus[KUI_VMU_BACKUP_PATH_CAP];
     struct kui_vmu_backup_view vmu_collection;
     unsigned vmu_collection_page,vmu_collection_selected,vmu_collection_generation;
     /* Card details pin one validated catalog row, independent of pagination. */
@@ -389,9 +418,11 @@ struct kui_shell {
     struct kui_vmu_view vmu_image;
     bool vmu_image_collection;
     char restore_path[KUI_VMU_BACKUP_PATH_CAP], restore_name[16];
+    uint8_t restore_slot,restore_free_blocks; /* A restore target never moves the physical browser. */
     uint32_t restore_bytes;
     char music_path[KUI_DEST_ROOT_CAP], music_selected_path[KUI_DEST_ROOT_CAP];
     unsigned music_page, music_selected;
+    bool music_paging; /* Only adjacent pages may reuse a directory snapshot. */
     struct kui_music_player_page music_listing;
     struct kui_cd_audio_status cd_audio;
     unsigned cd_selected;
@@ -399,6 +430,9 @@ struct kui_shell {
     char games_group[33];
     unsigned games_parent_page,games_parent_selected;
     struct kui_games_selection games_last;
+    /* Session-only physical selections. Restore through the live query
+     * by exact name, never through a pointer or a cached launch path. */
+    struct kui_games_selection games_recent[2];
     char games_seek_name[KUI_DEST_NAME_CAP];
     bool games_seek;
     /* A paired game keeps both exact files while details/confirmation are
@@ -447,15 +481,17 @@ struct kui_shell {
     int64_t games_flow_highlight,games_flow_highlight_from,games_flow_highlight_target;
     unsigned games_generation;
     bool games_loading,games_art_loading;
-    /* A page turn keeps drawing the page it left, with its page number and
-     * selection, until the new rows arrive; then everything changes at once. */
-    bool games_turning;
+    /* Keep drawing the outgoing folder, page and selection until the new
+     * rows arrive. Only the new request owns games_path/games_group. */
+    bool games_turning,games_folder_turn;
     unsigned games_shown_page,games_shown_selected;
-    bool games_scanning; /* The box art scan runs; a listing ends it. */
+    bool games_scanning; /* Box art progress, then results until dismissed. */
+    bool games_scan_details,games_scan_retry,games_scan_retryable;
+    unsigned games_scan_count;
+    uint64_t games_folder_started;
     /* Explicit refresh rebuilds worker-owned directory discovery; entering,
      * page and view changes reuse its read-only snapshot. */
     bool games_refresh;
-    bool games_rebuild;
     /* Reader enum plus explicit launch options from games_retail.h.
      * Each accepted launch replaces the preceding choice. */
     unsigned games_retail_reader;
@@ -509,8 +545,14 @@ struct kui_shell {
     /* RAM-only choices: an empty job means automatic latest for Resume/Verify;
      * an empty folder label means the disc title for NEW captures only. */
     char capture_job[KUI_DEST_JOB_CAP], capture_folder_label[KUI_DEST_TITLE_CAP];
+    /* A session shortcut, independent of the normal Resume/Verify picker. */
+    char recent_job[KUI_DEST_JOB_CAP],recent_title[129];
+    struct kui_capture_receipt recent_receipt;
+    enum kui_shell_outcome recent_verify;
+    bool confirm_recent;
     bool browse_for_capture_job, capture_label_keyboard;
-    unsigned recovery_operation; /* 0 scan, 1 resume copy, 2 reread evidence, 3 in-place, 4 new copy. */
+    bool repair_copy_review; /* Keep earlier worker results off the new-copy review. */
+    enum kui_shell_picker recovery_operation;
     bool capture_network;
     bool capture_cd_toc; /* Explicitly declared single-session CD source. */
     bool repair_saved_identity; /* Explicit opt-in recovery binding when fixed samples cannot be read. */
@@ -538,6 +580,8 @@ struct kui_shell {
     /* System tools uses the same safe listing as File Manager, with files
      * visible. A regular copy/move picker still chooses folders only. */
     bool files_pick_compare, files_pick_import, system_compare_bios;
+    /* 0 = tools menu, 1 = inventory, 2 = scroll to warnings and result. */
+    uint8_t system_detail_page;
     char system_compare_path[KUI_FILES_PATH_CAP];
     /* Diagnostics' storage tests use worker-published copies only. The last
      * request stays independent of whichever historical result is displayed. */
@@ -548,6 +592,8 @@ struct kui_shell {
     uint32_t storage_test_baseline_id;
     bool storage_test_last_valid, storage_test_show_result, storage_test_details;
     bool storage_test_from_history, storage_test_keyboard, confirm_storage_test;
+    bool sci2_check_available; /* Set by the SD runtime when the diagnostic is linked. */
+    bool sci2_native_check; /* SCI2 only. Hide the original driver's async probe. */
     /* The Wi-Fi page: the board's latest view; rows are the band setting,
      * the networks in range, then "Other network". wifi_request is the job
      * main hands to the worker (JOIN, BAND); main wipes its password once
@@ -556,7 +602,7 @@ struct kui_shell {
     struct kui_wifi_view wifi;
     struct kui_problem_report_options problem_report_options;
     struct kui_problem_report_view problem_report;
-    bool problem_report_visible;
+    bool problem_report_visible, browser_from_report;
     unsigned network_selected;
     struct kui_browser_options browser_options;
     struct kui_browser_status browser;
@@ -572,13 +618,33 @@ struct kui_shell {
     struct kui_disc_cards_row disc_cards_confirm_row;
     struct kui_disc_cards_view disc_cards;
 };
+/* The shell is shared by the boot CD, comparison and SCI2-only GUIs.
+ * Items 0-7 are common. Item 8 is the optional SCI probe, 9 the card check. */
+static inline unsigned kui_shell_storage_test_rows(const struct kui_shell *s) {
+    return (s->sci2_native_check?8u:9u)+s->sci2_check_available;
+}
+static inline unsigned kui_shell_storage_test_item(const struct kui_shell *s,unsigned row) {
+    return row+(row>=8u && s->sci2_native_check);
+}
 /* Home's apps, top to bottom: A on row home_selected opens
  * kui_shell_home_pages[home_selected]. Drawing looks each app up by page. */
 #define KUI_SHELL_HOME_APPS 8u
 extern const enum kui_shell_page kui_shell_home_pages[KUI_SHELL_HOME_APPS];
 /* Persisted KUI_STARTUP_* values are independent of Home's visible rows. */
 enum kui_shell_page kui_shell_startup_page(unsigned startup);
+/* Once startup has finished, route Games through Home's normal action. */
+enum kui_shell_action kui_shell_open_startup(struct kui_shell *shell,unsigned startup);
 void kui_shell_init(struct kui_shell *shell, const struct kui_settings *settings);
+/* Exact selections refer to SD folders. All PC actions use the latest match. */
+static inline const char *kui_shell_capture_job(const struct kui_shell *s) {
+    return s->capture_network?"":s->capture_job;
+}
+static inline bool kui_shell_can_verify_recent(const struct kui_shell *s) {
+    return !s->capture_network && s->recent_receipt.ready && s->recent_job[0];
+}
+void kui_shell_set_recent(struct kui_shell *s,const struct kui_capture_stats *stats,
+    const struct kui_capture_receipt *receipt,enum kui_capture_mode mode,
+    enum kui_shell_outcome outcome);
 /* Main owns the reducer. Pass new button edges; a held B must also be included
  * when another edge arrives, so Stop/cancel retains priority over a new action.
  * Busy includes queued work and settings I/O, not background audio playback.
@@ -610,7 +676,7 @@ const char *kui_shell_theme_picker_asset_id(const struct kui_shell *);
 void kui_shell_theme_draft_palette(const struct kui_shell *,struct kui_theme_palette *);
 /* Main controls video_trial only while its reversible platform preview is
  * active. The reducer returns CONFIRM/CANCEL; it never commits a video mode. */
-void kui_shell_set_vmu(struct kui_shell *shell, const struct kui_vmu_view *view);
+void kui_shell_set_vmu(struct kui_shell *shell, unsigned requested_page, const struct kui_vmu_view *view);
 /* Wizard publications belong to the current page and exact request generation. */
 void kui_shell_set_vmu_wizard(struct kui_shell *,const struct kui_vmu_wizard_view *);
 void kui_shell_set_game_vmu_cards(struct kui_shell *,unsigned generation,const struct kui_vmu_game_info *);
@@ -638,6 +704,7 @@ void kui_shell_set_vmu_image(struct kui_shell *,const char *path,unsigned reques
 void kui_shell_set_vmu_card(struct kui_shell *,unsigned generation,const struct kui_vmu_backup_entry *);
 enum kui_shell_action kui_shell_set_vmu_virtual_delete(struct kui_shell *,unsigned generation,
     bool committed,bool ready,unsigned users,const struct kui_app_status *);
+void kui_shell_set_vmu_backups_result(struct kui_shell *,unsigned generation,const struct kui_vmu_backup_view *);
 void kui_shell_set_vmu_backups(struct kui_shell *shell, const struct kui_vmu_backup_view *view);
 /* Managed collection results echo the exact request generation. Copy results
  * additionally echo every source selection and cannot authorize a fresh commit
@@ -694,6 +761,7 @@ bool kui_shell_games_smash_native_ready(const struct kui_shell *shell);
 unsigned kui_shell_games_view(const struct kui_shell *shell);
 bool kui_shell_set_games_layout_saved(struct kui_shell *,unsigned generation,unsigned view,
     bool ok,const char *notice);
+void kui_shell_media_job(const struct kui_shell *,struct kui_games_media_job *);
 void kui_shell_set_games_art_source(struct kui_shell *,enum kui_games_art_preference,bool ok);
 /* Main-loop publications only. The worker snapshots context while locked and
  * queues its rows; it never writes shell state while a frame is being drawn. */
@@ -701,6 +769,15 @@ bool kui_shell_games_flow_needed(const struct kui_shell *,unsigned *page,unsigne
 bool kui_shell_set_games_flow_rows(struct kui_shell *,const struct kui_games_page *,unsigned epoch,unsigned page);
 bool kui_shell_games_flow_tick(struct kui_shell *,uint64_t now_ms);
 bool kui_shell_games_flow_animating(const struct kui_shell *);
+/* A folder turn names its destination once it has waited this long. */
+#define KUI_SHELL_GAMES_FOLDER_NOTICE_MS 160u
+bool kui_shell_games_folder_turn_shown(const struct kui_shell *);
+/* Adds everything the renderer can read from the shell to the idle repaint
+ * check. The clock that kui_shell_games_flow_tick stores on every pass is
+ * left out; kui_shell_games_folder_turn_shown, the one thing drawn from it,
+ * is hashed in its place. */
+struct kui_ui_fingerprint;
+void kui_shell_fingerprint(const struct kui_shell *,struct kui_ui_fingerprint *);
 const struct kui_games_entry *kui_shell_games_flow_entry(const struct kui_shell *,unsigned absolute_row);
 bool kui_shell_games_art_key(const struct kui_shell *,struct kui_shell_games_art_key *);
 bool kui_shell_games_art_same(const struct kui_shell_games_art_key *,const struct kui_shell_games_art_key *);
@@ -715,8 +792,8 @@ bool kui_shell_games_encoding_ready(const struct kui_shell *shell);
 /* Represented playable audio allows an experimental opt-in. This does not
  * establish runtime compatibility or successful playback. */
 bool kui_shell_games_cdda_ready(const struct kui_shell *shell);
-/* Inspection publishes a tested status only after checking exact content
- * identity. Unknown, stale and out-of-range statuses never imply a test. */
+/* Return NULL to omit the status line for playable tracks without an
+ * exact compatibility result. Unavailable audio is reported separately. */
 const char *kui_shell_games_cdda_status(const struct kui_shell *shell);
 bool kui_shell_games_launch_ready(const struct kui_shell *shell);
 bool kui_shell_games_patches_ready(const struct kui_shell *shell);
@@ -778,12 +855,22 @@ void kui_shell_set_wifi(struct kui_shell *shell, const struct kui_wifi_view *vie
 /* Rows on the Wi-Fi page: the band setting, each network, "Other network". */
 unsigned kui_shell_wifi_rows(const struct kui_shell *shell);
 
+/* Settings and Controls share one draft and its storage result. */
+enum kui_system_feedback {
+    KUI_SYSTEM_NOTICE, KUI_SYSTEM_PENDING, KUI_SYSTEM_CONFIRMED,
+    KUI_SYSTEM_LOAD_FAILED, KUI_SYSTEM_SAVE_FAILED
+};
+
 /* Main copies shared worker state while locked, then draws outside the lock.
  * Pointer fields remain valid for this draw. log_lines contains up to LOG_ROWS
  * already-scrolled lines; total_log_lines is the count before windowing.
  * phase uses the existing kui_capture_phase numeric values (0..4); phase 4 is
  * completed, never an assertion that saved bytes were verified. */
+struct kui_home_network {
+    char adapter[48],link[48];
+};
 struct kui_shell_view {
+    struct kui_home_network network;
     const struct kui_theme_palette *theme_palette;
     const struct kui_theme_image *theme_images; /* KUI_THEME_ASSET_COUNT images */
     const enum kui_theme_asset_status *theme_asset_status; /* Same ordering. */
@@ -792,23 +879,31 @@ struct kui_shell_view {
     bool branded_banner;
     bool sci_video_quiet;
     const char *build, *job_dir, *message, *settings_notice;
+    enum kui_system_feedback system_feedback;
     const char *disc_title, *inserted_title, *gdi_name;
     const char *music_title, *music_notice;
     const struct kui_app_status *app_status;
-    bool busy, saving, cancel_requested, saved_verified, memory_valid;
+    bool busy, saving, cancel_requested, saved_verified, memory_valid, verifying_recent;
+    bool verify_sd_recovered;
     bool salvage_control_trial; /* Busy salvage uses fixed trial profiles. */
     bool salvage_read_trial; /* Bounded comparison of approaches to missing sectors. */
     bool salvage_speed_probe; /* Read-only speed support test; no saved job admission. */
     enum kui_salvage_diagnostic salvage_diagnostic;
     bool log_truncated, reference_checked, video_trial, drive_reset_required;
-    bool dma_degraded;
+    bool dma_degraded, music_adpcm;
     bool music_enabled, music_playing, music_paused, music_change_pending;
     unsigned music_volume;
+    char music_next_title[40];
+    unsigned music_mode,music_collection;
+    uint32_t music_elapsed_seconds,music_duration_seconds;
     uint32_t music_cache_bytes, music_loading_bytes, music_peak_file_bytes;
     unsigned video_seconds;
     struct kui_known_summary reference;
     enum kui_shell_outcome outcome;
+    enum kui_capture_mode capture_mode; /* A readback phase also occurs during New and Resume. */
     unsigned phase, track, tracks, rate_kib, retries;
+    unsigned rip_avg_kib, verify_avg_kib;
+    unsigned eta_rate_kib; /* Zero uses the live rate. */
     unsigned retry_attempt, retry_limit;
     uint32_t retry_fad;
     uint64_t done, total, committed, elapsed_ms;
@@ -859,4 +954,9 @@ void kui_shell_draw_background(uint16_t *frame,const struct kui_shell *shell,
 /* Console path: draw_background first, followed by content. */
 void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *shell,
     const struct kui_shell_view *view, kui_shell_text_fn text, void *ctx);
+enum { KUI_RIPPER_PANEL_TOP=182, KUI_RIPPER_PANEL_HEIGHT=122 };
+#if KUI_SCI2_RIPPER
+/* Repaint the opaque panel on a complete, unscaled Ripper frame. */
+void kui_shell_redraw_ripper_panel(uint16_t *frame,const struct kui_shell_view *view);
+#endif
 #endif

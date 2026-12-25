@@ -1,0 +1,14 @@
+B1 (9b45e89e94cc) against the standard recipe at the same label
+same resident-sci.bin 14304 14304 7228285314f02899
+same resident-sci.elf 173308 173308 4ea9608177213092
+same resident-legacy.bin 15124 15124 af5d32d12f1b1629
+same resident-legacy.elf 174424 174424 5a47ee8d57600e05
+same native-worker.bin 54528 54528 87a862229475f52e
+same native-worker.elf 930072 930072 dc1b09bcf55d8eab
+same native-ra-aux.bin 30720 30720 f9705298320fafb6
+same native-ra-aux.elf 347344 347344 8fa316775c265ccc
+same worker.bin 5316 5316 f5fff1899e55a2ac
+same worker.elf 35820 35820 13e1955ca64e4f2e
+DIFFERENT entry.elf 376400 376684 3009e09e70ea01fe
+DIFFERENT stage.bin 367152 367436 4ca6a1520f3770a8
+DIFFERENT stage.elf 1572760 1573528 5ffaa17fb2fab7db

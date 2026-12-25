@@ -24,7 +24,8 @@ games. Windows CE CD music is the other thread and is not this page's work.
      it before every run.
 3. [cdda-finish-roadmap.md](cdda-finish-roadmap.md): the plan, the
    Fable-or-Opus rule, and the evidence levels. **Its counts predate
-   round 3.**
+   round 3.** *12 December: updated for every console result to that
+   date ([In short](cdda-finish-roadmap.md#in-short), step 1 below).*
 4. [cdda-bd-round.md](cdda-bd-round.md): the last round, its console
    result and the two stops, diagnosed.
 5. [shelved.md](shelved.md): start none of it unasked.
@@ -75,27 +76,33 @@ games. Windows CE CD music is the other thread and is not this page's work.
   counters show no break. This is roadmap round 5's measurement.
 
 **Soundtrack discs heard:** 35 [console]. That is the roadmap's 29 plus
-the 6 above. The roadmap's tables are not yet updated.
+the 6 above. The roadmap's tables are not yet updated. *12 December:
+they are; 41 heard and 14 copies expected by evidence
+([roadmap](cdda-finish-roadmap.md#every-soundtrack-disc-by-lever-count)).*
 
 ## Open work, in the order I recommend
 
 | # | Step | Reach (soundtrack discs) | Model, effort | Waiting on | Start from |
 |---|---|---|---|---|---|
 | 0 | **If the session is new or the scratchpad is empty:** the owner uploads the ten CD-audio archives of 20 November again. Every host check over the 426 programs needs them | — | — | The owner | Check them against `docs/evidence/cd-audio-corpus-2026-11-20` |
-| 1 | Update the roadmap's counts for round 3: 35 heard; the copies now expected (Sega Extreme Sports J, Xtreme Sports U, Kao U, Soul Fighter U); MagForce's and F1 Racing Championship's rows | — | Opus, medium | — | `cdda-bd-round.md` |
-| 2a | **MagForce's stack:** the reader accepts a stack in the game's own RAM, with bounds from K-UI's record. A spec, then a build, then one console run. Reader only | 1 (2 with the US disc, if it is ever admitted) | Spec: Opus, max (it follows UT's `TOY_TOP_STACK` fix). Build: Opus, high | The owner's go-ahead (asked 9 December, not answered) | `diagnoses/magforce.md`; [cdda-unreal-stack.md](cdda-unreal-stack.md). The hook has 4 bytes free |
+| 1 | Update the roadmap's counts for round 3: 35 heard; the copies now expected (Sega Extreme Sports J, Xtreme Sports U, Kao U, Soul Fighter U); MagForce's and F1 Racing Championship's rows. **Done 12 December** ([roadmap](cdda-finish-roadmap.md), its "Update, 12 December 2026" notes): counted with every result to 12 December. 41 heard, 14 copies expected by evidence, 5 ask for no track, 76 within reach by a shared lever, 23 by work for each title, 24 out of reach; about 10 to 27 console rounds left | — | Opus, medium | — | `cdda-bd-round.md` |
+| 2a | **MagForce's stack:** the reader accepts a stack in the game's own RAM, with bounds from K-UI's record. A spec, then a build, then one console run. Reader only | 1 (2 with the US disc, if it is ever admitted) | Spec: Opus, max (it follows UT's `TOY_TOP_STACK` fix). Build: Opus, high | The owner's go-ahead (asked 9 December, not answered) | `diagnoses/magforce.md`; [cdda-unreal-stack.md](cdda-unreal-stack.md). The hook has 4 bytes free. **Built and run 11 December** (`4cb9553b3834`, [record](cdda-magforce-stack-round-1-delivery.md)): MagForce starts and plays music; it goes to its demo at the menu (also on the US disc with CD music Off). The Sega Extreme Sports control stopped once on the 0x100 page and passed twice on repeat (shelved). **Accepted by the owner 11 December.** MagForce's demo at the menu: K-UI's leftover TMU2 reload makes the game's clock jump ([study](cdda-magforce-title-demo-study.md)); a stage fix was built and delivered 11 December (`5e4a7842d3c6`, [record](cdda-tmu2-reset-round-1-delivery.md)); on the console 11-12 December MagForce, KOF and EOS ran without a fault. **Accepted 12 December; MagForce (E) playable** |
 | 2b | **F1 Racing Championship's start order**, either:<br>- Design A: K-UI proves the order and otherwise refuses the CD music reader ("Set CD music Off"); or<br>- the stop-gap: withdraw D4 | 0 (it stops the stop page) | Design A: Opus, high. Stop-gap: Opus, medium | The owner's choice (asked 9 December) | `diagnoses/f1-racing-championship.md` |
-| 3 | **F-1, the run-time pool:** the largest reach | 18, then up to 14 more | **Fable, max** | The owner's go-ahead | [cdda-fable-brief-f1.md](cdda-fable-brief-f1.md) |
-| 4 | **F-2, the hand-over** (launchers and disc menus) | 12 | **Fable, max** | The owner's go-ahead | [cdda-fable-brief-f2.md](cdda-fable-brief-f2.md) |
-| 5 | Room round 2: the build. Its spec is written. Needed before any new worker row or port rule (rounds 4 and 5); round 3 did not need it | — | Opus, high | — | [cdda-room-round-2-spec.md](cdda-room-round-2-spec.md) |
+| 3 | **F-1: the study is written (11 December).** Its finding: K-UI gets a reviewed table of start-up pools, and nothing is learned while the game runs. Round 1 is a K-UI-only build of six rows; the reader stays `2169b7ca8619` | 5 in round 1; 13 more after reader work (a late route bind, the zero tail and top stack, restart rows) | Round 1's build: Opus, high | The owner's go-ahead for the build | [cdda-f1-pool-table.md](cdda-f1-pool-table.md), section 7<br>**Built and delivered with F-2 in K-UI `70cec325e38a`, 11 December:** [cdda-f1-f2-round-1-delivery.md](cdda-f1-f2-round-1-delivery.md)<br>**Console, 11 December:** both PenPen rows play with music; Monaco Grand Prix (US) starts with no music (streams not begun); Hydro Thunder (PAL) stops at the reader's disc dispatch (0x100); with CD music Off the Standard and standalone readers both refuse its DMA read into `00830040`, so no reader takes it today. NFL Blitz 2001 stops at the disc dispatch too (cause not shown). Monaco GP RS2 (PAL) not run<br>**Monaco's silence, 11 December:** the serial route re-bind is specified and built in CD music reader `e6a7c70c3103` ([delivery](cdda-sci-route-rebind-round-1-delivery.md)). **Console, 11 December:** Monaco GP (US) plays music, the route bound again 3 times, no refusal; accepted |
+| 4 | **F-2: the study is written (11 December).** Its finding: the reader cannot follow a hand-over or stand down while a game runs. For a disc with a launcher, K-UI starts the game's own program in place of the launcher (a direct start). Round 1 is a K-UI-only build of one row, Unreal Tournament (US); the reader stays `2169b7ca8619` | 1 in round 1; 2 more after file reviews (Looney Tunes, Rogue Spear); the 9 menu and demo discs keep CD music Off | Round 1's build: Opus, high | The owner's go-ahead for the build | [cdda-f2-handover-spec.md](cdda-f2-handover-spec.md), section 5<br>**Built and delivered with F-1 in K-UI `70cec325e38a`, 11 December:** [cdda-f1-f2-round-1-delivery.md](cdda-f1-f2-round-1-delivery.md)<br>**Console, 11 December:** Unreal Tournament (US) plays with music twice, 0 rings dry. The direct start works |
+| 5 | Room round 2: the build. Its spec is written. **Built, run and accepted 12 December** (`99d6c6eb6b93`, [record](cdda-room-round-2-delivery.md)): 4,612 bytes free in the worker. Needed before any new worker row or port rule (rounds 4 and 5); round 3 did not need it | — | Opus, high | — | [cdda-room-round-2-spec.md](cdda-room-round-2-spec.md) |
 | 6 | Roadmap rounds 4 (stream ports), 5 (Ms. Pac-Man's silence, Heisei's dry ring), 7 (the early SDK) and 11 (small items) | 8, 2 to clean, up to 23, 3 | An Opus study first, then Opus high | — | Roadmap, Phase 3 |
 | 7 | The everyday module: the test report out, a stop page of its own, the reason in Diagnostics. Last | — | Spec: Opus, max. Build: Opus, high | — | Roadmap, Phase 4 |
 | — | Small: the TV 60 Hz test's literal filter, which wrongly fails on `2169b7ca8619` | — | Opus, medium | The owner's go-ahead (asked 9 December) | `docs/evidence/cdda-bd-round/tv60-check.txt` |
-| — | F1 Racing Championship's music (Design B: bind the route late, and again after each table refill). Small reach; Speed Devils' F1 was the same idea | 1 | A study first: Fable, max | The owner's go-ahead | `diagnoses/f1-racing-championship.md` |
+| — | F1 Racing Championship's music (Design B: bind the route late, and again after each table refill; the second half is built as the serial route re-bind, [delivery](cdda-sci-route-rebind-round-1-delivery.md), console pending). Speed Devils' F1 was the same idea. F-1's study found the same start order in Suzuki Alstare ×2 and Dave Mirra ×2 | 5 (was 1): F1 Racing Championship, Suzuki Alstare ×2, Dave Mirra ×2 (the last two also need the zero tail) | A study first: Fable, max | The owner's go-ahead | `diagnoses/f1-racing-championship.md`; [cdda-f1-pool-table.md](cdda-f1-pool-table.md), sections 6 and 8 |
 
 **Combining.** 2a (a reader change), 2b (a K-UI change) and 5 (a reader
 change) can share one console round. Each stays its own commit. Ask the
 owner first.
+
+F-1's round 1 and F-2's round 1 are both K-UI only and touch different
+discs. They can share one K-UI build and one console round, each as its
+own commit. Ask the owner first.
 
 **Can native CD music finish in one reset?** [estimate]
 - The roadmap estimates 15 to 33 console rounds in all. Rounds 1 and 3
@@ -105,7 +112,7 @@ owner first.
 - The long pole is console rounds, each of which needs the owner at the
   console.
 - A realistic target for this reset:
-  - the F-1 and F-2 specs written;
+  - the F-1 and F-2 specs written (done 11 December);
   - 2a, 2b and 5 built and run;
   - F-1's first build round run.
 

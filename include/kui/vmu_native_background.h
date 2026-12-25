@@ -26,7 +26,13 @@
 #if KUI_NATIVE_VMU_LITE || !KUI_NATIVE_BACKGROUND_MAP160
 #error "Test 103's page move is the compact Background layout with the enlarged map"
 #endif
+#if KUI_NATIVE_LONG_MAP
+/* Extend the map backwards by 64 slots. Only the worker's unused room
+ * shrinks. Its full 0x7c0 stack moves down by the same 24 cache lines. */
+#define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x10d00)
+#else
 #define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x11000)
+#endif
 #define KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET UINT32_C(0x11880)
 #else
 #define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x12000)
@@ -55,7 +61,9 @@
 #else
 #define KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES UINT32_C(0x30000)
 #endif
-#if KUI_NATIVE_BACKGROUND_MAP160
+#if KUI_NATIVE_LONG_MAP
+#define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(2940)
+#elif KUI_NATIVE_BACKGROUND_MAP160
 #define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(2172)
 #else
 #define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(1020)
@@ -83,10 +91,23 @@ _Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
 #endif
 #endif
 #if KUI_NATIVE_BACKGROUND_COMPACT
-#if KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x10d00) &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000) &&
+    KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET==UINT32_C(0x11880),
+    "No change to the reader lease or shared region");
+#if KUI_TOY_WIRE_STREAM
+/* Cache lines relative to the arena. The auxiliary's variables end at
+ * 0x2000. The stack uses 0x2540..0x2d00, then the map ends at 0x387c,
+ * before the shared state at 0x3880 and the stream state and aux stack. */
+_Static_assert((KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES-KUI_NATIVE_RA_DATA_OFFSET)%16384u==0x2d00u &&
+    (KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET-KUI_NATIVE_RA_DATA_OFFSET)%16384u==0x3880u,
+    "Keep the map clear of the hot stream buffers, counters and stacks");
+#endif
+#elif KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
-    "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease");
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
+    "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease (CART: 220 KiB)");
 #if KUI_TOY_WIRE_STREAM
 /* The cache (docs/cdda-background-test-103.md, Cache lines): counted from
  * the arena's start, the moved page is the last quarter of the 16 KiB data

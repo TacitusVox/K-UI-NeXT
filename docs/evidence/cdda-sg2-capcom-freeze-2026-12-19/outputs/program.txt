@@ -1,0 +1,327 @@
+# inputs
+J 1ST_READ.BIN bytes 9514072 crc32 3235BBF6 sha256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+T 1ST_READ.BIN bytes 9513816 crc32 780DCABA sha256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+
+# 1. stack base: IP.BIN bootstrap literal 8C00E0F4 (IP loads at 8C008000)
+J IP.BIN crc32 C5587E93; word at 8C00E0F4 = 8C00F400
+T IP.BIN crc32 0485E1DE; word at 8C00E0F4 = 8C00F400
+
+# 2. boot mode (J 8C866C00) state 1: card check loop, then the health screen loop
+    8C866D36: D219  mov.l @(0x8c866d9c),r2 ; =0x8c8600e0
+    8C866D38: 420B  jsr @r2
+    8C866D3A: 0009  nop
+    8C866D3C: D118  mov.l @(0x8c866da0),r1 ; =0x8c081bec
+    8C866D3E: 9A1F  mov.w @(0x8c866d80),r10 ; =0x00ff
+    8C866D40: 2182  mov.l r8,@r1
+    8C866D42: D318  mov.l @(0x8c866da4),r3 ; =0x8c89f720
+    8C866D44: 430B  jsr @r3
+    8C866D46: 0009  nop
+    8C866D48: 4B0B  jsr @r11
+    8C866D4A: 0009  nop
+    8C866D4C: D216  mov.l @(0x8c866da8),r2 ; =0x8c8a2280
+    8C866D4E: 420B  jsr @r2
+    8C866D50: 0009  nop
+    8C866D52: 6403  mov r0,r4
+    8C866D54: 34A0  cmp/eq r10,r4
+    8C866D56: 8903  bt 0x8c866d60
+    8C866D58: 4D0B  jsr @r13
+    8C866D5A: 0009  nop
+    8C866D5C: AFF1  bra 0x8c866d42
+    8C866D5E: 0009  nop
+    8C866D60: D30F  mov.l @(0x8c866da0),r3 ; =0x8c081bec
+    8C866D62: 23C2  mov.l r12,@r3
+    8C866D64: 490B  jsr @r9
+    8C866D66: E401  mov #1,r4
+    8C866D68: 6083  mov r8,r0
+    8C866D6A: A039  bra 0x8c866de0
+    8C866D6C: 80E2  mov.b r0,@(2,r14)
+# health screen (J 8C8A2280): state 1 counts to 0x258, state 2 to 0xBB8 or Start (0x800)
+  @8C8A22E0 = 0258 (600 frames)   @8C8A23A0 = 0BB8 (3000 frames)   @8C8A23A2 = 0800
+    8C8A22B0: 6142  mov.l @r4,r1
+    8C8A22B2: 9315  mov.w @(0x8c8a22e0),r3 ; =0x0258
+    8C8A22B4: 7101  add #1,r1
+    8C8A22B6: 3137  cmp/gt r3,r1
+    8C8A22B8: 8F03  bf/s 0x8c8a22c2
+    8C8A22BA: 2412  mov.l r1,@r4
+    8C8A22BC: E102  mov #2,r1
+    8C8A22BE: 2E12  mov.l r1,@r14
+    8C8A22C0: 2462  mov.l r6,@r4
+    8C8A2300: 6342  mov.l @r4,r3
+    8C8A2302: 924D  mov.w @(0x8c8a23a0),r2 ; =0x0bb8
+    8C8A2304: 7301  add #1,r3
+    8C8A2306: 3327  cmp/gt r2,r3
+    8C8A2308: 2432  mov.l r3,@r4
+    8C8A230A: 8B02  bf 0x8c8a2312
+    8C8A230C: E103  mov #3,r1
+    8C8A230E: 2E12  mov.l r1,@r14
+    8C8A2310: 2462  mov.l r6,@r4
+    8C8A2312: D525  mov.l @(0x8c8a23a8),r5 ; =0x8c5559e8
+    8C8A2314: 9745  mov.w @(0x8c8a23a2),r7 ; =0x0800
+    8C8A2316: 6351  mov.w @r5,r3
+    8C8A2318: 633D  extu.w r3,r3
+    8C8A231A: 2378  tst r7,r3
+    8C8A231C: 8B03  bf 0x8c8a2326
+    8C8A231E: 8551  mov.w @(2,r5),r0
+    8C8A2320: 600D  extu.w r0,r0
+    8C8A2322: 2078  tst r7,r0
+    8C8A2324: 8902  bt 0x8c8a232c
+    8C8A2326: E203  mov #3,r2
+    8C8A2328: 2E22  mov.l r2,@r14
+    8C8A232A: 2462  mov.l r6,@r4
+  longest health screen without Start: 600 + 3000 = 3600 frames = 60.0 s at 60 Hz
+
+# 3. mode 2 (J 8C860200): first sub-screen 7 if (8C5F19E0+12)==1, else 2; sub-screen table
+    8C860236: 84EC  mov.b @(12,r14),r0
+    8C860238: 600C  extu.b r0,r0
+    8C86023A: 8801  cmp/eq #1,r0
+    8C86023C: 8F20  bf/s 0x8c860280
+    8C86023E: 64E3  mov r14,r4
+    8C860240: E207  mov #7,r2
+    8C860242: A01E  bra 0x8c860282
+    8C860244: 2420  mov.b r2,@r4
+    8C860280: 24C0  mov.b r12,@r4
+  sub-screen 3 -> J 8C861D76  T 8C861D72
+  sub-screen 2 -> J 8C861A20  T 8C861940
+  sub-screen 5 -> J 8C861E38  T 8C861E22
+  sub-screen 7 -> J 8C862254  T 8C862274
+  sub-screen 6/other -> J 8C861E60  T 8C861E80
+
+# 4. the Capcom logo (J 8C861A20) loads its overlay through the loader
+  slot 8C861AF8 = 8C094BF4 -> "cap_logo.bin"
+  J loader 8C85E5D8 calls in order: 8C806AB0 8C8C5B18 8C8C522C 8C8C531E 8C8C51F4
+  T loader 8C85E538 calls in order: 8C806AB0 8C8C5A18 8C8C512C 8C8C521E 8C8C50F4
+  (8C806AB0 drive-ready wait; then open, size, read, close; return values not checked)
+  J overlay destination: literal 8C020000
+  T overlay destination: literal 8C020000
+# the logo, state 2: Ninja teardown, then sub-screen 3 (@8C5F19E0 = 3), the first screen after the logo
+    8C861B40: D362  mov.l @(0x8c861ccc),r3 ; =0x8c8d0a10
+    8C861B42: D461  mov.l @(0x8c861cc8),r4 ; =0x8c0b2740
+    8C861B44: 430B  jsr @r3
+    8C861B46: 0009  nop
+    8C861B48: D261  mov.l @(0x8c861cd0),r2 ; =0x8c8d0abc
+    8C861B4A: D45F  mov.l @(0x8c861cc8),r4 ; =0x8c0b2740
+    8C861B4C: 420B  jsr @r2
+    8C861B4E: 0009  nop
+    8C861B50: E303  mov #3,r3
+    8C861B52: D260  mov.l @(0x8c861cd4),r2 ; =0x8c081bec
+    8C861B54: 2E30  mov.b r3,@r14
+
+# 5. drive-ready wait 8C806AB0 (same bytes in J and T: True)
+    8C806AB0: 2FE6  mov.l r14,@-r15
+    8C806AB2: 2FD6  mov.l r13,@-r15
+    8C806AB4: 2FC6  mov.l r12,@-r15
+    8C806AB6: 2FB6  mov.l r11,@-r15
+    8C806AB8: 2FA6  mov.l r10,@-r15
+    8C806ABA: 4F22  sts.l pr,@-r15
+    8C806ABC: DC1F  mov.l @(0x8c806b3c),r12 ; =0x8c8c5be6
+    8C806ABE: DD20  mov.l @(0x8c806b40),r13 ; =0x8c8c57a4
+    8C806AC0: DA1C  mov.l @(0x8c806b34),r10 ; =0x8c8c5bce
+    8C806AC2: DB1D  mov.l @(0x8c806b38),r11 ; =0x8c8c5b74
+    8C806AC4: 4C0B  jsr @r12
+    8C806AC6: 0009  nop
+    8C806AC8: 4B0B  jsr @r11
+    8C806ACA: 0009  nop
+    8C806ACC: 6E03  mov r0,r14
+    8C806ACE: 4D0B  jsr @r13
+    8C806AD0: 64E3  mov r14,r4
+    8C806AD2: 8804  cmp/eq #4,r0
+    8C806AD4: 89FB  bt 0x8c806ace
+    8C806AD6: 4A0B  jsr @r10
+    8C806AD8: 0009  nop
+    8C806ADA: 2008  tst r0,r0
+    8C806ADC: 89F2  bt 0x8c806ac4
+    8C806ADE: 4F26  lds.l @r15+,pr
+    8C806AE0: 6AF6  mov.l @r15+,r10
+    8C806AE2: 6BF6  mov.l @r15+,r11
+    8C806AE4: 6CF6  mov.l @r15+,r12
+    8C806AE6: 6DF6  mov.l @r15+,r13
+    8C806AE8: 000B  rts
+    8C806AEA: 6EF6  mov.l @r15+,r14
+  literals: r12 8C8C5BE6 (+88 status request) r11 8C8C5B74 (+52 status handle) r13 8C8C57A4 (get stat) r10 8C8C5BCE (+84 drive status)
+# get stat J 8C8C57A4: returns handle+80 (no server call)
+    8C8C57A4: 2448  tst r4,r4
+    8C8C57A6: 8903  bt 0x8c8c57b0
+    8C8C57A8: E04C  mov #76,r0
+    8C8C57AA: 034D  mov.w @(r0,r4),r3
+    8C8C57AC: 2338  tst r3,r3
+    8C8C57AE: 8B01  bf 0x8c8c57b4
+    8C8C57B0: 000B  rts
+    8C8C57B2: E0F6  mov #-10,r0
+    8C8C57B4: E050  mov #80,r0
+    8C8C57B6: 004D  mov.w @(r0,r4),r0
+    8C8C57B8: 000B  rts
+    8C8C57BA: 0009  nop
+  gdFs interface table J 8C0A06DC T 8C0A069C
+    +52  J 8C8C4A04  T 8C8C4904
+    +72  J 8C8C49D0  T 8C8C48D0
+    +84  J 8C8C4A96  T 8C8C4996
+    +88  J 8C8C4ACC  T 8C8C49CC
+    +92  J 8C8C4B9C  T 8C8C4A9C
+    +100 J 8C8C4DA0  T 8C8C4CA0
+
+# 6. gdFsRead J 8C8C531E: request retried up to 0x4E20 times with a 0xC350-loop delay, then the wait
+  @8C8C53FE = 4E20 (20000)  @8C8C5400 = 0000C350 (50000)
+# wait J 8C8C50FC: server, then status; no growth of handle+24 for 0x4B0 ticks of @8C7CC560 -> -21
+    8C8C510A: D336  mov.l @(0x8c8c51e4),r3 ; =0x8c7cc560
+    8C8C510C: 6D32  mov.l @r3,r13
+    8C8C510E: 9C66  mov.w @(0x8c8c51de),r12 ; =0x04b0
+    8C8C5110: DA35  mov.l @(0x8c8c51e8),r10 ; =0x8c8c5b8a
+    8C8C5112: 5BE6  mov.l @(24,r14),r11
+    8C8C5114: 4A0B  jsr @r10
+    8C8C5116: 0009  nop
+    8C8C5118: B344  bsr 0x8c8c57a4
+    8C8C511A: 64E3  mov r14,r4
+    8C8C5146: 52E6  mov.l @(24,r14),r2
+    8C8C5148: 3B20  cmp/eq r2,r11
+    8C8C514A: 8907  bt 0x8c8c515c
+    8C8C514C: D125  mov.l @(0x8c8c51e4),r1 ; =0x8c7cc560
+    8C8C514E: A005  bra 0x8c8c515c
+    8C8C5150: 6D12  mov.l @r1,r13
+    8C8C5152: E052  mov #82,r0
+    8C8C5154: A008  bra 0x8c8c5168
+    8C8C5156: 00ED  mov.w @(r0,r14),r0
+    8C8C5158: A006  bra 0x8c8c5168
+    8C8C515A: E0E7  mov #-25,r0
+    8C8C515C: D321  mov.l @(0x8c8c51e4),r3 ; =0x8c7cc560
+    8C8C515E: 6432  mov.l @r3,r4
+    8C8C5160: 34D8  sub r13,r4
+    8C8C5162: 34C6  cmp/hi r12,r4
+    8C8C5164: 8BD6  bf 0x8c8c5114
+    8C8C5166: E0EB  mov #-21,r0
+# the tick: the gdFs V-blank callback J 8C8C40BC adds 1 (and runs the server when mode != 1)
+    8C8C40BC: D310  mov.l @(0x8c8c4100),r3 ; =0x8c7cc560
+    8C8C40BE: 6232  mov.l @r3,r2
+    8C8C40C0: 7201  add #1,r2
+    8C8C40C2: 2322  mov.l r2,@r3
+    8C8C40C4: D30A  mov.l @(0x8c8c40f0),r3 ; =0x8c0a2320
+    8C8C40C6: 6032  mov.l @r3,r0
+    8C8C40C8: 5007  mov.l @(28,r0),r0
+    8C8C40CA: 8801  cmp/eq #1,r0
+    8C8C40CC: 8901  bt 0x8c8c40d2
+    8C8C40CE: A47F  bra 0x8c8c49d0
+    8C8C40D0: 0009  nop
+
+# 7. gdFsClose J 8C8C51F4: status 2, 3 or 4 (busy) -> stop J 8C8C57D2
+    8C8C51FE: E04C  mov #76,r0
+    8C8C5200: 02ED  mov.w @(r0,r14),r2
+    8C8C5202: 2228  tst r2,r2
+    8C8C5204: 890F  bt 0x8c8c5226
+    8C8C5206: E050  mov #80,r0
+    8C8C5208: 00ED  mov.w @(r0,r14),r0
+    8C8C520A: 8802  cmp/eq #2,r0
+    8C8C520C: 8D06  bt/s 0x8c8c521c
+    8C8C520E: 6403  mov r0,r4
+    8C8C5210: 6043  mov r4,r0
+    8C8C5212: 8803  cmp/eq #3,r0
+    8C8C5214: 8902  bt 0x8c8c521c
+    8C8C5216: 6043  mov r4,r0
+    8C8C5218: 8804  cmp/eq #4,r0
+    8C8C521A: 8B01  bf 0x8c8c5220
+    8C8C521C: B2D9  bsr 0x8c8c57d2
+    8C8C521E: 64E3  mov r14,r4
+# stop, first loop: calls the server directly while status is 2 or 4 (until +64 == 1 or a time limit)
+    8C8C581C: E050  mov #80,r0
+    8C8C581E: 00ED  mov.w @(r0,r14),r0
+    8C8C5820: 8802  cmp/eq #2,r0
+    8C8C5822: 8D07  bt/s 0x8c8c5834
+    8C8C5824: 6403  mov r0,r4
+    8C8C5826: 6043  mov r4,r0
+    8C8C5828: 8804  cmp/eq #4,r0
+    8C8C582A: 8903  bt 0x8c8c5834
+    8C8C582C: E050  mov #80,r0
+    8C8C582E: 0ED5  mov.w r13,@(r0,r14)
+    8C8C5830: A05B  bra 0x8c8c58ea
+    8C8C5832: E000  mov #0,r0
+    8C8C5834: 4C0B  jsr @r12
+    8C8C5836: 0009  nop
+    8C8C5838: 6503  mov r0,r5
+    8C8C583A: 4B0B  jsr @r11
+    8C8C583C: 64A3  mov r10,r4
+    8C8C583E: D537  mov.l @(0x8c8c591c),r5 ; =0x00ee6b28
+    8C8C5840: 6403  mov r0,r4
+    8C8C5842: 3456  cmp/hi r5,r4
+    8C8C5844: 8B01  bf 0x8c8c584a
+    8C8C5846: A050  bra 0x8c8c58ea
+    8C8C5848: E0EB  mov #-21,r0
+    8C8C584A: DB35  mov.l @(0x8c8c5920),r11 ; =0x8c8c49d0
+    8C8C584C: 4B0B  jsr @r11
+    8C8C584E: 0009  nop
+    8C8C5850: DB34  mov.l @(0x8c8c5924),r11 ; =0x8c8c609c
+    8C8C5852: E040  mov #64,r0
+    8C8C5854: 00EE  mov.l @(r0,r14),r0
+    8C8C5856: 8801  cmp/eq #1,r0
+# stop, then: GD function at driver+20 with the request id (+60), then the wait (8C8C50FC)
+    8C8C58AE: 62E2  mov.l @r14,r2
+    8C8C58B0: 5323  mov.l @(12,r2),r3
+    8C8C58B2: 5135  mov.l @(20,r3),r1
+    8C8C58B4: 410B  jsr @r1
+    8C8C58B6: 54EF  mov.l @(60,r14),r4
+    8C8C58B8: E048  mov #72,r0
+    8C8C58BA: 922B  mov.w @(0x8c8c5914),r2 ; =0xff0f
+    8C8C58BC: 0EB5  mov.w r11,@(r0,r14)
+    8C8C58BE: 60C3  mov r12,r0
+    8C8C58C0: 0302  stc sr,r3
+    8C8C58C2: C90F  and #15,r0
+    8C8C58C4: 4008  shll2 r0
+    8C8C58C6: 2329  and r2,r3
+    8C8C58C8: 4008  shll2 r0
+    8C8C58CA: 203B  or r3,r0
+    8C8C58CC: 400E  ldc r0,sr
+    8C8C58CE: BC15  bsr 0x8c8c50fc
+    8C8C58D0: 64E3  mov r14,r4
+  J driver table 8C0A0ED0: +20 = 8C8D1A30  +64 = 8C8D1B62
+    8C8D1A30: D314  mov.l @(0x8c8d1a84),r3 ; =0x8c8bc108
+    8C8D1A32: 432B  jmp @r3
+  wrapper 8C8BC068: r7 = 0 (literal 8C8BC074), jumps through @8C0000BC
+  wrapper 8C8BC090: r7 = 2 (literal 8C8BC09C), jumps through @8C0000BC
+  wrapper 8C8BC108: r7 = 8 (literal 8C8BC114), jumps through @8C0000BC
+  (r7 0 = request, 2 = exec server, 8 = abort)
+# the trial: same shapes, 0x100 lower (stop 8C8C56D2..)
+  T stop loop words equal J: True; T abort/wait words equal J: True
+
+# 8. the exec wrapper (driver+64) and the pages' PR
+  T driver table 8C0A0E90: +64 = 8C8D1A62
+  J exec wrapper:
+    8C8D1B62: 4F22  sts.l pr,@-r15
+    8C8D1B64: D318  mov.l @(0x8c8d1bc8),r3 ; =0x8c8bc090
+    8C8D1B66: 430B  jsr @r3
+    8C8D1B68: 0009  nop
+    -> returns to 8C8D1B6A
+  T exec wrapper:
+    8C8D1A62: 4F22  sts.l pr,@-r15
+    8C8D1A64: D318  mov.l @(0x8c8d1ac8),r3 ; =0x8c8bbb40
+    8C8D1A66: 430B  jsr @r3
+    8C8D1A68: 0009  nop
+    -> returns to 8C8D1A6A
+  J page PR as transcribed, 8C8D186A, lies in:
+    8C8D1862: 4F26  lds.l @r15+,pr
+    8C8D1864: 68F6  mov.l @r15+,r8
+    8C8D1866: 69F6  mov.l @r15+,r9
+    8C8D1868: 6AF6  mov.l @r15+,r10
+    8C8D186A: 6BF6  mov.l @r15+,r11
+    8C8D186C: 6CF6  mov.l @r15+,r12
+
+# 9. +88 and +92 issue a GD request before their exec (driver+60 and driver+40)
+    8C8C4B06: 5DD3  mov.l @(12,r13),r13
+    8C8C4B08: 7640  add #64,r6
+    8C8C4B0A: 5DDF  mov.l @(60,r13),r13
+    8C8C4B0C: 4D0B  jsr @r13
+    8C8C4B0E: E401  mov #1,r4
+    8C8C4BFA: 5CC3  mov.l @(12,r12),r12
+    8C8C4BFC: 5CCA  mov.l @(40,r12),r12
+    8C8C4BFE: 4C0B  jsr @r12
+    8C8C4C00: 64B3  mov r11,r4
+
+# 10. disc layout (startup-info.json, the bundler's file list; GDI LBA)
+J: tracks 66; files 749; track 3 45000-71747; last track 66 starts 463615 ends 549150; track file bytes: t3 62908944, last 201178320
+   CAP_LOGO.BIN   lba 496440 bytes 5660
+   CAPCOM.ADX     lba 496443 bytes 286938
+   BT_WARN.PVR    lba 543841 bytes 1048608
+   1ST_READ.BIN   lba 544354 bytes 9514072
+   CAPLOGO/: 11 files, lba 463615..463865
+T: tracks 66; files 748; track 3 45000-72260; last track 66 starts 464128 ends 549150; track file bytes: t3 64115520, last 199971744
+   CAP_LOGO.BIN   lba 496867 bytes 5660
+   CAPCOM.ADX     lba 496870 bytes 286938
+   BT_WARN.PVR    absent
+   1ST_READ.BIN   lba 544354 bytes 9513816
+   CAPLOGO/: 11 files, lba 464128..464378

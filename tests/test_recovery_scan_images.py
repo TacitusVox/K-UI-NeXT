@@ -32,6 +32,7 @@ def main():
                  "imported-catalogue-unrelated", "imported-catalogue-invalid",
                  "imported-catalogue-cancel", "imported-catalogue-bad-sector",
                  "catalogue-manifest-mismatch", "unstable-data", "unstable-audio",
+                 "unstable-cancel", "unstable-sample-cancel", "unstable-read-fail", "guard-part-read-fail",
                  "guard-seeded", "guard-torn", "guard-cancel", "guard-report-fail",
                  "guard-foreign", "guard-foreign-part", "guard-corrupt")
         for kind in ("fat32", "exfat"):
@@ -42,7 +43,7 @@ def main():
             for case in cases:
                 image = base / f"{kind}-{case}.img"
                 shutil.copyfile(seed, image)
-                fixture = base / ("damaged" if case in ("damaged", "imported-damaged") else
+                fixture = base / ("damaged" if case in ("damaged", "imported-damaged", "unstable-sample-cancel") else
                                   "sha" if case in ("sha", "named-sha") else "clean")
                 output = run(BINARY, str(image), str(fixture), case)
                 assert f"PASS Advanced CRC {case}; original files unchanged" in output

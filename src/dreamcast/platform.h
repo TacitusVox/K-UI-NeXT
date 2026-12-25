@@ -164,6 +164,8 @@ enum kui_capture_result kui_capture_resume_quick(const char *build,const char *d
 /* Read after kui_capture_start returns, on the same I/O worker. Observation
  * only: the existing engine fills its optional statistics structure. */
 const struct kui_capture_stats *kui_capture_last_stats(void);
+/* Failed aborts and guard errors persist across captures until reset. */
+bool kui_disc_reset_required(void);
 void kui_disc_timing_reset(void);
 void kui_disc_timing_phase(void *ctx,bool capturing);
 void kui_disc_timing_report(void);
@@ -175,6 +177,7 @@ enum kui_read_result kui_disc_read_probe(void *ctx,uint32_t fad,unsigned sectors
 /* Split GD-ROM DMA read: begin returns at once, end waits and must always follow a true begin.
  * `out` must be 32-byte aligned and stay untouched until end returns. In every build. */
 bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out);
+/* Storage ownership check only. Does not poll or consume a command reply. */
 bool kui_disc_read_pending(void *ctx);
 enum kui_read_result kui_disc_read_end(void *ctx);
 #ifdef KUI_EXPERIMENTAL_DMA

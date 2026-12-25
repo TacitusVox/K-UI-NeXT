@@ -18,10 +18,10 @@ package described in [sd-bootstrap.md](sd-bootstrap.md).
 | Advanced | Up/Down selects one of 15 tools; A opens the tool or changes its session toggle. The list scrolls after eight visible rows. B returns to the ripper |
 | Destination browser | Up/Down selects; A opens a subfolder; B goes to its parent. Left/Right changes page. Y saves the current destination; X opens path entry. Start cancels |
 | Saved-job browser | A opens a folder; Y selects the highlighted child; X selects the current folder. B goes to the parent, or leaves at the browser root. Start cancels and retains the previous selection |
-| Scan, repair or evidence browser | A opens a local folder; Y starts the chosen operation on the current folder. Start cancels |
+| Scan, repair or evidence browser | A opens a local folder. Y uses the current folder. New copy and in-place repair ask for review first. A confirms and B cancels the review. Start cancels browsing |
 | Path or folder-label keyboard | Directions select a key; A enters it; X deletes; Y changes the keyboard layer. Start or DONE applies the value. B cancels |
 | Capture settings | Up/Down selects one of five rows; Left/Right changes its value. A saves. B discards unsaved edits |
-| Active operation | B requests Stop. Wait for the operation and automatic diagnostic report save to finish before another action |
+| Active operation | B requests Stop. Wait for the operation and automatic diagnostic report save to finish before another action. If standalone Verify was stopped, run Verify again. It leaves the dump unchanged. |
 | Diagnostics | A runs disc samples; X runs the storage test; Y saves the log. Up/Down scrolls; Start shows the latest lines. L records an mstats snapshot; R retains the configured benchmark entry |
 
 Directions repeat while held. Action buttons require a new press, so holding A
@@ -74,21 +74,25 @@ browser and saved-job picker still list **local storage**, and scan/repair/
 evidence tools remain local. The destination path is reused inside the PC
 volume; the UI does not browse remote directories. Use Automatic selection for
 remote Resume/Verify, with the same volume image and identity. Folder labels
-work for remote New jobs. This is a dedicated block-volume destination through
-W5500 or Wi-Fi, not an SMB/NFS share or a mounted `/pc` folder. Disconnects stop
+work for remote New jobs. The PC hosts a dedicated volume image over a
+Broadband Adapter, W5500 or Wi-Fi connection. Disconnects stop
 the operation without automatic reconnect; reconnect explicitly and use Resume
 or Verify. Adapter compatibility and throughput require console acceptance.
 
 ## Capture settings and output formats
 
 Open **Start > Capture settings**, change a row with Left/Right, then press A
-to save. Explicit `KUI/bench.cfg` keys continue to override saved preferences.
+to save. Explicit `KUI/bench.cfg` keys override saved preferences. For example,
+`capture_retry_limit=5` allows five additional attempts after the initial
+request. A failed DMA batch consumes that first attempt. The fallback reads
+one sector at a time. Set `capture_strict_sectors=on` to request Mode 1
+parity checks in normal capture and capture benchmarks.
 
 | Row | Choices and effect |
 | --- | --- |
 | Capture hashes | CRC32, or CRC32 + SHA-256. Existing jobs keep their recorded hash mode |
-| Read back saved files | Off/On for CRC-only raw GDI/BIN-CUE. SHA jobs and post-capture exports require full raw readback |
-| Output format | GDI, BIN/CUE, CSO, ZSO, CHD or GDI 2048. Applies to New; Resume/Verify keep the job's format |
+| Read back saved files | Off/On for CRC-only raw GDI/BIN-CUE. SHA jobs, direct 2048 and post-capture exports require full saved-byte readback |
+| Output format | GDI, BIN/CUE, CSO, ZSO, CHD, GDI 2048 or [GDI 2048 direct](direct-cooked-capture.md). Applies to New; Resume/Verify keep the job's format |
 | Read retries | 1/5/10/20/50 additional attempts after a failed request; default 10. Shrinking a batch to one sector does not reset this budget |
 | Strict sector checks | Off by default. On checks newly acquired Mode 1 sync/address/EDC/reserved bytes/P/Q. Strict Mode 2 is refused; audio has no equivalent sector parity |
 
@@ -202,7 +206,9 @@ before continuation; unrelated sources and damaged state are refused. Originals
 remain read-only. See [repair copies](repair-copy.md) for supported partial jobs
 and exact restart behavior.
 
-**Start a new repair copy** creates a separate numbered transaction, including
+**Start a new repair copy** opens a review when you press Y in the source folder.
+Check the source, destination, pass count and disc identity settings. B returns to
+Advanced without creating a job. A starts a separate numbered transaction, including
 when a source at the same path has changed since its previous repair. It keeps
 the old jobs and their evidence. After starting, the page returns to repair/resume
 mode so A continues the new job if stopped. Use the explicit New action again to

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/options.h"
+#include "kui/capture_retry.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -220,8 +221,9 @@ static bool parse_sections(const char *p, const char *end, unsigned *mask) {
 /* --- parser --------------------------------------------------------------- */
 
 static bool apply(struct kui_options *o, const char *key, size_t klen,
-                  const char *v, const char *vend) {
+                  const char *v, const char *vend, bool *known) {
     unsigned long n;
+    *known = true;
 #define KEY(s) (klen == sizeof(s) - 1 && !memcmp(key, s, klen))
     if(KEY("chunks")) return parse_list(v, vend, o->chunks, &o->chunk_count);
     if(KEY("sd_mib")) { if(!parse_unsigned(v, vend, 1, 512, &n)) return false; o->sd_mib = (unsigned)n; return true; }
@@ -251,20 +253,18 @@ static bool apply(struct kui_options *o, const char *key, size_t klen,
         512, KUI_OPT_SDBYTES_MAX, o->sd_bytes, &o->sd_bytes_count);
     if(KEY("capture_hash")) return parse_two_words(v, vend, "both", "crc32", o->capture_crc_only, &o->capture_hash_count);
     if(KEY("capture_format")) {
-        size_t length=(size_t)(vend-v);
-        if(length==3u && !memcmp(v,"gdi",3u)) o->capture_format=KUI_CAPTURE_FORMAT_GDI;
-        else if(length==7u && !memcmp(v,"bin_cue",7u)) o->capture_format=KUI_CAPTURE_FORMAT_BIN_CUE;
-        else if(length==3u && !memcmp(v,"cso",3u)) o->capture_format=KUI_CAPTURE_FORMAT_CSO;
-        else if(length==3u && !memcmp(v,"zso",3u)) o->capture_format=KUI_CAPTURE_FORMAT_ZSO;
-        else if(length==3u && !memcmp(v,"chd",3u)) o->capture_format=KUI_CAPTURE_FORMAT_CHD;
-        else if(length==8u && !memcmp(v,"gdi_2048",8u)) o->capture_format=KUI_CAPTURE_FORMAT_GDI_2048;
-        else if(length==15u && !memcmp(v,"gdi_direct_2048",15u)) o->capture_format=KUI_CAPTURE_FORMAT_GDI_DIRECT_2048;
-        else return false;
-        return true;
+        for(unsigned i=0;i<KUI_CAPTURE_FORMAT_COUNT;++i) {
+            const char *name=kui_capture_format_key((enum kui_capture_format)i);
+            if(strlen(name)==(size_t)(vend-v) && !memcmp(name,v,(size_t)(vend-v))) {
+                o->capture_format=(enum kui_capture_format)i;
+                return true;
+            }
+        }
+        return false;
     }
     if(KEY("capture_read")) return parse_two_words(v, vend, "pio", "dma", o->capture_dma, &o->capture_read_count);
     if(KEY("capture_retry_limit")) {
-        if(!parse_unsigned(v,vend,1,50,&n) || (n!=1 && n!=5 && n!=10 && n!=20 && n!=50))return false;
+        if(!parse_unsigned(v,vend,1,50,&n) || !kui_capture_retry_limit_valid((unsigned)n))return false;
         o->capture_retry_limit=(unsigned)n;return true;
     }
     if(KEY("capture_strict_sectors"))return parse_bool(v,vend,&o->capture_strict_sectors);
@@ -286,7 +286,8 @@ static bool apply(struct kui_options *o, const char *key, size_t klen,
         memcpy(o->note, v, len); o->note[len] = 0; return true;
     }
 #undef KEY
-    return true; /* unknown key: caller logs it, value ignored */
+    *known = false; /* Unknown keys are logged but do not reject the overlay. */
+    return true;
 }
 
 bool kui_options_parse(struct kui_options *opt, const char *text, size_t size,
@@ -335,26 +336,16 @@ bool kui_options_parse(struct kui_options *opt, const char *text, size_t size,
         const char *val = skip_space(eq + 1, e);
         size_t klen = (size_t)(key_end - key);
         if(!klen) { log("bench.cfg line %u: empty key", line_no); return false; }
-        static const char *known[] = {"chunks", "sd_mib", "hash_mib", "expand",
-            "optical_fad", "optical_sectors", "yield_us", "sd_if", "sd_crc", "note",
-            "ui_hz", "sections", "sweep_chunks", "sweep_fads", "sweep_gap_us",
-            "sweep_service_us", "sweep_sectors", "sweep_verify", "sd_bytes",
-            "sweep_mode", "sweep_spin",
-            "capture_hash", "end_readback", "resume_check", "sample_readback", "capture_read",
-            "capture_sectors", "capture_fad", "capture_type", "capture_format"};
-        bool is_known = false;
-        for(size_t i = 0; i < sizeof(known) / sizeof(known[0]); ++i)
-            if(strlen(known[i]) == klen && !memcmp(key, known[i], klen)) is_known = true;
+        bool is_known;
+        if(!apply(&draft, key, klen, val, e, &is_known)) {
+            log("bench.cfg line %u: bad value; file rejected, defaults kept", line_no);
+            return false;
+        }
         if(!is_known) {
             char name[25];
             size_t shown = klen < sizeof(name) - 1 ? klen : sizeof(name) - 1;
             memcpy(name, key, shown); name[shown] = 0;
             log("bench.cfg line %u: unknown key '%s' ignored", line_no, name);
-            continue;
-        }
-        if(!apply(&draft, key, klen, val, e)) {
-            log("bench.cfg line %u: bad value; file rejected, defaults kept", line_no);
-            return false;
         }
     }
     *opt = draft;
@@ -438,10 +429,10 @@ void kui_options_log(const struct kui_options *o, kui_log_fn log) {
     for(unsigned i = 0; i < o->capture_read_count; ++i)
         append_word(reads, sizeof(reads), o->capture_dma[i] ? "dma" : "pio", i == 0);
     log("OPTIONS capture_hash=%s end_readback=%s resume_check=%s capture_read=%s capture_format=%s",
-        hashes, ends, checks, reads, o->capture_format==KUI_CAPTURE_FORMAT_BIN_CUE?"bin_cue":
-        o->capture_format==KUI_CAPTURE_FORMAT_CSO?"cso":o->capture_format==KUI_CAPTURE_FORMAT_ZSO?"zso":
-        o->capture_format==KUI_CAPTURE_FORMAT_CHD?"chd":o->capture_format==KUI_CAPTURE_FORMAT_GDI_2048?"gdi_2048":
-        o->capture_format==KUI_CAPTURE_FORMAT_GDI_DIRECT_2048?"gdi_direct_2048":"gdi");
+        hashes, ends, checks, reads, kui_capture_format_key(o->capture_format));
+    log("OPTIONS capture_retry_limit=%u capture_strict_sectors=%s",
+        o->capture_retry_limit ? o->capture_retry_limit : KUI_CAPTURE_RETRIES,
+        o->capture_strict_sectors ? "on" : "off");
     log("OPTIONS sample_readback=%s capture_sectors=%u capture_type=%s", samples, o->capture_sectors,
         o->capture_audio ? "audio" : "data");
     if(o->capture_fad) log("OPTIONS capture_fad=%u", o->capture_fad);

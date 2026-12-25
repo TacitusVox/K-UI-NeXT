@@ -1,0 +1,20 @@
+IP.BIN          32768 bytes  CRC-32 409C7928  SHA-256 42cdb8ad9ae44b3f72123db93a6cae18f886c5753b83ee2b4544c4384b2020f7
+  product 'T-9706D-50', version 'V1.002', region 'E', boot file '4WT.BIN'
+whole file    3662048 bytes  CRC-32 E20F1DC8  SHA-256 ae07ef76de833971a4c2413ff8002201b13d8a01e8605bcb384097b3e48556c8
+live part     3629280 bytes  CRC-32 3AD7C449  SHA-256 fdde6198901e5ad7a01969d4705bb09d42e2f86bfe2bb051bd8ad4ec9e90509d
+last 32 KiB     32768 bytes  CRC-32 666E41AC  SHA-256 63c4dfca65c62046461fac19ec7e27d828b073ffd38c93ab4ff894282c7d7179
+  the last 32 KiB begin with a boot-sector header: True; product field 'GM-9999999', version 'V1.000', boot file '1ST_READ.BIN'
+  words naming the end 8C3860E0: ['8C0FB0CC', '8C0FB0D0']
+  words naming the cut boot image: 0
+  words naming the rest of the gap below the pool: 0
+  words naming above the pool, 8CFE7960 to 8D000000: 9 8C0C0888=0CFFFFFF(loads 1) 8C0DCEAC=0CFF0000(loads 1) 8C0FB5C4=0CFF0000(loads 0) 8C0FB5CC=0CFF0000(loads 0) 8C0FB694=0CFF0000(loads 0) 8C0FB6CC=0CFF0000(loads 0) 8C0FB704=0CFF0000(loads 0) 8C0FB73C=0CFF0000(loads 0) 8C0FB7D4=0CFF0000(loads 0)
+IP.BIN          32768 bytes  CRC-32 2674E3CF  SHA-256 b689a3c80107dcd59d539b4921d437be16711788609aabf49698a4667cc47d46
+  product 'T-9708N', version 'V1.002', region 'U', boot file '4WT.BIN'
+whole file    3661856 bytes  CRC-32 F2B0FA3C  SHA-256 4e78d2fbfdddc87fcf5cce1254d04b7e6621921a3bed340aef5bfd4bd046d8f4
+live part     3629088 bytes  CRC-32 7375AAB7  SHA-256 0f5136a1634def8045b2e28b6f6273d7d05e351ed1273aaf1371bddfa6bfb25f
+last 32 KiB     32768 bytes  CRC-32 666E41AC  SHA-256 63c4dfca65c62046461fac19ec7e27d828b073ffd38c93ab4ff894282c7d7179
+  the last 32 KiB begin with a boot-sector header: True; product field 'GM-9999999', version 'V1.000', boot file '1ST_READ.BIN'
+  words naming the end 8C386020: ['8C0FB00C', '8C0FB010']
+  words naming the cut boot image: 0
+  words naming the rest of the gap below the pool: 0
+  words naming above the pool, 8CFE7960 to 8D000000: 9 8C0C07C8=0CFFFFFF(loads 1) 8C0DCDEC=0CFF0000(loads 1) 8C0FB504=0CFF0000(loads 0) 8C0FB50C=0CFF0000(loads 0) 8C0FB5D4=0CFF0000(loads 0) 8C0FB60C=0CFF0000(loads 0) 8C0FB644=0CFF0000(loads 0) 8C0FB67C=0CFF0000(loads 0) 8C0FB714=0CFF0000(loads 0)

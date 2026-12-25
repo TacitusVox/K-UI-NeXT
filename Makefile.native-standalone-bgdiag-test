@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The read-pattern diagnostic (docs/bgdiag-test.md, 21 December 2026): the
+# read timer's control (Makefile.native-standalone-bgtime-test, KUI_BG_RUN=0,
+# SCI3 stage 1) with KUI_BG_DIAG=1. Three more renames put the diagnostic in
+# front of the service's progress report and the reader's two interrupt
+# entries. A test recipe: no delivered source or recipe changes.
+KUI_BG_RUN := 0
+BUILD ?= build/native-standalone-bgdiag-test
+include Makefile.native-standalone-bgtime-test
+RESIDENT_FLAGS += -DKUI_BG_DIAG=1
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += \
+ -Dkui_retail_async_irq=kui_bg_time_inner_irq \
+ -Dkui_retail_sdk_sci_dispatch=kui_bg_time_inner_dispatch
+$(BUILD)/resident/src/core/retail_gd.o: RESIDENT_FLAGS += \
+ -Dkui_retail_gd_progress=kui_bg_time_inner_progress
+# Its gates (bgtime-gates): the linked report with the diagnostic's rows, and
+# the host test with the diagnostic's cases.
+BGTIME_REPORT_FLAGS = --diag
+BGTIME_HOST_FLAGS = -DKUI_BG_DIAG=1

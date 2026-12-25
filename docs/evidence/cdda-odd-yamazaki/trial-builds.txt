@@ -1,0 +1,35 @@
+Trial builds for measuring only, never delivered: the standard recipe (../cdda-run-fix/recipes/standard) and the switches named.
+All carry the label 1897440c59f4, so that only the switches differ.
+
+== the standard recipe
+file 375408 bytes; the delivered 1897440c59f4, byte for byte
+worker: span 11000, stack 1984 bytes, free below the stack 1856 bytes
+auxiliary stack 1792 bytes; stage live end 8CED7E48
+  native-worker.bin    2f9d16e6816122c5
+  native-ra-aux.bin    f9705298320fafb6
+  resident-sci.bin     7b15e3af63b97e57
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  926f3d1556048aa6
+  VGA check in the build: PASS
+
+== with TOY_LONG_MAP=1
+file 375408 bytes
+worker: span 10D00, stack 1984 bytes, free below the stack 1088 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8548
+  native-worker.bin    30d4738f33bd543f
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     efcaa7b8921b0fb2
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  194bdb3b28e8995f
+  VGA check in the build: PASS
+
+== with TOY_LONG_MAP=1 TOY_YAMAZAKI_FIT=1 (fit-row.patch)
+file 375472 bytes
+worker: span 10D00, stack 1984 bytes, free below the stack 1088 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8588
+  native-worker.bin    30d4738f33bd543f
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     efcaa7b8921b0fb2
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  194bdb3b28e8995f
+  VGA check in the build: PASS

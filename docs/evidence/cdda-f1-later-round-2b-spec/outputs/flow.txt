@@ -1,0 +1,40 @@
+== 1018: what names the start function, the restart routine, the mode function, the loop top and the flag
+8c0155c0: word 8c015be0 load 8c015b66 r10
+8c015670: word 8c015bec load 8c015b62 r13
+8c015b52: word 8c02b4e0 load 8c02b42a r3
+8c02b420: word 8c0158b0 load 8c0157cc r3
+8c0157a0: bf/s 8c0157e6 bf 8c015818 bt 8c015822 bra 8c015b4e
+8c094d64: word 8c01589c load 8c015786 r10 word 8c015be4 load 8c015b68 r11 word 8c029888 load 8c0297e8 r3 word 8c02a02c load 8c029f8c r1 word 8c02a240 load 8c02a1fa r3 load 8c02a23c r6
+-- 1018: the mode function's calls of the start function (R10) and of the restart routine (R13)
+jsr @r10 at 8c015c40, delay e47a, return 8c015c44
+jsr @r10 at 8c015c72, delay 0009, return 8c015c76
+jsr @r13 at 8c015c2a, delay 0009, return 8c015c2e
+jsr @r13 at 8c015c5c, delay 0009, return 8c015c60
+jsr @r13 at 8c015c7a, delay 0009, return 8c015c7e
+-- 1018: the function whose zero result would send the loop to its top with the flag clear
+function 8c020bc0: first rts at 8c02225e; window 8c02223e to 8c02225e
+  8c022244 mov #1,r0
+  bf at 8c022172 -> 8c022240
+  bt at 8c02217a -> 8c022240
+  bf at 8c022182 -> 8c022240
+  bra at 8c0221d2 -> 8c022244
+== 1019: the same
+8c015440: word 8c015a40 load 8c0159e6 r10
+8c0154f0: word 8c015a4c load 8c0159e2 r14
+8c0159d2: word 8c02b360 load 8c02b2a8 r3
+8c02b2a0: word 8c015730 load 8c01564c r3
+8c015620: bra 8c015554 bf/s 8c015666 bf 8c015698 bt 8c0156a2 bra 8c0159ce
+8c08fa0c: word 8c01571c load 8c015606 r10 word 8c015a44 load 8c0159e8 r11 word 8c029728 load 8c029688 r3 word 8c029ea8 load 8c029e2c r1 word 8c02a0c0 load 8c02a07a r3
+jsr @r10 at 8c015aba, delay 0009, return 8c015abe
+jsr @r14 at 8c015a8a, delay 0009, return 8c015a8e
+jsr @r14 at 8c015aa4, delay 0009, return 8c015aa8
+jsr @r14 at 8c015ac2, delay 0009, return 8c015ac6
+function 8c020e80: first rts at 8c02213e; window 8c02211e to 8c02213e
+  8c022124 mov #1,r0
+  bra at 8c022052 -> 8c022120
+  bt at 8c02205c -> 8c022120
+  bf at 8c022064 -> 8c022120
+  bra at 8c0220b4 -> 8c022124
+== 169: what names the second routine and its caller
+8c063326: word 8c04898c load 8c048936 r3
+8c048876: word 8c09e4b0

@@ -1,0 +1,5 @@
+/tmp/rev-dma/kbfix open, pieces ascending: 177 runs, 18097 of 18375 card blocks by runs, 1.17 MB/s, worst call 6.7 ms
+/tmp/rev-dma/kbfix open, pieces descending: 177 runs, 18097 of 18375 card blocks by runs, 1.17 MB/s, worst call 6.7 ms
+/tmp/rev-dma/kbfix masked, pieces ascending: 177 runs, 18080 of 18375 card blocks by runs, 0.79 MB/s, worst call 6.8 ms
+/tmp/rev-dma/kbfix masked, pieces descending: 177 runs, 18080 of 18375 card blocks by runs, 0.79 MB/s, worst call 6.8 ms
+rc 0

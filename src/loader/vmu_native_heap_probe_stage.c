@@ -50,6 +50,14 @@ extern const uint8_t kui_native_session_descriptor[KUI_NATIVE_SESSION_WIRE_BYTES
 #endif
 #include "kui/vmu_native_startup_stack.h"
 #include "kui/vmu_native_toggle.h"
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+#if !KUI_TOY_CART_LEASE || !KUI_NATIVE_DIRECT_TAIL
+#error "Expendable needs the small layout and direct tail proof"
+#endif
+#include "kui/native_exp_lease.h"
+#elif KUI_TOY_CART_LEASE
+#include "kui/native_cart_lease.h"
+#endif
 __asm__(".global __kui_native_owner_stack_ip_stage\n"
         ".set __kui_native_owner_stack_ip_stage,1\n");
 _Static_assert(KUI_VMU_NATIVE_OWNER_STACK_LOW-52u>
@@ -98,6 +106,9 @@ static bool toy_survey_wrote;
 #define kui_retail_stage_relay kui_native_heap_base_relay
 #include "retail_stage.c"
 #undef kui_retail_stage_relay
+#if KUI_STAGE_VIVA_STACK && !(KUI_VMU_NATIVE_CACHE_PROBE && defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START)
+#error "Viva's top stack needs the replayed record's check (docs/cdda-viva-stack-spec.md 4.1)"
+#endif
 #if KUI_NATIVE_TOY_MOVIE_CAPTURE
 #include "toy_movie_iso_stage.inc"
 #endif
@@ -149,19 +160,32 @@ __asm__(".global __kui_native_vmu_only_stage\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
 #elif KUI_NATIVE_BACKGROUND_COMPACT
-#if KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+#include "kui/vmu_native_passive.h"
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
+    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
+    "The 224-slot map preserves the full stack and complete E1b lease");
+#elif KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background stage and its complete reader lease");
 #else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background stage and its complete reader lease");
 #endif
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+__asm__(".global __kui_native_background_compact_stage\n"
+        ".set __kui_native_background_compact_stage,1\n"
+        ".global __kui_native_isolation_lease_bytes\n"
+        ".set __kui_native_isolation_lease_bytes,0x37000\n");
+#else
 __asm__(".global __kui_native_background_compact_stage\n"
         ".set __kui_native_background_compact_stage,1\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x47000\n");
+#endif
 #elif KUI_NATIVE_GENERAL_LEAN_LAYOUT
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x51000),
     "General isolation owns its exact compact lease");
@@ -315,6 +339,14 @@ extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
 #else
 #define NATIVE_BOTTOM_STAGE_END ((uint32_t)(uintptr_t)__retail_stage_bss_end)
 #endif
+#if KUI_NATIVE_PD107
+/* The pool a proved call names (docs/cdda-early-sdk-pd107-spec.md 3.4):
+ * syMalloc 1.01's begins 32 bytes above R4 (R4 is a 32-byte multiple);
+ * every other family's at R4. */
+#define NATIVE_CALL_POOL_BEGIN(r4) (KUI_VMU_NATIVE_HEAP_IS_V101(native_heap.family)?(r4)+32u:(r4))
+#else
+#define NATIVE_CALL_POOL_BEGIN(r4) (r4)
+#endif
 static bool __attribute__((noipa)) allocation_safe(uint32_t begin,uint32_t bytes) {
     if(native_arena) return kui_vmu_native_stage_arena_safe(exec_bytes,
         KUI_RETAIL_STAGE_ADDRESS,(uint32_t)(uintptr_t)__retail_stage_bss_end,begin,bytes);
@@ -385,6 +417,11 @@ static void code_sha(uint8_t out[32]) {
     /* syMalloc2.01: the whole module through release's literals (0x270). */
     else if(native_heap.family==KUI_VMU_NATIVE_HEAP_V201)
         kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,0x270u);
+#endif
+#if KUI_NATIVE_PD107
+    /* syMalloc 1.01: the whole module (0x268), as 1.35's. */
+    else if(native_heap.family==KUI_VMU_NATIVE_HEAP_V101)
+        kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,0x268u);
 #endif
     else kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,
         native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?0x268u:0x1d0u);
@@ -541,12 +578,22 @@ static bool __attribute__((noipa)) native_fixed_plan_bind(bool replayed) {
     native_heap.initializer_target=native_heap.initializer;
     native_fixed=1u;return true;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* docs/cdda-b1-build-spec.md 4, commit 2: this reader's only arenas are its
+ * own six programs', each of which does link an SDK allocator. */
+#if !KUI_VMU_NATIVE_CACHE_PROBE || !KUI_NATIVE_GAME_STACK
+#error "The B1 reader is built on the CD music reader's game-window stage (TOY_B1_ARENA=1)"
+#endif
+#define native_reviewed_arena_plan kui_vmu_native_heap_b1_arena_plan
+#else
+#define native_reviewed_arena_plan kui_vmu_native_heap_arena_plan
+#endif
 /* An exact executable without an SDK allocator: borrow the reviewed call as
  * for a fixed arena; the arena plan's owner names only the image and the
  * borrowed literal. A replayed record must name exactly the planned arena. */
 static bool __attribute__((noipa)) native_arena_plan_bind(bool replayed) {
     struct kui_vmu_native_heap owner;struct kui_vmu_native_heap_call planned;
-    if(!kui_vmu_native_heap_arena_plan((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,
+    if(!native_reviewed_arena_plan((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,
            native_driver.image_sha256,KUI_RETAIL_EXEC_ADDRESS,&owner,&planned,&native_fixed_hook) ||
        (replayed && (memcmp(&owner,&native_heap,sizeof(owner)) ||
                      memcmp(&planned,&native_call,sizeof(planned))))) return false;
@@ -562,6 +609,101 @@ static inline __attribute__((always_inline)) uint32_t native_hook_return(void) {
 #else
 /* Single-reader modules keep the initializer path only. */
 #define native_hook_return() (native_call.return_pr&0x1fffffffu)
+#endif
+#if KUI_NATIVE_GAME_STACK
+/* docs/cdda-magforce-stack-spec.md, section 2: the game window. A caller's
+ * stack at the first heap call may also lie in this launch's own RAM, above
+ * the loaded file and below the pool and the stage (MagForce Racing). For
+ * that one call the put-back's C part sets the SCI low hook's two
+ * second-window words to the window, after the put-back has shown the low
+ * area as armed; the hook's own compare then admits the stack, and the pool
+ * installer puts the linked values back. No bound comes from the game. */
+#if !KUI_NATIVE_TOP_STACK || !KUI_STAGE_HOOK_PUTBACK || !KUI_STAGE_LEFTOVER_CLEAR || !KUI_NATIVE_DUAL_READERS
+#error "The game window is built on the CD music reader's top-stack stage (TOY_TOP_STACK=1)"
+#endif
+#include "kui/native_game_stack.h"
+#include "game_stack_symbols.h"
+__asm__(".global __kui_native_owner_stack_game_stage\n"
+        ".set __kui_native_owner_stack_game_stage,1\n");
+/* tools/game_stack_symbols.py proved the pair in the linked SCI reader. */
+_Static_assert(KUI_NATIVE_GAME_STACK_PAIR_LOW==KUI_VMU_NATIVE_TOP_STACK_LOW &&
+    KUI_NATIVE_GAME_STACK_PAIR_HIGH==KUI_VMU_NATIVE_TOP_STACK_HIGH,
+    "the hook's second-check words must hold the top window as linked");
+_Static_assert(!(KUI_NATIVE_GAME_STACK_PAIR&3u) && KUI_NATIVE_GAME_STACK_PAIR>=KUI_PUTBACK_BASE &&
+    KUI_NATIVE_GAME_STACK_PAIR+8u<=KUI_PUTBACK_SDK_VARIABLES,
+    "the hook's second-check words must be code words of the SCI low reader");
+/* The window's layout: it lies above the IP window, keeps the hook's 4-byte
+ * SR push and 52-byte frame above the loaded file, and ends below the top
+ * window, so it can pass the hook only through the two words as set here. */
+_Static_assert((KUI_RETAIL_EXEC_ADDRESS&UINT32_C(0x1fffffff))>KUI_VMU_NATIVE_OWNER_STACK_HIGH &&
+    KUI_NATIVE_GAME_STACK_MARGIN>=4u+52u &&
+    (KUI_RETAIL_STAGE_ADDRESS&UINT32_C(0x1fffffff))<KUI_VMU_NATIVE_TOP_STACK_LOW,
+    "the game window must lie apart from the IP and top windows");
+#define NATIVE_GAME_PAIR_P2 (KUI_NATIVE_GAME_STACK_PAIR|UINT32_C(0x20000000))
+/* The header's two ends out of line, register arguments only. */
+static uint32_t __attribute__((noipa)) native_game_stack_low(uint32_t clear_begin,uint32_t clear_end) {
+    return kui_native_game_stack_low(clear_begin,clear_end);
+}
+static uint32_t __attribute__((noipa)) native_game_stack_high(uint32_t clear_end,uint32_t pool,uint32_t bytes) {
+    return kui_native_game_stack_high(clear_end,pool,bytes);
+}
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* docs/cdda-b1-build-spec.md 4, commit 3: TrickStyle moves its stack into its
+ * own heap before the borrowed call, so an arena launch gets the window, up
+ * to its arena's start. A fixed plan's launch still gets none. */
+#define NATIVE_GAME_WINDOW_PLAN (native_fixed && !native_arena)
+#else
+#define NATIVE_GAME_WINDOW_PLAN (native_fixed!=0u)
+#endif
+/* This launch's window from the stage's facts: the leftover clear's recorded
+ * bounds and the record's pool (checked by the stage, then required by the
+ * hook in R4/R5). None on the other low reader and for a launch bound to a
+ * reviewed plan. */
+static struct kui_native_stack_window __attribute__((noipa)) native_game_window(void) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    struct kui_native_stack_window game=kui_native_game_stack_window(
+        native_game_stack_low(leftover_clear_begin,leftover_clear_end),
+        native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
+    return kui_native_f3_window(game,&native_driver,&native_call,leftover_clear_begin,leftover_clear_end,
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
+#else
+    return kui_native_game_stack_window(native_game_stack_low(leftover_clear_begin,leftover_clear_end),
+        native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
+#endif
+}
+/* The put-back's C part, for a caller's stack in the game window, after the
+ * put-back: the low area as armed (INTACT or RESTORED), the two words as
+ * linked in RAM and in the CPU's view, then the window written through the
+ * cached address the hook reads them by, published and read back. */
+static void __attribute__((noipa)) native_game_stack_set(uint32_t outcome,uint32_t low,uint32_t high) {
+    volatile uint32_t *cpu=(volatile uint32_t *)(uintptr_t)KUI_NATIVE_GAME_STACK_PAIR;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)NATIVE_GAME_PAIR_P2;
+    if(outcome!=KUI_PUTBACK_INTACT && outcome!=KUI_PUTBACK_RESTORED)
+        native_report(2u,UINT32_C(0x47530000)|outcome);
+    if(ram[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || ram[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH ||
+       cpu[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || cpu[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH)
+        native_report(2u,UINT32_C(0x47530010));
+    cpu[0]=low;cpu[1]=high;
+    native_publish(KUI_NATIVE_GAME_STACK_PAIR);native_publish(KUI_NATIVE_GAME_STACK_PAIR+4u);
+    if(ram[0]!=low || ram[1]!=high || cpu[0]!=low || cpu[1]!=high)
+        native_report(2u,UINT32_C(0x47530011));
+}
+/* The pool installer, once it has checked a game-window stack: the two
+ * words must hold the window; the linked values go back, published and read
+ * back. */
+static void __attribute__((noipa)) native_game_stack_unset(uint32_t low,uint32_t high) {
+    volatile uint32_t *cpu=(volatile uint32_t *)(uintptr_t)KUI_NATIVE_GAME_STACK_PAIR;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)NATIVE_GAME_PAIR_P2;
+    if(ram[0]!=low || ram[1]!=high || cpu[0]!=low || cpu[1]!=high)
+        native_report(2u,UINT32_C(0x47530012));
+    cpu[0]=KUI_VMU_NATIVE_TOP_STACK_LOW;cpu[1]=KUI_VMU_NATIVE_TOP_STACK_HIGH;
+    native_publish(KUI_NATIVE_GAME_STACK_PAIR);native_publish(KUI_NATIVE_GAME_STACK_PAIR+4u);
+    if(ram[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || ram[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH ||
+       cpu[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || cpu[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH)
+        native_report(2u,UINT32_C(0x47530013));
+}
 #endif
 #if KUI_VMU_NATIVE_WORKER_PROBE
 #include "vmu_native_worker_stage.inc"
@@ -583,8 +725,10 @@ static void __attribute__((noipa)) native_budget_prepare(
      * still precede every original allocation/release call. */
     /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.5) takes the same empty
      * plan: the reviewed plan's parent shape is in none of its programs. */
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4) too. */
     if(native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 ||
-       KUI_VMU_NATIVE_HEAP_IS_V201(native_heap.family)) {
+       KUI_VMU_NATIVE_HEAP_IS_V201(native_heap.family) ||
+       KUI_VMU_NATIVE_HEAP_IS_V101(native_heap.family)) {
         if(!kui_vmu_native_heap_metadata_valid(&native_heap) || !native_heap.initializer_slot)
             native_report(6u,0x64u);
         memset(budget,0,sizeof(*budget));return;
@@ -640,6 +784,9 @@ static void __attribute__((noipa)) native_allocate_bottom(
         native_report(6u,0x62u);
     control()->lease=payload;
 }
+#if KUI_NATIVE_EXIT_J
+#include "native_exit_j_memory.inc"
+#endif
 #endif
 #if KUI_NATIVE_DUAL_READERS
 /* An arena lease's installation. The low heap hook's call was the no-op, so
@@ -653,7 +800,14 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
        !kui_vmu_native_heap_arena_lease(&native_heap,c->heap_begin,c->heap_bytes,
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,c->heap_begin);
-#if KUI_NATIVE_TOP_STACK
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* docs/cdda-b1-build-spec.md 4, commit 3: as the pool installer. */
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes)))
+#elif KUI_NATIVE_TOP_STACK
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
        !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes))
@@ -663,6 +817,9 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
        (sp&3u) || sp<KUI_VMU_NATIVE_OWNER_STACK_LOW || sp>KUI_VMU_NATIVE_OWNER_STACK_HIGH)
 #endif
         native_report(5u,c->entry_sp);
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    if(in_game) native_game_stack_unset(game.low,game.high);
+#endif
     c->lease=lease.payload;c->status=KUI_VMU_OBS_BOOT_LEASED;
 #if KUI_VMU_NATIVE_PASSIVE_PROBE
     native_passive_run(&lease);
@@ -769,7 +926,9 @@ void kui_vmu_observe_stage_install(void) {
 #if KUI_NATIVE_DUAL_READERS
     if(native_arena) {native_arena_install(c);return;}
 #endif
-    uint32_t begin=(c->heap_begin+31u)&~31u,bytes=c->heap_bytes&~31u;
+    /* The pool from the call: syMalloc 1.01's begins at R4+32 (pd 1.07
+     * spec 3.4); every other family's as before. */
+    uint32_t begin=KUI_VMU_NATIVE_HEAP_POOL_BEGIN(native_heap.family,c->heap_begin),bytes=c->heap_bytes&~31u;
     struct kui_vmu_native_heap_lease lease;
     if(c->heap_begin!=native_call.entry_begin || c->heap_bytes!=native_call.entry_bytes ||
        !allocation_safe(begin,bytes) ||
@@ -780,10 +939,26 @@ void kui_vmu_observe_stage_install(void) {
 #endif
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,begin);
-#if KUI_NATIVE_TOP_STACK
+#if KUI_NATIVE_GAME_STACK
+    /* docs/cdda-magforce-stack-spec.md 2.4: the game window first, today's
+     * check second; then the hook's two words go back as linked. */
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
-       !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes) ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)
+#if KUI_NATIVE_ZERO_TAIL
+        /* docs/cdda-f1-later-round-1-spec.md 3.7: a zero-tail launch also
+         * takes the top window with the game's own reserve. */
+        && !(native_zero_tail && kui_native_top_stack_reserve_ok(c->entry_sp,
+             NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes))
+#endif
+       ) ||
+       !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
+#elif KUI_NATIVE_TOP_STACK
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes) ||
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #else
     uint32_t pr=c->original_pr&0x1fffffffu,sp=c->entry_sp&0x1fffffffu;
@@ -792,6 +967,9 @@ void kui_vmu_observe_stage_install(void) {
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #endif
         native_report(5u,c->entry_sp);
+#if KUI_NATIVE_GAME_STACK
+    if(in_game) native_game_stack_unset(game.low,game.high);
+#endif
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 21 HEAP ALLOCATION BEGIN");
 #endif
@@ -800,6 +978,9 @@ void kui_vmu_observe_stage_install(void) {
     native_budget_prepare(&lease,&budget);
     native_allocate_bottom(&lease);
     native_budget_publish(&lease,&budget);
+#if KUI_NATIVE_EXIT_J
+    native_uefa_prepare(&lease);
+#endif
 #else
     void *(*allocate)(uint32_t)=(void *(*)(uint32_t))(uintptr_t)native_heap.allocate;
     c->lease=(uint32_t)(uintptr_t)allocate(lease.lease_bytes);
@@ -867,7 +1048,15 @@ void kui_native_hook_putback_run(void) {
     const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)(KUI_PUTBACK_BASE|UINT32_C(0x20000000));
     const volatile uint32_t *copy=hook_putback_copy_p2();
     struct kui_putback_result r;
-#if KUI_NATIVE_TOP_STACK
+#if KUI_NATIVE_GAME_STACK
+    /* docs/cdda-magforce-stack-spec.md 2.3: the game window when it holds the
+     * caller's stack pointer, otherwise today's choice. */
+    uint32_t game_sp=b->game_sp;
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(game_sp,game.low,game.high);
+    struct kui_native_stack_window window=kui_native_game_putback_window(game_sp,game);
+    kui_putback_run(cpu,ram,copy,&layout,game_sp,window.low,window.high,again,hook_putback_copy_ok,&r);
+#elif KUI_NATIVE_TOP_STACK
     uint32_t game_sp=b->game_sp;
     struct kui_native_stack_window window=kui_native_putback_window(game_sp);
     kui_putback_run(cpu,ram,copy,&layout,game_sp,window.low,window.high,again,hook_putback_copy_ok,&r);
@@ -877,7 +1066,14 @@ void kui_native_hook_putback_run(void) {
 #endif
     b->outcome=r.outcome;b->result.outcome=r.outcome;b->result.words=r.words;
     b->result.variables=r.variables;b->result.armed=r.armed;b->result.first=r.first;b->result.last=r.last;
+#if KUI_NATIVE_GAME_STACK
+    if(r.outcome!=KUI_PUTBACK_RESTORED) {
+        if(in_game) native_game_stack_set(r.outcome,game.low,game.high);
+        return;
+    }
+#else
     if(r.outcome!=KUI_PUTBACK_RESTORED)return;
+#endif
     kui_native_passive_publish(KUI_PUTBACK_BASE,KUI_PUTBACK_END);
     uint32_t left=kui_putback_left(cpu,ram,copy,&layout,r.armed!=0u);
     if(left) stopped("LOW AREA PUT BACK FAILED - PHOTO THEN POWER OFF",left);
@@ -885,6 +1081,9 @@ void kui_native_hook_putback_run(void) {
     retail_display_values("WORDS  FIRST  LAST  VARIABLES",
         (const uint32_t[4]){r.words,r.first,r.last,r.variables},4u);
     retail_display_pause(60u);
+#if KUI_NATIVE_GAME_STACK
+    if(in_game) native_game_stack_set(r.outcome,game.low,game.high);
+#endif
 }
 #endif
 #ifndef NATIVE_ARMED_HEAP_HOOK
@@ -1024,6 +1223,28 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
        (manifest.flags&(KUI_RETAIL_IMAGE_CD|KUI_RETAIL_IMAGE_SCRAMBLED)) ||
        !kui_retail_observe_native_ip((const uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS))
         native_report(1u,manifest.storage_transport);
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+    /* Check the entire verified file before shrinking its live extent.
+     * The direct tail path still verifies the suffix and prefix SHA-256. */
+    if(!kui_native_exp_lease_program(exec_bytes,boot_crc)) {
+        retail_display_restore(&display);
+        retail_display_line("CD MUSIC FOR EXPENDABLE US AND EUROPE");
+        retail_display_hex("PROGRAM CRC32",boot_crc);
+        stopped("EXPENDABLE READER REFUSED THE PROGRAM",exec_bytes);
+    }
+#elif KUI_TOY_CART_LEASE
+    /* The CART lease reader (kui/native_cart_lease.h) runs two programs
+     * only: the whole loaded file, as the base relay has just verified it,
+     * by its size and CRC-32. Any other stops here, before a hook or a
+     * lease, on a page that says why. */
+    if(!kui_native_cart_lease_program(exec_bytes,boot_crc)) {
+        retail_display_restore(&display);
+        retail_display_line("CD MUSIC READER FOR CART AND SPEED RACING");
+        retail_display_line("THIS PROGRAM IS NEITHER OF THE TWO");
+        retail_display_hex("PROGRAM CRC32",boot_crc);
+        stopped("CART LEASE READER REFUSED THE PROGRAM",exec_bytes);
+    }
+#endif
 /* The base relay has verified the entire loaded file, including any
      * appended bootstrap. Only a caller-proven reclaimed suffix may cease
      * being part of the live executable before immutable native discovery.
@@ -1050,6 +1271,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     retail_display_line("COLD 04 EXECUTABLE EXTENT VERIFIED");
 #endif
     if(program_bytes!=exec_bytes) retail_display_line("VERIFIED RECLAIMED EXECUTABLE SUFFIX");
+#if KUI_NATIVE_ZERO_TAIL
+    const uint32_t whole_bytes=program_bytes==exec_bytes?exec_bytes:0u;
+#endif
     exec_bytes=(uint32_t)program_bytes;
 #if KUI_VMU_NATIVE_CACHE_PROBE
 #if KUI_NATIVE_STAGE_FAST_SCAN
@@ -1061,7 +1285,34 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #if KUI_SMASH_PHASE_DIAGNOSTIC
     kui_smash_phase_stage_mark(KUI_SMASH_PHASE_RESOLVE_BEGIN);
 #endif
+#if KUI_NATIVE_ZERO_TAIL
+    /* docs/cdda-f1-later-round-1-spec.md 3.6: a record over a zero tail's
+     * prefix, only for the whole file and only where the tail is the
+     * start-up stack's empty memory; any other record replays as today. */
+    if(whole_bytes) native_zero_tail_select();
     bool mapping_cached=native_resolution_replay();
+    if(!mapping_cached && native_zero_tail) {exec_bytes=whole_bytes;native_zero_tail=false;}
+#if KUI_NATIVE_DIRECT_TAIL
+    if(!mapping_cached && native_direct_tail) {exec_bytes=whole_bytes;native_direct_tail=NULL;}
+#endif
+#else
+    bool mapping_cached=native_resolution_replay();
+#endif
+#if KUI_STAGE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 4.1: the IP write and the memory-fit
+     * row are for one program. The replayed record's SHA-256 is the last
+     * key: with any other record, or none, the launch stops here. */
+    if(viva_stack_ip_edited && (!mapping_cached || !kui_native_viva_start(&native_cached_resolution) ||
+       !kui_native_viva_stack_image(native_cached_resolution.driver.image_sha256,
+           native_cached_resolution.driver.image_bytes)))
+        relay_stopped("VIVA STACK WITHOUT ITS RECORD",exec_bytes);
+#endif
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* docs/cdda-b1-build-spec.md 4, commit 2: K-UI always sends this reader
+     * the record, and its replay proved the whole image and the exact row.
+     * Any other launch stops here: nothing is scanned, no pool is used. */
+    if(!mapping_cached || !native_arena) relay_stopped("B1 READER WITHOUT ITS RECORD",exec_bytes);
+#endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
         retail_display_line("NO MATCHING NATIVE CACHE - SCANNING");
@@ -1102,13 +1353,13 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
         native_report(2u,heap==KUI_VMU_NATIVE_HEAP_FOUND?0u:(uint32_t)heap);
     if(!(native_arena || (native_heap.initializer_slot?kui_vmu_native_heap_call_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
          exec_bytes,&native_heap,&native_call):native_fixed_plan_bind(false))) ||
-       !allocation_safe(native_call.entry_begin,native_call.entry_bytes))
+       !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes))
         native_report(2u,native_heap.initializer_slot);
 #else
     if(driver!=KUI_VMU_NATIVE_RESOLVED || heap!=KUI_VMU_NATIVE_HEAP_FOUND ||
        !native_heap.initializer_slot) native_report(2u,heap==KUI_VMU_NATIVE_HEAP_FOUND?0u:(uint32_t)heap);
     if(!kui_vmu_native_heap_call_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
-       exec_bytes,&native_heap,&native_call) || !allocation_safe(native_call.entry_begin,native_call.entry_bytes))
+       exec_bytes,&native_heap,&native_call) || !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes))
         native_report(2u,native_heap.initializer_slot);
 #endif
 #if KUI_VMU_NATIVE_PASSIVE_PROBE
@@ -1130,6 +1381,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
 #if KUI_NATIVE_CURRENT_BOTTOM_HEAP && !KUI_NATIVE_PHYSICAL_DISC
     native_preclear_prepare();
+#endif
+#if KUI_NATIVE_EXIT_J && KUI_NATIVE_CURRENT_BOTTOM_HEAP
+    native_rush_prepare();
 #endif
     code_sha(native_heap_code_sha);
 #if KUI_SMASH_PHASE_DIAGNOSTIC

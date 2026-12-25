@@ -21,7 +21,7 @@
 static uint8_t *cache,*durable,*seed;
 static uint8_t dirty[SECTORS];
 static uint8_t source[KUI_VMU_IMAGE_BYTES],source_before[KUI_VMU_IMAGE_BYTES];
-static uint8_t scratch[KUI_VMU_IMAGE_BYTES + 1u];
+static _Alignas(struct kui_vmu_collection_card) uint8_t scratch[KUI_VMU_IMAGE_BYTES + 1u];
 static FATFS filesystem;
 static unsigned reads,writes,syncs,mutations,fail_at,fail_read_at,cancel_at,cancel_calls;
 static bool offline,publishing,race_armed,race_injected,marker_opened;
@@ -303,7 +303,9 @@ static void test_directory_race(void) {
 static void rejected_card(const char *path) {
     struct kui_vmu_collection_card out;memset(&out,0xa5,sizeof(out));
     assert(kui_vmu_collection_verify(path,&out,quiet,cancelled));expect_zero_card(&out);
-    unsigned before=writes;expect_page(0u,0u,0u);assert(writes==before);
+    unsigned before=writes;
+    assert(kui_vmu_collection_read_verified(path,&out,scratch,quiet,cancelled));expect_zero_card(&out);
+    expect_page(0u,0u,0u);assert(writes==before);
     equal_file("0:/keep.bin",preserved,sizeof(preserved));
 }
 static void test_artifact_corruption(void) {
@@ -331,6 +333,29 @@ static void test_artifact_corruption(void) {
         reset_disk();make_source(false);struct kui_vmu_collection_card out;assert(!publish("Missing",&out));
         char path[192];path_for(path,1u,leaves[file]);assert(f_unlink(path)==FR_OK);rejected_card(out.path);
     }
+}
+static bool first_batch_read(void) {return scratch[37u*512u]==source[37u*512u];}
+static void test_browse_read(void) {
+    reset_disk();make_source(true);struct kui_vmu_collection_card card,out;
+    assert(!publish("Browse",&card));
+    unsigned before=writes;reads=0;
+    assert(!kui_vmu_collection_verify(card.path,&out,quiet,cancelled));
+    unsigned ordinary=reads;reads=0;
+    memset(scratch,0xa5,sizeof(scratch));
+    assert(!kui_vmu_collection_read_verified(card.path,&out,scratch,quiet,cancelled));
+    assert(!memcmp(&card,&out,sizeof(out)) && !memcmp(scratch,source,sizeof(source)));
+    assert(scratch[sizeof(source)]==0xa5 && reads<ordinary && writes==before);
+    unsigned browse=reads;
+    printf("PASS snapshot verification on one-sector clusters: %u reads, browse %u\n",ordinary,browse);
+    memset(scratch,0xa5,sizeof(scratch));
+    assert(kui_vmu_collection_read_verified(card.path,&out,scratch,quiet,first_batch_read)==KUI_VMU_COLLECTION_CANCELLED);
+    expect_zero_card(&out);assert(first_batch_read() && scratch[sizeof(source)-1u]==0xa5);
+    assert(kui_vmu_collection_read_verified("0:/KUI/vmu-test/p0001/card.vmd",&out,scratch,quiet,NULL)==KUI_VMU_COLLECTION_ARGUMENT);
+    assert(kui_vmu_collection_read_verified(card.path,&out,NULL,quiet,NULL)==KUI_VMU_COLLECTION_ARGUMENT);
+    assert(kui_vmu_collection_read_verified(card.path,(void *)scratch,scratch,quiet,NULL)==KUI_VMU_COLLECTION_ARGUMENT);
+    reads=0;fail_read_at=browse/2u;
+    assert(kui_vmu_collection_read_verified(card.path,&out,scratch,quiet,NULL)==KUI_VMU_COLLECTION_IO);
+    expect_zero_card(&out);assert(offline && writes==before);recover_disk();
 }
 static void test_cancelled(void) {
     reset_disk();make_source(true);struct kui_vmu_collection_card out;
@@ -388,7 +413,7 @@ int main(void) {
     format_disk();
     test_empty_and_bad_input();test_distinct_and_pages();test_labels_and_aliases();test_canonical_paths();
     test_incomplete_and_foreign();test_directory_race();test_artifact_corruption();
-    test_cancelled();test_list_io_failure();test_io_cuts();
+    test_browse_read();test_cancelled();test_list_io_failure();test_io_cuts();
     assert(f_mount(NULL,"0:",0)==FR_OK);kui_media_set(NULL);free(seed);free(durable);free(cache);
     puts("PASS VMU collection: immutable real-FatFs snapshots, strict admission, races, corruption, cancellation, durability");
     return 0;

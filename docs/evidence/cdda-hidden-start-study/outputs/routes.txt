@@ -1,0 +1,16 @@
+== today, then with the two rows and the new reader's route
+before 426 programs: {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 8, 'READY': 203, 'UNSUPPORTED': 156}
+after 426 programs: {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 8, 'READY': 205, 'UNSUPPORTED': 154}
+2 programs whose answer differs:
+  1108-T41301N-SEVENTH-CROSS-EVOLUTION before: UNSUPPORTED no record not stored ['Native reader: SDK not recognized; the stage would stop']
+  1108-T41301N-SEVENTH-CROSS-EVOLUTION after: READY record 1d99ab5846065f86 not stored ['Native reader: layout rule D18']
+  714-T2201M-MARIONETTE-HANDLER before: UNSUPPORTED no record not stored ['Native reader: SDK not recognized; the stage would stop']
+  714-T2201M-MARIONETTE-HANDLER after: READY record 09e40bd9bdfdb63a not stored ['Native reader: layout rule D17']
+== today, then with the two rows but any other reader
+before 426 programs: {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 8, 'READY': 203, 'UNSUPPORTED': 156}
+after 426 programs: {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 10, 'READY': 203, 'UNSUPPORTED': 154}
+2 programs whose answer differs:
+  1108-T41301N-SEVENTH-CROSS-EVOLUTION before: UNSUPPORTED no record not stored ['Native reader: SDK not recognized; the stage would stop']
+  1108-T41301N-SEVENTH-CROSS-EVOLUTION after: READER_TOO_OLD no record not stored []
+  714-T2201M-MARIONETTE-HANDLER before: UNSUPPORTED no record not stored ['Native reader: SDK not recognized; the stage would stop']
+  714-T2201M-MARIONETTE-HANDLER after: READER_TOO_OLD no record not stored []

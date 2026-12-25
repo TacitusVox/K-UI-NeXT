@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
+
+usage: test_native_b1_arena_route.py WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+
+tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
+its own make line gives it: K-UI's (Makefile.dc, default GUI) and the B1 reader stage's. K-UI's builds each
+record with the flag; both replay it, find the plan again, make the lease and the worker's lifetime plan."""
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+import test_native_b1_arena as b1  # noqa: E402
+
+CORE = ('vmu_native_program vmu_native_cache_seed vmu_native_resolution_cache vmu_native_discovery vmu_native_layout '
+        'vmu_native_heap vmu_native_exit vmu_native_patch native_sdk_sci_family vmu_native_discovery_pd109 '
+        'vmu_native_discovery_pd107 vmu_native_discovery_pd202 vmu_native_stage_placement vmu_native_lifetime hash data native_scan_index').split()
+
+
+def switches(text, kind):
+    """core file: the -DKUI_ words of its compile line."""
+    found = {}
+    # The lifetime plan is the worker's file; every other one is taken from the stage.
+    for line in b1.lines(text):
+        m = re.search(r' -c (?:-o \S+ )?src/core/(\w+)\.c\b', line) or re.search(r'\bsrc/core/(\w+)\.c -o \S+\.o', line)
+        if m and (kind == 'gui' or ' -o build/b1n/stage/' in line or
+                  (m[1] == 'vmu_native_lifetime' and ' -o build/b1n/native/' in line)):
+            words = [w for w in shlex.split(line) if w.startswith('-DKUI_') and 'KUI_BUILD_ID' not in w]
+            found.setdefault(m[1], words)
+    return found
+
+
+def compile_route(work, name, found, extra):
+    out = work / name
+    out.mkdir(parents=True, exist_ok=True)
+    main = found['vmu_native_resolution_cache']
+    b1.require(b1.FLAG in main and b1.FLAG in found['vmu_native_heap'], f'{name}: a file without the switch')
+    missing = [c for c in CORE if c not in found]
+    objects = []
+    for c in CORE:
+        objects.append(str(out / f'{c}.o'))
+        subprocess.run(['cc', '-std=c11', '-O1', '-w', *found.get(c, main), '-Iinclude', '-Isrc/core', '-Isrc/loader',
+                        '-c', f'src/core/{c}.c', '-o', objects[-1]], cwd=b1.ROOT, check=True)
+    binary = out / 'route'
+    subprocess.run(['cc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', *main, *extra, '-Iinclude',
+                    'tests/test_vmu_native_b1_arena_route.c', *objects, '-o', str(binary)], cwd=b1.ROOT, check=True)
+    print(f'{name}: {len(CORE) - len(missing)} core files with their own switches; '
+          f'not in that build, compiled with the replay\'s: {", ".join(missing) or "none"}')
+    return binary
+
+
+def main():
+    work, programs = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
+    gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
+                          *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)
+    kui = compile_route(work, 'kui', switches(gui, 'gui'), ['-DB1_BUILD=1'])
+    stage = compile_route(work, 'stage', switches(b1.make('TOY_B1_ARENA=1'), 'stage'), [])
+    rows = [x.split('\t') for x in programs.read_text().splitlines() if x]
+    for i, (name, path) in enumerate(rows):
+        print(name)
+        record = work / f'record-{i}'
+        for binary, mode, who in ((kui, 'build', 'K-UI'), (kui, 'replay', 'K-UI'), (stage, 'replay', 'the stage')):
+            run = subprocess.run([binary, mode, path, record], capture_output=True, text=True)
+            b1.require(run.returncode == 0, f'{who} {mode} {name}: {run.stdout}{run.stderr}')
+            print(f' {who}, {mode}\n{run.stdout}', end='')
+    print(f'PASS round B1\'s arena route: {len(rows)} programs, each record built by K-UI and replayed by K-UI\'s and by '
+          'the stage\'s own code')
+
+
+if __name__ == '__main__':
+    main()

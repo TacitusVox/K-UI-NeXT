@@ -66,6 +66,35 @@ int main(void) {
     e.verified=true;e.identity[0]=1;CHECK(!kui_games_metadata_upsert(table,&e));
     CHECK(!kui_games_metadata_encode(wire,KUI_GAMES_METADATA_WIRE_MAX,&bytes,table,0));
     CHECK(!kui_games_library_edit_valid(NULL));CHECK(!kui_games_metadata_upsert(NULL,&e));
+    memset(table,0,sizeof(*table));
+    for(unsigned i=0;i<KUI_GAMES_METADATA_CAP+1u;i++) {
+        e=(struct kui_games_metadata_entry){0};
+        snprintf(e.path,sizeof(e.path),"/games/%03u/disc.gdi",i);strcpy(e.anchor,e.path);
+        CHECK(kui_games_metadata_upsert(table,&e) && table->count==0);
+        strcpy(e.edit.alias,"My title");
+        CHECK(kui_games_metadata_upsert(table,&e) && table->count==1);
+        e.edit.alias[0]=0;
+        CHECK(kui_games_metadata_upsert(table,&e) && table->count==0);
+    }
+    /* A legacy table with an old path still claimed by a verified move, a
+     * protected region override, and one slot which really can be reused. */
+    for(unsigned i=0;i<KUI_GAMES_METADATA_CAP;i++)table->entries[i]=entry(i);
+    table->count=KUI_GAMES_METADATA_CAP;
+    for(unsigned i=0;i<3;i++) {
+        struct kui_games_metadata_entry *m=&table->entries[i];
+        m->verified=false;m->identity[0]=0;m->representation=m->disc=0;
+        m->product[0]=m->version[0]=m->edit.alias[0]=m->edit.cover_path[0]=0;
+        if(i!=1)m->region[0]=0;
+    }
+    strcpy(table->entries[3].anchor,table->entries[0].path);
+    table->entries[3].edit=(struct kui_games_library_edit){0};
+    CHECK(kui_games_metadata_encode(wire,KUI_GAMES_METADATA_WIRE_MAX,&bytes,table,51));
+    CHECK(kui_games_metadata_decode(decoded,&sequence,wire,bytes) && sequence==51);
+    *before=*decoded;
+    e=entry(200);CHECK(kui_games_metadata_upsert(decoded,&e) && decoded->count==KUI_GAMES_METADATA_CAP);
+    before->entries[2]=e;
+    CHECK(!memcmp(decoded,before,sizeof(*decoded)));
+    e=entry(201);CHECK(!kui_games_metadata_upsert(decoded,&e) && !memcmp(decoded,before,sizeof(*decoded)));
     free(table);free(decoded);free(before);free(wire);free(changed);
     printf("PASS Games metadata: %u canonical path/edit/capacity/semantic corruption checks\n",checks);return 0;
 }

@@ -1,0 +1,33 @@
+test_claim (__main__.RoutineFreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... ok
+test_cost (__main__.RoutineFreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... ok
+test_layout (__main__.RoutineFreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (__main__.RoutineFreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (__main__.RoutineFreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (__main__.RoutineFreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_other_return (__main__.RoutineTests.test_other_return)
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+test_rows (__main__.RoutineTests.test_rows)
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+test_stage (__main__.RoutineTests.test_stage)
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+test_starts (__main__.RoutineTests.test_starts)
+Each caller of each image: the start, several in a row with ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 140.289s
+
+OK
+
+  Heisei claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+
+  SpecOps claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+
+  Heisei reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+
+  SpecOps reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]

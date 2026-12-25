@@ -1,0 +1,52 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Deep-Fighter-Fix-A-19DEC2026-2258-CST-2397bf1951ca.zip",
+  "prepared": "2026-12-19 22:58 CST (America/Chicago)",
+  "round": "Deep Fighter fix A: the standalone New reader's disc-check answer also writes the disc header (docs/cdda-deep-fighter-fix-a-spec.md)",
+  "source_commit": "2397bf1951cae3c11b1d1d84d0af5ec7a9c13aa1",
+  "packaged_at": "f21f836f81a92eebff84232ae5acedd9dce977fd",
+  "gui": {
+    "build": "8132389774cc",
+    "replaced": false,
+    "status": "retained: K-UI 8132389774cc (installed); check_gui_lines --installed-has 8132389774cc passes"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72884,
+      "sha256": "194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b",
+      "runtime": {
+        "format": 1,
+        "build": "2397bf1951ca",
+        "payload_bytes": 72820,
+        "memory_bytes": 72820,
+        "crc32": "26862e0f"
+      },
+      "status": "replaced: standalone New reader 2397bf1951ca = the installed 5032d31d211d plus fix A (KUI_RETAIL_NATIVE_DISC_HEADER); replaces whatever the card holds (5032d31d211d or the B1 map build 51494846b661)",
+      "recipe": "tools/build_standalone_disc_header.py at 2397bf19 (replay of bcbd183b plus Main's VGA lines, STANDALONE_DISC_HEADER=1)"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "RESTORE/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "runtime": {
+        "format": 1,
+        "build": "5032d31d211d",
+        "payload_bytes": 72784,
+        "memory_bytes": 72784,
+        "crc32": "c3e5a00e"
+      },
+      "status": "not for copying now: the installed standalone 5032d31d211d, to put back after the test if wanted"
+    }
+  ],
+  "control": [],
+  "retained": {
+    "everything else": "K-UI, every other reader, banks, settings, report files, cards, saves and games"
+  },
+  "excluded": "K-UI, report files, KUPs, activation records, banks, settings, game and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8132389774cc",
+  "console": "not run on a console; host checks only",
+  "controls": "one: Speed Devils (US) T17702N 5CC79176, played on the installed standalone on 7 December; it does not call the disc check and covers the moved resident layout"
+}

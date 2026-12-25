@@ -1,0 +1,28 @@
+The CD music output's own host test, run 12 December 2026 (CST) at HEAD d3de81a47b82, into a scratch build folder:
+
+    make -f Makefile.vmu-native-toy-suite toy-cdda-output-host-test BUILD=<scratch>
+
+src/loader/toy_cdda_output.c, include/kui/toy_cdda_output.h and tests/test_toy_cdda_output.c at HEAD
+are the accepted reader's (99d6c6eb6b93): git diff between the two, 0 lines.
+
+The cases this study leans on, tests/test_toy_cdda_output.c lines 1541 to 1568 (there since c50469e42, 28 November 2026):
+  kind 4: split bytes 0, 64, 0 and base word 0: silent, reason PROOF, detail PROOF_SPLIT (Bangai-O is named in the comment)
+  "A split with two stream ports is a pair: the top two channels": split bytes 0, 62, 2 and base word 00801f00:
+    sounding, no wrong frame, channels 62 and 63
+They lie in the test that ends with this line, printed once in each of the nine ways:
+PASS nothing is written for another driver, one not running, a held sound CPU, unproved records, a used channel, no room, no clock, a G2 transfer, SR.BL
+  printed 9 times
+
+The nine ways' last lines:
+CD-music output: 1701712379 checks passed (VOLUME 1, ADPCM 1, SPARE 1); host model only
+CD-music output: 1689080258 checks passed (VOLUME 0, ADPCM 1, SPARE 1); host model only
+CD-music output: 2391167656 checks passed (VOLUME 1, ADPCM 1, SPARE 0); host model only
+CD-music output: 1672211304 checks passed (VOLUME 1, ADPCM 0, SPARE 0); host model only
+CD-music output: 1662789012 checks passed (VOLUME 0, ADPCM 0, SPARE 0); host model only
+CD-music output: 2753488373 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 0); host model only
+CD-music output: 2825411608 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1); host model only
+CD-music output: 2925527742 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1, LEND 1); host model only
+CD-music output: 2765533138 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host model only
+
+lines with FAIL: 0; make's exit: 0
+A host model only. Not a linked module, not a console run.

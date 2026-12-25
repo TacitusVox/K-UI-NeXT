@@ -1,0 +1,10 @@
+# tree 0c299fc3bfb2; C units of the new recipe: 104
+calls through a map member (unit, callee expression, first argument):
+  legacy__src__core__retail_gd.i: s->ops.map(s->ops.context, ...)
+  legacy__src__loader__retail_async.i: s->ops.map(s->ops.context, ...)
+  resident__src__core__retail_gd.i: s->ops.map(s->ops.context, ...)
+  resident__src__core__retail_gd.i: s->ops.map(s->ops.context, ...)
+  resident__src__loader__retail_async.i: s->ops.map(((void *)(uintptr_t)(bytes)), ...)
+writes of a map member (unit, text):
+  legacy__src__loader__vmu_native_background_resident.i: ...lt; ((*kui_retail_async_region_storage).shared.service).ops.map=native_background_map; purge(area,0x760UL); return re...
+  resident__src__loader__vmu_native_background_resident.i: ...lt; ((*kui_retail_async_region_storage).shared.service).ops.map=native_background_map; purge(area,0x760UL); return re...

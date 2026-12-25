@@ -1,0 +1,9 @@
+# This environment rebuilds 8132389774cc's source (build ID 8132389774cc) to other bytes than the delivered K-UI
+delivered: e8b9a06e...f34f2, payload 4,038,888, CRC 798849CA (docs/evidence/cdda-looney-tunes-l1-build on claude/hopeful-franklin-iw92h9)
+rebuilt here: ee8f2745...7d33, payload 4,038,892
+## cmpimg.py over the code and read-only part (0x8c010000-0x8c3e8460)
+bytes differing: 102962 not explained by addresses: 92975
+['0x8c022eb4', '0x8c202ec6', '0x8c202ec7', '0x8c202ec8', '0x8c202ec9', '0x8c202ecc', '0x8c202ecd', '0x8c202ece', '0x8c202ecf', '0x8c202ed2', '0x8c202ed3', '0x8c202ed4', '0x8c202ed5', '0x8c202ed6', '0x8c202ed7', '0x8c202ed8', '0x8c202ed9', '0x8c202eda', '0x8c202edb', '0x8c202edc']
+First difference that is not an address: 0x8c022eb4 (a size constant, 0x3d84e0 vs 0x3d84e4: the data part is 4 bytes longer here), then 0x8c202ec6 (_sin), the start of newlib's libm/libc.
+Functions holding the differences, most first: __vfprintf_r, __svfprintf_r, __ssvfscanf_r, __ssvfiscanf_r, __strtod_l, __dtoa_r, __ieee754_pow, __kernel_rem_pio2, qsort, __gethex, ... (all newlib).
+K-UI's own code and KOS (0x8c010000-0x8c202ec4) differ only in addresses.

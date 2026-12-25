@@ -1,0 +1,4 @@
+worktree 990176ee56451b21ddfcd1147ead083011712abc, changes: 0
+8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d  build/cart-off/retail-toy-test-105.kui
+8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d  /home/user/K-UI-NeXT/docs/evidence/cdda-early-sdk-cart-round/retail-native-cdda-8f3c7caca525.kui
+PASS: build/cart-off = 8af84653...c49d

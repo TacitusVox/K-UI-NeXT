@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-CART-Stop-Page-13DEC2026-0030-CST-990176ee5645.zip",
+  "prepared": "2026-12-13 00:30 CST (America/Chicago)",
+  "round": "CD music: CART GD stop page, a diagnostic page naming which GD service check stopped CART (docs/cdda-early-sdk-cart-stop-page-spec.md); a new CD music reader only (docs/cdda-early-sdk-cart-stop-page-delivery.md)",
+  "source_commit": "990176ee56451b21ddfcd1147ead083011712abc",
+  "source_commits": "990176ee (the switch, the page and its host test), 05c6ee60 (the reader-inputs record), ba7f6d93 (build evidence)",
+  "packaged_at": "ba7f6d93d0da358f30b035a6200b2d1c6caae200",
+  "decisions": "the owner: 'build and package on Opus high'",
+  "gui": {
+    "build": "daa1ec0316e1",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has c0f17b54: PASS (gui-lines.txt); K-UI daa1ec0316e1's production admission of this exact file (make test-games-native-cdda-route) and runtime_package verify: PASS (docs/evidence/cdda-early-sdk-cart-stop-page/outputs/check9-admission.txt)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 367428,
+      "sha256": "9b3b42a8ddfaddd99f305e79621327b7d175014a6ee3c0080dfbbc337b06274c",
+      "runtime": {
+        "format": 1,
+        "build": "990176ee5645",
+        "payload_bytes": 367364,
+        "memory_bytes": 367364,
+        "crc32": "83e41818"
+      },
+      "status": "replaced: the CD music reader 990176ee5645, diagnostic. Against 8f3c7caca525 (the CART round's reader): under KUI_TOY_GD_STOP_PAGE, when the low resident's GD dispatch stops the game, the worker's fault page prints which of the three stop checks held, the GD service's words, the engine, cursor and stream state, the hook stack and the game frame, in place of the stale register rows. Worker only: +960 bytes, 2,980 free to its stack; low resident, read-ahead aux and SD profile byte-identical apart from the label; stage +1,056 bytes (the worker blob). With the switch off the build is 8f3c7caca525 byte for byte. Not a fix. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "label 990176ee5645 (source 990176ee56451b21ddfcd1147ead083011712abc), built in a clean worktree at that commit by docs/evidence/cdda-early-sdk-cart-stop-page/build.sh stop: the CART round's recipe (the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1) with TOY_GD_STOP_PAGE=1; packaged as retail-native-cdda.kui. The reader-inputs commit 05c6ee60 changes no build input"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "c073469aec74aab73b86bae56a9dd81199bcf0dcf73f54e146ec5c2c74973554",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID AC4138E69FFA37C3571CBDBBA4A5563C; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 366120,
+      "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+      "runtime": {
+        "format": 1,
+        "build": "2e92c839c1aa",
+        "payload_bytes": 366056,
+        "memory_bytes": 366056,
+        "crc32": "0afe03d3"
+      },
+      "status": "only to go back: the accepted CD music reader 2e92c839c1aa (the accepted pair with K-UI daa1ec0316e1), its exact delivered bytes (docs/evidence/cdda-early-sdk-round-1)"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI daa1ec0316e1 (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build daa1ec0316e1",
+  "report_file": {
+    "id": "AC4138E69FFA37C3571CBDBBA4A5563C",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

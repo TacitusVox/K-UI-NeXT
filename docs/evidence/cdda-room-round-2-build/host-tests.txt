@@ -1,0 +1,163 @@
+$ bash docs/evidence/cdda-room-round-2-build/host.sh   (the session's scratch paths; programs read in place, never copied)
+ok   restart-test-new
+ok   start-test-new
+ok   routine-test-new
+ok   driver-restart
+restart-test-new: Ran 12 tests in 1.309s OK (skipped=10)  skipped 11
+start-test-new: Ran 4 tests in 9.838s OK  skipped 0
+routine-test-new: Ran 10 tests in 83.277s OK  skipped 0
+start row: handler accepted, low heap hook refused
+UT row: as before
+ok   heap-tests
+ok   placement
+ok   exit-rules
+Exit rules: the host tests passed in each build state
+ok   launch-check
+ok   hints
+heap-tests: bottom heap reservation checks passed OK (skipped=1) 
+placement: OK (skipped=6) OK (skipped=10) OK 
+launch-check: PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU set
+hints: PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication PASS shorter advisory record: old production equality rejects; shared directory/index selection succ
+done
+
+== restart-test-new (tests/test_native_heap_restart.py -v)
+Section 3: random runs of UT's allocate and release with every ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+The differential on UT's own layout: the lease at the pool's bottom. ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+lease_valid: the full check before arming and with no row; the ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+UT's own allocate and release make 1,501 free blocks. With UT's row ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+Five level patterns, each followed by the game's second start. ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_mutations (__main__.HeapRestartTests.test_mutations) ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+The control: the hook without mov r0,r5 leaves 2.01 the caller's R5. ... skipped 'needs KUI_V201_CONTROL_BUILD (the recipe without TOY_HEAP_V201)'
+ok
+Ran 12 tests in 1.309s
+OK (skipped=10)
+
+== start-test-new
+Check 3: a return that is not the row's: 0x31 at the frame word, ... ok
+Check 1: the rows against the originals and K-UI's own discovery. ... ok
+Check 2: each image binds; three refusals, each 0x5B; another ... ok
+Check 3: each program's start through the handler, several in a ... ok
+Ran 4 tests in 9.838s
+OK
+
+== routine-test-new
+Section 3: random runs of UT's allocate and release with every ... 
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+lease_valid: the full check before arming and with no row; the ... ok
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+Each caller of each image: the start, several in a row with ... ok
+Ran 10 tests in 83.277s
+OK
+
+== driver-restart (last lines)
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.199s
+
+OK
+
+== heap-tests: lines with PASS, OK or checks passed
+      1 OK (skipped=1)
+      1 Ran 5 tests in 0.843s
+      1 bottom heap reservation checks passed
+
+== placement: lines with PASS, OK or checks passed
+      1 Bottom transaction stage placement: 21839 checks passed (lease 348160 bytes)
+      1 Bottom transaction stage placement: 28791 checks passed (lease 348160 bytes)
+      1 Native temporary-stage placement: 1601455 checks passed including actual cached heap geometry
+      1 Native temporary-stage placement: 811605 checks passed including actual cached heap geometry
+      1 OK
+      1 OK (skipped=10)
+      1 OK (skipped=6)
+      1 Ran 10 tests in 0.000s
+      1 Ran 6 tests in 0.000s
+      1 Ran 8 tests in 0.009s
+      1 bottom heap reservation checks passed
+
+== exit-rules: lines with PASS, OK or checks passed
+      5 Early pair/compact loader: 20724 checks passed
+      1 Exit rule builder: 19296 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-wor
+      1 Exit rule builder: 21114 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-wor
+      1 Exit rule builder: 40698 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-wor
+      3 Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+      3 Island proof: 3291 checks passed
+      2 Layout rules: 2521 checks passed
+      1 Native complete resolution cache: 38955 checks passed
+      4 Native complete resolution cache: 94468 checks passed
+      2 Native exit/exec family: 13382 checks passed
+      3 Native exit/exec family: 20654 checks passed
+      2 Native launcher cache: 150093 checks passed
+      1 Native launcher cache: 152731 checks passed
+      1 Native launcher cache: 153434 checks passed
+      1 Native launcher cache: 153661 checks passed
+      5 Native layout: 369 checks passed
+      1 Native mapping hints: 1688 checks passed
+      4 Native mapping hints: 1859 checks passed
+      3 Native patch acyclic pool graph: 6050 checks passed
+      3 Native patch interior guard: 11672 checks passed
+      3 Native patch literal-pool guard: 15445 checks passed
+      5 PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+      5 PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+      5 PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the St
+      3 PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-
+      3 PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+      5 PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+      2 PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 3
+      3 PASS mixed-pool guard: 1458 synthetic and original checks
+      5 PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are 
+      5 PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+      5 PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+      5 PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+      5 PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; 
+      5 PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing w
+      5 PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+      5 PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+      3 PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, 
+      1 PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the p
+      2 Start-up pool row: 241 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+      1 Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+      5 firmware exit: 60914 checks passed
+
+== launch-check: lines with PASS, OK or checks passed
+      1 Native launcher cache: 150093 checks passed
+      1 PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+      1 PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+      1 PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+      1 PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are 
+      1 PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+      1 PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+      1 PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+      1 PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; 
+      1 PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing w
+      1 PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+
+== hints: lines with PASS, OK or checks passed
+      1 Native mapping hints: 1688 checks passed
+      1 PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the St
+      1 PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+      1 PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+
+== Inputs: the supplied programs, read in place (the bundle cdaudio-20nov/games/<dir>/1ST_READ.BIN); full SHA-256
+101b81464233019e37b4e6c4c7dd5b9323c7aecfd42089a4544d06cc323e4da1   2611836  1388-T15113D-50-UNREAL-TOURNAMENT/1ST_READ.BIN
+fbe1efb3f0bc168e9a5ca8b86a3aeefae20e5c3c6c73b6f4a929cca724119a57   1375232  765-T1404N-MS-PAC-MAN-MAZE-MADNESS/1ST_READ.BIN
+0fe26e034348ae5b70a9c0cb4be90366927aeb520ef93cf5153940a96984f5b1    978148  094-T41802M-BOKU-DORAEMON/1ST_READ.BIN
+d662c5da556f4d0c130f5105cef56f67e770869c1883449985bf09df911d5a19    944260  1096-6107747-RAYBLADE-TRIAL1/1ST_READ.BIN
+08f34a6a8b55a04c03bfe4e6d3a294792d8113e67f79c7759f9efbaeff29b9a5   1135588  1097-T42201M-RAYBLADE/1ST_READ.BIN
+ab82e406c7248671778ed48383b4b785ecb5328f62f6228eebb6e4d064b41d7d    390788  1102-T38805M-SENGOKUTURB-FID/1ST_READ.BIN
+138dcde30b203880126073f7d5525e1b455c143c0268ee5c634a5a9d776d7149   1806532  550-T2202M-HEISEI-MAJANSOU/1ST_READ.BIN
+171b3fc09ffed0045d20f9a9f69c294f904c991bdc3c13abcd828f321bfae537    847492  1217-T41704N-SPECOPS-OMEGA-SQUAD/1ST_READ.BIN
+622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd   3564486  1220-T17702N-SPEED-DEVILS/1ST_READ.BIN
+4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a   3565030  1218-T17702D-50-SPEED-DEVILS/1ST_READ.BIN
+ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7   3564678  1219-T17702M-SPEED-DEVILS/1ST_READ.BIN
+Not supplied to the run: the US Unreal Tournament UTDC.BIN (KUI_UT_US_STARTUP). It is not in the bundle; two
+scratch copies of different hashes exist and neither hash is in a record, so neither was used.

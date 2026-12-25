@@ -1,0 +1,5 @@
+make test-native-direct-start: rc=0
+make test-games-native-cache: rc=0
+make test-native-viva-stack: rc=0
+make test-shared-game-launch: rc=0
+python3 tests/test_games_native_witness.py: rc=0

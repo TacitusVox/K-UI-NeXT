@@ -6,6 +6,18 @@
  * refusal of a rule record is then the only thing between it and a file. */
 static uint32_t test_kui_exit_rule_bits;
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS test_kui_exit_rule_bits
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* K-UI's withdraw value for the second start-up form's records
+ * (docs/cdda-f1-later-round-1b-spec.md 3.5), this test's to set. */
+#include <stdbool.h>
+#ifdef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
+static bool test_kui_early_p2_form2_allowed=KUI_NATIVE_EARLY_P2_FORM2_ALLOWED;
+#undef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
+#else
+static bool test_kui_early_p2_form2_allowed=true;
+#endif
+#define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED test_kui_early_p2_form2_allowed
+#endif
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
 #undef main
@@ -380,7 +392,15 @@ static void failure_tests(void) {
  * admission of the record cannot be what refuses it. The same module and
  * image with a record of family 1 get their alias. */
 static void exit_rule_alias_tests(void) {
-    for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;++family)
+    /* Family 21 also needs the module's pd 1.07 bit and K-UI's pd 1.07
+     * admission, which this test does not hold; test_games_native_cache.c
+     * covers its record (docs/cdda-early-sdk-pd107-spec.md 3.6). */
+#if KUI_NATIVE_PD107
+    const uint32_t last=KUI_VMU_NATIVE_EXIT_PD107_PAIR-1u;
+#else
+    const uint32_t last=KUI_VMU_NATIVE_EXIT_RULE_LAST;
+#endif
+    for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=last;++family)
         for(unsigned rule=0u;rule<2u;++rule) {
             const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
             const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,(uint8_t)all,(uint8_t)(all>>8),0,0};
@@ -399,6 +419,40 @@ static void exit_rule_alias_tests(void) {
             CHECK(io.alias_present==!rule && io.publishes==(rule?0u:1u));
             test_kui_exit_rule_bits=0u;
         }
+}
+#endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* The stored record's path (docs/cdda-f1-later-round-1b-spec.md 3.5): a
+ * family 3 record of the second start-up form is a candidate only with bit
+ * 23, the withdraw value 1 and the combined reader, as on the fresh path; a
+ * first-form family 3 record and a family 2 record as before. */
+static void form2_hint_tests(void) {
+    for(unsigned c=0u;c<8u;c++) {
+        const bool published=(c&1u)!=0u,allowed=(c&2u)!=0u,dual=(c&4u)!=0u;
+        const uint32_t bits=published?KUI_NATIVE_EARLY_P2_FORM2_BIT:0u;
+        const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,
+            (uint8_t)bits,(uint8_t)(bits>>8),(uint8_t)(bits>>16),(uint8_t)(bits>>24)};
+        setup();memset(module,0x59,sizeof(module));
+        kui_vmu_native_cache_seed_template(module+2560u);
+        memcpy(module+KUI_NATIVE_EXIT_RULE_OFFSET,entry,sizeof(entry));
+        dual_module(KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES);
+        test_kui_early_p2_form2_allowed=allowed;
+        struct kui_vmu_native_resolution r;mock(image,sizeof(image),&r);
+        r.driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+        r.call.call=load+0x100u;r.call.load=r.call.call-2u;r.call.return_pr=r.call.call+4u;
+        r.layout.initializer_call=r.call.call+0x28u;
+        CHECK(kui_native_reader_admits_sdk_proof(module,sizeof(module),dual,&r)==(published && allowed && dual));
+        CHECK(native_cache_hint_admitted(&map,dual,&package,&r)==(published && allowed && dual));
+        /* The first form's shape on the same driver: as before. */
+        r.call.load=r.call.call-12u;r.layout.initializer_call=r.call.call+26u;
+        CHECK(kui_native_reader_admits_sdk_proof(module,sizeof(module),dual,&r));
+        /* A family 2 record with its load 2 bytes before its call: as before. */
+        r.driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_V1;r.call.load=r.call.call-2u;
+        CHECK(kui_native_reader_admits_sdk_proof(module,sizeof(module),dual,&r));
+    }
+    test_kui_early_p2_form2_allowed=true;
+    puts("PASS the second start-up form on the stored record's path: bit 23, the withdraw value 1 and the combined "
+        "reader only; first-form and family 2 records as before");
 }
 #endif
 static void stale_hint_tests(void) {
@@ -585,6 +639,9 @@ int main(int argc,char **argv) {
     inspect_tests();tail_reader_capability();extended_reader_capability();overlapping_hint();combined_hint_tests();selection_tests();module_tests();failure_tests();stale_hint_tests();indexed_hint_tests();prefix_candidate_tests();
 #if KUI_NATIVE_EXIT_RULE_FORMS
     exit_rule_alias_tests();
+#endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    form2_hint_tests();
 #endif
     bool modules=argc>1 && !strcmp(argv[1],"--modules");
     if(modules) {CHECK(argc>2);for(int i=2;i<argc;i++)actual_module_slot(argv[i]);}

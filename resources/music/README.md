@@ -19,122 +19,147 @@ at the maintainer's direction. No DreamShell player, module or binary is copied.
 The rotation's sixth song, **Harbor Lights**, is K-UI NeXT's own original
 one-minute piece from `tools/generate_music_demo.py`. It began as the 1.5
 update's larger-file playback sample; see [its record](demo.md) for provenance
-and terms. It joined the rotation after 1.5, so it has no WAV fallback.
+and terms. It joined the rotation after 1.5, so it has no legacy PCM fallback.
 
-[manifest.json](manifest.json) records the exact generator Git blob/SHA-256,
-each song's generator and each generated WAV's SHA-256, format, length and frame
-count. The legacy repository generates these WAVs at build time rather than
-storing WAV binaries. The card
-receives Ogg Vorbis encodings of those WAVs instead; the manifest also records
-each committed Ogg's size and SHA-256 and the pinned encoder options.
+## Bundled soundtrack
 
-| Card file (1.5 WAV) | Title | Duration | Ogg bytes |
-| --- | --- | --- | --- |
-| `menu.ogg` (`menu.wav`) | After Hours | 24.0 seconds | 74,210 |
-| `neon-circuit.ogg` (`neon-circuit.wav`) | Neon Circuit | 19.2 seconds | 111,339 |
-| `orbital-drift.ogg` (`orbital-drift.wav`) | Orbital Drift | 24.0 seconds | 114,755 |
-| `midnight-vector.ogg` (`midnight-vector.wav`) | Midnight Vector | 17.45 seconds | 107,836 |
-| `chrome-horizon.ogg` (`chrome-horizon.wav`) | Chrome Horizon | 21.33 seconds | 112,394 |
-| `harbor-lights.ogg` (none) | Harbor Lights | 60.0 seconds | 197,444 |
+The 14 menu songs ship in /KUI/apps/music/ as mono 22,050 Hz Yamaha
+ADPCM. K-UI reads a complete file into RAM before playing it and sends the encoded
+samples to the AICA. The header shows **ADPCM** during playback. No conversion
+step or manual codec selection is needed. The music setting still controls
+whether music plays.
 
-Reproduce the recordings with Python's standard library:
+In **Settings → Appearance**, use Left/Right on **Soundtrack** to choose
+NeXT (the default), Classic or All. **Playback** offers Sequential,
+Shuffle and Repeat one. Press Start to apply. Preview only changes visuals.
+The default combination writes the original theme record format. If you
+plan to downgrade, apply NeXT and Sequential first so older builds can read
+the current theme.
+
+### NeXT
+
+These eight original pieces run for a combined 15 minutes 35 seconds.
+The scores and synthesizers are in `tools/generate_next_music.py`.
+Decoded loudness measured between −21.1 and −20.7 LUFS.
+
+| File | Song | Duration | File bytes |
+| --- | --- | ---: | ---: |
+| `midnight-express-aica.wav` | Midnight Express | 120.00 s | 1,323,058 |
+| `shibuya-rain-aica.wav` | Shibuya Rain | 110.00 s | 1,212,808 |
+| `electric-summer-aica.wav` | Electric Summer | 105.00 s | 1,157,682 |
+| `last-train-home-aica.wav` | Last Train Home | 120.00 s | 1,323,058 |
+| `satellite-dreams-aica.wav` | Satellite Dreams | 135.00 s | 1,488,434 |
+| `neon-coast-aica.wav` | Neon Coast | 115.00 s | 1,267,934 |
+| `circuit-breaker-aica.wav` | Circuit Breaker | 100.00 s | 1,102,558 |
+| `blue-hour-aica.wav` | Blue Hour | 130.00 s | 1,433,308 |
+
+### Classic
+
+| File | Song | Duration | File bytes |
+| --- | --- | ---: | ---: |
+| `menu-aica.wav` | After Hours | 24.00 s | 264,658 |
+| `neon-circuit-aica.wav` | Neon Circuit | 19.20 s | 211,738 |
+| `orbital-drift-aica.wav` | Orbital Drift | 24.00 s | 264,658 |
+| `midnight-vector-aica.wav` | Midnight Vector | 17.45 s | 192,494 |
+| `chrome-horizon-aica.wav` | Chrome Horizon | 21.33 s | 235,258 |
+| `harbor-lights-aica.wav` | Harbor Lights | 60.00 s | 661,558 |
+
+The six originals occupy **1,830,364 bytes** together. K-UI adjusts the
+gain of each Classic ADPCM track during playback, capped at full volume.
+The original recordings are unchanged. Custom songs keep the user's gain.
+
+### Playback memory and transitions
+
+A NeXT rotation normally retains the playing track and the next one.
+The largest pair totals 2,921,742 bytes. The file cache also accounts for
+Classic tracks, a retained custom selection and in-flight files, up to 8 MiB.
+It protects both the audible and already queued songs. The audio thread has
+a 32 KiB stack and two aligned 14 KiB ADPCM buffers. Mono playback skips
+the stereo separation buffer. The AICA reserves a separate 28 KiB ring.
+Switching to PCM16 or Vorbis allocates larger buffers for that stream.
+
+The worker preloads while idle. The callback splices validated ADPCM tracks
+in RAM without reopening the channel. The UI and gain change at the estimated
+audible boundary, after the preceding audio in the ring has played. During
+an exclusive job, playback rotates through ready tracks in the chosen set
+or loops the only one available. The worker can fetch new songs once free.
+Custom and legacy Ogg or PCM selections loop individually.
+At zero volume the stream and idle preloads stop. Restoring volume restarts
+an auto-muted ADPCM track at its beginning. An explicit Stop stays stopped.
+
+## Reproducing the loops
+
+The build packages the checked-in ADPCM files after checking their sizes,
+SHA-256 and CRC32 against [manifest.json](manifest.json). To reproduce
+the Classic tracks with Python's standard library and check all packaged tracks, run
 
 ```sh
-python3 tools/generate_menu_music.py
+python3 tools/generate_menu_music.py --directory build/menu-audio --adpcm
+make build/music-asset-check
+python3 tests/test_music_assets.py
 ```
 
-Generated WAVs are ignored by Git. The Oggs are committed, so every package
-ships the same bytes without needing an encoder. `--ogg` regenerates the WAVs
-and re-encodes them with FFmpeg/libvorbis at quality 5 with bitexact output;
-FFmpeg 6.1.1 with libvorbis 1.3.7 (Ubuntu 24.04) reproduces the recorded bytes.
-Record a deliberate re-encode's printed sizes and hashes in the manifest.
-The asset test regenerates all six WAVs in a temporary directory and compares
-them with the manifest. It also checks the committed Oggs' hashes and decodes
-each through the console's Ogg wrapper: the same rate and exact frame count as
-its WAV, 26.9–29.4 dB against it, an exact repeat across the loop point and an
-identical restart. Packaging copies the six Oggs into `/KUI/apps/music/` after
-checking their hashes.
+Rebuilding NeXT also needs NumPy and SciPy on the build host. The optional
+test regenerates all 14 recordings and compares the exact encoded bytes.
 
-The five original WAVs total 4,674,286 bytes of mono PCM16 at 22,050 Hz, and
-Harbor Lights' WAV alone is 2,646,044 bytes, above the 2 MiB bundled-file
-limit. The six Oggs total **717,978 bytes**, decode to the same lengths and
-retain the original arrangements; the largest is Harbor Lights at 197,444
-bytes. They are not embedded in the runtime binary. The separate
-manifest/generator need not be copied onto the card.
+```sh
+python3 tools/generate_next_music.py --directory build/menu-audio --adpcm
+KUI_REBUILD_NEXT_MUSIC=1 python3 tests/test_music_assets.py
+```
 
-## Independent player
+The encoder runs on the build host. It packs two samples per byte, earlier
+sample first in the low nibble. The final unpaired sample of Midnight Vector
+is omitted. Edge fades and a short correction at the tail return the decoder
+to its starting state so the same stream can loop continuously. The player
+checks each song's size and CRC32 as it loads, including the 58-byte Yamaha
+WAVE header. To replace a built-in recording, update the corresponding
+manifest entry and the size and CRC32 in `src/apps/music_adpcm.h` together.
 
-The shared background player accepts PCM16 WAV and Ogg Vorbis files, mono or
-stereo at 8–44.1 kHz. It loads each bundled song by its `.ogg` name; a card set
-up for 1.5, which has only the original WAVs, still plays those. Choosing either
-name in Music Player selects the same bundled slot. Each bundled menu file is
-limited to 2 MiB; a custom Music Player selection is limited to **6 MiB for the
-whole file**. The combined cache budget is **8 MiB**, including a temporary
-replacement allocation. Inactive tracks can be evicted to stay inside that
-budget; the current song remains available until its replacement has loaded and
-validated. A missing, invalid, oversized or cancelled replacement keeps the
-previous song and reports the reason.
+The legacy Ogg recordings are still in the repository. The generator's
+`--ogg` option uses FFmpeg/libvorbis quality 5 with bitexact output.
+FFmpeg 6.1.1 with libvorbis 1.3.7 on Ubuntu 24.04 reproduces those files.
 
-A bundled song whose file is absent, such as Harbor Lights on a 1.5 card, is
-recorded as missing. L/R then skip it, and if the song picked at startup is
-missing, the next one plays instead. Choosing it in Music Player, or Clear
-cache, looks for it again.
+## Playback and older cards
 
-Only the existing I/O worker loads files, in cancellable 32-KiB reads. It
-releases SD before selecting the new cache. Idle work attempts to preload all
-six bundled songs, subject to the same budget. A missing or invalid file does
-not cause repeated idle-loop reads.
-Audio initialization, allocation and playback failures also latch until an
-explicit Music setting or track change, avoiding repeated idle-loop retries.
+If all eight NeXT tracks are missing or damaged, the player tries Classic.
+For Classic, it looks for the ADPCM file first, then the corresponding Ogg
+and finally the original 1.5 PCM WAV if present. For example, After Hours
+uses `menu-aica.wav`, `menu.ogg`, then `menu.wav`. The next format is
+tried only if the preferred file is missing. A damaged song leaves the
+previous song playing. Selecting a bundled filename in the browser uses the
+same menu slot. Old files can stay on the SD card.
 
-An independent audio service thread feeds RAM-only callbacks; neither it nor
-the callbacks accesses the card. Bundled songs and custom selections loop.
-Off retains the cache. Navigation, preference saves, tests and capture no longer
-unconditionally pause music. Selecting a song in Music Player returns control
-to the shell after preload, so B/Start can leave the browser without stopping
-playback. Music Player Y stops music; Ripper Y remains Verify.
+The browser sorts folders first and hides duplicate bundled formats.
+Press R to rescan after changing cards or files. A folder that exceeds
+2,048 entries or 28 KiB of names falls back to card order.
 
-The six cached menu Oggs retain **1,111,209 bytes (1.06 MiB)**: 717,978
-compressed bytes plus one 393,231-byte decoder arena (384 KiB and alignment
-slack). The five 1.5 WAVs retained 4,674,286 bytes (4.46 MiB), which is still
-the figure for a card that only has them. Only the selected song is decoded. Every
-cached Ogg, including a custom one, shares that arena, and it is released once
-no Ogg remains cached. Selecting a cached Ogg rebuilds its decoder in the arena
-from RAM, without card access or allocation, and restarts it from the
-beginning, as a WAV does. Loading an Ogg validates it in a second, temporary
-arena so the current song keeps playing. That staging arena counts toward the
-8 MiB budget; the first Ogg keeps it as the shared arena, and later loads free
-it. A custom song adds its own retained file until replaced or evicted; both
-are separate from the runtime image, stacks and audio buffers. A rise while the
-playlist fills can therefore be expected. It is not enough by itself to
-establish a leak. Selecting one of the bundled files manually now shares its
-existing menu cache slot, including an ASCII case variation of its path,
-instead of creating a second custom copy of the same file.
+The Music browser accepts custom mono and stereo **Ogg Vorbis** and
+**PCM16 WAV** songs at 8–44.1 kHz. The file limit is 6 MiB for custom
+songs and 2 MiB for bundled songs. The 8 MiB cache budget includes temporary
+allocations during replacement. Idle preloading can fill the other slots.
+Inactive tracks can be evicted. The selected track stays available while
+another file loads. A missing track drops out of L/R rotation until
+reloaded or the cache is cleared.
 
-The music RAM report separates ready cache, in-flight loading bytes, peak
-combined file allocations and cumulative allocation/free counts. Stop/mute
-retain cached tracks for instant selection. The peak is historical and will
-not fall when a replacement releases memory. Main RAM accounting already
-counts heap free space as available; the heap's reserved arena size alone is
-not a live-use measurement.
+All cached Ogg files share one decoder arena. Validating a new Ogg can
+temporarily require a second arena. The service thread plays the selected
+track from RAM while the I/O worker reads a replacement in 32 KiB chunks.
+Cached switches need no card access. In Music, Y stops
+playback and retains the cache. X then A clears the cache. Ripper Y still
+runs Verify. The startup cue, audio CDs and in-game music use their existing
+paths.
 
-Home and Ripper L/R select the previous/next bundled song. Cached selections can
-change during capture without touching SD. An uncached choice displays a queued
-change and loads when the storage worker becomes idle; capture retains storage
-ownership. A custom song is chosen through Music Player; once cached, it joins
-the six bundled songs in the trigger cycle.
+On Home and Ripper, L/R select the previous or next song. The selected
+custom track joins that rotation. A cached song can start during a rip.
+Uncached requests wait until the storage worker is free.
 
-The two callback buffers are **128 KiB each**, KOS uses a further **64-KiB
-separation buffer**, and the audio thread has a **32-KiB stack**. These are
-additional main-RAM costs beyond the file-cache budget. Audio RAM is separate.
-Startup-cue handoff and exiting to the BIOS still drain and release the audio
-streamer. Playback errors are reported rather than silently claiming continuity.
+The music RAM report gives the current cache size, bytes being loaded,
+combined peak, and allocation and release counts. The peak is historical.
+It stays high after memory has been released. The main RAM display counts
+unused heap space as available. Muting or stopping retains cached music.
 
-`Music/harbor-lights.wav` in the update package is a separate original 60-second
-mono PCM16 test piece, 2,646,044 bytes, generated by
-`tools/generate_music_demo.py`. It exercises the larger custom-song path.
-The companion demo guide and manifest record its format and hash. The package's
-`harbor-lights.ogg` is the same piece as Ogg Vorbis, for comparing both paths.
+The Music Player demos in `/Music` are separate custom versions of Harbor
+Lights. See [demo.md](demo.md) for their provenance.
 
 The backend follows the pinned upstream KallistiOS
 [stream implementation](https://github.com/KallistiOS/KallistiOS/blob/fcfa7d869471591ca1c777543261a7bfea7cb726/kernel/arch/dreamcast/sound/snd_stream.c)
@@ -155,8 +180,8 @@ replacement. Custom replacement now publishes the new file and playable loop
 under one audio lock. A deterministic control call at every mutex-release
 boundary reproduced the failure under ASan before this fix and passes afterward
 through sixteen custom replacements. That finding does not explain a rise in
-retained cache size by itself. Later host tests load the shipped-layout Oggs,
-cycle them 100 times through one arena without allocation or card access, check
+retained cache size by itself. Later host tests load the legacy Oggs,
+cycle them 100 times through one decoder arena without new file reads, check
 each switch's stream content, release the arena when the last Ogg is replaced or
 evicted, alternate Ogg and WAV replacements at every mutex-release boundary, and
 play the 1.5 WAVs when the Oggs are absent.

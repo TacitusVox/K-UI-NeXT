@@ -10,7 +10,11 @@ enum kui_internet_route {
 };
 enum kui_http_result {
     KUI_HTTP_OK, KUI_HTTP_MISSING, KUI_HTTP_LIMITED, KUI_HTTP_STOPPED, KUI_HTTP_ERROR, KUI_HTTP_TOO_LARGE,
-    KUI_HTTP_RANGE_IGNORED, KUI_HTTP_CONNECT_FAILED, KUI_HTTP_NOT_MODIFIED
+    KUI_HTTP_RANGE_IGNORED, KUI_HTTP_CONNECT_FAILED, KUI_HTTP_NOT_MODIFIED,
+    /* Explicit upstream failure, before any bytes reached the caller. */
+    KUI_HTTP_SERVER_ERROR,
+    /* Socket released after an idle transfer. The sink may have partial data. */
+    KUI_HTTP_IDLE_TIMEOUT
 };
 typedef bool (*kui_http_write_fn)(void *ctx, const void *data, size_t size);
 typedef void (*kui_http_progress_fn)(void *ctx, uint32_t received, uint32_t total);
@@ -28,6 +32,33 @@ const char *kui_internet_problem(const struct kui_internet *session);
  * may have staged part of the body; callers discard it before retrying. */
 enum kui_http_result kui_internet_get(struct kui_internet *session, const char *url, uint32_t limit,
     kui_http_write_fn write, void *write_ctx, kui_http_progress_fn progress, void *progress_ctx);
+/* Optional status uses progress_ctx and elapsed seconds for this page attempt.
+ * final_url may alias url. On an idle timeout it can identify a server
+ * reached over TLS for a mirror lookup. Other failures leave it empty. */
+enum kui_http_page_phase { KUI_HTTP_PAGE_CONNECT, KUI_HTTP_PAGE_WAIT, KUI_HTTP_PAGE_RECEIVE };
+struct kui_http_page_stats {
+    char host[48];
+    uint32_t bytes,total;
+    unsigned elapsed_ms,retries;
+    bool reused;
+};
+struct kui_http_page_link;
+struct kui_http_page {
+    bool direct, retryable;
+    char *final_url;
+    size_t capacity;
+    void (*status)(void *ctx, enum kui_http_page_phase phase, unsigned seconds);
+    /* Optional, initially NULL handle owned by one book on the exclusive
+     * session. Close before any other operation, including on cancellation. */
+    struct kui_http_page_link **link;
+    struct kui_http_page_stats *stats;
+};
+bool kui_internet_page_close(struct kui_http_page_link **link);
+/* A page can time out on silence or too little progress. A last attempt
+ * gives a slow but working connection longer to finish. */
+enum kui_http_result kui_internet_get_manual_page(struct kui_internet *session, const char *url, uint32_t limit,
+    kui_http_write_fn write, void *write_ctx, kui_http_progress_fn progress, void *progress_ctx,
+    struct kui_http_page *page);
 /* Bounded validators for the exact final HTTPS URL. Only keep them alongside
  * the verified local representation. A 304 never calls write. A successful
  * 200 or 304 sets received; an error preserves it. Either pointer may be NULL. */

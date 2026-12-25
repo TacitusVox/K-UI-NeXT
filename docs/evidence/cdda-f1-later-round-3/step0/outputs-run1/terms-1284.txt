@@ -1,0 +1,28 @@
+{"driver_family":2,"lock_pointer":"8c103064","layout_bind":true,"layout_diagnostic":"00000000"}
+{"term":"maple a05f6c18 (DMA idle)","at":"a05f6c18","expected":"00000000","actual":"00000000","holds":true,"set_by":"submission"}
+{"term":"maple a05f6c10","at":"a05f6c10","expected":"00000000","actual":"00000000","holds":true,"set_by":"submission"}
+{"term":"maple a05f6c14","at":"a05f6c14","expected":"00000001","actual":"00000001","holds":true,"set_by":"submission"}
+{"term":"maple a05f6c04 (DMA source)","at":"a05f6c04","expected":"0c1dd320","actual":"0c1dd320","holds":true,"set_by":"submission"}
+{"term":"manager cell = initial manager","at":"8c219c00","expected":"8c218b04","actual":"8c218b04","holds":true,"set_by":"init"}
+{"term":"lock cell = lock_pointer(family)","at":"8c103060","expected":"8c103064","actual":"8c103064","holds":true,"set_by":"startup"}
+{"term":"manager+0xfc4 TX bank (P2 RAM)","at":"8c219ac8","expected":"ac1dd320","actual":"ac1dd320","holds":true,"set_by":"init"}
+{"term":"manager+0xfc8 RX base (P2 RAM)","at":"8c219acc","expected":"ac1d1300","actual":"ac1d1300","holds":true,"set_by":"init"}
+{"term":"TX/RX overlaps (none)","at":"00000000","expected":"00000000","actual":"00000000","holds":true,"set_by":"init"}
+{"term":"source is TX bank 0 or 1","at":"00000000","expected":"00000000","actual":"00000000","holds":true,"set_by":"submission"}
+{"term":"manager+0x10a8 = TX bank 0","at":"8c219bac","expected":"ac1dd320","actual":"ac1dd320","holds":true,"set_by":"init"}
+{"term":"manager+0x10ac = TX bank 1","at":"8c219bb0","expected":"ac1e0320","actual":"ac1e0320","holds":true,"set_by":"init"}
+{"term":"manager+0x10b0 = source (P2)","at":"8c219bb4","expected":"ac1dd320","actual":"00000000","holds":false,"set_by":"submission"}
+{"term":"manager+0x10b4 = bank^phase","at":"8c219bb8","expected":"00000000","actual":"00000000","holds":true,"set_by":"submission"}
+{"term":"manager+0x10b8 = bank^phase","at":"8c219bbc","expected":"00000000","actual":"00000000","holds":true,"set_by":"submission"}
+{"term":"manager+0x10c4 = 0","at":"8c219bc8","expected":"00000000","actual":"00000000","holds":true,"set_by":"init"}
+{"term":"manager+0xfc0 = phase?0:1","at":"8c219ac4","expected":"00000001","actual":"00000001","holds":true,"set_by":"submission"}
+{"term":"manager+0x10f4 = a05f6c00","at":"8c219bf8","expected":"a05f6c00","actual":"a05f6c00","holds":true,"set_by":"init"}
+{"term":"lock byte = 0x80 (held by the server)","at":"8c103064","expected":"00000080","actual":"00000000","holds":false,"set_by":"submission"}
+{"term":"gun flag = 0","at":"8c1ed2e8","expected":"00000000","actual":"00000000","holds":true,"set_by":"init"}
+{"term":"timer1 callback owned","at":"8c1e9da8","expected":"00000000","actual":"00000000","holds":true,"set_by":"init"}
+{"term":"timer2 callback owned","at":"8c1e9db0","expected":"00000000","actual":"00000000","holds":true,"set_by":"init"}
+{"term":"RX slots manager+0xfe8.. (48, P2, no overlap)","at":"8c219aec","expected":"00000030","actual":"00000030","holds":true,"set_by":"init"}
+{"term":"RX slots nonzero","at":"00000000","expected":"00000001","actual":"00000030","holds":true,"set_by":"init"}
+{"term":"tx = layout tx_base (live_prepare)","at":"00000000","expected":"ac1dd320","actual":"ac1dd320","holds":true,"set_by":"init"}
+{"term":"rx = layout rx_base (live_prepare)","at":"00000000","expected":"ac1d1300","actual":"ac1d1300","holds":true,"set_by":"init"}
+{"terms_held":24,"terms_refused":2,"refused_not_set_by_submission":0}

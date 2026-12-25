@@ -7,9 +7,6 @@ static uint32_t get32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
 static void put32(uint8_t *p,uint32_t n) { for(unsigned i=0;i<4;i++) p[i]=(uint8_t)(n>>(8*i)); }
-bool kui_capture_retry_limit_valid(unsigned limit) {
-    return !limit || limit==1u || limit==5u || limit==10u || limit==20u || limit==50u;
-}
 static bool cd_plan_valid(const struct kui_capture_plan *plan) {
     if(!plan || plan->profile!=KUI_CAPTURE_PROFILE_CD_TOC || !plan->count || plan->count>99u) return false;
     uint64_t bytes=0;
@@ -148,35 +145,23 @@ bool kui_capture_cue_encode(const struct kui_capture_plan *plan,const uint8_t mo
     char *out,size_t capacity,size_t *bytes) {
     if(!plan || !modes || !out || !bytes || !plan->count || plan->count>99u) return false;
     const char *profile=kui_capture_profile_name(plan);if(!profile) return false;
-    if(plan->profile==KUI_CAPTURE_PROFILE_CD_TOC) {
-        size_t used=0;
-        if(!cue_append(out,capacity,&used,"REM CAPTURE_PROFILE %s\nREM TOC INDEX01 ONLY; INDEX00 AND SUBCHANNELS NOT CAPTURED\n",profile)) return false;
-        for(unsigned i=0;i<plan->count;i++) {
-            const struct kui_capture_track *t=&plan->tracks[i];
-            if(t->control==4u && modes[i]!=1u && modes[i]!=2u) return false;
-            if(!cue_append(out,capacity,&used,"FILE \"track%02u.%s\" BINARY\n  TRACK %02u ",
-                i+1u,t->control==4u?"bin":"raw",i+1u)) return false;
-            if(t->control==4u) {
-                if(!cue_append(out,capacity,&used,"MODE%u/2352\n",modes[i])) return false;
-            } else if(!cue_append(out,capacity,&used,"AUDIO\n")) return false;
-            if(!i && t->start>150u) {
-                uint32_t gap=t->start-150u;
-                if(!cue_append(out,capacity,&used,"    PREGAP %02u:%02u:%02u\n",
-                    gap/4500u,(gap/75u)%60u,gap%75u)) return false;
-            }
-            if(!cue_append(out,capacity,&used,"    INDEX 01 00:00:00\n")) return false;
-        }
-        *bytes=used;return true;
-    }
-    size_t used=0;bool high=false;
-    if(!cue_append(out,capacity,&used,"REM CAPTURE_PROFILE %s\n",KUI_CAPTURE_PROFILE)) return false;
+    const bool cd=plan->profile==KUI_CAPTURE_PROFILE_CD_TOC;
+    size_t used=0;
+    bool high=false;
+    if(!cue_append(out,capacity,&used,"REM CAPTURE_PROFILE %s\n",profile)) return false;
+    if(cd && !cue_append(out,capacity,&used,"REM TOC INDEX01 ONLY; INDEX00 AND SUBCHANNELS NOT CAPTURED\n"))
+        return false;
     for(unsigned i=0;i<plan->count;i++) {
         const struct kui_capture_track *t=&plan->tracks[i];
         if(t->number!=i+1u || t->session>1u || (t->control!=0u && t->control!=4u) ||
            t->start<150u || t->end<=t->start || t->toc_end<t->end ||
            (t->control==4u && modes[i]!=1u && modes[i]!=2u)) return false;
         uint32_t gap=0;
-        if(!i) {
+        if(cd) {
+            /* CD geometry was checked by kui_capture_profile_name. Only
+             * the uncaptured initial offset can be inferred from its TOC. */
+            if(!i) gap=t->start-150u;
+        } else if(!i) {
             if(t->session || t->start!=150u) return false;
             if(!cue_append(out,capacity,&used,"REM SINGLE-DENSITY AREA\n")) return false;
         } else {
@@ -197,9 +182,10 @@ bool kui_capture_cue_encode(const struct kui_capture_plan *plan,const uint8_t mo
         if(t->control==4u) {
             if(!cue_append(out,capacity,&used,"MODE%u/2352\n",modes[i])) return false;
         } else if(!cue_append(out,capacity,&used,"AUDIO\n")) return false;
-        if(gap && !cue_append(out,capacity,&used,"    PREGAP 00:02:00\n")) return false;
+        if(gap && !cue_append(out,capacity,&used,"    PREGAP %02u:%02u:%02u\n",
+                              gap/4500u,(gap/75u)%60u,gap%75u)) return false;
         if(!cue_append(out,capacity,&used,"    INDEX 01 00:00:00\n")) return false;
     }
-    if(!high || plan->tracks[plan->count-1u].end!=plan->tracks[plan->count-1u].toc_end) return false;
+    if(!cd && (!high || plan->tracks[plan->count-1u].end!=plan->tracks[plan->count-1u].toc_end)) return false;
     *bytes=used;return true;
 }

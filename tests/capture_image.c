@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/capture.h"
+#include "kui/capture_receipt.h"
 #include "kui/media.h"
 #include "kui/recovery_guard.h"
 #include "kui/repair_copy.h"
@@ -15,7 +16,7 @@
 static struct {
     FILE *image,*disc;uint64_t blocks,ticks,profile_ticks;unsigned writes,reads,failures,bad_attempts;
     uint32_t first_fad,bad_fad;
-    const char *fault;bool stop,injected;enum kui_capture_phase phase;
+    const char *fault;bool stop,injected,manifest_written;enum kui_capture_phase phase;
     /* Split DMA. `pend` is a read in flight; the harness asserts it is always ended. */
     bool pend;uint32_t pend_fad;unsigned pend_n;uint8_t *pend_out;
     unsigned begins,ends,end_fails,tail_reads;
@@ -35,13 +36,22 @@ static uint64_t blocks(void *p) {(void)p;return test.blocks;}
 static int read_image(void *p,uint32_t sector,size_t count,uint8_t *data) {
     (void)p;++test.reads;test.profile_ticks+=2300;
     if(fault("read-fail") && test.phase==KUI_VERIFYING) return -1;
-    return fseeko(test.image,(off_t)sector*512,SEEK_SET) || fread(data,512,count,test.image)!=count?-1:0;
+    if(fseeko(test.image,(off_t)sector*512,SEEK_SET) || fread(data,512,count,test.image)!=count) return -1;
+    /* Fail one block read of the newest valid slot after stop-early. The
+     * other slot still describes an empty job. */
+    if(fault("checkpoint-io") && !test.injected && count && !memcmp(data,"KUICKP1",8) && data[16]==2u) {
+        test.injected=true;
+        return -1;
+    }
+    return 0;
 }
 static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data) {
     (void)p;++test.writes;test.profile_ticks+=3100;
     if(fault("manifest-write-fail") && contains(data,count*512,"\"profile\":\"" KUI_CAPTURE_PROFILE "\"")) {
         test.injected=true;return -1;
     }
+    if(fault("stop-manifest-sync-fail") && contains(data,count*512,"\"profile\":\"" KUI_CAPTURE_PROFILE "\""))
+        test.manifest_written=true;
     if(fault("cue-write-fail") && contains(data,count*512,"REM CAPTURE_PROFILE " KUI_CAPTURE_PROFILE)) {
         test.injected=true;return -1;
     }
@@ -68,6 +78,14 @@ static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data)
 }
 static int sync_image(void *p) {
     (void)p;test.profile_ticks+=4700;
+    if(test.manifest_written && !test.injected) {
+        test.stop=test.injected=true;
+        return -1;
+    }
+    if(fault("stop-sync-fail") && test.stop) {
+        test.injected=true;
+        return -1;
+    }
     if(fault("sync-fail") && test.phase==KUI_CAPTURING) return -1;
     return fflush(test.image) || fsync(fileno(test.image))?-1:0;
 }
@@ -91,7 +109,7 @@ static void progress(void *p,const struct kui_capture_progress *status) {
     if(status->phase==KUI_CAPTURING) {
         if(fault("tail-stop") && status->track==test.plan.count &&
            status->fad>=test.plan.tracks[test.plan.count-1u].end-142u) test.stop=true;
-        if((fault("stop-small") && status->done>=16*2352) || (fault("stop-early") && status->done>=128*2352) ||
+        if((fault("stop-small") && status->done>=16*2352) || ((fault("stop-early") || fault("stop-sync-fail")) && status->done>=128*2352) ||
            (fault("stop-middle") && status->done>=5000*2352) ||
            (fault("stop-late") && status->done==status->total)) test.stop=true;
         if(fault("full-during") && !test.injected) {test.injected=true;exhaust_space();}
@@ -158,7 +176,7 @@ static enum kui_read_result read_disc(void *p,uint32_t fad,unsigned count,uint8_
     bool hits=fad<=test.bad_fad && fad+count>test.bad_fad;
     if(hits) {
         if(fad==test.bad_fad) ++test.bad_attempts;
-        if(fault("disc-fail")) return KUI_READ_RETRY;
+        if(fault("disc-fail") || fault("dma-first-fail")) return KUI_READ_RETRY;
         if(fault("disc-change")) {++test.failures;return KUI_READ_FATAL;}
         if(fault("transient") && test.failures++<2) return KUI_READ_RETRY;
     }
@@ -337,7 +355,7 @@ static void mutate(const char *kind) {
         snprintf(path,sizeof(path),"%s/track01.bin",dir);FIL f;
         assert(f_open(&f,path,FA_WRITE)==FR_OK && f_lseek(&f,2352)==FR_OK && f_truncate(&f)==FR_OK);
         assert(f_close(&f)==FR_OK);
-    } else if(!strcmp(kind,"checkpoint") || !strcmp(kind,"both-checkpoints")) {
+    } else if(!strcmp(kind,"checkpoint") || !strcmp(kind,"both-checkpoints") || !strcmp(kind,"new-retry-count")) {
         uint64_t seq[2]={0};
         for(unsigned i=0;i<2;i++) {
             snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');FIL f;UINT done;uint8_t b[24];
@@ -346,10 +364,44 @@ static void mutate(const char *kind) {
             for(unsigned k=0;k<8;k++) seq[i]|=(uint64_t)b[16+k]<<(k*8);
         }
         for(unsigned i=0;i<2;i++) if(seq[i] && (!strcmp(kind,"both-checkpoints") || seq[i]>=seq[1-i])) {
-            snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');flip_byte(path,20);
+            snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');
+            if(strcmp(kind,"new-retry-count")) flip_byte(path,20);
+            else {
+                /* Still valid for this disc, but no longer the same saved record. */
+                uint8_t raw[KUI_CHECKPOINT_BYTES];FIL file;UINT n;
+                assert(f_open(&file,path,FA_READ|FA_WRITE)==FR_OK);
+                assert(f_read(&file,raw,sizeof(raw),&n)==FR_OK && n==sizeof(raw));
+                raw[60]^=1;
+                uint32_t crc=kui_crc32(0,raw,sizeof(raw)-4);
+                for(unsigned k=0;k<4;k++)raw[sizeof(raw)-4+k]=(uint8_t)(crc>>(8*k));
+                assert(f_lseek(&file,0)==FR_OK);
+                assert(f_write(&file,raw,sizeof(raw),&n)==FR_OK && n==sizeof(raw));
+                assert(f_close(&file)==FR_OK);
+            }
         }
     } else assert(!"Unknown mutation");
 }
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+/* Exercise the production handoff on the same real filesystem. Verify
+ * and finalized repairs must work even when no writer is registered. */
+static bool reopen_saved(void *ctx,bool writable) {
+    (void)ctx;
+    struct kui_volume before=*kui_media_volume();
+    struct kui_media_ops media={NULL,blocks,read_image,write_image,sync_image};
+    printf("HANDOFF %s\n",writable?"writable":"protected");
+    if(fault("handoff-fail")) return false;
+    if(fault("handoff-receipt")) {
+        FATFS fs;
+        assert(!writable && kui_mount(&fs,log_line));
+        mutate("repair-receipt-delete");
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        test.injected=true;
+    }
+    if(!writable) return kui_media_boot_view(&media,&before);
+    kui_media_set(&media);
+    return true;
+}
+#endif
 /* Engine options from KUI_TEST_OPTS, e.g. "crc32,noend,size,sample=3". */
 static struct kui_capture_options test_options(void) {
     struct kui_capture_options o={0};const char *env=getenv("KUI_TEST_OPTS");
@@ -414,6 +466,7 @@ int main(int argc,char **argv) {
     } else assert(kui_plan_tracks(sessions,&test.plan));
     test.first_fad=test.plan.tracks[0].start;
     test.bad_fad=test.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC?test.first_fad+100u:45250u;
+    if(fault("dma-first-fail")) test.bad_fad=test.plan.tracks[2].start+KUI_CAPTURE_CHUNK;
     const char *disc=getenv("KUI_TEST_DISC_FILE");if(disc) {test.disc=fopen(disc,"rb");assert(test.disc);}
     int result=0;
     if(!strcmp(argv[2],"bench")) {   /* bench new|resume <sectors>: the benchmark entry point, real engine */
@@ -456,7 +509,24 @@ int main(int argc,char **argv) {
             !strcmp(argv[2],"resume")?KUI_CAPTURE_RESUME:KUI_CAPTURE_VERIFY;
         struct kui_capture_options opts=test_options();struct kui_capture_stats stats;
         struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL};
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+        if(mode!=KUI_CAPTURE_NEW) opts.reopen_saved=reopen_saved;
+#endif
+        const char *ticket=getenv("KUI_TEST_RECEIPT");
+        struct kui_capture_receipt receipt={0};
+        if(ticket) {
+            if(*ticket) {
+                assert(strlen(ticket)==64);receipt.guarded=true;
+                for(unsigned i=0;i<32;i++) assert(sscanf(ticket+2*i,"%2hhx",&receipt.key[i])==1);
+            }
+            kui_capture_set_receipt(&receipt);
+        }
         enum kui_capture_result r=kui_capture(&test.plan,&ops,mode);
+        kui_capture_set_receipt(NULL);
+        if(receipt.ready) {
+            assert(receipt.cd==(test.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC));
+            char key[65];kui_hex(receipt.key,32,key);printf("RECEIPT %s\n",key);
+        }
         printf("RESULT %u WRITES %u BAD_ATTEMPTS %u FATAL %u OPTICAL_READS %llu\n",r,test.writes,test.bad_attempts,test.failures,(unsigned long long)test.ticks);
         printf("FAULT_INJECTED %u\n",test.injected?1u:0u);
         /* Every begun read must have been ended: an unfinished one still owns its buffer. */

@@ -1,0 +1,11 @@
+## python3 tools/build_vga_sd.py <new folder> --revision 5032d31d211d56389ed2c845f7a8663cf79aae63  (in 0c3dccf39d6a513da176b77b5fa218795ad7c0c4, changes 0)
+Context reduced to (0/0) to apply fragment at 429
+Context reduced to (0/0) to apply fragment at 1543
+Context reduced to (0/0) to apply fragment at 429
+Context reduced to (0/0) to apply fragment at 1543
+Context reduced to (0/0) to apply fragment at 429
+
+real	0m34.468s
+user	1m15.268s
+sys	0m6.572s
+exit 0

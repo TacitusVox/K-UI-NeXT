@@ -1,0 +1,6 @@
+KUI/runtime.kui {"build": "ed3f706939ec", "crc32": "54e7c9c9", "format": 1, "memory_bytes": 8282628, "payload_bytes": 3914788} bd717487c061733a702568b5993751d9f79894f337457b3cb2f47809fef7e0fc
+KUI/boot.kui {"build": "ed3f706939ec", "crc32": "54e7c9c9", "format": 1, "memory_bytes": 8282628, "payload_bytes": 3914788} bd717487c061733a702568b5993751d9f79894f337457b3cb2f47809fef7e0fc
+CONTROL/KUI/runtime.kui {"build": "58dc682931a2", "crc32": "86cb1131", "format": 1, "memory_bytes": 8282564, "payload_bytes": 3914740} 4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e
+CONTROL/KUI/boot.kui {"build": "58dc682931a2", "crc32": "86cb1131", "format": 1, "memory_bytes": 8282564, "payload_bytes": 3914740} 4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e
+Verified 7 files, including all checksums and both identical pairs
+KUI-CD-Music-s3store-15DEC2026-0715-CST-ed3f706939ec.zip 11518044 18766ab909cbea70feed1a95ae7dfbed0da6628eb2febea1b140fbe94eade644

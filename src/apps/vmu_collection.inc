@@ -379,7 +379,7 @@ void kui_vmu_collection_copy_run(unsigned source_slot,unsigned page,unsigned sel
     struct snapshot *snap=NULL,*check=NULL;
     uint8_t *image=NULL;struct kui_vmu_image_workspace *workspace=NULL;
     struct kui_vmu_image_summary summary={0};uint8_t sha256[32];
-    FATFS fs;bool connected=false,mounted=false,ok=false;
+    struct vmu_volume volume={0};bool ok=false;
     struct collection_source physical={.session=&source};
     struct kui_vmu_collection_card card;
     if(source_slot>=8u) {collection_preview.valid=false;fail(&source,"Choose a valid physical source VMU");goto done;}
@@ -441,12 +441,14 @@ void kui_vmu_collection_copy_run(unsigned source_slot,unsigned page,unsigned sel
         ok=true;goto done;
     }
     if(cancelled(&source)) goto done;
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&source,"Cannot connect SD for a new virtual card");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,source.log)) {fail(&source,"Cannot mount SD for a new virtual card");goto done;}
-    mounted=true;
+    if(!vmu_volume_open(&source,&volume,true)) goto done;
     if(!collection_same_source(&physical) || !collection_check_snapshot(&physical,snap,check) || cancelled(&source)) goto done;
+    /* CREATE_NEW protects names, but the allocator could still reuse
+     * another card's clusters if a FAT chain or exFAT bitmap is damaged. */
+    if(kui_vmu_library_check_allocation(cancel)!=KUI_VMU_LIBRARY_OK) {
+        if(!cancelled(&source)) fail(&source,"Virtual VMU allocation could not be checked; no new card was written");
+        goto done;
+    }
     status(&source,"Creating and verifying a separate virtual save-set card...");
     int result=kui_vmu_collection_publish(image,IMAGE_BYTES,label,&card,source.log,cancel);
     if(result) {
@@ -461,8 +463,7 @@ void kui_vmu_collection_copy_run(unsigned source_slot,unsigned page,unsigned sel
         card.id,summary.files,card.summary.free_blocks,'A'+source.port,source.unit);
     ok=true;
 done:
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&source,"Cannot unmount virtual-card filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&source,&volume)) ok=false;
     free(workspace);free(image);free(check);free(snap);
     if(!ok) {collection_preview.valid=false;out->copy_ready=false;}
     out->page=page;out->status.complete=out->status.passed=ok;
@@ -477,18 +478,15 @@ void kui_vmu_collection_run(unsigned page,struct kui_vmu_backup_view *out,
     memset(out,0,sizeof(*out));out->page=page;
     struct kui_vmu_view view={0};
     struct session s={&view,log?log:quiet_log,cancel,progress,NULL,0,1,true};
-    FATFS fs;bool connected=false,mounted=false,ok=false;
+    struct vmu_volume volume={0};bool ok=false;
     if(cancelled(&s)) goto done;
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&s,"Cannot connect SD for virtual VMUs");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,s.log)) {fail(&s,"Cannot mount SD for virtual VMUs");goto done;}
-    mounted=true;status(&s,"Reading virtual cards and game assignments...");
-    ok=kui_vmu_library_list(page,out,s.log,cancel)==KUI_VMU_LIBRARY_OK;
+    if(!vmu_volume_open(&s,&volume,false)) goto done;
+    status(&s,"Reading virtual cards and game assignments...");
+    ok=kui_vmu_library_browse(page,out,s.log,cancel)==KUI_VMU_LIBRARY_OK;
     view.status=out->status;
  done:
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount virtual-card filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&s,&volume)) ok=false;
+    if(!ok) {memset(out,0,sizeof(*out));out->page=page;}
     view.status.complete=true;view.status.passed=ok;out->status=view.status;
     if(progress) progress(&out->status);
 }

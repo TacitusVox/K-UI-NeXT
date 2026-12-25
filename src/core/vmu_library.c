@@ -164,7 +164,7 @@ static uint32_t mapping_crc(const struct active_card *card) {
     }
     return crc;
 }
-static int overlay_journal(const struct active_card *card,uint8_t *image) {
+static int overlay_journal(const struct active_card *card,uint8_t *image,bool metadata_only) {
     const uint8_t *marker=card->journal+512u;
     /* Match the native redo protocol's invalid/torn-marker behavior. */
     if(get32(marker+508)!=kui_retail_crc32(0,marker,508u)) return OK;
@@ -173,7 +173,36 @@ static int overlay_journal(const struct active_card *card,uint8_t *image) {
     if(!card->profile_present || memcmp(marker+16,card->identity,16u) ||
        get64(marker+32)!=card->profile.card_sectors || get32(marker+40)!=mapping_crc(card) ||
        get32(marker+48)!=kui_retail_crc32(0,card->journal,512u)) return BAD;
-    memcpy(image+(size_t)get32(marker+44)*512u,card->journal,512u);return OK;
+    /* Preview selection only needs the root, FAT and directory. A valid
+     * redo for a reserved block must leave comparison scratch intact. */
+    unsigned target=get32(marker+44);
+    if(!metadata_only || target>=241u) memcpy(image+(size_t)target*512u,card->journal,512u);
+    return OK;
+}
+static int read_snapshot(const char *path,uint8_t *image,uint8_t identity[16],
+    char key[KUI_VMU_GAME_CARD_KEY_BYTES],struct kui_vmu_image_summary *summary,char legacy_label[16],
+    kui_log_fn log,kui_cancel_fn cancel,bool browse) {
+    struct kui_vmu_collection_card card;
+    int result=OK;
+    if(browse) {
+        if(kui_vmu_collection_read_verified(path,&card,image,log,cancel)) result=stopped(cancel)?STOP:BAD;
+    } else {
+        if(kui_vmu_collection_verify(path,&card,log,cancel)) result=stopped(cancel)?STOP:BAD;
+        if(!result) result=read_exact(path,image,KUI_VMU_IMAGE_BYTES,cancel);
+    }
+    if(!result) result=compare_file(path,image,KUI_VMU_IMAGE_BYTES,cancel);
+    if(!result) {
+        struct kui_sha256 sha;uint8_t digest[32];kui_sha256_init(&sha);
+        kui_sha256_update(&sha,image,KUI_VMU_IMAGE_BYTES);kui_sha256_digest(&sha,digest);
+        if(memcmp(digest,card.sha256,32u)) result=BAD;
+    }
+    char name[192];
+    if(!result && (!leaf(name,path,"identity.bin") || (result=read_exact(name,identity,16u,cancel)))) result=result?result:BAD;
+    if(!result) {
+        memset(key,0,KUI_VMU_GAME_CARD_KEY_BYTES);*summary=card.summary;
+        if(legacy_label) memcpy(legacy_label,card.label,16u);
+    }
+    return stopped(cancel)?STOP:result;
 }
 static int read_admitted(const char *path,uint8_t *image,uint8_t identity[16],
     char key[KUI_VMU_GAME_CARD_KEY_BYTES],struct kui_vmu_image_summary *summary,char legacy_label[16],
@@ -189,28 +218,14 @@ static int read_admitted(const char *path,uint8_t *image,uint8_t identity[16],
         if(!result) result=compare_file(path,image,KUI_VMU_IMAGE_BYTES,cancel);
         if(!result) result=active_metadata(path,after,cancel);
         if(!result && memcmp(before,after,sizeof(*before))) result=BAD;
-        if(!result) result=overlay_journal(before,image);
+        if(!result) result=overlay_journal(before,image,false);
         if(!result) {
             memcpy(identity,before->identity,16u);memcpy(key,before->key,KUI_VMU_GAME_CARD_KEY_BYTES);
             result=image_summary(image,summary);
         }
         free(before);free(after);
     } else {
-        struct kui_vmu_collection_card card;
-        if(kui_vmu_collection_verify(path,&card,log,cancel)) result=stopped(cancel)?STOP:BAD;
-        if(!result) result=read_exact(path,image,KUI_VMU_IMAGE_BYTES,cancel);
-        if(!result) result=compare_file(path,image,KUI_VMU_IMAGE_BYTES,cancel);
-        if(!result) {
-            struct kui_sha256 sha;uint8_t digest[32];kui_sha256_init(&sha);
-            kui_sha256_update(&sha,image,KUI_VMU_IMAGE_BYTES);kui_sha256_digest(&sha,digest);
-            if(memcmp(digest,card.sha256,32u)) result=BAD;
-        }
-        char name[192];
-        if(!result && (!leaf(name,path,"identity.bin") || (result=read_exact(name,identity,16u,cancel)))) result=result?result:BAD;
-        if(!result) {
-            memset(key,0,KUI_VMU_GAME_CARD_KEY_BYTES);*summary=card.summary;
-            if(legacy_label) memcpy(legacy_label,card.label,16u);
-        }
+        result=read_snapshot(path,image,identity,key,summary,legacy_label,log,cancel,false);
     }
     return stopped(cancel)?STOP:result;
 }
@@ -590,18 +605,23 @@ static int titles_load(struct library_titles *titles,kui_cancel_fn cancel) {
     (void)f_closedir(&dir);return result;
 }
 static unsigned get16(const uint8_t *p) {return p[0]|(unsigned)p[1]<<8;}
+/* Locate a display header only after checking the complete directory and
+ * FAT. No save data beyond the header is needed to render a card row. */
+static unsigned description_block(const uint8_t *image,const uint8_t *entry) {
+    if(entry[0]!=0x33u) return 200u;
+    unsigned blocks=get16(entry+24u),offset=get16(entry+26u),block=get16(entry+2u);
+    if(!blocks || blocks>200u || offset>=blocks) return 200u;
+    for(unsigned at=0;at<offset && block<200u;at++) block=get16(image+254u*512u+block*2u);
+    return block;
+}
 static void save_contents(const uint8_t *image,char out[97]) {
     char descriptions[3][KUI_VMU_LONG_UTF8_CAP]={{0}};unsigned count=0;
-    const uint8_t *fat=image+254u*512u;out[0]=0;
+    out[0]=0;
     for(unsigned directory=253u;directory>=241u;directory--) for(unsigned slot=0;slot<16u;slot++) {
         const uint8_t *entry=image+directory*512u+slot*32u;
-        if(entry[0]!=0x33u) continue;
-        unsigned blocks=get16(entry+24u),offset=get16(entry+26u),block=get16(entry+2u);
-        /* The full image was already admitted. Keep independent bounds here
-         * because display parsing must never turn a bad offset into a read. */
-        if(!blocks || blocks>200u || offset>=blocks) continue;
-        for(unsigned at=0;at<offset && block<200u;at++) block=get16(fat+block*2u);
+        unsigned block=description_block(image,entry);
         if(block>=200u) continue;
+        unsigned blocks=get16(entry+24u),offset=get16(entry+26u);
         struct kui_vmu_description description;
         if(!kui_vmu_description_parse(image+block*512u,512u,(size_t)(blocks-offset)*512u,&description) ||
            !description.description[0]) continue;
@@ -611,6 +631,71 @@ static void save_contents(const uint8_t *image,char out[97]) {
         memcpy(descriptions[count++],description.description,sizeof(description.description));
         text_append(out,97u,description.description);
     }
+}
+/* The browser owns a private scratch image. Read only directory blocks
+ * 241..253, FAT 254, root 255 and the individual VMS description blocks.
+ * The scratch image never leaves this file. Blocks 200..240 are outside
+ * both the user area and the filesystem metadata and hold comparison data.
+ * Two separate opens must agree on every byte used for display. */
+static int browse_range(FIL *file,unsigned block,void *dest,UINT size,kui_cancel_fn cancel) {
+    if(stopped(cancel)) return STOP;
+    UINT got=0;
+    if(f_lseek(file,block*512u)!=FR_OK || f_tell(file)!=block*512u ||
+       f_read(file,dest,size,&got)!=FR_OK || got!=size) return IO;
+    return OK;
+}
+/* Each independent pass starts with an empty directory cache. No
+ * identity, journal or profile sector survives into the next pass. */
+static int browse_metadata(const char *path,struct active_card *card,uint8_t *image,kui_cancel_fn cancel) {
+    bool cached=kui_media_read_cache_begin(image+200u*512u,41u*512u);
+    int result=active_metadata(path,card,cancel);
+    if(cached) kui_media_read_cache_end();
+    return result;
+}
+static int browse_active(const char *path,uint8_t *image,uint8_t identity[16],
+        char key[KUI_VMU_GAME_CARD_KEY_BYTES],struct kui_vmu_image_summary *summary,kui_cancel_fn cancel) {
+    struct active_card *before=malloc(sizeof(*before)),*after=malloc(sizeof(*after));
+    if(!before || !after) {free(before);free(after);return IO;}
+    memset(image,0,KUI_VMU_IMAGE_BYTES);
+    int result=browse_metadata(path,before,image,cancel);
+    uint8_t *raw=image+200u*512u,*check=raw+15u*512u;
+    bool headers[200]={false};
+    for(unsigned pass=0;!result && pass<2u;pass++) {
+        FIL file;
+        FRESULT r=f_open(&file,path,FA_READ);
+        if(r!=FR_OK) {result=r==FR_NO_FILE || r==FR_NO_PATH?BAD:IO;break;}
+        if(f_size(&file)!=KUI_VMU_IMAGE_BYTES) result=BAD;
+        if(!result) result=browse_range(&file,241u,pass?check:raw,15u*512u,cancel);
+        if(!result && pass && memcmp(raw,check,15u*512u)) result=BAD;
+        if(!result && !pass) {
+            memcpy(image+241u*512u,raw,15u*512u);
+            /* A committed redo can change the directory, FAT or root. It
+             * must be considered before following any header offsets. */
+            result=overlay_journal(before,image,true);
+            if(!result) result=image_summary(image,summary);
+            if(!result) for(unsigned n=0;n<13u*16u;n++) {
+                unsigned block=description_block(image,image+241u*512u+n*32u);
+                if(block<200u) headers[block]=true;
+            }
+        }
+        /* Sorted ranges avoid walking backwards through a fragmented FAT. */
+        for(unsigned n=0;!result && n<200u;n++) if(headers[n]) {
+            uint8_t *header=image+n*512u;
+            result=browse_range(&file,n,pass?check:header,512u,cancel);
+            if(!result && pass && memcmp(header,check,512u)) result=BAD;
+        }
+        if(f_close(&file)!=FR_OK) result=IO;
+    }
+    if(!result) result=browse_metadata(path,after,image,cancel);
+    if(!result && memcmp(before,after,sizeof(*before))) result=BAD;
+    /* The raw header reads may have covered the journal's target. */
+    if(!result) result=overlay_journal(before,image,false);
+    if(!result) {
+        memcpy(identity,before->identity,16u);
+        memcpy(key,before->key,KUI_VMU_GAME_CARD_KEY_BYTES);
+    }
+    free(before);free(after);
+    return stopped(cancel)?STOP:result;
 }
 static void row_game(struct kui_vmu_backup_entry *row,const char *key,struct library_titles *titles,char first[129]) {
     if(!strcmp(key,KUI_VMU_SMASHPACK_KEY)) {
@@ -794,8 +879,41 @@ int kui_vmu_library_delete_preview(const char *path,const uint8_t expected_ident
     if(result) memset(out,0,sizeof(*out));else out->ready=true;
     return result;
 }
+/* A structurally valid image can carry a newer journal or a different
+ * identity. Check the complete effective image each time it is admitted. */
+static int delete_image_checked(const struct kui_vmu_delete_preview *preview,uint8_t *image,
+    const uint8_t expected[32],kui_log_fn log,kui_cancel_fn cancel) {
+    uint8_t identity[16],digest[32];char key[KUI_VMU_GAME_CARD_KEY_BYTES];
+    struct kui_vmu_image_summary summary;
+    int result=read_admitted(preview->path,image,identity,key,&summary,NULL,log,cancel);
+    if(result) return result;
+    delete_digest(image,KUI_VMU_IMAGE_BYTES,digest);
+    return memcmp(identity,preview->identity,16u) || memcmp(digest,expected,32u)?BAD:OK;
+}
+/* Reread the actual recovery pair after later directory updates. The
+ * archive is on the same volume as the staged and retired cards. A valid
+ * input before staging does not establish that it survived publication. */
+static int delete_archive_checked(const struct kui_vmu_delete_preview *preview,
+    const char backup[8],uint8_t *image,kui_cancel_fn cancel) {
+    if(!preview->files) return OK;
+    if(!backup || strncmp(backup,"VS-",3u) || !image) return BAD;
+    for(unsigned i=3u;i<7u;i++) if(backup[i]<'0' || backup[i]>'9') return BAD;
+    if(backup[7] || !strcmp(backup,"VS-0000")) return BAD;
+    char path[64];uint8_t proof[32],digest[32];
+    snprintf(path,sizeof(path),"0:/KUI/backups/vmu/%s/card.vmd",backup);
+    int result=read_exact(path,image,KUI_VMU_IMAGE_BYTES,cancel);
+    if(result) return result;
+    delete_digest(image,KUI_VMU_IMAGE_BYTES,digest);
+    if(memcmp(digest,preview->image_sha256,32u)) return BAD;
+    strcat(path,".crc");
+    result=read_exact(path,proof,sizeof(proof),cancel);
+    if(result) return result;
+    return memcmp(proof,"KUIVMD1\0",8u) || get32(proof+8u)!=KUI_VMU_IMAGE_BYTES ||
+        get32(proof+12u)!=kui_crc32(0,image,KUI_VMU_IMAGE_BYTES) || !zero(proof+16u,12u) ||
+        get32(proof+28u)!=kui_crc32(0,proof,28u)?BAD:OK;
+}
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
-    const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel) {
+    const struct kui_vmu_game_candidates_storage *storage,const char backup[8],kui_log_fn log,kui_cancel_fn cancel) {
     if(!preview || !preview->ready || !kui_vmu_library_path(preview->path) ||
        preview->snapshot!=!path_pair(preview->path) || (!preview->whole_card && preview->snapshot)) return ARG;
     unsigned pair=path_pair(preview->path);
@@ -827,43 +945,63 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     uint8_t *image=NULL,expected_image[32]={0};bool stage_created=false;
     if(!preview->whole_card) {
         r=f_stat(stage,&info);if(r!=FR_NO_FILE && r!=FR_NO_PATH) return r==FR_OK?BAD:IO;
+    }
+    if(preview->files || pair) {
         image=malloc(KUI_VMU_IMAGE_BYTES);if(!image) return IO;
-        result=kui_vmu_library_read(preview->path,image,log,cancel);
+        result=delete_archive_checked(preview,backup,image,cancel);
+        if(result) {free(image);return result;}
+    }
+    if(!preview->whole_card) {
+        if(!image) return BAD;
+        result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
         if(!result) result=delete_image_save(image,preview);
         if(!result) delete_digest(image,KUI_VMU_IMAGE_BYTES,expected_image);
         if(!result) {
             if(f_mkdir(stage)!=FR_OK) result=IO;else stage_created=true;
         }
         if(!result) result=delete_stage(preview->path,stage,preview->identity,image,cancel);
-        free(image);
-        if(result) return result==STOP && stage_created?
-            delete_cancel_stage(stage,pair,preview->identity):result;
+        /* Do not retire a card that changed while the replacement was being
+         * written. Preserve both directories on a failed storage check. */
+        if(!result) result=kui_vmu_library_check_allocation(cancel);
+        if(!result) result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
     }
-    if(stopped(cancel)) return stage_created?delete_cancel_stage(stage,pair,preview->identity):STOP;
+    if(!result && stopped(cancel)) result=STOP;
+    if(!result && stage_created) result=delete_archive_checked(preview,backup,image,NULL);
+    if(result) {
+        free(image);
+        return result==STOP && stage_created?delete_cancel_stage(stage,pair,preview->identity):result;
+    }
     if(pair && preview->whole_card) {
-        struct active_card *card=malloc(sizeof(*card));if(!card) return IO;
+        struct active_card *card=malloc(sizeof(*card));if(!card) {free(image);return IO;}
         result=active_metadata(preview->path,card,cancel);
         if(!result && stopped(cancel)) result=STOP;
         /* Reference publication is the first commit. Stop is deferred from
          * here through the directory move and bounded quarantine removal. */
         if(!result) result=kui_vmu_game_candidates_remove_card(pair,preview->identity,card->key,
             preview->references_sha256,storage,log,NULL);
-        free(card);if(result) return result==KUI_VMU_GAME_CANDIDATES_IO?KUI_VMU_LIBRARY_UNCERTAIN:
-            result==KUI_VMU_GAME_CANDIDATES_CANCELLED?STOP:BAD;
+        free(card);
+        if(result) {
+            free(image);
+            return result==KUI_VMU_GAME_CANDIDATES_IO?KUI_VMU_LIBRARY_UNCERTAIN:
+                result==KUI_VMU_GAME_CANDIDATES_CANCELLED?STOP:BAD;
+        }
+        if(delete_archive_checked(preview,backup,image,NULL) ||
+           (image && delete_image_checked(preview,image,preview->image_sha256,log,NULL))) {
+            free(image);return KUI_VMU_LIBRARY_UNCERTAIN;
+        }
     }
     /* From this boundary Stop is deferred. A failed rename may already be
      * durable; neither cleanup nor rollback is attempted on an error. */
-    if(f_rename(folder,quarantine)!=FR_OK) return KUI_VMU_LIBRARY_UNCERTAIN;
-    if(!preview->whole_card && f_rename(stage,folder)!=FR_OK) return KUI_VMU_LIBRARY_UNCERTAIN;
+    if(f_rename(folder,quarantine)!=FR_OK) {free(image);return KUI_VMU_LIBRARY_UNCERTAIN;}
     if(!preview->whole_card) {
-        uint8_t *verified=malloc(KUI_VMU_IMAGE_BYTES);if(!verified) return KUI_VMU_LIBRARY_UNCERTAIN;
-        result=kui_vmu_library_read(preview->path,verified,log,NULL);
-        uint8_t digest[32];if(!result) {delete_digest(verified,KUI_VMU_IMAGE_BYTES,digest);
-            if(memcmp(digest,expected_image,32u)) result=BAD;}
-        free(verified);
-        if(result) return KUI_VMU_LIBRARY_UNCERTAIN;
+        /* Reuse the existing buffer so the first post-rename check does
+         * not need to allocate another complete image. */
+        result=f_rename(stage,folder)==FR_OK?delete_image_checked(preview,image,expected_image,log,NULL):IO;
     }
-    result=delete_folder_remove(quarantine,pair);
+    if(!result) result=delete_archive_checked(preview,backup,image,NULL);
+    if(!result) result=delete_folder_remove(quarantine,pair);
+    if(!result) result=delete_archive_checked(preview,backup,image,NULL);
+    free(image);
     if(result) return KUI_VMU_LIBRARY_UNCERTAIN;
     if(log) log("Virtual VMU: deleted %s",preview->whole_card?folder:preview->save_name);
     return OK;
@@ -891,7 +1029,7 @@ static bool candidate_covers(const struct library_candidates *refs,const char *k
     for(unsigned i=0;i<refs->count;i++) if(!strcmp(refs->entries[i].key,key)) return true;
     return false;
 }
-int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel) {
+static int library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel,bool browse) {
     if(!out) return ARG;
     memset(out,0,sizeof(*out));out->page=page;
     uint8_t *image=malloc(KUI_VMU_IMAGE_BYTES),(*ids)[CATALOG_BITMAP_BYTES]=calloc(2u,CATALOG_BITMAP_BYTES);
@@ -900,8 +1038,11 @@ int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_f
     struct library_candidates *candidates=calloc(1u,sizeof(*candidates));
     char keys[KUI_VMU_ROWS][KUI_VMU_GAME_CARD_KEY_BYTES]={{0}};
     unsigned file_counts[KUI_VMU_ROWS]={0};
-    int result=OK;unsigned counts[2]={0};
+    int result=OK;unsigned counts[2]={0};bool memoized=false;
     if(!image || !ids || !assignments || !titles || !candidates) {result=IO;goto done;}
+    /* Reuse otherwise idle scratch only inside each metadata walk. End the
+     * cache before looking at any card or starting independent reads. */
+    memoized=browse && kui_media_read_cache_begin(image,KUI_VMU_IMAGE_BYTES);
     if((result=assignments_load(assignments,cancel))) {
         snprintf(out->status.message,sizeof(out->status.message),"Cannot read game assignments; restore their backup");goto done;
     }
@@ -916,6 +1057,7 @@ int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_f
     result=directory_ids(ACTIVE_ROOT,'p',ids[0],&counts[0],cancel);
     if(!result) result=directory_ids(SNAPSHOT_ROOT,'v',ids[1],&counts[1],cancel);
     if(result) goto done;
+    if(memoized) {kui_media_read_cache_end();memoized=false;}
     out->total=counts[0]+counts[1];
     if(page>UINT_MAX/KUI_VMU_ROWS || (out->total && page*KUI_VMU_ROWS>=out->total)) {result=ARG;goto done;}
     unsigned start=page*KUI_VMU_ROWS,index=0,bad=0;
@@ -928,7 +1070,10 @@ int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_f
         snprintf(row->path,sizeof(row->path),"%s/%c%04u/card.vmd",kind?SNAPSHOT_ROOT:ACTIVE_ROOT,kind?'v':'p',id);
         char key[KUI_VMU_GAME_CARD_KEY_BYTES],legacy_label[16]={0};struct kui_vmu_image_summary summary;
         if(log) log("Virtual VMUs: reading %s",row->folder);
-        int r=read_admitted(row->path,image,row->identity,key,&summary,legacy_label,log,cancel);
+        int r;
+        if(!browse) r=read_admitted(row->path,image,row->identity,key,&summary,legacy_label,log,cancel);
+        else if(row->active) r=browse_active(row->path,image,row->identity,key,&summary,cancel);
+        else r=read_snapshot(row->path,image,row->identity,key,&summary,legacy_label,log,cancel,true);
         if(r==IO || r==STOP) {result=r;break;}
         if(r) {
             ++bad;snprintf(row->label,sizeof(row->label),"Unavailable card %c%04u",kind?'v':'p',id);
@@ -968,7 +1113,11 @@ int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_f
             snprintf(row->games,sizeof(row->games),"Stored snapshot; use Import saves to activate");
         } else if(!row->games[0]) snprintf(row->games,sizeof(row->games),"No game assignments");
     }
-    if(!result) result=titles_load(titles,cancel);
+    if(!result) {
+        memoized=browse && kui_media_read_cache_begin(image,KUI_VMU_IMAGE_BYTES);
+        result=titles_load(titles,cancel);
+        if(memoized) {kui_media_read_cache_end();memoized=false;}
+    }
     for(unsigned i=0;!result && i<out->count;i++) {
         struct kui_vmu_backup_entry *row=&out->entries[i];if(!row->readable) continue;
         char first[129]={0};unsigned id=path_pair(row->path);
@@ -1007,9 +1156,17 @@ int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_f
         else snprintf(out->status.message,sizeof(out->status.message),"%u cards; active game cards and stored snapshots",out->total);
     }
 done:
+    if(memoized) kui_media_read_cache_end();
     free(image);free(ids);free(assignments);free(titles);free(candidates);
     out->status.complete=true;out->status.passed=result==OK;out->status.stopped=result==STOP;
     if(result && !out->status.message[0]) snprintf(out->status.message,sizeof(out->status.message),"Virtual-card listing %s",result==STOP?"stopped":"could not be verified");
     if(result && result!=STOP) ++out->status.errors;
     return result;
+}
+
+int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel) {
+    return library_list(page,out,log,cancel,false);
+}
+int kui_vmu_library_browse(unsigned page,struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel) {
+    return library_list(page,out,log,cancel,true);
 }

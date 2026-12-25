@@ -232,10 +232,81 @@ static void direct_suffix_verified(const char *path) {
     printf("  Direct-family verified IP suffix; ordinary short tails retained: %s\n",path);
     free(original);free(p);
 }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.3), on an authored
+ * image: a 0x1800-byte prefix, then 0x800 bytes of zeros ending in the
+ * marker 0xDEADDEAD; one word of the prefix names the marker and one
+ * MOV.L @(disp,PC),R15 loads it. Each condition broken alone refuses. */
+enum { ZT_BYTES=0x2000u,ZT_PREFIX=0x1800u,ZT_WORD=0x100u,ZT_LOAD=0xc0u };
+static void zero_tail_image(uint8_t *p) {
+    memset(p,0,ZT_BYTES);
+    put32(p+ZT_BYTES-4u,UINT32_C(0xdeaddead));
+    put32(p+ZT_WORD,load+ZT_BYTES-4u);
+    put16(p+ZT_LOAD,(uint16_t)(0xdf00u|(ZT_WORD-((ZT_LOAD+4u)&~3u))/4u));
+}
+static bool zero_tail(const uint8_t *p,size_t prefix) {
+    return kui_vmu_native_program_zero_tail(p,ZT_BYTES,load,prefix);
+}
+static void zero_tail_tests(void) {
+    static uint8_t p[ZT_BYTES];
+    zero_tail_image(p);CHECK(zero_tail(p,ZT_PREFIX));
+    /* the arguments */
+    CHECK(!kui_vmu_native_program_zero_tail(NULL,ZT_BYTES,load,ZT_PREFIX));
+    CHECK(!kui_vmu_native_program_zero_tail(p,ZT_BYTES,load+2u,ZT_PREFIX));
+    CHECK(!zero_tail(p,0x2e0u));CHECK(!zero_tail(p,ZT_BYTES-32u));
+    /* a prefix not 32-byte aligned, though its bytes are zero */
+    CHECK(!zero_tail(p,ZT_PREFIX+4u));CHECK(!zero_tail(p,ZT_PREFIX-4u));
+    /* a nonzero byte of the tail; then no marker */
+    zero_tail_image(p);p[ZT_PREFIX+0x123u]=1u;CHECK(!zero_tail(p,ZT_PREFIX));
+    zero_tail_image(p);p[ZT_BYTES-1u]^=1u;CHECK(!zero_tail(p,ZT_PREFIX));
+    /* a P1, then a P2, word naming the tail; a P0 word passes */
+    zero_tail_image(p);put32(p+0x200u,load+ZT_PREFIX+0x100u);CHECK(!zero_tail(p,ZT_PREFIX));
+    zero_tail_image(p);put32(p+0x200u,(load|UINT32_C(0x20000000))+ZT_PREFIX+0x100u);
+    CHECK(!zero_tail(p,ZT_PREFIX));
+    zero_tail_image(p);put32(p+0x200u,(load&UINT32_C(0x1fffffff))+ZT_PREFIX+0x100u);
+    CHECK(zero_tail(p,ZT_PREFIX));
+    /* a second word naming the marker */
+    zero_tail_image(p);put32(p+0x204u,load+ZT_BYTES-4u);CHECK(!zero_tail(p,ZT_PREFIX));
+    /* the stack word read by MOVA, or loaded into R14; no load at all */
+    zero_tail_image(p);put16(p+ZT_LOAD,(uint16_t)(0xc700u|(u16(p+ZT_LOAD)&255u)));CHECK(!zero_tail(p,ZT_PREFIX));
+    zero_tail_image(p);put16(p+ZT_LOAD,(uint16_t)(0xde00u|(u16(p+ZT_LOAD)&255u)));CHECK(!zero_tail(p,ZT_PREFIX));
+    zero_tail_image(p);put16(p+ZT_LOAD,0u);CHECK(!zero_tail(p,ZT_PREFIX));
+    /* a BRA, a BF, a MOV.L and a MOV.W reaching the tail */
+    const struct {size_t at;uint16_t op;} reach[]={
+        {0x1700u,0xa0feu},{0x17f0u,0x8b7fu},{0x17f0u,0xd010u},{0x17f0u,0x9020u}};
+    for(unsigned i=0;i<sizeof(reach)/sizeof(reach[0]);i++) {
+        zero_tail_image(p);put16(p+reach[i].at,reach[i].op);CHECK(!zero_tail(p,ZT_PREFIX));
+    }
+    /* the same four kept inside the prefix pass */
+    const struct {size_t at;uint16_t op;} inside[]={
+        {0x1700u,0xa07du},{0x17f0u,0x8b01u},{0x17f0u,0xd001u},{0x17f0u,0x9001u}};
+    for(unsigned i=0;i<sizeof(inside)/sizeof(inside[0]);i++) {
+        zero_tail_image(p);put16(p+inside[i].at,inside[i].op);CHECK(zero_tail(p,ZT_PREFIX));
+    }
+    printf("  Zero tail: the authored image passes; each condition broken alone refuses\n");
+}
+/* An original at its prefix (spec 3.3; the four of round 1). */
+static void zero_tail_actual(const char *path,size_t prefix) {
+    FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));long length=ftell(f);
+    CHECK(length>=0x300 && length<=0xc00000);rewind(f);size_t n=(size_t)length;
+    uint8_t *p=malloc(n);CHECK(p);CHECK(fread(p,1,n,f)==n);CHECK(!fclose(f));
+    CHECK(kui_vmu_native_program_zero_tail(p,n,load,prefix));
+    printf("  Zero tail: %s source=%zu prefix=%zu\n",path,n,prefix);
+    free(p);
+}
+#endif
 int main(int argc,char **argv) {
-    scalar_tests();for(int i=1;i<argc;i++) {
+    scalar_tests();
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    zero_tail_tests();
+#endif
+    for(int i=1;i<argc;i++) {
         if(!strcmp(argv[i],"--direct-suffix")) {
             CHECK(i+1<argc);direct_suffix_verified(argv[++i]);
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+        } else if(!strcmp(argv[i],"--zero-tail")) {
+            CHECK(i+2<argc);const char *path=argv[++i];zero_tail_actual(path,(size_t)strtoul(argv[++i],NULL,0));
+#endif
         } else actual(argv[i]);
     }
     printf("Native program extent: %u checks passed\n",checks);return 0;

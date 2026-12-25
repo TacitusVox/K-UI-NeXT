@@ -1,0 +1,26 @@
+== the reader
+base (A1, 75805fbde542): stage.bin 367976 (.text 149616, .rodata 139524, .bss 517128), stage end 8CED8188 (163448 below 8CF00000); worker 52992; auxiliary 30656, front page 2236 of 4096; resident-sci 15868; low hook 320
+new: stage.bin 369016 (.text 150320, .rodata 139860, .bss 517128), stage end 8CED8588 (162424 below 8CF00000); worker 53056; auxiliary 30656, front page 2236 of 4096; resident-sci 15868; low hook 320
+  PASS stage.bin +1040 (at most 370,024 bytes: 369016)
+  PASS stage end 8CED8188 -> 8CED8588 (+1024)
+  PASS worker +64 (at most 53,184: 53056)
+  PASS aux unchanged (30656)
+  PASS front unchanged (2236)
+  PASS sci unchanged (15868)
+  PASS hook unchanged (320)
+== K-UI
+the merge 92923eef, build 92923eefe2c9: runtime.kui 3906204 bytes; .text 8C010000 to 8C21E1E0 (2154976 bytes), 7712 below 8C220000; .init at 8C220000
+  LOAD 8C010000 filesz 20E1E0 memsz 20E1E0 [.text]
+  LOAD 8C220000 filesz 1A8024 memsz 1A8024 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80A4 filesz 019B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+  payload 3906140 (288164 below 4 MiB), memory 8273892 (114716 below 8 MiB), CRC32 862ae09e
+new, build fdec3387be2a: runtime.kui 3906576 bytes; .text 8C010000 to 8C21E7A0 (2156448 bytes), 6240 below 8C220000; .init at 8C220000
+  LOAD 8C010000 filesz 20E7A0 memsz 20E7A0 [.text]
+  LOAD 8C220000 filesz 1A8198 memsz 1A8198 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C8218 filesz 019B8 memsz 42BF4C [.ctors .dtors .data .got .bss]
+  payload 3906512 (287792 below 4 MiB), memory 8274276 (114332 below 8 MiB), CRC32 61cf2061
+  PASS code +1472 over the merge (at most 2 KiB); +2016 over 24e67e824a4c (2,154,432)
+  PASS read-only and data (LOAD file sizes after .text) +372; runtime.kui +372
+  PASS the crossed layout kept: .init at 8C220000, code ends 8C21E7A0 below it, segments [.text] [.init .fini .rodata .eh_frame] [.ctors .dtors .data .got .bss] as the merge's; no second step
+  PASS payload under 4 MiB and memory under 8 MiB
+room: within every stop rule

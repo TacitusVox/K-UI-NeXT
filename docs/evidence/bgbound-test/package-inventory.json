@@ -1,0 +1,27 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Read-boundary timeline, Dead or Alive 2: one console launch (the control with a read timeline)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "Makefile.native-standalone-bgbound-test at a5d7b904 (record docs/bgbound-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-BOUNDS/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer and the read-boundary timeline: Makefile.native-standalone-bgbound-test BUILD_ID=a5d7b9047a5d",
+      "bytes": 74420,
+      "sha256": "51773d82429b5b8f422af957792f0f4ab7e3fc2f7291b5b21ef050e7d1dbaad2",
+      "build": "a5d7b9047a5d"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

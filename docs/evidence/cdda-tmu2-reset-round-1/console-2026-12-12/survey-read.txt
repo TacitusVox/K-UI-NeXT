@@ -1,0 +1,4 @@
+docs/evidence/cdda-tmu2-reset-round-1/console-2026-12-12/STREAM.TXT: ID 259D6E4C19B230B96349F191E714773B, 3 of 100 slots used
+slot 000: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build 5e4a7842d3c6; source 1; tracks 43, CD music tracks 39); cleared 8C2528E4-8CE00000 in 9 VB
+slot 001: report saved: T40207D 50 MAGFORCE RACING (build 5e4a7842d3c6; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 10 VB
+slot 002: report saved: T22903D 50 EOS (build 5e4a7842d3c6; source 1; tracks 11, CD music tracks 7); cleared 8C10B6A4-8CE00000 in 11 VB

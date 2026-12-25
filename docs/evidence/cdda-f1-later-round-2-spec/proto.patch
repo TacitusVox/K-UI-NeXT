@@ -1,0 +1,298 @@
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -352,6 +352,15 @@
+ $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+ $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
++# The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
++# for a second heap call and its launch check; admitted only for a reader
++# that publishes bit 24. K-UI withdraws them by
++# KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0, with no new reader. The reader's own
++# recipe sets KUI_NATIVE_HEAP_RESTART_CALL for its stage and entry.
++GUI_RESTART_CALL_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
++$(GUI_RESTART_CALL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
++$(GUI_RESTART_CALL_OBJECTS): Makefile.dc
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1
+ # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
+ # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
+ ifdef KUI_EXPERIMENTAL
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -134,6 +134,9 @@
+ # docs/cdda-h2-spec.md section 5 (fix H2-A): four programs that run their
+ # whole system start again; on the heap routine recipe.
+ TOY_HEAP_START ?= 0
++# docs/cdda-f1-later-round-2-spec.md 3.5 to 3.7: the call rows (Rippin'
++# Riders, Snow Surfers, Spec Ops II); stage and entry only.
++TOY_HEAP_CALL ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1246,6 +1249,24 @@
+ else ifneq ($(TOY_HEAP_START),0)
+ $(error TOY_HEAP_START must be 0 or 1)
+ endif
++ifeq ($(TOY_HEAP_CALL),1)
++# docs/cdda-f1-later-round-2-spec.md 3.5 to 3.7: three programs start their
++# pool again through a second slot of their own. The stage proves each call
++# row (0x5C) and points that slot at the heap restart handler, as UT's; the
++# entry publishes bit 24. The worker is unchanged. Built on F-1 later kinds
++# round 1's reader.
++ifneq ($(TOY_HEAP_START),1)
++$(error TOY_HEAP_CALL is built on H2-A's reader: it needs TOY_HEAP_START=1)
++endif
++ifneq ($(TOY_ZERO_TAIL),1)
++$(error TOY_HEAP_CALL is built on F-1 later kinds round 1's reader: it needs TOY_ZERO_TAIL=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
++$(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
++$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
++else ifneq ($(TOY_HEAP_CALL),0)
++$(error TOY_HEAP_CALL must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_V201),1)
+ # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
+ # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
+@@ -1418,7 +1439,7 @@
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -107,6 +107,16 @@
+ #ifndef KUI_NATIVE_ZERO_TAIL_ALLOWED
+ #define KUI_NATIVE_ZERO_TAIL_ALLOWED 0
+ #endif
++/* docs/cdda-f1-later-round-2-spec.md 3.6: bit 24 of the same word says the
++ * reader follows a listed game's second heap call: its stage points the
++ * game's second slot at the heap restart handler
++ * (KUI_NATIVE_HEAP_RESTART_CALL). It is not an exit family. */
++#define KUI_NATIVE_HEAP_RESTART_CALL_BIT 0x01000000
++/* K-UI withdraws the call rows by KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0 (its
++ * default; 1 for games_retail.o only), with no new reader. */
++#ifndef KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED
++#define KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0
++#endif
+ 
+ #ifndef __ASSEMBLER__
+ #include <stdbool.h>
+@@ -170,6 +180,13 @@
+     return KUI_NATIVE_ZERO_TAIL_ALLOWED && dual &&
+         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_ZERO_TAIL_BIT)!=0u;
+ }
++/* Whether K-UI may admit a listed second heap call
++ * (docs/cdda-f1-later-round-2-spec.md 3.4): the combined reader only, where
++ * it publishes bit 24. */
++static inline bool kui_native_heap_restart_call_allowed(const void *module,size_t bytes,bool dual) {
++    return KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED && dual &&
++        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_RESTART_CALL_BIT)!=0u;
++}
+ /* A record of family 12 or higher is for the combined reader only, where the
+  * module publishes that family's bit and K-UI knows the rule. Records of the
+  * families before them are not this function's to judge. */
+--- a/include/kui/native_heap_restart.h
++++ b/include/kui/native_heap_restart.h
+@@ -110,5 +110,34 @@
+  * jsr, the last ADD #-32,R5; ADD #32,R4 is in the delay slot. */
+ static const uint16_t kui_native_heap_start_r2[5]={0x20e9,0x3508,0x6403,0x1f03,0x75e0};
+ #endif
++#if KUI_NATIVE_HEAP_RESTART_CALL
++/* docs/cdda-f1-later-round-2-spec.md 3.5: Rippin' Riders U (MK-51010), Snow
++ * Surfers E (MK-5101050) and Spec Ops II E (T45004D 50) start their pool
++ * again through a second literal slot of their own, from one call in their
++ * own routine, as UT does without its data word. The stage points that slot
++ * at the handler. A row: size and SHA-256 as UT's; the startup slot; the
++ * second slot; the call's load of it into REG (3 or 0); its return, which is
++ * both of the block's returns; the word in the call's delay slot. Each row is
++ * also one of K-UI's reviewed rows (src/core/vmu_native_heap.c). */
++struct kui_native_heap_call_row {
++    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,load,pr,reg,delay;
++};
++static const struct kui_native_heap_call_row kui_native_heap_call_rows[3]={
++    /* Rippin' Riders (US, MK-51010) */
++    {1395392u,{0x91,0x52,0x6a,0x90,0x85,0x2e,0xb2,0x21,0x34,0x30,0x17,0x8c,0x21,0xd2,0xfd,0x91,
++          0xe1,0x89,0x4d,0xba,0x72,0x0e,0xaf,0x61,0xd3,0x5c,0xa7,0xc1,0x57,0x68,0x6b,0xfb},
++     UINT32_C(0x8c081938),UINT32_C(0x8c081a44),UINT32_C(0x8c0819e8),UINT32_C(0x8c0819f6),3u,0x7420u},
++    /* Snow Surfers (PAL, MK-5101050) */
++    {1396352u,{0x96,0xb6,0xc7,0x98,0x7f,0x1b,0x4d,0xb3,0xdc,0xbc,0x84,0x22,0x40,0xb2,0x95,0x32,
++          0x43,0x24,0xa2,0x64,0x4a,0x53,0x82,0x1b,0x8f,0x31,0x75,0xe8,0xe1,0x3b,0x61,0x55},
++     UINT32_C(0x8c081c78),UINT32_C(0x8c081d84),UINT32_C(0x8c081d28),UINT32_C(0x8c081d36),3u,0x7420u},
++    /* Spec Ops II: Omega Squad (PAL, T45004D 50) */
++    {1004180u,{0xc8,0x56,0x46,0x2f,0x6c,0xa3,0xc0,0xf4,0x19,0x7b,0x8b,0x6f,0xff,0xd0,0x3b,0xca,
++          0xe9,0x8a,0xef,0xfa,0xff,0x4a,0xf1,0xd3,0x34,0x59,0xf2,0x3d,0x94,0x6a,0xf1,0x3f},
++     UINT32_C(0x8c04f2f0),UINT32_C(0x8c04f3f0),UINT32_C(0x8c04f3ce),UINT32_C(0x8c04f3d4),0u,0x0009u},
++};
++/* The R3 form: the four instructions between its load and its JSR. */
++static const uint16_t kui_native_heap_call_r3[4]={0x3508,0x2f02,0x6403,0x75e0};
++#endif
+ #endif
+ #endif
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -160,6 +160,12 @@
+     const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
+ /* Whether an image is one of the listed ones (for K-UI's log line only). */
+ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
++#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
++/* docs/cdda-f1-later-round-2-spec.md 3.3: whether an image is one of the
++ * listed call rows, a reviewed second heap start with no data word below
++ * either slot. K-UI's launch check asks the reader's bit 24 for it. */
++bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes);
++#endif
+ /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
+  * the listed images (size and SHA-256), whose start-up call the ordinary
+  * proof above cannot read, a row names the call's load, its JSR and the
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -754,6 +754,23 @@
+         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
+         "Native reader: data-word proof");
+ #endif
++#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
++    /* A listed second heap call (docs/cdda-f1-later-round-2-spec.md 3.4),
++     * fresh or stored: only for a reader that publishes bit 24. Any other
++     * combined reader leaves the second slot to the initializer, whose entry
++     * it guards, so the game would stop at its second start: K-UI refuses
++     * before launch with today's sentence. */
++    if(dual && kui_vmu_native_heap_restart_call_image(work->resolution.driver.image_sha256,
++        work->resolution.driver.image_bytes)) {
++        if(!kui_native_heap_restart_call_allowed(package->data,package->info.payload_bytes,dual)) {
++            if(log)log("Native reader: the game starts its heap again through a second call; this reader does not follow it");
++            native_cache_standalone(boot,map,standalone);
++            result=NATIVE_CACHE_UNSUPPORTED;
++            goto finished;
++        }
++        if(log)log("Native reader: second heap call");
++    }
++#endif
+ #if KUI_NATIVE_LAYOUT_RULES
+     /* And for a layout a rule found, fresh or stored. */
+     if(log && layout_rule)log("Native reader: layout rule %s",
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1171,6 +1171,26 @@
+     {2611836u,{0x10,0x1b,0x81,0x46,0x42,0x33,0x01,0x9e,0x37,0xb4,0xe6,0xc4,0xc7,0xdd,0x5b,0x93,
+                0x23,0xc7,0xae,0xcf,0xd4,0x20,0x89,0xa4,0x54,0x4d,0x06,0xcc,0x32,0x3e,0x4d,0xa1},
+      UINT32_C(0x8c05b1fc),UINT32_C(0x8c05b1f8),UINT32_C(0x8c05b2a4),UINT32_C(0x8c05b2a0),UINT32_C(0x0cfdd000)},
++#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
++    /* The call rows (docs/cdda-f1-later-round-2-spec.md 3.2): the same
++     * second heap start with no data word below either slot (0 for both
++     * words and the value), so each call excuses no other word. The game
++     * calls the initializer once at start-up and once again, through the
++     * second slot, from its own routine. Each row is also in
++     * include/kui/native_heap_restart.h. */
++    /* Rippin' Riders (US, MK-51010) */
++    {1395392u,{0x91,0x52,0x6a,0x90,0x85,0x2e,0xb2,0x21,0x34,0x30,0x17,0x8c,0x21,0xd2,0xfd,0x91,
++          0xe1,0x89,0x4d,0xba,0x72,0x0e,0xaf,0x61,0xd3,0x5c,0xa7,0xc1,0x57,0x68,0x6b,0xfb},
++     UINT32_C(0x8c081938),0u,UINT32_C(0x8c081a44),0u,0u},
++    /* Snow Surfers (PAL, MK-5101050) */
++    {1396352u,{0x96,0xb6,0xc7,0x98,0x7f,0x1b,0x4d,0xb3,0xdc,0xbc,0x84,0x22,0x40,0xb2,0x95,0x32,
++          0x43,0x24,0xa2,0x64,0x4a,0x53,0x82,0x1b,0x8f,0x31,0x75,0xe8,0xe1,0x3b,0x61,0x55},
++     UINT32_C(0x8c081c78),0u,UINT32_C(0x8c081d84),0u,0u},
++    /* Spec Ops II: Omega Squad (PAL, T45004D 50) */
++    {1004180u,{0xc8,0x56,0x46,0x2f,0x6c,0xa3,0xc0,0xf4,0x19,0x7b,0x8b,0x6f,0xff,0xd0,0x3b,0xca,
++          0xe9,0x8a,0xef,0xfa,0xff,0x4a,0xf1,0xd3,0x34,0x59,0xf2,0x3d,0x94,0x6a,0xf1,0x3f},
++     UINT32_C(0x8c04f2f0),0u,UINT32_C(0x8c04f3f0),0u,0u},
++#endif
+ };
+ static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint32_t bytes) {
+     for(size_t i=0;i<sizeof(reviewed_reinits)/sizeof(reviewed_reinits[0]);i++)
+@@ -1181,11 +1201,25 @@
+ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes) {
+     return sha256 && reviewed_plan(sha256,image_bytes);
+ }
++#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
++bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes) {
++    const struct reviewed_reinit *plan=sha256?reviewed_plan(sha256,image_bytes):NULL;
++    return plan && !plan->data;
++}
++#endif
+ /* The slot holds the initializer and the word below it is the plan's data
+  * word, whose low halfword is exactly a load of the slot. */
+ static bool reviewed_slot(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_native_heap *found,
+     uint32_t slot,uint32_t data,uint32_t value,struct kui_vmu_native_heap *out) {
+     size_t at,word;
++#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
++    /* A call row's slot has no data word: only the initializer. */
++    if(!data) {
++        if(!index(slot,base,n,4u,&at) || phys(h32(p+at))!=phys(found->initializer)) return false;
++        *out=*found;out->initializer_slot=slot;out->initializer_target=h32(p+at);
++        return true;
++    }
++#endif
+     if(data!=slot-4u || !index(slot,base,n,4u,&at) || !index(data,base,n,4u,&word) ||
+        h32(p+word)!=value || phys(h32(p+at))!=phys(found->initializer)) return false;
+     uint16_t op=h16(p+word);
+--- a/src/loader/native_heap_restart_stage.inc
++++ b/src/loader/native_heap_restart_stage.inc
+@@ -110,6 +110,26 @@
+     return true;
+ }
+ #endif
++#if KUI_NATIVE_HEAP_RESTART_CALL
++/* docs/cdda-f1-later-round-2-spec.md 3.5, in RAM before any patch:
++ * native_restart_init_ok (the record's startup slot is the row's, the second
++ * slot holds the initializer, the initializer's six instructions); then the
++ * call: a long load into the row's register whose literal is the second
++ * slot; for R3 the four instructions between are kui_native_heap_call_r3's;
++ * JSR @ that register at the return - 4, with the row's word in its delay
++ * slot. */
++static bool native_call_ok(const struct kui_native_heap_call_row *c) {
++    if(!native_restart_init_ok(c->startup_slot,c->slot)) return false;
++    const uint32_t reg=c->reg,between=reg==3u?4u:0u;
++    const uint16_t op=native_restart_half(c->load);
++    if((reg!=0u && reg!=3u) || (op&0xff00u)!=(0xd000u|reg<<8) ||
++       native_restart_literal(c->load,op)!=c->slot || c->load+2u+2u*between!=c->pr-4u ||
++       native_restart_half(c->pr-4u)!=(0x400bu|reg<<8) || native_restart_half(c->pr-2u)!=c->delay) return false;
++    for(unsigned i=0;i<between;i++)
++        if(native_restart_half(c->load+2u+2u*i)!=kui_native_heap_call_r3[i]) return false;
++    return true;
++}
++#endif
+ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_native_passive_exports *e,
+     uint32_t dest,uint32_t bytes) {
+     native_restart_row=NULL;native_restart_slot=0u;
+@@ -148,6 +168,20 @@
+             if(native_driver.image_bytes==kui_native_heap_start_rows[i].bytes &&
+                !memcmp(native_driver.image_sha256,kui_native_heap_start_rows[i].sha256,32u))
+                 s=&kui_native_heap_start_rows[i];
++#if KUI_NATIVE_HEAP_RESTART_CALL
++        /* docs/cdda-f1-later-round-2-spec.md 3.5: a call row, for an image
++         * with no routine row and no start row. */
++        const struct kui_native_heap_call_row *c=NULL;
++        for(unsigned i=0;!r && !s && i<3u;i++)
++            if(native_driver.image_bytes==kui_native_heap_call_rows[i].bytes &&
++               !memcmp(native_driver.image_sha256,kui_native_heap_call_rows[i].sha256,32u))
++                c=&kui_native_heap_call_rows[i];
++        if(c) {
++            /* 0x5C: the call row's proof. Both returns are the row's. */
++            if(!native_call_ok(c)) native_report(9u,0x5cu);
++            slot=c->slot;pr=pr2=c->pr;
++        } else
++#endif
+         if(s) {
+             /* 0x5B: the start row's proof. Both returns are the row's. */
+             if(!native_start_ok(s)) native_report(9u,0x5bu);
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -231,7 +231,14 @@
+ #if KUI_NATIVE_ZERO_TAIL && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END)
+ #error "KUI_NATIVE_ZERO_TAIL is built on pd 1.07 round 3's reader (docs/cdda-f1-later-round-1-spec.md 3.6)"
+ #endif
+-#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
++#if KUI_NATIVE_HEAP_RESTART_CALL && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL)
++#error "KUI_NATIVE_HEAP_RESTART_CALL is built on F-1 later kinds round 1's reader (docs/cdda-f1-later-round-2-spec.md 3.6)"
++#endif
++#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_HEAP_RESTART_CALL
++    /* Bit 24 as well: the stage follows a listed game's second heap call
++     * (docs/cdda-f1-later-round-2-spec.md 3.6). The word is 0xFD0003FF. */
++    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT|KUI_NATIVE_HEAP_RESTART_CALL_BIT
++#elif KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
+     /* Bit 26 as well: the zero tail's record and the top window's reserve
+      * (docs/cdda-f1-later-round-1-spec.md 3.6). The word is 0xFC0003FF. */
+     .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT

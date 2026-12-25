@@ -1,0 +1,9 @@
+426 programs on the standard reader, 25 disc rows on their own readers; before and after
+results on the standard reader: {'READY': 203, 'UNSUPPORTED': 156, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15}
+results on their own readers: {'READY': 22, 'POOL_OVERLAP': 3}
+1 answers differ in any field: [('kit-d', '473-HDR-0050-YAMAZAKI')]
+Yamazaki, first launch: READY -> READY; record the same (c677a6f9b85cdd6d); taken from the card: False -> False
+Yamazaki, repeat launch: READY -> READY; record the same (c677a6f9b85cdd6d); taken from the card: True -> True
+fields that differ for Yamazaki: ['asked_digest', 'asked_digest', 'stored_key'] ; stored under d90bfc7f9ac1901d -> a456393feb820586
+PASS
+exit 0

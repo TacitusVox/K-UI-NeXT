@@ -1,0 +1,12 @@
+met     SCI4's SCI resident: code at most 10,388 bytes, and below today's 11,144                     10,356
+met     Free under the hook stack at least 760 bytes                                                 792
+met     BSS 3,176 bytes                                                                              3,176
+met     The layout gate's stack sum at most today's 1,108                                            976
+met     _capture at most 1,024 bytes and a leaf (the gate)                                           552 bytes, leaf True
+met     The control is Makefile.dc's module byte for byte, before and after the test builds          yes
+met     The Virtual VMU On test modules and stage 1's module rebuild to their recorded bytes         3 of 3 identical
+met     tests/run_sci3.sh: every comparison identical, every build's own checks pass                 10 identical, 0 differ; 14 pass, 0 fail
+met     tests/run_sci3_faults.sh: every fault caught                                                 77 of 77
+met     tests/test_retail_package.py passes, the new fixtures included                               Ran 32 tests
+met     Both K-UI builds' own checks admit the three packaged modules                                6 of 6
+(not in this folder) The reader-inputs digest after each commit: printed by each commit's check

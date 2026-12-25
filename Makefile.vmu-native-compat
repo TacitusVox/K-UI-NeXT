@@ -33,7 +33,7 @@ COMPAT_CACHE_HOST_SRC = src/core/vmu_native_program.c src/core/vmu_native_resolu
  src/core/vmu_native_layout.c src/core/vmu_native_heap.c src/core/vmu_native_exit.c \
  src/core/vmu_native_patch.c src/core/hash.c src/core/data.c
 
-.PHONY: compat-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-evolution-context-host-tests native-evolution-fault-host-tests
+.PHONY: compat-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-heap-b1-arena-host-tests native-evolution-context-host-tests native-evolution-fault-host-tests
 .PHONY: native-evolution-trace-host-tests native-evolution-trace-persistent-host-tests
 .PHONY: native-exception-capture-host-tests
 .PHONY: native-patch-pool-host-tests native-early-compact-host-tests native-allocator-stage-host-tests
@@ -73,6 +73,24 @@ native-exit-shape-host-tests:
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape
+	# docs/cdda-early-sdk-pd107-spec.md 3.5: the record forms with family 21.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_HEAP_V201=1 \
+	 -DKUI_NATIVE_PD107=1 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd107
+	# docs/cdda-cleopatra-study.md 1.4: the same with family 26.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD202_HOST_FLAGS) \
+	 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd202
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd202
+# docs/cdda-cleopatra-study.md 4.3, commit 1: the pd 2.02 record in the
+# reader's checks, and its refusal by the same reader without the switch.
+.PHONY: native-pd202-record-host-tests
+native-pd202-record-host-tests:
+	@mkdir -p $(BUILD)
+	for d in 1 0; do \
+	 $(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD202=$$d tests/test_vmu_native_pd202_record.c \
+	  src/core/vmu_native_cache.c $(COMPAT_CACHE_HOST_SRC) -o $(BUILD)/test-pd202-record-$$d && \
+	 ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-pd202-record-$$d || exit 1; \
+	done
 
 native-firmware-exit-host-tests:
 	@mkdir -p $(BUILD)
@@ -108,6 +126,23 @@ native-exception-capture-host-tests:
 
 .PHONY: native-controller-fast-host-tests
 .PHONY: native-cached-stack-host-tests
+# docs/cdda-early-sdk-spec.md 5, checks 6 and 7: family 4's live checks on
+# the production sources, and the submit hook's two tails in a linked worker
+# built with TOY_EARLY_SDK=1 (EARLY_SDK_WORKER=<build>/native-worker.elf).
+# The switches a pd 1.07 host build needs (docs/cdda-early-sdk-pd107-spec.md 3).
+PD107_HOST_FLAGS := -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_PD107=1
+# The switches a pd 2.02 host build needs (docs/cdda-cleopatra-study.md 4.2).
+PD202_HOST_FLAGS := $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD202=1
+.PHONY: native-early-sdk-host-tests
+native-early-sdk-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_VMU_EXPERIMENTAL=1 -DKUI_NATIVE_EARLY_SDK=1 \
+	 tests/test_vmu_native_early_sdk_live.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/test-early-sdk-live
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-early-sdk-live
+	$(if $(EARLY_SDK_WORKER),python3 tests/test_native_early_sdk_hook_tails.py '$(EARLY_SDK_WORKER)')
+	# docs/cdda-early-sdk-pd107-spec.md check 7: the same tail with pd 1.07's
+	# window, in a worker built with TOY_PD107=1 (PD107_WORKER=<build>/native-worker.elf).
+	$(if $(PD107_WORKER),python3 tests/test_native_pd107_hook_tail.py '$(PD107_WORKER)')
 native-cached-stack-host-tests:
 	@mkdir -p $(BUILD)
 	python3 tests/test_vmu_native_cached_stack.py
@@ -202,11 +237,27 @@ native-heap-arena-host-tests:
 	 -o $(BUILD)/test-arena-route
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-arena-route $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)',)
 
+# Round B1's arena table (docs/cdda-b1-build-spec.md 2). B1_STARTUPS, if given,
+# is a file of ID<TAB>PATH lines for its six programs, in place; HOTD2_STARTUP
+# and CACHE_STARTUPS must be refused.
+native-heap-b1-arena-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 tests/test_vmu_native_heap_b1_arena.c \
+	 src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena $(if $(B1_STARTUPS),'$(B1_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+
 native-lifetime-prepared-host-tests:
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_lifetime_prepared.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared
+	# docs/cdda-early-sdk-pd107-round-3-spec.md check 3: syMalloc 1.01's pool to 0D000020, refused and admitted.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/test_vmu_native_lifetime_prepared.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared-pd107
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_lifetime_prepared.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared-ramend
 
 # docs/cdda-unreal-round-3.md section 7: UT's free check copy against the canonical body.
 native-heap-restart-free-host-tests:
@@ -214,6 +265,13 @@ native-heap-restart-free-host-tests:
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/native_heap_restart/free_differential.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free
+	# docs/cdda-early-sdk-pd107-round-3-spec.md 3.6: the copy against the body with the RAM-end switch off and on.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/native_heap_restart/free_differential.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free-pd107
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/native_heap_restart/free_differential.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free-ramend
 
 native-lease-alias-host-tests:
 	@mkdir -p $(BUILD)
@@ -245,6 +303,20 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_HEAP_V201=1 tests/test_vmu_native_stage_bottom.c \
 	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-v201
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-v201
+	# docs/cdda-early-sdk-pd107-spec.md 3.4: both again with syMalloc 1.01's (7,4).
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/test_vmu_native_stage_placement.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-placement-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-placement-pd107 tests/fixtures/native-cache/ps2.nvr
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 $(PD107_HOST_FLAGS) tests/test_vmu_native_stage_bottom.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-pd107
+	# docs/cdda-early-sdk-pd107-round-3-spec.md check 3: both again with the RAM-end tolerance.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_stage_placement.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-placement-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-placement-ramend tests/fixtures/native-cache/ps2.nvr
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_stage_bottom.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-ramend
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_heap_bottom.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-bottom
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom
@@ -252,6 +324,8 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom-code
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 tests/test_vmu_native_heap_bottom_code.c -o $(BUILD)/test-heap-bottom-code-v201
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom-code-v201
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/test_vmu_native_heap_bottom_code.c -o $(BUILD)/test-heap-bottom-code-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom-code-pd107
 	python3 tests/test_vmu_native_heap_execution.py --build $(BUILD) \
 	 $(if $(STARTUP),--ps2 '$(STARTUP)',) $(if $(SKIES_STARTUP),--skies '$(SKIES_STARTUP)',) \
 	 $(if $(SA2_STARTUP),--sa2 '$(SA2_STARTUP)',) $(if $(GRANDIA2_STARTUP),--grandia2 '$(GRANDIA2_STARTUP)',) \
@@ -262,7 +336,7 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	 $(if $(EVOLUTION1_STARTUP),--evolution1 '$(EVOLUTION1_STARTUP)',) $(if $(EVOLUTION2_STARTUP),--evolution2 '$(EVOLUTION2_STARTUP)',) $(if $(JGR_STARTUP),--jgr '$(JGR_STARTUP)',)
 	python3 tests/test_vmu_native_stage_stack_artifact.py
 
-compat-host-tests: native-infile-buffers-host-tests native-program-host-tests native-crt-prearm-host-tests native-timer-registration-host-tests $(BUILD)/retail-maple-observe.kui persistent-host-tests passive-host-tests readonly-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-controller-fast-host-tests native-phase-host-tests native-cached-stack-host-tests
+compat-host-tests: native-infile-buffers-host-tests native-program-host-tests native-crt-prearm-host-tests native-timer-registration-host-tests $(BUILD)/retail-maple-observe.kui persistent-host-tests passive-host-tests readonly-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-heap-b1-arena-host-tests native-controller-fast-host-tests native-phase-host-tests native-cached-stack-host-tests
 	KUI_NATIVE_ARTIFACT_DIR=$(BUILD) python3 tests/test_vmu_native_prepared_artifact.py
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_mode.c src/core/vmu_native_mode.c -o $(BUILD)/test-mode
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-mode

@@ -1,0 +1,42 @@
+commit 70cec325e38a160c7cd8dc5684c3750e084c70c3; build 70cec325e38a; worktree changes: 0
+ok   check-gui-lines
+ok    main                                 4e7211537cff contained
+ok    claude/hopeful-franklin-iw92h9       74ed00002a31 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 70cec325e38a contains every active line of docs/gui-lines.json
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+{
+  "format": 1,
+  "build": "70cec325e38a",
+  "payload_bytes": 3866860,
+  "memory_bytes": 8234628,
+  "crc32": "2cda6d64"
+}
+ok   switch-flags
+1
+ok   new-strings
+3
+ok   stage-output
+ok   verify-gui
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+ok   exit-rules-make
+Exit rules: the host tests passed in each build state
+ok   launch-check
+Native launcher cache: 150093 checks passed
+ok   direct-table
+Direct start table: 92 checks passed; the row is found for its product, version, area, boot file name and size only; the launcher and target checks take exactly the row's CRC, size and hash
+ok   route-reader
+PASS CD music reader routes: 122 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+ok   installed-gui-build
+ok   installed-gui-package
+890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d  runtime.kui
+890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d  boot.kui
+27152435197c28ca1a1381a07a96c26d22523f8464ea0b5a2d8e3297b7bad7a1  SCRATCH/gui/wtI/runtime.kui
+27152435197c28ca1a1381a07a96c26d22523f8464ea0b5a2d8e3297b7bad7a1  /home/user/K-UI-NeXT/docs/evidence/cdda-bd-round/kui-runtime-1ea24df141e9.kui
+1ea24df141e9 rebuilt from its commit = delivered bytes
+-rw-r--r-- 1 root root 3866924 Dec 11 12:57 runtime.kui
+worktree changes after: 0
+done

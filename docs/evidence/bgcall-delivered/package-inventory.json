@@ -1,0 +1,20 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "The stand-alone New reader with SCI3, runs and the call rule, as distributed",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "resources/distribution/apps/games/retail-native-standalone.kui (tools/build_standalone_runs.py; record docs/bgcall-delivered.md)"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the distributed stand-alone New reader",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "build": "8ba142e721b5"
+    }
+  }
+}

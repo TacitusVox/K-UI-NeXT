@@ -1,0 +1,6 @@
+== at fb41effd: tests/test_vmu_native_heap_start_row.c with KUI_NATIVE_PD107=1 and without KUI_NATIVE_PD107_DISCOVERY (spec 4: line 2 refuses a family-7 row without the switch; not one of the runner's eight states)
+cc -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: line 2 refused a syMalloc 1.01 heap without its scan
+Start-up pool row: 245 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+rc=0

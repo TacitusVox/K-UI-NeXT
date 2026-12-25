@@ -13,6 +13,7 @@
 #include "kui/vmu_library.h"
 #include "kui/media.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -505,7 +506,7 @@ static void salt(uint8_t out[16],unsigned card) {
 static bool same_storage(struct operation *s,bool pin) {
     struct kui_vmu_sd_identity identity={0};
     const struct kui_volume *volume=kui_media_volume();
-    if(!kui_sd_vmu_profile_identity(&identity) || !identity.sectors || !volume || !volume->count)
+    if(!kui_storage_session_identity(&identity) || !identity.sectors || !volume || !volume->count)
         return fail(s,"Cannot verify the SCI SD card; restore it and retry");
     if(wizard.storage_pinned) {
         if(memcmp(identity.cid,wizard.storage.cid,sizeof(identity.cid)) ||
@@ -655,7 +656,7 @@ static bool use_card(struct operation *s,const struct kui_vmu_wizard_request *re
     unsigned pair=0;uint8_t identity[16]={0};
     if(ok) {
         const struct kui_volume *current=kui_media_volume();
-        ok=kui_sd_vmu_profile_identity(&storage) && storage.sectors && current && current->count;
+        ok=kui_storage_session_identity(&storage) && storage.sectors && current && current->count;
         if(ok) volume=*current;
         else fail(s,"Cannot verify the SD card holding this virtual VMU");
     } else fail(s,"Cannot open the SD card for this virtual VMU");
@@ -685,7 +686,7 @@ static bool use_card(struct operation *s,const struct kui_vmu_wizard_request *re
     }
     if(ok) {
         const struct kui_volume *current=kui_media_volume();
-        if(!kui_sd_vmu_profile_identity(&check) || memcmp(check.cid,storage.cid,16u) ||
+        if(!kui_storage_session_identity(&check) || memcmp(check.cid,storage.cid,16u) ||
            check.sectors!=storage.sectors || check.high_capacity!=storage.high_capacity ||
            !current || current->start!=volume.start || current->count!=volume.count)
             ok=fail(s,"SD card or partition changed while reading the virtual VMU");
@@ -948,6 +949,9 @@ static bool commit_shared(struct operation *s) {
     if(!work || !entries || !plans) {free(work);free(entries);free(plans);return fail(s,"Not enough memory to prepare imported cards");}
     counts();struct kui_vmu_game_card_choice choice={0};
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(ok && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!ok) fail(s,"Cannot open the SD card for the import");
     if(ok) ok=same_storage(s,true);
     struct kui_vmu_game_candidates_storage storage;candidates_storage(&storage);
@@ -1121,6 +1125,9 @@ static bool commit_import(struct operation *s) {
         free(work);free(entries);free(plans);free(image);return fail(s,"Not enough memory to prepare separate game cards");
     }
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(ok && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!ok) fail(s,"Cannot open the SD card for the import");
     if(ok) ok=same_storage(s,true);
     struct kui_vmu_game_candidates_storage storage;candidates_storage(&storage);

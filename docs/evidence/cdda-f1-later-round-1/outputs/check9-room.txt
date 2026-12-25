@@ -1,0 +1,36 @@
+== ramend-new (in wt-base)
+stage.bin 360328
+  .text      143536 at 8CE00060
+  .rodata    137956 at 8CE23120
+  .bss       517096 at 8CE57FA0
+  stage end 8CED6388
+native-worker.bin 52864
+bss begins ac10ce80; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10fa3c, aligned end ac10fa40, free to the stack 3588 bytes; placement reproduces the map: yes
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== zt-new (in wt-c5)
+stage.bin 361244
+  .text      144432 at 8CE00060
+  .rodata    137976 at 8CE234A0
+  .bss       517128 at 8CE58320
+  stage end 8CED6728
+native-worker.bin 52864
+bss begins ac10ce80; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10fa3c, aligned end ac10fa40, free to the stack 3588 bytes; placement reproduces the map: yes
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+stage.bin growth: 916 bytes (under the 1 KiB stop)
+native-worker.bin growth: 0 bytes; bytes differing: 20; label copies 2 and 2; with each label replaced: byte-identical (0)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes; 0)
+== K-UI (spec 3.11; stop rule: K-UI grows by more than 4 KiB or past its first segment's gap below 8C21E000)
+K-UI fb41effd8238: runtime.kui 3896312 bytes
+  text 3885184 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20cea0 memsz 0x20cea0
+  LOAD 0x8c21e000 filesz 0x1a7a00 memsz 0x1a7a00
+  LOAD 0x8c3c5a00 filesz 0x019b8 memsz 0x42bf44
+K-UI e3690f642191: runtime.kui 3896756 bytes
+  text 3886844 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20d3e0 memsz 0x20d3e0
+  LOAD 0x8c21e000 filesz 0x1a7b3c memsz 0x1a7b3c
+  LOAD 0x8c3c5bbc filesz 0x019b8 memsz 0x42bf48
+runtime.kui growth: 444 bytes; code (text) growth: 1660 bytes; the first segment grew 0x540, 0xc20 (3104) bytes still free below 8C21E000
+under the 4 KiB stop rule

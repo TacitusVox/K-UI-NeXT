@@ -1,0 +1,12 @@
+Why CONTROL's linked image differs beyond the label text (label-compare.txt: 43 read-only symbols 4 bytes lower).
+Every CONTROL object is the same before and after the merge but for the label bytes (objects-compare.txt). The
+linker merges equal string tails in the 4-aligned string section (ld attributes it to drive_controls.o: 0x675d9 bytes
+before, 0x675d5 after). The old label dc992ce6b025 ends in "25"; the new 4a668b1a8459 ends in "59". The standalone
+string "59" (3 bytes with its NUL, 4 with alignment) is in the old image's .rodata once and in the new image's
+not at all: it is now the tail of the label. So the string section is 4 bytes shorter and the read-only data after
+8C287659 sits 4 bytes lower; the code's literal words that name those addresses differ accordingly. The LOAD
+segments, sizes and runtime.kui's size are unchanged (the 4 bytes fall in the segment's padding).
+The new K-UI's 20 differing .text bytes are the label's own characters, which the compiler keeps as literal words
+in main-runtime.o (4d8a905e/aea2 against 58dc6829/31a2), at 8C030694..8C0306A3 and 8C030878..8C030887.
+Counts: python3 -I on the two .rodata sections (sh-elf-objcopy -O binary -j .rodata): b"\0" b"59" b"\0" occurs once in
+dc992ce6b025's image and 0 times in 4a668b1a8459's.

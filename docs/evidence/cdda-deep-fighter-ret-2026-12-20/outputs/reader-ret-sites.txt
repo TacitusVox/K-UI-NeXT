@@ -1,0 +1,72 @@
+commit 51494846b661bc776be3aea15eeb65718a85995c, recipe Makefile.native-standalone-ram-map-low, BUILD_ID 51494846b661
+toolchain: sh-elf-gcc (GCC) 15.2.0
+switches of the resident (from the make log):
+    -DKUI_ON_CONSOLE=1
+    -DKUI_RETAIL_LOW_RESIDENT=1
+    -DKUI_RETAIL_FAST_IO=1
+    -DKUI_GENERAL_SCI_RESUME_FIX=1
+    -DKUI_RETAIL_NATIVE_DISC_CHECK=1
+    -DKUI_RETAIL_NATIVE_DRIVE_STATE=1
+    -DKUI_RETAIL_NATIVE_HYBRID=1
+    -DKUI_NATIVE_READER_DIAGNOSTIC=1
+    -DKUI_NATIVE_REQUEST_TIMING=1
+    -DKUI_NATIVE_COOP_PUMP=1
+    -DKUI_NATIVE_IRQ_REARM=1
+    -DKUI_NATIVE_LOADER_TIMELINE=1
+    -DKUI_NATIVE_SDK_SCI_ROUTE=1
+    -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1
+    -DKUI_NATIVE_STANDALONE_READER=1
+    -DKUI_BUILD_ID='"51494846b661"'
+    -DKUI_NATIVE_STANDALONE_STRUCTURAL=1
+    -DKUI_NATIVE_STANDALONE_MAP128=1
+    -DKUI_NATIVE_RAM_MAP=1
+    -DKUI_NATIVE_RAM_MAP_LOW=1
+    -DKUI_RETAIL_TRANSPORT=1
+    -DKUI_RETAIL_ASYNC=1
+    -DKUI_RETAIL_GD_ASYNC=1
+    -DKUI_SCI_SD_NO_BLOCK=1
+    -DKUI_RETAIL_MANIFEST_SLOTS=128
+rebuilt module SHA-256   1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847
+delivered module SHA-256 1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847
+rebuilt = delivered: yes
+build string: ['BUILD 51494846b661']
+page title 'RET'    at 8C006EE4, used by: [('8C0058E0', 'loads it', '_kui_retail_menu_return+0x4')]
+page title 'GD STOP' at 8C006F08, used by: [('8C006976', 'loads it', '_kui_retail_resident_dispatch+0x176'), ('8C006B34', 'loads it', '_kui_retail_resident_dispatch+0x334'), ('8C006B5E', 'loads it', '_kui_retail_resident_dispatch+0x35e')]
+_kui_retail_menu_return  at 8C0058DC, referenced by: [('8C006E04', 'loads it', '_kui_retail_menu_hook+0x24')]
+_kui_retail_menu_hook    at 8C006DE0, referenced by: [('8C005B8C', 'loads it', '_kui_retail_resident_init+0x23a')]
+_native_reader_report    at 8C004484, referenced by: [('8C0058DC', 'loads it', '_kui_retail_menu_return+0x0'), ('8C006974', 'loads it', '_kui_retail_resident_dispatch+0x174'), ('8C006B32', 'loads it', '_kui_retail_resident_dispatch+0x332'), ('8C006B5C', 'loads it', '_kui_retail_resident_dispatch+0x35c')]
+menu hook listing (objdump):
+  8c006de0 <_kui_retail_menu_hook>:
+  8c006de0:	43 60       	mov	r4,r0
+  8c006de2:	01 88       	cmp/eq	#1,r0
+  8c006de4:	07 89       	bt	8c006df6 <_kui_retail_menu_hook+0x16>
+  8c006de6:	02 88       	cmp/eq	#2,r0
+  8c006de8:	01 8b       	bf	8c006dee <_kui_retail_menu_hook+0xe>
+  8c006dea:	0b 00       	rts
+  8c006dec:	00 e0       	mov	#0,r0
+  8c006dee:	07 d0       	mov.l	8c006e0c <_kui_retail_menu_hook+0x2c>,r0	! 8c007030 <_kui_retail_original_menu>
+  8c006df0:	02 60       	mov.l	@r0,r0
+  8c006df2:	2b 40       	jmp	@r0
+  8c006df4:	09 00       	nop
+  8c006df6:	02 00       	stc	sr,r0
+  8c006df8:	05 d1       	mov.l	8c006e10 <_kui_retail_menu_hook+0x30>,r1	! 100000f0
+  8c006dfa:	1b 20       	or	r1,r0
+  8c006dfc:	0e 40       	ldc	r0,sr
+  8c006dfe:	2a 05       	sts	pr,r5
+  8c006e00:	f3 66       	mov	r15,r6
+  8c006e02:	04 df       	mov.l	8c006e14 <_kui_retail_menu_hook+0x34>,r15	! 8c007ff0
+  8c006e04:	04 d0       	mov.l	8c006e18 <_kui_retail_menu_hook+0x38>,r0	! 8c0058dc <_kui_retail_menu_return>
+  8c006e06:	2b 40       	jmp	@r0
+  8c006e08:	09 00       	nop
+  8c006e0a:	09 00       	nop
+  8c006e0c:	30 70       	add	#48,r0
+  8c006e0e:	00 8c       	.word 0x8c00
+  8c006e10:	f0 00       	.word 0x00f0
+  8c006e12:	00 10       	mov.l	r0,@(0,r0)
+  8c006e14:	f0 7f       	add	#-16,r15
+  8c006e16:	00 8c       	.word 0x8c00
+  8c006e18:	dc 58       	mov.l	@(48,r13),r8
+  8c006e1a:	00 8c       	.word 0x8c00
+original firmware entry cell: _kui_retail_original_menu at 8C007030
+module: 74192 bytes; the resident image (12312 bytes) found once at module offset 0xf1b8: True
+NUL-delimited "RET" strings in the whole module: ['0x1209c']; inside the resident image: [True]

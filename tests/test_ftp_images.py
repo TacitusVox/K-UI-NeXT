@@ -177,6 +177,35 @@ def folders(f):
     print("PASS FTP folders: MKD, CWD, CDUP, XCWD, PWD, bad names", flush=True)
 
 
+def restart_markers(f, small):
+    # TYPE and PASV may come between REST and RETR. A successful resume
+    # must affect only this download, even on the same control connection.
+    assert f.sendcmd("REST 5").startswith("350")
+    assert download(f, "hello.txt") == small[5:]
+    assert download(f, "hello.txt") == small
+
+    # A missing file used to leave the marker armed for an unrelated RETR.
+    expect("550", lambda: download(f, "absent.bin", rest=5))
+    assert download(f, "hello.txt") == small
+    for command, code in (("RETR bad:name", "553"), ("RETR hello.txt", "425"),
+                          ("STOR /", "553"), ("NLST absent", "550"),
+                          ("REST abc", "501"), ("REST " + "1" * 1100, "500")):
+        f.sendcmd("REST 5")
+        expect(code, lambda: f.sendcmd(command))
+        assert download(f, "hello.txt") == small, command
+    f.sendcmd("REST 5")
+    assert f.sendcmd("ABOR").startswith("225")
+    assert download(f, "hello.txt") == small
+    f.sendcmd("REST 5")
+    f.sendcmd("REST 0")
+    assert download(f, "hello.txt") == small
+    f.set_pasv(False)
+    f.sendcmd("REST 4")
+    assert download(f, "hello.txt") == small[4:]
+    f.set_pasv(True)
+    print("PASS FTP one-shot download restart, failed attempts, replacement and abort", flush=True)
+
+
 def transfers(f, port, password, image_kind):
     random.seed(image_kind)
     small = b"hello, Dreamcast\n"
@@ -200,6 +229,7 @@ def transfers(f, port, password, image_kind):
     assert download(f, "Games/one.bin", rest=len(one)) == b""
     expect("554", lambda: download(f, "Games/one.bin", rest=len(one) + 1))
     expect("554", lambda: f.sendcmd("REST 5") and upload(f, "resume.bin", b"x"))
+    restart_markers(f, small)
     # Replacing a file: the new content, and no part file left behind.
     upload(f, "hello.txt", b"replaced\n")
     assert download(f, "hello.txt") == b"replaced\n"

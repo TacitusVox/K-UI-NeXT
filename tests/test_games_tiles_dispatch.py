@@ -89,6 +89,15 @@ int main(void) {
     for(unsigned i=1;i<KUI_GAMES_ROWS;i++) assert(!v.game_tile_covers[i]);
     /* The same entry is already published: done, unchanged, no rewrite. */
     assert(publish(0,KUI_GAMES_VIEW_GALLERY,0x2222) && games_tiles[0][0]==0x1111 && !games_tiles_changed);
+    /* Same representative path, different set or assignment. */
+    strcpy(shell.games_listing.entries[0].group,"set");
+    assert(!publish(0,KUI_GAMES_VIEW_GALLERY,0x2222));
+    v=snapshot();assert(!v.game_tile_covers[0]);
+    assert(publish(0,KUI_GAMES_VIEW_GALLERY,0x2222));
+    strcpy(shell.games_listing.entries[0].cover_path,"/kui/art.png");
+    assert(!publish(0,KUI_GAMES_VIEW_GALLERY,0x1111));
+    v=snapshot();assert(!v.game_tile_covers[0]);
+    assert(publish(0,KUI_GAMES_VIEW_GALLERY,0x1111));
     /* A new page: the stale slot blocks the worker until main releases it. */
     page(KUI_GAMES_VIEW_GALLERY,"B");
     assert(!publish(0,KUI_GAMES_VIEW_GALLERY,0x3333) && games_tiles[0][0]==0x1111);

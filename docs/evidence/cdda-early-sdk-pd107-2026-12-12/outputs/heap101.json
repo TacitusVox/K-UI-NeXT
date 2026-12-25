@@ -1,0 +1,1198 @@
+{
+ "near_misses": {},
+ "programs": {
+  "1107-T38802M-SEVENTH-CROSS": {
+   "allocate": "8c10a6e2",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102bc": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c010228",
+      "load": "8c01021c",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "420b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c01022c"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c773298",
+    "begin_copy_cell": "8c7732a0",
+    "bytes_cell": "8c77329c",
+    "cursor_cell": "8c773294",
+    "sentinel": "8c773274"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c773298",
+    "+14c": "8c7732a0",
+    "+150": "8c77329c",
+    "+154": "8c773274",
+    "+158": "8c773294"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c10a638",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1725088,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     16,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     32,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     8,
+     0
+    ],
+    "stub": [
+     3,
+     0
+    ]
+   },
+   "release": "8c10a79e",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c773294",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102bc"
+   ],
+   "start_order": {
+    "8c010228": {
+     "calls_before": [
+      "8c0b8060"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c13d198",
+     "routine_start": "8c01017e",
+     "table_set_before_call": "8c0b8060"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102bc": []
+   },
+   "windows": [
+    "8c10a638"
+   ]
+  },
+  "1315-T20801M-TETRIS-4D": {
+   "allocate": "8c03ce6e",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c010b1c": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c010a7e",
+      "load": "8c010a76",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "420b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c010a82"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c18efc4",
+    "begin_copy_cell": "8c18efcc",
+    "bytes_cell": "8c18efc8",
+    "cursor_cell": "8c18efc0",
+    "sentinel": "8c18efa0"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c18efc4",
+    "+14c": "8c18efcc",
+    "+150": "8c18efc8",
+    "+154": "8c18efa0",
+    "+158": "8c18efc0"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c03cdc4",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1045056,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     40,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     47,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c03cf2a",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c18efc0",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c010b1c"
+   ],
+   "start_order": {
+    "8c010a7e": {
+     "calls_before": [
+      "8c02a800"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c092920",
+     "routine_start": "8c010a1c",
+     "table_set_before_call": "8c02a800"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c010b1c": []
+   },
+   "windows": [
+    "8c03cdc4"
+   ]
+  },
+  "292-6107055-Dream-Passport": {
+   "allocate": "8c1ff9ca",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0753b8": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c0752e6",
+      "load": "8c0752e2",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "420b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c0752ea"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c374f5c",
+    "begin_copy_cell": "8c374f64",
+    "bytes_cell": "8c374f60",
+    "cursor_cell": "8c374f58",
+    "sentinel": "8c374f38"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c374f5c",
+    "+14c": "8c374f64",
+    "+150": "8c374f60",
+    "+154": "8c374f38",
+    "+158": "8c374f58"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c1ff920",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "0000",
+    "0000"
+   ],
+   "program_bytes": 2470816,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     14,
+     2
+    ],
+    "allocate_thunk": [
+     1,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     13,
+     3
+    ],
+    "release_thunk": [
+     2,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c1ffa86",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c374f58",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0753b8"
+   ],
+   "start_order": {
+    "8c0752e6": {
+     "calls_before": [
+      "8c20032c"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c2073c0",
+     "routine_start": "8c075278",
+     "table_set_before_call": "8c20032c"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0753b8": []
+   },
+   "windows": [
+    "8c1ff920"
+   ]
+  },
+  "502-HDR-0004-GODZILLA-GENERATIONS": {
+   "allocate": "8c0d1c1e",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c03563c": []
+   },
+   "cells": {
+    "begin_cell": "8c3643e4",
+    "begin_copy_cell": "8c3643ec",
+    "bytes_cell": "8c3643e8",
+    "cursor_cell": "8c3643e0",
+    "sentinel": "8c3643c0"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c3643e4",
+    "+14c": "8c3643ec",
+    "+150": "8c3643e8",
+    "+154": "8c3643c0",
+    "+158": "8c3643e0"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c0d1b74",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1354688,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     5,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     20,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     1,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c0d1cda",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c3643e0",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c03563c"
+   ],
+   "start_order": {
+    "8c01021e": {
+     "calls_before": [
+      "8c03c640"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c0e9a38",
+     "routine_start": "8c01017e",
+     "table_set_before_call": "8c03c640"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c03563c": [
+     {
+      "delay_slot": "6ef6",
+      "jmp": "8c0355d2",
+      "load": "8c0355d0",
+      "wrapper": "8c0355a0",
+      "wrapper_callers": [
+       "8c01021e"
+      ]
+     }
+    ]
+   },
+   "windows": [
+    "8c0d1b74"
+   ]
+  },
+  "583-T15001M-INCOMING": {
+   "allocate": "8c0a9b9e",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0604b8": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c060408",
+      "load": "8c060406",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "430b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c06040c"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8cac75e4",
+    "begin_copy_cell": "8cac75ec",
+    "bytes_cell": "8cac75e8",
+    "cursor_cell": "8cac75e0",
+    "sentinel": "8cac75c0"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8cac75e4",
+    "+14c": "8cac75ec",
+    "+150": "8cac75e8",
+    "+154": "8cac75c0",
+    "+158": "8cac75e0"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c0a9af4",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 740128,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     9,
+     2
+    ],
+    "allocate_thunk": [
+     1,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     10,
+     3
+    ],
+    "release_thunk": [
+     2,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c0a9c5a",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8cac75e0",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0604b8"
+   ],
+   "start_order": {
+    "8c060408": {
+     "calls_before": [
+      "8c05e444",
+      "8c063734",
+      "8c061ecc"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c0b466c",
+     "routine_start": "8c0602c0",
+     "table_set_before_call": "8c061ecc"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0604b8": []
+   },
+   "windows": [
+    "8c0a9af4"
+   ]
+  },
+  "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+   "allocate": "8c15e912",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0f48d4": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c0f481c",
+      "load": "8c0f4814",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "430b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c0f4820"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c44ce3c",
+    "begin_copy_cell": "8c44ce44",
+    "bytes_cell": "8c44ce40",
+    "cursor_cell": "8c44ce38",
+    "sentinel": "8c44ce18"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c44ce3c",
+    "+14c": "8c44ce44",
+    "+150": "8c44ce40",
+    "+154": "8c44ce18",
+    "+158": "8c44ce38"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c15e868",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "0000",
+    "0000"
+   ],
+   "program_bytes": 1678946,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     18,
+     2
+    ],
+    "allocate_thunk": [
+     1,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     20,
+     3
+    ],
+    "release_thunk": [
+     2,
+     0
+    ],
+    "stat": [
+     2,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c15e9ce",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c44ce38",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0f48d4"
+   ],
+   "start_order": {
+    "8c0f481c": {
+     "calls_before": [
+      "8c137d94"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c182594",
+     "routine_start": "8c0f47aa",
+     "table_set_before_call": "8c137d94"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0f48d4": []
+   },
+   "windows": [
+    "8c15e868"
+   ]
+  },
+  "868-T17001M-PENPEN-TRIICELON": {
+   "allocate": "8c0991e6",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102d4": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c01021e",
+      "load": "8c010212",
+      "not_admitted_in_48_bytes": [
+       "0002",
+       "400e",
+       "420b",
+       "655b",
+       "cbf0"
+      ],
+      "reg": 1,
+      "return_pr": "8c010222"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c1a771c",
+    "begin_copy_cell": "8c1a7724",
+    "bytes_cell": "8c1a7720",
+    "cursor_cell": "8c1a7718",
+    "sentinel": "8c1a76f8"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c1a771c",
+    "+14c": "8c1a7724",
+    "+150": "8c1a7720",
+    "+154": "8c1a76f8",
+    "+158": "8c1a7718"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c09913c",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 2017440,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     62,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     101,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c0992a2",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c1a7718",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102d4"
+   ],
+   "start_order": {
+    "8c01021e": {
+     "calls_before": [
+      "8c069760"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c0cf124",
+     "routine_start": "8c0101cc",
+     "table_set_before_call": "8c069760"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102d4": []
+   },
+   "windows": [
+    "8c09913c"
+   ]
+  },
+  "869-6107102-PENPEN-TRIAL-VERSION": {
+   "allocate": "8c098346",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102d4": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c01021e",
+      "load": "8c010212",
+      "not_admitted_in_48_bytes": [
+       "0002",
+       "400e",
+       "420b",
+       "655b",
+       "cbf0"
+      ],
+      "reg": 1,
+      "return_pr": "8c010222"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c1a687c",
+    "begin_copy_cell": "8c1a6884",
+    "bytes_cell": "8c1a6880",
+    "cursor_cell": "8c1a6878",
+    "sentinel": "8c1a6858"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c1a687c",
+    "+14c": "8c1a6884",
+    "+150": "8c1a6880",
+    "+154": "8c1a6858",
+    "+158": "8c1a6878"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c09829c",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 2013696,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     61,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     100,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c098402",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c1a6878",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102d4"
+   ],
+   "start_order": {
+    "8c01021e": {
+     "calls_before": [
+      "8c068cc0"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c0ce258",
+     "routine_start": "8c0101cc",
+     "table_set_before_call": "8c068cc0"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102d4": []
+   },
+   "windows": [
+    "8c09829c"
+   ]
+  },
+  "870-T17001M-PENPEN-TRIICELON": {
+   "allocate": "8c08d8a6",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102d4": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c01021a",
+      "load": "8c01020e",
+      "not_admitted_in_48_bytes": [
+       "0002",
+       "400e",
+       "420b",
+       "655b",
+       "cbf0"
+      ],
+      "reg": 1,
+      "return_pr": "8c01021e"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c19c034",
+    "begin_copy_cell": "8c19c03c",
+    "bytes_cell": "8c19c038",
+    "cursor_cell": "8c19c030",
+    "sentinel": "8c19c010"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c19c034",
+    "+14c": "8c19c03c",
+    "+150": "8c19c038",
+    "+154": "8c19c010",
+    "+158": "8c19c030"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c08d7fc",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1969424,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     59,
+     2
+    ],
+    "allocate_thunk": [
+     2,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     104,
+     3
+    ],
+    "release_thunk": [
+     3,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c08d962",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c19c030",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102d4"
+   ],
+   "start_order": {
+    "8c01021a": {
+     "calls_before": [
+      "8c062e00"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c0c319c",
+     "routine_start": "8c0101cc",
+     "table_set_before_call": "8c062e00"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102d4": []
+   },
+   "windows": [
+    "8c08d7fc"
+   ]
+  },
+  "940-6107109-PUYO4": {
+   "allocate": "8c114102",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102b8": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c01021e",
+      "load": "8c010212",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "420b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c010222"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c2b00a4",
+    "begin_copy_cell": "8c2b00ac",
+    "bytes_cell": "8c2b00a8",
+    "cursor_cell": "8c2b00a0",
+    "sentinel": "8c2b0080"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c2b00a4",
+    "+14c": "8c2b00ac",
+    "+150": "8c2b00a8",
+    "+154": "8c2b0080",
+    "+158": "8c2b00a0"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c114058",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1342880,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     29,
+     2
+    ],
+    "allocate_thunk": [
+     1,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     29,
+     3
+    ],
+    "release_thunk": [
+     2,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c1141be",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c2b00a0",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102b8"
+   ],
+   "start_order": {
+    "8c01021e": {
+     "calls_before": [
+      "8c09b740"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c1233e0",
+     "routine_start": "8c01017e",
+     "table_set_before_call": "8c09b740"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102b8": []
+   },
+   "windows": [
+    "8c114058"
+   ]
+  },
+  "941-HDR-0014-PUYOPUYO4": {
+   "allocate": "8c184ec2",
+   "allocate_mask_literal": "ff0f",
+   "allocate_thunk_bra_nop": true,
+   "calls": {
+    "8c0102b8": [
+     {
+      "delay_slot": "7420",
+      "jsr": "8c01021e",
+      "load": "8c010212",
+      "not_admitted_in_48_bytes": [
+       "400e",
+       "420b",
+       "cbf0"
+      ],
+      "reg": 2,
+      "return_pr": "8c010222"
+     }
+    ]
+   },
+   "cells": {
+    "begin_cell": "8c343d04",
+    "begin_copy_cell": "8c343d0c",
+    "bytes_cell": "8c343d08",
+    "cursor_cell": "8c343d00",
+    "sentinel": "8c343ce0"
+   },
+   "cells_reviewed_places": true,
+   "identity_literals": {
+    "+148": "8c343d04",
+    "+14c": "8c343d0c",
+    "+150": "8c343d08",
+    "+154": "8c343ce0",
+    "+158": "8c343d00"
+   },
+   "identity_literals_name_cells": true,
+   "initializer": "8c184e18",
+   "initializer_mod4": 0,
+   "module_differs_from_868_at": [],
+   "module_sha256": "f8965e5dba444db45fde2f8b3d9aaaca789d9262feefc8a7701a7af28ce050f3",
+   "pads": [
+    "ffff",
+    "ffff"
+   ],
+   "program_bytes": 1811552,
+   "references_words_and_bsr_bra": {
+    "allocate": [
+     28,
+     2
+    ],
+    "allocate_thunk": [
+     1,
+     0
+    ],
+    "initializer": [
+     1,
+     0
+    ],
+    "realloc": [
+     0,
+     0
+    ],
+    "release": [
+     36,
+     3
+    ],
+    "release_thunk": [
+     2,
+     0
+    ],
+    "stat": [
+     0,
+     0
+    ],
+    "stub": [
+     1,
+     0
+    ]
+   },
+   "release": "8c184f7e",
+   "release_after_head": "2448",
+   "release_cursor_literal": "8c343d00",
+   "release_head_v201_form": true,
+   "release_mask_literal": "ff0f",
+   "release_mod4": 2,
+   "release_thunk_bra_nop": true,
+   "slots": [
+    "8c0102b8"
+   ],
+   "start_order": {
+    "8c01021e": {
+     "calls_before": [
+      "8c0ed2a0"
+     ],
+     "calls_down": 1,
+     "routine_holding_window": "8c195e2c",
+     "routine_start": "8c01017e",
+     "table_set_before_call": "8c0ed2a0"
+    }
+   },
+   "stub_rts_nop": true,
+   "tail_jumps": {
+    "8c0102b8": []
+   },
+   "windows": [
+    "8c184e18"
+   ]
+  }
+ }
+}

@@ -1,0 +1,1143 @@
+{
+ "guest_ram_path": {
+  "instructions": 25,
+  "meaning": [
+   [
+    "refuse when",
+    "(bytes & bytes) == 0"
+   ],
+   [
+    "refuse when",
+    "not (((address and ffffff) or 8c000000) & (align add -1)) == 0"
+   ],
+   [
+    "refuse when",
+    "[s+24] cmp/hi ((address and ffffff) or 8c000000)"
+   ],
+   [
+    "refuse when",
+    "not [s+28] cmp/hi ((address and ffffff) or 8c000000)"
+   ],
+   [
+    "refuse when",
+    "not ([s+28] sub ((address and ffffff) or 8c000000)) cmp/hs bytes"
+   ],
+   [
+    "jump",
+    "[s+4]",
+    "[s+0]",
+    "((address and ffffff) or 8c000000)",
+    "bytes",
+    "writing"
+   ]
+  ],
+  "renaming": {
+   "r0": "r1",
+   "r2": "r0"
+  }
+ },
+ "ksm1": {
+  "descriptor": "8c10d158",
+  "entry": "8c10bd90",
+  "entry_relocated": true,
+  "fixed_low_addresses_relocated": false,
+  "relocations": 899,
+  "table": "8c10d104"
+ },
+ "memcpy": "loads then stores (add, bf.s, bra, bt.s, dt, mov, mov.b, mov.l, nop, or, rts, shlr2, tst); a self-copy writes each byte back unchanged",
+ "rebase_literals": [
+  "00FFFFFF -> 1FFFFFFF",
+  "8C000000 -> 80000000"
+ ],
+ "resident_functions_changed": [
+  "_guest",
+  "_kui_retail_gd_dispatch",
+  "_kui_retail_resident_dispatch",
+  "_write_out"
+ ],
+ "resident_functions_compared": 64,
+ "resident_indirect_calls": [
+  {
+   "at": "8c004890",
+   "function": "_byte",
+   "instruction": "jmp @r0",
+   "load": "mov.l @(16,r1),r0"
+  },
+  {
+   "at": "8c004a16",
+   "function": "_command",
+   "instruction": "jsr @r9",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c004a26",
+   "function": "_command",
+   "instruction": "jsr @r9",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c004a2e",
+   "function": "_command",
+   "instruction": "jsr @r9",
+   "load": "?"
+  },
+  {
+   "at": "8c004a86",
+   "function": "_command_ready",
+   "instruction": "jsr @r9",
+   "load": "mov.l @r15+,r9"
+  },
+  {
+   "at": "8c0054a4",
+   "function": "_deliver_work",
+   "instruction": "jsr @r14",
+   "load": "literal 8c004f84 _kui_sci_stream_poll"
+  },
+  {
+   "at": "8c0054c6",
+   "function": "_deliver_work",
+   "instruction": "jsr @r14",
+   "load": "?"
+  },
+  {
+   "at": "8c0054d4",
+   "function": "_deliver_work",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0078e8 __vmu_sd_lease_end"
+  },
+  {
+   "at": "8c005630",
+   "function": "_deliver_work",
+   "instruction": "jmp @r1",
+   "load": "tst r1,r1"
+  },
+  {
+   "at": "8c0079ba",
+   "function": "_finish",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c0079c0",
+   "function": "_finish",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004478 _kui_sci_sd_healthy"
+  },
+  {
+   "at": "8c007c02",
+   "function": "_finish",
+   "instruction": "jsr @r11",
+   "load": "literal 8c00481c _resume_meta"
+  },
+  {
+   "at": "8c007c0a",
+   "function": "_finish",
+   "instruction": "jsr @r11",
+   "load": "literal 8c00481c _resume_meta"
+  },
+  {
+   "at": "8c0041de",
+   "function": "_guest",
+   "instruction": "jmp @r0",
+   "load": "mov.l @(4,r4),r0"
+  },
+  {
+   "at": "8c00420c",
+   "function": "_guest",
+   "instruction": "jmp @r1",
+   "load": "mov.l @(4,r4),r1"
+  },
+  {
+   "at": "8c0070d4",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c0070e0",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r9",
+   "load": "literal 8c0048d0 _kui_sci_stream_busy"
+  },
+  {
+   "at": "8c0070f4",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005644 _deliver"
+  },
+  {
+   "at": "8c007118",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005664 _report"
+  },
+  {
+   "at": "8c00711c",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r9",
+   "load": "?"
+  },
+  {
+   "at": "8c007136",
+   "function": "_kui_retail_async_irq",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005388 _unhook"
+  },
+  {
+   "at": "8c006cf8",
+   "function": "_kui_retail_async_trace",
+   "instruction": "jsr @r0",
+   "load": "literal 8c005614 _native_readahead_visit"
+  },
+  {
+   "at": "8c0047a2",
+   "function": "_kui_retail_cursor_feed",
+   "instruction": "jsr @r1",
+   "load": "mov.l @(4,r8),r1"
+  },
+  {
+   "at": "8c0062ce",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00635e",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00637c",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r0",
+   "load": "mov.l @(8,r8),r0"
+  },
+  {
+   "at": "8c00643a",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r2",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c0064d6",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00656e",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r14",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00661a",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c006656",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r14",
+   "load": "literal 8c005d88 _memset"
+  },
+  {
+   "at": "8c0066e8",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r14",
+   "load": "?"
+  },
+  {
+   "at": "8c006710",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r14",
+   "load": "literal 8c00422c _msf"
+  },
+  {
+   "at": "8c006718",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r14",
+   "load": "literal 8c00422c _msf"
+  },
+  {
+   "at": "8c0068e8",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00699c",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r9",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c0069b4",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r9",
+   "load": "?"
+  },
+  {
+   "at": "8c006a0c",
+   "function": "_kui_retail_gd_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0041c0 _guest"
+  },
+  {
+   "at": "8c00582c",
+   "function": "_kui_retail_menu_return",
+   "instruction": "jsr @r1",
+   "load": "literal a0000000 "
+  },
+  {
+   "at": "8c00582c",
+   "function": "_kui_retail_native_async_loan_end",
+   "instruction": "jsr @r1",
+   "load": "literal a0000000 "
+  },
+  {
+   "at": "8c006d52",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r14",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c006d7a",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r9",
+   "load": "literal 8c005664 _report"
+  },
+  {
+   "at": "8c006d8e",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r14",
+   "load": "?"
+  },
+  {
+   "at": "8c006db6",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c005614 _native_readahead_visit"
+  },
+  {
+   "at": "8c006dd6",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005644 _deliver"
+  },
+  {
+   "at": "8c006dfa",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052d4 _sdk_sci_ready"
+  },
+  {
+   "at": "8c006e04",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00532c _hook"
+  },
+  {
+   "at": "8c006e64",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0048d0 _kui_sci_stream_busy"
+  },
+  {
+   "at": "8c006e70",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005388 _unhook"
+  },
+  {
+   "at": "8c006eaa",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005adc _kui_vmu_observe_low_failure"
+  },
+  {
+   "at": "8c006f44",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r14",
+   "load": "?"
+  },
+  {
+   "at": "8c006f7e",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c005d88 _memset"
+  },
+  {
+   "at": "8c006f94",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004498 _locate"
+  },
+  {
+   "at": "8c006fae",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005664 _report"
+  },
+  {
+   "at": "8c006fec",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c006ff4",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c006ffa",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004478 _kui_sci_sd_healthy"
+  },
+  {
+   "at": "8c007028",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00532c _hook"
+  },
+  {
+   "at": "8c00702e",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005644 _deliver"
+  },
+  {
+   "at": "8c0070d4",
+   "function": "_kui_retail_resident_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c00718e",
+   "function": "_kui_retail_sdk_sci_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c007198",
+   "function": "_kui_retail_sdk_sci_dispatch",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052d4 _sdk_sci_ready"
+  },
+  {
+   "at": "8c0071ac",
+   "function": "_kui_retail_sdk_sci_dispatch",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00532c _hook"
+  },
+  {
+   "at": "8c007314",
+   "function": "_kui_retail_sdk_sci_entry",
+   "instruction": "jsr @r0",
+   "load": "literal 8c00715c _kui_retail_sdk_sci_dispatch"
+  },
+  {
+   "at": "8c007342",
+   "function": "_kui_retail_sdk_sci_entry",
+   "instruction": "jmp @r0",
+   "load": "tst r0,r0"
+  },
+  {
+   "at": "8c00735a",
+   "function": "_kui_retail_sdk_sci_entry",
+   "instruction": "jmp @r1",
+   "load": "mov.l @r1,r1"
+  },
+  {
+   "at": "8c006b74",
+   "function": "_kui_sci_sd_release",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0042f4 _wait_flag"
+  },
+  {
+   "at": "8c004cae",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r10",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c004cc6",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r10",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c004dd2",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r13",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c004dfc",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r13",
+   "load": "?"
+  },
+  {
+   "at": "8c004ec4",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r11",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c004ed2",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jsr @r11",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c004fb4",
+   "function": "_kui_sci_stream_fetch",
+   "instruction": "jmp @r0",
+   "load": "literal 8c0078e8 __vmu_sd_lease_end"
+  },
+  {
+   "at": "8c004fb4",
+   "function": "_kui_sci_stream_poll",
+   "instruction": "jmp @r0",
+   "load": "literal 8c0078e8 __vmu_sd_lease_end"
+  },
+  {
+   "at": "8c005244",
+   "function": "_kui_sci_stream_stop",
+   "instruction": "jsr @r10",
+   "load": "literal 8c004f84 _kui_sci_stream_poll"
+  },
+  {
+   "at": "8c00525c",
+   "function": "_kui_sci_stream_stop",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0078e8 __vmu_sd_lease_end"
+  },
+  {
+   "at": "8c005dda",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r0",
+   "load": "literal 8c00402c _kui_vmu_native_background_stage_map_address"
+  },
+  {
+   "at": "8c005e1a",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r12",
+   "load": "literal 8c005d88 _memset"
+  },
+  {
+   "at": "8c005e5e",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r13",
+   "load": "literal 8c0060d8 _memcpy"
+  },
+  {
+   "at": "8c005ee8",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r12",
+   "load": "?"
+  },
+  {
+   "at": "8c005f14",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r13",
+   "load": "?"
+  },
+  {
+   "at": "8c005f1c",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r13",
+   "load": "?"
+  },
+  {
+   "at": "8c005f60",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r13",
+   "load": "?"
+  },
+  {
+   "at": "8c005f6c",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r13",
+   "load": "?"
+  },
+  {
+   "at": "8c005fce",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c005fd4",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c005fda",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c005fe8",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c005ff6",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c006010",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c00602a",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c006040",
+   "function": "_kui_vmu_native_background_init",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c00588e",
+   "function": "_kui_vmu_native_background_manifest_bind",
+   "instruction": "jsr @r0",
+   "load": "literal 8c00402c _kui_vmu_native_background_stage_map_address"
+  },
+  {
+   "at": "8c005912",
+   "function": "_kui_vmu_native_background_manifest_bind",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0048d0 _kui_sci_stream_busy"
+  },
+  {
+   "at": "8c005a84",
+   "function": "_kui_vmu_native_background_manifest_bind",
+   "instruction": "jsr @r9",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c005a94",
+   "function": "_kui_vmu_native_background_manifest_bind",
+   "instruction": "jsr @r9",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c005a9e",
+   "function": "_kui_vmu_native_background_manifest_bind",
+   "instruction": "jsr @r9",
+   "load": "literal 8c00404c _purge.lto_priv.0"
+  },
+  {
+   "at": "8c007444",
+   "function": "_kui_vmu_observe_heap_hook",
+   "instruction": "jsr @r3",
+   "load": "mov.l @r3,r3"
+  },
+  {
+   "at": "8c00748c",
+   "function": "_kui_vmu_observe_heap_hook",
+   "instruction": "jsr @r0",
+   "load": "tst r0,r0"
+  },
+  {
+   "at": "8c0074cc",
+   "function": "_kui_vmu_observe_heap_hook",
+   "instruction": "jmp @r0",
+   "load": "literal 8c007510 _kui_vmu_observe_return_hook"
+  },
+  {
+   "at": "8c005af2",
+   "function": "_kui_vmu_observe_low_failure",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004160 _native_resident_terminal"
+  },
+  {
+   "at": "8c005afc",
+   "function": "_kui_vmu_observe_low_failure",
+   "instruction": "jsr @r1",
+   "load": "mov.l @(40,r8),r1"
+  },
+  {
+   "at": "8c00751c",
+   "function": "_kui_vmu_observe_return_hook",
+   "instruction": "jmp @r0",
+   "load": "literal 8c005adc _kui_vmu_observe_low_failure"
+  },
+  {
+   "at": "8c007552",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004160 _native_resident_terminal"
+  },
+  {
+   "at": "8c007590",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c0075da",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052d4 _sdk_sci_ready"
+  },
+  {
+   "at": "8c0075e6",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r11",
+   "load": "literal 8c0048d0 _kui_sci_stream_busy"
+  },
+  {
+   "at": "8c0075f2",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "literal 8c00532c _hook"
+  },
+  {
+   "at": "8c007612",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "?"
+  },
+  {
+   "at": "8c007618",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005644 _deliver"
+  },
+  {
+   "at": "8c007626",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005664 _report"
+  },
+  {
+   "at": "8c00762a",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r11",
+   "load": "?"
+  },
+  {
+   "at": "8c007634",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005388 _unhook"
+  },
+  {
+   "at": "8c007654",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0052bc _native_loan_blocked"
+  },
+  {
+   "at": "8c0076e6",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c005614 _native_readahead_visit"
+  },
+  {
+   "at": "8c0076f2",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r12",
+   "load": "literal 8c0048d0 _kui_sci_stream_busy"
+  },
+  {
+   "at": "8c007754",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r1",
+   "load": "literal 8c005388 _unhook"
+  },
+  {
+   "at": "8c007764",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r12",
+   "load": "?"
+  },
+  {
+   "at": "8c0077f0",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0060d8 _memcpy"
+  },
+  {
+   "at": "8c007806",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r9",
+   "load": "literal 8c005734 _kui_retail_native_async_loan_end"
+  },
+  {
+   "at": "8c00784a",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c005214 _kui_sci_stream_stop"
+  },
+  {
+   "at": "8c007884",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r9",
+   "load": "?"
+  },
+  {
+   "at": "8c007896",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r10",
+   "load": "?"
+  },
+  {
+   "at": "8c0078aa",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r0",
+   "load": "literal 8c004478 _kui_sci_sd_healthy"
+  },
+  {
+   "at": "8c0078b2",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r10",
+   "load": "literal 8c006b54 _kui_sci_sd_release"
+  },
+  {
+   "at": "8c0078ba",
+   "function": "_kui_vmu_observe_sd_lease",
+   "instruction": "jsr @r10",
+   "load": "literal 8c006b54 _kui_sci_sd_release"
+  },
+  {
+   "at": "8c005d4e",
+   "function": "_native_background_map",
+   "instruction": "jmp @r0",
+   "load": "literal 8c004060 _map_guest"
+  },
+  {
+   "at": "8c005630",
+   "function": "_native_readahead_visit",
+   "instruction": "jmp @r1",
+   "load": "tst r1,r1"
+  },
+  {
+   "at": "8c0056a0",
+   "function": "_report",
+   "instruction": "jsr @r0",
+   "load": "literal 8c0073a2 ___udivsi3"
+  },
+  {
+   "at": "8c0048aa",
+   "function": "_select",
+   "instruction": "jmp @r2",
+   "load": "mov.l @(12,r1),r2"
+  },
+  {
+   "at": "8c004afe",
+   "function": "_stop_card",
+   "instruction": "jsr @r10",
+   "load": "literal 8c00489c _select"
+  },
+  {
+   "at": "8c004b3c",
+   "function": "_stop_card",
+   "instruction": "jsr @r10",
+   "load": "?"
+  },
+  {
+   "at": "8c004944",
+   "function": "_token",
+   "instruction": "jsr @r13",
+   "load": "literal 8c004880 _byte"
+  },
+  {
+   "at": "8c00497c",
+   "function": "_token",
+   "instruction": "jsr @r12",
+   "load": "literal 8c004478 _kui_sci_sd_healthy"
+  },
+  {
+   "at": "8c004988",
+   "function": "_token",
+   "instruction": "jsr @r12",
+   "load": "literal 8c004478 _kui_sci_sd_healthy"
+  },
+  {
+   "at": "8c0049d8",
+   "function": "_token",
+   "instruction": "jsr @r12",
+   "load": "?"
+  },
+  {
+   "at": "8c0043d4",
+   "function": "_transfer",
+   "instruction": "jsr @r11",
+   "load": "literal 8c0042f4 _wait_flag"
+  },
+  {
+   "at": "8c004404",
+   "function": "_transfer",
+   "instruction": "jsr @r11",
+   "load": "?"
+  },
+  {
+   "at": "8c004410",
+   "function": "_transfer",
+   "instruction": "jsr @r8",
+   "load": "literal 8c0042ac _reverse.lto_priv.0"
+  },
+  {
+   "at": "8c00441e",
+   "function": "_transfer",
+   "instruction": "jsr @r11",
+   "load": "?"
+  },
+  {
+   "at": "8c00442e",
+   "function": "_transfer",
+   "instruction": "jsr @r8",
+   "load": "?"
+  },
+  {
+   "at": "8c006138",
+   "function": "_write_out",
+   "instruction": "jsr @r0",
+   "load": "mov.l @(4,r1),r0"
+  }
+ ],
+ "sound_map": "frame-free; chain to 8c005cca (native_background_map) with R4..R7 unchanged",
+ "sound_map_exits": [
+  {
+   "r4": "r4",
+   "r5": "r5",
+   "r6": "r6",
+   "r7": "r7",
+   "target": "8c005cca"
+  },
+  {
+   "r4": "r5",
+   "r5": "r6",
+   "r6": "r7",
+   "r7": "r7",
+   "target": "8c10bbc0"
+  },
+  {
+   "r4": "r4",
+   "r5": "r5",
+   "r6": "r6",
+   "r7": "r7",
+   "target": "8c10bc5c"
+  }
+ ],
+ "stack": {
+  "base": {
+   "callbacks": [
+    "('build/snd-off/resident-sci.elf.ltrans0.o:byte', 'sci_stream.c:165:45', ('build/snd-off/resident-sci.elf.ltrans0.o:transfer',))",
+    "('build/snd-off/resident-sci.elf.ltrans0.o:guest', 'retail_gd.c:122:12', ('build/snd-off/resident-sci.elf.ltrans0.o:native_background_map',))",
+    "('build/snd-off/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed', 'retail_cursor.c:86:9', ('build/snd-off/resident-sci.elf.ltrans0.o:write_out',))",
+    "('build/snd-off/resident-sci.elf.ltrans0.o:native_readahead_visit', 'retail_async.c:1012:18', ('separately audited auxiliary stack',))",
+    "('build/snd-off/resident-sci.elf.ltrans0.o:select', 'sci_stream.c:166:37', ('build/snd-off/resident-sci.elf.ltrans0.o:select_card',))",
+    "('build/snd-off/resident-sci.elf.ltrans0.o:write_out', 'retail_async.c:754:20', ('build/snd-off/resident-sci.elf.ltrans0.o:native_background_map',))",
+    "('kui_retail_gd_dispatch', 'retail_gd.c:398:16', ('build/snd-off/resident-sci.elf.ltrans0.o:check_sectors',))"
+   ],
+   "escapes": [
+    [
+     "kui_retail_menu_return",
+     "retail_resident.c"
+    ],
+    [
+     "kui_vmu_observe_low_failure",
+     "vmu_native_background_resident.c"
+    ]
+   ],
+   "library_stack_bytes": 4,
+   "paths": {
+    "kui_retail_async_irq": {
+     "bytes": 232,
+     "path": [
+      "kui_retail_async_irq(20)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:write_out(16)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:native_background_map(8)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    },
+    "kui_retail_menu_return": {
+     "bytes": 4,
+     "path": [
+      "kui_retail_menu_return(4)"
+     ]
+    },
+    "kui_retail_resident_dispatch": {
+     "bytes": 212,
+     "path": [
+      "kui_retail_resident_dispatch(44)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:write_out(16)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:native_background_map(8)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    },
+    "kui_retail_sdk_sci_dispatch": {
+     "bytes": 200,
+     "path": [
+      "kui_retail_sdk_sci_dispatch(12)",
+      "kui_retail_async_irq(20)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:write_out(16)",
+      "build/snd-off/resident-sci.elf.ltrans0.o:native_background_map(8)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    }
+   },
+   "stack_bytes": 352,
+   "total_with_80_guard_and_margin": 316,
+   "worst_path_bytes": 232
+  },
+  "new": {
+   "callbacks": [
+    "('build/snd-new/resident-sci.elf.ltrans0.o:byte', 'sci_stream.c:165:45', ('build/snd-new/resident-sci.elf.ltrans0.o:transfer',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:guest', 'retail_gd.c:114:13', ('kui_native_gd_sound_map',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:guest', 'retail_gd.c:122:12', ('kui_native_gd_sound_map',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed', 'retail_cursor.c:86:9', ('build/snd-new/resident-sci.elf.ltrans0.o:write_out',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:native_readahead_visit', 'retail_async.c:1012:18', ('separately audited auxiliary stack',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:select', 'sci_stream.c:166:37', ('build/snd-new/resident-sci.elf.ltrans0.o:select_card',))",
+    "('build/snd-new/resident-sci.elf.ltrans0.o:write_out', 'retail_async.c:752:20', ('kui_native_gd_sound_map',))",
+    "('kui_native_gd_sound_map', 'native_gd_sound.c:168:56', ('build/snd-new/resident-sci.elf.ltrans0.o:native_background_map',))",
+    "('kui_retail_gd_dispatch', 'retail_gd.c:398:16', ('build/snd-new/resident-sci.elf.ltrans0.o:check_sectors',))"
+   ],
+   "escapes": [
+    [
+     "kui_retail_menu_return",
+     "retail_resident.c"
+    ],
+    [
+     "kui_vmu_observe_low_failure",
+     "vmu_native_background_resident.c"
+    ]
+   ],
+   "library_stack_bytes": 4,
+   "paths": {
+    "kui_retail_async_irq": {
+     "bytes": 240,
+     "path": [
+      "kui_retail_async_irq(20)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:write_out(16)",
+      "kui_native_gd_sound_map(0)",
+      "src/loader/native_gd_sound.c:sound_write(16)",
+      "kui_native_gd_sound_stop(0)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    },
+    "kui_retail_menu_return": {
+     "bytes": 4,
+     "path": [
+      "kui_retail_menu_return(4)"
+     ]
+    },
+    "kui_retail_resident_dispatch": {
+     "bytes": 220,
+     "path": [
+      "kui_retail_resident_dispatch(44)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:write_out(16)",
+      "kui_native_gd_sound_map(0)",
+      "src/loader/native_gd_sound.c:sound_write(16)",
+      "kui_native_gd_sound_stop(0)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    },
+    "kui_retail_sdk_sci_dispatch": {
+     "bytes": 208,
+     "path": [
+      "kui_retail_sdk_sci_dispatch(12)",
+      "kui_retail_async_irq(20)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver(8)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:deliver_work(40)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:kui_retail_cursor_feed(56)",
+      "build/snd-new/resident-sci.elf.ltrans0.o:write_out(16)",
+      "kui_native_gd_sound_map(0)",
+      "src/loader/native_gd_sound.c:sound_write(16)",
+      "kui_native_gd_sound_stop(0)",
+      "kui_vmu_observe_low_failure(40)"
+     ]
+    }
+   },
+   "paths_through_sound_map": [
+    "kui_retail_async_irq",
+    "kui_retail_resident_dispatch",
+    "kui_retail_sdk_sci_dispatch"
+   ],
+   "stack_bytes": 352,
+   "total_with_80_guard_and_margin": 324,
+   "worst_path_bytes": 240
+  }
+ },
+ "stage_bind": {
+  "bytes": 204,
+  "checks_resident_map": "8c005cca",
+  "header_first_region_offset": "0x11880",
+  "order": [
+   "_kui_vmu_native_relocate",
+   "_native_restart_bind",
+   "_native_gd_sound_bind",
+   "_kui_vmu_native_worker_call"
+  ],
+  "region_offset": "0x11880",
+  "slot_offset_from_payload": "0x11ba4"
+ },
+ "stop": {
+  "low_failure": "8c005adc",
+  "pr_on_page": "8c10bcf2 (sound_write+0x96, linked)",
+  "r8_cell": "0x534D0000 | reason",
+  "r9_cell": "the address",
+  "sound_write_frame": 16,
+  "stub": "8c10bbb4"
+ },
+ "write_out": {
+  "base": {
+   "map_r4": "load @r(ops)",
+   "map_r5": "arg r5 + destination",
+   "map_r6": "arg r7",
+   "map_r7": "const 1",
+   "memcpy": [
+    "map result",
+    "arg r6",
+    "arg r7"
+   ]
+  },
+  "new": {
+   "map_r4": "arg r6",
+   "map_r5": "arg r5 + destination",
+   "map_r6": "arg r7",
+   "map_r7": "const 1",
+   "memcpy": [
+    "map result",
+    "arg r6",
+    "arg r7"
+   ]
+  }
+ }
+}

@@ -1,0 +1,63 @@
+# Offsets in the reader region (kui_retail_async_region_type), source 8f3c7cac, from
+# offsets_tail.c appended to the low resident build form of src/loader/retail_async.c and
+# compiled with: sh-elf-gcc -m4-single-only -ml -O0 -w -S. Region at lease + 0x11880, P1;
+# with the lease at 8C366440 the region is 8C377CC0. Cross-checked against the resident:
+# check A reads +0x36C and +0x4AD (quotes.txt); kui_retail_gd_dispatch writes service+144
+# (diag.calls), +168 (diag.last_function) and +172 (diag.last_command).
+service                    800  0x320
+command                    848  0x350
+lba                        852  0x354
+count                      856  0x358
+destination                860  0x35C
+error                      876  0x36C
+pending                    880  0x370
+status                     936  0x3A8
+outputs                    916  0x394
+sector_bytes               840  0x348
+token                      844  0x34C
+diag                       944  0x3B0
+diag_calls                 944  0x3B0
+diag_requests              948  0x3B4
+diag_rejected              964  0x3C4
+diag_last_function         968  0x3C8
+diag_last_command          972  0x3CC
+diag_last_lba              976  0x3D0
+diag_last_count            980  0x3D4
+diag_last_destination      984  0x3D8
+diag_last_error            988  0x3DC
+diag_last_result           992  0x3E0
+engine                     576  0x240
+cursor                     640  0x280
+cursor_lba                 652  0x28C
+cursor_count               656  0x290
+cursor_done                664  0x298
+cursor_offset              668  0x29C
+cursor_track               672  0x2A0
+cursor_block               676  0x2A4
+cursor_run                 680  0x2A8
+e_token                    688  0x2B0
+e_failed                   704  0x2C0
+e_opened                   708  0x2C4
+e_retries                  712  0x2C8
+e_active                   700  0x2BC
+e_in_irq                   716  0x2CC
+e_loan                     756  0x2F4
+stream                    1124  0x464
+stream_state              1136  0x470
+stream_stats              1200  0x4B0
+toy_suite_active          1197  0x4AD
+port                      1244  0x4DC
+port_fault                1260  0x4EC
+port_acquired             1259  0x4EB
+card                       996  0x3E4
+sizeof region             1888  0x760
+sizeof stats                44  0x02C
+executing                  884  0x374
+initialized                888  0x378
+completed_bytes            872  0x368
+request_bytes              868  0x364
+stats_blocks              1200  0x4B0
+stats_starts              1208  0x4B8
+stats_overruns            1216  0x4C0
+stats_crc_errors          1220  0x4C4
+stats_token_errors        1224  0x4C8

@@ -1,0 +1,23 @@
+# tools/build_sci4_physical.py, run twice from one tree (HEAD f2f39f983023)
+
+run a: exit 0
+run b: exit 0
+
+revision f2f39f9830234735c9c13e7a6a94133dda125c0f (tool at f2f39f983023, tree clean)
+recorded source e79da8cee44d, built with label f8807cb16561; Main's VGA stage change 5032d31d211d
+parent  sha256 fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6  101072 bytes  build 5032d31d211d  payload 101008  CRC32 e6ec7b4d
+module  sha256 7639e0648484a33dfc66c3d938acd23f41c4e1ae43776456890f4e3909e726b1  100284 bytes  build f2f39f983023  payload 100220  CRC32 42695e18
+retained   resident-ide.bin   8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19
+retained   resident-scia.bin  fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b
+retained   resident-scif.bin  f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854
+exchanged  resident-sci.bin   e2da040b86605dba4c9d2be7e0cd2cd5d8728d5021df1fb64d3f2d7002b4a2ee (10352 bytes, build f2f39f983023); the parent's: 7f3228be6790fb56821df711c87b630e478ed1ba1be40463d6069a30ead120d5 (11140 bytes)
+in front of the residents: 56504 bytes; words that differ from the parent's: 2 sizes, 105 addresses
+layout gate, parent: stage 92816 to 0x8ce43c48; SCI resident 11140 bytes to 0x8c0077f4, stack 1108 of 1232 (42 frames); no SCI3 mark
+layout gate, module: stage 92028 to 0x8ce43928; SCI resident 10352 bytes to 0x8c0074e8, stack 976 of 1232 (33 frames); sci3 {"sci": {"sci4_capture": {"bytes": 552, "function": "_capture", "leaf": true}}}
+the three other residents and their stacks read the same in both: True
+
+Second run, file by file:
+  24 of 41 files identical, among them the module, every .bin, account.txt and qualification.json
+  3 build logs differ (the order of parallel commands)
+  10 .elf differ in their debug sections only: parent/resident-ide.elf, parent/resident-sci.elf, parent/resident-scia.elf, parent/resident-scif.elf, parent/stage.elf, sci4/resident-ide.elf, sci4/resident-sci.elf, sci4/resident-scia.elf, sci4/resident-scif.elf, sci4/stage.elf
+  4 .map differ in LTO's per-run names only: parent/resident-sci.map, parent/resident-scia.map, sci4/resident-sci.map, sci4/resident-scia.map

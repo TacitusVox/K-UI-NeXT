@@ -1,0 +1,533 @@
+# One line per program: class, CD music disc (4+ high-density audio tracks), region, product, title,
+# then the accesses that decided it: TCNT2 reads, TCOR2 writes, TSTR writes setting bit 2, TSTR writes with
+# a value not visible; each live/dead/undecided. Live reads name the first root reached.
+B -- E  T36813D 05     102 DALMATIANS                           ref B reach B TCNT2-read[8C044DCC:L] TCOR2-write[8C044DBC:L] TSTR-start[8C044CB2:L] TSTR-unknown[-] indexed[-] chain word@8C0BDA38>8C086E82>8C07CCD4>8C07969C>8C079646>8C0636E6
+A CD E  T-9706D-50     4WHEELTHUNDER                            ref A reach A TCNT2-read[8C0B900C:d 8C3881A4:d] TCOR2-write[8C0B8FFC:L 8C388194:d] TSTR-start[8C0B8EF2:L 8C388082:L] TSTR-unknown[-] indexed[-]
+A CD U  T-9708N        4WHEELTHUNDER                            ref A reach A TCNT2-read[8C0B8F4C:d 8C3880E4:d] TCOR2-write[8C0B8F3C:L 8C3880D4:d] TSTR-start[8C0B8E32:L 8C387FC2:L] TSTR-unknown[-] indexed[-]
+A -- J  T6807M         AERO DANCING I                           ref A reach A TCNT2-read[8C06CAB4:d] TCOR2-write[8C06CAA4:d] TSTR-start[8C06C99A:d] TSTR-unknown[-] indexed[-]
+A -- J  T6809M         AERO DANCING I/JIKAI-SAKU MADE MATEMASEN ref A reach A TCNT2-read[8C06CC54:d] TCOR2-write[8C06CC44:d] TSTR-start[8C06CB3A:d] TSTR-unknown[-] indexed[-]
+A CD J  T9502M         AIRFORCE DELTA                           ref A reach A TCNT2-read[8C1072FC:d] TCOR2-write[8C1072EC:d] TSTR-start[8C1071E2:d] TSTR-unknown[-] indexed[-]
+A CD U  T9501N         AIRFORCE DELTA                           ref A reach A TCNT2-read[8C1069DC:d] TCOR2-write[8C1069CC:d] TSTR-start[8C1068C2:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51171       ALIENFRONT ONLINE                        ref A reach A TCNT2-read[8C1EF468:d] TCOR2-write[8C1EF458:d] TSTR-start[8C1EF34E:d] TSTR-unknown[8C0D509A:L 8C0D50F6:d] indexed[-]
+A -- E  T15117N        ALONE IN THE DARK 4 - THE NEW NIGHTMARE  ref A reach A TCNT2-read[8C0A4D78:d] TCOR2-write[8C0A4D68:d] TSTR-start[8C0A4C5E:d] TSTR-unknown[-] indexed[-]
+A -- E  T15117N        ALONE IN THE DARK 4 - THE NEW NIGHTMARE  ref A reach A TCNT2-read[8C0A4D90:d] TCOR2-write[8C0A4D80:d] TSTR-start[8C0A4C76:d] TSTR-unknown[-] indexed[-]
+A -- U  T15117N        ALONE IN THE DARK - THE NEW NIGHTMARE    ref A reach A TCNT2-read[8C0A4DD0:d] TCOR2-write[8C0A4DC0:d] TSTR-start[8C0A4CB6:d] TSTR-unknown[-] indexed[-]
+A CD E  T40509D 50     AQUA GT                                  ref A reach A TCNT2-read[8C07B780:d] TCOR2-write[8C07B770:d] TSTR-start[8C07B666:d] TSTR-unknown[-] indexed[-]
+C -- E  T9708D  50     ARMY MEN SARGES HEROES                   ref C reach C TCNT2-read[8C0A8208:L] TCOR2-write[8C0A81F8:d] TSTR-start[8C0A80EE:L] TSTR-unknown[-] indexed[-] chain word@8C0473B6>8C03479A>8C03521C>8C033A7A>8C0233BC>8C038858
+C -- U  T-9715N        ARMY MEN SARGES HEROES                   ref C reach C TCNT2-read[8C0FBAD4:L] TCOR2-write[8C0FBAC4:d] TSTR-start[8C0FB9BA:L] TSTR-unknown[-] indexed[-] chain word@8C0BE538>8C031B36>8C072774
+C -- U  T-9715N        ARMY MEN SARGES HEROES                   ref C reach C TCNT2-read[8C0F9024:L] TCOR2-write[8C0F9014:d] TSTR-start[8C0F8F0A:L] TSTR-unknown[-] indexed[-] chain word@8C0BD9F0>8C031AE2>8C0723E0
+A CD J  T38702M        BAKURETSUMUTEKI BANGAIOH                 ref A reach A TCNT2-read[8C062BF4:d] TCOR2-write[8C062BE4:d] TSTR-start[8C062ADA:d] TSTR-unknown[-] indexed[-]
+A CD E  T7011D  50     BANGAI-O                                 ref A reach A TCNT2-read[8C063D34:d] TCOR2-write[8C063D24:d] TSTR-start[8C063C1A:d] TSTR-unknown[-] indexed[-]
+A CD U  T40217N        BANGAI-O                                 ref A reach A TCNT2-read[8C063D34:d] TCOR2-write[8C063D24:d] TSTR-start[8C063C1A:d] TSTR-unknown[-] indexed[-]
+A -- J  T41802M        BOKU DORAEMON                            ref A reach A TCNT2-read[8C05EB0C:d] TCOR2-write[8C05EAFC:d] TSTR-start[8C05E9F2:d] TSTR-unknown[-] indexed[-]
+A CD J  T41202M        BOKU NO TENNIS JINSEI                    ref A reach A TCNT2-read[8C119A18:d] TCOR2-write[8C119A08:d] TSTR-start[8C1198FE:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51010       RIPPIN' RIDERS                           ref A reach A TCNT2-read[8C0E75FC:d] TCOR2-write[8C0E75EC:d] TSTR-start[8C0E74E2:d] TSTR-unknown[-] indexed[-]
+C CD E  T22901D 50     ROADSTERS                                ref C reach C TCNT2-read[8C0B10E8:L] TCOR2-write[8C0B10D8:d] TSTR-start[8C0B0FCE:L] TSTR-unknown[-] indexed[-] chain word@8C0D3724>8C0100BE>8C0157A0>8C033C34
+C CD U  T22901N        ROADSTERS RC7                            ref C reach C TCNT2-read[8C0AAD68:L] TCOR2-write[8C0AAD58:d] TSTR-start[8C0AAC4E:L] TSTR-unknown[-] indexed[-] chain word@8C0CD3A4>8C0100BE>8C015620>8C032A74
+A -- J  T19508M        ROOMMATE ASAMI - OKUSAMA HA JYOSIKOUSEI  ref A reach A TCNT2-read[8C054B44:d] TCOR2-write[8C054B34:d] TSTR-start[8C054A2A:d] TSTR-unknown[-] indexed[-]
+A -- J  T19502M        ROOMMATENOVEL - YUKA SATO -              ref A reach A TCNT2-read[8C04FFA0:d] TCOR2-write[8C04FF90:d] TSTR-start[8C04FE86:d] TSTR-unknown[-] indexed[-]
+A -- J  T40001M        RUNE CASTER                              ref A reach A TCNT2-read[8C0B333C:d] TCOR2-write[8C0B332C:d] TSTR-start[8C0B3222:d] TSTR-unknown[-] indexed[-]
+A -- E  9D-0800-50     RUSH 2049                                ref A reach A TCNT2-read[8C0DA8AC:d] TCOR2-write[8C0DA89C:d] TSTR-start[8C0DA792:d] TSTR-unknown[-] indexed[-]
+U -- J  HDR-0126       SAKATUKUTOKUDAIGO                        ref B reach A TCNT2-read[8C01F7E8:r] TCOR2-write[8C01F7D8:r] TSTR-start[8C01F6CE:r] TSTR-unknown[-] indexed[-] (referenced-only gives B, reachable gives A)
+U -- J  HDR-0183       SAKATUKUTOKUDAIGO2                       ref B reach A TCNT2-read[8C01F7E8:r] TCOR2-write[8C01F7D8:r] TSTR-start[8C01F6CE:r] TSTR-unknown[-] indexed[-] (referenced-only gives B, reachable gives A)
+A -- E  T-9709D-50     SAN FRANCISCO RUSH 2049                  ref A reach A TCNT2-read[8C0D880C:d] TCOR2-write[8C0D87FC:d] TSTR-start[8C0D86F2:d] TSTR-unknown[-] indexed[-]
+A -- U  T-9707N        RUSH 2049                                ref A reach A TCNT2-read[8C0D89CC:d] TCOR2-write[8C0D89BC:d] TSTR-start[8C0D88B2:d] TSTR-unknown[-] indexed[-]
+A -- J  T45801M        PACHITTECHONMAGE                         ref A reach A TCNT2-read[8C027B88:d] TCOR2-write[8C027B60:d 8C027B7A:d] TSTR-start[8C027A56:d] TSTR-unknown[-] indexed[-]
+B CD E  MK-5108150     SEGA EXTREME SPORTS                      ref B reach B TCNT2-read[8C1B7D5C:L] TCOR2-write[8C1B7D4C:L] TSTR-start[8C1B7C42:L] TSTR-unknown[-] indexed[-] chain word@8C1D6DE6>8C07FF60>8C13A2DA>8C015554
+B CD J  HDR-0146       SEGA EXTREME SPORTS                      ref B reach B TCNT2-read[8C1C171C:L] TCOR2-write[8C1C170C:L] TSTR-start[8C1C1602:L] TSTR-unknown[-] indexed[-] chain word@8C1E07A2>8C09F49E>8C09903C>8C015698
+A CD E  MK-5105350     SEGAGT                                   ref A reach A TCNT2-read[8C14852C:d] TCOR2-write[8C14851C:d] TSTR-start[8C148412:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51053       SEGAGT                                   ref A reach A TCNT2-read[8C1433F8:d] TCOR2-write[8C1433E8:d] TSTR-start[8C1432DE:d] TSTR-unknown[-] indexed[-]
+A CD J  6107727        SEGAGT HOMOLOGATION SPECIAL TAIKENBAN    ref A reach A TCNT2-read[8C13E450:d] TCOR2-write[8C13E440:d] TSTR-start[8C13E336:d] TSTR-unknown[-] indexed[-]
+A CD J  HDR-0054       SEGAGT HOMOLOGATION SPECIAL              ref A reach A TCNT2-read[8C140EF0:d] TCOR2-write[8C140EE0:d] TSTR-start[8C140DD6:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51146       SEGA SMASH PACK VOLUME 1                 ref A reach A TCNT2-read[8C01F558:d] TCOR2-write[8C01F548:d] TSTR-start[8C01F43E:d] TSTR-unknown[-] indexed[-]
+C -- E  51031-50       SEGA WORLD WIDE SOCCER 2000              ref C reach C TCNT2-read[8C0F5F24:L] TCOR2-write[8C0F5F14:d] TSTR-start[8C0F5E0A:L] TSTR-unknown[-] indexed[-] chain word@8C0EDD06>8C08BC36>8C0825AE
+C -- E  51031-50       SEGA WORLD WIDE SOCCER 2000              ref C reach C TCNT2-read[8C0F5F64:L] TCOR2-write[8C0F5F54:d] TSTR-start[8C0F5E4A:L] TSTR-unknown[-] indexed[-] chain word@8C0EDD46>8C08BC36>8C0825AE
+C -- E  MK51083 50     SWWS 2000 EE                             ref C reach C TCNT2-read[8C10F1BC:L] TCOR2-write[8C10F1AC:d] TSTR-start[8C10F0A2:L] TSTR-unknown[-] indexed[-] chain word@8C14D304>8C05301A>8C08ACD2
+A -- J  6107747        RAYBLADE TRIAL1                          ref A reach A TCNT2-read[8C0908A4:d] TCOR2-write[8C090894:d] TSTR-start[8C09078A:d] TSTR-unknown[-] indexed[-]
+A -- J  T42201M        RAYBLADE                                 ref A reach A TCNT2-read[8C0C1A18:d] TCOR2-write[8C0C1A08:d] TSTR-start[8C0C18FE:d] TSTR-unknown[-] indexed[-]
+A CD J  T15003M        EXPENDABLE                               ref A reach A TCNT2-read[8C0B53EC:d] TCOR2-write[8C0B53DC:d] TSTR-start[8C0B52D2:d] TSTR-unknown[-] indexed[-]
+A CD J  T38805M        SENGOKUTURB FID                          ref A reach A TCNT2-read[8C02DA5C:d] TCOR2-write[8C02DA4C:d] TSTR-start[8C02D942:d] TSTR-unknown[-] indexed[-]
+A CD J  T38802M        SEVENTH CROSS                            ref A reach A TCNT2-read[8C10B31C:d] TCOR2-write[8C10B30C:d] TSTR-start[8C10B1FA:d] TSTR-unknown[-] indexed[-]
+A CD U  T41301N        SEVENTH CROSS EVOLUTION                  ref A reach A TCNT2-read[8C0EF708:d] TCOR2-write[8C0EF6F8:d] TSTR-start[8C0EF5EE:d] TSTR-unknown[-] indexed[-]
+A -- E  T8104D  58     SHADOWMAN                                ref A reach A TCNT2-read[8C18175C:d] TCOR2-write[8C18174C:L] TSTR-start[8C181642:L] TSTR-unknown[-] indexed[-]
+A -- E  T8104D  18     SHADOWMAN                                ref A reach A TCNT2-read[8C18107C:d] TCOR2-write[8C18106C:L] TSTR-start[8C180F62:L] TSTR-unknown[-] indexed[-]
+A -- U  T-8106N        SHADOWMAN                                ref A reach A TCNT2-read[8C18153C:d] TCOR2-write[8C18152C:L] TSTR-start[8C181422:L] TSTR-unknown[-] indexed[-]
+A -- U  T-8106N        SHADOWMAN                                ref A reach A TCNT2-read[8C180EBC:d] TCOR2-write[8C180EAC:L] TSTR-start[8C180DA2:L] TSTR-unknown[-] indexed[-]
+A -- E  MK-5105950     SHENMUE                                  ref A reach A TCNT2-read[-] TCOR2-write[8C14EBB4:r] TSTR-start[8C14EBC4:r] TSTR-unknown[8C1CF386:d 8C1CF3E2:d] indexed[-]
+B -- E  MK-5105950     SHENMUE                                  ref B reach B TCNT2-read[8C24C254:L] TCOR2-write[8C1D9C50:r 8C24C238:L] TSTR-start[8C1D9C60:r 8C24C244:L] TSTR-unknown[8C241076:d 8C2410D2:d] indexed[-] chain word@8C12148A>8C260C26
+A -- U  MK-51059       SHENMUE                                  ref A reach A TCNT2-read[-] TCOR2-write[8C14E5D4:r] TSTR-start[8C14E5E4:r] TSTR-unknown[8C1CD6F6:d 8C1CD752:d] indexed[-]
+B -- U  MK-51059       SHENMUE                                  ref B reach B TCNT2-read[8C2492B4:L] TCOR2-write[8C1D6C6C:r 8C249298:L] TSTR-start[8C1D6C7C:r 8C2492A4:L] TSTR-unknown[8C23DFF6:d 8C23E052:d] indexed[-] chain word@8C041A96>8C25D166
+A -- J  HDR-0016       SHENMUE                                  ref A reach A TCNT2-read[-] TCOR2-write[8C14E9E0:r] TSTR-start[8C14E9F0:r] TSTR-unknown[8C1CBF16:d 8C1CBF72:d] indexed[-]
+B -- J  HDR-0016       SHENMUE                                  ref B reach B TCNT2-read[8C25C934:L] TCOR2-write[8C1E1408:r 8C25C918:L] TSTR-start[8C1E1418:r 8C25C924:L] TSTR-unknown[8C2521B6:d 8C252212:d] indexed[-] chain word@8C137118>8C26377A>8C2634E8
+B -- J  HDR-0016       SHENMUE                                  ref B reach B TCNT2-read[8C25C9E4:L] TCOR2-write[8C1E14C4:r 8C25C9C8:L] TSTR-start[8C1E14D4:r 8C25C9D4:L] TSTR-unknown[8C252266:d 8C2522C2:d] indexed[-] chain word@8C1371D4>8C26382A>8C263598
+A -- E  MK-5118450     SHENMUE2 EU                              ref A reach A TCNT2-read[8C155EF2:d 8C155F76:d 8C1FA886:d] TCOR2-write[8C155EC8:d 8C1FA856:d] TSTR-start[8C155EDA:d 8C155F60:d 8C1FA6F0:d 8C1FA76E:d] TSTR-unknown[8C1FA3B2:L 8C1FA52A:d 8C1FA586:d 8C1FA5EC:d 8C1FA62E:r 8C1FA68E:r 8C1FA70C:d 8C1FA730:d 8C1FA760:d 8C1FA782:d 8C1FA7D0:d 8C1FA81A:d 8C1FA850:d] indexed[-]
+A -- J  HDR-0164       SHENMUE2                                 ref A reach A TCNT2-read[8C1558D2:d 8C155956:d 8C1F9686:d] TCOR2-write[8C1558A8:d 8C1F9656:d] TSTR-start[8C1558BA:d 8C155940:d 8C1F94F0:d 8C1F956E:d] TSTR-unknown[8C1F91B2:L 8C1F932A:d 8C1F9386:d 8C1F93EC:d 8C1F942E:r 8C1F948E:r 8C1F950C:d 8C1F9530:d 8C1F9560:d 8C1F9582:d 8C1F95D0:d 8C1F961A:d 8C1F9650:d] indexed[-]
+A CD J  T16601M        SHIN HONKAKU HANAFUDA                    ref A reach A TCNT2-read[8C079ED4:d] TCOR2-write[8C079EC4:d] TSTR-start[8C079DBA:d] TSTR-unknown[-] indexed[-]
+A CD J  6107134        SHUTOKOU BATTLE                          ref A reach A TCNT2-read[8C0A9DF8:d] TCOR2-write[8C0A9DE8:d] TSTR-start[8C0A9CDE:r] TSTR-unknown[-] indexed[-]
+A CD J  T30801M        SHUTOKOU BATTLE                          ref A reach A TCNT2-read[8C09F054:d] TCOR2-write[8C09F044:d] TSTR-start[8C09EF3A:L] TSTR-unknown[-] indexed[-]
+B -- E  T15104D 50     SLAVE ZERO                               ref B reach B TCNT2-read[8C136244:L] TCOR2-write[8C136234:L] TSTR-start[8C13612A:L] TSTR-unknown[-] indexed[-] chain word@8C152FA4>8C0100BE>8C013760>8C0387C2>8C03A814
+B -- U  T15106N        SLAVE ZERO                               ref B reach B TCNT2-read[8C135A84:L] TCOR2-write[8C135A74:L] TSTR-start[8C13596A:L] TSTR-unknown[-] indexed[-] chain word@8C1527E4>8C0100BE>8C013754>8C03863A>8C03A520
+B -- U  T15106N        SLAVE ZERO                               ref B reach B TCNT2-read[8C135C84:L] TCOR2-write[8C135C74:L] TSTR-start[8C135B6A:L] TSTR-unknown[-] indexed[-] chain word@8C1529E4>8C0100BE>8C013754>8C03863A>8C03A520
+A CD E  MK-5101050     SNOW SURFERS                             ref A reach A TCNT2-read[8C0E79BC:d] TCOR2-write[8C0E79AC:d] TSTR-start[8C0E78A2:d] TSTR-unknown[-] indexed[-]
+A -- E  T17726D 50     SOLDIER OF FORTUNE                       ref A reach A TCNT2-read[8C02C3C8:d] TCOR2-write[8C02C3B8:d] TSTR-start[8C02C2AE:d] TSTR-unknown[-] indexed[-]
+A CD E  T41401D 50     SOUL FIGHTER                             ref A reach A TCNT2-read[8C08202C:d] TCOR2-write[8C08201C:d] TSTR-start[8C081F12:d] TSTR-unknown[-] indexed[-]
+A CD U  T41401N        SOUL FIGHTER                             ref A reach A TCNT2-read[8C08184C:d] TCOR2-write[8C08183C:d] TSTR-start[8C081732:d] TSTR-unknown[-] indexed[-]
+A CD E  T-8112D-50     SOUTH PARK RALLY                         ref A reach A TCNT2-read[8C013A6C:d] TCOR2-write[8C013A5C:r] TSTR-start[8C013952:r] TSTR-unknown[-] indexed[-]
+A CD U  T-8116N        SOUTH PARK RALLY                         ref A reach A TCNT2-read[8C013A6C:d] TCOR2-write[8C013A5C:r] TSTR-start[8C013952:r] TSTR-unknown[-] indexed[-]
+A -- J  6107368        SPACECHANNEL5                            ref A reach A TCNT2-read[8C03801C:d] TCOR2-write[8C03800C:d] TSTR-start[8C037F02:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0029       SPACECHANNEL5                            ref A reach A TCNT2-read[8C049668:d] TCOR2-write[8C049658:d] TSTR-start[8C04954E:d] TSTR-unknown[-] indexed[-]
+A CD E  T45004D 50     SPEC OPS2: OMEGA SQUAD                   ref A reach A TCNT2-read[8C0CBA24:d] TCOR2-write[8C0CBA14:L] TSTR-start[8C0CB90A:L] TSTR-unknown[-] indexed[-]
+U CD U  T41704N        SPECOPS OMEGA SQUAD                      ref B reach A TCNT2-read[8C093C8C:r] TCOR2-write[8C093C7C:L] TSTR-start[8C093B72:L] TSTR-unknown[-] indexed[-] (referenced-only gives B, reachable gives A)
+A CD E  T17702D 50     SPEED DEVILS                             ref A reach A TCNT2-read[8C0E146C:d] TCOR2-write[8C0E145C:d] TSTR-start[8C0E1352:d] TSTR-unknown[8C0A3C8E:L] indexed[-]
+A CD J  T17702M        SPEED DEVILS                             ref A reach A TCNT2-read[8C0E10A0:d] TCOR2-write[8C0E1090:d] TSTR-start[8C0E0F86:d] TSTR-unknown[8C0A39AE:L] indexed[-]
+A CD U  T17702N        SPEED DEVILS                             ref A reach A TCNT2-read[8C0E1020:d] TCOR2-write[8C0E1010:d] TSTR-start[8C0E0F06:d] TSTR-unknown[8C0A3A8E:L] indexed[-]
+A CD E  T17713D 50     SPEED DEVILS ONLINE                      ref A reach A TCNT2-read[8C04C340:d] TCOR2-write[8C04C330:d] TSTR-start[8C04C226:d] TSTR-unknown[-] indexed[-]
+C -- E  T13008N        SPIDER-MAN                               ref C reach C TCNT2-read[8C0474AC:L] TCOR2-write[8C04749C:d] TSTR-start[8C047392:L] TSTR-unknown[-] indexed[-] chain word@8C284820>8C062D62>8C06287C>8C0B1DA2
+C -- U  T13008N        SPIDER-MAN                               ref C reach C TCNT2-read[8C0474AC:L] TCOR2-write[8C04749C:d] TSTR-start[8C047392:L] TSTR-unknown[-] indexed[-] chain word@8C283DA0>8C062B48>8C0B1702
+A CD J  6107181        STAR GLADIATOR 2                         ref A reach A TCNT2-read[8C8C6238:d] TCOR2-write[8C8C6228:d] TSTR-start[8C8C611E:d] TSTR-unknown[-] indexed[-]
+A CD J  T1204M         STAR GLADIATOR 2                         ref A reach A TCNT2-read[8C8C6338:d] TCOR2-write[8C8C6328:d] TSTR-start[8C8C621E:d] TSTR-unknown[-] indexed[-]
+A CD E  T13010D 05     STAR WARS:DEMOLITION                     ref A reach A TCNT2-read[8C02D344:d] TCOR2-write[8C02D334:L] TSTR-start[8C02D22A:L] TSTR-unknown[-] indexed[-]
+A CD U  T23003N        STAR WARS DEMOLITION                     ref A reach A TCNT2-read[8C02D344:d] TCOR2-write[8C02D334:L] TSTR-start[8C02D22A:L] TSTR-unknown[-] indexed[-]
+A -- E  T23002D        STAR WARS EPISODE ONE JEDI POWER BATTLES ref A reach A TCNT2-read[8C045250:d] TCOR2-write[8C045240:d] TSTR-start[8C045136:L] TSTR-unknown[8C0DC8B4:d 8C0DC8C2:d] indexed[-]
+A -- U  T23002N        STAR WARS EPISODE ONE JEDI POWER BATTLES ref A reach A TCNT2-read[8C045250:d] TCOR2-write[8C045240:d] TSTR-start[8C045136:L] TSTR-unknown[8C0DCB54:d 8C0DCB62:d] indexed[-]
+A -- E  T23001D 50     STAR WARS: EPISODE 1 RACER               ref A reach A TCNT2-read[8C0BE164:d] TCOR2-write[8C0BE154:L] TSTR-start[8C0BE04A:L] TSTR-unknown[-] indexed[-]
+A -- U  T23001N        STAR WARS EPISODE 1 RACER                ref A reach A TCNT2-read[8C0D05A4:d] TCOR2-write[8C0D0594:L] TSTR-start[8C0D048A:L] TSTR-unknown[-] indexed[-]
+A -- J  T44406M        CARDOFDESTINY                            ref A reach A TCNT2-read[8C02E630:d] TCOR2-write[8C02E608:d 8C02E622:d] TSTR-start[8C02E4FE:d] TSTR-unknown[-] indexed[-]
+A -- U  T15111N        STRIKER PRO 2000                         ref A reach A TCNT2-read[8C023CE8:d] TCOR2-write[8C023CD8:d] TSTR-start[8C023BCE:d] TSTR-unknown[-] indexed[-]
+A CD E  T22904D 50     STUNT GP                                 ref A reach A TCNT2-read[8C0B5128:d] TCOR2-write[8C0B5118:d] TSTR-start[8C0B500E:d] TSTR-unknown[-] indexed[-]
+A -- J  T15006M        SUPER EURO SOCCER 2000                   ref A reach A TCNT2-read[8C076424:d] TCOR2-write[8C076414:d] TSTR-start[8C07630A:d] TSTR-unknown[-] indexed[-]
+A CD J  HDR-0013       SUPER SPEED RACING                       ref A reach A TCNT2-read[8C091B3C:d] TCOR2-write[8C091B2C:d] TSTR-start[8C091A22:d] TSTR-unknown[-] indexed[-]
+A -- E  T17721D 50     SURF ROCKET RACERS                       ref A reach A TCNT2-read[8C13BCD4:d] TCOR2-write[8C13BCC4:d] TSTR-start[8C13BBBA:d] TSTR-unknown[-] indexed[-]
+A -- U  T40216N        SURF ROCKET RACERS                       ref A reach A TCNT2-read[8C13BC54:d] TCOR2-write[8C13BC44:d] TSTR-start[8C13BB3A:d] TSTR-unknown[-] indexed[-]
+A CD E  T17703D 50     SUZUKI ALSTARE EXTREME RACING            ref A reach A TCNT2-read[8C0E3C4C:d] TCOR2-write[8C0E3C3C:d] TSTR-start[8C0E3B32:d] TSTR-unknown[-] indexed[-]
+A CD U  T17703N        SUZUKI ALSTARE EXTREME RACING            ref A reach A TCNT2-read[8C0E3E2C:d] TCOR2-write[8C0E3E1C:d] TSTR-start[8C0E3D12:d] TSTR-unknown[-] indexed[-]
+D -- E  T36808D 03     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF28:L] TCOR2-write[8C15FF18:d] TSTR-start[8C15FE0E:d] TSTR-unknown[-] indexed[-] chain word@8C0AB578>8C0AB7C4>8C0AD94C>8C053FEA>8C1283AC>8C129448>8C1295DA>8C129632>8C128A62
+D -- E  T36808D 05     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF28:L] TCOR2-write[8C15FF18:d] TSTR-start[8C15FE0E:d] TSTR-unknown[-] indexed[-] chain word@8C0AB578>8C0AB7C4>8C0AD94C>8C053FEA>8C1283AC>8C129448>8C1295DA>8C129632>8C128A62
+D -- E  T36808D 09     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF68:L] TCOR2-write[8C15FF58:d] TSTR-start[8C15FE4E:d] TSTR-unknown[-] indexed[-] chain word@8C15ABDA>8C128BC2
+D -- E  T36808D 18     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF68:L] TCOR2-write[8C15FF58:d] TSTR-start[8C15FE4E:d] TSTR-unknown[-] indexed[-] chain word@8C15ABDA>8C128BC2
+D -- E  T36808D 13     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF68:L] TCOR2-write[8C15FF58:d] TSTR-start[8C15FE4E:d] TSTR-unknown[-] indexed[-] chain word@8C15ABDA>8C128BC2
+D -- J  T1237M         SYDNEY2000                               ref D reach D TCNT2-read[8C1634E8:L] TCOR2-write[8C1634D8:d] TSTR-start[8C1633CE:d] TSTR-unknown[-] indexed[-] chain word@8C0DABBE>8C0486C0>8C049152>8C05487A>8C12B398>8C12C434>8C12C5C6>8C12C61E>8C12BA4E
+D -- E  T36808D 06     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T ref D reach D TCNT2-read[8C15FF28:L] TCOR2-write[8C15FF18:d] TSTR-start[8C15FE0E:d] TSTR-unknown[-] indexed[-] chain word@8C0AB578>8C0AB7C4>8C0AD94C>8C053FEA>8C1283AC>8C129448>8C1295DA>8C129632>8C128A62
+D -- U  T36808N        SYDNEY 2000                              ref D reach D TCNT2-read[8C15FE68:L] TCOR2-write[8C15FE58:d] TSTR-start[8C15FD4E:d] TSTR-unknown[-] indexed[-] chain word@8C0AB588>8C0AB7D4>8C0AD95C>8C053FEE>8C128348>8C1293E4>8C129576>8C1295CE>8C1289FE
+A CD J  T46901M        SEIMATAISEN                              ref A reach A TCNT2-read[8C09495C:d] TCOR2-write[8C09494C:d] TSTR-start[8C094842:L] TSTR-unknown[-] indexed[-]
+A -- J  T44401M        TANTEISHINSHIDASH                        ref A reach A TCNT2-read[8C058250:d] TCOR2-write[8C058240:d] TSTR-start[8C058136:d] TSTR-unknown[-] indexed[-]
+A -- J  T44401M        TANTEISHINSHIDASH                        ref A reach A TCNT2-read[8C058210:d] TCOR2-write[8C058200:d] TSTR-start[8C0580F6:d] TSTR-unknown[-] indexed[-]
+A CD U  T40602N        CENTIPEDE                                ref A reach A TCNT2-read[8C022DB4:d] TCOR2-write[8C022DA4:d] TSTR-start[8C022C9A:d] TSTR-unknown[-] indexed[-]
+A -- U  T15102N        TEST DRIVE 6                             ref A reach A TCNT2-read[8C0D22A0:d] TCOR2-write[8C0D2290:d] TSTR-start[8C0D2186:d] TSTR-unknown[-] indexed[-]
+A -- U  T15123N        TEST DRIVE LE MANS                       ref A reach A TCNT2-read[8C01DBBC:d] TCOR2-write[8C01DBAC:d] TSTR-start[8C01DAA2:d] TSTR-unknown[-] indexed[-]
+A CD U  T15110N        TEST DRIVE V-RALLY                       ref A reach A TCNT2-read[8C20C868:d] TCOR2-write[8C20C858:d] TSTR-start[8C20C74E:d] TSTR-unknown[-] indexed[-]
+A -- J  T20801M        TETRIS 4D                                ref A reach A TCNT2-read[8C092E90:d] TCOR2-write[8C092E80:d] TSTR-start[8C092D6E:d] TSTR-unknown[-] indexed[-]
+A CD E  T40201D 50     TOKYO HIGHWAY CHALLENGE                  ref A reach A TCNT2-read[8C09F574:d] TCOR2-write[8C09F564:d] TSTR-start[8C09F45A:L] TSTR-unknown[-] indexed[-]
+A CD U  T40202N        TOKYO XTREME RACER                       ref A reach A TCNT2-read[8C09F514:d] TCOR2-write[8C09F504:d] TSTR-start[8C09F3FA:L] TSTR-unknown[-] indexed[-]
+A CD E  T45002D-05     ROGUE SPEAR                              ref A reach A TCNT2-read[8C0267B4:d] TCOR2-write[8C0267A4:d] TSTR-start[8C02669A:d] TSTR-unknown[-] indexed[-]
+D -- U  T40205N        TONY HAWK'S PRO SKATER                   ref D reach D TCNT2-read[8C0465EC:L] TCOR2-write[8C0465DC:d] TSTR-start[8C0464D2:d] TSTR-unknown[-] indexed[-] chain word@8C1AE6EC>8C0BE524>8C092CC4>8C0926A0>8C09082A
+D -- E  T13008D 05     TONY HAWKS PRO SKATER 2                  ref D reach D TCNT2-read[8C046A4C:L] TCOR2-write[8C046A3C:d] TSTR-start[8C046932:d] TSTR-unknown[-] indexed[-] chain word@8C053E84>8C01009E>8C0E7966>8C0D74EA>8C0D7B7C>8C0E7C04>8C0E766E>8C0E732E>8C0E535C
+D -- E  T13008D 18     TONY HAWKS PRO SKATER 2                  ref D reach D TCNT2-read[8C046A4C:L] TCOR2-write[8C046A3C:d] TSTR-start[8C046932:d] TSTR-unknown[-] indexed[-] chain word@8C053E84>8C01009E>8C0E79C6>8C0D752A>8C0D7BBC>8C0E7C64>8C0E76CE>8C0E738E>8C0E53BC
+D -- U  T13006N        TONY HAWKS PRO SKATER 2                  ref D reach D TCNT2-read[8C046A4C:L] TCOR2-write[8C046A3C:d] TSTR-start[8C046932:d] TSTR-unknown[-] indexed[-] chain word@8C053E84>8C01009E>8C0E7826>8C0D73AA>8C0D7A3C>8C0E7AC4>8C0E752E>8C0E71EE>8C0E523C
+D -- E  T40204D 50     TONY HAWKS SKATEBOARDING                 ref D reach D TCNT2-read[8C0465EC:L] TCOR2-write[8C0465DC:d] TSTR-start[8C0464D2:d] TSTR-unknown[-] indexed[-] chain word@8C1AE6EC>8C0BE524>8C092CC4>8C0926A0>8C09082A
+A CD J  HDR-0052       TOY RANGER                               ref A reach A TCNT2-read[8C0BA964:d] TCOR2-write[8C0BA954:d] TSTR-start[8C0BA84A:d] TSTR-unknown[-] indexed[-]
+A CD E  MK-5102050     TOY COMMANDER                            ref A reach A TCNT2-read[8C0B4C24:d] TCOR2-write[8C0B4C14:d] TSTR-start[8C0B4B0A:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-57020       TOY COMMANDER                            ref A reach A TCNT2-read[8C0B4C24:d] TCOR2-write[8C0B4C14:d] TSTR-start[8C0B4B0A:d] TSTR-unknown[-] indexed[-]
+A CD E  MK-5114950     TOY RACER                                ref A reach A TCNT2-read[8C04DA24:d] TCOR2-write[8C04DA14:d] TSTR-start[8C04D90A:d] TSTR-unknown[-] indexed[-]
+A CD E  T-8101D-50     TRICKSTYLE                               ref A reach A TCNT2-read[8C0F25EC:d] TCOR2-write[8C0F25DC:d] TSTR-start[8C0F24D2:d] TSTR-unknown[-] indexed[-]
+A CD U  T-8102N        TRICKSTYLE                               ref A reach A TCNT2-read[8C0F136C:d] TCOR2-write[8C0F135C:d] TSTR-start[8C0F1252:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0067       THE TYPING OF THE DEAD                   ref A reach A TCNT2-read[8C10574C:d] TCOR2-write[8C10573C:d] TSTR-start[8C105632:d] TSTR-unknown[8C056DFA:L 8C056E56:d] indexed[-]
+A -- U  MK-51144       THE TYPING OF THE DEAD                   ref A reach A TCNT2-read[8C106E6C:d] TCOR2-write[8C106E5C:d] TSTR-start[8C106D52:d] TSTR-unknown[8C05785A:L 8C0578B6:d] indexed[-]
+C CD E  MK-5109505     UEFA DREAM SOCCER                        ref C reach C TCNT2-read[8C151890:L] TCOR2-write[8C151880:d] TSTR-start[8C151776:L] TSTR-unknown[-] indexed[-] chain word@8C1463A8>8C06FA00>8C0D7774
+A -- J  HDR-0156       US SHENMUE                               ref A reach A TCNT2-read[-] TCOR2-write[8C14E500:r] TSTR-start[8C14E510:r] TSTR-unknown[8C1CD846:d 8C1CD8A2:d] indexed[-]
+B -- J  HDR-0156       US SHENMUE                               ref B reach B TCNT2-read[8C249354:L] TCOR2-write[8C1D9534:r 8C249338:L] TSTR-start[8C1D9544:r 8C249344:L] TSTR-unknown[8C23E166:d 8C23E1C2:d] indexed[-] chain word@8C041A96>8C25D7C2
+A -- E  T40203D 50     ULTIMATE FIGHTING CHAMPIONSHIP           ref A reach A TCNT2-read[8C0938C0:d] TCOR2-write[8C0938B0:d] TSTR-start[8C0937A6:d] TSTR-unknown[-] indexed[-]
+A -- U  T40204D        ULTIMATE FIGHTING CHAMPIONSHIP           ref A reach A TCNT2-read[8C04C1FC:d] TCOR2-write[8C04C1EC:d] TSTR-start[8C04C0E2:d] TSTR-unknown[-] indexed[-]
+A -- U  T40204N        ULTIMATE FIGHTING CHAMPIONSHIP           ref A reach A TCNT2-read[8C092640:d] TCOR2-write[8C092630:d] TSTR-start[8C092526:d] TSTR-unknown[-] indexed[-]
+A CD E  T15113D 50     UNREAL TOURNAMENT                        ref A reach A TCNT2-read[8C1B1620:d] TCOR2-write[8C1B1610:d] TSTR-start[8C1B1506:d] TSTR-unknown[-] indexed[-]
+A CD U  T15125N        UNREAL TOURNAMENT                        ref A reach A TCNT2-read[8C01131C:d] TCOR2-write[8C01130C:d] TSTR-start[8C011202:d] TSTR-unknown[-] indexed[-]
+A CD E  T15105D 50     V-RALLY 2 EXPERT EDITION                 ref A reach A TCNT2-read[8C20C228:d] TCOR2-write[8C20C218:d] TSTR-start[8C20C10E:d] TSTR-unknown[-] indexed[-]
+C CD E  T-8110D-50     VANISHING POINT                          ref C reach C TCNT2-read[8C06AC80:L] TCOR2-write[8C06AC70:d] TSTR-start[8C06AB66:L] TSTR-unknown[-] indexed[-] chain word@8C17F9FA>8C0EF54A>8C10F880>8C110044
+C CD U  T-8110N        VANISHING POINT                          ref C reach C TCNT2-read[8C06AC80:L] TCOR2-write[8C06AC70:d] TSTR-start[8C06AB66:L] TSTR-unknown[-] indexed[-] chain word@8C17F1DA>8C0EEFEA>8C10F180>8C10F884
+A CD J  T36501M        VIGILANTE8 SECOND BATTLE                 ref A reach A TCNT2-read[8C044908:d] TCOR2-write[8C0448F8:L] TSTR-start[8C0447EE:L] TSTR-unknown[-] indexed[-]
+A CD E  T13002D        VIGILANTE 8 SECOND OFFENSE               ref A reach A TCNT2-read[8C032464:d] TCOR2-write[8C032454:L] TSTR-start[8C03234A:L] TSTR-unknown[-] indexed[-]
+A CD U  T13002N        VIGILANTE 8 SECOND OFFENSE               ref A reach A TCNT2-read[8C032464:d] TCOR2-write[8C032454:L] TSTR-start[8C03234A:L] TSTR-unknown[-] indexed[-]
+A -- E  T36814D 87     CHICKEN RUN                              ref A reach A TCNT2-read[8C0B2B28:d] TCOR2-write[8C0B2B18:L] TSTR-start[8C0B2A0E:d] TSTR-unknown[-] indexed[-]
+A CD J  6107801        VISUALPARK                               ref A reach A TCNT2-read[8C17432C:d] TCOR2-write[8C17431C:d] TSTR-start[8C174212:d] TSTR-unknown[-] indexed[-]
+A -- E  T-8103N-50     WWF: ATTITUDE                            ref A reach A TCNT2-read[8C131B98:d] TCOR2-write[8C131B88:d] TSTR-start[8C131A7E:d] TSTR-unknown[8C0B8C3E:r] indexed[-]
+A -- U  T-8103N        WWF: ATTITUDE                            ref A reach A TCNT2-read[8C1320F8:d] TCOR2-write[8C1320E8:d] TSTR-start[8C131FDE:d] TSTR-unknown[8C0B906E:r] indexed[-]
+A -- E  T36814D 05     CHICKEN RUN                              ref A reach A TCNT2-read[8C0B2A68:d] TCOR2-write[8C0B2A58:L] TSTR-start[8C0B294E:d] TSTR-unknown[-] indexed[-]
+C CD UE T36809D 50     WALT DISNEY WORLD QUEST MAGICAL RACING T ref C reach C TCNT2-read[8C047EC8:L] TCOR2-write[8C047EB8:d] TSTR-start[8C047DAE:L] TSTR-unknown[8C09F896:L] indexed[-] chain word@8C02C3B2>8C05BDB0>8C05DC4E
+C CD U  T36804N        WALT DISNEY WORLD QUEST MAGICAL RACING T ref C reach C TCNT2-read[8C047EC8:L] TCOR2-write[8C047EB8:d] TSTR-start[8C047DAE:L] TSTR-unknown[8C09F8B6:L] indexed[-] chain word@8C02C3B2>8C05BDB0>8C05DC4E
+A -- U  MK-51027A      SEGA DREAMCAST BROWSER                   ref A reach A TCNT2-read[8C0F70E0:d] TCOR2-write[8C0F70D0:d] TSTR-start[8C0F6FC6:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51027       SEGA DREAMCAST BROWSER                   ref A reach A TCNT2-read[8C0F6EC0:d] TCOR2-write[8C0F6EB0:d] TSTR-start[8C0F6DA6:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51056       SEGA DREAMCAST BROWSER 2.0               ref A reach A TCNT2-read[8C15F7FC:d] TCOR2-write[8C15F7EC:d] TSTR-start[8C15F6E2:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51128       SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGA ref A reach A TCNT2-read[8C16985C:d] TCOR2-write[8C16984C:d] TSTR-start[8C169742:d] TSTR-unknown[-] indexed[-]
+A -- U  T36811N        CHICKEN RUN                              ref A reach A TCNT2-read[8C0B2888:d] TCOR2-write[8C0B2878:L] TSTR-start[8C0B276E:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51142       SEGA DREAMCAST BROWSER 2.62              ref A reach A TCNT2-read[8C1A05BC:d] TCOR2-write[8C1A05AC:r] TSTR-start[8C1A04A2:r] TSTR-unknown[-] indexed[-]
+A CD E  T40504D 50     WETRIXPLUS                               ref A reach A TCNT2-read[8C136B9C:d] TCOR2-write[8C136B8C:r] TSTR-start[8C136A82:d] TSTR-unknown[-] indexed[-]
+A CD U  T8111N         WETRIXPLUS                               ref A reach A TCNT2-read[8C13697C:d] TCOR2-write[8C13696C:r] TSTR-start[8C136862:d] TSTR-unknown[-] indexed[-]
+A CD J  6107179        WHATS SHENMUE                            ref A reach A TCNT2-read[-] TCOR2-write[8C127C1C:r] TSTR-start[8C127C2C:r] TSTR-unknown[8C1946B6:d 8C194712:d] indexed[-]
+A -- E  T36811D 05     WWTBAM                                   ref A reach A TCNT2-read[8C07F5E8:d] TCOR2-write[8C07F5D8:d] TSTR-start[8C07F4CE:d] TSTR-unknown[-] indexed[-]
+A -- J  T7606M         WINNING POST 4 PROGRAM2000 FOR DREAMCAST ref A reach A TCNT2-read[8C1C6C68:d] TCOR2-write[8C1C6C58:d] TSTR-start[8C1C6B4E:d] TSTR-unknown[-] indexed[-]
+B CD U  T15126N        XTREME SPORTS                            ref B reach B TCNT2-read[8C1B793C:L] TCOR2-write[8C1B792C:L] TSTR-start[8C1B7822:L] TSTR-unknown[-] indexed[-] chain word@8C16D2E0>8C1649CC>8C163C24>8C165008>8C098188>8C015554
+A -- J  6108099        YS GAME WORKS VOL.1                      ref A reach A TCNT2-read[8C155852:d 8C1558D6:d 8C1F6DA6:d] TCOR2-write[8C155828:d 8C1F6D76:d] TSTR-start[8C15583A:d 8C1558C0:d 8C1F6C10:d 8C1F6C8E:d] TSTR-unknown[8C1F68D2:L 8C1F6A4A:d 8C1F6AA6:d 8C1F6B0C:d 8C1F6B4E:r 8C1F6BAE:r 8C1F6C2C:d 8C1F6C50:d 8C1F6C80:d 8C1F6CA2:d 8C1F6CF0:d 8C1F6D3A:d 8C1F6D70:d] indexed[-]
+B -- J  T19706M        YUME NO TSUBASA                          ref B reach B TCNT2-read[8C0AD878:L] TCOR2-write[8C0AD868:L] TSTR-start[8C0AD75E:L] TSTR-unknown[-] indexed[-] chain word@8C0A43E0>8C0A472A>8C01D63E>8C08285A
+A -- J  T27801M        PERPETUAL BLUE                           ref A reach A TCNT2-read[8C0A3EF8:d] TCOR2-write[8C0A3EE8:d] TSTR-start[8C0A3DDE:d] TSTR-unknown[-] indexed[-]
+B CD J  T43301M        ZUSAR VASAR                              ref B reach B TCNT2-read[8C0F3AE0:L] TCOR2-write[8C0F3AD0:L] TSTR-start[8C0F39C6:L] TSTR-unknown[-] indexed[-] chain word@8C1A5656>8C083CBC>8C04CC5A>8C04C91A
+B -- J  6107846        ZUSAR VASAR                              ref B reach B TCNT2-read[8C0BBDC0:L] TCOR2-write[8C0BBDB0:L] TSTR-start[8C0BBCA6:L] TSTR-unknown[-] indexed[-] chain word@8C0AF284>8C0B7BDE>8C03809C>8C043974
+A CD J  6107384        CHUCHUTENTOU                             ref A reach A TCNT2-read[8C0E7CA0:d] TCOR2-write[8C0E7C90:d] TSTR-start[8C0E7B86:d] TSTR-unknown[8C01ABB4:r] indexed[-]
+A CD J  HDR-0039       CHUCHUROCKET                             ref A reach A TCNT2-read[8C0DDDF8:d] TCOR2-write[8C0DDDE8:d] TSTR-start[8C0DDCDE:d] TSTR-unknown[8C01A994:r] indexed[-]
+A CD E  MK-5104950     CHUCHU ROCKET                            ref A reach A TCNT2-read[8C11629C:d] TCOR2-write[8C11628C:d] TSTR-start[8C116182:d] TSTR-unknown[8C01B3F4:r] indexed[-]
+A CD U  MK-51049       CHUCHU ROCKET                            ref A reach A TCNT2-read[8C108B3C:d] TCOR2-write[8C108B2C:d] TSTR-start[8C108A22:d] TSTR-unknown[8C01AF34:r] indexed[-]
+A CD J  T16603M        CLEOPATRA FORTUNE                        ref A reach A TCNT2-read[8C0143D0:d] TCOR2-write[8C0143A8:L 8C0143C2:d] TSTR-start[8C01429E:d] TSTR-unknown[-] indexed[-]
+B -- J  T19704M        CLOSE TO                                 ref B reach B TCNT2-read[8C094140:L] TCOR2-write[8C094130:L] TSTR-start[8C094026:L] TSTR-unknown[-] indexed[-] chain word@8C0DB0CE>8C08AFF2>8C020D02>8C05A8DE
+A CD E  T44903D 50     COASTER WORKS                            ref A reach A TCNT2-read[8C0B41C0:d] TCOR2-write[8C0B41B0:d] TSTR-start[8C0B40A6:d] TSTR-unknown[-] indexed[-]
+A CD U  T15128N        COASTER WORKS                            ref A reach A TCNT2-read[8C099E04:d] TCOR2-write[8C099DF4:d] TSTR-start[8C099CEA:d] TSTR-unknown[-] indexed[-]
+D -- E  T46604D        CONFLICT ZONE                            ref D reach D TCNT2-read[8C236214:L] TCOR2-write[8C236204:d] TSTR-start[8C2360FA:d] TSTR-unknown[-] indexed[-] chain word@8C1EB6AC>8C091730
+D -- U  T17721N        CONFLICT ZONE                            ref D reach D TCNT2-read[8C232E14:L] TCOR2-write[8C232E04:d] TSTR-start[8C232CFA:d] TSTR-unknown[-] indexed[-] chain word@8C1EA80C>8C091498
+A -- J  6107174        COOL BOARDERS BURRRN                     ref A reach A TCNT2-read[8C0C03E8:d] TCOR2-write[8C0C03D8:d] TSTR-start[8C0C02CE:d] TSTR-unknown[-] indexed[-]
+A CD J  T36901M        COOL BOARDERS BURRRN                     ref A reach A TCNT2-read[8C0E07FC:d] TCOR2-write[8C0E07EC:d] TSTR-start[8C0E06E2:d] TSTR-unknown[-] indexed[-]
+A CD U  T13004N        CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR ref A reach A TCNT2-read[8C01F520:d] TCOR2-write[8C01F510:L] TSTR-start[8C01F406:L] TSTR-unknown[-] indexed[-]
+A CD E  T8120D  50     DAVE MIRRA FREESTYLE BMX                 ref A reach A TCNT2-read[8C0449C4:d] TCOR2-write[8C0449B4:d] TSTR-start[8C0448AA:d] TSTR-unknown[-] indexed[-]
+A CD U  T-8120N        DAVE MIRRA FREESTYLE BMX                 ref A reach A TCNT2-read[8C0449C4:d] TCOR2-write[8C0449B4:d] TSTR-start[8C0448AA:d] TSTR-unknown[-] indexed[-]
+A CD E  T9501N-50      DEADLY SKIES                             ref A reach A TCNT2-read[8C13DC1C:d] TCOR2-write[8C13DC0C:d] TSTR-start[8C13DB02:d] TSTR-unknown[-] indexed[-]
+A CD E  T17704D 05     DEEP FIGHTER                             ref A reach A TCNT2-read[8C18367C:d] TCOR2-write[8C18366C:d] TSTR-start[8C183562:d] TSTR-unknown[-] indexed[-]
+A CD E  T17704D 09     DEEP FIGHTER                             ref A reach A TCNT2-read[8C1839BC:d] TCOR2-write[8C1839AC:d] TSTR-start[8C1838A2:d] TSTR-unknown[-] indexed[-]
+A CD E  T17704D 18     DEEP FIGHTER                             ref A reach A TCNT2-read[8C18367C:d] TCOR2-write[8C18366C:d] TSTR-start[8C183562:d] TSTR-unknown[-] indexed[-]
+A CD U  T17705N        DEEP FIGHTER                             ref A reach A TCNT2-read[8C18387C:d] TCOR2-write[8C18386C:d] TSTR-start[8C183762:d] TSTR-unknown[-] indexed[-]
+A -- U  T15112N        DEMOLITION RACER - NO EXIT INFOGRAMES FR ref A reach A TCNT2-read[8C0208AC:d] TCOR2-write[8C02089C:d] TSTR-start[8C020792:d] TSTR-unknown[-] indexed[-]
+A -- U  T15112N        DEMOLITION RACER NO EXIT DC              ref A reach A TCNT2-read[8C13723C:d] TCOR2-write[8C13722C:d] TSTR-start[8C137122:d] TSTR-unknown[-] indexed[-]
+A CD J  HDR-0040       CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR ref A reach A TCNT2-read[8C03E960:d] TCOR2-write[8C03E950:L] TSTR-start[8C03E846:L] TSTR-unknown[-] indexed[-]
+A -- J  T14305M        NASUBI NO HEYA                           ref A reach A TCNT2-read[8C0DA058:d] TCOR2-write[8C0DA048:d] TSTR-start[8C0D9F3E:d] TSTR-unknown[-] indexed[-]
+A -- J  T37001M        MY TRACKMAN                              ref A reach A TCNT2-read[8C3AC258:d] TCOR2-write[8C3AC248:L] TSTR-start[8C3AC13E:L] TSTR-unknown[-] indexed[-]
+B -- E  T36813D 50     102 DALMATIANS                           ref B reach B TCNT2-read[8C044DCC:L] TCOR2-write[8C044DBC:L] TSTR-start[8C044CB2:L] TSTR-unknown[-] indexed[-] chain word@8C0BE078>8C0870C2>8C07CF14>8C0798DC>8C079886>8C063926
+B -- U  T36803N        102 DALMATIANS                           ref B reach B TCNT2-read[8C044D8C:L] TCOR2-write[8C044D7C:L] TSTR-start[8C044C72:L] TSTR-unknown[-] indexed[-] chain word@8C0BC4B4>8C0869A2>8C07C8F4>8C07937C>8C079326>8C0634C6
+A -- U  T17714D50      DISNEY S DONALD DUCK GOIN QUACKER        ref A reach A TCNT2-read[8C0DC9C0:d] TCOR2-write[8C0DC9B0:d] TSTR-start[8C0DC8A6:d] TSTR-unknown[-] indexed[-]
+A -- E  T13005D 05     BUZZ 2000                                ref A reach A TCNT2-read[8C0D5D88:d] TCOR2-write[8C0D5D78:d] TSTR-start[8C0D5C6E:d] TSTR-unknown[-] indexed[-]
+A -- U  T13007N        BUZZ 2000                                ref A reach A TCNT2-read[8C0D3F88:d] TCOR2-write[8C0D3F78:d] TSTR-start[8C0D3E6E:d] TSTR-unknown[-] indexed[-]
+A -- E  T13005D 18     BUZZ 2000                                ref A reach A TCNT2-read[8C0D59E8:d] TCOR2-write[8C0D59D8:d] TSTR-start[8C0D58CE:d] TSTR-unknown[-] indexed[-]
+A -- E  T13005D 09     BUZZ 2000                                ref A reach A TCNT2-read[8C0D5F48:d] TCOR2-write[8C0D5F38:d] TSTR-start[8C0D5E2E:d] TSTR-unknown[-] indexed[-]
+A -- J  T9101M         DOGU SENKI -HAOH-                        ref A reach A TCNT2-read[8C0AC244:d] TCOR2-write[8C0AC234:d] TSTR-start[8C0AC12A:L] TSTR-unknown[-] indexed[-]
+A CD J  6107140        DREAMCAST MAGAGINE GD VOL1               ref A reach A TCNT2-read[8C01EA48:d] TCOR2-write[8C01EA38:d] TSTR-start[8C01E92E:d] TSTR-unknown[-] indexed[-]
+A -- J  610716402      DREAMCASTMAGAZINE GD VOL2 1              ref A reach A TCNT2-read[8C03CE20:d] TCOR2-write[8C03CE10:L] TSTR-start[8C03CD06:L] TSTR-unknown[-] indexed[-]
+A CD J  6107164 03     DREAMCASTMAGAZINE GD VOL3                ref A reach A TCNT2-read[8C049574:d] TCOR2-write[8C049564:L] TSTR-start[8C04945A:L] TSTR-unknown[-] indexed[-]
+A CD J  6107164 06     DREAMCASTMAGAZINE GD VOL5                ref A reach A TCNT2-read[8C0360BC:d] TCOR2-write[8C0360AC:d] TSTR-start[8C035FA2:d] TSTR-unknown[-] indexed[-]
+A CD J  6107164 09     DREAMCASTMAGAZINE GD VOL8                ref A reach A TCNT2-read[8C044D14:d] TCOR2-write[8C044D04:d] TSTR-start[8C044BFA:d] TSTR-unknown[-] indexed[-]
+A -- U  T40203N        DRACONUS CULT OF THE WYRM                ref A reach A TCNT2-read[8C232374:d] TCOR2-write[8C232364:L] TSTR-start[8C23225A:L] TSTR-unknown[-] indexed[-]
+A -- E  T17716D 50     DRAGONRIDERS - THE CHRONICLES OF PERN    ref A reach A TCNT2-read[8C0DE148:d] TCOR2-write[8C0DE138:d] TSTR-start[8C0DE02E:d] TSTR-unknown[-] indexed[-]
+A -- U  T17720N        DRAGONRIDERS - THE CHRONICLES OF PERN    ref A reach A TCNT2-read[8C0DE598:d] TCOR2-write[8C0DE588:d] TSTR-start[8C0DE47E:d] TSTR-unknown[-] indexed[-]
+A -- E  T12503D-50     DRAGONS_BLOOD                            ref A reach A TCNT2-read[8C231734:d] TCOR2-write[8C231724:L] TSTR-start[8C23161A:L] TSTR-unknown[-] indexed[-]
+A -- J  6107055        Dream Passport                           ref A reach A TCNT2-read[8C200764:d] TCOR2-write[8C200754:r] TSTR-start[8C200642:r] TSTR-unknown[-] indexed[-]
+A CD J  6107709        DREAMCAST EXPRESS EXTRA                  ref A reach A TCNT2-read[8C044BB4:d] TCOR2-write[8C044BA4:L] TSTR-start[8C044A9A:L] TSTR-unknown[-] indexed[-]
+A -- J  610711003      DREAMCAST EXPRESS VOL3                   ref A reach A TCNT2-read[8C044D40:d] TCOR2-write[8C044D30:L] TSTR-start[8C044C26:L] TSTR-unknown[-] indexed[-]
+A -- J  6107110 05     DREAMCAST EXPRESS VOL5                   ref A reach A TCNT2-read[8C044CF4:d] TCOR2-write[8C044CE4:L] TSTR-start[8C044BDA:L] TSTR-unknown[-] indexed[-]
+A -- E  832006946      DREAMKEY31PORTUGAL                       ref A reach A TCNT2-read[8C20E4D0:d] TCOR2-write[8C20E4C0:L] TSTR-start[8C20E3B6:L] TSTR-unknown[-] indexed[-]
+A -- E  832004646      DREAMKEY2 C                              ref A reach A TCNT2-read[8C20DC48:d] TCOR2-write[8C20DC38:L] TSTR-start[8C20DB2E:L] TSTR-unknown[-] indexed[-]
+A CD E  8320021 50     DREAMON HW2                              ref A reach A TCNT2-read[8C0B2B10:d] TCOR2-write[8C0B2B00:d] TSTR-start[8C0B29F6:d] TSTR-unknown[-] indexed[-]
+A CD E  8320002 50     DREAMON 1                                ref A reach A TCNT2-read[8C09E96C:d] TCOR2-write[8C09E95C:d] TSTR-start[8C09E852:d] TSTR-unknown[-] indexed[-]
+A -- E  8320028 50     DREAMON10                                ref A reach A TCNT2-read[8C0AF930:d] TCOR2-write[8C0AF920:d] TSTR-start[8C0AF816:d] TSTR-unknown[-] indexed[-]
+A -- E  8320032 50     DREAMON 11                               ref A reach A TCNT2-read[8C0AF9F0:d] TCOR2-write[8C0AF9E0:d] TSTR-start[8C0AF8D6:d] TSTR-unknown[-] indexed[-]
+A -- E  8320043 50     DREAMON 14                               ref A reach A TCNT2-read[8C0B0150:d] TCOR2-write[8C0B0140:d] TSTR-start[8C0B0036:d] TSTR-unknown[-] indexed[-]
+A -- E  8320001 50     DREAMON 2                                ref A reach A TCNT2-read[8C09E98C:d] TCOR2-write[8C09E97C:d] TSTR-start[8C09E872:d] TSTR-unknown[-] indexed[-]
+A CD E  8320011 50     DREAMON 4                                ref A reach A TCNT2-read[8C0ABD30:d] TCOR2-write[8C0ABD20:d] TSTR-start[8C0ABC16:d] TSTR-unknown[-] indexed[-]
+A -- E  8320012 50     DREAMON 5                                ref A reach A TCNT2-read[8C0B2D10:d] TCOR2-write[8C0B2D00:d] TSTR-start[8C0B2BF6:d] TSTR-unknown[-] indexed[-]
+A -- E  T8119D  50     ECW ANARCHY RULZ                         ref A reach A TCNT2-read[8C154070:d] TCOR2-write[8C154060:d] TSTR-start[8C153F56:d] TSTR-unknown[8C0D4CDA:r] indexed[-]
+A -- U  T-8114N        ECW ANARCHY RULZ                         ref A reach A TCNT2-read[8C153F70:d] TCOR2-write[8C153F60:d] TSTR-start[8C153E56:d] TSTR-unknown[8C0D4D6E:r] indexed[-]
+A -- E  T-8111D-50     ECW HARDCORE REVOLUTION                  ref A reach A TCNT2-read[8C113678:d] TCOR2-write[8C113668:d] TSTR-start[8C11355E:d] TSTR-unknown[8C0B7ECE:r] indexed[-]
+A -- E  T-8111D-58     ECW HARDCORE REVOLUTION                  ref A reach A TCNT2-read[8C112FB8:d] TCOR2-write[8C112FA8:d] TSTR-start[8C112E9E:d] TSTR-unknown[8C0B794E:r] indexed[-]
+A -- U  T-8112N        ECW HARDCORE REVOLUTION                  ref A reach A TCNT2-read[8C113678:d] TCOR2-write[8C113668:d] TSTR-start[8C11355E:d] TSTR-unknown[8C0B7ED2:r] indexed[-]
+A -- U  T9505N         ESPN NBA2NIGHT                           ref A reach A TCNT2-read[8C01D8B0:d] TCOR2-write[8C01D8A0:d] TSTR-start[8C01D796:d] TSTR-unknown[-] indexed[-]
+A -- E  MK-5103350     ECCO THE DOLPHIN DEFENDER OF THE FUTURE  ref A reach A TCNT2-read[8C2BE098:d] TCOR2-write[8C2BE088:d] TSTR-start[8C2BDF7E:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0103       ECCO THE DOLPHIN DEFENDER OF THE FUTURE  ref A reach A TCNT2-read[8C2C1B7C:d] TCOR2-write[8C2C1B6C:d] TSTR-start[8C2C1A62:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51033       ECCO THE DOLPHIN DEFENDER OF THE FUTURE  ref A reach A TCNT2-read[8C2BFCD8:d] TCOR2-write[8C2BFCC8:d] TSTR-start[8C2BFBBE:d] TSTR-unknown[-] indexed[-]
+A -- E  T10005D 05     EVILDEAD HAIL TO THE KING                ref A reach A TCNT2-read[8C044D44:d] TCOR2-write[8C044D34:L] TSTR-start[8C044C2A:L] TSTR-unknown[-] indexed[-]
+A -- U  T10003N        EVIL DEAD HAIL TO THE KING               ref A reach A TCNT2-read[8C044D44:d] TCOR2-write[8C044D34:L] TSTR-start[8C044C2A:L] TSTR-unknown[-] indexed[-]
+A -- E  T46605D 71     EVILTWIN                                 ref A reach A TCNT2-read[8C1D8038:d] TCOR2-write[8C1D8028:d] TSTR-start[8C1D7F1E:d] TSTR-unknown[-] indexed[-]
+A -- E  T46605D 80     EVILTWIN                                 ref A reach A TCNT2-read[8C1D8048:d] TCOR2-write[8C1D8038:d] TSTR-start[8C1D7F2E:d] TSTR-unknown[-] indexed[-]
+C CD E  T22903D 50     EOS                                      ref C reach C TCNT2-read[8C0ED6FC:L] TCOR2-write[8C0ED6EC:d] TSTR-start[8C0ED5E2:L] TSTR-unknown[8C01740E:r] indexed[-] chain word@8C0CE87A>8C02FA5A>8C03EA70>8C03E976
+A -- J  T44404M        EXODUSGUILTYNEOS                         ref A reach A TCNT2-read[8C02DDE0:d] TCOR2-write[8C02DDB8:d 8C02DDD2:d] TSTR-start[8C02DCAE:d] TSTR-unknown[-] indexed[-]
+A CD U  T15104N        EXPENDABLE                               ref A reach A TCNT2-read[8C0BAEAC:d] TCOR2-write[8C0BAE9C:d] TSTR-start[8C0BAD92:d] TSTR-unknown[-] indexed[-]
+A CD E  17706D-50      F1 RACING CHAMPIONSHIP                   ref A reach A TCNT2-read[8C191BC4:d] TCOR2-write[8C191BB4:d] TSTR-start[8C191AAA:d] TSTR-unknown[8C0CCA0E:L] indexed[-]
+A CD E  T3001D  50     FORMULA 1 WORLD GRAND PRIX FOR DREAMCAST ref A reach A TCNT2-read[8C0C183C:d] TCOR2-write[8C0C182C:d] TSTR-start[8C0C1722:d] TSTR-unknown[-] indexed[-]
+A CD U  T3001N         F1 WORLD GRAND PRIX                      ref A reach A TCNT2-read[8C0C4E1C:d] TCOR2-write[8C0C4E0C:d] TSTR-start[8C0C4D02:d] TSTR-unknown[-] indexed[-]
+A CD E  T3002M  50     F1 WORLD GRAND PRIX II                   ref A reach A TCNT2-read[8C0E5DF4:d] TCOR2-write[8C0E5DE4:d] TSTR-start[8C0E5CDA:d] TSTR-unknown[-] indexed[-]
+A -- J  6107922        F1 WORLD GRAND PRIX II FOR DREAMCAST     ref A reach A TCNT2-read[8C0E4E14:d] TCOR2-write[8C0E4E04:d] TSTR-start[8C0E4CFA:d] TSTR-unknown[-] indexed[-]
+A CD J  T3002M         F1 WORLD GRAND PRIX II FOR DREAMCAST     ref A reach A TCNT2-read[8C0E58B4:d] TCOR2-write[8C0E58A4:d] TSTR-start[8C0E579A:d] TSTR-unknown[-] indexed[-]
+A CD J  T3001M         F1 WORLD GRAND PRIX FOR DREAMCAST        ref A reach A TCNT2-read[8C0C4C3C:d] TCOR2-write[8C0C4C2C:d] TSTR-start[8C0C4B22:d] TSTR-unknown[-] indexed[-]
+A CD J  T3001M         F1 WORLD GRAND PRIX FOR DREAMCAST        ref A reach A TCNT2-read[8C0C327C:d] TCOR2-write[8C0C326C:d] TSTR-start[8C0C3162:d] TSTR-unknown[-] indexed[-]
+A -- U  T44306N        FATAL FURY MARK OF THE WOLVES            ref A reach A TCNT2-read[8C0142F4:d] TCOR2-write[8C0142CC:d 8C0142E6:d] TSTR-start[8C0141C2:d] TSTR-unknown[-] indexed[-]
+A -- E  36802D 80      FIGHTING FORCE 2                         ref A reach A TCNT2-read[8C0F22D8:d] TCOR2-write[8C0F22C8:d] TSTR-start[8C0F21BE:d] TSTR-unknown[-] indexed[-]
+A -- UE 36802D 18      FIGHTING FORCE 2                         ref A reach A TCNT2-read[8C0F2198:d] TCOR2-write[8C0F2188:d] TSTR-start[8C0F207E:d] TSTR-unknown[-] indexed[-]
+A -- U  36801N         FIGHTING FORCE 2                         ref A reach A TCNT2-read[8C0F1F04:d] TCOR2-write[8C0F1EF4:d] TSTR-start[8C0F1DEA:d] TSTR-unknown[-] indexed[-]
+A -- U  36801N         FIGHTING FORCE 2                         ref A reach A TCNT2-read[8C0F20D8:d] TCOR2-write[8C0F20C8:d] TSTR-start[8C0F1FBE:d] TSTR-unknown[-] indexed[-]
+A CD J  T18805M        FIRE PROWRESTLING D                      ref A reach A TCNT2-read[8C15D6CC:d] TCOR2-write[8C15D6BC:d] TSTR-start[8C15D5B2:d] TSTR-unknown[-] indexed[-]
+A CD J  T9105M         FISHEYESWILD                             ref A reach A TCNT2-read[8C140DE8:d] TCOR2-write[8C140DD8:d] TSTR-start[8C140CCE:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51007       CART RACING                              ref A reach A TCNT2-read[8C091DBC:d] TCOR2-write[8C091DAC:d] TSTR-start[8C091CA2:d] TSTR-unknown[-] indexed[-]
+C CD E  T-45003D50     VIVA ROCK VEGAS                          ref C reach C TCNT2-read[8C0FC46C:L] TCOR2-write[8C0FC45C:d] TSTR-start[8C0FC352:L] TSTR-unknown[-] indexed[-] chain word@8C042AD8>8C050602>8C0B0C74>8C0B0BC2
+A -- E  MK-51114       FLOIGAN BROS. EPISODE 1: MOIGLE'S SECRET ref A reach A TCNT2-read[-] TCOR2-write[-] TSTR-start[-] TSTR-unknown[-] indexed[-]
+A -- U  MK-51114       FLOIGAN BROS. EPISODE 1  MOIGLE'S SECTRE ref A reach A TCNT2-read[-] TCOR2-write[-] TSTR-start[-] TSTR-unknown[-] indexed[-]
+A CD E  T40214D 50     FREESTYLE SCOOTER                        ref A reach A TCNT2-read[8C046460:d] TCOR2-write[8C046450:d] TSTR-start[8C046346:d] TSTR-unknown[-] indexed[-]
+A -- U  T40604N        FROGGER 2                                ref A reach A TCNT2-read[8C098468:d] TCOR2-write[8C098458:L] TSTR-start[8C09834E:d] TSTR-unknown[-] indexed[-]
+A -- E  D-0009-50      FUR FIGHTERS AND DOA 2 DEMO DISK         ref A reach A TCNT2-read[8C02E95C:d] TCOR2-write[8C02E94C:d] TSTR-start[8C02E842:d] TSTR-unknown[-] indexed[-]
+B -- J  HDR-0187       FUSIGINODANZYON FUURAINOSIRENGAIDEN ONNA ref B reach B TCNT2-read[8C188590:L] TCOR2-write[8C188580:L] TSTR-start[8C188476:L] TSTR-unknown[-] indexed[-] chain word@8C1164E8>8C184C5E>8C0102AE>8C010268>8C01027E>8C01018A>8C011458
+A CD J  HDR-0050       YAMAZAKI                                 ref A reach A TCNT2-read[8C096BA0:d] TCOR2-write[8C096B90:d] TSTR-start[8C096A86:d] TSTR-unknown[-] indexed[-]
+A -- J  T3108M         GAROU MARK OF THE WOLVES                 ref A reach A TCNT2-read[8C0142F4:d] TCOR2-write[8C0142CC:d 8C0142E6:d] TSTR-start[8C0141C2:d] TSTR-unknown[-] indexed[-]
+A -- E  T9707D  50     GAUNTLET LEGENDS                         ref A reach A TCNT2-read[8C042C64:d] TCOR2-write[8C042C54:L] TSTR-start[8C042B4A:L] TSTR-unknown[-] indexed[-]
+A -- U  T9710N         GAUNTLET LEGENDS                         ref A reach A TCNT2-read[8C042C64:d] TCOR2-write[8C042C54:L] TSTR-start[8C042B4A:L] TSTR-unknown[-] indexed[-]
+A CD J  51034          DREAMCAST GENERATOR                      ref A reach A TCNT2-read[8C01DCAC:d] TCOR2-write[8C01DC9C:d] TSTR-start[8C01DB92:d] TSTR-unknown[-] indexed[-]
+A CD U  51034          DREAMCAST GENERATOR                      ref A reach A TCNT2-read[8C01DBA8:d] TCOR2-write[8C01DB98:d] TSTR-start[8C01DA8E:d] TSTR-unknown[-] indexed[-]
+A CD E  T7008D  50     GIGA WING                                ref A reach A TCNT2-read[8C11B494:d] TCOR2-write[8C11B484:d] TSTR-start[8C11B37A:d] TSTR-unknown[-] indexed[-]
+A CD J  6107358        GIGAWING                                 ref A reach A TCNT2-read[8C1186F4:d] TCOR2-write[8C1186E4:d] TSTR-start[8C1185DA:d] TSTR-unknown[-] indexed[-]
+A CD J  T1208M         GIGAWING                                 ref A reach A TCNT2-read[8C118854:d] TCOR2-write[8C118844:d] TSTR-start[8C11873A:d] TSTR-unknown[-] indexed[-]
+A CD U  T1209N         GIGAWING                                 ref A reach A TCNT2-read[8C118F94:d] TCOR2-write[8C118F84:d] TSTR-start[8C118E7A:d] TSTR-unknown[-] indexed[-]
+B CD J  HDR-0004       GODZILLA GENERATIONS                     ref B reach B TCNT2-read[8C0D2858:L] TCOR2-write[8C0D2848:L] TSTR-start[8C0D2736:L] TSTR-unknown[-] indexed[-] chain word@8C06CDAC>8C019F5C>8C01A7C2>8C02B33C
+B -- E  T40502D 93     GRAND THEFT AUTO 2                       ref B reach B TCNT2-read[8C042CA8:L] TCOR2-write[8C042C98:L] TSTR-start[8C042B8E:L] TSTR-unknown[-] indexed[-] chain word@8C3631B4>8C0FC7E4>8C0F6C02
+U -- U  T42102N        GRAND THEFT AUTO 2                       ref C reach A TCNT2-read[8C042AC8:r] TCOR2-write[8C042AB8:d] TSTR-start[8C0429AE:L] TSTR-unknown[-] indexed[-] (referenced-only gives C, reachable gives A)
+B -- E  T17715D        GRANDIA2                                 ref B reach B TCNT2-read[8C0384B8:L] TCOR2-write[8C0384A8:L] TSTR-start[8C03839E:L] TSTR-unknown[-] indexed[-] chain word@8C01B2CC
+B -- U  T17716N        GRANDIA2                                 ref B reach B TCNT2-read[8C038498:L] TCOR2-write[8C038488:L] TSTR-start[8C03837E:L] TSTR-unknown[-] indexed[-] chain word@8C01B2AC
+A -- E  T9503D         THE GRINCH                               ref A reach A TCNT2-read[8C0CECB4:d] TCOR2-write[8C0CECA4:d] TSTR-start[8C0CEB9A:d] TSTR-unknown[-] indexed[-]
+A -- U  T9512N         THE GRINCH                               ref A reach A TCNT2-read[8C0CE954:d] TCOR2-write[8C0CE944:d] TSTR-start[8C0CE83A:d] TSTR-unknown[-] indexed[-]
+A CD J  T-2402M        GUILTY GEAR X                            ref A reach A TCNT2-read[8C0CBCC4:d] TCOR2-write[8C0CBCB4:d] TSTR-start[8C0CBBAA:d] TSTR-unknown[8C08ADAA:L 8C08AE06:d] indexed[-]
+A CD J  6107937        GUILTY GEAR X SAMPLE                     ref A reach A TCNT2-read[8C0B6D1C:d] TCOR2-write[8C0B6D0C:d] TSTR-start[8C0B6C02:d] TSTR-unknown[8C07AA0A:L 8C07AA66:d] indexed[-]
+A -- J  T13304M        GUNDAM BATTLE ONLINE                     ref A reach A TCNT2-read[8C07F50C:d] TCOR2-write[8C07F4FC:d] TSTR-start[8C07F3F2:d] TSTR-unknown[-] indexed[-]
+A -- J  6108039        GUNDAM BATTLE ONLINE TRIAL               ref A reach A TCNT2-read[8C0788D4:d] TCOR2-write[8C0788C4:d] TSTR-start[8C0787BA:d] TSTR-unknown[-] indexed[-]
+A CD J  T2202M         HEISEI MAJANSOU                          ref A reach A TCNT2-read[8C0EAA60:d] TCOR2-write[8C0EAA50:d] TSTR-start[8C0EA946:d] TSTR-unknown[-] indexed[-]
+A CD E  T-9702D-50     HYDRO THUNDER                            ref A reach A TCNT2-read[8C1BF2F8:d] TCOR2-write[8C1BF2E8:d] TSTR-start[8C1BF1DE:d] TSTR-unknown[-] indexed[-]
+A CD U  T-9702N        HYDRO THUNDER                            ref A reach A TCNT2-read[8C1DA478:d] TCOR2-write[8C1DA468:d] TSTR-start[8C1DA35E:d] TSTR-unknown[-] indexed[-]
+A CD J  T5703M         IDOL JANSHI WO TSUKUTTYAOU               ref A reach A TCNT2-read[8C0EE098:d] TCOR2-write[8C0EE088:d] TSTR-start[8C0EDF7E:d] TSTR-unknown[8C02F89A:r 8C02F8F6:d] indexed[-]
+A CD E  T40701D-50     INCOMING                                 ref A reach A TCNT2-read[8C09752C:d] TCOR2-write[8C09751C:d] TSTR-start[8C097412:d] TSTR-unknown[-] indexed[-]
+A CD U  T12503N        INCOMING                                 ref A reach A TCNT2-read[8C09762C:d] TCOR2-write[8C09761C:d] TSTR-start[8C097512:d] TSTR-unknown[-] indexed[-]
+A CD J  T15001M        INCOMING                                 ref A reach A TCNT2-read[8C0AA7D8:d] TCOR2-write[8C0AA7C8:d] TSTR-start[8C0AA6B6:d] TSTR-unknown[-] indexed[-]
+A -- J  T19505M        RYOKO INOUE - ROOMMATE -                 ref A reach A TCNT2-read[8C060224:d] TCOR2-write[8C060214:d] TSTR-start[8C06010A:d] TSTR-unknown[-] indexed[-]
+U -- J  HDR-0028       JLEAGUE PRO SOCCER CLUB MAKER            ref B reach A TCNT2-read[8C01FB0C:r] TCOR2-write[8C01FAFC:r] TSTR-start[8C01F9F2:r] TSTR-unknown[-] indexed[-] (referenced-only gives B, reachable gives A)
+U -- J  6107383        SAKATSUKU FILE DOWNLOAD                  ref B reach A TCNT2-read[8C01FB0C:r] TCOR2-write[8C01FAFC:r] TSTR-start[8C01F9F2:r] TSTR-unknown[-] indexed[-] (referenced-only gives B, reachable gives A)
+A -- J  T42501M        JRAPAT FOR DREAMCAST                     ref A reach A TCNT2-read[8C0D4150:d] TCOR2-write[8C0D4140:L] TSTR-start[8C0D4036:L] TSTR-unknown[-] indexed[-]
+A CD J  T-43401M       JAH-MONG                                 ref A reach A TCNT2-read[8C0A9DFC:d] TCOR2-write[8C0A9DEC:d] TSTR-start[8C0A9CE2:d] TSTR-unknown[-] indexed[-]
+B -- E  T8114D  50     JEREMY MCGRATH SUPERCROSS 2000           ref B reach B TCNT2-read[8C014038:L] TCOR2-write[8C014028:L] TSTR-start[8C013F1E:L] TSTR-unknown[-] indexed[-] chain word@8C05614E>8C0C05A2>8C097522
+B -- U  T-8104N        JEREMY MCGRATH SUPERCROSS 2000           ref B reach B TCNT2-read[8C014038:L] TCOR2-write[8C014028:L] TSTR-start[8C013F1E:L] TSTR-unknown[-] indexed[-] chain word@8C148AA4>8C0CAB3E>8C097282
+A CD J  T40902M        JETCOASTER DREAM                         ref A reach A TCNT2-read[8C098A0C:d] TCOR2-write[8C0989FC:d] TSTR-start[8C0988F2:d] TSTR-unknown[-] indexed[-]
+A CD J  T41201M        JETCOASTER DREAM2                        ref A reach A TCNT2-read[8C1B5D40:d] TCOR2-write[8C1B5D30:d] TSTR-start[8C1B5C26:d] TSTR-unknown[-] indexed[-]
+A -- J  T20105M        KANON                                    ref A reach A TCNT2-read[8C05C3E4:d] TCOR2-write[8C05C3D4:d] TSTR-start[8C05C2CA:d] TSTR-unknown[-] indexed[-]
+A -- JUE T0000M         THIS IS A SAMPLE DISK FOR USE INTHE OFFI ref A reach A TCNT2-read[8C0BD320:d] TCOR2-write[8C0BD310:d] TSTR-start[8C0BD206:d] TSTR-unknown[-] indexed[-]
+A CD E  T22902D 50     KAO THE KANGAROO                         ref A reach A TCNT2-read[8C0C1924:d] TCOR2-write[8C0C1914:d] TSTR-start[8C0C180A:d] TSTR-unknown[-] indexed[-]
+A CD U  T22903N        KAO THE KANGAROO                         ref A reach A TCNT2-read[8C0C14C4:d] TCOR2-write[8C0C14B4:d] TSTR-start[8C0C13AA:d] TSTR-unknown[-] indexed[-]
+A -- J  T47303M        THE KING OF FIGHTERS 2000                ref A reach A TCNT2-read[8C0142F4:d] TCOR2-write[8C0142CC:d 8C0142E6:d] TSTR-start[8C0141C2:d] TSTR-unknown[-] indexed[-]
+A -- J  T47304M        THE KING OF FIGHTERS 2001                ref A reach A TCNT2-read[8C0142F4:d] TCOR2-write[8C0142CC:d 8C0142E6:d] TSTR-start[8C0141C2:d] TSTR-unknown[-] indexed[-]
+A -- J  T47305M        THE KING OF FIGHTERS 2002                ref A reach A TCNT2-read[8C0142F4:d] TCOR2-write[8C0142CC:d 8C0142E6:d] TSTR-start[8C0141C2:d] TSTR-unknown[-] indexed[-]
+A CD J  T3101M         THE KING OF FIGHTERS DREAM MATCH 1999    ref A reach A TCNT2-read[8C1999F4:d] TCOR2-write[8C1999E4:d] TSTR-start[8C1998DA:d] TSTR-unknown[-] indexed[-]
+A CD U  T3101N         THE KING OF FIGHTERS DREAM MATCH 1999    ref A reach A TCNT2-read[8C19A108:d] TCOR2-write[8C19A0F8:d] TSTR-start[8C199FEE:d] TSTR-unknown[-] indexed[-]
+A CD J  T14306M        KITAHE PHOTO MEMORIES                    ref A reach A TCNT2-read[8C036FB4:d] TCOR2-write[8C036FA4:d] TSTR-start[8C036E9A:d] TSTR-unknown[-] indexed[-]
+A -- J  T9905M         KONOHANA TRUEREPORT                      ref A reach A TCNT2-read[8C03D2E8:d] TCOR2-write[8C03D2C0:d 8C03D2DA:d] TSTR-start[8C03D1B6:d] TSTR-unknown[-] indexed[-]
+A -- J  T9906M         KONOHANA2                                ref A reach A TCNT2-read[8C03BC98:d] TCOR2-write[8C03BC70:d 8C03BC8A:d] TSTR-start[8C03BB66:d] TSTR-unknown[-] indexed[-]
+A CD J  T2106M         L.O.L.                                   ref A reach A TCNT2-read[8C0A8A80:d] TCOR2-write[8C0A8A70:d] TSTR-start[8C0A8966:d] TSTR-unknown[-] indexed[-]
+A CD J  T42401M        LAKEMASTERSPRO DREAMCAST PLUS            ref A reach A TCNT2-read[8C0A2D50:d] TCOR2-write[8C0A2D40:L] TSTR-start[8C0A2C36:L] TSTR-unknown[-] indexed[-]
+A -- U  T44305N        THE LAST BLADE 2                         ref A reach A TCNT2-read[8C01396C:d] TCOR2-write[8C013944:d 8C01395E:d] TSTR-start[8C01383A:d] TSTR-unknown[-] indexed[-]
+A -- E  T15111D 50     LE MANS 24 HOURS                         ref A reach A TCNT2-read[8C01DBBC:d] TCOR2-write[8C01DBAC:d] TSTR-start[8C01DAA2:d] TSTR-unknown[-] indexed[-]
+A -- E  T36802N        SOUL REAVER                              ref A reach A TCNT2-read[8C043788:d] TCOR2-write[8C043778:d] TSTR-start[8C04366E:d] TSTR-unknown[-] indexed[-]
+A -- E  T36802N        SOUL REAVER                              ref A reach A TCNT2-read[8C043788:d] TCOR2-write[8C043778:d] TSTR-start[8C04366E:d] TSTR-unknown[-] indexed[-]
+A -- E  T36802N        SOUL REAVER                              ref A reach A TCNT2-read[8C043788:d] TCOR2-write[8C043778:d] TSTR-start[8C04366E:d] TSTR-unknown[-] indexed[-]
+A -- E  T36802N        SOUL REAVER                              ref A reach A TCNT2-read[8C043788:d] TCOR2-write[8C043778:d] TSTR-start[8C04366E:d] TSTR-unknown[-] indexed[-]
+A -- E  T36802N        SOUL REAVER                              ref A reach A TCNT2-read[8C043788:d] TCOR2-write[8C043778:d] TSTR-start[8C04366E:d] TSTR-unknown[-] indexed[-]
+A CD E  T15108D        LOONEY TUNES SPACE RACE                  ref A reach A TCNT2-read[8C01DB9C:d] TCOR2-write[8C01DB8C:d] TSTR-start[8C01DA82:d] TSTR-unknown[-] indexed[-]
+A CD E  T12501D 50     MDK2                                     ref A reach A TCNT2-read[8C0A9668:d] TCOR2-write[8C0A9658:d] TSTR-start[8C0A954E:d] TSTR-unknown[-] indexed[-]
+A CD U  T12502N        MDK2                                     ref A reach A TCNT2-read[8C0A9368:d] TCOR2-write[8C0A9358:d] TSTR-start[8C0A924E:d] TSTR-unknown[-] indexed[-]
+A -- E  T10001D 50     MTV SPORTS SKATEBOARDING                 ref A reach A TCNT2-read[8C09E6A0:d] TCOR2-write[8C09E690:d] TSTR-start[8C09E586:d] TSTR-unknown[-] indexed[-]
+A -- U  T10004N        MTV SPORTS SKATEBOARDING                 ref A reach A TCNT2-read[8C09E820:d] TCOR2-write[8C09E810:d] TSTR-start[8C09E706:d] TSTR-unknown[-] indexed[-]
+C CD E  T40207D 50     MAGFORCE RACING                          ref C reach C TCNT2-read[8C078918:L] TCOR2-write[8C078908:d] TSTR-start[8C0787FE:L] TSTR-unknown[-] indexed[-] chain word@8C062AA0>8C03958A>8C0171C6
+C CD U  T40208N        MAGFORCE RACING                          ref C reach C TCNT2-read[8C078394:L] TCOR2-write[8C078384:d] TSTR-start[8C07827A:L] TSTR-unknown[-] indexed[-] chain word@8C0627D8>8C0392B2>8C0170F2
+B -- J  HDR-0116       MAGIC THE GATHERING                      ref B reach B TCNT2-read[8C025408:L] TCOR2-write[8C0253F8:L] TSTR-start[8C0252EE:L] TSTR-unknown[-] indexed[-] chain word@8C279A18>8C279BAC>8C010358
+A CD E  MK-5105050     MAKEN X                                  ref A reach A TCNT2-read[8C12B674:d] TCOR2-write[8C12B664:d] TSTR-start[8C12B55A:d] TSTR-unknown[-] indexed[-]
+A CD J  T14401M        MAKEN X                                  ref A reach A TCNT2-read[8C128FD4:d] TCOR2-write[8C128FC4:d] TSTR-start[8C128EBA:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51050       MAKEN X                                  ref A reach A TCNT2-read[8C127BB4:d] TCOR2-write[8C127BA4:d] TSTR-start[8C127A9A:d] TSTR-unknown[-] indexed[-]
+A CD J  T2201M         MARIONETTE HANDLER                       ref A reach A TCNT2-read[8C0B1B64:d] TCOR2-write[8C0B1B54:d] TSTR-start[8C0B1A4A:d] TSTR-unknown[-] indexed[-]
+A CD J  T2204M         MARIONETTE HANDLER2                      ref A reach A TCNT2-read[8C15A47C:d] TCOR2-write[8C15A46C:d] TSTR-start[8C15A362:d] TSTR-unknown[-] indexed[-]
+U -- U  T13005N        MAT HOFFMANS PRO BMX                     ref C reach A TCNT2-read[8C14D0A0:r] TCOR2-write[8C14D090:d] TSTR-start[8C14CF86:L] TSTR-unknown[-] indexed[-] (referenced-only gives C, reachable gives A)
+A -- U  T41402N        MAX STEEL COV                            ref A reach A TCNT2-read[8C24D02C:d] TCOR2-write[8C24D01C:L] TSTR-start[8C24CF12:L] TSTR-unknown[-] indexed[-]
+A -- J  T19708M        MEMORIES OFF 2ND -MAKING DISC-           ref A reach A TCNT2-read[8C026C14:d] TCOR2-write[8C026BEC:d 8C026C06:d] TSTR-start[8C026AE2:d] TSTR-unknown[-] indexed[-]
+B -- J  T19702M        MEMORIES OFF COMPLETE                    ref B reach B TCNT2-read[8C075080:L] TCOR2-write[8C075070:L] TSTR-start[8C074F66:L] TSTR-unknown[-] indexed[-] chain word@8C052244>8C0525E2>8C014B84>8C03567A
+A CD E  T15101D-50     MILLENNIUM SOLDIER                       ref A reach A TCNT2-read[8C0BAE8C:d] TCOR2-write[8C0BAE7C:d] TSTR-start[8C0BAD72:d] TSTR-unknown[-] indexed[-]
+A -- E  T40508D 50     MOHO                                     ref A reach A TCNT2-read[8C0E2CD0:d] TCOR2-write[8C0E2CC0:d] TSTR-start[8C0E2BB6:d] TSTR-unknown[-] indexed[-]
+A CD U  17701N         MONACO GRAND PRIX                        ref A reach A TCNT2-read[8C114FC4:d] TCOR2-write[8C114FB4:d] TSTR-start[8C114EAA:d] TSTR-unknown[8C0CD18E:L] indexed[-]
+A CD J  T17701M        MONACO GRAND PRIX RACING SIMULATION 2    ref A reach A TCNT2-read[8C15F54C:d] TCOR2-write[8C15F53C:d] TSTR-start[8C15F42A:d] TSTR-unknown[8C0F4E7E:L] indexed[-]
+A CD E  T9701D         MORTAL KOMBAT GOLD                       ref A reach A TCNT2-read[8C04527C:d] TCOR2-write[8C04526C:d] TSTR-start[8C045162:d] TSTR-unknown[-] indexed[-]
+A CD U  T-9701N        MORTAL KOMBAT GOLD                       ref A reach A TCNT2-read[8C04527C:d] TCOR2-write[8C04526C:d] TSTR-start[8C045162:d] TSTR-unknown[-] indexed[-]
+A CD U  T-9701N        MORTAL KOMBAT GOLD                       ref A reach A TCNT2-read[8C044CFC:d] TCOR2-write[8C044CEC:d] TSTR-start[8C044BE2:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0092       MOTTO PROYAKYU TEAM WO TUKUROU           ref A reach A TCNT2-read[8C027658:d] TCOR2-write[8C027648:d] TSTR-start[8C02753E:d] TSTR-unknown[-] indexed[-]
+A CD E  T7020D         MR.DRILLER                               ref A reach A TCNT2-read[8C0D7034:d] TCOR2-write[8C0D7024:d] TSTR-start[8C0D6F1A:L] TSTR-unknown[-] indexed[-]
+A CD J  T1402M         MR.DRILLER                               ref A reach A TCNT2-read[8C0C7D34:d] TCOR2-write[8C0C7D24:d] TSTR-start[8C0C7C1A:L] TSTR-unknown[-] indexed[-]
+A CD U  T1402N         MR.DRILLER                               ref A reach A TCNT2-read[8C0C8874:d] TCOR2-write[8C0C8864:d] TSTR-start[8C0C875A:L] TSTR-unknown[-] indexed[-]
+A CD U  T1404N         MS. PAC-MAN MAZE MADNESS                 ref A reach A TCNT2-read[8C04B080:d] TCOR2-write[8C04B070:d] TSTR-start[8C04AF66:d] TSTR-unknown[-] indexed[8C04AD50:d]
+A -- E  MK-5100450     NBA 2K                                   ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0069       NBA 2K                                   ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- E  MK-51178       NBA2K2                                   ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- E  T9713D         NBA HOOPZ                                ref A reach A TCNT2-read[8C03387C:d] TCOR2-write[8C03386C:d] TSTR-start[8C033762:d] TSTR-unknown[8C05C354:r] indexed[-]
+A -- U  T9709N         NBA HOOPZ                                ref A reach A TCNT2-read[8C03387C:d] TCOR2-write[8C03386C:d] TSTR-start[8C033762:d] TSTR-unknown[8C05C294:r] indexed[-]
+A -- E  T-9706D-50     NBA SHOWTIME:NBA ON NBC                  ref A reach A TCNT2-read[8C2D9F48:d] TCOR2-write[8C2D9F38:d] TSTR-start[8C2D9E2E:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51176       NCAA COLLEGE FOOTBALL 2K2                ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0058       NFL 2K                                   ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51003       NFL 2K                                   ref A reach A TCNT2-read[8C042880:d] TCOR2-write[8C042870:d] TSTR-start[8C042766:d] TSTR-unknown[-] indexed[-]
+A -- E  T-9703D-50     NFL BLITZ 2000                           ref A reach A TCNT2-read[8C22A004:d] TCOR2-write[8C229FF4:d] TSTR-start[8C229EEA:d] TSTR-unknown[-] indexed[-]
+A -- U  T-9703N        NFL BLITZ 2000                           ref A reach A TCNT2-read[8C2276E4:d] TCOR2-write[8C2276D4:d] TSTR-start[8C2275CA:d] TSTR-unknown[-] indexed[-]
+A -- U  T-9703N        NFL BLITZ 2000                           ref A reach A TCNT2-read[8C22B9E4:d] TCOR2-write[8C22B9D4:d] TSTR-start[8C22B8CA:d] TSTR-unknown[-] indexed[-]
+A -- U  T9712N         NFL BLITZ 2001                           ref A reach A TCNT2-read[8C04AFCC:d] TCOR2-write[8C04AFBC:d] TSTR-start[8C04AEB2:d] TSTR-unknown[-] indexed[-]
+B -- E  MK-5102550     NHL 2K                                   ref B reach B TCNT2-read[8C013094:d 8C0F9B62:L] TCOR2-write[8C013084:d 8C0F9B4C:L] TSTR-start[8C012F7A:d 8C0F9B48:L] TSTR-unknown[-] indexed[-] chain word@8C11D83C>8C0F120A
+B -- U  MK-51025       NHL 2K                                   ref B reach B TCNT2-read[8C013094:d 8C0F8742:L] TCOR2-write[8C013084:d 8C0F872C:L] TSTR-start[8C012F7A:d 8C0F8728:L] TSTR-unknown[-] indexed[-] chain word@8C11576C>8C0C4186>8C05DBBE
+B -- J  MK-51182       NHL2K2                                   ref B reach B TCNT2-read[8C1F1F62:L 8C201CA8:d] TCOR2-write[8C1F1F4C:L 8C201C98:d] TSTR-start[8C1F1F48:L 8C201B8E:d] TSTR-unknown[-] indexed[-] chain word@8C178AA6>8C1DB5A4
+B -- U  MK-51182       NHL2K2                                   ref B reach B TCNT2-read[8C1F1F62:L 8C201CA8:d] TCOR2-write[8C1F1F4C:L 8C201C98:d] TSTR-start[8C1F1F48:L 8C201B8E:d] TSTR-unknown[-] indexed[-] chain word@8C178AA6>8C1DB5A4
+A -- U  T1403N         NAMCO MUSEUM                             ref A reach A TCNT2-read[8C024FE8:d] TCOR2-write[8C024FD8:d] TSTR-start[8C024ECE:d] TSTR-unknown[-] indexed[-]
+A CD J  T18701M        TETSUMAN MENKYOKAIDEN                    ref A reach A TCNT2-read[8C03CE24:d] TCOR2-write[8C03CE14:d] TSTR-start[8C03CD0A:d] TSTR-unknown[-] indexed[-]
+A -- E  T36805D 61     THE NOMAD SOUL                           ref A reach A TCNT2-read[8C0C240C:d] TCOR2-write[8C0C23FC:d] TSTR-start[8C0C22F2:d] TSTR-unknown[-] indexed[-]
+A -- U  IGN2           OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY ref A reach A TCNT2-read[8C01DCAC:d] TCOR2-write[8C01DC9C:d] TSTR-start[8C01DB92:d] TSTR-unknown[-] indexed[-]
+A -- U  MK-51140       OOGA BOOGA                               ref A reach A TCNT2-read[-] TCOR2-write[-] TSTR-start[-] TSTR-unknown[-] indexed[-]
+B CD U  T-17713N       POD SPEEDZONE                            ref B reach B TCNT2-read[8C0D68CC:L] TCOR2-write[8C0D68BC:L] TSTR-start[8C0D67B2:L] TSTR-unknown[8C0E176E:L] indexed[-] chain word@8C1AE556>8C0C0E00>8C0DDF28>8C0DE904>8C0DE960>8C0E0842
+B CD E  T-17710D50     POD 2                                    ref B reach B TCNT2-read[8C0D312C:L] TCOR2-write[8C0D311C:L] TSTR-start[8C0D3012:L] TSTR-unknown[8C0DCD4E:L] indexed[-] chain word@8C136314>8C0BAD14>8C0D9A12>8C0D9A1E>8C0DC1A2
+A CD J  T2102M         PANZER FRONT                             ref A reach A TCNT2-read[8C0CDD00:d] TCOR2-write[8C0CDCF0:d] TSTR-start[8C0CDBE6:L] TSTR-unknown[-] indexed[-]
+A CD E  T15103D 50     PENPEN                                   ref A reach A TCNT2-read[8C09F754:d] TCOR2-write[8C09F744:d] TSTR-start[8C09F63A:d] TSTR-unknown[-] indexed[-]
+A CD J  T17001M        PENPEN TRIICELON                         ref A reach A TCNT2-read[8C099E20:d] TCOR2-write[8C099E10:d] TSTR-start[8C099CFE:d] TSTR-unknown[-] indexed[-]
+A CD J  6107102        PENPEN TRIAL VERSION                     ref A reach A TCNT2-read[8C098F80:d] TCOR2-write[8C098F70:d] TSTR-start[8C098E5E:d] TSTR-unknown[-] indexed[-]
+A CD J  T17001M        PENPEN TRIICELON                         ref A reach A TCNT2-read[8C0C370C:d] TCOR2-write[8C0C36FC:d] TSTR-start[8C0C35EA:d] TSTR-unknown[-] indexed[-]
+A CD U  T15105N        PENPEN TRIICELON                         ref A reach A TCNT2-read[8C09FBB4:d] TCOR2-write[8C09FBA4:d] TSTR-start[8C09FA9A:d] TSTR-unknown[-] indexed[-]
+A -- J  6107990        PHANTASY STAR ONLINE TENTOU DEMO         ref A reach A TCNT2-read[8C030214:d] TCOR2-write[8C0301EC:d 8C030206:d] TSTR-start[8C0300E2:d] TSTR-unknown[-] indexed[-]
+A -- J  T20109M        WELCOME TO PIACARROT2.5                  ref A reach A TCNT2-read[8C01448C:d] TCOR2-write[8C014464:d 8C01447E:d] TSTR-start[8C01435A:d] TSTR-unknown[-] indexed[-]
+A CD E  T7005D  50     PLASMA SWORD                             ref A reach A TCNT2-read[8C8C7578:d] TCOR2-write[8C8C7568:d] TSTR-start[8C8C745E:d] TSTR-unknown[-] indexed[-]
+A CD U  T1207N         PLASMA SWORD                             ref A reach A TCNT2-read[8C8C6358:d] TCOR2-write[8C8C6348:d] TSTR-start[8C8C623E:d] TSTR-unknown[-] indexed[-]
+A -- J  T6806M         POWER JET RACING 2001                    ref A reach A TCNT2-read[8C1A7928:d] TCOR2-write[8C1A7918:d] TSTR-start[8C1A780E:d] TSTR-unknown[-] indexed[-]
+A -- U  T41405N        ARABIAN NIGHTS - PRINCE OF PERSIA        ref A reach A TCNT2-read[8C04A7D4:d] TCOR2-write[8C04A7C4:d] TSTR-start[8C04A6BA:d] TSTR-unknown[-] indexed[-]
+A -- J  T22002M        PRISMATICALLIZATION                      ref A reach A TCNT2-read[8C052210:d] TCOR2-write[8C052200:d] TSTR-start[8C0520F6:d] TSTR-unknown[-] indexed[-]
+A -- J  T16801M        PRO MAHJONG KIWAME D                     ref A reach A TCNT2-read[8C063DD8:d] TCOR2-write[8C063DC8:L] TSTR-start[8C063CBE:L] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0091       PROYAKYU TEAM DE ASOBOU NET              ref A reach A TCNT2-read[8C05179C:d] TCOR2-write[8C05178C:d] TSTR-start[8C051682:d] TSTR-unknown[-] indexed[-]
+A -- J  6107385        PROYAKYUU TEAM DE ASOBOU TAIKENBAN       ref A reach A TCNT2-read[8C02FC80:d] TCOR2-write[8C02FC70:d] TSTR-start[8C02FB66:d] TSTR-unknown[-] indexed[-]
+A -- J  6107350        PUROYAKYUU      TEAM DE         ASOBOU   ref A reach A TCNT2-read[8C03A160:d] TCOR2-write[8C03A150:d] TSTR-start[8C03A046:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0027       PROYAKYUU TEAM DE ASOBOU                 ref A reach A TCNT2-read[8C02FE00:d] TCOR2-write[8C02FDF0:d] TSTR-start[8C02FCE6:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0173       PUROYAKYUU TIMU WO TUKUROU AND ASOBOU    ref A reach A TCNT2-read[8C025EF8:d] TCOR2-write[8C025EE8:d] TSTR-start[8C025DDE:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0022       PUROYAKYUU TEAM WO TSUKUROU              ref A reach A TCNT2-read[8C067980:d] TCOR2-write[8C067970:d] TSTR-start[8C067866:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0022       PUROYAKYUU TEAM WO TSUKUROU              ref A reach A TCNT2-read[8C067B20:d] TCOR2-write[8C067B10:d] TSTR-start[8C067A06:d] TSTR-unknown[-] indexed[-]
+A CD J  6107109        PUYO4                                    ref A reach A TCNT2-read[8C114D3C:d] TCOR2-write[8C114D2C:d] TSTR-start[8C114C1A:d] TSTR-unknown[-] indexed[-]
+A CD J  HDR-0014       PUYOPUYO4                                ref A reach A TCNT2-read[8C185AFC:d] TCOR2-write[8C185AEC:d] TSTR-start[8C1859DA:d] TSTR-unknown[-] indexed[-]
+A CD E  MK-5106150     QUAKE 3 ARENA                            ref A reach A TCNT2-read[8C0138D4:d] TCOR2-write[8C0138C4:d] TSTR-start[8C0137BA:d] TSTR-unknown[-] indexed[-]
+A CD U  MK-51061       QUAKE III ARENA                          ref A reach A TCNT2-read[8C0138D4:d] TCOR2-write[8C0138C4:d] TSTR-start[8C0137BA:d] TSTR-unknown[-] indexed[-]
+A -- E  T36811D 05     WWTBAM                                   ref A reach A TCNT2-read[8C07CFC8:d] TCOR2-write[8C07CFB8:d] TSTR-start[8C07CEAE:d] TSTR-unknown[-] indexed[-]
+A CD E  17701D         MONACO GRAND PRIX RACING SIMULATION 2    ref A reach A TCNT2-read[8C1150A4:d] TCOR2-write[8C115094:d] TSTR-start[8C114F8A:d] TSTR-unknown[8C0CD26E:L] indexed[-]
+B CD E  T-45006D50     MONACO GRAND PRIX RACING SIMULATION 2 ON ref B reach B TCNT2-read[8C117784:L] TCOR2-write[8C117774:L] TSTR-start[8C11766A:L] TSTR-unknown[8C10F4A8:L 8C10F4D8:L] indexed[-] chain word@8C18680C>8C118DC4>8C130DE2
+C -- E  6100003 50     RE-VOLT DEMO                             ref C reach C TCNT2-read[8C044828:L] TCOR2-write[8C044818:d] TSTR-start[8C04470E:L] TSTR-unknown[-] indexed[-] chain word@8C01A25E>8C09FED2>8C0E13F0
+C CD E  T8107D  50     REVOLT                                   ref C reach C TCNT2-read[8C013550:L] TCOR2-write[8C013540:d] TSTR-start[8C013436:L] TSTR-unknown[-] indexed[-] chain word@8C160CEC>8C0976DA>8C0BA080
+C CD J  T-8101M        RE-VOLT                                  ref C reach C TCNT2-read[8C013550:L] TCOR2-write[8C013540:d] TSTR-start[8C013436:L] TSTR-unknown[-] indexed[-] chain word@8C160E70>8C0976DA>8C0BA0A0
+C CD U  T-8109N        RE-VOLT                                  ref C reach C TCNT2-read[8C013550:L] TCOR2-write[8C013540:d] TSTR-start[8C013436:L] TSTR-unknown[-] indexed[-] chain word@8C160424>8C09767A>8C0B9E80
+A -- E  T9704D  50     READY 2 RUMBLE BOXING                    ref A reach A TCNT2-read[8C0C1448:d] TCOR2-write[8C0C1438:d] TSTR-start[8C0C132E:d] TSTR-unknown[-] indexed[-]
+A -- E  T9704D  05     READY 2 RUMBLE BOXING                    ref A reach A TCNT2-read[8C0C13E8:d] TCOR2-write[8C0C13D8:d] TSTR-start[8C0C12CE:d] TSTR-unknown[-] indexed[-]
+A -- JUE T9704N         READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY ref A reach A TCNT2-read[8C0A13B0:d] TCOR2-write[8C0A13A0:d] TSTR-start[8C0A1296:d] TSTR-unknown[-] indexed[-]
+A -- U  T9704N         READY 2 RUMBLE BOXING                    ref A reach A TCNT2-read[8C0C0968:d] TCOR2-write[8C0C0958:d] TSTR-start[8C0C084E:d] TSTR-unknown[-] indexed[-]
+A -- U  T9704N         READY 2 RUMBLE BOXING                    ref A reach A TCNT2-read[8C0C1BE8:d] TCOR2-write[8C0C1BD8:d] TSTR-start[8C0C1ACE:d] TSTR-unknown[-] indexed[-]
+A -- E  T9711D  50     READY 2 RUMBLE BOXING ROUND 2            ref A reach A TCNT2-read[8C0259D4:d] TCOR2-write[8C0259C4:d] TSTR-start[8C0258BA:d] TSTR-unknown[-] indexed[-]
+A -- E  T9711D  50     READY 2 RUMBLE BOXING ROUND 2            ref A reach A TCNT2-read[8C0259D4:d] TCOR2-write[8C0259C4:d] TSTR-start[8C0258BA:d] TSTR-unknown[-] indexed[-]
+A -- U  T9717N         READY 2 RUMBLE BOXING ROUND 2            ref A reach A TCNT2-read[8C0259D4:d] TCOR2-write[8C0259C4:d] TSTR-start[8C0258BA:d] TSTR-unknown[-] indexed[-]
+A -- J  HDR-0051       READY 2 RUMBLE BOXING                    ref A reach A TCNT2-read[8C0C6F48:d] TCOR2-write[8C0C6F38:d] TSTR-start[8C0C6E2E:d] TSTR-unknown[-] indexed[-]
+B -- E  T7012D  05     RECORD OF LODOSS WAR                     ref B reach B TCNT2-read[8C2AB354:L] TCOR2-write[8C2AB344:L] TSTR-start[8C2AB23A:L] TSTR-unknown[-] indexed[-] chain word@8C2A6DD2>8C2A7AFE>8C010296>8C010194>8C010266>8C010174>8C0113BE
+B -- E  T7012D  09     RECORD OF LODOSS WAR                     ref B reach B TCNT2-read[8C2B03B4:L] TCOR2-write[8C2B03A4:L] TSTR-start[8C2B029A:L] TSTR-unknown[-] indexed[-] chain word@8C2ABA84>8C2ACB5E>8C010296>8C010194>8C010266>8C010174>8C0113BE
+B -- E  T7012D  18     RECODE OF LODOSS WAR                     ref B reach B TCNT2-read[8C2AAC74:L] TCOR2-write[8C2AAC64:L] TSTR-start[8C2AAB5A:L] TSTR-unknown[-] indexed[-] chain word@8C2A63C8>8C2A741E>8C010296>8C010194>8C010266>8C010174>8C0113BE
+B -- U  T40218N        RECORD OF LODOSS WAR                     ref B reach B TCNT2-read[8C2AAB34:L] TCOR2-write[8C2AAB24:L] TSTR-start[8C2AAA1A:L] TSTR-unknown[-] indexed[-] chain word@8C2A65A2>8C2A72DE>8C010296>8C010194>8C010266>8C010174>8C0113BE
+B -- J  T27903M        RECODE OF LODOSS WAR                     ref B reach B TCNT2-read[8C2AADB4:L] TCOR2-write[8C2AADA4:L] TSTR-start[8C2AAC9A:L] TSTR-unknown[-] indexed[-] chain word@8C2A6EFA>8C010266>8C010174>8C01133E
+B -- J  6107816        RECODE OF LODOSS WAR                     ref B reach B TCNT2-read[8C226234:L] TCOR2-write[8C226224:L] TSTR-start[8C22611A:L] TSTR-unknown[-] indexed[-] chain word@8C2223D4>8C2229DE>8C0101BA>8C01017E>8C01123E
+B -- J  T27903M        RECODE OF LODOSS WAR                     ref B reach B TCNT2-read[8C2AAD34:L] TCOR2-write[8C2AAD24:L] TSTR-start[8C2AAC1A:L] TSTR-unknown[-] indexed[-] chain word@8C2A67A2>8C2A74DE>8C010296>8C010194>8C010266>8C010174>8C01133E
+A CD J  T15002M        REDLINE RACER                            ref A reach A TCNT2-read[8C0CC89C:d] TCOR2-write[8C0CC88C:d] TSTR-start[8C0CC782:d] TSTR-unknown[-] indexed[-]
+A CD U  T44303N        REELFISHINGWILD                          ref A reach A TCNT2-read[8C141828:d] TCOR2-write[8C141818:d] TSTR-start[8C14170E:d] TSTR-unknown[-] indexed[-]
+
+# Counts
+A all 340  CD music 160
+B all  41  CD music   8
+C all  23  CD music  14
+D all  15  CD music   0
+W all   0  CD music   0
+U all   7  CD music   1
+total all 426  CD music 183
+programs whose SHA-256 matches games.json program_sha256: 426
+
+# Class B
+  -- E  T36813D 05     102 DALMATIANS                           002
+  -- E  T36813D 50     102 DALMATIANS                           251
+  -- U  T36803N        102 DALMATIANS                           252
+  -- J  T19704M        CLOSE TO                                 159
+  -- J  HDR-0187       FUSIGINODANZYON FUURAINOSIRENGAIDEN ONNA 470
+  CD J  HDR-0004       GODZILLA GENERATIONS                     502
+  -- E  T40502D 93     GRAND THEFT AUTO 2                       509
+  -- E  T17715D        GRANDIA2                                 512
+  -- U  T17716N        GRANDIA2                                 515
+  -- E  T8114D  50     JEREMY MCGRATH SUPERCROSS 2000           604
+  -- U  T-8104N        JEREMY MCGRATH SUPERCROSS 2000           605
+  -- J  HDR-0116       MAGIC THE GATHERING                      699
+  -- J  T19702M        MEMORIES OFF COMPLETE                    733
+  CD E  T-45006D50     MONACO GRAND PRIX RACING SIMULATION 2 ON 951
+  -- E  MK-5102550     NHL 2K                                   796
+  -- U  MK-51025       NHL 2K                                   797
+  -- J  MK-51182       NHL2K2                                   798
+  -- U  MK-51182       NHL2K2                                   799
+  CD E  T-17710D50     POD 2                                    860
+  CD U  T-17713N       POD SPEEDZONE                            859
+  -- E  T7012D  18     RECODE OF LODOSS WAR                     980
+  -- J  6107816        RECODE OF LODOSS WAR                     983
+  -- J  T27903M        RECODE OF LODOSS WAR                     982
+  -- J  T27903M        RECODE OF LODOSS WAR                     984
+  -- E  T7012D  05     RECORD OF LODOSS WAR                     978
+  -- E  T7012D  09     RECORD OF LODOSS WAR                     979
+  -- U  T40218N        RECORD OF LODOSS WAR                     981
+  CD E  MK-5108150     SEGA EXTREME SPORTS                      1077
+  CD J  HDR-0146       SEGA EXTREME SPORTS                      1078
+  -- E  MK-5105950     SHENMUE                                  1117
+  -- J  HDR-0016       SHENMUE                                  1125
+  -- J  HDR-0016       SHENMUE                                  1126
+  -- U  MK-51059       SHENMUE                                  1121
+  -- E  T15104D 50     SLAVE ZERO                               1167
+  -- U  T15106N        SLAVE ZERO                               1168
+  -- U  T15106N        SLAVE ZERO                               1169
+  -- J  HDR-0156       US SHENMUE                               1379
+  CD U  T15126N        XTREME SPORTS                            1467
+  -- J  T19706M        YUME NO TSUBASA                          1473
+  -- J  6107846        ZUSAR VASAR                              1482
+  CD J  T43301M        ZUSAR VASAR                              1481
+
+# Class C
+  -- E  T9708D  50     ARMY MEN SARGES HEROES                   054
+  -- U  T-9715N        ARMY MEN SARGES HEROES                   055
+  -- U  T-9715N        ARMY MEN SARGES HEROES                   056
+  CD E  T22903D 50     EOS                                      422
+  CD E  T40207D 50     MAGFORCE RACING                          697
+  CD U  T40208N        MAGFORCE RACING                          698
+  CD J  T-8101M        RE-VOLT                                  963
+  CD U  T-8109N        RE-VOLT                                  964
+  -- E  6100003 50     RE-VOLT DEMO                             961
+  CD E  T8107D  50     REVOLT                                   962
+  CD E  T22901D 50     ROADSTERS                                1018
+  CD U  T22901N        ROADSTERS RC7                            1019
+  -- E  51031-50       SEGA WORLD WIDE SOCCER 2000              1092
+  -- E  51031-50       SEGA WORLD WIDE SOCCER 2000              1093
+  -- E  T13008N        SPIDER-MAN                               1223
+  -- U  T13008N        SPIDER-MAN                               1224
+  -- E  MK51083 50     SWWS 2000 EE                             1094
+  CD E  MK-5109505     UEFA DREAM SOCCER                        1370
+  CD E  T-8110D-50     VANISHING POINT                          1395
+  CD U  T-8110N        VANISHING POINT                          1396
+  CD E  T-45003D50     VIVA ROCK VEGAS                          457
+  CD U  T36804N        WALT DISNEY WORLD QUEST MAGICAL RACING T 1433
+  CD UE T36809D 50     WALT DISNEY WORLD QUEST MAGICAL RACING T 1432
+
+# Class D
+  -- E  T46604D        CONFLICT ZONE                            167
+  -- U  T17721N        CONFLICT ZONE                            168
+  -- U  T36808N        SYDNEY 2000                              1296
+  -- E  T36808D 03     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1289
+  -- E  T36808D 05     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1290
+  -- E  T36808D 06     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1295
+  -- E  T36808D 09     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1291
+  -- E  T36808D 13     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1293
+  -- E  T36808D 18     SYDNEY 2000 THE OFFICIAL VIDEO GAME OF T 1292
+  -- J  T1237M         SYDNEY2000                               1294
+  -- U  T40205N        TONY HAWK'S PRO SKATER                   1347
+  -- E  T13008D 05     TONY HAWKS PRO SKATER 2                  1348
+  -- E  T13008D 18     TONY HAWKS PRO SKATER 2                  1349
+  -- U  T13006N        TONY HAWKS PRO SKATER 2                  1350
+  -- E  T40204D 50     TONY HAWKS SKATEBOARDING                 1351
+
+# Class U
+  -- U  T42102N        GRAND THEFT AUTO 2                       511 (referenced-only gives C, reachable gives A)
+  -- J  HDR-0028       JLEAGUE PRO SOCCER CLUB MAKER            596 (referenced-only gives B, reachable gives A)
+  -- U  T13005N        MAT HOFFMANS PRO BMX                     726 (referenced-only gives C, reachable gives A)
+  -- J  6107383        SAKATSUKU FILE DOWNLOAD                  597 (referenced-only gives B, reachable gives A)
+  -- J  HDR-0126       SAKATUKUTOKUDAIGO                        1033 (referenced-only gives B, reachable gives A)
+  -- J  HDR-0183       SAKATUKUTOKUDAIGO2                       1035 (referenced-only gives B, reachable gives A)
+  CD U  T41704N        SPECOPS OMEGA SQUAD                      1217 (referenced-only gives B, reachable gives A)

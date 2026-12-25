@@ -8,6 +8,7 @@
 #include "kui/games_storage.h"
 #include "kui/media.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,13 +146,13 @@ static bool dedicated_card(struct kui_vmu_game_info *out,kui_cancel_fn cancel) {
 static bool same_storage(const struct kui_vmu_sd_identity *before,const struct kui_volume *volume) {
     struct kui_vmu_sd_identity now;const struct kui_volume *current=kui_media_volume();
     return current && current->start==volume->start && current->count==volume->count &&
-        kui_sd_vmu_profile_identity(&now) && !memcmp(now.cid,before->cid,16u) &&
+        kui_storage_session_identity(&now) && !memcmp(now.cid,before->cid,16u) &&
         now.sectors==before->sectors && now.high_capacity==before->high_capacity;
 }
 static bool storage_pin(struct kui_vmu_game_candidates_storage *pin) {
     struct kui_vmu_sd_identity id;const struct kui_volume *v=kui_media_volume();
     if(!pin || !v || !v->count ||
-       !kui_sd_vmu_profile_identity(&id) || !id.sectors) return false;
+       !kui_storage_session_identity(&id) || !id.sectors) return false;
     memset(pin,0,sizeof(*pin));memcpy(pin->cid,id.cid,16u);
     pin->card_sectors=id.sectors;pin->high_capacity=id.high_capacity?1u:0u;
     pin->partition_first=v->start;pin->partition_end=(uint64_t)v->start+v->count;return true;
@@ -216,7 +217,7 @@ void kui_vmu_game_info_run(const char *product,bool native_route,struct kui_vmu_
         snprintf(out->notice,sizeof(out->notice),"Virtual VMU is Off.");out->known=true;
     } else if(ok) {
         struct kui_vmu_sd_identity storage={0};struct kui_volume volume={0};const struct kui_volume *current=kui_media_volume();
-        ok=current && current->count && kui_sd_vmu_profile_identity(&storage) && storage.sectors;
+        ok=current && current->count && kui_storage_session_identity(&storage) && storage.sectors;
         if(ok) {volume=*current;ok=storage_pin(&out->storage);}
         else unavailable(out,"Cannot verify the SD card holding the virtual VMUs.");
         struct kui_vmu_game_assign_table *table=ok?malloc(sizeof(*table)):NULL;

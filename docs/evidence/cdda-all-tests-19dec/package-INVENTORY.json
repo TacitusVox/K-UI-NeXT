@@ -1,0 +1,118 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-All-Tests-19DEC2026-1842-CST-cc6766ddcea1.zip",
+  "prepared": "2026-12-19 18:42 CST (America/Chicago)",
+  "round": "CD music: every pending test in one archive (docs/cdda-all-tests-19dec.md): the B1 RAM-map runs (CD music Off, 9 needed and 4 optional discs), design M (Star Gladiator 2 trial J, Star Gladiator 2 J, Plasma Sword U), Looney Tunes round A (Space Race EU) and Viva V' (Viva Rock Vegas PAL)",
+  "source_commit": "cc6766ddcea1cad52f2ea7d369bdb28d5e09042f",
+  "packaged_at": "748abc121588221295d8d095b6f00d6e6430a060",
+  "decisions": "the owner, 19 December 2026: put all the tests in one archive, and keep the SCI2 driver cleanup with its 5 s artwork-save wait (console-tested by the owner)",
+  "gui": {
+    "build": "cc6766ddcea1",
+    "replaced": true,
+    "status": "changed: K-UI cc6766ddcea1 replaces the card's K-UI (3b9385f0698b or the SCI2 thread's test K-UI)",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at cc6766ddcea1: PASS (every active line contained, the SCI2 cleanup line included)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4038816,
+      "sha256": "c8f36f5ded95fe2f92740202bf772c5bedb89f0ccb739868d2c3b4643e8a75ac",
+      "runtime": {
+        "format": 1,
+        "build": "cc6766ddcea1",
+        "payload_bytes": 4038752,
+        "memory_bytes": 8056484,
+        "crc32": "249766f7"
+      },
+      "status": "changed: K-UI cc6766ddcea1; identical to KUI/runtime.kui",
+      "recipe": "build ID cc6766ddcea1 = the source commit cc6766ddcea1cad52f2ea7d369bdb28d5e09042f (K-UI 3b9385f0698b plus design M's N1, Looney Tunes round A and Viva V' from branch ltv-build merged as b00a8895, then the SCI2 driver cleanup line claude/project-thread-inrmqp up to 6df45621125c merged as cc6766ddcea1; docs), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4038816,
+      "sha256": "c8f36f5ded95fe2f92740202bf772c5bedb89f0ccb739868d2c3b4643e8a75ac",
+      "runtime": {
+        "format": 1,
+        "build": "cc6766ddcea1",
+        "payload_bytes": 4038752,
+        "memory_bytes": 8056484,
+        "crc32": "249766f7"
+      },
+      "status": "changed: K-UI cc6766ddcea1; identical to KUI/boot.kui",
+      "recipe": "build ID cc6766ddcea1 = the source commit cc6766ddcea1cad52f2ea7d369bdb28d5e09042f (K-UI 3b9385f0698b plus design M's N1, Looney Tunes round A and Viva V' from branch ltv-build merged as b00a8895, then the SCI2 driver cleanup line claude/project-thread-inrmqp up to 6df45621125c merged as cc6766ddcea1; docs), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-m.kui",
+      "bytes": 380372,
+      "sha256": "f64a4fc78d18b01b816bf45d306f151b3c114a5ee07bb926bb765e93cbcadcdb",
+      "runtime": {
+        "format": 1,
+        "build": "914a28b493c2",
+        "payload_bytes": 380308,
+        "memory_bytes": 380308,
+        "crc32": "53b8770e"
+      },
+      "status": "added: design M's reader, for Star Gladiator 2 trial (J) 780DCABA, Star Gladiator 2 (J) 3235BBF6 and Plasma Sword (U) 0B9BD71C",
+      "recipe": "docs/evidence/cdda-sg2-round-1/build_m.sh at 914a28b4 (the standard recipe plus KUI_NATIVE_SG2=1)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-v.kui",
+      "bytes": 380760,
+      "sha256": "ece1b1482a1c53408520535879179b4039bf7dad2bc71751f11d9724d1bf1da3",
+      "runtime": {
+        "format": 1,
+        "build": "639839a7adba",
+        "payload_bytes": 380696,
+        "memory_bytes": 380696,
+        "crc32": "7584908e"
+      },
+      "status": "replaced: reader V' (Viva's stack at the top of RAM) replaces reader V eefb4ae97ab7, for Viva Rock Vegas (PAL) 148A42B9",
+      "recipe": "docs/evidence/cdda-viva-stack-build/build_v2.sh at 639839a7 (reader V's recipe plus TOY_VIVA_STACK=1)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74192,
+      "sha256": "1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847",
+      "runtime": {
+        "format": 1,
+        "build": "51494846b661",
+        "payload_bytes": 74128,
+        "memory_bytes": 74128,
+        "crc32": "1ece2350"
+      },
+      "status": "test-only: the B1 RAM-map build 51494846b661, the same bytes as the B1 map round's archive (SHA-256 9aba3bf37090fb61444cf50e4e8dcf0689b909f6dda4d0818ef0d09da7382bfc); the owner restores their own standalone reader after the map runs",
+      "recipe": "unchanged since docs/evidence/cdda-speed-devils-ram-map/ (7 December)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "43783cab385ab85568af80cc436ef82a7e5958bd3ab86de4881bbb363d1bd7ed",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 4890D0F2FBCE5C8C03156B2EC464D4CB; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-d.kui": "C-L kit D's reader 1926a68fb9b8 (SHA-256 41932b1edba70d3e3d6fafa00d444b2ba046f054bc49e0064b5333642ad5b12e, 377960 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-f.kui": "C-L kit F's reader 0ccfad3329b7 (SHA-256 d77d97b3f4f44a52ef88af2092b9d74fa972f39ec2b04d92087a16ad27e187bc, 379892 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-g.kui": "C-L kit G's reader b3ece7eaa825 (SHA-256 9214cc5007058238776d2036c49d97ed83fbccb6792dba054197d63a54b0e1b3, 378736 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-h.kui": "C-L kit H's reader b945d92b2d6a (SHA-256 9984385cbe223a88304b507b4c986ab8ab1294d89878929530f516fad7a48637, 378552 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-i.kui": "C-L kit I's reader 3a739b73687d (SHA-256 02421a43a7bef085c5d16e76a35c457ef7ea03b12854227b84adfe5e0d72ffde, 378956 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-c.kui": "C-L kit C's reader 03257f9f6577 (SHA-256 1eb44b166f6caf331f466e5e6523482b06887361399a94db26434ccc8ce6156f, 379220 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-j.kui": "C-L kit J's reader f9f17ea86b5e (SHA-256 54f8a8c70fc23b573a3ffe0a5eb7ae95e5cbb70125eb5b3d3e49545941d232b6, 380408 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-l.kui": "C-L kit L's reader c40c5bbee67a (SHA-256 bb2f39ebb173f079d8fa7ec1ad6380daec7d283093158b53084c7163e14e3470, 378856 bytes); not in this archive and not touched; K-UI cc6766ddcea1 binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader 78b9fec622e6; not in this archive and not touched",
+    "KUI/apps/games/retail-native-cdda-exp.kui": "the Expendable reader 1ad3ccc4bb61; not touched",
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART reader be05b52800ec; not touched",
+    "KUI/apps/games/retail-native-dual.kui": "the combined module; not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI or standalone reader (the owner keeps backups), the kit files, updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build cc6766ddcea1",
+  "report_file": {
+    "id": "4890D0F2FBCE5C8C03156B2EC464D4CB",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "controls": "none: the CD music On runs each take their own reader or row; the map runs change only the standalone file; host checks show every other program's route, record and reader bytes unchanged"
+}

@@ -7,10 +7,10 @@
 #include "kui/probe.h"
 #include "kui/timing.h"
 #include "kui/capture_format.h"
+#include "kui/capture_retry.h"
 #define KUI_CAPTURE_PROFILE "gdi-raw2352-typegap150-v1"
 #define KUI_CAPTURE_CD_PROFILE "cd-toc-index01-raw2352-v1"
 #define KUI_CAPTURE_CHUNK 32u
-#define KUI_CAPTURE_RETRIES 10u
 #define KUI_CHECKPOINT_SECTORS 4096u
 #define KUI_CHECKPOINT_BYTES 4096u
 struct kui_capture_track { uint32_t number, control, session, start, end, toc_end; };
@@ -28,9 +28,6 @@ bool kui_plan_tracks(const struct kui_toc sessions[2], struct kui_capture_plan *
  * out unchanged. The caller must establish that the disc has one session. */
 bool kui_plan_cd_tracks(const struct kui_toc *toc,struct kui_capture_plan *out);
 const char *kui_capture_profile_name(const struct kui_capture_plan *plan);
-/* 0 selects the historical ten additional attempts. Other admitted values
- * are 1/5/10/20/50 additional attempts after an initial unsuccessful request. */
-bool kui_capture_retry_limit_valid(unsigned retry_limit);
 /* Bench sanity: is `fad` inside a track of the type the bench is configured to capture?
  * Returns NULL when the configuration is consistent, else a sentence to log. A bench can
  * otherwise measure something other than what was asked for and say nothing: capture_fad
@@ -66,6 +63,14 @@ struct kui_capture_output {
     /* New named jobs only: optional folder label. The descriptor/manifest
      * title and optical identity retain the inserted disc's title. */
     const char *folder_label;
+};
+/* Optional, job-owned optical windows. Each DMA target occupies complete
+ * cache lines. The adapter must retain them if firmware cannot release G1. */
+#define KUI_CAPTURE_DMA_SECTORS 128u
+struct kui_capture_windows {
+    /* Current write, completed read for checks and outstanding G1 DMA. */
+    _Alignas(32) uint8_t data[3][KUI_CAPTURE_DMA_SECTORS*KUI_RAW_BYTES];
+    void (*schedule)(void (*step)(void *,uint32_t),void *arg);
 };
 /* Runtime choices for the capture engine. All-zero, or no options at all, is the
  * engine exactly as it has always been: SHA-256 and CRC32 per track, every saved
@@ -107,6 +112,11 @@ struct kui_capture_options {
      * Unsupported Mode2 fails closed; audio has no sector parity. Saved
      * prefix verification remains the job's recorded hash check. */
     bool strict_sectors;
+    struct kui_capture_windows *windows; /* Optional local raw GDI trial only. */
+    /* Optional media handoff after admitting a saved raw GD job. Called
+     * unmounted. The engine remounts and authenticates the same checkpoint
+     * before reading the prefix or changing any job files. */
+    bool (*reopen_saved)(void *,bool writable);
 };
 /* What a run did, for the benchmark and application. Optional; filled at end. */
 struct kui_capture_stats {

@@ -1,0 +1,34 @@
+programs 426; zero-tail rows 6: 1232, 1233, 1399, 1400, 206, 207
+== 1. base vs S3
+  S3 1232-T13010D-05-STAR-WARS-DEMOLITION         first: READY, record 77d6f4a2.., named 3681216 of 3812260, 17 names asked (base 12), stored under 316b12c4..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3823460 (first 7504676), 1 name asked
+  S3 1233-T23003N-STAR-WARS-DEMOLITION            first: READY, record 0d92cbb9.., named 3682176 of 3813220, 17 names asked (base 12), stored under 0c7e3e1f..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3825380 (first 7507556), 1 name asked
+  S3 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      first: READY, record c8e5c30a.., named 3400128 of 3531172, 17 names asked (base 12), stored under b3e1589a..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3588964 (first 6989092), 1 name asked
+  S3 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      first: READY, record 2010d005.., named 3399328 of 3530372, 17 names asked (base 12), stored under 91888e06..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3587364 (first 6986692), 1 name asked
+  S3 206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       first: READY, record a276b414.., named 3712448 of 3843492, 17 names asked (base 12), stored under 4a993ed4..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3885924 (first 7598372), 1 name asked
+  S3 207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         first: READY, record b7626578.., named 3755200 of 3886244, 17 names asked (base 12), stored under 5d3776b9..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3905892 (first 7661092), 1 name asked
+S3: programs not a zero-tail row equal in every field of both launches: 420 of 420; zero-tail rows as stated: 6 of 6; distinct keys stored 6; problems 0 []
+== 2. S2 vs S2+S3
+  S2+S3 1232-T13010D-05-STAR-WARS-DEMOLITION         first: READY, record 77d6f4a2.., named 3681216 of 3812260, 17 names asked (base 12), stored under 316b12c4..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3823460 (first 3834660), 1 name asked
+  S2+S3 1233-T23003N-STAR-WARS-DEMOLITION            first: READY, record 0d92cbb9.., named 3682176 of 3813220, 17 names asked (base 12), stored under 0c7e3e1f..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3825380 (first 3837540), 1 name asked
+  S2+S3 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      first: READY, record c8e5c30a.., named 3400128 of 3531172, 17 names asked (base 12), stored under b3e1589a..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3588964 (first 3646756), 1 name asked
+  S2+S3 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      first: READY, record 2010d005.., named 3399328 of 3530372, 17 names asked (base 12), stored under 91888e06..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3587364 (first 3644356), 1 name asked
+  S2+S3 206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       first: READY, record a276b414.., named 3712448 of 3843492, 17 names asked (base 12), stored under 4a993ed4..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3885924 (first 3928356), 1 name asked
+  S2+S3 207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         first: READY, record b7626578.., named 3755200 of 3886244, 17 names asked (base 12), stored under 5d3776b9..; repeat: hit True, builds 0, record the same, SHA-256 bytes 3905892 (first 3925540), 1 name asked
+S2+S3: programs not a zero-tail row equal in every field of both launches: 420 of 420; zero-tail rows as stated: 6 of 6; distinct keys stored 6; problems 0 []
+== 3. an older K-UI with the newer card
+  base K-UI with S3's card: programs whose card held records 193; first launch equal to the K-UI's own repeat launch on 426 of 426 []; zero-tail rows whose stored record was asked for: 0 of 6
+    1232-T13010D-05-STAR-WARS-DEMOLITION         READY, record 77d6f4a2.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1233-T23003N-STAR-WARS-DEMOLITION            READY, record 0d92cbb9.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      READY, record c8e5c30a.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      READY, record 2010d005.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       READY, record a276b414.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         READY, record b7626578.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+  S2 K-UI with S2+S3's card: programs whose card held records 193; first launch equal to the K-UI's own repeat launch on 426 of 426 []; zero-tail rows whose stored record was asked for: 0 of 6
+    1232-T13010D-05-STAR-WARS-DEMOLITION         READY, record 77d6f4a2.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1233-T23003N-STAR-WARS-DEMOLITION            READY, record 0d92cbb9.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      READY, record c8e5c30a.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      READY, record 2010d005.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       READY, record a276b414.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+    207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         READY, record b7626578.., hit False, builds 1, 12 names asked, the zero-tail record asked: False
+== 4. S3 with its own card
+  first launch equal to two-s3's repeat launch on 426 of 426 []

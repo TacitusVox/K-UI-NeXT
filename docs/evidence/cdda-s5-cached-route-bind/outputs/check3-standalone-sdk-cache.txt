@@ -1,0 +1,65 @@
+# tests/test_native_standalone_sdk_cache.py (unchanged) on the standalone reader's stage built at commit 2 (make -f Makefile.native-standalone-general BUILD_ID=000000000000, a check label; not delivered)
+{
+  "status": "PASS",
+  "schema": "kui.native-standalone.sdk-cache.v1",
+  "stage_sha256": "749660b88bc9131bc5ab56bcf7e8a2c771674cede3fffbe7aa8845571fa72a7b",
+  "wrapper_cases": 648,
+  "unsafe_cache_mutations_rejected": 14,
+  "caller_mutations_rejected": 6,
+  "actual_caller": {
+    "function": "0x8ce00488",
+    "actual_call": "0x8ce00498",
+    "image_and_load": "0x8c010000",
+    "output_bytes": 16,
+    "current_exec_bytes": true
+  },
+  "actual_graph": {
+    "actual_closed_leaf_stack_bytes": 944,
+    "full_relay_required_bytes": 1084,
+    "deepest": [
+      "kui_native_sdk_sci_family_find",
+      "src/core/native_sdk_sci_family.c:normalized",
+      "kui_sha256_digest",
+      "kui_sha256_update",
+      "memcpy"
+    ],
+    "closed_functions": [
+      "kui_native_sdk_sci_family_find",
+      "kui_sha256_digest",
+      "kui_sha256_init",
+      "kui_sha256_update",
+      "memcmp",
+      "memcpy",
+      "memset",
+      "src/core/native_sdk_sci_family.c:fingerprint",
+      "src/core/native_sdk_sci_family.c:literal_at",
+      "src/core/native_sdk_sci_family.c:normalized",
+      "src/core/native_sdk_sci_family.c:owner_span.constprop.0",
+      "src/core/native_sdk_sci_family.c:u32"
+    ],
+    "callgraph_sha256": {
+      "stage/src/core/ata.ci": "cc25b8d2a93c8734b7050d53b232b3e560e4208591232560c41c35803b4a8c8a",
+      "stage/src/core/data.ci": "427d73864268cac25626c3bff8ea80ed131c0a3da247dd98b23d68d3866effbb",
+      "stage/src/core/hash.ci": "b107d21d5f6358a2bca1b421a97fc53399f572f932f7c118569a4895ab34a8f3",
+      "stage/src/core/native_sdk_sci_family.ci": "2fb718afff5125426bf2de5649e9f79ea943927c04dc0e9a56044cef4b0819b6",
+      "stage/src/core/native_standalone_admission.ci": "1f8219879d3c59c2ffa94f458e5c0cb19afaaf6d662d1ab1724125ceb776c023",
+      "stage/src/core/retail_image.ci": "8b212b45b7c6280d53d470104a4c8bbc038168562dd9b5602627c6de56b99d8c",
+      "stage/src/dreamcast/ata_bus.ci": "1a37eb41d4aa7686045e74e8645beadfa6c464f773b631d7f287f48a82ca1d41",
+      "stage/src/loader/minic.ci": "7d92f538ad20ffb2d52197d02c5e08d47dc7b496c00c5f86cbfd2fe692a4e63c",
+      "stage/src/loader/retail_display.ci": "26360921bb4cdd69c7ac46b6b80f5cb84d1a009f9493e9ba1c7d22bdb922be91",
+      "stage/src/loader/retail_sd.ci": "d5dc6d1682e112226b7e86470b9627237079a44bbd18428fdb649d999d0b6304",
+      "stage/src/loader/retail_stage.ci": "0ac5c373e1bc242758efba7555b3c08900eb6cc4ebc15871402189f38ea5ae61",
+      "stage/src/loader/retail_storage.ci": "c628e291bdd8c7e4d4e65775c0714bd4142386d21c950112e81286277777faee",
+      "stage/src/loader/sci_sd_bus.ci": "fb2b0540564d9378d194abd0a372d15ace6a00ba2442f3a497544da1b507f27e",
+      "stage/src/loader/sd_reader.ci": "d745c0bf78dc189a557c36397b9a370d0b03d68ca6f2cf3bec634fbeb6cb1a7a"
+    },
+    "both_fresh_checks": true,
+    "no_indirect_or_live_callbacks": true
+  },
+  "old_control": null,
+  "exact_owner_ccr_and_abi_restored": true,
+  "full_private_ram_publication": true,
+  "output_bound_bytes": 16,
+  "independent_semantic_tests_required": true,
+  "console_time_or_hardware_acceptance": false
+}

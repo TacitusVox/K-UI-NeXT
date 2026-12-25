@@ -1,0 +1,22 @@
+generated header game_stack_symbols.h from build/a1-off: d5995088ba96fe24
+generated header hook_putback_symbols.h from build/a1-off: c7404145119098f3
+generated header vmu_maple_observe_symbols.h from build/a1-off: ea21c9863d56015f
+generated header vmu_maple_observe_legacy_symbols.h from build/a1-off: b71c9e7b7bfcef00
+generated header smash_menu_return_symbols.h from <scratch>/genh/smash: df4bba9729644d29
+generated header disc_vmu_worker_symbols.h from <scratch>/genh/dvmu: a855570b921c38b6
+# check 2: new 75805fbde542 (worktree changes 0), base c656f6667bd8
+recipes.sh dry runs at the new tree: 8 recipes; switch lines equal to the spec's outputs/recipes.txt: yes
+compile lines: readers 783, K-UI 24
+units: 807; equal 807; fail alike in both trees 0; different 0; units that open a changed file: 74
+units that open a changed file (source, count of compile lines, result):
+  8 src/core/vmu_native_cache_seed.c opens equal
+  8 src/core/vmu_native_exit.c opens equal
+  8 src/core/vmu_native_program.c opens equal
+  8 src/core/vmu_native_resolution_cache.c opens equal
+  2 src/loader/disc_vmu_stage.c opens equal
+  2 src/loader/disc_vmu_support.c opens equal
+  6 src/loader/vmu_native_heap_probe_stage.c opens equal
+  8 src/loader/vmu_native_passive.c opens equal
+  8 src/loader/vmu_native_sdk_coherence.c opens equal
+  16 src/loader/vmu_native_trace.c opens equal
+PASS preprocessed without the switch: equal to the base's in every unit that preprocesses

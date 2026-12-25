@@ -1,0 +1,12 @@
+files: ./CONTROL/KUI/boot.kui ./CONTROL/KUI/runtime.kui ./INVENTORY.json ./KUI/SURVEY/STREAM.TXT ./KUI/boot.kui ./KUI/runtime.kui ./README.txt ./SHA256SUMS.txt 
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+boot.kui = runtime.kui
+INVENTORY: every file size and SHA-256 equal; no extra file; retained: ['KUI/apps/games/retail-native-cdda.kui', 'KUI/apps/games/retail-native-cdda-cart.kui', 'everything else']
+{"format":1,"build":"fb41effd8238","payload_bytes":3896248,"memory_bytes":8264004,"crc32":"6e9593c4"}
+5

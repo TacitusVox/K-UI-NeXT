@@ -1,0 +1,95 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-groupE1b-port-18DEC2026-1431-CST-fc488c22a2ff-d485bb93f67b.zip",
+  "prepared": "2026-12-18 14:31 CST (America/Chicago)",
+  "round": "CD music: group E round 1b ported, Re-Volt: ChatGPT's split start-up fix (reader bit 21, K-UI's third family 3 form, stale family 2 records refused) on round 1's K-UI (docs/cdda-group-e-round-1b-port.md)",
+  "source_commit": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f",
+  "source_commits": "c3acaac7 and 4316cf64 (round 1: layout rule D9 and Re-Volt's rows), 60c364b3 (round 1b's fix a4813ce3, applied unchanged), fc488c22 (the reader-inputs record); on Main 187cea66",
+  "packaged_at": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f",
+  "decisions": "the owner, 18 December: import ChatGPT's hardware-tested round 1b (d485bb93f67b), compare, preserve newer Main, and do not spend another console round rediscovering the fix",
+  "gui": {
+    "build": "fc488c22a2ff",
+    "replaced": true,
+    "status": "changed: K-UI fc488c22a2ff replaces round 1's K-UI 2dd9a4d6d048",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at fc488c22a2ff: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4011768,
+      "sha256": "f50a7a64121ed12adca7e28dc1c92734fd23938b914a61f1f2172c3095b5d887",
+      "runtime": {
+        "format": 1,
+        "build": "fc488c22a2ff",
+        "payload_bytes": 4011704,
+        "memory_bytes": 8028964,
+        "crc32": "5daa3618"
+      },
+      "status": "changed: K-UI fc488c22a2ff; identical to KUI/runtime.kui",
+      "recipe": "build ID fc488c22a2ff = the source commit fc488c22a2ff3bb977ba2950a524b6621fe61c4f (round 1's D9 on c3acaac7 and 4316cf64, the ported round 1b fix 60c364b3, the reader-inputs record fc488c22), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (KUI_NATIVE_ENTRY_ROOT and KUI_NATIVE_EARLY_P2_FORM3 on by Makefile.dc's defaults), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4011768,
+      "sha256": "f50a7a64121ed12adca7e28dc1c92734fd23938b914a61f1f2172c3095b5d887",
+      "runtime": {
+        "format": 1,
+        "build": "fc488c22a2ff",
+        "payload_bytes": 4011704,
+        "memory_bytes": 8028964,
+        "crc32": "5daa3618"
+      },
+      "status": "changed: K-UI fc488c22a2ff; identical to KUI/boot.kui",
+      "recipe": "build ID fc488c22a2ff = the source commit fc488c22a2ff3bb977ba2950a524b6621fe61c4f (round 1's D9 on c3acaac7 and 4316cf64, the ported round 1b fix 60c364b3, the reader-inputs record fc488c22), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (KUI_NATIVE_ENTRY_ROOT and KUI_NATIVE_EARLY_P2_FORM3 on by Makefile.dc's defaults), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 377960,
+      "sha256": "a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2",
+      "runtime": {
+        "format": 1,
+        "build": "d485bb93f67b",
+        "payload_bytes": 377896,
+        "memory_bytes": 377896,
+        "crc32": "74721b53"
+      },
+      "status": "changed: the CD music reader d485bb93f67b (S5 plus bit 21) replaces S5 713ffc33dbcf",
+      "recipe": "build label d485bb93f67b, the source commit ChatGPT built and the owner ran on the console (15 December, Re-Volt PAL, US and J); rebuilt here from fc488c22a2ff3bb977ba2950a524b6621fe61c4f with docs/evidence/cdda-stream-ports-round-1/build.sh, S5's switches plus TOY_EARLY_P2_FORM3=1 and that label, and byte for byte the same file"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "392b8c34bd0d1296e59ece846c8bbbf9694d7c4c5d7271a0dd435de8c5b15876",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 306B0977C22CC9239084AA986A319A65; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 377044,
+      "sha256": "74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369",
+      "runtime": {
+        "format": 1,
+        "build": "713ffc33dbcf",
+        "payload_bytes": 376980,
+        "memory_bytes": 376980,
+        "crc32": "e9cbd75c"
+      },
+      "status": "the way back for the reader: S5 713ffc33dbcf, an exact copy of its packaged file"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (the owner keeps a backup of the card's K-UI), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build fc488c22a2ff",
+  "report_file": {
+    "id": "306B0977C22CC9239084AA986A319A65",
+    "slots": 100
+  },
+  "console": "not run on a console; the reader's exact bytes and the three Re-Volt launch records match the build the owner ran on 15 December",
+  "runs": "Background loading New (X), CD music On, Virtual VMU Off; one launch each: R1 Re-Volt (PAL, T8107D-50, 73EB47AF); R2 Re-Volt (US, T-8109N, 070F7850); R3 Re-Volt (J, T-8101M, 778C5BF7); C1 Dave Mirra Freestyle BMX (PAL, T8120D-50, 94735121), the control; the report gesture at the end of each run; bring back KUI/SURVEY/STREAM.TXT and KUI/apps/games/launch-timing.txt",
+  "controls": "C1 Dave Mirra Freestyle BMX PAL, the one control; its reason is in README.txt"
+}

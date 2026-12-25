@@ -1,0 +1,40 @@
+$ python3 -I check10.py <clean worktree at 40a75f06> <its build.sh new 40a75f064390 log>
+references to the region's first eight words (vector100) and the late record's words:
+  include/kui/native_sdk_sci_late.h:41 read  * (vector100, which SDK routing leaves unused). The stage writes it once,
+  include/kui/native_sdk_sci_late.h:99 read  const uint32_t vector=record[KUI_NATIVE_SDK_SCI_LATE_VECTOR];
+  include/kui/native_sdk_sci_late.h:100 read  const uint32_t normal=record[KUI_NATIVE_SDK_SCI_LATE_NORMAL],fpu=record[KUI_NATIVE_SDK_SCI_LATE_FPU];
+  include/kui/native_sdk_sci_late.h:102 read  if(record[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]!=KUI_NATIVE_SDK_SCI_LATE_MAGIC ||
+  include/kui/native_sdk_sci_late.h:103 read  record[KUI_NATIVE_SDK_SCI_LATE_SPARE] || !fallback ||
+  include/kui/native_sdk_sci_late.h:104 read  record[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL]!=fallback ||
+  include/kui/native_sdk_sci_late.h:122 read  return mark==record[KUI_NATIVE_SDK_SCI_LATE_MARK]?0u:KUI_NATIVE_SDK_SCI_LATE_MARK_LOST;
+  include/kui/native_sdk_sci_late.h:162 STORE record[KUI_NATIVE_SDK_SCI_LATE_VECTOR]=f->vector;
+  include/kui/native_sdk_sci_late.h:163 STORE record[KUI_NATIVE_SDK_SCI_LATE_NORMAL]=f->normal;
+  include/kui/native_sdk_sci_late.h:164 STORE record[KUI_NATIVE_SDK_SCI_LATE_FPU]=f->fpu;
+  include/kui/native_sdk_sci_late.h:165 STORE record[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL]=f->original;
+  include/kui/native_sdk_sci_late.h:166 STORE record[KUI_NATIVE_SDK_SCI_LATE_MARK]=mark;
+  include/kui/native_sdk_sci_late.h:167 STORE record[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]=KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+  include/kui/native_standalone_reader.h:8 read  * or temporary-stage pointer is retained. SDK routing leaves vector100
+  src/loader/native_standalone_reader.inc:21 read  (const void *)R.vector100;
+  src/loader/retail_async.c:271 STORE copy_words(R.vector100, kui_retail_vector_forward, 3);
+  src/loader/retail_async.c:272 STORE R.vector100[2] = (uint32_t)(uintptr_t)kui_retail_release_100;
+  src/loader/retail_async.h:216 read  uint32_t vector100[8];                            /* VBR+0x100 */
+  src/loader/toy_pilot_sci.c:37 read  uint32_t vector100[8];
+  src/loader/toy_pilot_sci.c:306 STORE memcpy(kui_toy_pilot_sci_vectors.vector100,kui_toy_pilot_sci_forward,3u*sizeof(uint32_t));
+  src/loader/toy_pilot_sci.c:307 STORE kui_toy_pilot_sci_vectors.vector100[2]=(uint32_t)(uintptr_t)kui_toy_pilot_sci_release_100;
+  src/loader/toy_suite_report_save.inc:456 read  if(late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]==KUI_NATIVE_SDK_SCI_LATE_MAGIC)
+  src/loader/toy_suite_report_save.inc:457 read  toy_report_short(at,end,"CD RL ST",(uint32_t[]){late[KUI_NATIVE_SDK_SCI_LATE_STATE]},1u);
+  src/loader/toy_wire_stream.c:942 STORE uint32_t *const late_state = &late[KUI_NATIVE_SDK_SCI_LATE_STATE];
+  src/loader/toy_wire_stream.c:943 read  const bool waiting = late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] == KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+  src/loader/toy_wire_stream.c:948 read  if(!(*late_state & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK))
+  src/loader/toy_wire_stream.c:949 STORE *late_state |= late_refusal << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT;
+  src/loader/toy_wire_stream.c:959 STORE if(waiting) *late_state |= KUI_NATIVE_SDK_SCI_LATE_BOUND;
+  src/loader/vmu_native_sdk_sci_route_stage.inc:57 read  _Static_assert(offsetof(kui_retail_async_region_type,vector100)==KUI_NATIVE_SDK_SCI_LATE_OFFSET &&
+  src/loader/vmu_native_sdk_sci_route_stage.inc:58 read  sizeof(((kui_retail_async_region_type *)0)->vector100)==4u*KUI_NATIVE_SDK_SCI_LATE_WORDS,
+  src/loader/vmu_native_sdk_sci_route_stage.inc:74 read  const uint32_t detail=kui_native_sdk_sci_late_wait(r->vector100,r->vector600,address,vbr,
+retail_async.c: the vector100 stores sit under #if !KUI_NATIVE_SDK_SCI_ROUTE
+toy_pilot_sci.c: its vector100 is its own vector table (kui_toy_pilot_sci_vectors), not the region
+the reader build's compile lines for retail_async.c: 2 with -DKUI_NATIVE_SDK_SCI_ROUTE=1: 1 with -DKUI_NATIVE_LATE_ROUTE=1: 0
+the stage refuses the standalone reader beside the flag (#error): yes
+files naming TOY_LATE_ROUTE=1 or -DKUI_NATIVE_LATE_ROUTE=1: Makefile.dc, Makefile.vmu-native-toy-suite
+FAIL retail_async.c route switch
+rc=1

@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/files.h"
 #include "platform.h"
+#include "storage_session.h"
+#include "diskio.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +17,7 @@
 #define CHUNK (32u * 1024u)
 #define SCAN_LIMIT 32768u
 static const char STOPPED[] = "Stopped";
+static const char CHANGED[] = "The item or card changed. Review it again.";
 
 static bool stopped(kui_cancel_fn cancel) { return cancel && cancel(); }
 static bool card(char out[CARD_CAP], const char *path) {
@@ -44,19 +47,19 @@ static void finish_status(struct kui_app_status *status, bool ok, bool was_stopp
     status->errors = ok || was_stopped ? 0u : 1u;
 }
 
-struct session { FATFS fs; bool connected; };
-static bool begin(struct session *s, kui_log_fn log, const char **problem) {
-    if(!kui_sd_connect()) { *problem = "SD card unavailable"; return false; }
-    s->connected = true;
+struct session { FATFS fs; struct kui_storage_session storage; };
+static bool begin(struct session *s, bool writable, kui_log_fn log, const char **problem) {
+    *problem = writable ? kui_storage_session_open(&s->storage, true) :
+                          kui_storage_session_open_media(&s->storage, false);
+    if(*problem) return false;
     if(!kui_mount(&s->fs, log)) { *problem = "Cannot mount SD card"; return false; }
     return true;
 }
-static bool end(struct session *s) {
-    if(!s->connected) return true;
-    bool ok = f_mount(NULL, "0:", 0) == FR_OK;
-    kui_sd_disconnect();
-    s->connected = false;
-    return ok;
+/* An unsafe handback takes precedence over a successful operation or Stop. */
+static bool end(struct session *s, const char **problem) {
+    const char *fault = kui_storage_session_close(&s->storage);
+    if(fault) *problem = fault;
+    return !fault;
 }
 /* FatFs cannot stat the root folder; it always exists. */
 static FRESULT stat_path(const char *path, FILINFO *info) {
@@ -67,6 +70,30 @@ static FRESULT stat_path(const char *path, FILINFO *info) {
 }
 static bool dot_entry(const char *name) { return !strcmp(name, ".") || !strcmp(name, ".."); }
 static bool missing(FRESULT r) { return r == FR_NO_FILE || r == FR_NO_PATH; }
+
+/* Preview and commit mount separately. Include partition bounds and the
+ * volume serial, skipping exFAT's mutable flags and percentage in use. */
+static bool volume_crc(const FATFS *fs, uint32_t *out) {
+    const struct kui_volume *v = kui_media_volume();
+    uint8_t boot[512];
+    if(!v || !v->count || disk_read(0, boot, 0, 1) != RES_OK) return false;
+    uint32_t bounds[] = {v->start, v->count, fs->fs_type};
+    uint32_t crc = kui_crc32(0, bounds, sizeof(bounds));
+    if(fs->fs_type == FS_EXFAT) {
+        crc = kui_crc32(crc, boot + 64, 42);
+        *out = kui_crc32(crc, boot + 108, 4);
+    } else *out = kui_crc32(crc, boot + 11, 60);
+    return true;
+}
+
+/* Hash only defined fields, including the path to catch a renamed child
+ * even if the totals shown on the confirmation screen stayed the same. */
+static uint32_t entry_crc(uint32_t crc, const char *path, const FILINFO *info) {
+    uint16_t fields[] = {info->fattrib, info->fdate, info->ftime, info->crdate, info->crtime};
+    crc = kui_crc32(crc, path, strlen(path) + 1);
+    crc = kui_crc32(crc, fields, sizeof(fields));
+    return info->fattrib & AM_DIR ? crc : kui_crc32(crc, &info->fsize, sizeof(info->fsize));
+}
 
 /* ---- Listing: one pass over the folder per page ---- */
 struct slot { char name[KUI_FILES_KEY_CAP]; uint64_t bytes; uint16_t date, time; uint8_t attributes; bool directory; };
@@ -112,14 +139,13 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     }
     if(!request_valid(request)) { snprintf(out->message, sizeof(out->message), "Invalid folder"); return false; }
     if(stopped(cancel)) { snprintf(out->message, sizeof(out->message), "Folder listing stopped"); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct scan *scan = malloc(sizeof(*scan));
     const char *problem = "Insufficient memory to list the folder";
     bool opened = false, ok = false;
     DIR dir;
     if(!scan) goto done;
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, false, log, &problem)) goto done;
     char path[CARD_CAP];
     card(path, request->path);
     FRESULT r = f_opendir(&dir, path);
@@ -129,40 +155,53 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     }
     opened = true;
     enum kui_files_seek seek = request->seek;
-    unsigned total, passed;
-    for(;;) {
-        memset(scan, 0, sizeof(*scan));
-        total = passed = 0;
-        bool backward = seek == KUI_FILES_SEEK_PREVIOUS;
-        for(unsigned scanned = 0;; ++scanned) {
-            if(stopped(cancel)) { problem = "Folder listing stopped"; goto done; }
-            if(scanned == SCAN_LIMIT) { problem = "Folder too large to list"; goto done; }
-            FILINFO info;
-            r = f_readdir(&dir, &info);
-            if(r != FR_OK) { problem = "Cannot read this folder"; goto done; }
-            if(!info.fname[0]) break;
-            if(dot_entry(info.fname)) continue;
-            bool directory = (info.fattrib & AM_DIR) != 0;
-            if(request->folders_only && !directory) continue;
-            ++total;
-            if(seek != KUI_FILES_SEEK_FIRST) {
-                int c = kui_files_compare(directory, info.fname, request->anchor_directory, request->anchor);
-                bool candidate = seek == KUI_FILES_SEEK_NEXT ? c > 0 : seek == KUI_FILES_SEEK_AT ? c >= 0 : c < 0;
-                /* passed counts rows before the anchor (PREVIOUS keeps
-                 * the last of them) or rows the page starts after. */
-                if(backward) { if(!candidate) continue; ++passed; }
-                else if(!candidate) { ++passed; continue; }
-            }
-            keep(scan, &info, directory, backward);
-        }
-        /* Too few rows before the anchor to fill a page: show the first. */
-        if(!backward || scan->count == KUI_FILES_ROWS) break;
-        seek = KUI_FILES_SEEK_FIRST;
-        r = f_readdir(&dir, NULL);
+    memset(scan, 0, sizeof(*scan));
+    unsigned total = 0, passed = 0;
+    bool backward = seek == KUI_FILES_SEEK_PREVIOUS;
+    /* On refresh the sole item on the last page may have been removed.
+     * Reuse the same eight slots for the previous page until we find
+     * the first item at or after the anchor. */
+    bool fallback = seek == KUI_FILES_SEEK_AT;
+    for(unsigned scanned = 0;; ++scanned) {
+        if(stopped(cancel)) { problem = "Folder listing stopped"; goto done; }
+        if(scanned == SCAN_LIMIT) { problem = "Folder too large to list"; goto done; }
+        FILINFO info;
+        r = f_readdir(&dir, &info);
         if(r != FR_OK) { problem = "Cannot read this folder"; goto done; }
+        if(!info.fname[0]) break;
+        if(dot_entry(info.fname)) continue;
+        bool directory = (info.fattrib & AM_DIR) != 0;
+        if(request->folders_only && !directory) continue;
+        ++total;
+        if(seek != KUI_FILES_SEEK_FIRST) {
+            int c = kui_files_compare(directory, info.fname, request->anchor_directory, request->anchor);
+            bool candidate = seek == KUI_FILES_SEEK_NEXT ? c > 0 : seek == KUI_FILES_SEEK_AT ? c >= 0 : c < 0;
+            if(backward) {
+                /* Until a whole page precedes the anchor, keep the first
+                 * page overall. At exactly one page, those same slots now
+                 * hold all predecessors. From then on retain the last page
+                 * of predecessors. No rewind for a short backward seek. */
+                if(passed < KUI_FILES_ROWS) {
+                    keep(scan, &info, directory, false);
+                    if(candidate) ++passed;
+                    continue;
+                }
+                if(!candidate) continue;
+                ++passed;
+            } else if(!candidate) {
+                ++passed;
+                if(fallback) keep(scan, &info, directory, true);
+                continue;
+            } else if(fallback) {
+                scan->count = 0;
+                fallback = false;
+            }
+        }
+        keep(scan, &info, directory, backward);
     }
     out->total = total;
-    out->before = seek == KUI_FILES_SEEK_FIRST ? 0 : seek == KUI_FILES_SEEK_PREVIOUS ? passed - scan->count : passed;
+    if(fallback || backward) passed = passed > scan->count ? passed - scan->count : 0;
+    out->before = passed;
     out->count = scan->count;
     for(unsigned i = 0; i < scan->count; ++i) {
         const struct slot *slot = &scan->slot[scan->order[i]];
@@ -186,7 +225,7 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     ok = true;
 done:
     if(opened && f_closedir(&dir) != FR_OK && ok) { ok = false; problem = "Cannot close this folder"; }
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
+    if(!end(&session, &problem)) ok = false;
     free(scan);
     if(ok) snprintf(out->message, sizeof(out->message), "%s", out->total ? "" :
         out->folders_only ? "No folders here." : "This folder is empty.");
@@ -207,13 +246,14 @@ struct walker {
     size_t length[KUI_FILES_DEPTH + 1];
     uint16_t date[KUI_FILES_DEPTH + 1], time[KUI_FILES_DEPTH + 1];
     unsigned open, left; /* open levels; the level a LEAVE step closed */
+    uint32_t tree_crc;
     bool pop;
     FRESULT result;
     char path[WALK_CAP], item[WALK_CAP];
     FILINFO info;
 };
 static bool walk_start(struct walker *w, const char *root, uint16_t date, uint16_t time) {
-    w->open = 0; w->pop = false;
+    w->open = 0; w->pop = false; w->tree_crc = 0;
     size_t n = strlen(root);
     if(n >= WALK_CAP) { w->result = FR_INVALID_NAME; return false; }
     memcpy(w->path, root, n + 1u);
@@ -249,7 +289,7 @@ static enum step walk_next(struct walker *w) {
             w->path[base] = '/';
             memcpy(w->path + base + 1u, w->info.fname, n + 1u);
             w->result = f_opendir(&w->dir[w->open], w->path);
-            if(w->result != FR_OK) { w->path[base] = 0; return STEP_FAILED; }
+            if(w->result != FR_OK) return STEP_FAILED; /* Keep the failed path for the caller. */
             w->length[w->open] = base + 1u + n;
             w->date[w->open] = w->info.fdate; w->time[w->open] = w->info.ftime;
             ++w->open;
@@ -264,6 +304,12 @@ static enum step walk_next(struct walker *w) {
 static void walk_abort(struct walker *w) {
     while(w->open) f_closedir(&w->dir[--w->open]);
     w->pop = false;
+}
+static enum step walk_checked_next(struct walker *w) {
+    enum step step = walk_next(w);
+    if(step == STEP_FILE || step == STEP_ENTER)
+        w->tree_crc = entry_crc(w->tree_crc, step == STEP_FILE ? w->item : w->path, &w->info);
+    return step;
 }
 static bool walk_broken(enum step step) { return step == STEP_FAILED || step == STEP_DEEP || step == STEP_LONG; }
 static const char *walk_problem(enum step step, const char *failed) {
@@ -282,7 +328,7 @@ static const char *count_tree(struct walker *w, const char *root, uint64_t clust
     size_t base = strlen(root);
     for(unsigned seen = 0;; ++seen) {
         if(stopped(cancel)) { walk_abort(w); return STOPPED; }
-        enum step step = walk_next(w);
+        enum step step = walk_checked_next(w);
         if(step == STEP_END) return NULL;
         if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder inside"); }
         if(step == STEP_FILE) {
@@ -350,25 +396,39 @@ static FRESULT remove_one(const char *path) {
     }
     return r;
 }
-struct deletion { unsigned files, folders; };
+struct deletion {
+    unsigned files, folders;
+    const char *failed; /* Borrowed from the walk until its error is reported. */
+    FRESULT result;
+};
 static const char *delete_tree(struct walker *w, const char *root, struct deletion *d, struct kui_app_status *status,
                                uint64_t total, kui_app_progress_fn progress, kui_cancel_fn cancel) {
-    if(!walk_start(w, root, 0, 0)) return "Cannot open this folder";
+    if(status) status->total = total;
+    if(!walk_start(w, root, 0, 0)) {
+        d->failed = root; d->result = w->result;
+        return "Cannot open this folder";
+    }
     for(;;) {
         if(stopped(cancel)) { walk_abort(w); return STOPPED; }
         enum step step = walk_next(w);
         if(step == STEP_END) return NULL;
-        if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder inside"); }
+        if(walk_broken(step)) {
+            d->failed = step == STEP_FAILED ? w->path : w->info.fname;
+            d->result = w->result;
+            walk_abort(w);
+            return walk_problem(step, "Cannot read folder");
+        }
         if(step == STEP_FILE || step == STEP_LEAVE) {
-            FRESULT r = remove_one(step == STEP_FILE ? w->item : w->path);
+            const char *path = step == STEP_FILE ? w->item : w->path;
+            FRESULT r = remove_one(path);
             if(r != FR_OK) {
+                d->failed = path; d->result = r;
                 walk_abort(w);
-                return step == STEP_FILE ? "Cannot delete a file inside" : "Cannot delete a folder inside";
+                return step == STEP_FILE ? "Cannot delete file" : "Cannot delete folder";
             }
             if(step == STEP_FILE) ++d->files; else ++d->folders;
             if(status) {
-                status->done = d->files + d->folders;
-                status->total = total;
+                status->done = (uint64_t)d->files + d->folders;
                 say(status, "Deleting: %u of %llu items", d->files + d->folders, (unsigned long long)total);
                 report(progress, status);
             }
@@ -386,6 +446,7 @@ struct copier {
     kui_cancel_fn cancel;
     uint64_t done, total;
     unsigned file, files;
+    bool created_part;
 };
 static void copy_progress(struct copier *c, const char *verb, const char *name) {
     c->status->done = c->done;
@@ -402,6 +463,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
     if(r != FR_OK) return "Cannot read a file to copy";
     r = f_open(&out, to, FA_WRITE | FA_CREATE_NEW);
     if(r != FR_OK) { f_close(&in); return r == FR_EXIST ? "The copy's name is already taken" : "Cannot create the copy"; }
+    c->created_part = true;
     const char *problem = NULL;
     uint32_t crc = 0;
     uint64_t copied = 0;
@@ -421,7 +483,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
         copy_progress(c, "Copying", name);
     }
     FRESULT closed_in = f_close(&in), closed_out = f_close(&out);
-    if(!problem && (closed_in != FR_OK || closed_out != FR_OK)) problem = "Cannot finish the copy";
+    if((!problem || problem == STOPPED) && (closed_in != FR_OK || closed_out != FR_OK)) problem = "Cannot finish the copy";
     if(!problem && copied != (uint64_t)source->fsize) problem = "The source changed while copying";
     if(problem) return problem;
     r = f_open(&in, to, FA_READ);
@@ -439,7 +501,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
         c->done += got;
         copy_progress(c, "Checking", name);
     }
-    if(f_close(&in) != FR_OK && !problem) problem = "Cannot read the copy back";
+    if(f_close(&in) != FR_OK && (!problem || problem == STOPPED)) problem = "Cannot read the copy back";
     if(!problem && (checked != copied || check != crc)) problem = "The copy does not match the source";
     if(!problem && source->fdate) f_utime(to, source);
     return problem;
@@ -451,11 +513,12 @@ static bool copy_path(const char *source_root, const char *copy_root, const char
 static const char *copy_tree(struct copier *c, const char *from, const char *to, const FILINFO *root) {
     FRESULT r = f_mkdir(to);
     if(r != FR_OK) return r == FR_EXIST ? "The copy's name is already taken" : "Cannot create the copy folder";
+    c->created_part = true;
     struct walker *w = &c->walk;
     if(!walk_start(w, from, root->fdate, root->ftime)) return "Cannot open the folder to copy";
     for(;;) {
         if(stopped(c->cancel)) { walk_abort(w); return STOPPED; }
-        enum step step = walk_next(w);
+        enum step step = walk_checked_next(w);
         if(step == STEP_END) return NULL;
         if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder to copy"); }
         const char *problem = NULL;
@@ -533,19 +596,22 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
     const char *problem = refused(job);
     if(problem) { say(status, "%s", problem); finish_status(status, false, false); return false; }
     if(stopped(cancel)) { say(status, "Stopped before starting"); finish_status(status, false, true); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct walker *walker = malloc(sizeof(*walker));
     char text[128];
     bool ok = false, was_stopped = false;
     problem = "Insufficient memory";
     if(!walker) goto done;
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, false, log, &problem)) goto done;
     FILINFO info;
     FRESULT r = stat_path(job->source, &info);
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
     out->directory = (info.fattrib & AM_DIR) != 0;
     out->date = info.fdate; out->time = info.ftime; out->attributes = info.fattrib;
+    if(job->op != KUI_FILES_OP_DETAILS) {
+        if(!volume_crc(&session.fs, &out->volume_crc)) { problem = "Cannot identify the volume"; goto done; }
+        out->source_crc = entry_crc(0, info.fname, &info);
+    }
     if(!out->directory) {
         out->bytes = (uint64_t)info.fsize;
         out->files = 1;
@@ -574,6 +640,10 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
         if(failed == STOPPED) { was_stopped = true; problem = "Stopped while counting"; goto done; }
         if(failed) { problem = failed; goto done; }
         out->bytes = t.bytes; out->files = t.files; out->folders = t.folders; out->read_only = t.read_only;
+        /* Delete also removes the selected folder. Details lists its own
+         * attributes separately and reports only read-only items inside. */
+        if(job->op == KUI_FILES_OP_DELETE && (info.fattrib & AM_RDO)) ++out->read_only;
+        out->tree_crc = walker->tree_crc;
         allocated = t.allocated + cluster;
         longest = t.longest;
     } else allocated = rounded(out->bytes, cluster);
@@ -598,7 +668,7 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
     out->ready = job->op != KUI_FILES_OP_DETAILS;
     ok = true;
 done:
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
+    if(!end(&session, &problem)) ok = was_stopped = false;
     free(walker);
     if(ok) {
         out->status.done = out->status.total = 0;
@@ -636,12 +706,14 @@ static const char *commit_copy(const struct kui_files_job *job, const struct kui
     c->total = 2u * bytes;
     c->files = directory ? (totals ? totals->files : 0) : 1u;
     problem = directory ? copy_tree(c, source, part, info) : copy_file(c, source, part, info);
+    if(!problem && totals && directory && c->walk.tree_crc != totals->tree_crc) problem = CHANGED;
+    if(!problem && stopped(cancel)) problem = STOPPED;
     if(!problem) {
         r = f_rename(part, final);
         if(r != FR_OK) problem = r == FR_EXIST ? "The chosen name was taken during the copy" : "Cannot give the copy its name";
     }
-    if(problem) {
-        /* Remove the partial copy, whatever stopped it. */
+    if(problem && c->created_part) {
+        /* Never delete an existing path if exclusive creation failed. */
         *was_stopped = problem == STOPPED;
         FILINFO left;
         r = f_stat(part, &left);
@@ -653,7 +725,7 @@ static const char *commit_copy(const struct kui_files_job *job, const struct kui
         }
         note(status, cleaned ? "The partial copy was removed." : "Could not remove the partial copy %s.",
              kui_files_leaf(part));
-    } else {
+    } else if(!problem) {
         status->done = status->total = c->total;
         char size[16];
         kui_files_size_text(size, bytes);
@@ -677,14 +749,15 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     const char *problem = refused(job);
     if(problem) { say(out, "%s", problem); finish_status(out, false, false); return false; }
     if(stopped(cancel)) { say(out, "Stopped before starting"); finish_status(out, false, true); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct walker *walker = NULL;
     bool ok = false, was_stopped = false;
     char done_text[128] = "", path[KUI_FILES_PATH_CAP], from[CARD_CAP], to[CARD_CAP];
     const char *name = kui_files_leaf(job->source);
     struct deletion deleted = {0};
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, true, log, &problem)) goto done;
+    /* A Stop can arrive while the two drivers compare the volume. */
+    if(stopped(cancel)) { was_stopped = true; goto done; }
     FILINFO info;
     FRESULT r;
     if(job->op == KUI_FILES_OP_MKDIR) {
@@ -704,6 +777,19 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
     bool directory = (info.fattrib & AM_DIR) != 0;
     card(from, job->source);
+    if(totals && job->op != KUI_FILES_OP_RENAME) {
+        uint32_t volume;
+        if(!totals->ready || !totals->status.passed || totals->job.op != job->op ||
+           strncmp(totals->job.source, job->source, sizeof(job->source)) ||
+           (job->op != KUI_FILES_OP_DELETE &&
+            (strncmp(totals->job.target, job->target, sizeof(job->target)) ||
+             strncmp(totals->job.name, job->name, sizeof(job->name)))) ||
+           totals->directory != directory || totals->source_crc != entry_crc(0, info.fname, &info) ||
+           !volume_crc(&session.fs, &volume) || volume != totals->volume_crc) {
+            problem = CHANGED;
+            goto done;
+        }
+    }
     switch(job->op) {
     case KUI_FILES_OP_RENAME: {
         char parent[KUI_FILES_PATH_CAP];
@@ -745,6 +831,19 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
         } else {
             walker = malloc(sizeof(*walker));
             if(!walker) { problem = "Insufficient memory"; break; }
+            /* Finish a fresh walk before the first unlink. Checking while
+             * deleting could discover a mismatch after losing earlier files. */
+            if(totals) {
+                struct tally t = {0};
+                problem = count_tree(walker, from, 0, &t, out, progress, cancel);
+                if(problem == STOPPED) { was_stopped = true; break; }
+                if(problem) break;
+                if(walker->tree_crc != totals->tree_crc || t.files != totals->files ||
+                   t.folders != totals->folders || t.bytes != totals->bytes) {
+                    problem = CHANGED;
+                    break;
+                }
+            }
             uint64_t total = totals ? (uint64_t)totals->files + totals->folders + 1u : 0;
             problem = delete_tree(walker, from, &deleted, out, total, progress, cancel);
             if(problem == STOPPED) {
@@ -770,11 +869,24 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
         break;
     }
 done:
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
-    free(walker);
-    if(ok) say(out, "%s", done_text);
+    if(!end(&session, &problem)) {
+        ok = was_stopped = false;
+        say(out, "%s", problem);
+        if((deleted.files || deleted.folders) && !out->line_count)
+            note(out, "%u files and %u folders deleted before release.", deleted.files, deleted.folders);
+    } else if(ok) say(out, "%s", done_text);
+    else if(was_stopped && !problem) say(out, "Stopped before starting");
     else if(was_stopped) say(out, "%s stopped", job->op == KUI_FILES_OP_COPY ? "Copy" : "Delete");
-    else say(out, "%s", problem ? problem : "Operation failed");
+    else if(deleted.failed || deleted.files || deleted.folders) {
+        /* The browser shows the message and first detail. Count only successful removals. */
+        say(out, "%u file%s and %u folder%s deleted.%s%s",
+            deleted.files, deleted.files == 1 ? "" : "s", deleted.folders, deleted.folders == 1 ? "" : "s",
+            deleted.failed ? " Failed at " : "", kui_files_leaf(deleted.failed));
+        if(deleted.result != FR_OK) note(out, "%s (FatFs %u)", problem, (unsigned)deleted.result);
+        else note(out, "%s", problem);
+        if(log) log("Delete failed at %s: %s", deleted.failed ? deleted.failed : job->source, out->lines[0]);
+    } else say(out, "%s", problem ? problem : "Operation failed");
+    free(walker);
     finish_status(out, ok, was_stopped);
     if(log) log("Files %s %s%s%s: %s", op_verb(job->op), job->source, job->target[0] ? " -> " : "",
                 job->target, out->message);

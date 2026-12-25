@@ -243,8 +243,8 @@ static bool new_report(struct scan *s) {
             return fail(s,"Cannot create independent saved-read samples");
         s->samples_open=true;
         if(!line(s,"Every saved chunk is independently reopened and compared.\n"
-            "Up to %u structural suspects retain three samples in %s.\n"
-            "Saved-read disagreements quarantine this job until a full consistent scan.\n",SCAN_SAMPLE_LIMIT,s->sample_path+2))return false;
+            "Up to %u structural suspects retain three samples in /KUI/recovery/scan-%04u.samples.bin.\n"
+            "Saved-read disagreements quarantine this job until a full consistent scan.\n",SCAN_SAMPLE_LIMIT,i))return false;
         return true;
     }
     s->status->report[0]=0;return fail(s,"All Advanced CRC report numbers are occupied");
@@ -265,12 +265,16 @@ static bool repeat_chunk(struct scan *s,unsigned ti,uint32_t position,unsigned b
         if(cancelled(s)) {ok=false;break;}
         UINT n=bytes-at>sizeof(s->repeat)?sizeof(s->repeat):bytes-at,got=0;
         if(f_read(&f,s->repeat,n,&got)!=FR_OK || got!=n) {ok=fail(s,"Independent saved-track read failed");break;}
-        if(memcmp(s->repeat,s->data+at,n))differs=true;
+        /* A later read, close or Stop must not erase a mismatch that
+         * has already been observed. Count each chunk only once. */
+        if(!differs && memcmp(s->repeat,s->data+at,n)) {
+            differs=true;
+            ok=unstable(s,ti,position,"whole-chunk repeat");
+        }
         at+=n;
     }
     if(f_close(&f)!=FR_OK)ok=fail(s,"Independent saved-track close failed");
-    if(!ok)return false;
-    return !differs || unstable(s,ti,position,"whole-chunk repeat");
+    return ok;
 }
 static void sample_put32(uint8_t *p,uint32_t n) {for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(n>>(8*i));}
 static bool sample_suspect(struct scan *s,unsigned ti,uint32_t position,unsigned flags,const char *name,const uint8_t *raw) {
@@ -287,11 +291,15 @@ static bool sample_suspect(struct scan *s,unsigned ti,uint32_t position,unsigned
         uint8_t *out=record+64+pass*KUI_RAW_BYTES;
         bool ok=f_lseek(&f,(FSIZE_t)offset)==FR_OK && f_tell(&f)==offset &&
             f_read(&f,out,KUI_RAW_BYTES,&got)==FR_OK && got==KUI_RAW_BYTES;
-        if(f_close(&f)!=FR_OK)ok=false;
+        bool closed=f_close(&f)==FR_OK;
         if(!ok)return fail(s,"Structural suspect repeat-read failed");
         unsigned changed=0,first=KUI_RAW_BYTES;
         for(unsigned n=0;n<KUI_RAW_BYTES;++n)if(out[n]!=record[64+n]) {if(!changed)first=n;++changed;}
-        differs|=changed!=0;
+        if(changed && !differs) {
+            differs=true;
+            if(!unstable(s,ti,position,"structural suspect repeats"))return false;
+        }
+        if(!closed)return fail(s,"Structural suspect repeat-read close failed");
         if(!line(s,"SAMPLE track=%02u sector=%" PRIu32 " pass=%u changed=%u first=%u\n",ti+1,position,pass,changed,first))return false;
     }
     for(unsigned pass=0;pass<3;++pass)sample_put32(record+36+pass*4,kui_crc32(0,record+64+pass*KUI_RAW_BYTES,KUI_RAW_BYTES));
@@ -309,7 +317,7 @@ static bool sample_suspect(struct scan *s,unsigned ti,uint32_t position,unsigned
         at+=n;
     }
     ++s->status->sampled;
-    return !differs || unstable(s,ti,position,"structural suspect repeats");
+    return true;
 }
 static bool scan_track(struct scan *s,unsigned index) {
     const struct kui_capture_track *t=&s->manifest.plan.tracks[index];
@@ -404,12 +412,15 @@ enum kui_scan_result kui_recovery_scan(const char *directory,const struct kui_sc
     struct scan *s=calloc(1,sizeof(*s));
     if(!s) {snprintf(out->message,sizeof(out->message),"Not enough memory for Advanced CRC scan");return out->result;}
     s->ops=ops;s->status=out;s->started=ops->now_ms?ops->now_ms(ops->ctx):0;
-    char normalized[KUI_DEST_ROOT_CAP];
-    const char *root=!strncmp(directory,"0:",2)?directory+2:directory;
-    if(!kui_destination_normalize(normalized,root) || !strcmp(normalized,"/")) {
+    char normalized[KUI_DEST_JOB_CAP];
+    if(!kui_destination_job_normalize(normalized,directory)) {
         fail(s,"Select the game folder containing its GDI and track files");free(s);return out->result;
     }
-    snprintf(s->directory,sizeof(s->directory),"0:%s",normalized);
+    /* The saved job includes its title folder in addition to the root. */
+    int length=snprintf(s->directory,sizeof(s->directory),"0:%s",normalized);
+    if(length<0 || (size_t)length>=sizeof(s->directory)) {
+        fail(s,"Selected game folder path is too long");free(s);return out->result;
+    }
     snprintf(out->message,sizeof(out->message),"Checking saved capture metadata");update(s,true);
     FATFS fs;bool mounted=false,finished=false;
     if(cancelled(s)) goto done;
@@ -464,7 +475,13 @@ done:
         if(!kui_recovery_guard_clear(s->directory,ops->log)) {fail(s,"Full scan passed but saved-read quarantine could not be cleared");finished=false;out->result=KUI_SCAN_FAILED;}
         else out->guard_cleared=true;
     }
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(s,"Card unmount failed; scan result is incomplete");finished=false;out->result=KUI_SCAN_FAILED;}
+    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {
+        if(out->guard_cleared) {
+            out->guard_cleared=false;
+            kui_recovery_guard_reblock(s->directory,ops->log);
+        }
+        fail(s,"Card unmount failed; scan result is incomplete");finished=false;out->result=KUI_SCAN_FAILED;
+    }
     if(s->failed) {finished=false;out->result=KUI_SCAN_FAILED;}
     out->complete=finished;
     if(finished) {

@@ -24,10 +24,11 @@ static bool connect_fixture(void *ctx,unsigned slot,uint16_t local,const uint8_t
     pending_init=fixture_port!=0; /* W5500 may briefly report INIT during ARP. */
     return original_connect(ctx,slot,local,ip,fixture_port ? fixture_port : port);
 }
+static uint64_t clock_jump;
 static uint64_t millis(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC,&t);
-    return (uint64_t)t.tv_sec*1000u+(unsigned long)t.tv_nsec/1000000u;
+    return clock_jump+(uint64_t)t.tv_sec*1000u+(unsigned long)t.tv_nsec/1000000u;
 }
 static bool cancelled,link_down;
 static void nap(unsigned ms) {
@@ -40,6 +41,9 @@ static bool dns(struct kui_internet *s,const char *host,uint8_t ip[4],const uint
     (void)s;
     if(fixture_port) {
         if(strcmp(host,"media.example.invalid") && strcmp(host,"other.example.invalid")) return false;
+        if(getenv("KUI_TEST_DNS_DOWN")) return false;
+        const char *delay=getenv("KUI_TEST_HOP_MS");
+        if(delay) clock_jump+=strtoul(delay,NULL,10);
         memcpy(ip,"\x7f\0\0\1",4);
         const char *failure=getenv("KUI_TEST_CONNECT");
         if(failure) {
@@ -57,9 +61,22 @@ static bool dns(struct kui_internet *s,const char *host,uint8_t ip[4],const uint
 static bool online(struct kui_internet *s) {(void)s; return !link_down;}
 static bool stopped(void) {return cancelled;}
 static unsigned after,done,prefix;
+static unsigned jump_at,jump_ms,jumps=1;
+static void page_progress(void *ctx,uint32_t received,uint32_t total) {
+    (void)ctx;(void)total;
+    if(!received && !jump_at) clock_jump+=jump_ms;
+}
+static void page_status(void *ctx,enum kui_http_page_phase phase,unsigned seconds) {
+    (void)ctx;
+    const char *name=phase==KUI_HTTP_PAGE_CONNECT?"connect":
+        phase==KUI_HTTP_PAGE_WAIT?"wait":phase==KUI_HTTP_PAGE_RECEIVE?"receive":"unknown";
+    printf("status %s %u\n",name,seconds);
+}
 static bool complete(void *ctx) {(void)ctx;return done>=prefix;}
 static bool save(void *f,const void *data,size_t size) {
     done+=(unsigned)size;
+    /* The fixture sends a separate TLS record for each delayed fragment. */
+    if(jump_at && done>=jump_at && jumps) {clock_jump+=jump_ms;--jumps;}
     if(after && done>=after) cancelled=true;
     return fwrite(data,1,size,f)==size;
 }
@@ -72,6 +89,11 @@ int main(int argc,char **argv) {
     if(argc>4) fixture_port=(uint16_t)strtoul(argv[4],NULL,10);
     if(argc>5) after=(unsigned)strtoul(argv[5],NULL,10);
     if(argc>6) prefix=(unsigned)strtoul(argv[6],NULL,10);
+    if(fixture_port && getenv("KUI_TEST_IDLE_MS")) {
+        jump_ms=(unsigned)strtoul(getenv("KUI_TEST_IDLE_MS"),NULL,10);
+        jump_at=getenv("KUI_TEST_IDLE_AT") ? (unsigned)strtoul(getenv("KUI_TEST_IDLE_AT"),NULL,10) : 1u;
+        if(getenv("KUI_TEST_GAPS")) jumps=(unsigned)strtoul(getenv("KUI_TEST_GAPS"),NULL,10);
+    }
     original_connect=s.net.connect;s.net.connect=connect_fixture;
     original_state=s.net.state;s.net.state=fixture_state;
     FILE *f=fopen(argv[2],"wb");if(!f) return 2;
@@ -79,7 +101,39 @@ int main(int argc,char **argv) {
     const char *range=getenv("KUI_TEST_RANGE");
     const char *metadata=getenv("KUI_TEST_VALIDATORS");
     enum kui_http_result r;
-    if(metadata) {
+    struct kui_http_page_stats stats={0};
+    if(fixture_port && getenv("KUI_TEST_BOOK")) {
+        /* Keep one manual session over several real HTTPS requests. Append
+         * every byte to a single sink so a replay is visible to the test. */
+        struct kui_http_page_link *link=NULL;
+        char url[KUI_HTTP_URL]="stale";
+        struct kui_http_page page={.stats=&stats,.retryable=true,.final_url=url,.capacity=sizeof(url),
+            .status=page_status,.link=&link};
+        char *more=strdup(getenv("KUI_TEST_BOOK")),*state=NULL,*cursor=more;
+        if(!more) return 2;
+        const char *input=argv[1];
+        do {
+            r=kui_internet_get_manual_page(&s,input,limit,save,f,page_progress,NULL,&page);
+            printf("final [%s]\n",url);
+            printf("connection %s reused=%u retries=%u\n",stats.host,stats.reused,stats.retries);
+            if(r!=KUI_HTTP_OK) break;
+            input=strtok_r(cursor,"\n",&state);
+            cursor=NULL;
+            page.direct=true;
+        } while(input);
+        free(more);
+        if(!kui_internet_page_close(&link) || link || !kui_internet_page_close(&link)) return 2;
+    } else if(fixture_port && getenv("KUI_TEST_PAGE")) {
+        char url[KUI_HTTP_URL]="stale";
+        struct kui_http_page page={.stats=&stats,.direct=getenv("KUI_TEST_DIRECT")!=NULL,
+            .retryable=!getenv("KUI_TEST_LAST"),.final_url=url,
+            .capacity=getenv("KUI_TEST_SHORT")?8:sizeof(url),.status=page_status};
+        const char *input=argv[1];
+        if(getenv("KUI_TEST_ALIAS")) {snprintf(url,sizeof(url),"%s",input);input=url;}
+        r=kui_internet_get_manual_page(&s,input,limit,save,f,page_progress,NULL,&page);
+        printf("final [%s]\n",url);
+        printf("attempt %s ms=%u bytes=%u/%u\n",stats.host,stats.elapsed_ms,stats.bytes,stats.total);
+    } else if(metadata) {
         struct kui_http_validators validators={0};
         FILE *cache=fopen(metadata,"rb");
         if(cache) {if(fread(&validators,1,sizeof(validators),cache)!=sizeof(validators) || fclose(cache)) return 2;}

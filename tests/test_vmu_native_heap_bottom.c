@@ -261,8 +261,126 @@ static void fresh_refusals(void) {
     CHECK(!kui_vmu_native_heap_bottom_allocated(NULL,read_word,&m,1u,0u));
     CHECK(!kui_vmu_native_heap_bottom_ready(NULL,read_word,&m,1u));
 }
+#if KUI_NATIVE_PD107
+/* docs/cdda-early-sdk-pd107-round-3-spec.md 5, check 3: pd 1.07's RAM-end
+ * tolerance on the shared core, with Incoming's numbers: R4+32 = 8CAF7D60,
+ * R5 = 5082C0, so the pool ends at exactly 0D000020; the CD music reader's
+ * lease 0x47000. read_word above fails the case on any read at or above
+ * 0D000000. With KUI_NATIVE_PD107_RAM_END the whole bottom transaction
+ * passes; without it the pool is refused at the start, as today. */
+#if defined(KUI_NATIVE_PD107_RAM_END) && KUI_NATIVE_PD107_RAM_END
+#define RAM_END_ON true
+#else
+#define RAM_END_ON false
+#endif
+enum {RAM_END_LEASE=0x47000};
+static struct kui_vmu_native_heap family_owner(uint32_t family,uint32_t alias) {
+    struct kui_vmu_native_heap h=owner(alias);
+    h.family=family;h.layout=(family+1u)/2u;
+    if(family==KUI_VMU_NATIVE_HEAP_DIRECT32) {h.allocate=h.initializer+0xaeu;h.release=h.initializer+0x160u;}
+    if(family==KUI_VMU_NATIVE_HEAP_V201) {h.allocate=h.initializer+0xe4u;h.release=h.initializer+0x1b0u;}
+    if(family==KUI_VMU_NATIVE_HEAP_V101) {h.allocate=h.initializer+0xaau;h.release=h.initializer+0x166u;}
+    if(KUI_VMU_NATIVE_HEAP_IS_DIRECT(family)) h.dispatch_cell=h.dispatch_table=0u;
+    return h;
+}
+static void family_state(struct memory *m,const struct kui_vmu_native_heap *h,uint32_t begin,uint32_t bytes) {
+    fresh_state(m,h,begin,bytes);
+    if(KUI_VMU_NATIVE_HEAP_IS_DIRECT(h->family)) {
+        const uint32_t at=h->initializer+KUI_VMU_NATIVE_HEAP_IDENTITY_AT(h->family);
+        put(m,at,h->begin_cell);put(m,at+4u,h->begin_copy_cell);put(m,at+8u,h->bytes_cell);
+    }
+}
+/* The whole bottom transaction on one pool; returns whether its first step,
+ * bottom_fresh, admitted it, and checks every later step passes when it did. */
+static bool ram_end_sequence(uint32_t family,uint32_t alias,uint32_t begin,uint32_t bytes) {
+    struct memory m;struct kui_vmu_native_heap h=family_owner(family,alias);
+    struct kui_vmu_native_heap_lease l,zero={0};
+    begin|=alias;
+    family_state(&m,&h,begin,bytes);
+    if(!kui_vmu_native_heap_bottom_fresh(&h,read_word,&m,begin,bytes,1u,RAM_END_LEASE,&l)) {
+        CHECK(!memcmp(&l,&zero,sizeof(l)));return false;
+    }
+    const uint32_t units=RAM_END_LEASE/32u+1u,top=begin+32u+RAM_END_LEASE;
+    CHECK(l.header==begin && l.payload==begin+32u && l.units==units && l.remaining==bytes/32u-units);
+    CHECK(kui_vmu_native_heap_preallocate(&l,read_word,&m,1u));
+    /* allocate(R5 - lease - 64): the placeholder above, from the pool's top. */
+    put(&m,begin+4u,units);put(&m,top+4u,l.remaining);
+    CHECK(kui_vmu_native_heap_bottom_placeholder(&l,read_word,&m,1u,top+32u));
+    /* allocate(lease): the rest, the bottom block, takes the list. */
+    put(&m,h.sentinel,h.sentinel);
+    CHECK(kui_vmu_native_heap_bottom_allocated(&l,read_word,&m,1u,l.payload));
+    CHECK(kui_vmu_native_heap_lease_valid(&l,read_word,&m,1u));
+    uint32_t released=0u;
+    CHECK(kui_vmu_native_heap_lease_valid_with_release(&l,read_word,&m,1u,top+32u,&released));
+    CHECK(released==bytes-RAM_END_LEASE-32u);
+    /* release(the placeholder): ready. */
+    put(&m,h.sentinel,top);put(&m,top,h.sentinel);
+    CHECK(kui_vmu_native_heap_bottom_ready(&l,read_word,&m,1u));
+    CHECK(kui_vmu_native_heap_lease_valid(&l,read_word,&m,1u));
+    CHECK(kui_vmu_native_heap_lease_identity_valid(&l,read_word,&m,1u));
+    /* The game's first request, the top block (0x4000 in Puyo Puyo 4): its
+     * header at 8CFFC000, 0x201 units, its bytes to 0D000020. */
+    if((begin&0x1fffffffu)+bytes==UINT32_C(0x0d000020)) {
+        const uint32_t header=alias|UINT32_C(0x0cffc000);
+        put(&m,header+4u,0x201u);put(&m,top+4u,l.remaining-0x201u);
+        CHECK(kui_vmu_native_heap_lease_valid(&l,read_word,&m,1u));
+        CHECK(kui_vmu_native_lifetime_release_safe(&l,read_word,&m,1u,header+32u));
+        struct kui_vmu_native_lifetime_plan p;
+        CHECK(kui_vmu_native_lifetime_prepare(&p,&l,read_word,&m,1u,NULL,0u));
+        CHECK(kui_vmu_native_lifetime_release_prepared(&p,read_word,&m,1u,header+32u));
+        CHECK(!kui_vmu_native_lifetime_release_prepared(&p,read_word,&m,1u,l.payload));
+        /* The release of a payload at 8D000020 (a one-unit block at
+         * 8D000000, which only allocate(0) makes): refused, no read past RAM. */
+        CHECK(!kui_vmu_native_lifetime_release_prepared(&p,read_word,&m,1u,alias|UINT32_C(0x0d000020)));
+        /* A free one-unit node at 8D000000 (only allocate(0) makes it). */
+        put(&m,header+4u,0x200u);put(&m,top,(alias|UINT32_C(0x0d000000)));
+        CHECK(!kui_vmu_native_heap_lease_valid(&l,read_word,&m,1u));
+        CHECK(!kui_vmu_native_lifetime_release_prepared(&p,read_word,&m,1u,header+32u));
+    }
+    return true;
+}
+static void ram_end_cases(void) {
+    const uint32_t aliases[]={0u,0x80000000u,0xa0000000u};
+    for(unsigned a=0u;a<3u;a++) {
+        /* Incoming's pool, ending at 0D000020. */
+        CHECK(ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d60u,0x5082c0u)==RAM_END_ON);
+        /* Puyo Puyo 4 (940) and Seventh Cross's, the same end (Tetris 4D's
+         * would cover this fixture's allocator cells at 0C300000). */
+        CHECK(ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0c3041c0u,0xcfbe60u)==RAM_END_ON);
+        CHECK(ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0c7c77e0u,0x838840u)==RAM_END_ON);
+        /* The same pool shifted to end at 0D000040: refused either way. */
+        CHECK(!ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d80u,0x5082c0u));
+        /* One unit more, or one more past the end: refused. */
+        CHECK(!ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d60u,0x5082e0u));
+        CHECK(!ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d40u,0x508300u));
+        /* A pool ending at 0D000020 that is not 32-byte aligned. */
+        CHECK(!ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d70u,0x5082b0u));
+        CHECK(!ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d50u,0x5082d0u));
+        /* The same 0D000020 pool under families 1, 3 and 5: refused; each
+         * family's pool that ends in RAM passes (the case is the span). */
+        const uint32_t others[]={KUI_VMU_NATIVE_HEAP_TAIL32,KUI_VMU_NATIVE_HEAP_DIRECT32,KUI_VMU_NATIVE_HEAP_V201};
+        for(unsigned f=0u;f<3u;f++) {
+            CHECK(!ram_end_sequence(others[f],aliases[a],0x0caf7d60u,0x5082c0u));
+            CHECK(ram_end_sequence(others[f],aliases[a],0x0caf7d60u,0x5082a0u));
+        }
+        /* A 1.01 pool ending in RAM: the same answer as without the switch. */
+        CHECK(ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d60u,0x5082a0u));
+        CHECK(ram_end_sequence(KUI_VMU_NATIVE_HEAP_V101,aliases[a],0x0caf7d60u,0x400000u));
+    }
+    /* kui_vmu_native_heap_fresh() (spec 3.5, site 2) takes the same rule;
+     * its tail geometry stays below 0D000000. */
+    struct memory m;struct kui_vmu_native_heap h=family_owner(KUI_VMU_NATIVE_HEAP_V101,0x80000000u);
+    struct kui_vmu_native_heap_lease l;
+    family_state(&m,&h,0x8caf7d60u,0x5082c0u);
+    CHECK(kui_vmu_native_heap_fresh(&h,read_word,&m,0x8caf7d60u,0x5082c0u,1u,RAM_END_LEASE,&l)==RAM_END_ON);
+    if(RAM_END_ON) CHECK(l.payload==0x8d000020u-RAM_END_LEASE && l.header==l.payload-32u);
+}
+#endif
 int main(void) {
     _Static_assert(sizeof(struct kui_vmu_native_heap_lease)==116u,"Lease ABI remains unchanged");
+#if KUI_NATIVE_PD107
+    ram_end_cases();
+#endif
     const uint32_t aliases[]={0u,0x80000000u,0xa0000000u};
     for(unsigned a=0u;a<3u;a++) {
         normal_sequence(aliases[a],LEASE+64u);

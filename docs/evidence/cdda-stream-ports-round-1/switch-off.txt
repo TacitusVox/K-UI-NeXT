@@ -1,0 +1,14 @@
+$ SCRATCH=… bash docs/evidence/cdda-stream-ports-round-1/switch_off.sh 9f1c5887 948759b9 87b0cf7e fbdac344
+9f1c5887 (Stream ports: study, spec and evidence for the eight silent ): rc=0, clean=0 changes
+  81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd  364140 bytes
+  toy-suite-config sha256 349ef6f1edcfbe8b71154a9a25612c82a67c00ca503d7f99b47dfcbcaa8b379f
+948759b9 (CD music reader: the port-split list, four games that lose n): rc=0, clean=0 changes
+  81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd  364140 bytes
+  toy-suite-config sha256 349ef6f1edcfbe8b71154a9a25612c82a67c00ca503d7f99b47dfcbcaa8b379f
+87b0cf7e (CD music reader: the port-split list's three Bangai-O rows): rc=0, clean=0 changes
+  81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd  364140 bytes
+  toy-suite-config sha256 349ef6f1edcfbe8b71154a9a25612c82a67c00ca503d7f99b47dfcbcaa8b379f
+fbdac344 (Record the reader inputs after the port-split list): rc=0, clean=0 changes
+  81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd  364140 bytes
+  toy-suite-config sha256 349ef6f1edcfbe8b71154a9a25612c82a67c00ca503d7f99b47dfcbcaa8b379f
+accepted 99d6c6eb6b93: 81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd

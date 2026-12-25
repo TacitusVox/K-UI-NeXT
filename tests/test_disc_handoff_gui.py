@@ -31,6 +31,15 @@ publish = source.index("pending = action; busy = true;", dispatch)
 assert "probe_launch_disc=action==104;probe_launch_failed=false;" in source[dispatch:publish]
 assert "probe_launch_disc=false;probe_launch_failed=false;" in source[dispatch:publish]
 assert "if(action!=104) (void)games_selection_store(true);\n                else disc_launch_release_menu_memory();" in source
+# An SD game launch hands the release to its preparation, which frees the
+# menu songs only when the whole program does not fit, and takes it back
+# after (docs/cdda-ab-r3-port.md). The songs are not freed up front.
+sd_release = source.index("if(action==58 || action==121 || action==122) kui_games_retail_set_memory_release(games_launch_release_menu_memory);")
+prepare = source.index("bool prepared=action==121 || action==122?", sd_release)
+assert sd_release < source.index("kui_games_retail_prepare_launch_session_card(", sd_release)
+cleared = source.index("kui_games_retail_set_memory_release(NULL);", prepare)
+assert cleared < source.index("if(kui_vmu_launch_history_performed())", prepare)
+assert source.count("games_launch_release_menu_memory();") == 0
 assert "shell.page=probe_handoff_failure_page(launch_disc);" in source
 
 program = r'''
@@ -59,11 +68,12 @@ void kui_music_clear_cache(void) {assert(!locked);++cleared;}
 static void publish_music(void) {assert(cleared==1u && !locked);++published;}
 static void mutex_lock(int *p) {assert(p==&lock && !locked);locked=true;}
 static void mutex_unlock(int *p) {assert(p==&lock && locked);locked=false;}
+static const char *log_prefix="physical disc preload";
 static void kui_memory_log(const char *reason) {
-    assert(strstr(reason,"physical disc preload"));++logs;
+    assert(strstr(reason,log_prefix));++logs;
     assert(cleared==(logs==2u?1u:0u));
 }
-''' + function("probe_handoff_refusal") + "\n" + function("disc_handoff_refusal_status") + "\n" + function("probe_handoff_failure_page") + "\n" + function("disc_launch_release_menu_memory") + r'''
+''' + function("probe_handoff_refusal") + "\n" + function("disc_handoff_refusal_status") + "\n" + function("probe_handoff_failure_page") + "\n" + function("launch_release_menu_memory") + "\n" + function("disc_launch_release_menu_memory") + "\n" + function("games_launch_release_menu_memory") + r'''
 static void refused(uintptr_t source,size_t length,uintptr_t stack,const char *why) {
     packet_calls=0u;
     const char *s=probe_handoff_refusal(source,length,stack,true,&payload);
@@ -124,7 +134,18 @@ int main(void) {
         assert(!music_cache_attempted && music_request_generation==13u);
         assert(music_requested==(mode?-1:2));
     }
-    puts("PASS direct-disc GUI handoff: large native payload and staging boundaries, unchanged image-loader limit, validation ordering, retained failure/Stop routes, explicit memory diagnostics, drained menu cache and idle music recovery");
+    log_prefix="SD game preparation";
+    for(unsigned mode=0;mode<4u;mode++) {
+        original_music=(struct kui_music_status){.enabled=mode!=1u,.loaded=mode!=2u,
+            .current_index=mode==3u?KUI_MUSIC_TRACKS:2u};
+        music_cache_attempted=255u;music_request_generation=12u;music_requested=8;
+        cleared=published=logs=0u;locked=false;
+        games_launch_release_menu_memory();
+        assert(cleared==1u && published==1u && logs==2u && !locked);
+        assert(!music_cache_attempted && music_request_generation==13u);
+        assert(music_requested==(mode?-1:2));
+    }
+    puts("PASS direct-disc GUI handoff: large native payload and staging boundaries, unchanged image-loader limit, validation ordering, retained failure/Stop routes, explicit memory diagnostics, drained menu cache and idle music recovery for disc and SD launches");
     return 0;
 }
 '''

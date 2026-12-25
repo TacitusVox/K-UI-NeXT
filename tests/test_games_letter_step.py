@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Replay the actual Games L/R letter-step worker helpers from main.c.
+"""Run the production Games query index, letter navigation and row restoration.
 
-games_letter_group/games_letter_step are extracted verbatim and run against a
-model catalogue served eight rows at a time, with the real '#'/A-Z bucket from
-games_query.c, under ASan/UBSan. Forward finds the first later row in another
-group; backward finds the start of the current group, or of the previous group
-when the row already starts one; both ends report no step.
+Use the real catalogue filtering and run boundaries over synthetic records.
+Compare every origin in a full 1,024-row display with the original semantics
+and assert that even misses build no intermediate pages.
 """
 import os
 from pathlib import Path
@@ -16,21 +14,28 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "src/dreamcast/main.c").read_text()
+LIBRARY = (ROOT / "src/apps/games_library.c").read_text()
+WORKER = (ROOT / "src/dreamcast/main.c").read_text()
 
 
-def function(name):
-    """Return the definition (not a forward declaration) of a static function."""
-    match = re.search(r"static [^;{}]*\b" + re.escape(name) + r"\([^;{}]*\)\s*\{", SOURCE)
+def function(name, source=LIBRARY):
+    """Return the definition (not a forward declaration) of a C function."""
+    match = re.search(r"^(?:static )?(?:bool|void) " + re.escape(name) + r"\([^;{}]*\)\s*\{", source, re.M)
     assert match, name
     at = match.start()
-    brace = SOURCE.index("{", match.end() - 1)
+    brace = source.index("{", match.end() - 1)
     depth, end = 1, brace + 1
     while depth:
-        depth += (SOURCE[end] == "{") - (SOURCE[end] == "}")
+        depth += (source[end] == "{") - (source[end] == "}")
         end += 1
-    return SOURCE[at:end]
+    return source[at:end]
 
+
+ROW = re.search(r"struct query_row \{[^{}]+\};", LIBRARY)[0]
+INDEX = "\n".join(function(name) for name in (
+    "query_same", "query_member", "build_query", "kui_games_library_jump_query",
+    "kui_games_library_step_query",
+))
 
 PROGRAM = r'''
 #include "kui/games_library.h"
@@ -41,43 +46,104 @@ PROGRAM = r'''
 #include <stdlib.h>
 #include <string.h>
 static void kui_log(const char *format,...) {(void)format;}
-static const char *rows[64];
-static unsigned row_count,queries,fail_at=UINT_MAX;
+''' + ROW + r'''
+static const char *rows[1024];
+static unsigned row_count,queries,decodes;
+static bool cancel_now;
 static const struct kui_games_query *expected_query;
+struct library {
+    struct query_row *query_display;
+    unsigned count,query_count,display_count,display[1024],group_display[2];
+    unsigned filtered[2][1024],filtered_count[2];
+    struct {unsigned first,count;} groups[1];
+    struct {unsigned disc;} members[1024];
+    struct kui_games_query query;
+    char query_group[33];
+    bool query_ready;
+};
+static struct library saved;
+static bool stopped(kui_cancel_fn cancel) {return cancel && cancel();}
+static bool cancelled(void) {return cancel_now;}
+static void activity_lists(void) {}
+static unsigned active_group(const struct library *lib,unsigned index) {
+    return lib->groups[0].count && index<2u;
+}
+static const char *group_title(const struct library *lib,unsigned group) {
+    assert(lib==&saved && group==1u);
+    return "Xanadu";
+}
+static bool decode_record(const struct library *lib,unsigned index,struct kui_games_entry *e) {
+    assert(lib==&saved && index<row_count);
+    ++decodes;
+    memset(e,0,sizeof(*e));
+    strcpy(e->region,"U");
+    if(rows[index][0]=='=') {
+        strcpy(e->title,rows[index]+1);
+        snprintf(e->name,sizeof(e->name),"zz folder %u",index);
+        e->custom_title=true;
+    } else strcpy(e->name,rows[index]);
+    return true;
+}
+static bool build_query(const char *,unsigned,const struct kui_games_query *,kui_cancel_fn);
+static bool prepare_query(const char *root,const char *group,const struct kui_games_query *q,
+        kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;
+    assert(!strcmp(root,"/Games") && q==expected_query);
+    return !stopped(cancel) && build_query(group,group[0]?1:0,q,cancel);
+}
 bool kui_games_library_rows_query(const char *root,const char *group,unsigned offset,unsigned view,
         const struct kui_games_query *query,struct kui_games_page *out,kui_log_fn log,kui_cancel_fn cancel) {
     (void)log;(void)cancel;
     assert(!strcmp(root,"/Games") && !group[0] && view==KUI_GAMES_VIEW_SAVED && query==expected_query);
     assert(offset%KUI_GAMES_ROWS==0);
     ++queries;
-    if(offset>=fail_at) return false;
+
     memset(out,0x5a,sizeof(*out));
-    out->count=0;
+    out->activity_notice=false;out->total=row_count;out->count=0;
     for(unsigned i=0;i<KUI_GAMES_ROWS && offset+i<row_count;i++) {
         struct kui_games_entry *e=&out->entries[i];
-        memset(e,0,sizeof(*e));
-        /* A leading '=' models a row with an edited title over its folder name. */
-        if(rows[offset+i][0]=='=') {
-            snprintf(e->title,sizeof(e->title),"%s",rows[offset+i]+1);
-            snprintf(e->name,sizeof(e->name),"zz folder %u",offset+i);
-            e->custom_title=true;
-        } else snprintf(e->name,sizeof(e->name),"%s",rows[offset+i]);
+        assert(decode_record(&saved,offset+i,e));
         ++out->count;
     }
     out->has_more=offset+KUI_GAMES_ROWS<row_count;
     return true;
 }
 static bool never(void) {return false;}
-''' + function("games_letter_group") + "\n" + function("games_letter_step") + r'''
-static struct kui_games_query query;
+''' + INDEX + r'''
+static struct kui_games_query query,games_query_pending;
+static unsigned games_view_pending=KUI_GAMES_VIEW_SAVED;
+static int games_jump_step_pending;
+static char games_jump_pending,games_path_pending[]="/Games",games_group_pending[]="";
+static const char *games_seek_pending;
+bool kui_games_library_find_query(const char *root,const char *group,const char *name,
+        const struct kui_games_query *q,unsigned *offset,kui_log_fn log,kui_cancel_fn cancel) {
+    (void)root;(void)group;(void)log;(void)cancel;
+    assert(q==expected_query);
+    for(unsigned i=0;i<row_count;++i)if(!strcmp(rows[i],name)) {*offset=i;return true;}
+    return false;
+}
+''' + function("games_failed_rows", WORKER) + "\n" + function("games_seek_rows", WORKER) + r'''
+static void check_seek(unsigned from,const char *name,char letter,unsigned want,bool missing) {
+    games_seek_pending=name;games_jump_pending=letter;
+    unsigned offset=UINT_MAX,selected=UINT_MAX;
+    struct kui_games_page result;
+    assert(games_seek_rows(letter!=0,from,&offset,&selected,&result,never));
+    assert(offset%KUI_GAMES_ROWS==0 && offset+selected==want && selected<KUI_GAMES_ROWS);
+    assert(result.activity_notice==missing);
+    if(missing) assert(strstr(result.message,"No Z titles"));
+    if(row_count) assert(selected<result.count && !strcmp(result.entries[selected].name,rows[want]));
+}
 static void catalogue(const char *const *names,unsigned count) {
-    assert(count<=64);
-    for(unsigned i=0;i<count;i++) rows[i]=names[i];
-    row_count=count;fail_at=UINT_MAX;
+    assert(count<=1024);
+    free(saved.query_display);
+    memset(&saved,0,sizeof(saved));
+    for(unsigned i=0;i<count;i++) {rows[i]=names[i];saved.display[i]=i;}
+    row_count=saved.count=saved.display_count=count;
 }
 static int step(unsigned from,bool forward) {
     unsigned out=UINT_MAX;queries=0;
-    bool found=games_letter_step("/Games","",&query,from,forward,&out,never);
+    bool found=kui_games_library_step_query("/Games","",&query,from,forward,&out,kui_log,cancelled);
+    assert(!queries);
     assert(found==(out!=UINT_MAX));
     return found?(int)out:-1;
 }
@@ -102,15 +168,11 @@ int main(void) {
     assert(step(12,false)==10 && step(10,false)==6 && step(9,false)==6 && step(8,false)==6);
     assert(step(6,false)==5 && step(5,false)==2 && step(3,false)==2 && step(2,false)==0);
     assert(step(1,false)==0 && step(0,false)==-1);
-    /* Backward stops reading once the origin row is reached. */
-    assert(step(3,false)==2 && queries==1);
-    /* Forward starts at the origin row's page. */
-    assert(step(9,true)==10 && queries==1);assert(step(13,true)==14 && queries==1);
-    assert(step(7,true)==10 && queries==2);
+    assert(step(3,false)==2 && step(9,true)==10 && step(13,true)==14 && step(7,true)==10);
+    assert(decodes==18u); /* All steps shared the single initial build. */
     /* A row outside the catalogue never steps. */
     assert(step(18,true)==-1 && step(40,false)==-1);
-    /* A listing failure (e.g. cancellation) reports no step. */
-    fail_at=8;assert(step(6,true)==-1 && step(12,false)==-1);fail_at=UINT_MAX;
+    cancel_now=true;assert(step(6,true)==-1 && step(12,false)==-1);cancel_now=false;
     /* Edited titles group by the shown title, and a group recurring later is
      * still another run: steps follow list order, never wrap. */
     static const char *const mixed[]={"Alpha","=Beta edit","Bravo","Charlie","=Avalon","Bonus"};
@@ -121,7 +183,66 @@ int main(void) {
     static const char *const one[]={"Alpha","Armada","Avalon"};
     catalogue(one,3);
     assert(step(0,true)==-1 && step(2,true)==-1 && step(0,false)==-1 && step(2,false)==0);
-    puts("PASS Games letter steps: actual worker C, list-order groups across pages, picker letter buckets, both ends, failure and early stop");
+    /* Compare the two directions at every origin with a direct scan of
+     * displayed letters, including later recurrences of the same initial. */
+    const char *full[1024];char letter[1024];
+    for(unsigned i=0;i<1024;i++) {
+        full[i]=names[(i/9u)%18u];letter[i]=kui_games_query_letter("",full[i]);
+    }
+    catalogue(full,1024);decodes=queries=0;
+    for(unsigned i=0;i<1024;i++) {
+        unsigned next=i+1;
+        while(next<1024 && letter[next]==letter[i])++next;
+        int prev=(int)i-1;
+        while(prev>0 && letter[prev-1]==letter[prev])--prev;
+        assert(step(i,true)==(next==1024?-1:(int)next) && step(i,false)==prev);
+    }
+    unsigned at=101u;
+    assert(!kui_games_library_jump_query("/Games","",'Z',&query,&at,kui_log,never) && at==101u);
+    assert(kui_games_library_jump_query("/Games","",'#',&query,&at,kui_log,never) && !at);
+    assert(kui_games_library_jump_query("/Games","",'A',&query,&at,kui_log,never) && at==18u);
+    assert(decodes==1024 && !queries);
+    /* Different filters, display order and disc sets rebuild the index. */
+    catalogue(names,18);
+    strcpy(query.text,"Armada");
+    assert(kui_games_library_jump_query("/Games","",'A',&query,&at,kui_log,never) && !at);
+    assert(!kui_games_library_jump_query("/Games","",'B',&query,&at,kui_log,never));
+    query.text[0]=0;query.activity=KUI_GAMES_FILTER_RECENT;
+    saved.filtered_count[1]=3;
+    saved.filtered[1][0]=5;saved.filtered[1][1]=2;saved.filtered[1][2]=6;
+    assert(kui_games_library_jump_query("/Games","",'A',&query,&at,kui_log,never) && at==1u);
+    assert(step(2,false)==1 && step(0,true)==1);
+    query.activity=KUI_GAMES_FILTER_ALL;
+    saved.groups[0].count=2;saved.group_display[1]=1;
+    assert(kui_games_library_jump_query("/Games","",'X',&query,&at,kui_log,never) && !at);
+    assert(!kui_games_library_jump_query("/Games","set",'X',&query,&at,kui_log,never));
+    assert(kui_games_library_jump_query("/Games","set",'D',&query,&at,kui_log,never) && !at);
+    expected_query=&games_query_pending;
+    catalogue(names,18);
+    check_seek(11,names[11],'Z',11,true);
+    check_seek(11,names[11],'A',2,false);
+    check_seek(16,names[16],'Z',16,true);
+    games_query_pending.region=KUI_GAMES_REGION_USA;
+    catalogue(names+4,14);
+    check_seek(11,names[11],'Z',7,true);
+    check_seek(17,"missing",'Z',13,true);
+    catalogue(names,17);
+    check_seek(11,"removed",0,11,false);
+    check_seek(17,"removed",0,16,false);
+    catalogue(names,16);
+    check_seek(16,"removed",0,15,false);
+    catalogue(names,0);
+    check_seek(8,"removed",0,0,false);
+    puts("PASS Games stable row after a favorite removal, narrowed query, empty letter or disappearing page");
+    struct kui_games_page partial={.root="/Games",.count=3,.total=17,.has_more=true};
+    games_failed_rows(&partial,KUI_GAMES_VIEW_FLOW,true);
+    assert(!partial.count && !partial.total && !partial.has_more && partial.activity_notice);
+    assert(!strcmp(partial.root,"/Games") && partial.view==KUI_GAMES_VIEW_FLOW && strstr(partial.message,"stopped"));
+    strcpy(partial.message,"Storage error");
+    games_failed_rows(&partial,KUI_GAMES_VIEW_LIST,false);
+    assert(!strcmp(partial.message,"Storage error") && partial.view==KUI_GAMES_VIEW_LIST);
+    free(saved.query_display);
+    puts("PASS Games letter navigation: 2,048 steps, one query build, zero intermediate pages, filters, edits and disc sets");
     return 0;
 }
 '''

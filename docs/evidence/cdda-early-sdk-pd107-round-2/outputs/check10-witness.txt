@@ -1,0 +1,4 @@
+== wtbase
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/pd107r2/wtbase/tests/test_games_native_witness.py", line 149, in main
+== wtR
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/pd107r2/wtR/tests/test_games_native_witness.py", line 175, in main

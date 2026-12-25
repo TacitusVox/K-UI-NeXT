@@ -1,0 +1,87 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-CART-Lease-13DEC2026-0940-CST-d72ce8cbc8c1-be05b52800ec.zip",
+  "prepared": "2026-12-13 09:40 CST (America/Chicago)",
+  "round": "CD music: a 0x37000 lease for CART Flag to Flag (U) and Super Speed Racing (docs/cdda-early-sdk-cart-sound-buffer-study.md, Spec; docs/cdda-early-sdk-cart-lease-delivery.md)",
+  "source_commit": "d72ce8cbc8c1c467754e42f9c899a3f1edff3e97",
+  "source_commits": "be05b528 (the reader's title switch TOY_CART_LEASE, off by default), 520be5bf (K-UI's title route), d72ce8cb (the reader-inputs record)",
+  "packaged_at": "778d0496ee6679446786483be8713c7deb628aa3",
+  "decisions": "the owner: 'Alright, build F1 then for CART and Super Speed Racing only.' and 'I don't like shrinking the read-ahead. It risks slower gameplay and lag in games we have perfected.'",
+  "gui": {
+    "build": "d72ce8cbc8c1",
+    "replaced": true,
+    "recipe": "build d72ce8cbc8c1 (source d72ce8cbc8c1c467754e42f9c899a3f1edff3e97): docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py build --build-id d72ce8cbc8c1, in a clean worktree at that commit (docs/evidence/cdda-early-sdk-cart-lease/gui.sh)",
+    "lines": "python3 tools/check_gui_lines.py: PASS at d72ce8cbc8c1 (docs/evidence/cdda-early-sdk-cart-lease/outputs/check8-gui-lines.txt)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3877004,
+      "sha256": "689a70ba4765f2f11184ce17cf714b3b233ff249c1211ca80b980cd72d15a802",
+      "runtime": {
+        "format": 1,
+        "build": "d72ce8cbc8c1",
+        "payload_bytes": 3876940,
+        "memory_bytes": 8244708,
+        "crc32": "82d75fcf"
+      },
+      "status": "replaced: K-UI d72ce8cbc8c1, identical to KUI/runtime.kui. Against daa1ec0316e1: the title route only (CD music On, Background New (X), Virtual VMU Off, the two programs by size then CRC32 take retail-native-cdda-cart.kui); every other route unchanged"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3877004,
+      "sha256": "689a70ba4765f2f11184ce17cf714b3b233ff249c1211ca80b980cd72d15a802",
+      "runtime": {
+        "format": 1,
+        "build": "d72ce8cbc8c1",
+        "payload_bytes": 3876940,
+        "memory_bytes": 8244708,
+        "crc32": "82d75fcf"
+      },
+      "status": "replaced: K-UI d72ce8cbc8c1, identical to KUI/boot.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-cart.kui",
+      "bytes": 367660,
+      "sha256": "7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5",
+      "runtime": {
+        "format": 1,
+        "build": "be05b52800ec",
+        "payload_bytes": 367596,
+        "memory_bytes": 367596,
+        "crc32": "248e4a31"
+      },
+      "status": "new: the CART lease reader be05b52800ec. The CD music reader with the stop page, built with a 0x37000 lease (data 0x1A000-0x37000, 34 read-ahead slots, request limit 32, the 32 KiB ring unchanged), its descriptor's title flag, and a stage that refuses any program but CART Flag to Flag (U) and Super Speed Racing. Manual copy only, no updater catalog entry",
+      "recipe": "label be05b52800ec (source be05b52800ec6f9bb4ec9bae0419556d490b0065), built in a clean worktree at that commit by docs/evidence/cdda-early-sdk-cart-lease/build.sh lease: the CART round's recipe (the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1) with TOY_GD_STOP_PAGE=1 and TOY_CART_LEASE=1; packaged as retail-native-cdda-cart.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 366120,
+      "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+      "runtime": {
+        "format": 1,
+        "build": "2e92c839c1aa",
+        "payload_bytes": 366056,
+        "memory_bytes": 366056,
+        "crc32": "0afe03d3"
+      },
+      "status": "re-supplied: the accepted CD music reader 2e92c839c1aa, its exact delivered bytes (docs/evidence/cdda-early-sdk-round-1), for every other CD music game"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "420f3d6f973d4f71c3f612b8e5037a3a6b64e039d1f09d7263924ad0a1a3633f",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID A7C8AAA746A948F3F32D33CC7D6D185F; a report file, not software"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build d72ce8cbc8c1",
+  "report_file": {
+    "id": "A7C8AAA746A948F3F32D33CC7D6D185F",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

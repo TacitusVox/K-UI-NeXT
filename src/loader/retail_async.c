@@ -84,9 +84,16 @@ __asm__(".global __kui_native_timed_resident\n.set __kui_native_timed_resident,1
 #endif
 #endif
 #endif
+#include "kui/native_stop_step.h"
 #include "sci_sd_bus.h"
 #include "kui/retail_loader_layout.h"
 #include <string.h>
+#if KUI_NATIVE_GD_SOUND_READ
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_GD_PIO_STREAM || KUI_NATIVE_SESSION_CONTROLS || KUI_NATIVE_GD_MMU_BUFFERS || !KUI_VMU_NATIVE_BACKGROUND
+#error "The sound-memory read is the CD music reader's: the native background reader's plain RAM write_out and start"
+#endif
+#include "kui/native_gd_sound.h"
+#endif
 #if KUI_ARMADA_CE_STREAM
 static void wake(void);
 #if !defined(KUI_RETAIL_CE) || !defined(KUI_RETAIL_ASYNC)
@@ -120,6 +127,27 @@ static uintptr_t stream_event(uint32_t event,uintptr_t argument) {
  * quarter more. */
 #define TARGET_X 20u
 #define TARGET_Y 25u
+#if KUI_BG_TAIL
+#if defined(KUI_RETAIL_CE) || !KUI_RETAIL_NATIVE_HYBRID
+#error The tail trial is for the native hybrid reader
+#endif
+/* The tail trial (docs/bgtail-test.md): sectors left at which an EXEC or
+ * CHECK waits for the rest of the read. Four 2352-byte sectors span at most
+ * 20 card blocks (TARGET_X), so the call's wait is no longer than a call's
+ * wait can already be. */
+#define TAIL_SECTORS 4u
+#endif
+#if KUI_BG_TAIL_WIDE
+#if defined(KUI_RETAIL_CE) || !KUI_RETAIL_NATIVE_HYBRID || KUI_BG_TAIL || KUI_BG_RUN || KUI_NATIVE_GD_DMA_STREAM
+#error The wide tail trial is for the native hybrid reader alone
+#endif
+/* The wide tail trial (docs/bgwide-test.md): blocks past its own wait an
+ * EXEC or CHECK waits for to finish a read. The END split found the
+ * interrupt taking a read's last 6.8 blocks on average after the game's last
+ * call (docs/bgends-result.md); a call then waits at most 30 blocks (35 for
+ * the eager launch), about 10 ms, where it waited at most 20. */
+#define TAIL_EXTRA 10u
+#endif
 /* The GD caller's SR, published by the resident's hook entry. */
 extern volatile uint32_t kui_retail_hook_sr;
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -185,6 +213,12 @@ kui_retail_async_region_type *kui_retail_async_region_storage;
 extern kui_retail_async_region_type standalone_reader_region;
 __asm__(".global _standalone_reader_region\n.type _standalone_reader_region,@object\n"
         ".size _standalone_reader_region,0x640\n");
+#elif KUI_BG_RUN && !defined(KUI_RETAIL_ASYNC_TEST)
+/* The run reader (docs/background-run-spec.md 5): the linker places the
+ * region, whose two receive areas hold the launch-only adoption code until
+ * the first SCI reception (src/loader/retail_resident_bgrun.ld). */
+extern kui_retail_async_region_type standalone_reader_region;
+__asm__(".global __kui_bg_run_region\n.set __kui_bg_run_region,1\n");
 #else
 static kui_retail_async_region_type standalone_reader_region __attribute__((aligned(32)));
 #endif
@@ -446,6 +480,17 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
     kui_sci_stream_token_budget
 };
 #endif
+#if KUI_NATIVE_STOP_STEP
+/* Stop page only: the step that ended this read (docs/cdda-deep-fighter-diag-a-spec.md).
+ * Runs only where a read ends with KUI_GD_ERROR_IO. */
+static void __attribute__((noinline)) stop_step(uint32_t code) {
+    code |= e.in_irq << 8 | (uint32_t)R.shared.port.fault << 12;
+#ifndef KUI_RETAIL_ASYNC_TEST
+    code |= (uint32_t)*(volatile uint8_t *)UINT32_C(0xffe00010) << 16;
+#endif
+    R.shared.service.diag.rejected = code;
+}
+#endif
 /* CRC errors, overruns, token waits and a busy channel are retried at the
  * same block. A latched bus fault or an SCI that did not come back (RESET)
  * ends the read, as it does for the ordinary reader. */
@@ -462,6 +507,9 @@ static void failure(enum kui_sci_stream_result result) {
       ) e.early_polled = 1;
 #endif
     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
+    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
+#endif
 }
 #ifdef KUI_RETAIL_CE
 static bool retry_polled(void) { return e.early_polled || e.retries >= POLLED; }
@@ -734,6 +782,23 @@ refuse:
     e.failed = KUI_GD_ERROR_IO;
 }
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+/* The return page's counts first (spec 10): runs armed, runs ended short,
+ * blocks taken from runs, requests no run could serve (not a plain read into
+ * main memory). Then out: output bytes the request has delivered (the end of
+ * the last write); resume: no run before this card block (the rate rule). */
+static struct {
+    uint32_t arms, shorts, blocks, skipped, out, resume, taken;
+    uint8_t short_row;
+} run;
+const uint32_t *kui_retail_run_counts(void);
+const uint32_t *kui_retail_run_counts(void) { return &run.arms; }
+#ifdef KUI_RETAIL_ASYNC_TEST
+/* The host test's _start: the run counts are BSS too. */
+void kui_retail_run_test_reset(void);
+void kui_retail_run_test_reset(void) { memset(&run, 0, sizeof(run)); }
+#endif
+#endif
 static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint32_t count) {
     (void)unused;
     struct kui_retail_gd *s = &R.shared.service;
@@ -769,6 +834,9 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
         return;
     }
 #endif
+#if KUI_BG_RUN
+    if(offset + count > run.out) run.out = offset + count;
+#endif
 #if KUI_NATIVE_SESSION_CONTROLS
     /* Fence the actual guest write, not merely the later completion report.
      * Old-medium bytes may never reach a newly accepted request's output. */
@@ -786,7 +854,15 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
         return;
     }
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.1 (c): the map gets the piece's
+     * source (the resident's map ignores its first argument). The sound map
+     * writes sound memory itself and returns the source, so this copies the
+     * source onto itself. */
+    uint8_t *out = s->ops.map(KUI_NATIVE_GD_SOUND_PIECE(bytes, s->ops.context), e.destination + offset, count, 1);
+#else
     uint8_t *out = s->ops.map(s->ops.context, e.destination + offset, count, 1);
+#endif
     if(out) memcpy(out, bytes, count);
     else e.failed = KUI_GD_ERROR_MEMORY;
 #endif
@@ -821,6 +897,64 @@ static bool movie_poll_can_yield(void) {
     return !(caller_sr&UINT32_C(0x100000f0));
 }
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+/* Runs (docs/background-run-spec.md 3.6): who serves them, when one is
+ * armed, and when the reader takes the card back for single blocks. */
+bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end);
+const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
+bool kui_sci_run_held(void);
+enum kui_sci_stream_result kui_sci_run_stop(void);
+enum { RUN_CALL_BLOCKS = 64u, RUN_SHORT = 4u, RUN_BACKOFF = 64u,
+       RUN_WIRE_BLOCK = 516u, RUN_CARD_WAIT = 4096u };
+/* The run ends here: its reception stopped, the card left to the stream's
+ * next fetch (spec 3.5), and the rate rule's count (spec 3.6). */
+static enum kui_sci_stream_result run_end(void) {
+    enum kui_sci_stream_result r = kui_sci_run_stop();
+    if(run.taken < RUN_SHORT) {
+        ++run.shorts;
+        if(++run.short_row >= 2u) {run.short_row = 0; run.resume = e.cursor.block + RUN_BACKOFF;}
+    } else run.short_row = 0;
+    run.taken = 0;
+    return r;
+}
+/* A plain read into main memory, at a block the stream does not already
+ * hold, outside the rate rule's pause. */
+static bool run_plain(void) {
+    struct kui_retail_gd *s = &R.shared.service;
+    return (s->command == KUI_GD_DMAREAD || s->command == KUI_GD_PIOREAD) && (e.destination >> 24) == 0x8cu;
+}
+static bool run_eligible(void) {
+    return run_plain() && !kui_sci_stream_busy() &&
+        !kui_sci_stream_ready(e.cursor.block) &&
+        (int32_t)(e.cursor.block - run.resume) >= 0;
+}
+/* The block the read needs next, from the run (spec 3.6): a run is armed
+ * when none holds the card and the read is eligible; a run that ended, failed
+ * or moved off the read's blocks is ended. NULL with the run still held: its
+ * block has not arrived. NULL without a run: the stream serves this block. */
+static const uint8_t *run_take(uint32_t lba, enum kui_sci_stream_result *r) {
+    for(;;) {
+        if(kui_sci_run_held()) {
+            uint32_t at;
+            const uint8_t *block = kui_sci_run_next(&at, r);
+            if(block && at == lba) {++run.blocks; ++run.taken; return block;}
+            if(!block && *r == KUI_SCI_STREAM_PENDING) return NULL;
+            (void)run_end();
+            if(!block && *r != KUI_SCI_STREAM_OVERRUN) return NULL;
+        }
+        if(!run_eligible()) return NULL;
+        uint32_t from = e.destination + run.out;
+        uint32_t end = e.destination + e.cursor.count * (e.cursor.raw ? KUI_GAME_RAW_BYTES : KUI_GAME_DATA_BYTES);
+        uint32_t room = e.cursor.run * RUN_WIRE_BLOCK + RUN_CARD_WAIT + 512u;
+        if(end - from > room) end = from + room;
+        if(!kui_sci_run_start(lba, from, end)) {
+            run.resume = lba + RUN_BACKOFF;
+            return NULL;
+        }
+        ++run.arms;
+    }
+}
+#endif
 /* Finish an arrived block, then deliver blocks in order: the next one of the
  * run is started before each block is checked and copied. Returns while a block is in
  * flight, after up to wait blocks have been waited for. Without an active
@@ -834,6 +968,9 @@ __attribute__((noipa))
 #endif
 deliver_work(uint32_t wait) {
     uint32_t delivered = 0;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    uint32_t harvested = 0;
+#endif
 #if KUI_TOY_SUITE_ASYNC_DEMAND
     const bool bounded=R.shared.stream.toy_suite_active && (
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -868,11 +1005,22 @@ deliver_work(uint32_t wait) {
 #if KUI_RETAIL_NATIVE_HYBRID
         /* Retain the proved 20/25-block catch-up and full DMA wait. Only
          * stop the formerly unlimited run of already-completed blocks. */
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+        /* Blocks a run brought cost a sort, not a wait: a call takes up to
+         * 64 of them beside its own cap (spec 3.6). */
+        if(harvested >= RUN_CALL_BLOCKS || delivered - harvested>=(
+#else
         if(delivered>=(
+#endif
 #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
             e.in_irq==2u?KUI_RETAIL_NATIVE_PUMP_BATCH_LIMIT:
 #endif
+#if KUI_BG_TAIL_WIDE
+            /* A call waiting for a read's tail may go past the target. */
+            e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:wait > e.target ? wait : e.target)) return;
+#else
             e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:e.target)) return;
+#endif
 #endif
 #ifndef KUI_RETAIL_CE
         /* PIO fallback must not drain a whole request with interrupts
@@ -977,6 +1125,17 @@ deliver_work(uint32_t wait) {
         const bool pooled = ra_holds(lba);
         const uint8_t *block = pooled ? ra_block(lba) : kui_sci_stream_take(lba, &r);
         if(pooled) ++e.ra_served;
+#elif KUI_BG_RUN
+        const uint8_t *block = run_take(lba, &r);
+        if(block) ++harvested;
+        else if(kui_sci_run_held()) {
+            /* The run still brings this block and needs no one to wait for
+             * it: a call returns here as the interrupt does (the run's end
+             * calls the interrupt back). A run that stops moving is ended
+             * by sci3.c's still guard (docs/background-call-spec.md 5.1,
+             * 5.3). */
+            return;
+        } else block = kui_sci_stream_take(lba, &r);
 #else
         const uint8_t *block = kui_sci_stream_take(lba, &r);
 #endif
@@ -986,7 +1145,17 @@ deliver_work(uint32_t wait) {
 #ifdef KUI_RETAIL_CE
             e.early_polled = 0;
 #endif
+#if KUI_NATIVE_STOP_STEP
+            {
+                enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
+                if(fed != KUI_GAME_OK) {
+                    e.failed = KUI_GD_ERROR_IO;
+                    stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
+                }
+            }
+#else
             if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+#endif
             ++delivered;
             ++e.since;
             /* The MMU profile's terminal page shows assembly/service state.
@@ -1168,6 +1337,10 @@ static bool reads(uint32_t command) {
 }
 static void start(void) {
     struct kui_retail_gd *s = &R.shared.service;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(kui_sci_run_held()) (void)run_end();
+    run.out = 0; run.resume = 0; run.short_row = 0;
+#endif
     e.token = s->token;
 #if KUI_NATIVE_SESSION_CONTROLS
     e.disc_generation=s->disc_generation;
@@ -1176,6 +1349,9 @@ static void start(void) {
     e.stats.hooks=rd32(UINT32_C(0xffd8000c));
 #endif
     e.failed = 0; e.retries = 0; e.active = 0;
+#if KUI_NATIVE_STOP_STEP
+    R.shared.service.diag.rejected = 0;
+#endif
 #if KUI_TOY_SUITE_MODE == 34
     /* The old command's recovery cannot carry into a new request. */
     R.shared.stream.toy_suite_pio_retry=0u;
@@ -1228,7 +1404,13 @@ static void start(void) {
         e.destination = (s->destination & UINT32_C(0x1fffffff)) | UINT32_C(0xa0000000);
     else
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+        /* docs/cdda-sound-memory-read-spec.md 4.1 (b): the physical address
+         * kept, so a read into sound memory is not rebased into main RAM. */
+        e.destination = KUI_NATIVE_GD_SOUND_REBASE(s->destination);
+#else
         e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
+#endif
 #endif
     if(
 #if KUI_NATIVE_STANDALONE_FOREGROUND
@@ -1239,9 +1421,15 @@ static void start(void) {
            s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
            write_out, context) != KUI_GAME_OK) {
         e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
+        stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
+#endif
         return;
     }
     e.active = 1;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(!run_plain()) ++run.skipped;
+#endif
 #if KUI_RETAIL_CE_READAHEAD
     e.ra_seq = e.cursor.block == e.ra_expect || ra_holds(e.cursor.block);
 #endif
@@ -1542,6 +1730,10 @@ void kui_retail_async_call(uint32_t function) {
     if(native_loan_blocked()) return;
 #endif
     uint32_t wait = 0;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(kui_sci_run_held() && function != KUI_GD_EXEC && function != KUI_GD_CHECK && function != KUI_GD_DRIVE)
+        (void)run_end();
+#endif
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
     if(loan_blocked()) return;
     struct kui_retail_gd *s=&R.shared.service;
@@ -1577,6 +1769,19 @@ void kui_retail_async_call(uint32_t function) {
         /* An EXEC or CHECK waits for the blocks nothing delivered since the
          * previous one, up to the target: the data a game waits for keeps
          * coming while the interrupt is held off. */
+#if KUI_BG_TAIL
+        /* The read's tail: the interrupt delivers blocks but only a GD call
+         * reports a read done, so a read the interrupt finishes stays
+         * pending until the game's next call. A call that finds the read in
+         * its last sectors waits for all of them instead (up to the target),
+         * and the read is reported done before the call returns. Otherwise
+         * the call waits as below. (The waits counter is not kept: no row of
+         * this reader's page shows it, and the module has no bytes to spare.) */
+        if(tops_up(function)) {
+            if(e.cursor.count - e.cursor.done <= TAIL_SECTORS) wait = e.target;
+            else if(e.since < e.target) wait = e.target - e.since;
+        }
+#else
 #if KUI_TOY_TEST_BUILD
         if(
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -1587,10 +1792,22 @@ void kui_retail_async_call(uint32_t function) {
         if(tops_up(function) && e.since < e.target) {
 #endif
             wait = e.target - e.since;
-#if !KUI_NATIVE_GD_MMU_BUFFERS && !KUI_TOY_SUITE_MOVIE_POLL
+            /* (The wide tail trial does not keep the waits counter: no row
+             * of its page shows it, and the module has no bytes to spare.) */
+#if !KUI_NATIVE_GD_MMU_BUFFERS && !KUI_TOY_SUITE_MOVIE_POLL && !KUI_BG_TAIL_WIDE
             ++e.stats.waits;
 #endif
         }
+#if KUI_BG_TAIL_WIDE
+        /* The read's tail: the interrupt delivers blocks but only a GD call
+         * reports a read done, so a read the interrupt finishes stays
+         * pending until the game's next call. When the blocks this extent
+         * still needs (all the read's, unless it spans extents) are more
+         * than this call would wait for but at most TAIL_EXTRA more, the
+         * call waits for all of them. */
+        if(tops_up(function) && e.cursor.run - wait - 1u < TAIL_EXTRA) wait = e.cursor.run;
+#endif
+#endif
     }
     deliver(wait);
 #if KUI_TOY_SUITE_ASYNC_DEMAND
@@ -1797,6 +2014,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #endif
     } else if(!s->pending || e.token != s->token) {
         e.active = 0; /* aborted or reset: nothing more is written */
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+        if(kui_sci_run_held()) (void)run_end();
+#endif
 #if KUI_TOY_SUITE_SLOW_RETRY
         R.shared.stream.toy_suite_slow_pending=0u;
 #endif
@@ -1808,6 +2028,8 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #ifdef KUI_RETAIL_CE
     if(kui_sci_stream_busy()) hook(); /* a block in flight ends by interrupt */
     else unhook();
+#elif KUI_BG_RUN
+    if(!kui_sci_stream_busy() && !kui_sci_run_held()) unhook();
 #else
     if(!kui_sci_stream_busy()) unhook();
 #endif
@@ -1840,6 +2062,9 @@ uint32_t kui_retail_async_irq(void) {
     /* An SCI event without a reception: not ours, passed on as any other
      * (under CE: its level is dropped). */
     if(!kui_sci_stream_busy()
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+       && !kui_sci_run_held()
+#endif
 #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
        && e.in_irq!=2u /* A cooperative visit also restarts an idle run. */
 #endif
@@ -1871,7 +2096,11 @@ uint32_t kui_retail_async_irq(void) {
      * one to resume later): CE's driver calls for the rest. */
     if((e.active || e.spill_bytes) && !kui_sci_stream_busy()) wake();
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(!kui_sci_stream_busy() && !kui_sci_run_held()) unhook();
+#else
     if(!kui_sci_stream_busy()) unhook();
+#endif
     return 0;
 }
 #if KUI_NATIVE_SDK_SCI_ROUTE

@@ -1,0 +1,122 @@
+# SDK discovery (kui_vmu_native_resolution_cache_build_heap -> discover) on the CD music route, first launch: host
+# instruction counts (callgrind Ir, inclusive) of K-UI's own code at 98cae0f3 (K-UI 24e67e824a4c's discovery sources),
+# kprep_count built by kprep_run.sh. Counts only; no program bytes. Lines: callers (<), the function (*), callees (>).
+
+######## 1399
+1,084,042,716 (64.74%) < vmu_native_resolution_cache.c:build (1x) 
+1,084,042,716 (64.74%) * vmu_native_resolution_cache.c:discover 
+ 535,929,578 (32.01%) > vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 125,405,805 ( 7.49%) > vmu_native_exit.c:kui_vmu_native_exit_discover_guarded (1x) 
+ 112,294,656 ( 6.71%) > vmu_native_resolution_cache.c:early_p2_form2_call_valid (1x) 
+ 112,294,617 ( 6.71%) > vmu_native_discovery.c:kui_vmu_native_early_p2_form2_call (1x) 
+ 81,530,064 ( 4.87%) > vmu_native_discovery.c:kui_vmu_native_early_p2_calls_valid (1x) 
+ 66,150,824 ( 3.95%) > vmu_native_heap.c:kui_vmu_native_heap_start_row (1x) 
+ 31,436,376 ( 1.88%) > vmu_native_heap.c:kui_vmu_native_heap_discover (1x) 
+ 18,999,951 ( 1.13%) > vmu_native_heap.c:kui_vmu_native_heap_call_discover (1x) 
+ 403 ( 0.00%) > vmu_native_resolution_cache.c:schema (1x) 
+
+ 326,119,788 (19.48%) < vmu_native_discovery.c:early_p2_call_sites (4x) 
+ 81,529,947 ( 4.87%) < vmu_native_discovery.c:kui_vmu_native_discover_prefixed (1x) 
+ 407,649,735 (24.35%) * vmu_native_discovery.c:startup_p2.constprop.0 
+ 253,700,445 (15.15%) > vmu_native_discovery.c:startup_head_no_entries (5x) 
+ 6,840 ( 0.00%) > vmu_native_discovery.c:pc_literal (95x) 
+ 1,200 ( 0.00%) > vmu_native_discovery.c:source_code (50x) 
+ 420 ( 0.00%) > vmu_native_discovery.c:pc_word.isra.0 (15x) 
+ 145 ( 0.00%) > vmu_native_discovery.c:index_of (5x) 
+
+ 163,060,074 ( 9.74%) < vmu_native_discovery.c:kui_vmu_native_early_p2_form2_call (2x) 
+ 81,530,037 ( 4.87%) < vmu_native_discovery.c:kui_vmu_native_early_p2_layout_call_valid (1x) 
+ 81,530,037 ( 4.87%) < vmu_native_discovery.c:kui_vmu_native_early_p2_calls_valid (1x) 
+ 326,120,148 (19.48%) * vmu_native_discovery.c:early_p2_call_sites 
+ 326,119,788 (19.48%) > vmu_native_discovery.c:startup_p2.constprop.0 (4x) 
+ 124 ( 0.00%) > vmu_native_discovery.c:valid (4x) 
+
+ 406,494,984 (24.28%) < vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 406,494,984 (24.28%) * vmu_native_layout.c:layout_from_bound 
+ 324,593,709 (19.39%) > vmu_native_layout.c:uniform_from_bound (3x) 
+ 81,530,057 ( 4.87%) > vmu_native_discovery.c:kui_vmu_native_early_p2_layout_call_valid (1x) 
+ 369,319 ( 0.02%) > vmu_native_layout.c:source_buffers (1x) 
+ 1,640 ( 0.00%) > vmu_native_layout.c:variable_from_bound (2x) 
+
+## call sites in layout_from_bound (inclusive Ir per call)
+ 820 ( 0.00%) => vmu_native_layout.c:variable_from_bound (1x)
+47,350,303 ( 2.83%) => vmu_native_layout.c:uniform_from_bound (1x)
+ 820 ( 0.00%) => vmu_native_layout.c:variable_from_bound (1x)
+69,451,836 ( 4.15%) => vmu_native_layout.c:uniform_from_bound (1x)
+207,791,570 (12.41%) => vmu_native_layout.c:uniform_from_bound (1x)
+81,530,057 ( 4.87%) => vmu_native_discovery.c:kui_vmu_native_early_p2_layout_call_valid (1x)
+
+######## 206
+ 442,866,398 (40.72%) < vmu_native_resolution_cache.c:build (1x) 
+ 442,866,398 (40.72%) * vmu_native_resolution_cache.c:discover 
+ 176,633,947 (16.24%) > vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 138,849,258 (12.77%) > vmu_native_exit.c:kui_vmu_native_exit_discover_guarded (1x) 
+ 72,225,429 ( 6.64%) > vmu_native_heap.c:kui_vmu_native_heap_start_row (1x) 
+ 34,324,593 ( 3.16%) > vmu_native_heap.c:kui_vmu_native_heap_discover (1x) 
+ 20,832,394 ( 1.92%) > vmu_native_heap.c:kui_vmu_native_heap_call_discover (1x) 
+ 372 ( 0.00%) > vmu_native_resolution_cache.c:schema (1x) 
+
+ 33,741,836 ( 3.10%) < vmu_native_discovery.c:kui_vmu_native_discover_prefixed (1x) 
+ 33,741,836 ( 3.10%) * vmu_native_discovery.c:startup_p2.constprop.0 
+
+ 91,901,974 ( 8.45%) < vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 91,901,974 ( 8.45%) * vmu_native_layout.c:layout_from_bound 
+ 91,531,626 ( 8.42%) > vmu_native_layout.c:uniform_from_bound (1x) 
+ 369,321 ( 0.03%) > vmu_native_layout.c:source_buffers (1x) 
+ 820 ( 0.00%) > vmu_native_layout.c:variable_from_bound (1x) 
+
+## call sites in layout_from_bound (inclusive Ir per call)
+ 820 ( 0.00%) => vmu_native_layout.c:variable_from_bound (1x)
+91,531,626 ( 8.42%) => vmu_native_layout.c:uniform_from_bound (1x)
+
+######## 1232
+ 769,351,912 (55.22%) < vmu_native_resolution_cache.c:build (1x) 
+ 769,351,912 (55.22%) * vmu_native_resolution_cache.c:discover 
+ 489,566,837 (35.14%) > vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 145,289,186 (10.43%) > vmu_native_exit.c:kui_vmu_native_exit_discover_guarded (1x) 
+ 71,664,018 ( 5.14%) > vmu_native_heap.c:kui_vmu_native_heap_start_row (1x) 
+ 22,081,933 ( 1.58%) > vmu_native_heap.c:kui_vmu_native_heap_discover_v201 (1x) 
+ 20,503,477 ( 1.47%) > vmu_native_heap.c:kui_vmu_native_heap_call_discover (1x) 
+ 20,245,578 ( 1.45%) > vmu_native_heap.c:kui_vmu_native_heap_discover (1x) 
+ 470 ( 0.00%) > vmu_native_resolution_cache.c:schema (1x) 
+
+ 440,988,063 (31.65%) < vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 440,988,063 (31.65%) * vmu_native_layout.c:layout_from_bound 
+ 350,240,963 (25.14%) > vmu_native_layout.c:uniform_from_bound (3x) 
+ 90,377,529 ( 6.49%) > vmu_native_layout.c:variable_from_bound (2x) 
+ 369,319 ( 0.03%) > vmu_native_layout.c:source_buffers (1x) 
+
+## call sites in layout_from_bound (inclusive Ir per call)
+38,706,952 ( 2.78%) => vmu_native_layout.c:variable_from_bound (1x)
+50,935,481 ( 3.66%) => vmu_native_layout.c:uniform_from_bound (1x)
+51,670,577 ( 3.71%) => vmu_native_layout.c:variable_from_bound (1x)
+74,864,084 ( 5.37%) => vmu_native_layout.c:uniform_from_bound (1x)
+224,441,398 (16.11%) => vmu_native_layout.c:uniform_from_bound (1x)
+
+######## 425
+502,366,078 (74.53%) < vmu_native_resolution_cache.c:build (1x) 
+502,366,078 (74.53%) * vmu_native_resolution_cache.c:discover 
+363,366,892 (53.91%) > vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+ 88,858,381 (13.18%) > vmu_native_exit.c:kui_vmu_native_exit_discover_guarded (1x) 
+ 30,977,613 ( 4.60%) > vmu_native_heap.c:kui_vmu_native_heap_call_discover (1x) 
+ 19,162,681 ( 2.84%) > vmu_native_heap.c:kui_vmu_native_heap_discover (1x) 
+ 120 ( 0.00%) > vmu_native_resolution_cache.c:schema (1x) 
+
+336,498,743 (49.92%) < vmu_native_layout.c:kui_vmu_native_discover_layout_rules (1x) 
+336,498,743 (49.92%) * vmu_native_layout.c:layout_from_bound 
+176,687,138 (26.21%) > vmu_native_layout.c:uniform_from_bound (7x) 
+159,810,640 (23.71%) > vmu_native_layout.c:variable_from_bound (4x) 
+ 631 ( 0.00%) > vmu_native_layout.c:source_buffers (1x) 
+
+## call sites in layout_from_bound (inclusive Ir per call)
+21,853,207 ( 3.24%) => vmu_native_layout.c:variable_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+29,194,306 ( 4.33%) => vmu_native_layout.c:variable_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+29,094,262 ( 4.32%) => vmu_native_layout.c:variable_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+79,668,865 (11.82%) => vmu_native_layout.c:variable_from_bound (1x)
+20,791,649 ( 3.08%) => vmu_native_layout.c:uniform_from_bound (1x)
+51,937,244 ( 7.71%) => vmu_native_layout.c:uniform_from_bound (1x)

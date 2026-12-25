@@ -1,0 +1,17 @@
+tests/test_stage_tv60.py and tests/test_stage_low_keep.py on the new build (f44a296bc308, stage end 8CED4FA8), on the switch-off control (e6a7c70c3103, 8CED4FC8) and on the 2169b7ca8619 recipe built at f44a296b (8CED4FA8):
+$ python3 tests/test_stage_tv60.py --build build/wait-all-new
+AssertionError: stage main does not read PDTRA
+$ python3 tests/test_stage_low_keep.py --build build/wait-all-new
+PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1030<1116<1289<1341<1352, handoff 4 applies, stage end 8CED4FA8
+$ python3 tests/test_stage_tv60.py --build build/wait-all-off
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4FC8
+$ python3 tests/test_stage_low_keep.py --build build/wait-all-off
+AssertionError: stage main order is not CRC, clear, VGA, TV, (memory fit), low keep: ([954], 1029, [1120, 1554, 1344, 1355], 1744)
+$ python3 tests/test_stage_tv60.py --build /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/wait-all-round-1/readers-waitall/wtA/build/cdda
+AssertionError: stage main does not read PDTRA
+$ python3 tests/test_stage_low_keep.py --build /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/wait-all-round-1/readers-waitall/wtA/build/cdda
+PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1030<1116<1289<1341<1352, handoff 4 applies, stage end 8CED4FA8
+
+_kui_retail_stage_main disassembly, new build vs the 2169b7ca8619 recipe's stage (same addresses):
+identical
+The tv60 failure text is round 3's recorded false failure (docs/evidence/cdda-bd-round/tv60-check.txt).

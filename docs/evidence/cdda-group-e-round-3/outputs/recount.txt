@@ -1,0 +1,26 @@
+K-UI 0bc8f83d42a4, routed (standard reader 78b9fec622e6; the 14 C-L trial rows on their kit readers): {'READY': 215, 'UNSUPPORTED': 154, 'POOL_STAGE': 2, 'POOL_OVERLAP': 39, 'POOL_SMALL': 15, 'READER_TOO_OLD': 1}
+
+Group E, the pool and another check (14 soundtrack discs):
+  962-T8107D-50-REVOLT                             READY          reader std   | reviewed zero tail; executable 2809024 of 2940068 bytes; reviewed start-up pool; separate heap and controller startup calls; layout rule D9
+  963-T-8101M-RE-VOLT                              READY          reader std   | reviewed zero tail; executable 2809440 of 2940484 bytes; reviewed start-up pool; separate heap and controller startup calls; layout rule D9
+  964-T-8109N-RE-VOLT                              READY          reader std   | reviewed zero tail; executable 2806112 of 2937156 bytes; reviewed start-up pool; separate heap and controller startup calls; layout rule D9
+  715-T2204M-MARIONETTE-HANDLER2                   READY          reader std   | reviewed start-up pool; layout rule D11
+  1395-T-8110D-50-VANISHING-POINT                  READY          reader kitF  | reviewed start-up pool; layout rule D10; allocator syMalloc 2.01
+  1396-T-8110N-VANISHING-POINT                     READY          reader kitF  | reviewed start-up pool; layout rule D10; allocator syMalloc 2.01
+  1398-T36501M-VIGILANTE8-SECOND-BATTLE            READY          reader kitH  | reviewed zero tail; executable 3425280 of 3556324 bytes; exit rule family 25; reviewed start-up pool; controller start-up, second form
+  663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS        READY          reader kitC  | reviewed start-up pool; layout rule D1
+  170-T36901M-COOL-BOARDERS-BURRRN                 READY          reader kitG  | exit rule family 24; reviewed second heap start; second heap call; second heap start, DIRECT32
+  457-T-45003D50-VIVA-ROCK-VEGAS                   READER_TOO_OLD reader std   | 
+      gates: extent True, driver 1 (pd109 0, pd107 0), layout True (sdk), heap family 1, call True (row True), release True, exits bare False first False rules False proof False proof+rules True, record True
+  156-T16603M-CLEOPATRA-FORTUNE                    UNSUPPORTED    reader std   | SDK not recognized; the stage would stop
+      gates: extent True, driver 0 (pd109 0, pd107 0), layout False (none), heap family 1, call False (row False), release True, exits bare False first None rules None proof None proof+rules None, record False
+  1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62        UNSUPPORTED    reader std   | SDK not recognized; the stage would stop
+      gates: extent True, driver 1 (pd109 0, pd107 0), layout False (none), heap family 1, call False (row False), release True, exits bare True first True rules False proof True proof+rules False, record False
+  007-T-9706D-50-4WHEELTHUNDER                     UNSUPPORTED    reader std   | executable extent not proved; the stage would stop
+      gates: extent False, driver 1 (pd109 0, pd107 0), layout False (none), heap family 1, call False (row False), release True, exits bare False first False rules False proof False proof+rules False, record False
+  008-T-9708N-4WHEELTHUNDER                        UNSUPPORTED    reader std   | executable extent not proved; the stage would stop
+      gates: extent False, driver 1 (pd109 0, pd107 0), layout False (none), heap family 1, call False (row False), release True, exits bare False first False rules False proof False proof+rules False, record False
+
+Prototype reader V (standard recipe + TOY_VIVA_START=1) on every program, against the standard reader:
+  READY 203 -> 204 ; programs whose answers or log lines differ: 1
+    457-T-45003D50-VIVA-ROCK-VEGAS READER_TOO_OLD -> READY ['Native reader: exit rule family 12', 'Native reader: reviewed start-up pool', 'Native reader: layout rule D2']

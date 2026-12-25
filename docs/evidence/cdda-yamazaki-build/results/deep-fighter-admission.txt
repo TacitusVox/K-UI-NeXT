@@ -1,0 +1,5 @@
+map build  retail-native-standalone-f6419bb24044.kui build f6419bb24044 CRC32 ddf490de: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+control    retail-native-standalone.kui build 8ba142e721b5 CRC32 bd31b1e7: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+answers that differ: none
+PASS K-UI 805766aa1783 admits retail-native-standalone-f6419bb24044.kui (build f6419bb24044, CRC32 ddf490de) on the standalone route; control retail-native-standalone.kui (build 8ba142e721b5, CRC32 bd31b1e7) admitted too
+exit 0

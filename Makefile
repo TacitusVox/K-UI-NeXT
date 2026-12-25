@@ -21,7 +21,7 @@ CAPTURE = $(DESTINATION) src/core/hash.c src/core/capture_plan.c src/core/captur
 FATFS = .deps/fatfs/source/ff.c .deps/fatfs/source/ffunicode.c
 VMU_MANAGEMENT = src/core/vmu_collection.c src/core/vmu_image.c src/core/vmu_image_subset.c src/core/vmu_save_snapshot.c src/core/vmu_image_pack.c src/core/vmu_image_merge.c src/core/vmu_description.c src/core/japanese_text.c
 VMU_MANAGEMENT += src/core/vmu_library.c src/core/vmu_game_assign.c src/core/vmu_game_card.c src/core/vmu_persist_profile.c src/core/retail_image.c src/core/game_cover.c
-VMU_MANAGEMENT += src/core/vmu_game_candidates.c src/core/vmu_import_plan.c
+VMU_MANAGEMENT += src/core/vmu_game_candidates.c src/core/vmu_import_plan.c src/core/vmu_import_match.c
 
 UPDATE_CODEC = src/core/update.c src/core/update_handoff.c src/core/runtime_image.c src/core/hash.c src/core/data.c
 UPDATE_FILES = $(UPDATE_CODEC) src/core/update_file.c
@@ -72,6 +72,34 @@ test-sci-stream-quarantine:
 	python3 tests/test_sci_stream_repair_quarantine.py --cc "$(CC)" --report build/sci-stream-quarantine/report.json
 test: test-sci-stream-quarantine
 
+# SCI3 (docs/sci3-spec.md 15): the driver against the delivered drivers on one
+# host model, and its own checks. The deliberate faults take minutes and run
+# only when asked for.
+.PHONY: test-sci3 test-sci3-faults
+test-sci3:
+	HOST_CC="$(CC)" sh tests/run_sci3.sh build/sci3-host
+test-sci3-faults:
+	HOST_CC="$(CC)" sh tests/run_sci3_faults.sh build/sci3-faults 4
+test: test-sci3
+
+# SCI3's CD music form (docs/cdda-sci3-port-spec.md 6): the delivered mode 66
+# engine and SCI3 on one host model, the same calls through every scenario.
+.PHONY: test-sci3-cdda test-sci3-cdda-faults
+test-sci3-cdda:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda.sh build/sci3-cdda-host
+test-sci3-cdda-faults:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda_faults.sh build/sci3-cdda-faults 4
+test: test-sci3-cdda
+
+# SCI4 in the distributed Standard reader without the virtual VMU
+# (docs/sci4-off-delivered-spec.md 9.2): the rule by which
+# tools/build_sci4_physical.py accounts for the rebuilt module's entry and
+# stage, on made-up words. Needs no toolchain.
+.PHONY: test-sci4-physical
+test-sci4-physical:
+	python3 tests/test_sci4_physical_account.py
+test: test-sci4-physical
+
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
 	@mkdir -p build/universal-loader-tests
@@ -84,15 +112,120 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation:
+test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3 test-games-native-cache-entry-root \
+    test-games-native-cache-hook-entry-root test-games-native-cache-crt-zero-bss
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
 	python3 tests/test_native_gui_fast_scan.py
 	python3 tests/test_smash_launch_timing.py
 
+# The scan index (docs/kui-launch-prep-speed-spec.md 3, 9.3, 9.4): authored
+# fixtures and mutations, plain and with the shadow.
+.PHONY: test-native-scan-index
+test-native-scan-index:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_SCAN_INDEX_TEST=1 tests/test_native_scan_index.c src/core/native_scan_index.c -o build/test-native-scan-index
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_SCAN_INDEX_SHADOW=1 -DKUI_NATIVE_SCAN_INDEX_TEST=1 tests/test_native_scan_index.c src/core/native_scan_index.c -o build/test-native-scan-index-shadow
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index-shadow
+
+# K2 (docs/kui-launch-prep-speed-spec.md 5, 9.5): the launch check's
+# fixture with K-UI's games_retail.o switches, without and with the GMCACHE
+# listing; with it, every name is still asked in order (a skipped name is
+# one the card lacks) and the K2 fixtures run.
+GMCACHE_LIST_FIXTURE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
+    -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
+    -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 \
+    -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1 -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1 \
+    -DKUI_NATIVE_ZERO_TAIL_MARKS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+.PHONY: test-games-native-cache-k2
+test-games-native-cache-k2:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=0 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-rules
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-k2
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-rules
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-k2
+
+# Group E round 1 (docs/cdda-group-e-round-1-spec.md 4): the same fixture
+# with K-UI's KUI_NATIVE_ENTRY_ROOT (layout rule D9, the Re-Volt rows); the
+# K2 builds above are the K-UI without it.
+.PHONY: test-games-native-cache-entry-root
+test-games-native-cache-entry-root:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-entry-root
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-entry-root
+
+# Looney Tunes round A (docs/cdda-looney-tunes-round-a-spec.md 2.2): the same
+# fixture with K-UI's KUI_NATIVE_HOOK_ENTRY_ROOT (layout rule D13) as well.
+.PHONY: test-games-native-cache-hook-entry-root
+test-games-native-cache-hook-entry-root:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-hook-entry-root
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hook-entry-root
+
+# And with K-UI's KUI_NATIVE_CRT_ZERO_BSS (exit widening E2, spec 2.3) too.
+.PHONY: test-games-native-cache-crt-zero-bss
+test-games-native-cache-crt-zero-bss:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-crt-zero-bss
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-crt-zero-bss
+
+# Viva Rock Vegas's stack at the top of RAM (docs/cdda-viva-stack-spec.md
+# 4.1): the header, the relay's added frame and the memory-fit row, with and
+# without the switch; and the resolution cache in K-UI's exit-rule state with
+# Viva's start row, with and without the switch. With KUI_TEST_VIVA (the
+# owner's 1ST_READ.BIN, read in place) the record replays under each pin.
+# The same target runs trial reader S's memory-fit row
+# (docs/cdda-looney-tunes-l1-spec.md 3.4) and reader Y's
+# (docs/cdda-yamazaki-study.md 7.2), synthetic cases only.
+VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
+    -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
+    -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 -DKUI_NATIVE_LATE_ROUTE=1 \
+    -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_ENTRY_ROOT=1 \
+    -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 -DKUI_NATIVE_VIVA_START=1
+.PHONY: test-native-viva-stack
+test-native-viva-stack:
+	@mkdir -p build
+	python3 tests/test_native_viva_stack.py
+	python3 tests/test_game_memory_fit.py --viva
+	python3 tests/test_game_memory_fit.py --space-race
+	python3 tests/test_game_memory_fit.py --yamazaki
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
+		-o build/test-native-viva-stack-cache-off
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-off
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		-DKUI_NATIVE_VIVA_STACK=1 tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) \
+		src/core/hash.c src/core/data.c -o build/test-native-viva-stack-cache-on
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-on
+
+# The enabled and rollback launchers use the same generated tail record.
+.PHONY: test-games-native-cache-s3
+test-games-native-cache-s3:
+	@mkdir -p build
+	@CACHE_SOURCES="$(NATIVE_CACHE_SOURCES)" sh tests/run_native_cache_s3.sh \
+		$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS)
+
+# The twin start-up row (docs/cdda-early-sdk-leftovers-spec.md 4): authored,
+# and with KUI_TEST_TWIN_1146 (the owner's 1ST_READ.BIN) on the original. The
+# file is built twice: once as the pd 1.09 layout's object, once as the test.
+TWIN_START_TEST_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 \
+    -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_TWIN_START=1
+.PHONY: test-native-twin-start
+test-native-twin-start:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $(TWIN_START_TEST_FLAGS) -DKUI_TWIN_TEST_LAYOUT=1 -c tests/test_vmu_native_twin_start.c -o build/test-native-twin-start-layout.o
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(TWIN_START_TEST_FLAGS) tests/test_vmu_native_twin_start.c build/test-native-twin-start-layout.o \
+		src/core/vmu_native_discovery.c src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+		src/core/vmu_native_runtime.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o build/test-native-twin-start
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
+
 .PHONY: test-shared-game-launch
-test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness
+test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start
 	python3 tests/test_wince_kernel_read_reuse.py
 	python3 tests/test_game_reader_provenance.py
 	python3 tests/test_native_cold_discovery.py
@@ -408,7 +541,8 @@ build/test-armada-ce-live-sound: tests/test_armada_ce_live_sound.c include/kui/a
 ARMADA_PREPARE_TEST_SOURCES := src/core/smash_native_child.c src/core/vmu_launch_package.c src/core/retail_zso.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/hash.c src/core/data.c src/core/destination.c src/core/retail_image.c src/core/vmu_emulation_settings.c
 NATIVE_CACHE_SOURCES := src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c \
     src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c \
-    src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
+    src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c \
+    src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c
 ARMADA_PREPARE_TEST_SOURCES += $(NATIVE_CACHE_SOURCES)
 build/test-games-native-cache build/test-games-native-owner-cache build/test-armada-ce-excerpt-prepare \
 build/test-wince-packaged-prepare build/games-retail: src/apps/games_native_repeat.inc include/kui/sha256_prefix.h
@@ -432,7 +566,13 @@ test-games-native-route:
 # packaged retail-native-cdda.kui; otherwise a synthetic module is admitted.
 .PHONY: test-games-native-cdda-route
 test-games-native-cdda-route:
-	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',)
+	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
+.PHONY: test-native-direct-start
+test-native-direct-start: build/test-native-direct-start
+	./build/test-native-direct-start
+build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-games-native-witness
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py
@@ -489,7 +629,8 @@ test: test-armada-ce-stream test-worms-ce-stream test-wince-cooked-admission tes
 test: build/test-capture-export
 test: build/test-game-image build/test-game-metadata build/test-loader-probe build/test-loader-sd build/loader-probe.dat
 test: build/test-pvr-texture build/test-game-cover build/test-cover-image build/test-files
-test: build/test-w5500 build/test-network-w5500 build/test-network-wifi build/test-wifi-pacing build/test-wifi-update build/test-ftp build/test-ftp-cleanup
+test: build/test-w5500 build/test-network-w5500 build/test-network-wifi build/test-wifi-pacing build/test-wifi-update build/test-ftp build/test-ftp-cleanup build/test-ftp-bba
+test: build/test-browser
 test: build/test-resident-image build/test-gd-service build/test-image-client
 test: build/test-retail-image build/test-retail-gd build/test-retail-gd-subcode build/test-retail-pace build/test-retail-sd build/test-ce-load-plan build/test-retail-boot
 test: build/test-retail-relay build/test-retail-relay-ce build/test-retail-relay-ce-pool build/test-retail-startup-trace build/test-retail-gd-trace build/test-retail-mount-trace build/test-sonic-stack
@@ -498,7 +639,7 @@ test: build/test-retail-gd-ce-vram build/test-retail-async-ce-vram
 test: build/test-retail-async-native-bounds build/test-retail-async-native-hybrid
 test: build/test-boot-volume build/ext4-boot build/boot-recovery build/test-boot-ui
 test: build/test-ata build/test-storage-policy build/test-sci-sd-bus build/test-retail-storage build/test-sci-sd-storage build/test-sci-async-probe build/test-sci-async-heartbeat build/test-sci-async-runtime build/test-sci-video-quiet
-test: build/test-storage-errors build/test-cd-audio build/test-network-probe build/test-network-connect build/test-menu-sound build/test-music-ogg build/test-capture-display build/test-viewport build/test-clock build/test-clock-platform build/test-music-thread build/test-recovery-checks build/test-wav-stream build/test-music-player build/test-startup-sound build/test-splash build/test-boot-stage1 build/test-gd-play build/test-network-app build/test-system-settings build/test-disc-identity build/test-wav build/test-music build/test-memory-app build/test-core build/test-capture-core build/test-timing build/test-disc build/test-options build/test-ui-rate build/test-known-dumps build/test-crc16 build/test-settings build/test-shell build/test-shell-font build/test-capture-adapter build/test-destination
+test: build/test-bench-adapter build/test-storage-errors build/test-cd-audio build/test-network-probe build/test-network-connect build/test-menu-sound build/test-music-ogg build/test-capture-display build/test-viewport build/test-clock build/test-clock-platform build/test-music-thread build/test-recovery-checks build/test-wav-stream build/test-music-player build/test-startup-sound build/test-splash build/test-boot-stage1 build/test-gd-play build/test-network-app build/test-system-settings build/test-disc-identity build/test-wav build/test-music build/test-memory-app build/test-core build/test-capture-core build/test-timing build/test-disc build/test-options build/test-ui-rate build/test-known-dumps build/test-crc16 build/test-settings build/test-shell build/test-shell-font build/test-capture-adapter build/test-destination
 	./build/test-vmu-lcd
 	./build/test-vmu-save-format
 	./build/test-storage-errors
@@ -575,6 +716,8 @@ test: build/test-storage-errors build/test-cd-audio build/test-network-probe bui
 	./build/test-wifi-update --header
 	./build/test-ftp
 	./build/test-ftp-cleanup
+	./build/test-ftp-bba
+	./build/test-browser
 	./build/test-menu-sound
 	./build/test-music-ogg
 	./build/test-music-ogg-seek
@@ -622,6 +765,7 @@ test: build/test-storage-errors build/test-cd-audio build/test-network-probe bui
 	./build/test-shell
 	./build/test-shell-font
 	./build/test-capture-adapter
+	./build/test-bench-adapter
 	./build/test-capture-core
 	./build/test-capture-export
 	./build/test-timing
@@ -824,6 +968,21 @@ build/test-retail-cursor: tests/test_retail_cursor.c src/core/retail_cursor.c sr
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/retail_cursor.c src/core/retail_image.c tests/test_retail_cursor.c -o $@
 
+# docs/cdda-early-sdk-cart-stop-page-spec.md 5.7: the GD stop page's check
+# rule. Standalone, not part of test.
+build/test-toy-gd-stop-which: tests/test_toy_gd_stop_which.c src/loader/toy_gd_stop_which.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/loader tests/test_toy_gd_stop_which.c -o $@
+.PHONY: test-toy-gd-stop-which
+test-toy-gd-stop-which: build/test-toy-gd-stop-which
+	./build/test-toy-gd-stop-which
+build/test-native-cart-lease: tests/test_native_cart_lease.c include/kui/native_cart_lease.h include/kui/native_dual_reader.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_native_cart_lease.c -o $@
+.PHONY: test-native-cart-lease
+test-native-cart-lease: build/test-native-cart-lease
+	./build/test-native-cart-lease
+
 build/test-sci-stream: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_SCI_STREAM_TEST=1 -Iinclude -Isrc/loader src/loader/sci_stream.c tests/test_sci_stream.c -o $@
@@ -1012,7 +1171,7 @@ build/games-image-probe: tests/games_image_probe.c $(GAMES_IMAGE_PROBE) $(CORE) 
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast tests/games_image_probe.c $(GAMES_IMAGE_PROBE) $(CORE) $(FATFS) $(GAMES_IMAGE_PROBE_WRAP) -o $@
 
-GAMES_RETAIL = src/core/smash_native_child.c src/core/vmu_launch_package.c src/core/retail_zso.c src/apps/game_launch_report.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/apps/games_retail.c src/core/hash.c src/core/retail_image.c src/core/retail_cursor.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/game_metadata.c src/core/japanese_text.c $(DESTINATION) src/core/runtime_image.c src/core/runtime_file.c src/core/storage_probe.c src/core/vmu_emulation_settings.c
+GAMES_RETAIL = src/core/smash_native_child.c src/core/native_direct_start.c src/core/vmu_launch_package.c src/core/retail_zso.c src/apps/game_launch_report.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/apps/games_retail.c src/core/hash.c src/core/retail_image.c src/core/retail_cursor.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/game_metadata.c src/core/japanese_text.c $(DESTINATION) src/core/runtime_image.c src/core/runtime_file.c src/core/storage_probe.c src/core/vmu_emulation_settings.c
 GAMES_RETAIL += $(NATIVE_CACHE_SOURCES)
 GAMES_RETAIL += src/core/smash_menu_collection.c src/core/smash_menu_loader.c src/core/smash_ce_child.c src/core/smash_ce_profile.c src/core/smash_ce_helper.c
 GAMES_RETAIL += src/apps/native_session_prepare.c src/core/native_session.c src/core/native_return.c src/core/storage_policy.c
@@ -1080,6 +1239,16 @@ build/test-recovery-manifest: tests/test_recovery_manifest.c src/core/recovery_m
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/recovery_manifest.c src/core/capture_plan.c src/core/data.c tests/test_recovery_manifest.c -o $@
 
+# Shared capture policies and included helpers must also invalidate the host fixtures.
+build/test-options build/test-settings build/test-capture-core build/test-capture-display \
+build/capture-image build/bench-image build/test-capture-adapter build/test-bench-adapter: include/kui/capture_retry.h include/kui/capture_format.h
+build/test-capture-adapter: src/dreamcast/capture_dma.h
+build/capture-image build/bench-image build/test-capture-export: src/core/capture_export_internal.h
+build/test-legacy-import build/legacy-import-image build/saved-identity-image \
+build/test-repair-identity build/repair-copy-image build/capture-image: src/core/recovery_identity.h
+build/salvage-image build/salvage-completion-image build/salvage-session-image \
+build/salvage-read-trial-image build/salvage-revalidate-image: src/core/salvage_format.h src/core/recovery_identity.h
+
 build/test-capture-core: tests/test_capture_core.c src/core/hash.c src/core/capture_plan.c src/core/data.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c include/kui/game_image.h include/kui/hash.h include/kui/capture.h include/kui/zso.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/data.c src/core/hash.c src/core/capture_plan.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c tests/test_capture_core.c -o $@
@@ -1097,7 +1266,7 @@ build/test-options: tests/test_options.c src/core/options.c include/kui/options.
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/options.c tests/test_options.c -o $@
 
-build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/options.h .deps/fatfs/source/ff.h
+build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/ui_fingerprint.h include/kui/options.h .deps/fatfs/source/ff.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_ui_rate.c -o $@
 
@@ -1118,6 +1287,10 @@ build/test-shell-font: tests/test_shell_font.c src/dreamcast/shell_font.c src/dr
 build/render-shell: $(DRIVE_CONTROLS) $(SALVAGE_DISPLAY) include/kui/games_selection.h include/kui/zso.h include/kui/game_launch_settings.h src/core/wifi_text.c include/kui/network_wifi.h $(STORAGE_TEST_MODEL) include/kui/storage_test.h include/kui/storage_error.h src/core/files_path.c include/kui/files.h include/kui/version.h src/core/clock.c src/apps/system_settings.c include/kui/system_settings.h src/core/destination.c src/core/data.c include/kui/destination.h tests/render_shell.c src/core/games_selection.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/shell.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/game_ram_patches.h src/apps/splash_art.c include/kui/splash.h src/dreamcast/shell_art.inc
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/render_shell.c -o $@
+
+build/test-bench-adapter: tests/test_bench_adapter.c src/dreamcast/bench.c src/dreamcast/capture_dma.h src/dreamcast/platform.h include/kui/bench.h include/kui/capture.h include/kui/options.h include/kui/settings.h .deps/fatfs/source/ff.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/stubs -Isrc/dreamcast src/dreamcast/bench.c tests/test_bench_adapter.c -o $@
 
 build/test-capture-adapter: src/core/destination.c src/core/data.c include/kui/destination.h tests/test_capture_adapter.c src/dreamcast/capture.c src/dreamcast/platform.h include/kui/capture.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
@@ -1143,7 +1316,10 @@ build/test-disc: $(DRIVE_CONTROLS) tests/test_disc.c src/dreamcast/disc.c src/dr
 test-capture-tail:
 	python3 tests/test_capture_tail_images.py
 
-build/capture-image: src/core/repair_baseline.inc tests/capture_image.c src/core/repair_resume.inc src/core/repair_identity.inc src/core/repair_saved_identity.inc src/core/repair_catalogue.inc src/core/repair_catalogue_report.inc src/core/repair_inplace.inc src/core/repair_holes.inc include/kui/saved_identity.h include/kui/raw_cue.h include/kui/legacy_import.h $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) include/kui/capture.h include/kui/timing.h
+# Reuse the normal image fixture with the SD GUI's capture handoff.
+build/sci2-capture-image: override HOST_FLAGS += -DKUI_SCI2_RIPPER=1 -DKUI_SCI2_STORAGE_GUI=1
+build/sci2-capture-image: include/kui/capture_retry.h include/kui/capture_format.h src/core/capture_export_internal.h src/core/recovery_identity.h include/kui/disc_number.h include/kui/game_metadata.h
+build/capture-image build/sci2-capture-image: src/core/repair_baseline.inc tests/capture_image.c src/core/repair_resume.inc src/core/repair_identity.inc src/core/repair_saved_identity.inc src/core/repair_catalogue.inc src/core/repair_catalogue_report.inc src/core/repair_inplace.inc src/core/repair_holes.inc include/kui/saved_identity.h include/kui/raw_cue.h include/kui/legacy_import.h $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) include/kui/capture.h include/kui/timing.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) tests/capture_image.c -o $@
 
@@ -1188,6 +1364,7 @@ test-images: build/vmu-import-image build/test-wifi-update build/storage-test-im
 	python3 tests/test_games_covers_images.py
 	python3 tests/test_files_images.py
 	python3 tests/test_ftp_images.py
+	python3 tests/test_browser_images.py
 	python3 tests/test_salvage_images.py
 	python3 tests/test_salvage_session_images.py
 	python3 tests/test_maintenance_images.py
@@ -1255,13 +1432,13 @@ build/test-wav: tests/test_wav.c src/apps/wav.c include/kui/wav.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/apps/wav.c tests/test_wav.c -o $@
 
-build/test-music: tests/test_music.c src/apps/music.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h
+build/test-music: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/core/data.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/core/data.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
 
-build/test-music-thread: tests/test_music.c src/apps/music.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h tests/stubs/kos/mutex.h tests/stubs/kos/thread.h
+build/test-music-thread: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/core/data.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h tests/stubs/kos/mutex.h tests/stubs/kos/thread.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -DKUI_ON_CONSOLE=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -DKUI_ON_CONSOLE=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/core/data.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
 
 build/test-memory-app: tests/test_memory_app.c src/apps/memory_pattern.c include/kui/memory_test.h
 	@mkdir -p $(@D)
@@ -1271,11 +1448,11 @@ build/test-network-app: tests/test_network_app.c src/apps/network_test.c src/app
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/apps_stubs src/apps/network_test.c src/apps/network_ethernet.c src/apps/network_status.c tests/test_network_app.c -o $@
 
-build/test-vmu-app: tests/test_vmu_app.c $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/apps.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
+build/test-vmu-app: tests/test_vmu_app.c src/apps/vmu_sd_pin.h $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/apps.h include/kui/vmu_import.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -DKUI_VMU_CAPTURE_TEST_WRAP_CRC=1 $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c tests/test_vmu_app.c -Wl,--wrap=kui_crc32,--wrap=kui_vmu_image_pack -o $@
 
-build/test-vmu-menu-backup: tests/test_vmu_menu_backup.c tests/test_vmu_app.c $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/apps.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
+build/test-vmu-menu-backup: tests/test_vmu_menu_backup.c tests/test_vmu_app.c $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/apps.h include/kui/vmu_import.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -DKUI_VMU_CAPTURE_TEST_WRAP_CRC=1 $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c tests/test_vmu_menu_backup.c -Wl,--wrap=kui_crc32,--wrap=kui_vmu_image_pack -o $@
 
@@ -1312,9 +1489,9 @@ build/test-vmu-description: tests/test_vmu_description.c src/core/vmu_descriptio
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie $(INCLUDES) tests/test_vmu_description.c src/core/vmu_description.c src/core/japanese_text.c -o $@
 
-build/vmu-import-image: tests/vmu_import_image.c $(CORE) $(DESTINATION) src/core/storage_probe.c src/core/files_path.c src/core/hash.c src/core/crc16.c $(FATFS) $(VMU_MANAGEMENT) src/core/vmu_save_format.c src/apps/vmu_import.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/vmu_import.h include/kui/apps.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
+build/vmu-import-image: tests/vmu_import_image.c src/apps/vmu_sd_pin.h $(CORE) $(DESTINATION) src/core/storage_probe.c src/core/files_path.c src/core/hash.c src/core/crc16.c $(FATFS) $(VMU_MANAGEMENT) src/core/vmu_save_format.c src/apps/vmu_import.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/vmu_import.h include/kui/apps.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c src/core/files_path.c src/core/hash.c src/core/crc16.c $(FATFS) $(VMU_MANAGEMENT) src/core/vmu_save_format.c src/apps/vmu_import.c src/apps/vmu.c tests/vmu_import_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c src/core/files_path.c src/core/hash.c src/core/crc16.c $(FATFS) $(VMU_MANAGEMENT) src/core/vmu_save_format.c src/apps/vmu_import.c src/apps/vmu.c tests/vmu_import_image.c -Wl,--wrap=f_rename -o $@
 
 # Original startup assets are encoded on the host, never decoded during ripping.
 build/splash_art.inc build/factory_splash_art.inc build/boot_splash_art.inc build/startup_ogg.inc &: tools/build_splash.py tools/pack_theme.py resources/themes/moonlit-muramasa/splash.kuiimg resources/branding/startup.png resources/branding/boot-red.png resources/branding/startup-chime.ogg
@@ -1530,7 +1707,7 @@ build/test-screenshot: tests/test_screenshot.c src/core/screenshot.c include/kui
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot.c src/core/screenshot.c -o $@
 build/test-screenshot-file: tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c include/kui/screenshot.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c -Wl,--wrap=aligned_alloc,--wrap=free -o $@
 
 .PHONY: test-games-activity
 test-games-activity: build/test-games-activity
@@ -1571,14 +1748,14 @@ build/games-image: tests/games_image.c $(GAMES) $(CORE) $(FATFS) include/kui/gam
 
 FILES = src/apps/files.c src/apps/files_picture.c src/core/files_path.c src/core/destination.c src/core/storage_probe.c \
         src/apps/cover_image.c src/core/game_cover.c src/core/pvr_texture.c
-FILES_WRAP = -Wl,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read
+FILES_WRAP = -Wl,--wrap=f_unlink,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read
 build/test-files: tests/test_files.c src/core/files_path.c src/core/destination.c src/core/data.c include/kui/files.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/files_path.c src/core/destination.c src/core/data.c tests/test_files.c -o $@
 FILES_SHELL_MODEL = $(STORAGE_TEST_MODEL) src/core/game_launch_settings.c src/core/game_ram_patches.c \
         src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c \
         src/core/theme.c src/core/shell.c src/apps/system_settings.c src/core/settings.c
-build/files-image: tests/files_image.c $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) include/kui/shell.h include/kui/files.h include/kui/game_cover.h include/kui/cover_image.h include/kui/pvr_texture.h tests/fixtures/cover_images.h third_party/stb/stb_image.h config/ffconf.h
+build/files-image: tests/files_image.c src/dreamcast/storage_session.h $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) include/kui/shell.h include/kui/files.h include/kui/game_cover.h include/kui/cover_image.h include/kui/pvr_texture.h tests/fixtures/cover_images.h third_party/stb/stb_image.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) tests/files_image.c $(FILES_WRAP) -lm -o $@
 # The Wi-Fi board's driver on a model of the board: the firmware's own
@@ -1593,9 +1770,9 @@ build/test-network-wifi: tests/test_network_wifi.c src/apps/network_wifi.c src/c
 build/test-wifi-pacing: tests/test_wifi_pacing.c src/dreamcast/wifi_sci.c src/dreamcast/sci_port.h src/apps/network_wifi.c src/core/data.c src/core/wifi_text.c src/core/clock.c $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS) $(wildcard tests/wifi_platform/*/*.h)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/wifi_platform -Ifirmware/kui-wifi/main -Itests src/apps/network_wifi.c src/core/data.c src/core/wifi_text.c src/core/clock.c $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_pacing.c -o $@
-build/test-wifi-update: tests/test_wifi_update.c src/apps/wifi_update.c include/kui/wifi_update.h src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS)
+build/test-wifi-update: tests/test_wifi_update.c src/dreamcast/storage_session.h src/apps/wifi_update.c include/kui/wifi_update.h src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS)
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests src/apps/wifi_update.c src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_update.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_SCI2_STORAGE_GUI=1 -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests src/apps/wifi_update.c src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_update.c -o $@
 # The FTP server: protocol pieces alone, then end to end on the W5500 model
 # and the Wi-Fi board model with real FatFs, driven by Python's ftplib
 # (tests/test_ftp_images.py).
@@ -1608,11 +1785,16 @@ build/test-ftp: tests/test_ftp.c src/core/ftp_protocol.c src/core/files_path.c s
 build/test-ftp-cleanup: tests/test_ftp_cleanup.c src/apps/ftp_server.c include/kui/ftp.h include/kui/w5500.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -ffunction-sections -fdata-sections tests/test_ftp_cleanup.c -Wl,--gc-sections -o $@
+build/test-ftp-bba: tests/test_ftp_bba.c src/apps/ftp_server.c include/kui/ftp.h include/kui/network_bba.h .deps/fatfs/source/ff.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -ffunction-sections -fdata-sections tests/test_ftp_bba.c -Wl,--gc-sections -o $@
 build/ftp-image: tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/ftp.h include/kui/w5500.h include/kui/network_w5500.h include/kui/files.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/ftp_image.c $(FTP_WRAP) -o $@
 
-build/browser-image: tests/browser_image.c tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/browser.h include/kui/browser_service.h config/ffconf.h
+test-images: build/browser-image
+build/browser-sci2-image: override HOST_FLAGS += -DKUI_SCI2_NETWORK_GUI=1 -DKUI_SCI2_FTP=1
+build/browser-image build/browser-sci2-image: tests/browser_image.c tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/browser.h include/kui/browser_service.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/browser_image.c $(FTP_WRAP) -o $@
 
@@ -1703,24 +1885,28 @@ build/test-dreampi: tests/test_dreampi.c src/dreamcast/dreampi.c include/kui/dre
 # against a synthetic origin. The transport has separate protocol tests.
 include config/media-xiph.mk
 MEDIA_DOWNLOAD = src/apps/artwork_validators.c src/apps/music_ogg.c src/apps/media_download.c src/apps/media_container.c src/apps/preview_prefix.c src/apps/internet_cover.c src/apps/internet_extra.c src/apps/internet_preview.c
-MEDIA_HEADERS = include/kui/artwork_validators.h include/kui/preview_prefix.h include/kui/internet.h include/kui/internet_cover.h include/kui/internet_extra.h include/kui/internet_preview.h include/kui/media_download.h include/kui/media_container.h include/kui/games_media.h
-MEDIA_CATALOGS = src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc src/apps/internet_extra_data.inc src/apps/internet_preview_regions.inc
+MEDIA_HEADERS = src/apps/quick_guides.inc src/apps/manual_route.h include/kui/artwork_validators.h include/kui/preview_prefix.h include/kui/internet.h include/kui/internet_cover.h include/kui/internet_extra.h include/kui/internet_preview.h include/kui/media_download.h include/kui/media_container.h include/kui/games_media.h
+MEDIA_CATALOGS = src/apps/media_equivalents.inc src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc src/apps/internet_extra_data.inc src/apps/internet_preview_regions.inc src/preview_avc/avc_routes.h
 MEDIA_LIBRARY = $(GAMES_COVERS) $(GAMES_ACTIVITY) $(GAMES_LIBRARY_EXTRA) src/apps/games_library.c src/core/games_group.c
 MEDIA_HOST = $(sort $(MEDIA_DOWNLOAD) $(MEDIA_LIBRARY)) src/apps/hover_clip.c src/apps/games_media.c src/apps/media_scan_report.c src/apps/artwork_cleanup.c $(CORE) $(FATFS)
-build/bba-media-integration: tests/bba_media_integration.c tests/artwork_publish_faults.inc tests/media_scan_report_card.inc tests/artwork_cleanup_card.inc tests/internet_scan_heap.c $(MEDIA_HOST) $(MEDIA_HEADERS) $(MEDIA_CATALOGS) $(XIPH_HOST_OBJS)
+build/bba-media-sci2-integration: override HOST_FLAGS += -DKUI_SCI2_NETWORK_GUI=1
+build/bba-media-integration build/bba-media-sci2-integration: tests/bba_media_integration.c tests/artwork_publish_faults.inc tests/media_scan_report_card.inc tests/artwork_cleanup_card.inc tests/internet_scan_heap.c $(MEDIA_HOST) $(MEDIA_HEADERS) $(MEDIA_CATALOGS) $(XIPH_HOST_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(XIPH_FLAGS) -Isrc/dreamcast $(MEDIA_HOST) $< tests/internet_scan_heap.c $(XIPH_HOST_OBJS) \
 	    -Wl,--wrap=f_open,--wrap=f_read,--wrap=f_write,--wrap=f_sync,--wrap=f_rename,--wrap=f_unlink \
-	    -Wl,--wrap=kui_internet_cover_url,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free -lm -o $@
+	    -Wl,--wrap=kui_internet_cover_url,--wrap=aligned_alloc,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free -lm -o $@
 
-build/test-games-media-batch: tests/test_games_media_batch.c include/kui/media_scan_report.h src/apps/games_media.c include/kui/games_media.h include/kui/media_download.h include/kui/internet.h
+build/test-games-media-batch: tests/test_games_media_batch.c include/kui/internet_extra.h include/kui/media_scan_report.h src/apps/games_media.c include/kui/games_media.h include/kui/media_download.h include/kui/internet.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections $< src/apps/games_media.c -Wl,--gc-sections -o $@
 
 MEDIA_CLIENT_TEST = $(COVER_COMPACT) src/apps/media_download.c src/apps/media_container.c src/apps/preview_prefix.c src/apps/cover_image.c src/core/hash.c src/core/destination.c src/core/game_cover.c src/core/game_launch_settings.c
-build/test-media-download: tests/test_media_download.c $(MEDIA_CLIENT_TEST) $(MEDIA_HEADERS)
+# Optional fixture test. Pass the original KUI_MONACO_ONLINE_PDF as argv[1].
+build/test-monaco-manual: override HOST_FLAGS += -DKUI_MONACO_TEST=1
+build/test-media-download build/test-monaco-manual: tests/test_media_download.c $(MEDIA_CLIENT_TEST) $(MEDIA_HEADERS) include/kui/cover_jpeg.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) -ffunction-sections -fdata-sections $(INCLUDES) $(MEDIA_CLIENT_TEST) $< -Wl,--gc-sections -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -ffunction-sections -fdata-sections $(INCLUDES) $(MEDIA_CLIENT_TEST) $< -Wl,--gc-sections,--wrap=malloc -lm -o $@
+build/test-monaco-manual: tests/monaco_manual.inc
 
 BBA_SESSION = src/apps/network_probe.c src/apps/network_ethernet.c src/dreamcast/network_bba.c src/core/bba_sockets.c
 build/test-bba-session: tests/test_bba_session.c $(BBA_SESSION) include/kui/network_bba.h $(wildcard tests/apps_stubs/kos/*.h)
@@ -1731,8 +1917,38 @@ build/test-media-container: tests/test_media_container.c src/apps/media_containe
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/apps/media_container.c $< -o $@
 
+build/test-compact-cover: tests/test_compact_cover.c src/apps/compact_cover.c src/core/game_cover.c src/core/data.c src/core/hash.c include/kui/compact_cover.h include/kui/game_cover.h include/kui/hash.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections $(filter %.c,$^) \
+	    -Wl,--gc-sections,--wrap=aligned_alloc,--wrap=free -o $@
+
+build/bba-media-sci2-integration build/browser-sci2-image: src/dreamcast/sci2_gate.h include/kui/cd_audio.h include/kui/music.h
+build/bba-media-sci2-integration: src/apps/games_scan_storage.h
+.PHONY: test-sci2-native
+test-sci2-native:
+	bash tests/run_sci2_native.sh
+	bash tests/run_sci2_vmu.sh
+	bash tests/run_sci2_vmu_import.sh
+
+.PHONY: test-sci2-special
+test-sci2-special:
+	bash tests/run_sci2_special_ftp.sh
+	bash tests/run_sci2_special_rip.sh
+	python3 tests/test_sci2_advanced_crc.py
+
+.PHONY: test-sci2-gui-scans
+test-sci2-gui-scans: build/games-covers-image build/bba-media-sci2-integration build/browser-sci2-image
+	bash tests/run_sci2_network_gate.sh
+	bash tests/run_sci2_discovery.sh
+	bash tests/run_sci2_compare.sh
+	bash tests/run_sci2_covers.sh
+	bash tests/run_sci2_games_scan.sh
+	python3 tests/test_bba_media_integration.py --binary build/bba-media-sci2-integration
+	KUI_BROWSER_TEST_BINARY=build/browser-sci2-image python3 tests/test_browser_images.py
+
 .PHONY: test-bba-media
 test-bba-media: export ASAN_OPTIONS=detect_leaks=0
+test-bba-media: build/test-compact-cover
 test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-preview test-internet-extra build/test-preview-prefix build/test-internet-adapters build/test-internet-cover build/test-internet-dns build/test-dreampi build/bba-media-integration build/games-covers-image build/test-media-container build/test-bba-session build/test-games-media-batch build/test-media-download
 	./build/test-hover-clip
 	python3 tests/test_games_hover_dispatch.py
@@ -1741,6 +1957,7 @@ test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-previe
 	./build/test-preview-prefix
 	./build/test-internet-adapters
 	./build/test-internet-cover
+	python3 tests/test_internet_coverage.py
 	./build/test-internet-dns
 	./build/test-dreampi
 	python3 tests/test_media_tls.py
@@ -1751,6 +1968,7 @@ test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-previe
 	./build/test-bba-session
 	python3 tests/test_kos_tcp_media.py
 	./build/test-media-container
+	./build/test-compact-cover
 	python3 tests/test_media_formats.py
 	python3 tests/test_media_server.py
 	python3 tests/test_bba_media_integration.py
@@ -1826,6 +2044,15 @@ test-game-low-keep:
 	python3 tests/test_game_low_keep.py
 
 test: test-game-low-keep
+
+# docs/cdda-stream-ports-spec.md, check 6.1: the port-split catalog (synthetic
+# cases; the owner's programs can be passed to tests/test_game_port_split.py
+# by hand).
+.PHONY: test-game-port-split
+test-game-port-split:
+	python3 tests/test_game_port_split.py
+
+test: test-game-port-split
 
 build/test-game-ram-patches: tests/test_game_ram_patches.c src/core/game_ram_patches.c include/kui/game_ram_patches.h
 	@mkdir -p $(@D)

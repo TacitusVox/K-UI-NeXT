@@ -15,6 +15,9 @@
  * No disc reads, card lookup, virtual-VMU access or console-region assumptions.
  * NULL log/cancel are permitted. */
 bool kui_disc_region_load(bool *enabled,kui_log_fn log,kui_cancel_fn cancel);
+/* GD Play Options uses the shared, protected SD session. The actual
+ * disc launcher continues to use its original load entry point above. */
+bool kui_disc_region_menu_load(bool *enabled,kui_log_fn log,kui_cancel_fn cancel);
 /* Write only the inactive slot, sync/close and reread every byte. Cancellation
  * is honored until opening that slot for write; the bounded64B update then
  * completes verification and cleanup. An unconfirmed save can leave the exact

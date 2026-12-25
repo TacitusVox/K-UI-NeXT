@@ -97,6 +97,18 @@ def shut(e, forced):
           '%s' % (counted, row, state))
 
 
+# The serial route bound again (docs/cdda-sci-route-rebind-spec.md, 2.9):
+# bits 18 to 20 of the timers' first word hold a cause, bits 21 to 31 the
+# re-binds done in the session.
+ROUTE_CAUSE = {1: 'BASE, the live vector base was not the saved one',
+               2: 'OTHER, an entry held a handler that is neither the callback nor the default',
+               3: 'HALF, one entry held the default and the other did not',
+               4: 'RESIDENT, the low reader\'s descriptor did not prove',
+               5: 'WORDS, the cookie or a saved word was not as bound',
+               6: 'VERIFY, the entries did not read back; the default was written back',
+               7: 'FULL, 2047 re-binds were done'}
+
+
 def timers(t, f):
     """Test 104 (WHOSE): the session's memory of the game's two spare timers."""
     on, off, state = t[0], t[1], t[2]
@@ -113,7 +125,14 @@ def timers(t, f):
         print('   the first let go: TMU%d, %s: %s; as the reader read it before writing anything: start bits %02X, control '
               '%04X, reload %08X, count %08X' %
               (mode & 7, 'a wait stood armed' if mode & 8 else 'no wait stood armed', LET_GO.get(reason, 'reason %d' % reason),
-               t[3] & 0xff, t[3] >> 8 & 0xffff, t[4], t[5]))
+               t[3] & 0xff, t[3] >> 8 & 0x3ff, t[4], t[5]))
+    route = t[3] >> 18
+    if route:
+        count, cause = route >> 3, route & 7
+        print('   the serial route: bound again %d time%s; %s' %
+              (count, '' if count == 1 else 's',
+               'no refusal' if not cause else
+               ('first refusal: %s' if cause < 6 else 'stopped: %s') % ROUTE_CAUSE[cause]))
     if f is None:
         return
     a, b = f

@@ -1,0 +1,177 @@
+programs read: 426
+candidate windows by hash of the first 0x54 bytes:
+  d542acea9a115f59859f51b9aba4eb050531f4282b9c7798e841816dd8e5c101  11 windows in 11 programs
+programs with more than one candidate: 0
+programs with the early INTEVT stub: 170
+  032-T9502M-AIRFORCE-DELTA                          expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  033-T9501N-AIRFORCE-DELTA                          expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1018-T22901D-50-ROADSTERS                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1019-T22901N-ROADSTERS-RC7                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1098-T15003M-EXPENDABLE                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1107-T38802M-SEVENTH-CROSS                         expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52'), ('mov.w', '+56')]
+  1109-T8104D-58-SHADOWMAN                           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1110-T8104D-18-SHADOWMAN                           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1111-T-8106N-SHADOWMAN                             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1112-T-8106N-SHADOWMAN                             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1136-T16601M-SHIN-HONKAKU-HANAFUDA                 expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1146-6107134-SHUTOKOU-BATTLE                       expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1147-T30801M-SHUTOKOU-BATTLE                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1167-T15104D-50-SLAVE-ZERO                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1168-T15106N-SLAVE-ZERO                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1169-T15106N-SLAVE-ZERO                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1195-T41401D-50-SOUL-FIGHTER                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1196-T41401N-SOUL-FIGHTER                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1204-T-8112D-50-SOUTH-PARK-RALLY                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1205-T-8116N-SOUTH-PARK-RALLY                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1218-T17702D-50-SPEED-DEVILS                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1219-T17702M-SPEED-DEVILS                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1220-T17702N-SPEED-DEVILS                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1230-6107181-STAR-GLADIATOR-2                      expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1231-T1204M-STAR-GLADIATOR-2                       expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1236-T23001D-50-STAR-WARS-EPISODE-1-RACER          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1237-T23001N-STAR-WARS-EPISODE-1-RACER             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1251-T15111N-STRIKER-PRO-2000                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1280-HDR-0013-SUPER-SPEED-RACING                   expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1294-T1237M-SYDNEY2000                             expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1296-T36808N-SYDNEY-2000                           expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  131-T40602N-CENTIPEDE                              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1312-T15102N-TEST-DRIVE-6                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1315-T20801M-TETRIS-4D                             expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1324-T40202N-TOKYO-XTREME-RACER                    expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1358-T-8101D-50-TRICKSTYLE                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1359-T-8102N-TRICKSTYLE                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1368-HDR-0067-THE-TYPING-OF-THE-DEAD               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1369-MK-51144-THE-TYPING-OF-THE-DEAD               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1398-T36501M-VIGILANTE8-SECOND-BATTLE              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1424-T-8103N-50-WWF-ATTITUDE                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1426-T-8103N-WWF-ATTITUDE                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSER              expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER               expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1443-T40504D-50-WETRIXPLUS                         expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  1444-T8111N-WETRIXPLUS                             expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  169-6107174-COOL-BOARDERS-BURRRN                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  170-T36901M-COOL-BOARDERS-BURRRN                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  220-T9501N-50-DEADLY-SKIES                         expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  226-T17704D-05-DEEP-FIGHTER                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  228-T17704D-09-DEEP-FIGHTER                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  230-T17704D-18-DEEP-FIGHTER                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  232-T17705N-DEEP-FIGHTER                           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  236-T15112N-DEMOLITION-RACER-NO-EXIT-DC            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  240-T14305M-NASUBI-NO-HEYA                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  243-T37001M-MY-TRACKMAN                            expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  268-6107140-DREAMCAST-MAGAGINE-GD-VOL1             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  282-T40203N-DRACONUS-CULT-OF-THE-WYRM              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  285-T12503D-50-DRAGONS-BLOOD                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  305-610711003-DREAMCAST-EXPRESS-VOL3               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  336-8320002-50-DREAMON-1                           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  349-8320001-50-DREAMON-2                           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  372-T8119D-50-ECW-ANARCHY-RULZ                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  373-T-8114N-ECW-ANARCHY-RULZ                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  374-T-8111D-50-ECW-HARDCORE-REVOLUTION             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  375-T-8111D-58-ECW-HARDCORE-REVOLUTION             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  376-T-8112N-ECW-HARDCORE-REVOLUTION                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING           expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  424-T15104N-EXPENDABLE                             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  441-36802D-80-FIGHTING-FORCE-2                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  442-36802D-18-FIGHTING-FORCE-2                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  443-36801N-FIGHTING-FORCE-2                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  444-36801N-FIGHTING-FORCE-2                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  455-MK-51007-CART-RACING                           expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  481-T9707D-50-GAUNTLET-LEGENDS                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  482-T9710N-GAUNTLET-LEGENDS                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  483-51034-DREAMCAST-GENERATOR                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  484-51034-DREAMCAST-GENERATOR                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  495-T7008D-50-GIGA-WING                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  496-6107358-GIGAWING                               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  497-T1208M-GIGAWING                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  498-T1209N-GIGAWING                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  502-HDR-0004-GODZILLA-GENERATIONS                  expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  509-T40502D-93-GRAND-THEFT-AUTO-2                  expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  511-T42102N-GRAND-THEFT-AUTO-2                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  571-T-9702D-50-HYDRO-THUNDER                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  573-T-9702N-HYDRO-THUNDER                          expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  581-T40701D-50-INCOMING                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  582-T12503N-INCOMING                               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  583-T15001M-INCOMING                               expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  597-6107383-SAKATSUKU-FILE-DOWNLOAD                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  653-T14306M-KITAHE-PHOTO-MEMORIES                  expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  681-T12501D-50-MDK2                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  682-T12502N-MDK2                                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  714-T2201M-MARIONETTE-HANDLER                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  727-T41402N-MAX-STEEL-COV                          expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  742-T15101D-50-MILLENNIUM-SOLDIER                  expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  752-17701N-MONACO-GRAND-PRIX                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2  expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad 0000 mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  757-T9701D-MORTAL-KOMBAT-GOLD                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  758-T-9701N-MORTAL-KOMBAT-GOLD                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  759-T-9701N-MORTAL-KOMBAT-GOLD                     expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  770-MK-5100450-NBA-2K                              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  771-HDR-0069-NBA-2K                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  775-MK-51178-NBA2K2                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2             expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  783-HDR-0058-NFL-2K                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  784-MK-51003-NFL-2K                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  789-T-9703D-50-NFL-BLITZ-2000                      expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  790-T-9703N-NFL-BLITZ-2000                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  791-T-9703N-NFL-BLITZ-2000                         expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  796-MK-5102550-NHL-2K                              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  797-MK-51025-NHL-2K                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  801-T1403N-NAMCO-MUSEUM                            expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000 expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  867-T15103D-50-PENPEN                              expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  868-T17001M-PENPEN-TRIICELON                       expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  869-6107102-PENPEN-TRIAL-VERSION                   expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  870-T17001M-PENPEN-TRIICELON                       expevt False common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  871-T15105N-PENPEN-TRIICELON                       expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  890-T7005D-50-PLASMA-SWORD                         expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  891-T1207N-PLASMA-SWORD                            expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN     expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU              expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU           expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU           expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+  940-6107109-PUYO4                                  expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  941-HDR-0014-PUYOPUYO4                             expevt True  common True  plain True  reviewed 0 loop 0 unrolled 1 -> initializers 1  default_ok True pad ffff mod4 2 readers [('mov.l', '+56'), ('mov.w', '+4c'), ('mov.w', '+4e'), ('mov.w', '+50'), ('mov.w', '+52')]
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  961-6100003-50-RE-VOLT-DEMO                        expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  962-T8107D-50-REVOLT                               expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  963-T-8101M-RE-VOLT                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  964-T-8109N-RE-VOLT                                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  965-T9704D-50-READY-2-RUMBLE-BOXING                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  966-T9704D-05-READY-2-RUMBLE-BOXING                expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  968-T9704N-READY-2-RUMBLE-BOXING                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  969-T9704N-READY-2-RUMBLE-BOXING                   expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  973-HDR-0051-READY-2-RUMBLE-BOXING                 expevt True  common True  plain True  reviewed 1 loop 0 unrolled 0 -> initializers 1
+  987-T15002M-REDLINE-RACER                          expevt True  common True  plain True  reviewed 0 loop 1 unrolled 0 -> initializers 1
+differing EXPEVT stubs (hash with the three holes): {'75ad6a3a353ecc9fe5d20acf4c0a13ef5252b1ca2a159fd76be061a22fc7ec26': 1}
+  870-T17001M-PENPEN-TRIICELON ['+12: efff here, e1ff in the reviewed stub']

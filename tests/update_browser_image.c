@@ -118,6 +118,11 @@ static void seed(void) {
 static void rows(void) {
     enum {FOLDERS=sizeof(folders)/sizeof(folders[0]),PACKAGES=sizeof(packages)/sizeof(packages[0]),TOTAL=FOLDERS+PACKAGES};
     struct kui_update_browser_view view,again;
+    CHECK(kui_update_browser_focus(ROOT,0,ROOT "/日本語.zip",&view,cancelled)==KUI_UPDATE_BROWSER_OK);
+    CHECK(view.page==2u && !strcmp(view.rows[view.count-1u].path,ROOT "/日本語.zip"));
+    CHECK(kui_update_browser_focus(ROOT,7,ROOT "/removed.zip",&view,cancelled)==KUI_UPDATE_BROWSER_OK);
+    CHECK(view.page==2u && view.count==7u);
+    CHECK(kui_update_browser_focus(ROOT,0,ROOT "/a/b.kup",&view,cancelled)==KUI_UPDATE_BROWSER_ARGUMENT);
     for(unsigned page=0;page<3u;page++) {
         CHECK(listing(ROOT,page,&view)==KUI_UPDATE_BROWSER_OK);
         CHECK(view.total==TOTAL && view.count==(page<2u?8u:TOTAL-16u));

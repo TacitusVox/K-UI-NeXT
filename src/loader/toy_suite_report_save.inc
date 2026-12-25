@@ -65,6 +65,9 @@ static void toy_report_short(char **at,const char *end,const char *label,
     *at+=bytes;
 }
 
+#if KUI_NATIVE_LATE_ROUTE
+#include "kui/native_sdk_sci_late.h"
+#endif
 #ifndef KUI_TOY_WIRE_REPORT_HOST_TEST
 /* The auxiliary keeps its stream counters in the reader arena and writes
  * them through the cached view; read them the same way. */
@@ -442,6 +445,25 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
             w->timers.lost[0],w->timers.lost[1],w->timers.lost[2]},6u);
     toy_report_short(at,end,"CD TF A B",(uint32_t[]){w->timers.first[0],w->timers.first[1]},2u);
 #endif
+#if KUI_NATIVE_LATE_ROUTE && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
+    /* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.6): a row
+     * only on a launch whose stage left its record in the region's first
+     * words. ST: the record's state word
+     * (include/kui/native_sdk_sci_late.h). */
+    {
+        const uint32_t *late=(const void *)(uintptr_t)(((config.lease.payload&UINT32_C(0x1fffffff))|
+            UINT32_C(0x80000000))+KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET+KUI_NATIVE_SDK_SCI_LATE_OFFSET);
+        if(late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]==KUI_NATIVE_SDK_SCI_LATE_MAGIC)
+            toy_report_short(at,end,"CD RL ST",(uint32_t[]){late[KUI_NATIVE_SDK_SCI_LATE_STATE]},1u);
+    }
+#endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
+    /* The heap restarts (docs/cdda-f1-later-round-2b-spec.md 3.6): a row
+     * only on a launch whose stage filled the restart block's slot. N: the
+     * restarts that passed step 8. */
+    if(kui_native_heap_restart_block.slot)
+        toy_report_short(at,end,"CD HR N",(uint32_t[]){kui_native_heap_restart_block.count},1u);
+#endif
 #if KUI_TOY_WIRE_SHUT
     /* Test 105 (SHUT). OW: windows opened for ordinary reads. ER:
      * windows given up for an error of any kind. WT: windows given
@@ -569,6 +591,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
     toy_report_short(at,end,"BP ON OT OC OI SN ST",
         (uint32_t[]){w->player[0].out,w->player[0].out_ticks,w->player[0].out_cycle,
             w->player[0].out_interrupt,w->player[0].skip,w->player[0].skip_ticks},6u);
+#endif
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 9: runs armed, runs that brought fewer than
+     * four blocks, blocks taken from runs, runs ended by a bad block. The
+     * last row of all: the card's reader writes no D N T SEEK row to stand
+     * behind, and here the row leaves out no row written before it (11.6). */
+    toy_report_short(at,end,"RUN ARM SHORT BLK BAD",kui_toy_cdda_run_counts(),4u);
 #endif
     (void)sd;
 }

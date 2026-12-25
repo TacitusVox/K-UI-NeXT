@@ -1,0 +1,5 @@
+page 1 from 8C0881B0: 32 of 32 words equal the program
+page 2 (its first 12 words) from 8C055988: 12 of 12 words equal the program
+page 2 text from 8C0559B8: 79 bytes transcribed, 78 match the program in order
+  replace at 8C0559E6: transcribed '@', program 'M'
+  insert at 8C0559F6: transcribed '', program 'a'

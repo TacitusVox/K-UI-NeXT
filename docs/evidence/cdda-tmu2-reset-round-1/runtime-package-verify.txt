@@ -1,0 +1,9 @@
+$ python3 tools/runtime_package.py verify retail-native-cdda-5e4a7842d3c6.kui
+{
+  "format": 1,
+  "build": "5e4a7842d3c6",
+  "payload_bytes": 364076,
+  "memory_bytes": 364076,
+  "crc32": "38c335e8"
+}
+rc=0

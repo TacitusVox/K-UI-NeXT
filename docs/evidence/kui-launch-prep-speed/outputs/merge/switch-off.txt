@@ -1,0 +1,7 @@
+== switch-off build at 58dc6829 06:57:44
+rc=0
+d1c92f2c5d1b3a6752c6e24d8b05b6a1b17eedb3aef71987b0b1b8cee5fea7c8  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/kspbw/logs/off-both-merged.kui
+d1c92f2c5d1b3a6752c6e24d8b05b6a1b17eedb3aef71987b0b1b8cee5fea7c8  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/kspbw/wtA/runtime.kui
+switches off = CONTROL 4a668b1a8459 bytes
+compile lines with either switch on: 0
+build: BUILD_ID=4a668b1a8459 KUI_CLEAN_HEAD=4a668b1a8459 GUI_SCAN_INDEX=0 GUI_GMCACHE_LIST=0 at 58dc6829, BUNDLE from --gui-inputs at 4a668b1a (byte-identical to dc992ce6's) (kui_build.sh)

@@ -1,0 +1,14 @@
+[estimate] scans = build_heap + program_extent + heap_start_row_extent; host Ir before (measured) and after (after.py model);
+seconds at 10.57 ns per host instruction (range 10.03 to 10.91); "x2" is the after time at twice the rate.
+cd   Vigilante 8 PAL              before  1180 M 12.47 s  after  156 M 1.65 s (1.57-1.71; x2 3.31)  saving 10.82 s  index build 47.7 M
+cd   Dave Mirra PAL               before   548 M  5.79 s  after  114 M 1.20 s (1.14-1.24; x2 2.40)  saving  4.59 s  index build 52.3 M
+cd   Star Wars Demolition PAL     before   856 M  9.05 s  after  129 M 1.37 s (1.30-1.41; x2 2.73)  saving  7.68 s  index build 50.7 M
+cd   F1 Racing Championship PAL   before   509 M  5.38 s  after  132 M 1.39 s (1.32-1.44; x2 2.78)  saving  3.99 s  index build 32.8 M
+cd   Suzuki Alstare PAL           before   128 M  1.35 s  after   46 M 0.49 s (0.47-0.51; x2 0.98)  saving  0.86 s  index build 19.0 M
+cd   Ms. Pac-Man US               before   322 M  3.41 s  after   84 M 0.89 s (0.85-0.92; x2 1.78)  saving  2.51 s  index build 23.1 M
+vmu  ChuChu Rocket!               before   156 M  1.65 s  after   56 M 0.59 s (0.56-0.61; x2 1.18)  saving  1.07 s  index build 25.6 M
+vmu  Shadowman                    before   184 M  1.94 s  after   57 M 0.60 s (0.57-0.62; x2 1.20)  saving  1.34 s  index build 26.1 M
+vmu  Ms. Pac-Man US               before   194 M  2.05 s  after   55 M 0.58 s (0.55-0.60; x2 1.16)  saving  1.47 s  index build 23.1 M
+vmu  F1 Racing Championship PAL   before   197 M  2.08 s  after   55 M 0.58 s (0.55-0.60; x2 1.16)  saving  1.50 s  index build 32.8 M
+vmu  Dave Mirra PAL               before   276 M  2.92 s  after   72 M 0.76 s (0.72-0.79; x2 1.53)  saving  2.15 s  index build 52.3 M
+vmu  Vigilante 8 PAL              before   639 M  6.75 s  after  105 M 1.11 s (1.05-1.15; x2 2.22)  saving  5.64 s  index build 47.7 M

@@ -1,0 +1,5462 @@
+{
+ "002-T36813D-05-102-DALMATIANS": {
+  "bytes": 734176,
+  "servers": [],
+  "windows": []
+ },
+ "007-T-9706D-50-4WHEELTHUNDER": {
+  "bytes": 3662048,
+  "servers": [],
+  "windows": []
+ },
+ "008-T-9708N-4WHEELTHUNDER": {
+  "bytes": 3661856,
+  "servers": [],
+  "windows": []
+ },
+ "022-T6807M-AERO-DANCING-I": {
+  "bytes": 7191794,
+  "servers": [],
+  "windows": []
+ },
+ "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+  "bytes": 7254546,
+  "servers": [],
+  "windows": []
+ },
+ "032-T9502M-AIRFORCE-DELTA": {
+  "api": "8c0b299c",
+  "api_callers": [
+   {
+    "function": "8c01fed4",
+    "jsr": "8c01ff70",
+    "r4": "immediate 0",
+    "r5": "other 352c",
+    "r6": "other 363c",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1641376,
+  "entries": [
+   "8c0bc89c"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0b53c8",
+    "jsr": "8c0b544c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0b5650",
+    "consumer": "8c0bcd78",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c0b5618",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0bccf8",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0b570c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0bcd62",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0b5728",
+    "registers": true,
+    "slot": "8c0b5718",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c3f24d0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c3f35c4",
+    "checks": true,
+    "lock": "8c153128",
+    "lock_initial": "8c15312c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0bcbe4",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0bcc6e",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0b53c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0b299c",
+    "jsr": "8c0b29e4",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "033-T9501N-AIRFORCE-DELTA": {
+  "api": "8c0b210c",
+  "api_callers": [
+   {
+    "function": "8c01fe88",
+    "jsr": "8c01ff24",
+    "r4": "immediate 0",
+    "r5": "other 352c",
+    "r6": "other 363c",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1639040,
+  "entries": [
+   "8c0bc00c"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0b4b38",
+    "jsr": "8c0b4bbc",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0b4dc0",
+    "consumer": "8c0bc4e8",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c0b4d88",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0bc468",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0b4e7c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0bc4d2",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0b4e98",
+    "registers": true,
+    "slot": "8c0b4e88",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c3f09e0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c3f1ad4",
+    "checks": true,
+    "lock": "8c152808",
+    "lock_initial": "8c15280c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0bc354",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0bc3de",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0b4b38",
+  "wrapper_callers": [
+   {
+    "function": "8c0b210c",
+    "jsr": "8c0b2154",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "039-MK-51171-ALIENFRONT-ONLINE": {
+  "bytes": 2307169,
+  "servers": [],
+  "windows": []
+ },
+ "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "bytes": 820304,
+  "servers": [],
+  "windows": []
+ },
+ "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "bytes": 820336,
+  "servers": [],
+  "windows": []
+ },
+ "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+  "bytes": 820400,
+  "servers": [],
+  "windows": []
+ },
+ "052-T40509D-50-AQUA-GT": {
+  "bytes": 515276,
+  "servers": [],
+  "windows": []
+ },
+ "054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+  "bytes": 1609084,
+  "servers": [],
+  "windows": []
+ },
+ "055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "bytes": 2035892,
+  "servers": [],
+  "windows": []
+ },
+ "056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "bytes": 2024780,
+  "servers": [],
+  "windows": []
+ },
+ "063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+  "bytes": 559616,
+  "servers": [],
+  "windows": []
+ },
+ "066-T7011D-50-BANGAI-O": {
+  "bytes": 564160,
+  "servers": [],
+  "windows": []
+ },
+ "067-T40217N-BANGAI-O": {
+  "bytes": 564160,
+  "servers": [],
+  "windows": []
+ },
+ "094-T41802M-BOKU-DORAEMON": {
+  "bytes": 978148,
+  "servers": [],
+  "windows": []
+ },
+ "095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+  "bytes": 1492928,
+  "servers": [],
+  "windows": []
+ },
+ "1017-MK-51010-RIPPIN-RIDERS": {
+  "bytes": 1395392,
+  "servers": [],
+  "windows": []
+ },
+ "1018-T22901D-50-ROADSTERS": {
+  "bytes": 840576,
+  "servers": [],
+  "windows": []
+ },
+ "1019-T22901N-ROADSTERS-RC7": {
+  "bytes": 815104,
+  "servers": [],
+  "windows": []
+ },
+ "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+  "bytes": 547588,
+  "servers": [],
+  "windows": []
+ },
+ "1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+  "bytes": 583904,
+  "servers": [],
+  "windows": []
+ },
+ "1024-T40001M-RUNE-CASTER": {
+  "bytes": 975748,
+  "servers": [],
+  "windows": []
+ },
+ "1026-9D-0800-50-RUSH-2049": {
+  "bytes": 1131300,
+  "servers": [],
+  "windows": []
+ },
+ "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+  "bytes": 2949120,
+  "servers": [],
+  "windows": []
+ },
+ "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+  "bytes": 2949120,
+  "servers": [],
+  "windows": []
+ },
+ "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+  "bytes": 1122692,
+  "servers": [],
+  "windows": []
+ },
+ "1068-T-9707N-RUSH-2049": {
+  "bytes": 1123492,
+  "servers": [],
+  "windows": []
+ },
+ "107-T45801M-PACHITTECHONMAGE": {
+  "bytes": 1586164,
+  "servers": [],
+  "windows": []
+ },
+ "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+  "bytes": 1952868,
+  "servers": [],
+  "windows": []
+ },
+ "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+  "bytes": 1992228,
+  "servers": [],
+  "windows": []
+ },
+ "1079-MK-5105350-SEGAGT": {
+  "bytes": 1956804,
+  "servers": [],
+  "windows": []
+ },
+ "1080-MK-51053-SEGAGT": {
+  "bytes": 1763040,
+  "servers": [],
+  "windows": []
+ },
+ "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+  "bytes": 1768480,
+  "servers": [],
+  "windows": []
+ },
+ "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+  "bytes": 1779840,
+  "servers": [],
+  "windows": []
+ },
+ "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+  "bytes": 212324,
+  "servers": [],
+  "windows": []
+ },
+ "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "bytes": 1089680,
+  "servers": [],
+  "windows": []
+ },
+ "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "bytes": 1089744,
+  "servers": [],
+  "windows": []
+ },
+ "1094-MK51083-50-SWWS-2000-EE": {
+  "bytes": 1386340,
+  "servers": [],
+  "windows": []
+ },
+ "1096-6107747-RAYBLADE-TRIAL1": {
+  "bytes": 944260,
+  "servers": [],
+  "windows": []
+ },
+ "1097-T42201M-RAYBLADE": {
+  "bytes": 1135588,
+  "servers": [],
+  "windows": []
+ },
+ "1098-T15003M-EXPENDABLE": {
+  "bytes": 4932582,
+  "servers": [],
+  "windows": []
+ },
+ "1102-T38805M-SENGOKUTURB-FID": {
+  "bytes": 390788,
+  "servers": [],
+  "windows": []
+ },
+ "1107-T38802M-SEVENTH-CROSS": {
+  "api": "8c109760",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010242",
+    "r4": "immediate 0",
+    "r5": "literal 8c1b52a0",
+    "r6": "literal 8c1c12c0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1725088,
+  "entries": [
+   "8c0c151c"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0b9fa8",
+    "jsr": "8c0ba02c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0ba232",
+    "consumer": "8c0c19fc",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c0ba1fa",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c0c197e",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0ba2f0",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c0c19e6",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0ba30c",
+    "registers": true,
+    "slot": "8c0ba2fc",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c4a8bfc",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c4a9cf0",
+    "checks": true,
+    "lock": "8c159968",
+    "lock_initial": "8c15996c",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c0c1860",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c0c18ee",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0b9fa8",
+  "wrapper_callers": [
+   {
+    "function": "8c109760",
+    "jsr": "8c1097ea",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+  "bytes": 1709892,
+  "servers": [],
+  "windows": []
+ },
+ "1109-T8104D-58-SHADOWMAN": {
+  "bytes": 1613020,
+  "servers": [],
+  "windows": []
+ },
+ "1110-T8104D-18-SHADOWMAN": {
+  "bytes": 1611260,
+  "servers": [],
+  "windows": []
+ },
+ "1111-T-8106N-SHADOWMAN": {
+  "bytes": 1612476,
+  "servers": [],
+  "windows": []
+ },
+ "1112-T-8106N-SHADOWMAN": {
+  "bytes": 1610812,
+  "servers": [],
+  "windows": []
+ },
+ "1114-MK-5105950-SHENMUE": {
+  "bytes": 2755492,
+  "servers": [],
+  "windows": []
+ },
+ "1117-MK-5105950-SHENMUE": {
+  "bytes": 5054464,
+  "servers": [],
+  "windows": []
+ },
+ "1118-MK-51059-SHENMUE": {
+  "bytes": 2695540,
+  "servers": [],
+  "windows": []
+ },
+ "1121-MK-51059-SHENMUE": {
+  "bytes": 5054464,
+  "servers": [],
+  "windows": []
+ },
+ "1122-HDR-0016-SHENMUE": {
+  "bytes": 2709860,
+  "servers": [],
+  "windows": []
+ },
+ "1125-HDR-0016-SHENMUE": {
+  "bytes": 5054464,
+  "servers": [],
+  "windows": []
+ },
+ "1126-HDR-0016-SHENMUE": {
+  "bytes": 5054464,
+  "servers": [],
+  "windows": []
+ },
+ "1127-MK-5118450-SHENMUE2-EU": {
+  "bytes": 3196456,
+  "servers": [],
+  "windows": []
+ },
+ "1131-HDR-0164-SHENMUE2": {
+  "bytes": 3179576,
+  "servers": [],
+  "windows": []
+ },
+ "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+  "bytes": 1026720,
+  "servers": [],
+  "windows": []
+ },
+ "1146-6107134-SHUTOKOU-BATTLE": {
+  "api": "8c044880",
+  "api_callers": [
+   {
+    "function": "8c0101a0",
+    "jsr": "8c01020a",
+    "r4": "immediate 0",
+    "r5": "literal 8c127748",
+    "r6": "literal 8c133768",
+    "r7": "unset"
+   },
+   {
+    "function": "8c010340",
+    "jsr": "8c0103aa",
+    "r4": "immediate 0",
+    "r5": "literal 8c127748",
+    "r6": "literal 8c133768",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1089504,
+  "entries": [
+   "8c048a88"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0463c0",
+    "jsr": "8c046444",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c046648",
+    "consumer": "8c048f64",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c046610",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c048ee4",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c046704",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c048f4e",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c046720",
+    "registers": true,
+    "slot": "8c046710",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c197b08",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c198bfc",
+    "checks": true,
+    "lock": "8c0d00f4",
+    "lock_initial": "8c0d00f8",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c048dd0",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c048e5a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0463c0",
+  "wrapper_callers": [
+   {
+    "function": "8c044880",
+    "jsr": "8c0448c8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1147-T30801M-SHUTOKOU-BATTLE": {
+  "bytes": 1071264,
+  "servers": [],
+  "windows": []
+ },
+ "1167-T15104D-50-SLAVE-ZERO": {
+  "bytes": 1327792,
+  "servers": [],
+  "windows": []
+ },
+ "1168-T15106N-SLAVE-ZERO": {
+  "bytes": 1325808,
+  "servers": [],
+  "windows": []
+ },
+ "1169-T15106N-SLAVE-ZERO": {
+  "bytes": 1326320,
+  "servers": [],
+  "windows": []
+ },
+ "1173-MK-5101050-SNOW-SURFERS": {
+  "bytes": 1396352,
+  "servers": [],
+  "windows": []
+ },
+ "1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+  "bytes": 773008,
+  "servers": [],
+  "windows": []
+ },
+ "1195-T41401D-50-SOUL-FIGHTER": {
+  "bytes": 677220,
+  "servers": [],
+  "windows": []
+ },
+ "1196-T41401N-SOUL-FIGHTER": {
+  "bytes": 675204,
+  "servers": [],
+  "windows": []
+ },
+ "1204-T-8112D-50-SOUTH-PARK-RALLY": {
+  "bytes": 1184772,
+  "servers": [],
+  "windows": []
+ },
+ "1205-T-8116N-SOUTH-PARK-RALLY": {
+  "bytes": 1182628,
+  "servers": [],
+  "windows": []
+ },
+ "1208-6107368-SPACECHANNEL5": {
+  "bytes": 2555904,
+  "servers": [],
+  "windows": []
+ },
+ "1209-HDR-0029-SPACECHANNEL5": {
+  "bytes": 2490368,
+  "servers": [],
+  "windows": []
+ },
+ "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+  "bytes": 1004180,
+  "servers": [],
+  "windows": []
+ },
+ "1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+  "bytes": 847492,
+  "servers": [],
+  "windows": []
+ },
+ "1218-T17702D-50-SPEED-DEVILS": {
+  "bytes": 3565030,
+  "servers": [],
+  "windows": []
+ },
+ "1219-T17702M-SPEED-DEVILS": {
+  "bytes": 3564678,
+  "servers": [],
+  "windows": []
+ },
+ "1220-T17702N-SPEED-DEVILS": {
+  "bytes": 3564486,
+  "servers": [],
+  "windows": []
+ },
+ "1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+  "bytes": 506932,
+  "servers": [],
+  "windows": []
+ },
+ "1223-T13008N-SPIDER-MAN": {
+  "bytes": 3854308,
+  "servers": [],
+  "windows": []
+ },
+ "1224-T13008N-SPIDER-MAN": {
+  "bytes": 3851620,
+  "servers": [],
+  "windows": []
+ },
+ "1230-6107181-STAR-GLADIATOR-2": {
+  "api": "8c8b3840",
+  "api_callers": [
+   {
+    "function": "8c862d00",
+    "jsr": "8c862d62",
+    "r4": "immediate 0",
+    "r5": "literal 8c6c6080",
+    "r6": "literal 8c6d20a0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 9513816,
+  "entries": [
+   "8c8bdc70"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c8b5db8",
+    "jsr": "8c8b5e3c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c8b6040",
+    "consumer": "8c8be14c",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c8b6008",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c8be0cc",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c8b60fc",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c8be136",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c8b6118",
+    "registers": true,
+    "slot": "8c8b6108",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c7cb208",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c7cc2fc",
+    "checks": true,
+    "lock": "8c8e4acc",
+    "lock_initial": "8c8e4ad0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c8bdfb8",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c8be042",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c8b5db8",
+  "wrapper_callers": [
+   {
+    "function": "8c8b3840",
+    "jsr": "8c8b3888",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1231-T1204M-STAR-GLADIATOR-2": {
+  "api": "8c8b3940",
+  "api_callers": [
+   {
+    "function": "8c862ce0",
+    "jsr": "8c862d42",
+    "r4": "immediate 0",
+    "r5": "literal 8c6c60c0",
+    "r6": "literal 8c6d20e0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 9514072,
+  "entries": [
+   "8c8bdd70"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c8b6308",
+    "jsr": "8c8b638c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c8b6590",
+    "consumer": "8c8be24c",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c8b6558",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c8be1cc",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c8b664c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c8be236",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c8b6668",
+    "registers": true,
+    "slot": "8c8b6658",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c7cb208",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c7cc2fc",
+    "checks": true,
+    "lock": "8c8e4bcc",
+    "lock_initial": "8c8e4bd0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c8be0b8",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c8be142",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c8b6308",
+  "wrapper_callers": [
+   {
+    "function": "8c8b3940",
+    "jsr": "8c8b3988",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1232-T13010D-05-STAR-WARS-DEMOLITION": {
+  "bytes": 3812260,
+  "servers": [],
+  "windows": []
+ },
+ "1233-T23003N-STAR-WARS-DEMOLITION": {
+  "bytes": 3813220,
+  "servers": [],
+  "windows": []
+ },
+ "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "bytes": 1586880,
+  "servers": [],
+  "windows": []
+ },
+ "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "bytes": 1588032,
+  "servers": [],
+  "windows": []
+ },
+ "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+  "bytes": 1020436,
+  "servers": [],
+  "windows": []
+ },
+ "1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+  "bytes": 1017620,
+  "servers": [],
+  "windows": []
+ },
+ "125-T44406M-CARDOFDESTINY": {
+  "bytes": 837444,
+  "servers": [],
+  "windows": []
+ },
+ "1251-T15111N-STRIKER-PRO-2000": {
+  "bytes": 187808,
+  "servers": [],
+  "windows": []
+ },
+ "1252-T22904D-50-STUNT-GP": {
+  "bytes": 2290668,
+  "servers": [],
+  "windows": []
+ },
+ "1264-T15006M-SUPER-EURO-SOCCER-2000": {
+  "bytes": 2644978,
+  "servers": [],
+  "windows": []
+ },
+ "1280-HDR-0013-SUPER-SPEED-RACING": {
+  "api": "8c068d24",
+  "api_callers": [
+   {
+    "function": "8c01e10c",
+    "jsr": "8c01e16e",
+    "r4": "immediate 0",
+    "r5": "literal 8c152b88",
+    "r6": "literal 8c15eba8",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1219236,
+  "entries": [
+   "8c074834"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c06cbf8",
+    "jsr": "8c06cc7c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c06ce80",
+    "consumer": "8c074d10",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c06ce48",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c074c90",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c06cf3c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c074cfa",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c06cf58",
+    "registers": true,
+    "slot": "8c06cf48",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c2a8238",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c2a932c",
+    "checks": true,
+    "lock": "8c0dbd9c",
+    "lock_initial": "8c0dbda0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c074b7c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c074c06",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c06cbf8",
+  "wrapper_callers": [
+   {
+    "function": "8c068d24",
+    "jsr": "8c068d6c",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1282-T17721D-50-SURF-ROCKET-RACERS": {
+  "bytes": 2079724,
+  "servers": [],
+  "windows": []
+ },
+ "1283-T40216N-SURF-ROCKET-RACERS": {
+  "bytes": 2079596,
+  "servers": [],
+  "windows": []
+ },
+ "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "bytes": 1033152,
+  "servers": [],
+  "windows": []
+ },
+ "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "bytes": 1032768,
+  "servers": [],
+  "windows": []
+ },
+ "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0ac",
+    "jsr": "8c11e108",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac604",
+    "r6": "literal 8c2a05e4",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647624,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a2fe0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a40d4",
+    "checks": true,
+    "lock": "8c15f068",
+    "lock_initial": "8c15f06c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0ac",
+    "jsr": "8c11e108",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac604",
+    "r6": "literal 8c2a05e4",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647624,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a2fe0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a40d4",
+    "checks": true,
+    "lock": "8c15f068",
+    "lock_initial": "8c15f06c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0d4",
+    "jsr": "8c11e130",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac644",
+    "r6": "literal 8c2a0624",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647688,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a3020",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a4114",
+    "checks": true,
+    "lock": "8c15f0a0",
+    "lock_initial": "8c15f0a4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0d4",
+    "jsr": "8c11e130",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac644",
+    "r6": "literal 8c2a0624",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647688,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a3020",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a4114",
+    "checks": true,
+    "lock": "8c15f0a0",
+    "lock_initial": "8c15f0a4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0d4",
+    "jsr": "8c11e130",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac644",
+    "r6": "literal 8c2a0624",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647688,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a3020",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a4114",
+    "checks": true,
+    "lock": "8c15f0a0",
+    "lock_initial": "8c15f0a4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1294-T1237M-SYDNEY2000": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c120cc8",
+    "jsr": "8c120d26",
+    "r4": "immediate 0",
+    "r5": "literal 8c2afbf4",
+    "r6": "literal 8c2a3bd4",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1661320,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a6560",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a7654",
+    "checks": true,
+    "lock": "8c162620",
+    "lock_initial": "8c162624",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e0ac",
+    "jsr": "8c11e108",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac604",
+    "r6": "literal 8c2a05e4",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647624,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a2fe0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a40d4",
+    "checks": true,
+    "lock": "8c15f068",
+    "lock_initial": "8c15f06c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1296-T36808N-SYDNEY-2000": {
+  "api": "8c0130c8",
+  "api_callers": [
+   {
+    "function": "8c11e050",
+    "jsr": "8c11e0ac",
+    "r4": "immediate 0",
+    "r5": "literal 8c2ac504",
+    "r6": "literal 8c2a04e4",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1647368,
+  "entries": [
+   "8c011424"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0102c8",
+    "jsr": "8c01034c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c010550",
+    "consumer": "8c011900",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c010518",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c011880",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01060c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0118ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c010628",
+    "registers": true,
+    "slot": "8c010618",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a2ee0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a3fd4",
+    "checks": true,
+    "lock": "8c15efb0",
+    "lock_initial": "8c15efb4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c01176c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0117f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0102c8",
+  "wrapper_callers": [
+   {
+    "function": "8c0130c8",
+    "jsr": "8c013110",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "130-T46901M-SEIMATAISEN": {
+  "bytes": 938788,
+  "servers": [],
+  "windows": []
+ },
+ "1302-T44401M-TANTEISHINSHIDASH": {
+  "bytes": 666532,
+  "servers": [],
+  "windows": []
+ },
+ "1303-T44401M-TANTEISHINSHIDASH": {
+  "bytes": 666468,
+  "servers": [],
+  "windows": []
+ },
+ "131-T40602N-CENTIPEDE": {
+  "bytes": 3332420,
+  "servers": [],
+  "windows": []
+ },
+ "1312-T15102N-TEST-DRIVE-6": {
+  "bytes": 1082116,
+  "servers": [],
+  "windows": []
+ },
+ "1313-T15123N-TEST-DRIVE-LE-MANS": {
+  "bytes": 108376,
+  "servers": [],
+  "windows": []
+ },
+ "1314-T15110N-TEST-DRIVE-V-RALLY": {
+  "bytes": 2401060,
+  "servers": [],
+  "windows": []
+ },
+ "1315-T20801M-TETRIS-4D": {
+  "api": "8c03c760",
+  "api_callers": [
+   {
+    "function": "8c010a40",
+    "jsr": "8c010ac4",
+    "r4": "immediate 0",
+    "r5": "literal 8c10f300",
+    "r6": "literal 8c11b320",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1045056,
+  "entries": [
+   "8c02d2bc"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c02b394",
+    "jsr": "8c02b418",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c02b61e",
+    "consumer": "8c02d79c",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c02b5e6",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c02d71e",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c02b6dc",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c02d786",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c02b6f8",
+    "registers": true,
+    "slot": "8c02b6e8",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c18695c",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c187a50",
+    "checks": true,
+    "lock": "8c0b1134",
+    "lock_initial": "8c0b1138",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c02d600",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c02d68e",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c02b394",
+  "wrapper_callers": [
+   {
+    "function": "8c03c760",
+    "jsr": "8c03c7ea",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+  "bytes": 1066976,
+  "servers": [],
+  "windows": []
+ },
+ "1324-T40202N-TOKYO-XTREME-RACER": {
+  "bytes": 1066880,
+  "servers": [],
+  "windows": []
+ },
+ "1326-T45002D-05-ROGUE-SPEAR": {
+  "bytes": 169120,
+  "servers": [],
+  "windows": []
+ },
+ "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+  "bytes": 2867780,
+  "servers": [],
+  "windows": []
+ },
+ "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+  "bytes": 3511684,
+  "servers": [],
+  "windows": []
+ },
+ "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+  "bytes": 3513828,
+  "servers": [],
+  "windows": []
+ },
+ "1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+  "bytes": 3510532,
+  "servers": [],
+  "windows": []
+ },
+ "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+  "bytes": 2867780,
+  "servers": [],
+  "windows": []
+ },
+ "1352-HDR-0052-TOY-RANGER": {
+  "bytes": 772316,
+  "servers": [],
+  "windows": []
+ },
+ "1354-MK-5102050-TOY-COMMANDER": {
+  "bytes": 748444,
+  "servers": [],
+  "windows": []
+ },
+ "1355-MK-57020-TOY-COMMANDER": {
+  "bytes": 748444,
+  "servers": [],
+  "windows": []
+ },
+ "1356-MK-5114950-TOY-RACER": {
+  "bytes": 972324,
+  "servers": [],
+  "windows": []
+ },
+ "1358-T-8101D-50-TRICKSTYLE": {
+  "bytes": 1100316,
+  "servers": [],
+  "windows": []
+ },
+ "1359-T-8102N-TRICKSTYLE": {
+  "bytes": 1096412,
+  "servers": [],
+  "windows": []
+ },
+ "1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+  "bytes": 1098316,
+  "servers": [],
+  "windows": []
+ },
+ "1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+  "bytes": 1104268,
+  "servers": [],
+  "windows": []
+ },
+ "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+  "bytes": 1670980,
+  "servers": [],
+  "windows": []
+ },
+ "1376-HDR-0156-US-SHENMUE": {
+  "bytes": 2716940,
+  "servers": [],
+  "windows": []
+ },
+ "1379-HDR-0156-US-SHENMUE": {
+  "bytes": 5054464,
+  "servers": [],
+  "windows": []
+ },
+ "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bytes": 1038244,
+  "servers": [],
+  "windows": []
+ },
+ "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bytes": 719652,
+  "servers": [],
+  "windows": []
+ },
+ "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bytes": 1033508,
+  "servers": [],
+  "windows": []
+ },
+ "1388-T15113D-50-UNREAL-TOURNAMENT": {
+  "bytes": 2611836,
+  "servers": [],
+  "windows": []
+ },
+ "1389-T15125N-UNREAL-TOURNAMENT": {
+  "bytes": 170208,
+  "servers": [],
+  "windows": []
+ },
+ "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+  "bytes": 2399460,
+  "servers": [],
+  "windows": []
+ },
+ "1395-T-8110D-50-VANISHING-POINT": {
+  "bytes": 1514304,
+  "servers": [],
+  "windows": []
+ },
+ "1396-T-8110N-VANISHING-POINT": {
+  "bytes": 1512224,
+  "servers": [],
+  "windows": []
+ },
+ "1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+  "bytes": 3556324,
+  "servers": [],
+  "windows": []
+ },
+ "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+  "bytes": 3531172,
+  "servers": [],
+  "windows": []
+ },
+ "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+  "bytes": 3530372,
+  "servers": [],
+  "windows": []
+ },
+ "142-T36814D-87-CHICKEN-RUN": {
+  "bytes": 945732,
+  "servers": [],
+  "windows": []
+ },
+ "1421-6107801-VISUALPARK": {
+  "bytes": 2274828,
+  "servers": [],
+  "windows": []
+ },
+ "1424-T-8103N-50-WWF-ATTITUDE": {
+  "bytes": 3030956,
+  "servers": [],
+  "windows": []
+ },
+ "1426-T-8103N-WWF-ATTITUDE": {
+  "bytes": 3033356,
+  "servers": [],
+  "windows": []
+ },
+ "143-T36814D-05-CHICKEN-RUN": {
+  "bytes": 945540,
+  "servers": [],
+  "windows": []
+ },
+ "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "bytes": 2510468,
+  "servers": [],
+  "windows": []
+ },
+ "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "bytes": 2510340,
+  "servers": [],
+  "windows": []
+ },
+ "1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+  "api": "8c08467c",
+  "api_callers": [
+   {
+    "function": "8c05b340",
+    "jsr": "8c05b3bc",
+    "r4": "immediate 0",
+    "r5": "literal 8c2329c0",
+    "r6": "literal 8c23e9e0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1490724,
+  "entries": [
+   "8c0b87ac"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c09a690",
+    "jsr": "8c09a714",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c09a918",
+    "consumer": "8c0b8c88",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c09a8e0",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0b8c08",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c09a9d4",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0b8c72",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c09a9f0",
+    "registers": true,
+    "slot": "8c09a9e0",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c276388",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c27747c",
+    "checks": true,
+    "lock": "8c128b0c",
+    "lock_initial": "8c128b10",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0b8af4",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0b8b7e",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c09a690",
+  "wrapper_callers": [
+   {
+    "function": "8c08467c",
+    "jsr": "8c0846c4",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+  "api": "8c0844b0",
+  "api_callers": [
+   {
+    "function": "8c05b138",
+    "jsr": "8c05b1b4",
+    "r4": "immediate 0",
+    "r5": "literal 8c2327a0",
+    "r6": "literal 8c23e7c0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1490180,
+  "entries": [
+   "8c0b85c4"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c09a4c4",
+    "jsr": "8c09a548",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c09a74c",
+    "consumer": "8c0b8aa0",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c09a714",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0b8a20",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c09a808",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0b8a8a",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c09a824",
+    "registers": true,
+    "slot": "8c09a814",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c275de0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c276ed4",
+    "checks": true,
+    "lock": "8c1288ec",
+    "lock_initial": "8c1288f0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0b890c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0b8996",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c09a4c4",
+  "wrapper_callers": [
+   {
+    "function": "8c0844b0",
+    "jsr": "8c0844f8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+  "bytes": 3604480,
+  "servers": [],
+  "windows": []
+ },
+ "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+  "bytes": 3604480,
+  "servers": [],
+  "windows": []
+ },
+ "144-T36811N-CHICKEN-RUN": {
+  "bytes": 945060,
+  "servers": [],
+  "windows": []
+ },
+ "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+  "bytes": 3604480,
+  "servers": [],
+  "windows": []
+ },
+ "1443-T40504D-50-WETRIXPLUS": {
+  "api": "8c02f040",
+  "api_callers": [
+   {
+    "function": "8c010510",
+    "jsr": "8c0106ba",
+    "r4": "immediate 0",
+    "r5": "literal 8c651f50",
+    "r6": "literal 8c65df70",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1476416,
+  "entries": [
+   "8c038e54"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c031b04",
+    "jsr": "8c031b88",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c031d8c",
+    "consumer": "8c039330",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c031d54",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0392b0",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c031e48",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c03931a",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c031e64",
+    "registers": true,
+    "slot": "8c031e54",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c747d00",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c748df4",
+    "checks": true,
+    "lock": "8c1557a0",
+    "lock_initial": "8c1557a4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c03919c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c039226",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c031b04",
+  "wrapper_callers": [
+   {
+    "function": "8c02f040",
+    "jsr": "8c02f088",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1444-T8111N-WETRIXPLUS": {
+  "api": "8c02ed60",
+  "api_callers": [
+   {
+    "function": "8c010510",
+    "jsr": "8c0106ba",
+    "r4": "immediate 0",
+    "r5": "literal 8c651d30",
+    "r6": "literal 8c65dd50",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1475872,
+  "entries": [
+   "8c038b74"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c031824",
+    "jsr": "8c0318a8",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c031aac",
+    "consumer": "8c039050",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c031a74",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c038fd0",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c031b68",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c03903a",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c031b84",
+    "registers": true,
+    "slot": "8c031b74",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c747ae0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c748bd4",
+    "checks": true,
+    "lock": "8c155580",
+    "lock_initial": "8c155584",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c038ebc",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c038f46",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c031824",
+  "wrapper_callers": [
+   {
+    "function": "8c02ed60",
+    "jsr": "8c02eda8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "1445-6107179-WHATS-SHENMUE": {
+  "bytes": 2491396,
+  "servers": [],
+  "windows": []
+ },
+ "1446-T36811D-05-WWTBAM": {
+  "bytes": 518148,
+  "servers": [],
+  "windows": []
+ },
+ "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+  "bytes": 1992752,
+  "servers": [],
+  "windows": []
+ },
+ "1467-T15126N-XTREME-SPORTS": {
+  "bytes": 1951812,
+  "servers": [],
+  "windows": []
+ },
+ "1469-6108099-YS-GAME-WORKS-VOL-1": {
+  "bytes": 3167736,
+  "servers": [],
+  "windows": []
+ },
+ "1473-T19706M-YUME-NO-TSUBASA": {
+  "bytes": 1176676,
+  "servers": [],
+  "windows": []
+ },
+ "1474-T27801M-PERPETUAL-BLUE": {
+  "bytes": 948228,
+  "servers": [],
+  "windows": []
+ },
+ "1481-T43301M-ZUSAR-VASAR": {
+  "bytes": 1718240,
+  "servers": [],
+  "windows": []
+ },
+ "1482-6107846-ZUSAR-VASAR": {
+  "bytes": 1489472,
+  "servers": [],
+  "windows": []
+ },
+ "152-6107384-CHUCHUTENTOU": {
+  "bytes": 3524664,
+  "servers": [],
+  "windows": []
+ },
+ "153-HDR-0039-CHUCHUROCKET": {
+  "bytes": 3203032,
+  "servers": [],
+  "windows": []
+ },
+ "154-MK-5104950-CHUCHU-ROCKET": {
+  "bytes": 1587424,
+  "servers": [],
+  "windows": []
+ },
+ "155-MK-51049-CHUCHU-ROCKET": {
+  "bytes": 1532256,
+  "servers": [],
+  "windows": []
+ },
+ "156-T16603M-CLEOPATRA-FORTUNE": {
+  "bytes": 558756,
+  "servers": [],
+  "windows": []
+ },
+ "159-T19704M-CLOSE-TO": {
+  "bytes": 1070628,
+  "servers": [],
+  "windows": []
+ },
+ "160-T44903D-50-COASTER-WORKS": {
+  "bytes": 1135424,
+  "servers": [],
+  "windows": []
+ },
+ "161-T15128N-COASTER-WORKS": {
+  "bytes": 1028672,
+  "servers": [],
+  "windows": []
+ },
+ "167-T46604D-CONFLICT-ZONE": {
+  "bytes": 2471228,
+  "servers": [],
+  "windows": []
+ },
+ "168-T17721N-CONFLICT-ZONE": {
+  "bytes": 2457916,
+  "servers": [],
+  "windows": []
+ },
+ "169-6107174-COOL-BOARDERS-BURRRN": {
+  "bytes": 1232256,
+  "servers": [],
+  "windows": []
+ },
+ "170-T36901M-COOL-BOARDERS-BURRRN": {
+  "bytes": 1360672,
+  "servers": [],
+  "windows": []
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "bytes": 1633612,
+  "servers": [],
+  "windows": []
+ },
+ "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+  "bytes": 3843492,
+  "servers": [],
+  "windows": []
+ },
+ "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+  "bytes": 3886244,
+  "servers": [],
+  "windows": []
+ },
+ "220-T9501N-50-DEADLY-SKIES": {
+  "api": "8c0b5af0",
+  "api_callers": [
+   {
+    "function": "8c01fe90",
+    "jsr": "8c01ff2c",
+    "r4": "immediate 0",
+    "r5": "other 352c",
+    "r6": "other 363c",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1864896,
+  "entries": [
+   "8c0bf9f0"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0b851c",
+    "jsr": "8c0b85a0",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0b87a4",
+    "consumer": "8c0bfecc",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c0b876c",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0bfe4c",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0b8860",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0bfeb6",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0b887c",
+    "registers": true,
+    "slot": "8c0b886c",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c41ea80",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c41fb74",
+    "checks": true,
+    "lock": "8c189a48",
+    "lock_initial": "8c189a4c",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0bfd38",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0bfdc2",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0b851c",
+  "wrapper_callers": [
+   {
+    "function": "8c0b5af0",
+    "jsr": "8c0b5b38",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "226-T17704D-05-DEEP-FIGHTER": {
+  "bytes": 1855868,
+  "servers": [],
+  "windows": []
+ },
+ "228-T17704D-09-DEEP-FIGHTER": {
+  "bytes": 1856700,
+  "servers": [],
+  "windows": []
+ },
+ "230-T17704D-18-DEEP-FIGHTER": {
+  "bytes": 1855868,
+  "servers": [],
+  "windows": []
+ },
+ "232-T17705N-DEEP-FIGHTER": {
+  "bytes": 1856380,
+  "servers": [],
+  "windows": []
+ },
+ "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+  "api": "8c0104c0",
+  "api_callers": [
+   {
+    "function": "8c010380",
+    "jsr": "8c0103de",
+    "r4": "immediate 0",
+    "r5": "literal 8c0378a0",
+    "r6": "literal 8c0438c0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 161952,
+  "entries": [
+   "8c013e1c"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c012270",
+    "jsr": "8c0122f4",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0124f8",
+    "consumer": "8c0142f8",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c0124c0",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c014278",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0125b4",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0142e2",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0125d0",
+    "registers": true,
+    "slot": "8c0125c0",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c05c938",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c05da2c",
+    "checks": true,
+    "lock": "8c0297b8",
+    "lock_initial": "8c0297bc",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c014164",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0141ee",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c012270",
+  "wrapper_callers": [
+   {
+    "function": "8c0104c0",
+    "jsr": "8c010508",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+  "bytes": 1544900,
+  "servers": [],
+  "windows": []
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "bytes": 2346028,
+  "servers": [],
+  "windows": []
+ },
+ "240-T14305M-NASUBI-NO-HEYA": {
+  "bytes": 1391684,
+  "servers": [],
+  "windows": []
+ },
+ "243-T37001M-MY-TRACKMAN": {
+  "api": "8c079180",
+  "api_callers": [
+   {
+    "function": "8c010670",
+    "jsr": "8c0106d0",
+    "r4": "immediate 0",
+    "r5": "literal 8c454220",
+    "r6": "literal 8c460240",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 4433024,
+  "entries": [
+   "8c091e48"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c081afc",
+    "jsr": "8c081b80",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c081d84",
+    "consumer": "8c092324",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c081d4c",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0922a4",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c081e40",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c09230e",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c081e5c",
+    "registers": true,
+    "slot": "8c081e4c",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c6e1480",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c6e2574",
+    "checks": true,
+    "lock": "8c3c7a1c",
+    "lock_initial": "8c3c7a20",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c092190",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c09221a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c081afc",
+  "wrapper_callers": [
+   {
+    "function": "8c079180",
+    "jsr": "8c0791c8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "251-T36813D-50-102-DALMATIANS": {
+  "bytes": 735776,
+  "servers": [],
+  "windows": []
+ },
+ "252-T36803N-102-DALMATIANS": {
+  "bytes": 728640,
+  "servers": [],
+  "windows": []
+ },
+ "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+  "bytes": 1149152,
+  "servers": [],
+  "windows": []
+ },
+ "257-T13005D-05-BUZZ-2000": {
+  "bytes": 993060,
+  "servers": [],
+  "windows": []
+ },
+ "258-T13007N-BUZZ-2000": {
+  "bytes": 985380,
+  "servers": [],
+  "windows": []
+ },
+ "259-T13005D-18-BUZZ-2000": {
+  "bytes": 992132,
+  "servers": [],
+  "windows": []
+ },
+ "260-T13005D-09-BUZZ-2000": {
+  "bytes": 993508,
+  "servers": [],
+  "windows": []
+ },
+ "265-T9101M-DOGU-SENKI-HAOH": {
+  "bytes": 1492260,
+  "servers": [],
+  "windows": []
+ },
+ "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+  "bytes": 203680,
+  "servers": [],
+  "windows": []
+ },
+ "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+  "bytes": 507200,
+  "servers": [],
+  "windows": []
+ },
+ "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+  "bytes": 565600,
+  "servers": [],
+  "windows": []
+ },
+ "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+  "bytes": 621608,
+  "servers": [],
+  "windows": []
+ },
+ "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+  "bytes": 736520,
+  "servers": [],
+  "windows": []
+ },
+ "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+  "bytes": 2339580,
+  "servers": [],
+  "windows": []
+ },
+ "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "bytes": 1138972,
+  "servers": [],
+  "windows": []
+ },
+ "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "bytes": 1140092,
+  "servers": [],
+  "windows": []
+ },
+ "285-T12503D-50-DRAGONS-BLOOD": {
+  "bytes": 2336444,
+  "servers": [],
+  "windows": []
+ },
+ "292-6107055-Dream-Passport": {
+  "bytes": 2470816,
+  "servers": [],
+  "windows": []
+ },
+ "302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+  "bytes": 564360,
+  "servers": [],
+  "windows": []
+ },
+ "305-610711003-DREAMCAST-EXPRESS-VOL3": {
+  "bytes": 546752,
+  "servers": [],
+  "windows": []
+ },
+ "308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+  "bytes": 564680,
+  "servers": [],
+  "windows": []
+ },
+ "325-832006946-DREAMKEY31PORTUGAL": {
+  "bytes": 2829082,
+  "servers": [],
+  "windows": []
+ },
+ "327-832004646-DREAMKEY2-C": {
+  "bytes": 2833434,
+  "servers": [],
+  "windows": []
+ },
+ "333-8320021-50-DREAMON-HW2": {
+  "bytes": 1046784,
+  "servers": [],
+  "windows": []
+ },
+ "336-8320002-50-DREAMON-1": {
+  "bytes": 997952,
+  "servers": [],
+  "windows": []
+ },
+ "337-8320028-50-DREAMON10": {
+  "bytes": 1047968,
+  "servers": [],
+  "windows": []
+ },
+ "340-8320032-50-DREAMON-11": {
+  "bytes": 1048160,
+  "servers": [],
+  "windows": []
+ },
+ "343-8320043-50-DREAMON-14": {
+  "bytes": 1050240,
+  "servers": [],
+  "windows": []
+ },
+ "349-8320001-50-DREAMON-2": {
+  "bytes": 997984,
+  "servers": [],
+  "windows": []
+ },
+ "354-8320011-50-DREAMON-4": {
+  "bytes": 996960,
+  "servers": [],
+  "windows": []
+ },
+ "355-8320012-50-DREAMON-5": {
+  "bytes": 1046208,
+  "servers": [],
+  "windows": []
+ },
+ "372-T8119D-50-ECW-ANARCHY-RULZ": {
+  "bytes": 4471892,
+  "servers": [],
+  "windows": []
+ },
+ "373-T-8114N-ECW-ANARCHY-RULZ": {
+  "bytes": 4471636,
+  "servers": [],
+  "windows": []
+ },
+ "374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+  "bytes": 2727768,
+  "servers": [],
+  "windows": []
+ },
+ "375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+  "bytes": 2725016,
+  "servers": [],
+  "windows": []
+ },
+ "376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+  "bytes": 2727768,
+  "servers": [],
+  "windows": []
+ },
+ "379-T9505N-ESPN-NBA2NIGHT": {
+  "bytes": 167136,
+  "servers": [],
+  "windows": []
+ },
+ "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "bytes": 2969164,
+  "servers": [],
+  "windows": []
+ },
+ "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "bytes": 2996088,
+  "servers": [],
+  "windows": []
+ },
+ "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "bytes": 2976396,
+  "servers": [],
+  "windows": []
+ },
+ "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+  "bytes": 8653732,
+  "servers": [],
+  "windows": []
+ },
+ "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+  "bytes": 8653540,
+  "servers": [],
+  "windows": []
+ },
+ "416-T46605D-71-EVILTWIN": {
+  "bytes": 2025396,
+  "servers": [],
+  "windows": []
+ },
+ "417-T46605D-80-EVILTWIN": {
+  "bytes": 2025460,
+  "servers": [],
+  "windows": []
+ },
+ "422-T22903D-50-EOS": {
+  "bytes": 1029796,
+  "servers": [],
+  "windows": []
+ },
+ "423-T44404M-EXODUSGUILTYNEOS": {
+  "bytes": 854484,
+  "servers": [],
+  "windows": []
+ },
+ "424-T15104N-EXPENDABLE": {
+  "bytes": 4936230,
+  "servers": [],
+  "windows": []
+ },
+ "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+  "bytes": 2064580,
+  "servers": [],
+  "windows": []
+ },
+ "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "bytes": 1025636,
+  "servers": [],
+  "windows": []
+ },
+ "427-T3001N-F1-WORLD-GRAND-PRIX": {
+  "bytes": 1039524,
+  "servers": [],
+  "windows": []
+ },
+ "428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+  "bytes": 1210628,
+  "servers": [],
+  "windows": []
+ },
+ "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "bytes": 1206564,
+  "servers": [],
+  "windows": []
+ },
+ "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "bytes": 1209284,
+  "servers": [],
+  "windows": []
+ },
+ "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "bytes": 1039236,
+  "servers": [],
+  "windows": []
+ },
+ "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "bytes": 1032644,
+  "servers": [],
+  "windows": []
+ },
+ "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+  "bytes": 1527696,
+  "servers": [],
+  "windows": []
+ },
+ "441-36802D-80-FIGHTING-FORCE-2": {
+  "bytes": 4030408,
+  "servers": [],
+  "windows": []
+ },
+ "442-36802D-18-FIGHTING-FORCE-2": {
+  "bytes": 4030088,
+  "servers": [],
+  "windows": []
+ },
+ "443-36801N-FIGHTING-FORCE-2": {
+  "bytes": 4030728,
+  "servers": [],
+  "windows": []
+ },
+ "444-36801N-FIGHTING-FORCE-2": {
+  "bytes": 4029896,
+  "servers": [],
+  "windows": []
+ },
+ "449-T18805M-FIRE-PROWRESTLING-D": {
+  "bytes": 1653248,
+  "servers": [],
+  "windows": []
+ },
+ "454-T9105M-FISHEYESWILD": {
+  "bytes": 1816900,
+  "servers": [],
+  "windows": []
+ },
+ "455-MK-51007-CART-RACING": {
+  "api": "8c068fb0",
+  "api_callers": [
+   {
+    "function": "8c01e10c",
+    "jsr": "8c01e16e",
+    "r4": "immediate 0",
+    "r5": "literal 8c152e08",
+    "r6": "literal 8c15ee28",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1219876,
+  "entries": [
+   null,
+   "8c074ac0"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c06ce84",
+    "jsr": "8c06cf08",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c06d10c",
+    "consumer": "8c074f9c",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c06d0d4",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c074f1c",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c06d1c8",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c074f86",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c06d1e4",
+    "registers": true,
+    "slot": "8c06d1d4",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c2a84b8",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c2a95ac",
+    "checks": true,
+    "lock": "8c0dc01c",
+    "lock_initial": "8c0dc020",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c074e08",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c074e92",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c06ce84",
+  "wrapper_callers": [
+   {
+    "function": "8c068fb0",
+    "jsr": "8c068ff8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "457-T-45003D50-VIVA-ROCK-VEGAS": {
+  "bytes": 1581356,
+  "servers": [],
+  "windows": []
+ },
+ "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+  "bytes": 868456,
+  "servers": [],
+  "windows": []
+ },
+ "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+  "bytes": 868488,
+  "servers": [],
+  "windows": []
+ },
+ "464-T40214D-50-FREESTYLE-SCOOTER": {
+  "bytes": 849824,
+  "servers": [],
+  "windows": []
+ },
+ "465-T40604N-FROGGER-2": {
+  "bytes": 838468,
+  "servers": [],
+  "windows": []
+ },
+ "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+  "bytes": 1115168,
+  "servers": [],
+  "windows": []
+ },
+ "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+  "bytes": 1941796,
+  "servers": [],
+  "windows": []
+ },
+ "473-HDR-0050-YAMAZAKI": {
+  "bytes": 911140,
+  "servers": [],
+  "windows": []
+ },
+ "480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+  "bytes": 1527600,
+  "servers": [],
+  "windows": []
+ },
+ "481-T9707D-50-GAUNTLET-LEGENDS": {
+  "bytes": 3638788,
+  "servers": [],
+  "windows": []
+ },
+ "482-T9710N-GAUNTLET-LEGENDS": {
+  "bytes": 3761284,
+  "servers": [],
+  "windows": []
+ },
+ "483-51034-DREAMCAST-GENERATOR": {
+  "bytes": 163008,
+  "servers": [],
+  "windows": []
+ },
+ "484-51034-DREAMCAST-GENERATOR": {
+  "bytes": 162784,
+  "servers": [],
+  "windows": []
+ },
+ "495-T7008D-50-GIGA-WING": {
+  "bytes": 1551232,
+  "servers": [],
+  "windows": []
+ },
+ "496-6107358-GIGAWING": {
+  "bytes": 1536928,
+  "servers": [],
+  "windows": []
+ },
+ "497-T1208M-GIGAWING": {
+  "bytes": 1537280,
+  "servers": [],
+  "windows": []
+ },
+ "498-T1209N-GIGAWING": {
+  "bytes": 1539136,
+  "servers": [],
+  "windows": []
+ },
+ "502-HDR-0004-GODZILLA-GENERATIONS": {
+  "api": "8c0d1510",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010238",
+    "r4": "immediate 0",
+    "r5": "literal 8c15abc0",
+    "r6": "literal 8c166be0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1354688,
+  "entries": [
+   "8c051144"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c049630",
+    "jsr": "8c0496b4",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0498aa",
+    "consumer": "8c051624",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c049872",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c0515a6",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c049968",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c05160e",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c049984",
+    "registers": true,
+    "slot": "8c049974",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c2c0cfc",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c2c1df0",
+    "checks": true,
+    "lock": "8c1012a0",
+    "lock_initial": "8c1012a4",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c051488",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c051516",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c049630",
+  "wrapper_callers": [
+   {
+    "function": "8c0d1510",
+    "jsr": "8c0d159a",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "509-T40502D-93-GRAND-THEFT-AUTO-2": {
+  "bytes": 4553284,
+  "servers": [],
+  "windows": []
+ },
+ "511-T42102N-GRAND-THEFT-AUTO-2": {
+  "bytes": 4500292,
+  "servers": [],
+  "windows": []
+ },
+ "512-T17715D-GRANDIA2": {
+  "bytes": 1279204,
+  "servers": [],
+  "windows": []
+ },
+ "515-T17716N-GRANDIA2": {
+  "bytes": 1279172,
+  "servers": [],
+  "windows": []
+ },
+ "522-T9503D-THE-GRINCH": {
+  "bytes": 1641884,
+  "servers": [],
+  "windows": []
+ },
+ "523-T9512N-THE-GRINCH": {
+  "bytes": 820816,
+  "servers": [],
+  "windows": []
+ },
+ "524-T-2402M-GUILTY-GEAR-X": {
+  "bytes": 1480640,
+  "servers": [],
+  "windows": []
+ },
+ "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+  "bytes": 1419392,
+  "servers": [],
+  "windows": []
+ },
+ "529-T13304M-GUNDAM-BATTLE-ONLINE": {
+  "bytes": 1033220,
+  "servers": [],
+  "windows": []
+ },
+ "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+  "bytes": 1005636,
+  "servers": [],
+  "windows": []
+ },
+ "550-T2202M-HEISEI-MAJANSOU": {
+  "bytes": 1806532,
+  "servers": [],
+  "windows": []
+ },
+ "571-T-9702D-50-HYDRO-THUNDER": {
+  "bytes": 1888290,
+  "servers": [],
+  "windows": []
+ },
+ "573-T-9702N-HYDRO-THUNDER": {
+  "api": "8c0ab914",
+  "api_callers": [
+   {
+    "function": "8c0a8920",
+    "jsr": "8c0a8a82",
+    "r4": "immediate 0",
+    "r5": "literal 8c2a19d0",
+    "r6": "literal 8c2ad9f0",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1922582,
+  "entries": [
+   "8c0bb47c"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0b1ca4",
+    "jsr": "8c0b1d28",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0b1f2c",
+    "consumer": "8c0bb958",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c0b1ef4",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0bb8d8",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0b1fe8",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0bb942",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0b2004",
+    "registers": true,
+    "slot": "8c0b1ff4",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c3c3f20",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c3c5014",
+    "checks": true,
+    "lock": "8c1e4614",
+    "lock_initial": "8c1e4618",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0bb7c4",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0bb84e",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0b1ca4",
+  "wrapper_callers": [
+   {
+    "function": "8c0ab914",
+    "jsr": "8c0ab95c",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+  "bytes": 995184,
+  "servers": [],
+  "windows": []
+ },
+ "581-T40701D-50-INCOMING": {
+  "bytes": 11448614,
+  "servers": [],
+  "windows": []
+ },
+ "582-T12503N-INCOMING": {
+  "bytes": 11454022,
+  "servers": [],
+  "windows": []
+ },
+ "583-T15001M-INCOMING": {
+  "api": "8c0a9490",
+  "api_callers": [
+   {
+    "function": "8c0602c0",
+    "jsr": "8c060434",
+    "r4": "immediate 0",
+    "r5": "literal 8c488390",
+    "r6": "literal 8c4943b0",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 740128,
+  "entries": [
+   "8c06bff0"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0641d4",
+    "jsr": "8c064258",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c06444e",
+    "consumer": "8c06c4d0",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c064416",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c06c452",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c06450c",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c06c4ba",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c064528",
+    "registers": true,
+    "slot": "8c064518",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8cac5f0c",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8cac7000",
+    "checks": true,
+    "lock": "8c0be51c",
+    "lock_initial": "8c0be520",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c06c334",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c06c3c2",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0641d4",
+  "wrapper_callers": [
+   {
+    "function": "8c0a9490",
+    "jsr": "8c0a951a",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "587-T19505M-RYOKO-INOUE-ROOMMATE": {
+  "bytes": 533120,
+  "servers": [],
+  "windows": []
+ },
+ "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+  "bytes": 1435246,
+  "servers": [],
+  "windows": []
+ },
+ "597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+  "bytes": 1435274,
+  "servers": [],
+  "windows": []
+ },
+ "599-T42501M-JRAPAT-FOR-DREAMCAST": {
+  "bytes": 1417060,
+  "servers": [],
+  "windows": []
+ },
+ "603-T-43401M-JAH-MONG": {
+  "bytes": 797120,
+  "servers": [],
+  "windows": []
+ },
+ "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "bytes": 1367172,
+  "servers": [],
+  "windows": []
+ },
+ "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "bytes": 1328740,
+  "servers": [],
+  "windows": []
+ },
+ "606-T40902M-JETCOASTER-DREAM": {
+  "bytes": 1035136,
+  "servers": [],
+  "windows": []
+ },
+ "607-T41201M-JETCOASTER-DREAM2": {
+  "bytes": 2162400,
+  "servers": [],
+  "windows": []
+ },
+ "627-T20105M-KANON": {
+  "bytes": 838372,
+  "servers": [],
+  "windows": []
+ },
+ "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+  "bytes": 2053856,
+  "servers": [],
+  "windows": []
+ },
+ "629-T22902D-50-KAO-THE-KANGAROO": {
+  "bytes": 841440,
+  "servers": [],
+  "windows": []
+ },
+ "630-T22903N-KAO-THE-KANGAROO": {
+  "bytes": 840320,
+  "servers": [],
+  "windows": []
+ },
+ "647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+  "bytes": 2845996,
+  "servers": [],
+  "windows": []
+ },
+ "648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+  "bytes": 3188676,
+  "servers": [],
+  "windows": []
+ },
+ "649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+  "bytes": 3440692,
+  "servers": [],
+  "windows": []
+ },
+ "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "bytes": 2367844,
+  "servers": [],
+  "windows": []
+ },
+ "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "bytes": 2369764,
+  "servers": [],
+  "windows": []
+ },
+ "653-T14306M-KITAHE-PHOTO-MEMORIES": {
+  "bytes": 362976,
+  "servers": [],
+  "windows": []
+ },
+ "658-T9905M-KONOHANA-TRUEREPORT": {
+  "bytes": 554788,
+  "servers": [],
+  "windows": []
+ },
+ "659-T9906M-KONOHANA2": {
+  "bytes": 586116,
+  "servers": [],
+  "windows": []
+ },
+ "662-T2106M-L-O-L": {
+  "bytes": 5502328,
+  "servers": [],
+  "windows": []
+ },
+ "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+  "bytes": 1113092,
+  "servers": [],
+  "windows": []
+ },
+ "665-T44305N-THE-LAST-BLADE-2": {
+  "bytes": 1317784,
+  "servers": [],
+  "windows": []
+ },
+ "668-T15111D-50-LE-MANS-24-HOURS": {
+  "bytes": 108376,
+  "servers": [],
+  "windows": []
+ },
+ "670-T36802N-SOUL-REAVER": {
+  "bytes": 3455844,
+  "servers": [],
+  "windows": []
+ },
+ "671-T36802N-SOUL-REAVER": {
+  "bytes": 3455844,
+  "servers": [],
+  "windows": []
+ },
+ "672-T36802N-SOUL-REAVER": {
+  "bytes": 3455844,
+  "servers": [],
+  "windows": []
+ },
+ "673-T36802N-SOUL-REAVER": {
+  "bytes": 3455844,
+  "servers": [],
+  "windows": []
+ },
+ "674-T36802N-SOUL-REAVER": {
+  "bytes": 3455844,
+  "servers": [],
+  "windows": []
+ },
+ "677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+  "bytes": 108344,
+  "servers": [],
+  "windows": []
+ },
+ "681-T12501D-50-MDK2": {
+  "bytes": 751572,
+  "servers": [],
+  "windows": []
+ },
+ "682-T12502N-MDK2": {
+  "bytes": 750804,
+  "servers": [],
+  "windows": []
+ },
+ "691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+  "bytes": 922532,
+  "servers": [],
+  "windows": []
+ },
+ "692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+  "bytes": 922852,
+  "servers": [],
+  "windows": []
+ },
+ "697-T40207D-50-MAGFORCE-RACING": {
+  "bytes": 537376,
+  "servers": [],
+  "windows": []
+ },
+ "698-T40208N-MAGFORCE-RACING": {
+  "bytes": 535880,
+  "servers": [],
+  "windows": []
+ },
+ "699-HDR-0116-MAGIC-THE-GATHERING": {
+  "bytes": 2561220,
+  "servers": [],
+  "windows": []
+ },
+ "703-MK-5105050-MAKEN-X": {
+  "bytes": 1884160,
+  "servers": [],
+  "windows": []
+ },
+ "704-T14401M-MAKEN-X": {
+  "bytes": 1874272,
+  "servers": [],
+  "windows": []
+ },
+ "705-MK-51050-MAKEN-X": {
+  "bytes": 1869120,
+  "servers": [],
+  "windows": []
+ },
+ "714-T2201M-MARIONETTE-HANDLER": {
+  "bytes": 1194948,
+  "servers": [],
+  "windows": []
+ },
+ "715-T2204M-MARIONETTE-HANDLER2": {
+  "bytes": 1650382,
+  "servers": [],
+  "windows": []
+ },
+ "726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+  "bytes": 6975588,
+  "servers": [],
+  "windows": []
+ },
+ "727-T41402N-MAX-STEEL-COV": {
+  "bytes": 2603020,
+  "servers": [],
+  "windows": []
+ },
+ "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+  "bytes": 450204,
+  "servers": [],
+  "windows": []
+ },
+ "733-T19702M-MEMORIES-OFF-COMPLETE": {
+  "bytes": 819652,
+  "servers": [],
+  "windows": []
+ },
+ "742-T15101D-50-MILLENNIUM-SOLDIER": {
+  "bytes": 4936198,
+  "servers": [],
+  "windows": []
+ },
+ "748-T40508D-50-MOHO": {
+  "bytes": 1144604,
+  "servers": [],
+  "windows": []
+ },
+ "752-17701N-MONACO-GRAND-PRIX": {
+  "bytes": 1399652,
+  "servers": [],
+  "windows": []
+ },
+ "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "api": "8c15e204",
+  "api_callers": [
+   {
+    "function": "8c0f47ac",
+    "jsr": "8c0f485e",
+    "r4": "immediate 0",
+    "r5": "literal 8c3c48fc",
+    "r6": "literal 8c3d091c",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 1678946,
+  "entries": [
+   "8c146240"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c137f64",
+    "jsr": "8c137fe8",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c1381ee",
+    "consumer": "8c146720",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c1381b6",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c1466a2",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c1382ac",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c14670a",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c1382c8",
+    "registers": true,
+    "slot": "8c1382b8",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c446658",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c44774c",
+    "checks": true,
+    "lock": "8c182c38",
+    "lock_initial": "8c182c3c",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c146584",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c146612",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c137f64",
+  "wrapper_callers": [
+   {
+    "function": "8c15e204",
+    "jsr": "8c15e28e",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "757-T9701D-MORTAL-KOMBAT-GOLD": {
+  "bytes": 6327873,
+  "servers": [],
+  "windows": []
+ },
+ "758-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "bytes": 6326337,
+  "servers": [],
+  "windows": []
+ },
+ "759-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "bytes": 6290273,
+  "servers": [],
+  "windows": []
+ },
+ "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+  "bytes": 753792,
+  "servers": [],
+  "windows": []
+ },
+ "762-T7020D-MR-DRILLER": {
+  "bytes": 998816,
+  "servers": [],
+  "windows": []
+ },
+ "763-T1402M-MR-DRILLER": {
+  "bytes": 936608,
+  "servers": [],
+  "windows": []
+ },
+ "764-T1402N-MR-DRILLER": {
+  "bytes": 939488,
+  "servers": [],
+  "windows": []
+ },
+ "765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+  "bytes": 1375232,
+  "servers": [],
+  "windows": []
+ },
+ "770-MK-5100450-NBA-2K": {
+  "bytes": 3309732,
+  "servers": [],
+  "windows": []
+ },
+ "771-HDR-0069-NBA-2K": {
+  "bytes": 3309092,
+  "servers": [],
+  "windows": []
+ },
+ "775-MK-51178-NBA2K2": {
+  "bytes": 3309316,
+  "servers": [],
+  "windows": []
+ },
+ "778-T9713D-NBA-HOOPZ": {
+  "bytes": 11683073,
+  "servers": [],
+  "windows": []
+ },
+ "779-T9709N-NBA-HOOPZ": {
+  "bytes": 11634177,
+  "servers": [],
+  "windows": []
+ },
+ "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+  "bytes": 3175076,
+  "servers": [],
+  "windows": []
+ },
+ "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+  "bytes": 3309092,
+  "servers": [],
+  "windows": []
+ },
+ "783-HDR-0058-NFL-2K": {
+  "bytes": 3309124,
+  "servers": [],
+  "windows": []
+ },
+ "784-MK-51003-NFL-2K": {
+  "bytes": 3309092,
+  "servers": [],
+  "windows": []
+ },
+ "789-T-9703D-50-NFL-BLITZ-2000": {
+  "bytes": 2521060,
+  "servers": [],
+  "windows": []
+ },
+ "790-T-9703N-NFL-BLITZ-2000": {
+  "bytes": 2510532,
+  "servers": [],
+  "windows": []
+ },
+ "791-T-9703N-NFL-BLITZ-2000": {
+  "bytes": 2525092,
+  "servers": [],
+  "windows": []
+ },
+ "792-T9712N-NFL-BLITZ-2001": {
+  "bytes": 1955320,
+  "servers": [],
+  "windows": []
+ },
+ "796-MK-5102550-NHL-2K": {
+  "bytes": 1458952,
+  "servers": [],
+  "windows": []
+ },
+ "797-MK-51025-NHL-2K": {
+  "bytes": 1453416,
+  "servers": [],
+  "windows": []
+ },
+ "798-MK-51182-NHL2K2": {
+  "bytes": 2694516,
+  "servers": [],
+  "windows": []
+ },
+ "799-MK-51182-NHL2K2": {
+  "bytes": 2694516,
+  "servers": [],
+  "windows": []
+ },
+ "801-T1403N-NAMCO-MUSEUM": {
+  "bytes": 1697028,
+  "servers": [],
+  "windows": []
+ },
+ "828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+  "bytes": 391680,
+  "servers": [],
+  "windows": []
+ },
+ "833-T36805D-61-THE-NOMAD-SOUL": {
+  "bytes": 1063844,
+  "servers": [],
+  "windows": []
+ },
+ "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+  "bytes": 163008,
+  "servers": [],
+  "windows": []
+ },
+ "850-MK-51140-OOGA-BOOGA": {
+  "bytes": 1389368,
+  "servers": [],
+  "windows": []
+ },
+ "859-T-17713N-POD-SPEEDZONE": {
+  "bytes": 1758340,
+  "servers": [],
+  "windows": []
+ },
+ "860-T-17710D50-POD-2": {
+  "bytes": 1723140,
+  "servers": [],
+  "windows": []
+ },
+ "865-T2102M-PANZER-FRONT": {
+  "bytes": 1396388,
+  "servers": [],
+  "windows": []
+ },
+ "867-T15103D-50-PENPEN": {
+  "bytes": 2286684,
+  "servers": [],
+  "windows": []
+ },
+ "868-T17001M-PENPEN-TRIICELON": {
+  "api": "8c098ad8",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010240",
+    "r4": "immediate 0",
+    "r5": "literal 8c15fd40",
+    "r6": "literal 8c16bd60",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 2017440,
+  "entries": [
+   "8c0723d4"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c06b518",
+    "jsr": "8c06b59c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c06b792",
+    "consumer": "8c0728b4",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c06b75a",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c072836",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c06b850",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c07289e",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c06b86c",
+    "registers": true,
+    "slot": "8c06b85c",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c19ef4c",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a0040",
+    "checks": true,
+    "lock": "8c111f88",
+    "lock_initial": "8c111f8c",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c072718",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c0727a6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c06b518",
+  "wrapper_callers": [
+   {
+    "function": "8c098ad8",
+    "jsr": "8c098b62",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "869-6107102-PENPEN-TRIAL-VERSION": {
+  "api": "8c097c38",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010240",
+    "r4": "immediate 0",
+    "r5": "literal 8c15eea0",
+    "r6": "literal 8c16aec0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 2013696,
+  "entries": [
+   "8c0714a0"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c06a5fc",
+    "jsr": "8c06a680",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c06a876",
+    "consumer": "8c071980",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c06a83e",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c071902",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c06a934",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c07196a",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c06a950",
+    "registers": true,
+    "slot": "8c06a940",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c19e0ac",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c19f1a0",
+    "checks": true,
+    "lock": "8c1110e8",
+    "lock_initial": "8c1110ec",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c0717e4",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c071872",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c06a5fc",
+  "wrapper_callers": [
+   {
+    "function": "8c097c38",
+    "jsr": "8c097cc2",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "870-T17001M-PENPEN-TRIICELON": {
+  "api": "8c08d198",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c01023c",
+    "r4": "immediate 0",
+    "r5": "literal 8c154a00",
+    "r6": "literal 8c160a20",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1969424,
+  "entries": [
+   "8c06b458"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c064a90",
+    "jsr": "8c064b14",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c064d0a",
+    "consumer": "8c06b938",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c064cd2",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c06b8ba",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c064dc8",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c06b922",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c064de4",
+    "registers": true,
+    "slot": "8c064dd4",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c193994",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c194a88",
+    "checks": true,
+    "lock": "8c1063f4",
+    "lock_initial": "8c1063f8",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c06b79c",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c06b82a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c064a90",
+  "wrapper_callers": [
+   {
+    "function": "8c08d198",
+    "jsr": "8c08d222",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "871-T15105N-PENPEN-TRIICELON": {
+  "bytes": 2287804,
+  "servers": [],
+  "windows": []
+ },
+ "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+  "bytes": 388420,
+  "servers": [],
+  "windows": []
+ },
+ "881-T20109M-WELCOME-TO-PIACARROT2-5": {
+  "bytes": 612540,
+  "servers": [],
+  "windows": []
+ },
+ "890-T7005D-50-PLASMA-SWORD": {
+  "api": "8c8b4b80",
+  "api_callers": [
+   {
+    "function": "8c8635e0",
+    "jsr": "8c863642",
+    "r4": "immediate 0",
+    "r5": "literal 8c6c61c0",
+    "r6": "literal 8c6d21e0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 9518936,
+  "entries": [
+   "8c8befb0"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c8b756c",
+    "jsr": "8c8b75f0",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c8b77f4",
+    "consumer": "8c8bf48c",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c8b77bc",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c8bf40c",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c8b78b0",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c8bf476",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c8b78cc",
+    "registers": true,
+    "slot": "8c8b78bc",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c7cb8d8",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c7cc9cc",
+    "checks": true,
+    "lock": "8c8e5ecc",
+    "lock_initial": "8c8e5ed0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c8bf2f8",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c8bf382",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c8b756c",
+  "wrapper_callers": [
+   {
+    "function": "8c8b4b80",
+    "jsr": "8c8b4bc8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "891-T1207N-PLASMA-SWORD": {
+  "api": "8c8b3960",
+  "api_callers": [
+   {
+    "function": "8c862cc0",
+    "jsr": "8c862d22",
+    "r4": "immediate 0",
+    "r5": "literal 8c6c61a0",
+    "r6": "literal 8c6d21c0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 9514104,
+  "entries": [
+   "8c8bdd90"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c8b6328",
+    "jsr": "8c8b63ac",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c8b65b0",
+    "consumer": "8c8be26c",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c8b6578",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c8be1ec",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c8b666c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c8be256",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c8b6688",
+    "registers": true,
+    "slot": "8c8b6678",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c7cb1e8",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c7cc2dc",
+    "checks": true,
+    "lock": "8c8e4bec",
+    "lock_initial": "8c8e4bf0",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c8be0d8",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c8be162",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c8b6328",
+  "wrapper_callers": [
+   {
+    "function": "8c8b3960",
+    "jsr": "8c8b39a8",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "898-T6806M-POWER-JET-RACING-2001": {
+  "bytes": 2513004,
+  "servers": [],
+  "windows": []
+ },
+ "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+  "bytes": 759680,
+  "servers": [],
+  "windows": []
+ },
+ "918-T22002M-PRISMATICALLIZATION": {
+  "bytes": 419520,
+  "servers": [],
+  "windows": []
+ },
+ "919-T16801M-PRO-MAHJONG-KIWAME-D": {
+  "bytes": 527648,
+  "servers": [],
+  "windows": []
+ },
+ "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+  "bytes": 771648,
+  "servers": [],
+  "windows": []
+ },
+ "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+  "api": "8c018698",
+  "api_callers": [
+   {
+    "function": "8c01018e",
+    "jsr": "8c0102ae",
+    "r4": "immediate 0",
+    "r5": "literal 8c0c1ce0",
+    "r6": "literal 8c0cdd00",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 728288,
+  "entries": [
+   "8c021d34"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c01b4b0",
+    "jsr": "8c01b534",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c01b738",
+    "consumer": "8c022210",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c01b700",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c022190",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01b7f4",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0221fa",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c01b810",
+    "registers": true,
+    "slot": "8c01b800",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c10ae28",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c10bf1c",
+    "checks": true,
+    "lock": "8c0778c0",
+    "lock_initial": "8c0778c4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c02207c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c022106",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c01b4b0",
+  "wrapper_callers": [
+   {
+    "function": "8c018698",
+    "jsr": "8c0186e0",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+  "api": "8c01e834",
+  "api_callers": [
+   {
+    "function": "8c0105e6",
+    "jsr": "8c010676",
+    "r4": "immediate 0",
+    "r5": "literal 8c115d14",
+    "r6": "literal 8c121d34",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1072384,
+  "entries": [
+   "8c027e38"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c02154c",
+    "jsr": "8c0215d0",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0217d4",
+    "consumer": "8c028314",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c02179c",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c028294",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c021890",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0282fe",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0218ac",
+    "registers": true,
+    "slot": "8c02189c",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1b90b8",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1ba1ac",
+    "checks": true,
+    "lock": "8c0d2240",
+    "lock_initial": "8c0d2244",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c028180",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c02820a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c02154c",
+  "wrapper_callers": [
+   {
+    "function": "8c01e834",
+    "jsr": "8c01e87c",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+  "api": "8c0187dc",
+  "api_callers": [
+   {
+    "function": "8c010270",
+    "jsr": "8c0102c2",
+    "r4": "immediate 0",
+    "r5": "literal 8c0c1e60",
+    "r6": "literal 8c0cde80",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 728672,
+  "entries": [
+   "8c021e78"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c01b624",
+    "jsr": "8c01b6a8",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c01b8ac",
+    "consumer": "8c022354",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c01b874",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0222d4",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c01b968",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c02233e",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c01b984",
+    "registers": true,
+    "slot": "8c01b974",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c10afb0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c10c0a4",
+    "checks": true,
+    "lock": "8c077a40",
+    "lock_initial": "8c077a44",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0221c0",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c02224a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c01b624",
+  "wrapper_callers": [
+   {
+    "function": "8c0187dc",
+    "jsr": "8c018824",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+  "bytes": 257792,
+  "servers": [],
+  "windows": []
+ },
+ "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "api": "8c03c8c4",
+  "api_callers": [
+   {
+    "function": "8c0106a6",
+    "jsr": "8c010736",
+    "r4": "immediate 0",
+    "r5": "literal 8c0f9418",
+    "r6": "literal 8c105438",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 955392,
+  "entries": [
+   "8c046324"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c03fae8",
+    "jsr": "8c03fb6c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c03fd70",
+    "consumer": "8c046800",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c03fd38",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c046780",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c03fe2c",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0467ea",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c03fe48",
+    "registers": true,
+    "slot": "8c03fe38",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a88e0",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a99d4",
+    "checks": true,
+    "lock": "8c0aefc0",
+    "lock_initial": "8c0aefc4",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c04666c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0466f6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c03fae8",
+  "wrapper_callers": [
+   {
+    "function": "8c03c8c4",
+    "jsr": "8c03c90c",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "api": "8c03ca64",
+  "api_callers": [
+   {
+    "function": "8c0106a6",
+    "jsr": "8c010736",
+    "r4": "immediate 0",
+    "r5": "literal 8c0f95b8",
+    "r6": "literal 8c1055d8",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 955808,
+  "entries": [
+   "8c0464c4"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c03fc88",
+    "jsr": "8c03fd0c",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c03ff10",
+    "consumer": "8c0469a0",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c03fed8",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c046920",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c03ffcc",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c04698a",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c03ffe8",
+    "registers": true,
+    "slot": "8c03ffd8",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1a8a90",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1a9b84",
+    "checks": true,
+    "lock": "8c0af160",
+    "lock_initial": "8c0af164",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c04680c",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c046896",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c03fc88",
+  "wrapper_callers": [
+   {
+    "function": "8c03ca64",
+    "jsr": "8c03caac",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "940-6107109-PUYO4": {
+  "api": "8c1139f4",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010240",
+    "r4": "immediate 0",
+    "r5": "literal 8c157da0",
+    "r6": "literal 8c163dc0",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1342880,
+  "entries": [
+   "8c0a4e68"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c09d5e0",
+    "jsr": "8c09d664",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c09d86a",
+    "consumer": "8c0a5348",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c09d832",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c0a52ca",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c09d928",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c0a5332",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c09d944",
+    "registers": true,
+    "slot": "8c09d934",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c2a7a2c",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c2a8b20",
+    "checks": true,
+    "lock": "8c13693c",
+    "lock_initial": "8c136940",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c0a51ac",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c0a523a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c09d5e0",
+  "wrapper_callers": [
+   {
+    "function": "8c1139f4",
+    "jsr": "8c113a7e",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "941-HDR-0014-PUYOPUYO4": {
+  "api": "8c1847b4",
+  "api_callers": [
+   {
+    "function": "8c0101e0",
+    "jsr": "8c010240",
+    "r4": "immediate 0",
+    "r5": "literal 8c1ca460",
+    "r6": "literal 8c1d6480",
+    "r7": "unset"
+   }
+  ],
+  "bytes": 1811552,
+  "entries": [
+   "8c0f69d4"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c0ef14c",
+    "jsr": "8c0ef1d0",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c0ef3d6",
+    "consumer": "8c0f6eb4",
+    "consumer_hash": "869f27a22ea63501",
+    "consumer_words": 1,
+    "entry": "8c0ef39e",
+    "entry_hash": "ba7800cc4e149534",
+    "entry_to_call": 56,
+    "gate": "8c0f6e36",
+    "gate_hash": "fb1282ce6d991e77",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c0ef494",
+    "hash": "4d922385b2c45dd6",
+    "ready": "8c0f6e9e",
+    "ready_hash": "8521ba60133d6336",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c0ef4b0",
+    "registers": true,
+    "slot": "8c0ef4a0",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c33b67c",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "e500",
+     "63e2"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c33c770",
+    "checks": true,
+    "lock": "8c1a9238",
+    "lock_initial": "8c1a923c",
+    "order": "load-first",
+    "pending_next": true,
+    "routine": "8c0f6d18",
+    "routine_hash": "e42b2c799e5f51c9",
+    "submit": "8c0f6da6",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c0ef14c",
+  "wrapper_callers": [
+   {
+    "function": "8c1847b4",
+    "jsr": "8c18483e",
+    "r4": "other 54f1",
+    "r5": "other 55f2",
+    "r6": "unset",
+    "r7": "unset"
+   }
+  ]
+ },
+ "944-MK-5106150-QUAKE-3-ARENA": {
+  "bytes": 98692,
+  "servers": [],
+  "windows": []
+ },
+ "945-MK-51061-QUAKE-III-ARENA": {
+  "bytes": 98692,
+  "servers": [],
+  "windows": []
+ },
+ "946-T36811D-05-WWTBAM": {
+  "bytes": 508388,
+  "servers": [],
+  "windows": []
+ },
+ "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "bytes": 1399876,
+  "servers": [],
+  "windows": []
+ },
+ "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+  "bytes": 2092772,
+  "servers": [],
+  "windows": []
+ },
+ "961-6100003-50-RE-VOLT-DEMO": {
+  "bytes": 3497668,
+  "servers": [],
+  "windows": []
+ },
+ "962-T8107D-50-REVOLT": {
+  "bytes": 2940068,
+  "servers": [],
+  "windows": []
+ },
+ "963-T-8101M-RE-VOLT": {
+  "bytes": 2940484,
+  "servers": [],
+  "windows": []
+ },
+ "964-T-8109N-RE-VOLT": {
+  "bytes": 2937156,
+  "servers": [],
+  "windows": []
+ },
+ "965-T9704D-50-READY-2-RUMBLE-BOXING": {
+  "bytes": 2060320,
+  "servers": [],
+  "windows": []
+ },
+ "966-T9704D-05-READY-2-RUMBLE-BOXING": {
+  "bytes": 2060224,
+  "servers": [],
+  "windows": []
+ },
+ "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+  "bytes": 1935520,
+  "servers": [],
+  "windows": []
+ },
+ "968-T9704N-READY-2-RUMBLE-BOXING": {
+  "bytes": 2051040,
+  "servers": [],
+  "windows": []
+ },
+ "969-T9704N-READY-2-RUMBLE-BOXING": {
+  "bytes": 2060864,
+  "servers": [],
+  "windows": []
+ },
+ "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "bytes": 1412448,
+  "servers": [],
+  "windows": []
+ },
+ "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "bytes": 1412448,
+  "servers": [],
+  "windows": []
+ },
+ "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "bytes": 1412448,
+  "servers": [],
+  "windows": []
+ },
+ "973-HDR-0051-READY-2-RUMBLE-BOXING": {
+  "bytes": 2083808,
+  "servers": [],
+  "windows": []
+ },
+ "978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+  "bytes": 3475492,
+  "servers": [],
+  "windows": []
+ },
+ "979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+  "bytes": 3496068,
+  "servers": [],
+  "windows": []
+ },
+ "980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+  "bytes": 3473732,
+  "servers": [],
+  "windows": []
+ },
+ "981-T40218N-RECORD-OF-LODOSS-WAR": {
+  "bytes": 3473412,
+  "servers": [],
+  "windows": []
+ },
+ "982-T27903M-RECODE-OF-LODOSS-WAR": {
+  "bytes": 3483236,
+  "servers": [],
+  "windows": []
+ },
+ "983-6107816-RECODE-OF-LODOSS-WAR": {
+  "bytes": 2939396,
+  "servers": [],
+  "windows": []
+ },
+ "984-T27903M-RECODE-OF-LODOSS-WAR": {
+  "bytes": 3483108,
+  "servers": [],
+  "windows": []
+ },
+ "987-T15002M-REDLINE-RACER": {
+  "api": "8c08dc98",
+  "api_callers": [
+   {
+    "function": "8c0705c0",
+    "jsr": "8c070602",
+    "r4": "immediate 0",
+    "r5": "literal 8c1aa9e8",
+    "r6": "literal 8c1b6a08",
+    "r7": "immediate 0"
+   }
+  ],
+  "bytes": 901280,
+  "entries": [
+   "8c0a6858"
+  ],
+  "entry_callers": [
+   {
+    "function": "8c09cc80",
+    "jsr": "8c09cd04",
+    "r4": "other 54f1",
+    "r5": "r7",
+    "r6": "other 66f2",
+    "r7": "literal 0000c000"
+   }
+  ],
+  "server_bsr_callers": 27,
+  "server_irq_callers": 1,
+  "server_other_status_callers": 0,
+  "servers": [
+   {
+    "call": "8c09cf08",
+    "consumer": "8c0a6d34",
+    "consumer_hash": "a14822b62bcddc38",
+    "consumer_words": 1,
+    "entry": "8c09ced0",
+    "entry_hash": "3b06f42fa9f94912",
+    "entry_to_call": 56,
+    "gate": "8c0a6cb4",
+    "gate_hash": "9efbc067b9fbcc6c",
+    "gate_minus_slot": -12,
+    "gate_slot": "8c09cfc4",
+    "hash": "40f706c5eaa75263",
+    "ready": "8c0a6d1e",
+    "ready_hash": "b60dd1b4fe78be59",
+    "ready_minus_slot": 16,
+    "ready_slot": "8c09cfe0",
+    "registers": true,
+    "slot": "8c09cfd0",
+    "slot_loads": 1
+   }
+  ],
+  "static": "8c1df378",
+  "static_literals": 1,
+  "windows": [
+   {
+    "after": [
+     "904f",
+     "e500"
+    ],
+    "aligned4": false,
+    "busy": true,
+    "cell": "8c1e046c",
+    "checks": true,
+    "lock": "8c0e972c",
+    "lock_initial": "8c0e9730",
+    "order": "offset-first",
+    "pending_next": true,
+    "routine": "8c0a6ba0",
+    "routine_hash": "4e6fd6ec7d44b475",
+    "submit": "8c0a6c2a",
+    "zero_r5": true
+   }
+  ],
+  "wrapper": "8c09cc80",
+  "wrapper_callers": [
+   {
+    "function": "8c08dc98",
+    "jsr": "8c08dce0",
+    "r4": "other 64f2",
+    "r5": "other 55f1",
+    "r6": "word 04e0",
+    "r7": "unset"
+   }
+  ]
+ },
+ "989-T44303N-REELFISHINGWILD": {
+  "bytes": 1819524,
+  "servers": [],
+  "windows": []
+ }
+}

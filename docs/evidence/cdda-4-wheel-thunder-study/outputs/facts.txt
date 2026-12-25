@@ -1,0 +1,37 @@
+the two versions, word for word: 885038 of 907320 equal, 20683 more differ only by a moved address, 1599 differ
+heap start routine (the second use is never reached)       PAL 8C015D64 used at 8C010B5E 8C011346 | US 8C015D64 used at 8C010B5E 8C011346
+controller set-up routine                                  PAL 8C01B194 used at 8C016084 | US 8C01B17C used at 8C016084
+the SDK's upper controller routine                         PAL 8C0B6CF4 used at 8C01B1AE | US 8C0B6C34 used at 8C01B196
+the heap's initializer                                     PAL 8C0B8170 used at 8C01A9EE | US 8C0B80B0 used at 8C01A9D6
+exit to the console menu                                   PAL 8C0BA630 used at 8C016980 8C01ECAC 8C01EDBC | US 8C0BA570 used at 8C016980 8C01EC88 8C01ED98
+the game's shutdown                                        PAL 8C01128E used at 8C013ED4 8C01445C 8C0145B6 8C0148BC 8C01498E 8C014A04 8C014A20 8C014B08 8C01133A | US 8C01128E used at 8C013ED4 8C01445C 8C0145B6 8C0148BC 8C01498E 8C014A04 8C014A20 8C01133A
+choice of the sound driver                                 PAL 8C095304 used at 8C01BB46 | US 8C095254 used at 8C01BB2E
+sound bank loader                                          PAL 8C01B954 used at 8C01C134 | US 8C01B93C used at 8C01C11C
+CD play call of the disc library                           PAL 8C0B6A64 used at 8C01D092 | US 8C0B69A4 used at 8C01D07A
+movie player                                               PAL 8C01D9F6 used at 8C013EC6 8C014976 | US 8C01D9DE used at 8C013EC6 8C014976
+the controller's receive cell                              PAL 8C186108 used at 8C01B1A2 8C01B1A8 8C01B1C4 | US 8C186048 used at 8C01B18A 8C01B190 8C01B1AC
+the controller's send cell                                 PAL 8C18610C used at 8C01B1AC 8C01B1CA | US 8C18604C used at 8C01B194 8C01B1B2
+pool start less program end                                PAL 00020020 at 8C01AA50, loaded 1 time | US 00020020 at 8C01AA38, loaded 1 time
+pool size plus program end                                 PAL 8CFC7940 at 8C01AA54, loaded 1 time | US 8CFC7940 at 8C01AA3C, loaded 1 time
+words naming the serial port, and their loads:
+  PAL 8C0EFF34=FFE80000(8C0EFE88) 8C0EFF38=FFE80008(8C0EFE8C)
+  US 8C0EFE74=FFE80000(8C0EFDC8) 8C0EFE78=FFE80008(8C0EFDCC)
+disc drive registers (A05F7000 to A05F74FF) whose address the code loads: PAL none | US none
+the console's disc call (word 8C0000BC), loads: PAL 13 | US 13
+files named in the program: 4wtdatas.a, CREDITS.SFD, DRIVERS\MANATEE2.DRV, INTRO.SFD, MidiDa.drv, NONSKIP_NTSC.SFD, NONSKIP_PAL.SFD, audio64.drv
+memory requests whose size is a constant in the program (PAL):
+  VertexBuffer                   1600000 bytes (at 8C016814)
+  TextureWork                      51200 bytes (at 8C016824)
+  Quadtree Vertices Array         196608 bytes (at 8C025E9C)
+  Quadtree Faces Array            393216 bytes (at 8C025EA4)
+  Quadtree Nodes Array            524288 bytes (at 8C025EAC)
+  Quadtree Face Refs Array        400000 bytes (at 8C025EB4)
+  Quadtree IFaceNCache Array       32768 bytes (at 8C025EC0)
+  Tab Matrix                       67200 bytes (at 8C02A590)
+  Tab Blocs Render                856800 bytes (at 8C037684)
+  Tab Blocs Render Data          4200000 bytes (at 8C037694)
+  replay buffers                  460800 bytes (12 of 38400, at 8C02DC54)
+  other start-up blocks           784116 bytes
+  together 9566996 of the pool's 12851296 bytes, 3284300 left; the reader takes 290,816
+discs of the corpus with both an AUDIO64 and a MANATEE2 driver file: 33 of 426: 1216 1217 1236 1237 1314 1393 1398 1399 1400 1432 1433 206 207 226 228 230 232 308 337 340 343 413 415 509 511 670 671 672 673 674 833 913 961
+programs whose last 32,768 bytes open with a boot-sector header: 2: 007 008

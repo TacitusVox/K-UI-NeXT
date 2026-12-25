@@ -1,0 +1,28 @@
+PASS 426 rows in each
+PASS module word 0xf80003ff in both
+PASS rows that differ: 502 753 (want 502 753)
+PASS READY 180 to 182
+   502-HDR-0004-GODZILLA-GENERATIONS
+     base UNSUPPORTED; log: Native reader: SDK not recognized; the stage would stop
+     new  READY driver 5 heap 7/4 exit 21 kind 6 R4 8C3BE060 bytes 12853152 replay True stored False
+     record 1b872102c042b8a9d7529d570b3367b9b948c7f9a7418122163770c548361444
+     log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: start-up call through a wrapper | Native reader: SDK pool 8C3BE080+12853152 ends 32 bytes past main RAM (1.01's last unit)
+PASS 502 UNSUPPORTED in the base
+PASS 502 READY, driver 5, heap 7/4, exit 21, kind 6, replayed, not stored
+PASS 502 record equals the prototype's 1b872102c042b8a9
+PASS 502 the RAM-end line
+PASS 502 the wrapper line, no D2 line
+   753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+     base UNSUPPORTED; log: Native reader: SDK not recognized; the stage would stop
+     new  READY driver 5 heap 7/4 exit 21 kind 6 R4 8C4A2860 bytes 11917216 replay True stored False
+     record 943ba4775eecbf2a30f08648c24d8e13d2a1d96020a4d57efe753e721be17561
+     log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: layout rule D2 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C4A2880+11917216 ends 32 bytes past main RAM (1.01's last unit)
+PASS 753 UNSUPPORTED in the base
+PASS 753 READY, driver 5, heap 7/4, exit 21, kind 6, replayed, not stored
+PASS 753 record equals the prototype's 943ba4775eecbf2a
+PASS 753 the RAM-end line
+PASS 753 the D2 line, no wrapper line
+PASS no other row logs the wrapper line
+PASS the D2 line elsewhere as in the base (family 2: 1218 1219 1220 752 950)
+ALL PASS
+commit 1 -> commit 2, rows that differ: ['753']

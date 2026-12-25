@@ -1,0 +1,4 @@
+$ make test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+rc=0

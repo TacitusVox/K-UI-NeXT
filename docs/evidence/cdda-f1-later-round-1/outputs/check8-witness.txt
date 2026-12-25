@@ -1,0 +1,4 @@
+  File "<scratch>/wt-base/tests/test_games_native_witness.py", line 200, in main
+AssertionError
+  File "<scratch>/wt-c5/tests/test_games_native_witness.py", line 218, in main
+AssertionError

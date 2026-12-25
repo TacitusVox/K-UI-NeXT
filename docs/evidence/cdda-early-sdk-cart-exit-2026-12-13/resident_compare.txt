@@ -1,0 +1,6 @@
+resident-sci.bin: 15868 bytes, sha256 6813659228b2bea109a39d01f2b8e8de80590acd5dea7010210919cec0a147c3
+retail-native-cdda-8f3c7caca525.kui: 366372 bytes, sha256 8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d
+  resident at file offset 0x46420; 0 of 15868 bytes differ
+retail-native-cdda-2e92c839c1aa.kui: 366120 bytes, sha256 2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865
+  resident at file offset 0x46324; 12 of 15868 bytes differ
+  8C007C96-8C007CA1 ('8f3c7caca525' against '2e92c839c1aa')

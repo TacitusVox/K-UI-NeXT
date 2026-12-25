@@ -1,0 +1,5 @@
+rows 426, READY 175
+READY with R4 + R5 = 8D000000: 161 (heap families {1: 82, 3: 41, 5: 38})
+READY whose pool covers 8CE00000-8CF00000: 169
+results: {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 3, 'READY': 175, 'UNSUPPORTED': 189}
+POD SpeedZone (US) 859-T-17713N-POD-SPEEDZONE: heap family 1, pool 8C498580 + 11958912

@@ -1,0 +1,12 @@
+== 1147 8C09EC70
+  literal 8C010384 loaded at 8C0102E0, jsr at 8C0102E2
+== 1322 8C09F190
+  literal 8C010384 loaded at 8C0102E0, jsr at 8C0102E2
+== 1324 8C09F130
+  literal 8C010384 loaded at 8C0102E0, jsr at 8C0102E2
+== 1358 8C10320C
+  literal 8C0BD448 loaded at 8C0BD39C, jsr at 8C0BD39E
+== 1359 8C0F852C
+  literal 8C0BC984 loaded at 8C0BC914, jsr at 8C0BC916
+== 449 8C15D2C8
+  literal 8C010E88 loaded at 8C010DC0, jsr at 8C010DC2

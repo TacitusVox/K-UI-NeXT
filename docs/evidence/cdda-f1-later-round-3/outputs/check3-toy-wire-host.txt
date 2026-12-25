@@ -1,0 +1,12 @@
+# make toy-wire-host-tests (the toy suite's recipe flags with TOY_LATE_ROUTE=1, build/f3-host) at commit 1's sources; then the base 8eec1e9b with the switch off. Lines naming a PASS, the late scenarios, and each failure.
+== this round
+PASS Mode 1 lost-byte fill: 27329 patterns filled exactly, 11 refused; 1 of 8000 clustered patterns knotted
+  the late route bind: waiting, a copy equal to the image bound under the late rule (count 1, state 1), a second fill bound again (count 2); any scratch word, either handler in the common word; ROLES, STUB for each fixed word, COMMON both ways and MARK_LOST write nothing, keep the route's cause and count and record the first refusal; a later good table binds beside it; HALF and OTHER as today with the rule not run; without the record's magic the bind is today's and the region's first words are untouched
+PASS Test 81 card stream: 179994 blocks checked against the card over 527720 overruns; 2598 streams restarted (clean block failing CRC16 31, too many lost bytes 2226); 341 blocks handed on from beside their place, each behind a byte lost between blocks and none after a whole CRC16: 341 with lost bytes listed, 0 with a byte of the CRC16 lost, 0 rebuilt from a CRC16 that fitted (0 of them equal to the card in every byte not listed all the same); all left to the sector check
+test-toy-wire-report: tests/test_toy_wire_report.c:423: format: Assertion `!strncmp(out, "K-UI TOY COMMANDER REPORT\nTEST " TEST_NUMBER "\nBUILD DEADBEEF0123\nHEX / 781250 HZ\n", 69u)' failed.
+make: *** [Makefile.vmu-native-toy-suite:1640: toy-wire-host-tests] Error 134
+== the base 8eec1e9b (TOY_LATE_ROUTE=0)
+PASS Mode 1 lost-byte fill: 27329 patterns filled exactly, 11 refused; 1 of 8000 clustered patterns knotted
+PASS Test 81 card stream: 179994 blocks checked against the card over 527720 overruns; 2598 streams restarted (clean block failing CRC16 31, too many lost bytes 2226); 341 blocks handed on from beside their place, each behind a byte lost between blocks and none after a whole CRC16: 341 with lost bytes listed, 0 with a byte of the CRC16 lost, 0 rebuilt from a CRC16 that fitted (0 of them equal to the card in every byte not listed all the same); all left to the sector check
+test-toy-wire-report: tests/test_toy_wire_report.c:423: format: Assertion `!strncmp(out, "K-UI TOY COMMANDER REPORT\nTEST " TEST_NUMBER "\nBUILD DEADBEEF0123\nHEX / 781250 HZ\n", 69u)' failed.
+make: *** [Makefile.vmu-native-toy-suite:1605: toy-wire-host-tests] Error 134

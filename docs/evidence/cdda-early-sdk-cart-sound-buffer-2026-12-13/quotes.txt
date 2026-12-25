@@ -1,0 +1,84 @@
+quotes.txt: short instruction quotes, CART (U) 1ST_READ.BIN unless named.
+From .deps/sh-elf/bin/sh-elf-objdump -D -b binary -m sh4 -EL
+--adjust-vma=0x8C010000, instruction bytes left out. '!' shows the
+literal a load reads. Only the lines each point needs.
+
+1. The pool: from *(8C11DD04) = 8C366400 plus 32 bytes, up to 8D000000;
+   the initializer returns to 8C01E158, where the stage leases.
+8c01e132  mov.l 0x8c01e200,r2 ! 8c11dd04
+8c01e140  mov.l 0x8c01e204,r1 ! d000000
+8c01e148  mov.l 0x8c01e20c,r2 ! 8c091748
+8c01e14c  sub r0,r5
+8c01e152  add #-32,r5
+8c01e154  jsr @r2
+8c01e156  add #32,r4
+
+2. The vertex buffer: start-up's call (from 8C010744), then in 8C0B4342
+   the flag test, the free of the old buffer and the new request.
+8c010792  mov.w 0x8c010896,r2 ! 4e20
+8c010796  mov.l 0x8c0108a4,r6 ! 61a80
+8c010798  mov.l 0x8c0108a8,r4 ! 7a120
+8c01079a  mov.l 0x8c0108ac,r3 ! 8c0b4342
+8c01079e  jsr @r3
+8c0b4404  mov.l 0x8c0b44b8,r2 ! 8c12f418
+8c0b4408  tst r4,r4
+8c0b440a  bf 0x8c0b444e
+8c0b4416  mov.l 0x8c0b44c0,r1 ! 8c0918a8
+8c0b441c  jsr @r1
+8c0b443e  mov.l 0x8c0b44c8,r2 ! 8c0917f2
+8c0b4440  shll2 r4
+8c0b4442  jsr @r2
+8c0b4444  add r3,r4
+
+3. Main init: syMalloc(0x8E0000); r0 becomes base and cursor, untested.
+8c0101bc  mov.l 0x8c010274,r3 ! 8c0917f6
+8c0101be  mov.l 0x8c010270,r4 ! 8e0000
+8c0101c0  jsr @r3
+8c0101d2  mov.l r0,@r2
+8c0101d4  mov.l r0,@r10
+   The first carve-out: 8C010B38(32, 0x1400) = (0x88 + 0x1400) * 32.
+8c0101e2  mov.l @r10,r3
+8c0101e4  add r0,r3
+8c0101e6  mov.l r3,@r10
+8c010b38  mov.w 0x8c010b9c,r0 ! 88
+8c010b3c  add r5,r0
+8c010b3e  mul.l r4,r0
+8c010b40  sts macl,r0
+
+4. The second carve-out: two buffers of 0xFD20 from the cursor.
+8c056980  mov.l 0x8c056a90,r0 ! fd20
+8c056984  mov.l 0x8c056a94,r4 ! 8c1c5660
+8c05699c  add r0,r3
+8c05699e  mov.l r3,@r4
+
+5. The sound init loads SOUND.BIN (string 8C079648) at the cursor.
+8c0293b8  mov.l 0x8c0294c4,r13 ! 8c1c5660
+8c0293ba  mov.l 0x8c0294c8,r4 ! 8c079648
+8c0293bc  mov.l @r13,r12
+8c0293c0  mov r12,r6
+8c0293c2  jsr @r2
+
+6. The disc library: the DMA read request's alignment test and its call
+   to the builder (the frame's 8C090FB0); the builder masks the buffer
+   with 1FFFFFFF, stores it at block + 8 and sends command 17 (8C0BCA42).
+8c090f4e  mov #31,r3
+8c090f50  tst r6,r3
+8c090f56  mov #-14,r0
+8c090fac  jsr @r1
+8c090fb0  mov r0,r12
+8c0bca10  mov.l 0x8c0bcbe8,r6 ! 1fffffff
+8c0bca24  and r13,r6
+8c0bca28  mov #17,r4
+8c0bca36  mov.l r6,@r5
+8c0bca3e  jsr @r2
+8c0bca42  mov r0,r14
+
+7. Super Speed Racing: the same main init; its cursor is 8C1C53E0.
+8c0101bc  mov.l 0x8c010274,r3 ! 8c091576
+8c0101be  mov.l 0x8c010270,r4 ! 8e0000
+8c0101c0  jsr @r3
+8c0101d2  mov.l r0,@r2
+8c0101d4  mov.l r0,@r10
+8c02936c  mov.l @r13,r12
+8c029370  mov r12,r6
+8c029372  jsr @r2

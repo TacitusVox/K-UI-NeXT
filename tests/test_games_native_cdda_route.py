@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 ENV = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0", "UBSAN_OPTIONS": "halt_on_error=1"}
 GAMES = "0:/KUI/apps/games/"
 CDDA_PATH = GAMES + "retail-native-cdda.kui"
+CART_PATH = GAMES + "retail-native-cdda-cart.kui"
 DUAL_PATH = GAMES + "retail-native-dual.kui"
 STANDALONE_PATH = GAMES + "retail-native-standalone.kui"
 INSTALLED = ROOT / "resources/distribution/apps/games"
@@ -73,6 +74,15 @@ R8 = "This game's program is still too large for the CD music reader." + BOTH
 R9 = "This CD music reader is too old for this game's system library." + BOTH
 R10 = "This game's SDK pool covers its program; no lease for CD music." + BOTH
 R11 = "Only standalone New can take this game, but it has no CD music."
+# The title route (docs/cdda-early-sdk-cart-lease-delivery.md): CART Flag to Flag (U) and Super Speed
+# Racing, by size and CRC32 (include/kui/native_cart_lease.h), take the CART lease reader.
+CART = ("CART Flag to Flag (U)", 1219876, 0xFAB286DD)
+SSR = ("Super Speed Racing", 1219236, 0x0F4FD98F)
+CART_TAKES = "CD music: this program takes the CART lease reader"
+CART_R2 = ("The CART lease reader file is missing or unreadable on this card."
+           " Copy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off")
+CART_R3 = ("The file at the CART lease reader's path is not one K-UI can use."
+           " Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off")
 EARLY_802 = "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
 NO_BINDING_800 = "Experimental CD music: unrecognized native runtime; turn CD music Off to launch"
 UNSUPPORTED_CDDA = "unsupported CDDA profile; supported SCI/native GDI required"
@@ -83,6 +93,14 @@ OFF_POOL_INSTALL = ("This game's memory pool is too small for the Background wor
 OFF_SDK_INSTALL = ("Background loading cannot recognize this game's system library."
                    " Install the standalone New reader, or set Background loading Off")
 STANDALONE_USED = "New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU"
+# Direct start (docs/cdda-f2-handover-spec.md, 5.3 and 5.6 check 2).
+DIRECT_TARGET = "GAME.BIN"
+DIRECT_LINE = "CD music: this disc's launcher is skipped; starting " + DIRECT_TARGET
+DIRECT_NOT_REVIEWED = "CD music: this launcher is not the reviewed one; it starts as it is"
+DIRECT_A = ("CD music starts this disc's game program in place of its launcher; RAM patches cannot follow."
+            " Turn the RAM patches off, or set CD music Off")
+DIRECT_B = "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off"
+RAM_PATCHES_CDDA = "RAM patches require a native game with CD music Off"
 HARNESS = ("CDDA-READER-OPEN ", "ROUTE ", "TRACK03-READS", "STAGED ", "MAP ", "REFUSAL ", "TIMING ", "SEEDED")
 FIRST_LINE = 76 - len("Retail boot: ")
 # The virtual-card code needs these beyond build/games-retail's sources;
@@ -99,21 +117,22 @@ EXTRA_SOURCES = (
     "src/core/smash_phase_trace.c")
 
 
-def run(command):
-    result = subprocess.run([str(part) for part in command], cwd=ROOT, env=ENV, capture_output=True, text=True)
+def run(command, env=None):
+    result = subprocess.run([str(part) for part in command], cwd=ROOT, env=env or ENV, capture_output=True, text=True)
     if result.returncode:
         raise AssertionError(f"{shlex.join(map(str, command))}\n{result.stdout[-6000:]}{result.stderr[-6000:]}")
     return result
 
 
-def build(work):
-    """build/games-retail's own recipe, with the virtual-card code and launch timing."""
+def build(work, direct=False):
+    """build/games-retail's own recipe, with the virtual-card code and launch timing; direct: with
+    K-UI's direct start switch (Makefile.dc) and the test's own row (direct.row) for an authored pair."""
     plan = run(["make", "-n", "-B", "build/games-retail"]).stdout
     commands = [shlex.split(line) for line in plan.splitlines() if "tests/games_retail.c" in line and " -o " in line]
     assert len(commands) == 1
     command = commands[0]
     command[command.index("tests/games_retail.c")] = "tests/test_games_native_cdda_route.c"
-    binary = work / "cdda-route"
+    binary = work / ("cdda-route-direct" if direct else "cdda-route")
     command[command.index("-o") + 1] = str(binary)
     manifest = ROOT / "resources/updater-bindings/native-cdda-manifest.h"
     command += ["-Itests", "-Isrc/apps", "-fno-pie", "-no-pie", "-fno-sanitize-recover=all",
@@ -123,6 +142,8 @@ def build(work):
                 "-DKUI_NATIVE_CACHE_BOOT_ALLOC=route_boot_alloc",
                 "-Wl,--wrap=kui_vmu_native_resolution_cache_build_prefixed"]
     command += [source for source in EXTRA_SOURCES if source not in command]
+    if direct:
+        command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate"]
     run(command)
     return binary
 
@@ -150,6 +171,19 @@ def synthetic_cdda_module():
                b"KUINVM01" + struct.pack("<II", 1, 32) + bytes(16) +                         # v1 mode slot: normal
                template_seed())                                                             # KUINVS01, empty
     return rewrap(synthetic_package(dual=records, native_wide=True), SYNTHETIC_BUILD)       # KUINMP01, 160 slots
+
+
+def synthetic_cart_module():
+    """synthetic_cdda_module with the CART lease reader's two records: the descriptor's 0x37000 lease and
+    its title flag, and the toggle record's 0x37000 lease."""
+    general = synthetic_cdda_module()
+    module = bytearray(general[64:])
+    dual = module.find(struct.pack("<8I", 0x3152444B, 0x4C415544, 1, 32, 1, 2, 0x47000, 0))
+    toggle = module.find(struct.pack("<8I", 0x5649554B, 0x3130544D, 1, 32, 7, 0x47000, 0x30000, 1))
+    assert dual >= 0 and toggle >= 0
+    struct.pack_into("<II", module, dual + 24, 0x37000, 1)
+    struct.pack_into("<I", module, toggle + 20, 0x37000)
+    return rewrap(general[:64] + bytes(module), SYNTHETIC_BUILD)
 
 
 def session_cdda_module():
@@ -419,6 +453,45 @@ def make_disc(folder, executable=None, data_sectors=64, tracks=4, fragmented=Fal
     return size
 
 
+def make_direct_disc(folder, game, launcher_change=False, ip_change=False, entry=True, entry_bytes=None,
+                     game_change=False):
+    """make_disc's fixture with a second root file, GAME.BIN (game, from sector 30), and direct.row: the
+    test's own direct start row for that authored launcher and game pair. The row holds the pair as made;
+    launcher_change, ip_change and game_change then change one byte of the boot file, of the boot sectors
+    (outside the IP fields K-UI reads) or of the game file; entry False leaves GAME.BIN out of the root
+    directory, and entry_bytes gives its directory record another size."""
+    from games_fixture import record, RAW, DATA, SESSION
+    make_disc(folder)
+    track = folder / "track03.bin"
+    raw = bytearray(track.read_bytes())
+    at = lambda lba, offset=0: lba * RAW + 16 + offset
+    first = 30
+    assert len(raw) // RAW >= first + (len(game) + DATA - 1) // DATA
+    for n in range(0, len(game), DATA):
+        chunk = game[n:n + DATA]
+        raw[at(first + n // DATA):at(first + n // DATA) + len(chunk)] = chunk
+    ip = b"".join(bytes(raw[at(n):at(n) + DATA]) for n in range(16))
+    launcher = b"".join(bytes(raw[at(n):at(n) + DATA]) for n in (21, 22))[:4096]
+    assert raw[at(20, 68 + 33):at(20, 68 + 47)] == b"1ST_READ.BIN;1"
+    if entry:
+        entry_record = record(DIRECT_TARGET.encode("ascii") + b";1", SESSION + first,
+                              len(game) if entry_bytes is None else entry_bytes)
+        assert not any(raw[at(20, 116):at(20, 116 + len(entry_record))])
+        raw[at(20, 116):at(20, 116 + len(entry_record))] = entry_record
+    if launcher_change:
+        raw[at(21, 1000)] ^= 0x20
+    if ip_change:
+        assert raw[at(3, 77)] == 0
+        raw[at(3, 77)] ^= 0x01
+    if game_change:
+        raw[at(first, 777)] ^= 0x10
+    track.write_bytes(bytes(raw))
+    (folder / "direct.row").write_text(
+        f"KUI-TEST V1.000 JUE {zlib.crc32(ip):08x} {len(launcher)} {hashlib.sha256(launcher).hexdigest()} "
+        f"{DIRECT_TARGET} {len(game)} {hashlib.sha256(game).hexdigest()}\n", encoding="ascii")
+    return dict(ip_crc=zlib.crc32(ip), launcher=launcher, first=first)
+
+
 def wire_map(payload):
     """The staged launch map (src/core/retail_image.c's KUIRTI03 wire at 0x1000),
     its CRC32 checked: its header, and per track (number, start, end, control,
@@ -505,9 +578,9 @@ class Cards:
         self.binary, self.work, self.kind, self.clean = binary, work, kind, clean
         self.count = 0
 
-    def launches(self, fixture, case, vmu, installs, runs, clean=None, in_turn=False):
+    def launches(self, fixture, case, vmu, installs, runs, clean=None, in_turn=False, env=None):
         """Seed one card; run each (answer, memory, reader) on its own copy of it,
-        or, in_turn, each after the one before on the same copy."""
+        or, in_turn, each after the one before on the same copy (env: the checks' environment)."""
         from test_loader_probe_images import digest
         self.count += 1
         card = self.work / f"{self.kind}-{self.count}.img"
@@ -522,7 +595,7 @@ class Cards:
             out = self.work / f"{self.kind}-{self.count}-{index}"
             out.mkdir()
             before = digest(copy)
-            ran = run([self.binary, copy, fixture, "check", case, answer, memory, f"{reader:x}", out])
+            ran = run([self.binary, copy, fixture, "check", case, answer, memory, f"{reader:x}", out], env)
             results.append(Launch(ran.stdout, out, digest(copy) != before))
             if not in_turn:
                 copy.unlink()
@@ -562,7 +635,7 @@ def payload_accounting(installed, launch):
     assert staged[0x1000:0x1008] != installed[64 + 0x1000:64 + 0x1008]
 
 
-def audit(module_file=None):
+def audit(module_file=None, cart_file=None):
     from test_games_library_images import private_formatter
     from test_games_retail import standalone_package
     from test_loader_probe_images import partition_image
@@ -570,13 +643,19 @@ def audit(module_file=None):
     with tempfile.TemporaryDirectory(prefix="kui-cdda-route-") as folder:
         work = Path(folder)
         binary = build(work)
+        direct_binary = build(work, direct=True)
         module = module_file.read_bytes() if module_file else synthetic_cdda_module()
         build_id, module_crc, module_bytes = identity(module)
         module_line = f"CD music reader {build_id} CRC32 {module_crc:08X} {module_bytes} bytes"
+        cart = cart_file.read_bytes() if cart_file else synthetic_cart_module()
+        cart_build, cart_crc, cart_bytes = identity(cart)
+        cart_line = f"CART lease reader {cart_build} CRC32 {cart_crc:08X} {cart_bytes} bytes"
         # A tail-call proof is admitted by a module with KUIHAP01 (the linked reader has it).
         tail_admitted = module[64 + 0x170:64 + 0x178] == b"KUIHAP01"
         host = {"module": work / "cdda.kui", "standalone": work / "standalone.kui"}
         host["module"].write_bytes(module)
+        host["cart"] = work / "cart.kui"
+        host["cart"].write_bytes(cart)
         host["standalone"].write_bytes(standalone_package("native-dual-standalone-report"))
         unusable = refused_modules(module)
         for name, (data, _) in unusable.items():
@@ -613,6 +692,7 @@ def audit(module_file=None):
             run([formatter, kind, volume])
             partition_image(volume, clean, kind)
             cards = Cards(binary, work, kind, clean)
+            direct_cards = Cards(direct_binary, work, kind + "-direct", clean)
 
             def row(name, launch, **extra):
                 rows.append(dict(filesystem=kind, case=name, prepared=launch.prepared,
@@ -742,6 +822,59 @@ def audit(module_file=None):
                 assert bad.opened(CDDA_PATH) == 1 and not bad.route["builds"] and not bad.opened(DUAL_PATH)
                 row(name, bad)
 
+            # The title route: both programs take the CART lease reader; every near miss, setting and
+            # file that is not it keeps today's route or is refused with the file named.
+            both = [(CDDA_PATH, host["module"]), (CART_PATH, host["cart"])]
+            for title, size, crc in (CART, SSR):
+                game, _ = fixture("title " + title, executable=forged_executable(size, crc, 53))
+                [taken] = cards.launches(game, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                assert taken.prepared and not taken.refusal, taken.stdout[-4000:]
+                assert taken.staged == dict(build=cart_build, crc32=cart_crc, payload=cart_bytes)
+                assert taken.descriptors.groups() == ("0", "0", "0") and "STAGED title=1" in taken.stdout
+                payload_accounting(cart, taken)
+                assert taken.opened(CART_PATH) == 1 and not taken.opened(CDDA_PATH) and not taken.opened(DUAL_PATH)
+                assert CART_TAKES in taken.log and TAKES not in taken.log
+                assert taken.before("Retail boot prepared: ") == cart_line
+                assert taken.map["reader"] == NEW_X and taken.map["boot_bytes"] == size and taken.map["boot_crc"] == crc
+                assert taken.timing["source_module_path"] == CART_PATH and taken.report["package"] == "/kui/apps/games/retail-native-cdda-cart.kui"
+                row(f"TITLE {title}: the CART lease reader", taken, module=cart_build, staged_mode=7)
+            # Near misses: the CD music reader as today.
+            for name, size, crc in (("one-bit CRC change", CART[1], CART[2] ^ 1),
+                                    ("the right CRC with the wrong size", CART[1] + 4, CART[2])):
+                game, _ = fixture("title " + name, executable=forged_executable(size, crc, 59))
+                [kept] = cards.launches(game, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                assert kept.prepared and kept.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+                assert kept.opened(CDDA_PATH) == 1 and not kept.opened(CART_PATH)
+                assert TAKES in kept.log and CART_TAKES not in kept.log and kept.before("Retail boot prepared: ") == module_line
+                row(f"TITLE near miss, {name}: the CD music reader", kept, module=build_id)
+            cart_game, _ = fixture("title " + CART[0], executable=forged_executable(CART[1], CART[2], 53))
+            # Virtual VMU On: R1, neither file opened.
+            [vmu_on] = cards.launches(cart_game, "cdda-reader", "on", both, [("ready", "whole", CDDA | NEW_X)])
+            refused(vmu_on, R1)
+            assert not vmu_on.opened(CART_PATH) and not vmu_on.opened(CDDA_PATH)
+            row("TITLE Virtual VMU On", vmu_on, module_opened=False)
+            # The title file missing; a file at its path without the title flag (the CD music reader's).
+            for name, installs, expected in (("missing", [(CDDA_PATH, host["module"])], CART_R2),
+                                             ("without the title flag", [(CDDA_PATH, host["module"]),
+                                                                         (CART_PATH, host["module"])], CART_R3)):
+                [bad] = cards.launches(cart_game, "cdda-reader", "off", installs, [("ready", "whole", CDDA | NEW_X)])
+                refused(bad, expected, admitted=False, module_line=cart_line)
+                assert not bad.opened(CDDA_PATH) and not bad.route["builds"]
+                row(f"TITLE file {name}", bad)
+            # The CD music reader's path offered the title-flagged module: R3.
+            [flagged] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host["cart"])],
+                                       [("ready", "whole", CDDA | NEW_X)])
+            refused(flagged, R3, admitted=False, module_line=module_line)
+            assert flagged.opened(CDDA_PATH) == 1 and not flagged.opened(CART_PATH)
+            row("TITLE-flagged module at the CD music reader's path", flagged)
+            # CD music Off: the combined module as today; the title file is not opened.
+            [music_off] = cards.launches(cart_game, "cdda-reader", "off",
+                                         both + [(DUAL_PATH, host["module"])], [("ready", "whole", NEW_X)])
+            assert music_off.prepared and music_off.opened(DUAL_PATH) == 1
+            assert not music_off.opened(CART_PATH) and not music_off.opened(CDDA_PATH) and CART_TAKES not in music_off.log
+            assert music_off.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+            row("TITLE program, CD music Off: the combined module", music_off)
+
             # The CD music reader's own check: R6-R10 name both settings; none falls back.
             checks = [("R6 pool too small", "small", "whole", R6), ("R7 SDK unresolved, no family", "unresolved", "whole", R7),
                       ("R7 program too large, no Maple witness", "unresolved", "large", R7),
@@ -759,6 +892,16 @@ def audit(module_file=None):
                 assert check.timing and check.timing["state"] == "preparation failed"
                 assert expected[FIRST_LINE] == " " and expected[FIRST_LINE - 1] == "."
                 row(name, check, executable_sector_reads=[1])
+            # A program that does not fit at first: the launch's memory release
+            # (K-UI's menu songs) runs once, and the whole-program check then
+            # runs as with room to spare (docs/cdda-ab-r3-port.md).
+            [freed] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host["module"]),
+                                     (STANDALONE_PATH, host["standalone"])], [("unresolved", "freed", CDDA | NEW_X)])
+            refused(freed, R7, admitted=True, module_line=module_line)
+            assert freed.route["released"] == 1 and freed.route["refused-allocations"] == 1, freed.route
+            assert freed.route["family"] == 1 and freed.route["builds"] == 1 and not freed.route["piece-passes"], freed.route
+            assert any("does not fit; freeing the menu music" in line for line in freed.log), freed.log
+            row("R7 program held after the memory release", freed, executable_sector_reads=[1])
             witness, _ = fixture("witness", witness=True)
             [unchecked] = cards.launches(witness, "cdda-reader", "off", [(CDDA_PATH, host["module"])],
                                          [("unresolved", "large", CDDA | NEW_X)])
@@ -924,6 +1067,133 @@ def audit(module_file=None):
                         outcome=outcome, same_as_0x800=True, cd_music_reader_opened=False,
                         executable_sector_reads={"0x800": reads[0], "0x801": reads[1]})
 
+            # Direct start (docs/cdda-f2-handover-spec.md, 5.6 check 2): the disc has a second root file,
+            # GAME.BIN, and the test its own row for that authored launcher and game pair. direct_cards is
+            # K-UI's launcher with the switch at 1; cards, the same code with it at 0 (today's).
+            game = bytes((n * 89 + (n >> 9) * 7 + 31) & 255 for n in range(6001))
+            direct_fixtures = {}
+
+            def direct_fixture(name, **options):
+                if name not in direct_fixtures:
+                    path = work / f"fixture-direct-{name}"
+                    direct_fixtures[name] = (path, make_direct_disc(path, game, **options))
+                return direct_fixtures[name]
+
+            both = [(CDDA_PATH, host["module"]), (DUAL_PATH, host["module"])]
+            direct_disc, made = direct_fixture("pair")
+            launcher_crc = zlib.crc32(made["launcher"])
+            first = made["first"]
+
+            # On, New (X), Virtual VMU Off: the game file is the program read, checked and named.
+            [started] = direct_cards.launches(direct_disc, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            assert started.prepared and not started.refusal and DIRECT_LINE in started.log, started.stdout[-4000:]
+            assert started.log.index(TAKES) < started.log.index(DIRECT_LINE) < started.log.index(module_line)
+            assert started.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+            payload_accounting(module, started)
+            assert started.map["boot_lba"] == 45000 + first and started.map["boot_bytes"] == len(game)
+            assert started.map["boot_crc"] == zlib.crc32(game) and started.map["ip_crc"] == made["ip_crc"]
+            assert started.map["reader"] == NEW_X
+            assert (started.report["bootfile"], started.report["source executable bytes"],
+                    started.report["source executable crc32"]) == (DIRECT_TARGET, str(len(game)), f"{zlib.crc32(game):08X}")
+            assert started.report["ip crc32"] == f"{made['ip_crc']:08X}"
+            assert started.route["builds"] == 1 and started.route["source-passes"] == 1
+            assert started.route["direct-candidates"] >= 1
+            # The launcher is hashed once (step 1); the game once, by the launch check's read.
+            assert exec_reads(started, 4096) == [1] and exec_reads(started, len(game), first) == [1]
+            row("DIRECT START 0x801 Virtual VMU Off: the game file is the boot program", started,
+                logged=DIRECT_LINE, map_boot_bytes=started.map["boot_bytes"], report_bootfile=DIRECT_TARGET,
+                executable_sector_reads={"launcher": [1], "game": [1]})
+
+            def same_as_today(new, old):
+                """The switch at 1 against 0: the same result, log, reads and staged bytes."""
+                assert (new.prepared, new.refusal, new.writes > 0) == (old.prepared, old.refusal, old.writes > 0)
+                assert new.log == old.log and new.reads == old.reads, (new.log, old.log)
+                assert new.payload == old.payload and new.map == old.map and new.map_tracks == old.map_tracks
+                assert {path for _, path in new.opens} == {path for _, path in old.opens}
+                assert DIRECT_LINE not in new.log and DIRECT_NOT_REVIEWED not in new.log
+
+            # CD music Off, Virtual VMU On, and Background loading other than New (X): today's reads and
+            # result; the candidate is not asked, so the boot file is not hashed.
+            for label, vmu, reader in (("CD music Off, New (X)", "off", NEW_X),
+                                       ("Virtual VMU On", "on", CDDA | NEW_X),
+                                       ("Background loading Legacy (Y)", "off", CDDA | LEGACY_Y),
+                                       ("Background loading Off (Standard)", "off", CDDA)):
+                [new] = direct_cards.launches(direct_disc, "cdda-reader", vmu, both, [("ready", "whole", reader)])
+                [old] = cards.launches(direct_disc, "cdda-reader", vmu, both, [("ready", "whole", reader)])
+                same_as_today(new, old)
+                assert new.route["direct-candidates"] == 0
+                if new.prepared:
+                    assert new.map["boot_bytes"] == 4096 and new.map["boot_lba"] == 45000 + 21
+                row(f"DIRECT START not allowed: {label}", new, same_as_switch_0=True,
+                    outcome="prepared with the launcher" if new.prepared else (new.refusal or "early refusal"))
+
+            # The switch at 0: the launcher starts, as today.
+            [off_switch] = cards.launches(direct_disc, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            assert off_switch.prepared and DIRECT_LINE not in off_switch.log and DIRECT_NOT_REVIEWED not in off_switch.log
+            assert off_switch.map["boot_bytes"] == 4096 and off_switch.map["boot_crc"] == launcher_crc
+            assert off_switch.map["boot_lba"] == 45000 + 21 and off_switch.report["bootfile"] == "1ST_READ.BIN"
+            assert exec_reads(off_switch, 4096) == [1] and exec_reads(off_switch, len(game), first) == [0]
+            row("DIRECT START switch 0: the launcher starts as today", off_switch, map_boot_bytes=4096)
+
+            # A boot file with one changed byte, and other boot sectors: the launcher starts as today, with
+            # step 2's line; the only other difference is the one more read of the boot file.
+            for name, options in (("launcher", dict(launcher_change=True)), ("boot sectors", dict(ip_change=True))):
+                changed, _ = direct_fixture(name, **options)
+                [new] = direct_cards.launches(changed, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                [old] = cards.launches(changed, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                assert new.prepared and old.prepared and DIRECT_NOT_REVIEWED in new.log and DIRECT_LINE not in new.log
+                assert [line for line in new.log if line != DIRECT_NOT_REVIEWED] == old.log
+                assert new.payload == old.payload and new.map == old.map and new.map["boot_bytes"] == 4096
+                assert exec_reads(new, 4096) == [2] and exec_reads(old, 4096) == [1]
+                assert exec_reads(new, len(game), first) == [0]
+                row(f"DIRECT START {name} not the row's: the launcher starts", new, logged=DIRECT_NOT_REVIEWED,
+                    staged_equal_to_switch_0=True, launcher_sector_reads={"switch 1": [2], "switch 0": [1]})
+
+            # The game file absent, or of another size: text B, the card byte for byte.
+            for name, options in (("absent", dict(entry=False)), ("larger", dict(entry_bytes=len(game) + 2048)),
+                                  ("smaller", dict(entry_bytes=len(game) - 1))):
+                missing, _ = direct_fixture(name, **options)
+                [refusal] = direct_cards.launches(missing, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                refused(refusal, DIRECT_B)
+                assert not refusal.route["builds"] and exec_reads(refusal, 4096) == [1]
+                assert any(line.startswith("CD music: " + DIRECT_TARGET) for line in refusal.log), refusal.log
+                row(f"DIRECT START game file {name}: text B", refusal)
+
+            # The game file with one changed byte: text B after the launch check's read; nothing starts.
+            # The launch check may store its record for that other program.
+            other, _ = direct_fixture("game", game_change=True)
+            [refusal] = direct_cards.launches(other, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            assert not refusal.prepared and refusal.refusal == DIRECT_B and refusal.said() == DIRECT_B
+            assert not refusal.payload and not refusal.reports
+            assert refusal.route["builds"] == 1 and exec_reads(refusal, len(game), first) == [1]
+            assert all(path.startswith("0:/KUI/GMCACHE/") for mode, path in refusal.opens if mode == "write")
+            assert f"CD music: {DIRECT_TARGET} is not the reviewed program" in refusal.log
+            row("DIRECT START game file with one changed byte: text B after the launch check", refusal,
+                gmcache_writes=len([1 for mode, _ in refusal.opens if mode == "write"]))
+
+            # RAM patches on. The spec expects text A (step 3). Today's earlier rule refuses RAM patches with
+            # CD music On before any disc read, so step 3 is not reached: the result is that rule's, the same
+            # with the switch at 0.
+            patched_env = {**ENV, "CDDA_ROUTE_RAM_PATCH": "1"}
+            [new] = direct_cards.launches(direct_disc, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)],
+                                          env=patched_env)
+            [old] = cards.launches(direct_disc, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)],
+                                   env=patched_env)
+            same_as_today(new, old)
+            assert not new.prepared and RAM_PATCHES_CDDA in new.log and new.refusal == "" and not new.opens
+            assert new.route["direct-candidates"] == 0 and DIRECT_A not in new.log
+            row("DIRECT START RAM patches on: refused by today's earlier rule (text A not reached)", new,
+                logged=RAM_PATCHES_CDDA, spec_expected="text A")
+
+            # A disc that is no candidate: exactly today's card reads.
+            [new] = direct_cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            [old] = cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            same_as_today(new, old)
+            assert new.prepared and new.route["direct-candidates"] >= 1
+            row("DIRECT START no candidate: today's reads", new, same_as_switch_0=True)
+            for path, _ in direct_fixtures.values():
+                shutil.rmtree(path)
+
             # The owner's layouts bind the exact adapter; without its file, the checked one.
             large = large_card(work, kind, 1536)
             for title, size, crc, compat in (TOY, MDK2):
@@ -970,6 +1240,9 @@ def audit(module_file=None):
                 module=dict(source=str(module_file) if module_file else "synthetic", build=build_id,
                             payload_crc32=f"{module_crc:08X}", payload_bytes=module_bytes,
                             sha256=hashlib.sha256(module).hexdigest()),
+                cart_module=dict(source=str(cart_file) if cart_file else "synthetic", build=cart_build,
+                                 payload_crc32=f"{cart_crc:08X}", payload_bytes=cart_bytes,
+                                 sha256=hashlib.sha256(cart).hexdigest()),
                 adapters={name: dict(build=value[0], payload_crc32=f"{value[1]:08X}", payload_bytes=value[2],
                                      sha256=hashlib.sha256((INSTALLED / name).read_bytes()).hexdigest())
                           for name, value in adapters.items()},
@@ -987,8 +1260,11 @@ def audit(module_file=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--module", type=Path, help="the actual packaged CD music reader (retail-native-cdda.kui)")
+    parser.add_argument("--cart-module", type=Path,
+                        help="the actual packaged CART lease reader (retail-native-cdda-cart.kui)")
     args = parser.parse_args()
-    report = audit(args.module.resolve() if args.module else None)
+    report = audit(args.module.resolve() if args.module else None,
+                   args.cart_module.resolve() if args.cart_module else None)
     print(json.dumps(report, indent=2))
     print(f"PASS CD music reader routes: {len(report['cases'])} cases on FAT32 and exFAT; "
           "0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's "

@@ -1,0 +1,11 @@
+The owner's message with STREAM.TXT, 11 December 2026 (CST), verbatim:
+
+"Yeah, two runs were just fine. Not sure what's going on. The first time
+it crashed was actually after the loading screen to the main menu.
+Unable to replicate the crash. You tell me what you want to do here"
+
+This corrects the earlier "Just after Bootstrap 2": the stop came after
+the game's loading screen, on the way to its main menu.
+The same report file as before, with two more slots (003 and 004), both
+Sega Extreme Sports on the new reader. The CONTROL reader and CD music
+Off were not run.

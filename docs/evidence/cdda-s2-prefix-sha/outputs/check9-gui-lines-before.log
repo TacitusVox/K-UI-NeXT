@@ -1,0 +1,20 @@
+# check 9: python3 tools/check_gui_lines.py before the build, in the clean checkout at commit 2 (2fba4079), 15 December 2026
+ok    main                                 12bda8fa3a1c contained
+MISS  claude/hopeful-franklin-iw92h9       98cae0f32061 AGENTS.md: one launch per game (owner, 15 Dec); S1 Part A run order
+docs  claude/hopeful-franklin-iw92h9       334c385bc9ac S1 run Part A: baseline timings from the owner's four videos (one launch per gam
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+FAIL  claude/hopeful-franklin-iw92h9: 1 commit(s) with code this build lacks; merge origin/claude/hopeful-franklin-iw92h9 first (regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains)
+FAIL K-UI build 2fba4079dd2e lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI
+rc 1
+
+# The line named: origin/claude/hopeful-franklin-iw92h9 at 98cae0f3 (+2 commits over 50a47102). Files it changes:
+   AGENTS.md                                          |  5 ++
+   .../console-2026-12-14-baseline/README.md          | 64 ++++++++++++++++++++++
+   2 files changed, 69 insertions(+)
+# No source, build or reader input: merged as 5e555cf7 (git merge); reader-inputs record still matches: yes
+# python3 tools/check_gui_lines.py at 5e555cf7:
+ok    main                                 12bda8fa3a1c contained
+ok    claude/hopeful-franklin-iw92h9       98cae0f32061 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 5e555cf70a86 contains every active line of docs/gui-lines.json
+rc 0

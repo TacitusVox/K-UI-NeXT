@@ -47,6 +47,9 @@ struct kui_theme_settings {
     char splash_id[KUI_THEME_ID_BYTES], header_id[KUI_THEME_ID_BYTES], background_id[KUI_THEME_ID_BYTES];
     uint32_t override_mask;
     struct kui_theme_palette palette;
+    /* The order is part of the settings record. Zero retains the defaults. */
+    unsigned music_collection; /* NeXT, Classic, All */
+    unsigned music_mode;       /* Sequential, Shuffle, Repeat one */
 };
 struct kui_theme_catalog {
     struct kui_theme_definition themes[KUI_THEME_CATALOG_MAX];

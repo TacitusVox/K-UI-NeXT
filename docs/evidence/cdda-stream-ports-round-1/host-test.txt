@@ -1,0 +1,43 @@
+At fbdac344.
+$ make test-game-port-split
+python3 tests/test_game_port_split.py
+table and meaning: 7 rows, as section 3
+synthetic Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+synthetic: 7 rows matched, applied and refused as specified
+originals not supplied: synthetic cases only
+game port split: ok
+test_game_port_split: ok (synthetic only)
+rc=0
+
+$ python3 -I tests/test_game_port_split.py GAMES/<slug>/{1ST_READ.BIN,IP.BIN} x7   (GAMES = the session bundle cdaudio-20nov/games; slugs in order:
+   095-T41202M-BOKU-NO-TENNIS-JINSEI 160-T44903D-50-COASTER-WORKS 161-T15128N-COASTER-WORKS 607-T41201M-JETCOASTER-DREAM2 063-T38702M-BAKURETSUMUTEKI-BANGAIOH 066-T7011D-50-BANGAI-O 067-T40217N-BANGAI-O)
+table and meaning: 7 rows, as section 3
+synthetic Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+synthetic: 7 rows matched, applied and refused as specified
+original T41202M    V1.005 J: SHA-256 a029c1281c55d11c..., CRC-32 95b30df7, 3 edits from 003ea2, the call reads D28C E53E E602 420B E400; applied and refused as specified
+original T44903D 50 V1.002 E: SHA-256 edfdc360bda334be..., CRC-32 08724eb5, 3 edits from 010bc6, the call reads D264 E53E E602 420B E400; applied and refused as specified
+original T15128N    V1.002 U: SHA-256 3f88677f5add4044..., CRC-32 dd2a8b75, 3 edits from 01066a, the call reads D264 E53E E602 420B E400; applied and refused as specified
+original T41201M    V1.003 J: SHA-256 461e34e7ce83593c..., CRC-32 9cae595a, 3 edits from 016862, the call reads D264 E53E E602 420B E400; applied and refused as specified
+original T38702M    V1.003 J: SHA-256 22463e951e824e90..., CRC-32 971d106c, 6 edits from 04055c, the call reads D22A E53E E602 420B E400; applied and refused as specified
+original T7011D  50 V1.001 E: SHA-256 299282200c2558be..., CRC-32 c987ea8c, 6 edits from 0415f0, the call reads D22A E53E E602 420B E400; applied and refused as specified
+original T40217N    V1.001 U: SHA-256 8e0dbca43f5e68c2..., CRC-32 9afc1e31, 6 edits from 041430, the call reads D22A E53E E602 420B E400; applied and refused as specified
+original Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+game port split: ok
+test_game_port_split: ok
+rc=0
+
+Inputs (full SHA-256; the owner's files, read in place, not copied):
+  095-T41202M-BOKU-NO-TENNIS-JINSEI/1ST_READ.BIN 1492928 a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08
+  095-T41202M-BOKU-NO-TENNIS-JINSEI/IP.BIN 32768 6e9b5e7d82582eecf53be200cce2da93c78b1162d0d793ef5284100166b9dd3f
+  160-T44903D-50-COASTER-WORKS/1ST_READ.BIN 1135424 edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec
+  160-T44903D-50-COASTER-WORKS/IP.BIN 32768 9890bdca08f1f12bc6ffaa83ada8e2e73c1e381d54b7e82f19f6554e9ac51788
+  161-T15128N-COASTER-WORKS/1ST_READ.BIN 1028672 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09
+  161-T15128N-COASTER-WORKS/IP.BIN 32768 45f1843dbb957f926d8ffd55c0d446322e7e218d21f5e5af0bcbf827f0704cd4
+  607-T41201M-JETCOASTER-DREAM2/1ST_READ.BIN 2162400 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad
+  607-T41201M-JETCOASTER-DREAM2/IP.BIN 32768 e55e836ad686b9a4af093c98ac32d974cb99bbb90b516e46c41dd61c8b9c067f
+  063-T38702M-BAKURETSUMUTEKI-BANGAIOH/1ST_READ.BIN 559616 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140
+  063-T38702M-BAKURETSUMUTEKI-BANGAIOH/IP.BIN 32768 ace78e7e68642142bf41d47a5c131c98cd452b180e7d77b5ed7b94a537c1fe11
+  066-T7011D-50-BANGAI-O/1ST_READ.BIN 564160 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715
+  066-T7011D-50-BANGAI-O/IP.BIN 32768 0716f0d8ee4515b0117f7e09f629282e04e6caef440f6e24702bc7a5682cd477
+  067-T40217N-BANGAI-O/1ST_READ.BIN 564160 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459
+  067-T40217N-BANGAI-O/IP.BIN 32768 74b8276d134c057fb2c7dc48bb797af683530d555cc2b8a9788b042b7d5018e7

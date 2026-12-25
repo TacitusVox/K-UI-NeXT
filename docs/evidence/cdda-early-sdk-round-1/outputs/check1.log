@@ -1,0 +1,66 @@
+1
+426 programs
+426 programs
+426 programs
+426 programs
+1230-6107181-STAR-GLADIATOR-2 {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+1231-T1204M-STAR-GLADIATOR-2 {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+1280-HDR-0013-SUPER-SPEED-RACING {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+1443-T40504D-50-WETRIXPLUS {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+1444-T8111N-WETRIXPLUS {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+455-MK-51007-CART-RACING {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+890-T7005D-50-PLASMA-SWORD {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+891-T1207N-PLASMA-SWORD {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU {"header":true,"sealed":true,"codec":true,"family":4,"family_valid":false,"schema":false,"decode":false}
+off    against base: 426 of 426 rows equal (every field, record digest included)
+nobit  against base: 426 of 426 rows equal (every field, record digest included)
+on     against base: 413 of 426 rows equal; 13 differ
+pd 1.09 and 1.09a programs (driver.json): 31
+gain an admitted record with the flag: 7
+  1280-HDR-0013-SUPER-SPEED-RACING     pd109 True, exit family 7, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  1443-T40504D-50-WETRIXPLUS           pd109 True, exit family 7, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  1444-T8111N-WETRIXPLUS               pd109 True, exit family 7, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  235-T15112N-DEMOLITION-RACER-NO-EXIT pd109 True, exit family 10, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  455-MK-51007-CART-RACING             pd109 True, exit family 7, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBO pd109 True, exit family 7, proof False, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK pd109 True, exit family 8, proof True, replay True, encode True, placed True; old decoder: family 4, family_valid False, schema False, decode False
+the gain is exactly the spec's seven: False
+rows that differ and gain nothing: 6 ['1230-6107181-STAR-GLADIATOR-2', '1231-T1204M-STAR-GLADIATOR-2', '890-T7005D-50-PLASMA-SWORD', '891-T1207N-PLASMA-SWORD', '922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN', '924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU']
+  1230-6107181-STAR-GLADIATOR-2: {'data_words': (None, 0), 'digest': (None, '2988962ef2393232613baf321339e97555d0aed49bafc9552e3595b8e01393e2'), 'encode': (None, True), 'exit_entries': (None, [2358011128, 2358011136, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 9513816), 'meets_stage': (None, False), 'overlap': (None, True), 'placed': (None, False), 'pool': (None, 2357219008), 'pool_bytes': (None, 8368448), 'proof': (None, False), 'record': (False, True), 'record_call': (None, [2357603644, 2357603656, 2357603660]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, False)}
+  1231-T1204M-STAR-GLADIATOR-2: {'data_words': (None, 0), 'digest': (None, '1029ff7e0bc59e0c0c202343154a19575e40c6ca15f5dd305dd32d5dbef9d5ac'), 'encode': (None, True), 'exit_entries': (None, [2358011384, 2358011392, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 9514072), 'meets_stage': (None, False), 'overlap': (None, True), 'placed': (None, False), 'pool': (None, 2357219008), 'pool_bytes': (None, 8368448), 'proof': (None, False), 'record': (False, True), 'record_call': (None, [2357603612, 2357603624, 2357603628]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, False)}
+  890-T7005D-50-PLASMA-SWORD: {'data_words': (None, 0), 'digest': (None, 'a14ec91194041e086b582fe7bd9d35870e0f64e2f42df89cb6c50d73008107ca'), 'encode': (None, True), 'exit_entries': (None, [2358016056, 2358016064, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 9518936), 'meets_stage': (None, False), 'overlap': (None, True), 'placed': (None, False), 'pool': (None, 2357220736), 'pool_bytes': (None, 8366720), 'proof': (None, False), 'record': (False, True), 'record_call': (None, [2357605916, 2357605928, 2357605932]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, False)}
+  891-T1207N-PLASMA-SWORD: {'data_words': (None, 0), 'digest': (None, 'a5b5409636a03e79ef16c6c777af7a4fa7f737f6c7f2a77518db7b5112ae1aee'), 'encode': (None, True), 'exit_entries': (None, [2358011416, 2358011424, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 9514104), 'meets_stage': (None, False), 'overlap': (None, True), 'placed': (None, False), 'pool': (None, 2357218976), 'pool_bytes': (None, 8368480), 'proof': (None, False), 'record': (False, True), 'record_call': (None, [2357603580, 2357603592, 2357603596]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, False)}
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN: {'data_words': (None, 0), 'digest': (None, 'a44c0831daf35b7cb4afb2b7f5c314e042f8b87850ba30b97c1256ffdcdb5967'), 'encode': (None, True), 'exit_entries': (None, [2349006656, 2349006664, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 728288), 'meets_stage': (None, False), 'overlap': (None, False), 'placed': (None, True), 'pool': (None, 2365063168), 'pool_bytes': (None, 524288), 'proof': (None, True), 'record': (False, True), 'record_call': (None, [2348876430, 2348876436, 2348876440]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, True)}
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU: {'data_words': (None, 0), 'digest': (None, '94eb099c4ed881380d8bcc2c02c3af1f84327e3b48533435bbea12a9a6846d02'), 'encode': (None, True), 'exit_entries': (None, [2349007040, 2349007048, 0, 0]), 'exit_family': (None, 7), 'image_bytes': (None, 728672), 'meets_stage': (None, False), 'overlap': (None, False), 'placed': (None, True), 'pool': (None, 2365063168), 'pool_bytes': (None, 524288), 'proof': (None, False), 'record': (False, True), 'record_call': (None, [2348876450, 2348876456, 2348876460]), 'record_heap': (None, 3), 'replay': (None, True), 'small': (None, True)}
+old decoder over every written record: decode refused 13 of 13; refused at schema() with the family check false: 13
+the other 24 pd 1.09 programs: this run's refusal against landing.json's
+  032-T9502M-AIRFORCE-DELTA            now E, landing E
+  033-T9501N-AIRFORCE-DELTA            now E, landing E
+  1146-6107134-SHUTOKOU-BATTLE         now E, landing E
+  1230-6107181-STAR-GLADIATOR-2        now C, landing C
+  1231-T1204M-STAR-GLADIATOR-2         now C, landing C
+  1289-T36808D-03-SYDNEY-2000-THE-OFFI now B, landing B
+  1290-T36808D-05-SYDNEY-2000-THE-OFFI now B, landing B
+  1291-T36808D-09-SYDNEY-2000-THE-OFFI now B, landing B
+  1292-T36808D-18-SYDNEY-2000-THE-OFFI now B, landing B
+  1293-T36808D-13-SYDNEY-2000-THE-OFFI now B, landing B
+  1294-T1237M-SYDNEY2000               now B, landing B
+  1295-T36808D-06-SYDNEY-2000-THE-OFFI now B, landing B
+  1296-T36808N-SYDNEY-2000             now B, landing B
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSE now E, landing E
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER now E, landing E
+  220-T9501N-50-DEADLY-SKIES           now E, landing E
+  243-T37001M-MY-TRACKMAN              now E, landing E
+  573-T-9702N-HYDRO-THUNDER            now E, landing E
+  890-T7005D-50-PLASMA-SWORD           now C, landing C
+  891-T1207N-PLASMA-SWORD              now C, landing C
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU now C, landing C
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBO now C, landing C
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK now B, landing B
+  987-T15002M-REDLINE-RACER            now E, landing E
+counts now: A 0, B 9, C 6, D 0, E 9
+rc=0

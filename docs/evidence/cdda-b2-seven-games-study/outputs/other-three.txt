@@ -1,0 +1,28 @@
+== admit
+778-T9713D-NBA-HOOPZ	layout=no rule=0
+  SDK heap answer 0 (1 found, 0 none, -2 more than one)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+779-T9709N-NBA-HOOPZ	layout=no rule=0
+  SDK heap answer 0 (1 found, 0 none, -2 more than one)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+983-6107816-RECODE-OF-LODOSS-WAR	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C225420 slot 8C0106F8 allocate 8C225502 release 8C2255D0 | start-up call proved yes at 8C010668 (load 8C010660)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+== admit_trial
+778-T9713D-NBA-HOOPZ	layout=yes rule=15 version=2 form=0 root=8C0584A2 rx=AC0FFD60 tx=AC10BD80
+  SDK heap answer 0 (1 found, 0 none, -2 more than one)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+779-T9709N-NBA-HOOPZ	layout=yes rule=15 version=2 form=0 root=8C0584A2 rx=AC0FA3E0 tx=AC106400
+  SDK heap answer 0 (1 found, 0 none, -2 more than one)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+983-6107816-RECODE-OF-LODOSS-WAR	layout=yes rule=14 version=1 form=0 root=8C013DF2 rx=AC318160 tx=AC324180
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C225420 slot 8C0106F8 allocate 8C225502 release 8C2255D0 | start-up call proved yes at 8C010668 (load 8C010660)
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: A RECORD, layout rule 14, exits family 4 count 2, through the proof pass no, encoded yes

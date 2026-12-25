@@ -1,0 +1,30 @@
+refs.txt: where CART (U) names its pool routines and the vertex buffer's flag.
+From python3 -I docs/evidence/cdda-early-sdk-cart-exit-2026-12-13/refs.py <1ST_READ.BIN> <addresses>,
+plus every bsr/bra to them in the disassembly.
+8C0917F6 allocate; 8C0917F2 its stub; 8C0918A8 free; 8C091A5C calloc;
+8C091942 realloc; 8C0B3B3C the flag's setter; 8C12F418 the flag.
+
+8C0917F6: literal words at 8C010274
+    load at 8C0101BC into r3
+    bra at 8C0917F2
+    bsr at 8C091A82
+8C0917F2: literal words at 8C0B44C8
+    load at 8C0B443E into r2
+8C0918A8: literal words at 8C0B44C0 8C0B48F8
+    bra at 8C09177A
+    bsr at 8C091982
+    load at 8C0B4416 into r1
+    load at 8C0B4840 into r3
+8C091A5C: literal words at none
+8C091942: literal words at none
+8C0B3B3C: literal words at none
+8C12F418: literal words at 8C0B3C1C 8C0B44B8 8C0B48EC
+    load at 8C0B3B3E into r3
+    load at 8C0B4404 into r2
+    load at 8C0B4832 into r3
+
+Which routine holds each use:
+  8C0101BC main init (the arena); 8C091A82 calloc (no references);
+  8C0B443E 8C0B4342 (the vertex buffer); 8C0B4416 8C0B4342 (frees the old one);
+  8C0B4840 shutdown 8C0B4828; 8C09177A the initializer (frees the new pool);
+  8C091982 realloc (no references). 8C0B3B3C starts after an rts at 8C0B3B38.

@@ -1,0 +1,81 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip",
+  "prepared": "2026-12-18 01:57 CST (America/Chicago)",
+  "round": "CD music: group E round 1, Re-Volt: K-UI's layout rule D9 (the entry root) and Re-Volt's three zero-tail start rows (PAL, US, J), K-UI only (docs/cdda-group-e-round-1-spec.md; docs/cdda-group-e-round-1-delivery.md)",
+  "source_commit": "2dd9a4d6d048faa807e29cd818a1bb822bd46f84",
+  "source_commits": "c3acaac7 (commit 1: layout rule D9 under KUI_NATIVE_ENTRY_ROOT, with host tests), 4316cf64 (commit 2: Re-Volt's three zero-tail rows, with a host test), 2dd9a4d6 (the reader-inputs record); on Main 187cea66 (remote Main at packaging)",
+  "packaged_at": "1961e2601a3776f01893eaa2bf7057d4d9235fff",
+  "decisions": "the coordinator: \"Port Re-Volt first\"; the build and package of docs/cdda-group-e-round-1-spec.md on Main 187cea66 with the CD music reader S5 713ffc33dbcf; one control (Dave Mirra Freestyle BMX PAL); one launch per game; the independent read found no defects",
+  "gui": {
+    "build": "2dd9a4d6d048",
+    "replaced": true,
+    "status": "changed: K-UI 2dd9a4d6d048 replaces the installed K-UI 67db511b7a9d",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 2dd9a4d6d048: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4011560,
+      "sha256": "858a7a47ce78314599f2cc9a9e61655311b432f75e3ea6eb8e8bced2f42f0f69",
+      "runtime": {
+        "format": 1,
+        "build": "2dd9a4d6d048",
+        "payload_bytes": 4011496,
+        "memory_bytes": 8028772,
+        "crc32": "f6edacc3"
+      },
+      "status": "changed: K-UI 2dd9a4d6d048; identical to KUI/runtime.kui",
+      "recipe": "build ID 2dd9a4d6d048 = the source commit 2dd9a4d6d048faa807e29cd818a1bb822bd46f84 (the reader-inputs record on commits c3acaac7 and 4316cf64), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (KUI_NATIVE_ENTRY_ROOT on by Makefile.dc's GUI_ENTRY_ROOT ?= 1), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4011560,
+      "sha256": "858a7a47ce78314599f2cc9a9e61655311b432f75e3ea6eb8e8bced2f42f0f69",
+      "runtime": {
+        "format": 1,
+        "build": "2dd9a4d6d048",
+        "payload_bytes": 4011496,
+        "memory_bytes": 8028772,
+        "crc32": "f6edacc3"
+      },
+      "status": "changed: K-UI 2dd9a4d6d048; identical to KUI/boot.kui",
+      "recipe": "build ID 2dd9a4d6d048 = the source commit 2dd9a4d6d048faa807e29cd818a1bb822bd46f84 (the reader-inputs record on commits c3acaac7 and 4316cf64), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (KUI_NATIVE_ENTRY_ROOT on by Makefile.dc's GUI_ENTRY_ROOT ?= 1), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "dafa11e431405f321ffd9379d92930f472426cb5ac7bd8bc311c367c32444b72",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 1FFCD76A2BF69E4A8C13C468F0C4749A; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 377044,
+      "sha256": "74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369",
+      "runtime": {
+        "format": 1,
+        "build": "713ffc33dbcf",
+        "payload_bytes": 376980,
+        "memory_bytes": 376980,
+        "crc32": "e9cbd75c"
+      },
+      "status": "retained: the CD music reader 713ffc33dbcf (fix S5, accepted 15 December), an exact copy of its packaged file (docs/evidence/cdda-s5-cached-route-bind/retail-native-cdda-713ffc33dbcf.kui), so that the pair is complete; copying it over the same file changes nothing"
+    }
+  ],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (check 1 rebuilt the installed K-UI 67db511b7a9d's recipe to payload CRC32 743C86AB, not its C351A138, so no exact pair exists to go back to; the README has the owner back up the card's K-UI first), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 2dd9a4d6d048",
+  "report_file": {
+    "id": "1FFCD76A2BF69E4A8C13C468F0C4749A",
+    "slots": 100
+  },
+  "console": "not run on a console",
+  "runs": "Background loading New (X), CD music On, Virtual VMU Off; on reader 713ffc33dbcf, one launch each, the discs at hand: R1 Re-Volt (PAL, T8107D-50, 73EB47AF); R2 Re-Volt (US, T-8109N, 070F7850); R3 Re-Volt (J, T-8101M, 778C5BF7); C1 Dave Mirra Freestyle BMX (PAL, T8120D-50, 94735121), the control; the report gesture at the end of each run; bring back KUI/SURVEY/STREAM.TXT and KUI/apps/games/launch-timing.txt",
+  "controls": "C1 Dave Mirra Freestyle BMX PAL, the one control; its reason is in README.txt"
+}

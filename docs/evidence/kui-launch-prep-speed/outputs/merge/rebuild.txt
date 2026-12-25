@@ -1,0 +1,23 @@
+new-merged: commit 58dc682931a292db47c6f3e3d3abf79ffb7dd985; worktree changes: 0
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "58dc682931a2",
+  "payload_bytes": 3914740,
+  "memory_bytes": 8282564,
+  "crc32": "86cb1131"
+}
+4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e  runtime.kui
+-rw-r--r-- 1 root root 3914804 Dec 15 06:50 runtime.kui
+control-merged: commit 4a668b1a84594508053faafed9a224f6d2b84754; worktree changes: 0
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "4a668b1a8459",
+  "payload_bytes": 3906552,
+  "memory_bytes": 8274340,
+  "crc32": "4dad7298"
+}
+d1c92f2c5d1b3a6752c6e24d8b05b6a1b17eedb3aef71987b0b1b8cee5fea7c8  runtime.kui
+-rw-r--r-- 1 root root 3906616 Dec 15 06:51 runtime.kui
+pre-merge CONTROL rebuilt at dc992ce6 for the object comparison: a95f4ae5018f873679d92d31c81dbe81d5375c8f5a6e51d3b318fb053b3b1e0e (= the earlier build)

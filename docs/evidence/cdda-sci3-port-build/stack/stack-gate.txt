@@ -1,0 +1,11 @@
+kui_retail_async_irq           today  212   sketch  196
+    today  kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+kui_retail_menu_return         today    4   sketch    4
+    today  kui_retail_menu_return(4)
+    sketch kui_retail_menu_return(4)
+kui_retail_resident_dispatch   today  192   sketch  176
+    today  kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+worst: today 212, sketch 196 (the gate adds 64 and compares with the stack the reader has)
+exit 0

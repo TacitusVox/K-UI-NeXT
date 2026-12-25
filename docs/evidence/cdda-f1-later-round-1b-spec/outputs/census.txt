@@ -1,0 +1,10 @@
+paths 426
+base census equals the diagnosis's outputs/drivers426.jsonl
+b94b4274f84880e34367c46be00082a142421135ef9b3d1003f70cce090007f7  drivers426-tree.jsonl
+e38b6017742b4b62a908f11eec9a6971dcf19ff5067dea29097002f7dabd4337  drivers426-proto.jsonl
+base 426 (discovery -3, family None) 3 (discovery 0, family None) 73 (discovery 1, family 1) 218 (discovery 1, family 2) 130 (discovery 1, family 3) 2
+proto 426 (discovery -3, family None) 4 (discovery 0, family None) 73 (discovery 1, family 1) 218 (discovery 1, family 2) 127 (discovery 1, family 3) 4
+1398-T36501M-VIGILANTE8-SECOND-BATTLE discovery 1 -> -3; driver_initializer 8c04e040 -> None; family 2 -> None; layout True -> False; lock_cell 8c042a44 -> None; lock_expected 8c042a48 -> None; manager_cell 8c33ddfc -> None; maple_call 8c05b7b2 -> None; wrapper 8c04ce10 -> None
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE family 2 -> 3; lock_expected 8c0305fc -> ac0305fc
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE family 2 -> 3; lock_expected 8c0305fc -> ac0305fc
+programs differing 3

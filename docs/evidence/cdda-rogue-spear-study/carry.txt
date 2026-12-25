@@ -1,0 +1,27 @@
+without the edits for sound port 62; stub, list and spare word: 116 bytes at 8C0106A0 (room to 8C010740: 160); spare word at 8C010710
+memory-fit edits: 62 halfwords, from offset 00069C to 202BB2
+  in 00069C-0006A0: 2
+  in 0006A0-000740: 58
+  in 202BB0-202BB4: 2
+rows written; sha256 of the text 68418a4f56cbfecd83bc9a4b329737ce59928b02ad42d0d097b71a9aec57df3b
+relaunch 1: 9668965 instructions, stops at instruction 0002 at 0x8cfd207c is outside the subset this interpreter runs
+  the new program differs from RELEASE.BIN in 174 bytes outside the Ginsu block; the same bytes as the reader's and the fit's changes: True; same values: True
+  the borrowed call's address is the program's own: True; the reader's place untouched: True; highest address written by the copy: 8C3217FF
+relaunch 2: 9668965 instructions, stops at instruction 0002 at 0x8cfd207c is outside the subset this interpreter runs
+  the new program differs from RELEASE.BIN in 174 bytes outside the Ginsu block; the same bytes as the reader's and the fit's changes: True; same values: True
+  the borrowed call's address is the program's own: True; the reader's place untouched: True; highest address written by the copy: 8C3217FF
+
+with the two edits for sound port 62; stub, list and spare word: 132 bytes at 8C0106A0 (room to 8C010740: 160); spare word at 8C010720
+memory-fit edits: 72 halfwords, from offset 00069C to 202BB2
+  in 00069C-0006A0: 2
+  in 0006A0-000740: 66
+  in 202BB0-202BB4: 2
+  in 121F02-121F04: 1
+  in 122392-122394: 1
+rows written; sha256 of the text 661cacacabfbb7d30b493057844593384ff8697f09a2bc380715640ab4597696
+relaunch 1: 9669011 instructions, stops at instruction 0002 at 0x8cfd207c is outside the subset this interpreter runs
+  the new program differs from RELEASE.BIN in 184 bytes outside the Ginsu block; the same bytes as the reader's and the fit's changes: True; same values: True
+  the borrowed call's address is the program's own: True; the reader's place untouched: True; highest address written by the copy: 8C3217FF
+relaunch 2: 9669011 instructions, stops at instruction 0002 at 0x8cfd207c is outside the subset this interpreter runs
+  the new program differs from RELEASE.BIN in 184 bytes outside the Ginsu block; the same bytes as the reader's and the fit's changes: True; same values: True
+  the borrowed call's address is the program's own: True; the reader's place untouched: True; highest address written by the copy: 8C3217FF

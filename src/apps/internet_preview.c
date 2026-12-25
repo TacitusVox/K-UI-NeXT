@@ -120,7 +120,7 @@ struct convert {
     uint16_t *frame;
     uint32_t *readback_crc;
     unsigned start_seconds, source_frames, written;
-    bool found, video_done;
+    bool found, video_done, started;
     enum kui_preview_conversion failure;
 };
 
@@ -196,6 +196,18 @@ static bool frame_packet(struct convert *c, ogg_packet *packet, FIL *dest) {
         c->decoder = th_decode_alloc(i, c->setup);
         th_setup_free(c->setup); c->setup = NULL;
         if(!c->decoder) return false;
+    }
+    /* Skip the Generator recording's long BIOS lead-in without decoding
+     * thousands of frames. Keep checking every Ogg page and packet sequence,
+     * then start from a full keyframe within one second of the title. */
+    if(c->start_seconds == KUI_PREVIEW_GENERATOR_START && !c->started) {
+        uint64_t first = (uint64_t)c->start_seconds * c->info.fps_numerator;
+        if((uint64_t)c->source_frames * c->info.fps_denominator < first - c->info.fps_numerator ||
+           th_packet_iskeyframe(packet) != 1) {
+            ++c->source_frames;
+            return (uint64_t)c->source_frames * c->info.fps_denominator <= first;
+        }
+        c->started = true;
     }
     int decoded = th_decode_packetin(c->decoder, packet, NULL);
     if(decoded != 0 && decoded != TH_DUPFRAME) return false;
@@ -297,11 +309,13 @@ enum kui_preview_conversion kui_internet_preview_convert(FIL *source, FIL *dest,
                                   kui_cancel_fn cancel, kui_log_fn log,
                                   uint32_t *readback_crc) {
     if(!source || !dest || f_size(dest) || f_lseek(source,0) != FR_OK) return KUI_CONVERSION_IO_ERROR;
-    if(start_seconds > KUI_PREVIEW_START_MAX_SECONDS || !f_size(source) || f_size(source) > 32u*1024u*1024u)
+    bool generator = start_seconds == KUI_PREVIEW_GENERATOR_START;
+    if((!generator && start_seconds > KUI_PREVIEW_START_MAX_SECONDS) || !f_size(source) ||
+       f_size(source) > (generator ? KUI_PREVIEW_GENERATOR_LIMIT : 32u*1024u*1024u))
         return KUI_CONVERSION_UNPLAYABLE;
     if(used) return KUI_CONVERSION_NO_MEMORY;
     struct convert c = {.readback_crc=readback_crc, .start_seconds=start_seconds,
-                        .failure=KUI_CONVERSION_UNPLAYABLE};
+                        .audio.done=generator, .failure=KUI_CONVERSION_UNPLAYABLE};
     if(readback_crc) *readback_crc=0;
     /* Dreamcast and the host test target are little-endian RGB565. */
     uint8_t header[KUI_PREVIEW_HEADER_BYTES] = {'K','P','V','2',KUI_PREVIEW_WIDTH,0,
@@ -312,6 +326,7 @@ enum kui_preview_conversion kui_internet_preview_convert(FIL *source, FIL *dest,
     ogg_sync_init(&c.sync); th_info_init(&c.info); th_comment_init(&c.comments);
     if(!c.frame) c.failure = KUI_CONVERSION_NO_MEMORY;
     bool ok = c.frame && write_bytes(&c,dest,header,sizeof(header)) && convert_stream(&c,source,dest,cancel);
+    if(generator && c.written != KUI_PREVIEW_FRAMES_MAX) ok = false;
     if(c.decoder) th_decode_free(c.decoder);
     th_setup_free(c.setup);
     th_comment_clear(&c.comments); th_info_clear(&c.info);

@@ -12,8 +12,10 @@ import shlex
 import struct
 import subprocess
 import tempfile
+import zlib
 
 import build_runtime_module_bundle as bundle
+import link_avc_module
 from make_loader_probe import fixture_bytes
 import pack_theme
 from update_package import MAX_ENTRIES, MAX_PAYLOAD, inventory_v2, member_info_v2, software_path_v2
@@ -21,6 +23,9 @@ from update_package import MAX_ENTRIES, MAX_PAYLOAD, inventory_v2, member_info_v
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/distribution.json"
 SOFTWARE = "resources/distribution"
+PREVIEW = "assets/preview.kav"
+GUIDE_DIR = "assets/guides/"
+GUIDE = re.compile(r"assets/guides/[0-9a-f]{8}\.kdm")
 STANDARD = "apps/games/retail-boot.kui"
 STANDARD_BINDING = "resources/updater-bindings/vga-standard"
 SMASH = tuple("apps/games/retail-smash-" + name + ".kui" for name in
@@ -58,6 +63,17 @@ def reader_input_paths(root=ROOT):
     inputs.update({"dependencies.json", "tools/setup_kos.sh", "tools/runtime_package.py",
                    "tools/retail_package.py", "tools/loader_package.py",
                    "tools/rebuild_distribution_wince.py", "tools/build_vga_disc.py", "tools/build_vga_sd.py"} & tracked)
+    # retail-physical.kui is tools/build_sci4_physical.py's output since 20 December 2026
+    # (docs/sci4-off-delivered-spec.md 13). Its recipe has "test" in its name and no
+    # delivered recipe names its driver, so they are named here.
+    inputs.update({"tools/build_sci4_physical.py", "Makefile.retail-physical-sci4-test",
+                   "src/experimental/sci3/sci3.c"} & tracked)
+    # retail-native-standalone.kui is tools/build_standalone_runs.py's output since 22 December
+    # 2026 (docs/bgcall-delivered.md): SCI3 with runs and the call rule, as the console ran it.
+    # Its recipes have "test" in their names, so they and the sources they add are named here.
+    inputs.update({"tools/build_standalone_runs.py", "Makefile.native-standalone-bgtime-test",
+                   "Makefile.native-standalone-bgrun-test", "Makefile.native-standalone-sci3-test",
+                   "src/experimental/bgtime/bg_time.c", "src/loader/retail_resident_bgrun.ld"} & tracked)
     inputs.update(p for p in tracked if p.startswith("tools/patches/"))
     # Reader recipes name their linked common code and generated inputs. Makefile.dc
     # also builds the GUI in its prologue; GUI objects are outside the freestanding build.
@@ -106,7 +122,7 @@ def checked_inventory(root=ROOT):
     files = config["files"]
     if (not isinstance(files, dict) or not 0 < len(files) < MAX_ENTRIES or
             any(not software_path_v2(name) or name == "runtime.kui" or
-                not name.endswith((".kui", "-helper.bin")) or
+                not (name.endswith((".kui", "-helper.bin")) or name == PREVIEW or GUIDE.fullmatch(name)) or
                 not isinstance(sha, str) or not SHA256.fullmatch(sha) for name, sha in files.items())):
         raise ValueError("Invalid distribution software paths, hashes or count")
     provisioned = set(inventory_v2(root / SOFTWARE))
@@ -166,10 +182,40 @@ def verify_kernel_routes(owned, root=ROOT):
                 raise ValueError("Missing or mismatched WinCE kernel module: " + path)
 
 
+def media_header(owned, gui=None):
+    """Check the exact built-in guide set and bind the GUI to the reviewed KAV."""
+    books = json.loads((ROOT / "config/quick-guides.json").read_text())
+    keys = [book["key"] for book in books]
+    table = (ROOT / "src/apps/quick_guides.inc").read_text()
+    if not keys or keys != sorted(set(keys)) or keys != re.findall(r"0x([0-9a-f]{8})u,", table):
+        raise ValueError("Quick guide release keys differ from the GUI table")
+    expected = {PREVIEW} | {GUIDE_DIR + key + ".kdm" for key in keys}
+    found = {p for p in owned if p == PREVIEW or p.startswith(GUIDE_DIR)}
+    if found != expected:
+        raise ValueError(f"Media inventory differs: missing={sorted(expected-found)}, "
+                         f"unexpected={sorted(found-expected)}")
+    pins = json.loads((ROOT / CONFIG).read_text(), object_pairs_hook=unique_keys)["files"]
+    for name in expected:
+        if hashlib.sha256(owned[name]).hexdigest() != pins.get(name):
+            raise ValueError("Media checksum differs: " + name)
+    if gui is not None:
+        if any(("0:/KUI/" + name).encode() not in gui for name in (PREVIEW, GUIDE_DIR)):
+            raise ValueError("Linked GUI lacks the managed media paths")
+        if b"".join(struct.pack("<I", int(key, 16)) for key in keys) not in gui:
+            raise ValueError("Linked GUI lacks the current quick guide table")
+    # Recreate the complete directory and page bytes using only the host C
+    # compiler. No provider downloads or cross-compilation of FFmpeg here.
+    with tempfile.TemporaryDirectory() as tmp:
+        tables = link_avc_module.pack_pages(Path(tmp), ROOT / "src/preview_avc")
+    return link_avc_module.verified_header(owned[PREVIEW], *tables, gui=gui)
+
+
 def verify_linked_gui(runtime, stage):
     runtime, stage = Path(runtime), Path(stage)
     gui = runtime.read_bytes()
     member_info_v2("runtime.kui", gui)
+    media_header({p: (stage / p).read_bytes() for p in inventory_v2(stage)
+                  if p == PREVIEW or p.startswith(GUIDE_DIR)}, gui[64:])
     _, embedded = bundle.locate(gui[64:])
     expected = {name: (stage / name).read_bytes() for name in SMASH}
     if bundle.decode(embedded) != expected:
@@ -192,25 +238,47 @@ def verify_linked_gui(runtime, stage):
         subprocess.run([str(check), str((stage / STANDARD).resolve())], check=True)
 
 
+def music_records(manifest):
+    """Use one encoding for the whole rotation. Historical releases used Ogg."""
+    tracks = manifest["tracks"]
+    adpcm = any("adpcm" in track for track in tracks)
+    key = "adpcm" if adpcm else "ogg"
+    suffix = r"-aica\.wav" if adpcm else r"\.ogg"
+    records = {}
+    for track in tracks:
+        if key not in track:
+            raise ValueError("Incomplete bundled music manifest")
+        record = track[key]
+        name = record["file"]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*" + suffix, name) or name in records:
+            raise ValueError("Invalid bundled music member: " + name)
+        records[name] = record
+    return records
+
+
+def music_files(music, manifest):
+    """Validate the selected files before copying any of them to an SD tree."""
+    files = {}
+    for name, record in music_records(manifest).items():
+        data = (music / name).read_bytes()
+        if (hashlib.sha256(data).hexdigest() != record["sha256"] or len(data) != record["bytes"]
+                or (name.endswith(".wav") and f"{zlib.crc32(data):08x}" != record["crc32"])):
+            raise ValueError("Music differs from the release manifest: " + name)
+        files[name] = data
+    return files
+
+
 def stage_assets(directory, root=ROOT):
     music = root / "resources/music"
-    tracks = json.loads((music / "manifest.json").read_text())["tracks"]
+    manifest = json.loads((music / "manifest.json").read_text(), object_pairs_hook=unique_keys)
     probe = fixture_bytes()
     if hashlib.sha256(probe).hexdigest() != PROBE_SHA256:
         raise ValueError("G3 wire fixture differs from the distribution's probe contract")
     assets = {"apps/games/probe.dat": probe}
     for name in ("redump.db", "tosec.db"):
         assets[name] = (root / "data/known-dumps" / name).read_bytes()
-    for track in tracks:
-        ogg = track["ogg"]
-        name = ogg["file"]
-        path = "apps/music/" + name
-        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*\.ogg", name) or path in assets:
-            raise ValueError("Invalid bundled music member: " + name)
-        data = (music / name).read_bytes()
-        if hashlib.sha256(data).hexdigest() != ogg["sha256"] or len(data) != ogg["bytes"]:
-            raise ValueError("Music differs from the release manifest: " + name)
-        assets[path] = data
+    for name, data in music_files(music, manifest).items():
+        assets["apps/music/" + name] = data
     for path, data in assets.items():
         target = directory / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -234,7 +302,7 @@ def derived_hashes(revision, root=None):
     pack_dirs = {Path(name).parent.as_posix() for name in tree
                  if re.fullmatch(r"resources/themes/[a-z0-9][a-z0-9_-]*/(?:theme\.ini|source\.json)", name)}
     asset_path = re.compile(r"(?:data/known-dumps/(?:redump|tosec)\.db|resources/music/"
-                            r"(?:manifest\.json|[a-z0-9._-]+\.ogg)|resources/themes/[a-z0-9][a-z0-9_-]*/"
+                            r"(?:manifest\.json|[a-z0-9._-]+(?:\.ogg|-aica\.wav))|resources/themes/[a-z0-9][a-z0-9_-]*/"
                             r"(?:[a-z0-9][a-z0-9._-]{0,62}(?:\.thumb)?))")
     with tempfile.TemporaryDirectory() as temporary:
         source = Path(temporary) / "source"
@@ -271,9 +339,11 @@ def empty_output(directory):
 def stage(output, gui_inputs=False):
     members = checked_inventory()
     verify_routes(members)
+    header = media_header(members)
     directory = empty_output(output)
     if gui_inputs:
         bundle.build({name: members[name] for name in SMASH}, "cc81e63ca4d2", directory)
+        (directory / "avc_verified.h").write_text(header)
     else:
         # Build the whole new tree beside its destination. An asset validation
         # failure leaves neither a partial stage nor an old software overlay.

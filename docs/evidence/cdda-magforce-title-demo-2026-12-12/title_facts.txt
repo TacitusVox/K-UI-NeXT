@@ -1,0 +1,136 @@
+== E 697-T40207D-50-MAGFORCE-RACING
+1ST_READ.BIN 537,376 bytes, CRC32 A367AE01, SHA-256 afaae83a2631ee61fa0b157373d8094eeeb3f9dfe99fcf661edb7c325c6f3a0c; loaded at 8C010000, ends at 8C093320
+IP.BIN 32,768 bytes, SHA-256 a2b35f6c1d33ec6ada90f029da95e90963bfb95626c01521a0d9a98c38b5de2c
+  string "PRESS START BUTTON": 8C06D43C
+  string "Goto DemoMode from Titlescreen!": 8C06D46D
+  string "StartCD: %d": 8C05FB9A
+  string "StopCD": 8C05FB92
+  string "skipping intro screen due to softreset": 8C06D496
+== U 698-T40208N-MAGFORCE-RACING
+1ST_READ.BIN 535,880 bytes, CRC32 FF1143D5, SHA-256 8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3; loaded at 8C010000, ends at 8C092D48
+IP.BIN 32,768 bytes, SHA-256 36e4fa16ae188f2094976db6778c742f7ffbfb67faa7c86ab9c0d78e4b90c18e
+  string "PRESS START BUTTON": 8C06D194
+  string "Goto DemoMode from Titlescreen!": 8C06D1C5
+  string "StartCD: %d": 8C05F8DA
+  string "StopCD": 8C05F8D2
+  string "skipping intro screen due to softreset": 8C06D1EE
+
+== title screen
+  E 8C05A9AA 6953               U 8C05A706 6953               mov r5,r9: r9 = the caller's flag byte
+  E 8C05A9C0 2920               U 8C05A714 2900               mov.b rX,@r9: the flag is cleared on entry
+  E 8C05A9EA mov.l #8C0171B4,r0 U 8C05A73E mov.l #8C0170E0,r0 the millisecond clock is called
+  E 8C05A9F0 mov.l #00000258,r10 U 8C05A744 mov.l #00000258,r10 r10 = 600 (ms)
+  E 8C05A9F2 6E03               U 8C05A746 6E03               mov r0,r14: start = clock()
+  E 8C05A9F6 mov.l #8C0171B4,r0 U 8C05A74A mov.l #8C0170E0,r0 loop head: now = clock() (r4)
+  E 8C05AA2A 34E8               U 8C05A77E 34E8               state 0: sub r14,r4 (now - start)
+  E 8C05AA2C 3A47               U 8C05A780 3A47               cmp/gt r4,r10: 600 > (now - start), signed
+  E 8C05AA42 EC01               U 8C05A796 EC01               mov #1,r12: fade-in over, state 1
+  E 8C05AA44 mov.l #0000EA60,r0 U 8C05A798 mov.l #0000EA60,r0 state 1: r0 = 60000 (ms)
+  E 8C05AA46 34E8               U 8C05A79A 34E8               sub r14,r4 (now - start)
+  E 8C05AA48 3407               U 8C05A79C 3407               cmp/gt r0,r4: (now - start) > 60000, signed
+  E 8C05AA4C 2998               U 8C05A7A0 2998               tst r9,r9: only when the caller gave a flag
+  E 8C05AA52 7031               U 8C05A7A6 7031               add #49,r0: the message "Goto DemoMode from Titlescreen!"
+  E 8C05AA60 E0FF               U 8C05A7B4 E0FF               mov #-1,r0
+  E 8C05AA62 EC02               U 8C05A7B6 EC02               mov #2,r12: fade-out (state 2)
+  E 8C05AA64 420B               U 8C05A7B8 420B               jsr @r2: start = clock() again
+  E 8C05AA66 2900               U 8C05A7BA 2900               mov.b r0,@r9 (delay slot): flag = FF, the demo
+  E 8C05AA6C mov.l #8C0175D0,r0 U 8C05A7C0 mov.l #8C0174FC,r0 ports 0-3: the pad reader fills a record on the stack
+  E 8C05AA74 50F7               U 8C05A7C8 50F7               mov.l @(28,r15),r0: the record's button word
+  E 8C05AA76 C910               U 8C05A7CA C910               and #16,r0: Start
+  E 8C05AA7E EC02               U 8C05A7D2 EC02               mov #2,r12: fade-out (state 2), flag left 0
+  E 8C05AAB6 EC03               U 8C05A80A EC03               mov #3,r12: after 600 ms of fade-out, state 3
+  E 8C05AAE4 8803               U 8C05A838 8803               cmp/eq #3,r0: the loop ends in state 3 only
+== pad reader: Katana button bit 08 (Start) of the "on" word becomes bit 10 of the word at 28
+  E 8C017680 5002               U 8C0175AC 5002               mov.l @(8,r0),r0: the peripheral's "on" word
+  E 8C017682 C908               U 8C0175AE C908               and #8,r0
+  E 8C01768A CB10               U 8C0175B6 CB10               or #16,r0
+  E 8C01768C 1B07               U 8C0175B8 1A07               mov.l r0,@(28,rX)
+== millisecond clock: ms += delta / 12500; rest kept; delta = TMU2 reading - last + rest
+  E 8C0171D6 mov.l #8C078914,r0 U 8C017102 mov.l #8C078390,r0 now = the TMU2 count read
+  E 8C0171EA mov.l #000030D4,r12 U 8C017116 mov.l #000030D4,r12 r12 = 12500 (TMU2 ticks per ms at Pck/4)
+  E 8C0171EE mov.l #8C01650C,r0 U 8C01711A mov.l #8C01650C,r0 unsigned divide
+  E 8C017200 mov.l #8C016658,r0 U 8C01712C mov.l #8C016658,r0 unsigned remainder
+== TMU2 count read: returns FFFFFFFF - TCNT2
+  E 8C078914 mov.l #FFD80024,r2 U 8C078390 mov.l #FFD80024,r2 r2 = TCNT2
+  E 8C078916 E0FF               U 8C078392 E0FF               mov #-1,r0
+  E 8C078918 6322               U 8C078394 6322               mov.l @r2,r3
+  E 8C07891A 000B               U 8C078396 000B               rts
+  E 8C07891C 3038               U 8C078398 3038               sub r3,r0
+== TMU2 prescaler set: TCR2 = (TCR2 & ~7) | r4; other TCR2 bits kept
+  E 8C0788EA mov.l #FFD80028,r7 U 8C078366 mov.l #FFD80028,r7 r7 = TCR2
+  E 8C0788EC E3F8               U 8C078368 E3F8               mov #-8,r3
+  E 8C0788F0 2239               U 8C07836C 2239               and r3,r2
+  E 8C0788F2 224B               U 8C07836E 224B               or r4,r2
+  E 8C0788F4 2721               U 8C078370 2721               mov.w r2,@r7
+== TMU2 count set: TCOR2 = FFFFFFFF, TCNT2 = -r4 (the only TCOR2 write in the file)
+  E 8C078904 mov.l #FFD80020,r2 U 8C078380 mov.l #FFD80020,r2 r2 = TCOR2
+  E 8C078906 E3FF               U 8C078382 E3FF               mov #-1,r3
+  E 8C078908 2232               U 8C078384 2232               mov.l r3,@r2
+  E 8C07890E 2342               U 8C07838A 2342               mov.l r4,@r3 (TCNT2)
+== game start-up: the TMU2 calls
+  E 8C016ABA E400               U 8C016A42 E400               mov #0,r4: Pck/4
+  E 8C016AC0 mov.l #8C0788C0,r0 U 8C016A3E mov.l #8C07833C,r0 prescaler set
+  E 8C016AC6 mov.l #8C0787F0,r0 U 8C016A44 mov.l #8C07826C,r0 TMU2 start
+== the caller: the flag byte, then the demo or the menu
+  E 8C033778 2F00               U 8C0334C0 2F00               mov.b r0,@r15: the flag byte on its stack = 0
+  E 8C0337C4 mov.l #8C05A99C,r0 U 8C03350C mov.l #8C05A6F8,r0 the title screen
+  E 8C0337C8 65F3               U 8C033510 65F3               mov r15,r5: r5 = the flag byte
+  E 8C0337CA 60F0               U 8C033512 60F0               mov.b @r15,r0
+  E 8C0337D0 8B0F               U 8C033518 8B0F               bf: flag set -> the demo path
+  E 8C0337D8 mov.l #8C03BBAC,r0 U 8C033520 mov.l #8C03B90C,r0 flag 0: the menu routine
+  E 8C0337F2 mov.l #8C030EE8,r0 U 8C03353A mov.l #8C030B4C,r0 flag set: straight to the routine the menu path also calls after the menu
+== the two screens before the title: each held 3000 ms on the same clock, or until Start
+  E 8C033792 mov.l #00000BB8,r14 U 8C0334DA mov.l #00000BB8,r14 r14 = 3000 (ms), passed as r5
+  E 8C033796 mov.l #8C05AC40,r0 U 8C0334DE mov.l #8C05A98C,r0 the screen routine
+  E 8C05ACD6 mov.l #8C0171B4,r0 U 8C05AA22 mov.l #8C0170E0,r0 now = clock()
+  E 8C05ACDC 30B8               U 8C05AA28 30B8               sub r11,r0 (now - shown)
+  E 8C05ACDE 3096               U 8C05AA2A 3096               cmp/hi r9,r0: (now - shown) > 3000, unsigned
+== the per-frame routine's drive poll (Audio64 table entry +84 compared with 6)
+  E 8C016EC2 mov.l #8C0732AC,r0 U 8C016E0A mov.l #8C073004,r0 Audio64 table entry +84
+  E 8C016EC8 8806               U 8C016E10 8806               cmp/eq #6,r0
+
+== writes to r12 (the title state) and stores through r9 (the flag) inside the title loop
+  E: r12 written at 8C05AA42 mov #1,r12; 8C05AA62 mov #2,r12; 8C05AA7E mov #2,r12; 8C05AAB6 mov #3,r12; stores through r9: 8C05AA66 2900
+  U: r12 written at 8C05A796 mov #1,r12; 8C05A7B6 mov #2,r12; 8C05A7D2 mov #2,r12; 8C05A80A mov #3,r12; stores through r9: 8C05A7BA 2900
+  (r12, r9 and r14 are callee-saved under the SH C convention the program follows, so the routines the
+   loop calls hand them back unchanged)
+
+== every reference to each routine (words: any alias, any byte offset)
+  E title screen 8C05A99C: 1 word(s) at 8C03383C; loaded at 8C0337C4; no branch
+  E millisecond clock 8C0171B4: 74 word(s), 120 load(s), 0 branch(es)
+  E pad reader 8C0175D0: 24 word(s), 30 load(s), 0 branch(es)
+  E TMU2 count read 8C078914: 3 word(s) at 8C017220 8C017254 8C017B8C; loaded at 8C0171C6 8C0171D6 8C01723C 8C017A44 8C017A54 8C017AA4 8C017AB4 8C017B04 8C017B14; no branch
+  E TMU2 prescaler set 8C0788C0: 1 word(s) at 8C016C74; loaded at 8C016AC0; no branch
+  E TMU2 start 8C0787F0: 1 word(s) at 8C016C78; loaded at 8C016AC6; no branch
+  E TMU2 stop 8C078800: 0 word(s); loaded at nowhere; no branch
+  E TMU2 interrupt set-up 8C07880A: 0 word(s); loaded at nowhere; no branch
+  E TMU2 interrupt off 8C078876: 0 word(s); loaded at nowhere; no branch
+  E TMU2 interrupt entry 8C0787CC: 1 word(s) at 8C0788B8; loaded at 8C078822; no branch
+  E TMU2 count set (writes TCOR2, TCNT2) 8C0788FA: 0 word(s); loaded at nowhere; no branch
+  E StartCD 8C017BEC: 4 word(s) at 8C031D14 8C032D44 8C032E70 8C03BEBC; loaded at 8C031B7A 8C032C46 8C032DF2 8C03BDC8; no branch
+  E StopCD 8C017BBC: 3 word(s) at 8C031D0C 8C033718 8C03BEC4; loaded at 8C031B6E 8C033640 8C03BDD8; no branch
+  U title screen 8C05A6F8: 1 word(s) at 8C033584; loaded at 8C03350C; no branch
+  U millisecond clock 8C0170E0: 69 word(s), 113 load(s), 0 branch(es)
+  U pad reader 8C0174FC: 24 word(s), 30 load(s), 0 branch(es)
+  U TMU2 count read 8C078390: 3 word(s) at 8C01714C 8C017180 8C017A64; loaded at 8C0170F2 8C017102 8C017168 8C0178FC 8C01790C 8C017972 8C017982 8C0179D2 8C0179E2; no branch
+  U TMU2 prescaler set 8C07833C: 1 word(s) at 8C016BAC; loaded at 8C016A3E; no branch
+  U TMU2 start 8C07826C: 1 word(s) at 8C016BB0; loaded at 8C016A44; no branch
+  U TMU2 stop 8C07827C: 0 word(s); loaded at nowhere; no branch
+  U TMU2 interrupt set-up 8C078286: 0 word(s); loaded at nowhere; no branch
+  U TMU2 interrupt off 8C0782F2: 0 word(s); loaded at nowhere; no branch
+  U TMU2 interrupt entry 8C078248: 1 word(s) at 8C078334; loaded at 8C07829E; no branch
+  U TMU2 count set (writes TCOR2, TCNT2) 8C078376: 0 word(s); loaded at nowhere; no branch
+  U StartCD 8C017AE0: 4 word(s) at 8C031984 8C032B3C 8C032C64 8C03BC1C; loaded at 8C0317EA 8C032A3A 8C032BEE 8C03BB28; no branch
+  U StopCD 8C017AB0: 3 word(s) at 8C03197C 8C033460 8C03BC24; loaded at 8C0317DE 8C03338C 8C03BB38; no branch
+
+== IP.BIN (loaded at 8C008000): its own copy of the timer routines, and who calls them
+  E TMU0 set-up 8C009DEC (8C009DEC loads FFD80000): 1 word(s) at 8C008454; no branch
+  E TMU2 prescaler set 8C00A064 (8C00A098 loads FFD80028): 0 word(s); no branch
+  E TMU2 count set (writes TCOR2, TCNT2) 8C00A0A6 (8C00A0B0 loads FFD80020): 0 word(s); no branch
+  E TMU2 count read 8C00A0C0 (8C00A0C0 loads FFD80024): 0 word(s); no branch
+  U TMU0 set-up 8C009DEC (8C009DEC loads FFD80000): 1 word(s) at 8C008454; no branch
+  U TMU2 prescaler set 8C00A064 (8C00A098 loads FFD80028): 0 word(s); no branch
+  U TMU2 count set (writes TCOR2, TCNT2) 8C00A0A6 (8C00A0B0 loads FFD80020): 0 word(s); no branch
+  U TMU2 count read 8C00A0C0 (8C00A0C0 loads FFD80024): 0 word(s); no branch
+
+checks: all match

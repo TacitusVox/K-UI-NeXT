@@ -1,0 +1,6 @@
+226 8C141FEC: 28 instructions to RTS and its slot; stores 6; JSR 0; backward branches 0 (reference)
+228 8C14232C: 28 instructions; stores 6; JSR 0; backward branches 0; same as 226 with PC-relative fields masked: yes (0 differ)
+230 8C141FEC: 28 instructions; stores 6; JSR 0; backward branches 0; same as 226 with PC-relative fields masked: yes (0 differ)
+232 8C141B6C: 28 instructions; stores 6; JSR 0; backward branches 0; same as 226 with PC-relative fields masked: yes (0 differ)
+1358 8C0E06EC: 28 instructions; stores 6; JSR 0; backward branches 0; same as 226 with PC-relative fields masked: yes (0 differ)
+1359 8C0DFBEC: 28 instructions; stores 6; JSR 0; backward branches 0; same as 226 with PC-relative fields masked: yes (0 differ)

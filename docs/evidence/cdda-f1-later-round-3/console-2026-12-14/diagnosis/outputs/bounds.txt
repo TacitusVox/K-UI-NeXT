@@ -1,0 +1,16 @@
+== The stage: the zero-tail check (kui_vmu_native_program_zero_tail)
+206: passes tail 131041, words 928113, halfwords 1856225; operand cache off 2.95 to 5.23 s; on, about 0.72 s
+207: passes tail 131041, words 938801, halfwords 1877601; operand cache off 2.98 to 5.29 s; on, about 0.73 s
+== At the heap call: COLD 40 to COLD 41 (two whole-image family proofs)
+206: vector passes 1856196, stub 1855984, halfword 11137170, initializer 0; 10 whole-image scans; 1.30 to 2.27 s
+207: vector passes 1877572, stub 1877360, halfword 11265426, initializer 0; 10 whole-image scans; 1.31 to 2.30 s
+1284: vector passes 516548, stub 516336, halfword 3099282, initializer 0; 10 whole-image scans; 0.36 to 0.63 s
+1285: vector passes 516356, stub 516144, halfword 3098130, initializer 0; 10 whole-image scans; 0.36 to 0.63 s
+425: vector passes 1032262, stub 0, halfword 0, initializer 2064538; 4 whole-image scans; 0.31 to 0.53 s
+== K-UI before the bootstrap (rates: medians of outputs/timing-rates.txt)
+206: every launch of this size: read 4.6 s, SHA-256 1.7 s, CRC-32 0.14 s
+    zero-tail rows only: the zero-tail check about 0.7 s (caches on); a second SHA-256 of the prefix 1.7 s;
+    and full discovery, as the record is not stored: 4.3 s at the median rate, 9.1 s at 2.5 ms per KiB
+207: every launch of this size: read 4.7 s, SHA-256 1.8 s, CRC-32 0.14 s
+    zero-tail rows only: the zero-tail check about 0.7 s (caches on); a second SHA-256 of the prefix 1.7 s;
+    and full discovery, as the record is not stored: 4.4 s at the median rate, 9.2 s at 2.5 ms per KiB

@@ -1,0 +1,9 @@
+The owner's message with STREAM.TXT, 11-12 December 2026 (CST), verbatim:
+
+"Magforce worked that time without issues. Strange. No games had issues
+that round"
+
+The report file is the round's blank file (ID 259D6E4C19B230B96349F191E714773B)
+with three slots, all on reader 5e4a7842d3c6: KOF Dream Match 1999 (US),
+MagForce Racing (E), EOS (E). How long "press start" stayed before the demo
+was not stated in the message.

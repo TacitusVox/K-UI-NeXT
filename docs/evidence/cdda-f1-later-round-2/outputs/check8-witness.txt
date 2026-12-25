@@ -1,0 +1,4 @@
+  File "<base>/tests/test_games_native_witness.py", line 218, in main
+AssertionError
+  File "<c3>/tests/test_games_native_witness.py", line 237, in main
+AssertionError

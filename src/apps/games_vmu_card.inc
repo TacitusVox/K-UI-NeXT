@@ -123,11 +123,14 @@ static uint32_t games_card_mode_u32(const uint8_t *p) {
 /* Change only the in-memory launch mode, after proving that this module
  * implements physical-VMU passthrough with the unchanged General cache.
  * Older modules retain their existing On behavior and refuse explicit Off. */
-static bool games_card_emulation_mode(struct kui_runtime_image *package,bool enabled,const char **problem) {
+/* title_lease 0: the reviewed leases; the title route names its own
+ * (kui/vmu_native_toggle.h). */
+static bool games_card_emulation_mode_lease(struct kui_runtime_image *package,bool enabled,const char **problem,
+    uint32_t title_lease) {
     if(!package || !package->data) {*problem="native VMU module is unavailable";return false;}
     uint8_t *payload=(uint8_t *)package->data;
     size_t bytes=package->info.payload_bytes;
-    int capable=kui_vmu_native_toggle_find(payload,bytes,NULL);
+    int capable=kui_vmu_native_toggle_find_lease(payload,bytes,NULL,title_lease);
     if(!capable && enabled) return true;
     if(capable!=1) {
         *problem="VMU Off needs the matching toggle-capable native module; reinstall this update";
@@ -154,6 +157,9 @@ static bool games_card_emulation_mode(struct kui_runtime_image *package,bool ena
     uint32_t mode=enabled?KUI_VMU_NATIVE_MODE_NORMAL:KUI_VMU_NATIVE_MODE_READER_ONLY;
     for(unsigned i=0;i<4u;i++) payload[slot+16u+i]=(uint8_t)(mode>>(8u*i));
     return true;
+}
+static bool games_card_emulation_mode(struct kui_runtime_image *package,bool enabled,const char **problem) {
+    return games_card_emulation_mode_lease(package,enabled,problem,0u);
 }
 /* Called once the virtual-A2 module will really run this game. UNBOUND
  * (no usable product number) keeps an installed card; the build template

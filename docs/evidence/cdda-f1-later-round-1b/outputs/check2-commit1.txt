@@ -1,0 +1,11 @@
+off build:  931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d
+recorded:   931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d
+PASS switch off: byte-identical to 76ed0379abc9
+reader compile lines for the two shared sources in the off build: 2
+compile lines in all (reader and K-UI): 5
+  src/core/vmu_native_discovery.c -> build/f2-off/stage/src/core/vmu_native_discovery.o: equal (29592 bytes)
+  src/core/vmu_native_resolution_cache.c -> build/f2-off/stage/src/core/vmu_native_resolution_cache.o: equal (43089 bytes)
+  src/core/vmu_native_resolution_cache.c -> build/dc/src/core/vmu_native_resolution_cache.o: equal (60110 bytes)
+  src/core/vmu_native_discovery.c -> build/dc/src/core/vmu_native_discovery.o: equal (36629 bytes)
+  src/apps/games_retail.c -> build/dc/src/apps/games_retail.o: equal (454639 bytes)
+PASS preprocessed without the switch: equal to 31305dc9's in 5 of 5

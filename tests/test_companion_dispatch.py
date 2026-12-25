@@ -34,7 +34,7 @@ prefix=r'''
 #define LOG_LINES 1500
 #define LINE_BYTES 77
 static char report[LOG_LINES*LINE_BYTES+256],lines[LOG_LINES][LINE_BYTES];
-static unsigned line_count;
+static unsigned line_head,line_count;
 static bool log_truncated;
 static struct kui_browser_options browser_options_pending;
 static struct kui_browser_status browser_snapshot;
@@ -60,6 +60,9 @@ FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE immediately){
     assert(!fs && !strcmp(path,"0:") && !immediately && connected);++releases;
     return release_ok?FR_OK:FR_DISK_ERR;
 }
+/* main.c opens and closes the card through the checked storage session; the
+ * driver-free host form uses the connect, mount and disconnect stubs above. */
+#include "storage_session.h"
 bool kui_problem_report_export_mounted(const struct kui_problem_report_options *options,
     const char *version,const char *build,const void *data,size_t bytes,
     struct kui_problem_report_view *view,kui_log_fn log,kui_cancel_fn cancel){
@@ -77,6 +80,11 @@ bool kui_problem_report_export_mounted(const struct kui_problem_report_options *
 
 suffix=r'''
 int main(void){
+    assert(worker_action(KUI_SHELL_ADVANCED_CRC)==30u);
+    assert(worker_action(KUI_SHELL_REPAIR_COPY)==81u);
+    assert(worker_action(KUI_SHELL_FORENSIC)==82u);
+    assert(worker_action(KUI_SHELL_REPAIR_IN_PLACE)==96u);
+    assert(worker_action(KUI_SHELL_REPAIR_NEW_COPY)==97u);
     assert(worker_action(KUI_SHELL_BROWSER_START)==110u);
     assert(worker_action(KUI_SHELL_PROBLEM_REPORT)==116u);
     assert(worker_action(KUI_SHELL_VMU_HISTORY_RUN)==111u);
@@ -87,12 +95,21 @@ int main(void){
     assert(worker_action(KUI_SHELL_GAMES_FAVORITE)==109u);
     assert(worker_action(KUI_SHELL_FTP_START)==64u);
     assert(worker_action(KUI_SHELL_NONE)==0u);
-    line_count=LOG_LINES;log_truncated=true;
-    for(unsigned i=0;i<LOG_LINES;i++){memset(lines[i],'a'+i%26,LINE_BYTES-1);lines[i][LINE_BYTES-1]=0;}
-    mutex_lock(&lock);problem_report_freeze_locked();mutex_unlock(&lock);
+    mutex_lock(&lock);
+    for(unsigned i=0;i<LOG_LINES+7;i++){
+        char row[LINE_BYTES];memset(row,'a'+i%26,LINE_BYTES-1);row[LINE_BYTES-1]=0;
+        append_log_locked(row);
+    }
+    problem_report_freeze_locked();mutex_unlock(&lock);
     frozen_bytes=problem_report_log_bytes_pending;memcpy(frozen,report,frozen_bytes);
     assert(frozen_bytes>115000u && frozen_bytes<=KUI_PROBLEM_REPORT_LOG_MAX);
     assert(strstr(report,"Log truncated: YES") && line_count==LOG_LINES);
+    const char *body=report+frozen_bytes-LOG_LINES*LINE_BYTES;
+    for(unsigned i=0;i<LOG_LINES;i++){
+        for(unsigned j=0;j<LINE_BYTES-1;j++)assert(*body++=='a'+(int)((i+7)%26));
+        assert(*body++=='\n');
+    }
+    assert(!*body);
     strcpy(lines[0],"live log changed before worker");
     assert(!memcmp(report,frozen,frozen_bytes));
     problem_report_options_pending.include_latest_screenshot=true;
@@ -121,9 +138,9 @@ int main(void){
 with tempfile.TemporaryDirectory(prefix='kui-companion-dispatch-') as tmp:
     c=Path(tmp)/'dispatch.c';binary=Path(tmp)/'dispatch'
     c.write_text(prefix+'\n\n'.join(function(n) for n in
-        ('problem_report_freeze_locked','companion_stopped_locked','problem_report_operation','worker_action'))+suffix)
+        ('log_row','append_log_locked','problem_report_freeze_locked','companion_stopped_locked','problem_report_operation','worker_action'))+suffix)
     command=['cc','-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wpedantic',
-        '-fsanitize=address,undefined','-fno-omit-frame-pointer','-Iinclude','-I.deps/fatfs/source',
+        '-fsanitize=address,undefined','-fno-omit-frame-pointer','-Iinclude','-I.deps/fatfs/source','-Isrc/dreamcast',
         '-Ifirmware/kui-wifi/components/kwlink/include',str(c),'-o',str(binary)]
     subprocess.run(command,cwd=ROOT,check=True)
     subprocess.run([str(binary)],cwd=ROOT,env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0'),check=True)

@@ -1,0 +1,13 @@
+   shlelf
+opened script file /home/user/K-UI-NeXT/.deps/kos/utils/ldscripts/shlelf.xc
+using external linker script: /home/user/K-UI-NeXT/.deps/kos/utils/ldscripts/shlelf.xc
+ICACHE_SIZE = 0x2000 ;
+  .sub0 : ALIGN(ICACHE_SIZE) {
+  ASSERT(__sub0_end - __sub0_start <= ICACHE_SIZE, "Error: Sub-section .sub0 is bigger than icache size")
+  .sub1 : ALIGN(ICACHE_SIZE) {
+  ASSERT(__sub1_end - __sub1_start <= ICACHE_SIZE, "Error: Sub-section .sub1 is bigger than icache size")
+  .sub2 : ALIGN(ICACHE_SIZE) {
+  ASSERT(__sub2_end - __sub2_start <= ICACHE_SIZE, "Error: Sub-section .sub2 is bigger than icache size")
+  .sub3 : ALIGN(ICACHE_SIZE) {
+  ASSERT(__sub3_end - __sub3_start <= ICACHE_SIZE, "Error: Sub-section .sub3 is bigger than icache size")
+KOS_LD_SCRIPT=-T/home/user/K-UI-NeXT/.deps/kos/utils/ldscripts/shlelf.xc

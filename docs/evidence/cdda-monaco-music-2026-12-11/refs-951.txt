@@ -1,0 +1,20 @@
+8c110020 initial word 7fe44f22
+  literal words at: 8c10cee0
+  loaded by mov.l at: 8c10ce3c
+  branched to by: none
+8c10ce06 initial word 2fd62fe6
+  literal words at: 8c106294
+  loaded by mov.l at: 8c10625e
+  branched to by: none
+8c19efc0 initial word b0524f22
+  literal words at: 8c1100f8
+  loaded by mov.l at: 8c110054
+  branched to by: none
+8c1bec4c initial word 7ffc2fe6
+  literal words at: 8c19f0a8
+  loaded by mov.l at: 8c19efc8
+  branched to by: none
+8c10f4a0 initial word 2f427ffc
+  literal words at: 8c10cedc
+  loaded by mov.l at: 8c10ce32
+  branched to by: none

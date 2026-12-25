@@ -1,0 +1,17 @@
+slot 16: index at 8C08E848, load at 8C08E84A, jsr at 8C08E852
+slot 16: index at 8C08E8C0, load at 8C08E8C2, jsr at 8C08E8CA
+slot 19: index at 8C08EBA0, load at 8C08EBAC, jsr at 8C08EBB2   <- false match: r3 is reloaded before the jsr
+slot 18: index at 8C08FADC, load at 8C08FAE4, jsr at 8C08FAE8
+slot 19: index at 8C08FDFA, load at 8C08FE02, jsr at 8C08FE04
+slot 16: index at 8C0905E4, load at 8C0905E8, jsr at 8C0905EA
+slot 16: index at 8C0906F2, load at 8C0906F6, jsr at 8C0906F8
+slot 16: index at 8C0907E4, load at 8C0907E8, jsr at 8C0907EA
+slot 16: index at 8C0908B6, load at 8C0908BA, jsr at 8C0908BC
+slot 16: index at 8C090970, load at 8C090974, jsr at 8C090976
+slot 16: index at 8C090A86, load at 8C090A8A, jsr at 8C090A8C
+slot 16: index at 8C090B1E, load at 8C090B22, jsr at 8C090B24
+slot 16: index at 8C090EE8, load at 8C090EEC, jsr at 8C090EEE
+slot 16: index at 8C090FD0, load at 8C090FD4, jsr at 8C090FD6
+slot 16: index at 8C0910A6, load at 8C0910B0, jsr at 8C0910B2
+slot 16: index at 8C09115A, load at 8C091164, jsr at 8C091166
+slot 16: index at 8C091210, load at 8C091214, jsr at 8C091216

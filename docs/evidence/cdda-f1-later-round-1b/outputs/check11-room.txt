@@ -1,0 +1,48 @@
+$ room.sh <base worktree 31305dc9> <K-UI worktree 8eec1e9b> <same>
+== f2-base (in base)
+stage.bin 361688
+  .text      144688 at 8CE00060
+  .rodata    138164 at 8CE235A0
+  .bss       517128 at 8CE584E0
+  stage end 8CED68E8; room below 8CF00000 169752
+native-worker.bin 52864; native-ra-aux.bin 30656; resident-sci.bin 15868
+reader file 369944
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== f2-new (in wtD)
+stage.bin 363260
+  .text      145968 at 8CE00060
+  .rodata    138456 at 8CE23AA0
+  .bss       517128 at 8CE58B00
+  stage end 8CED6F08; room below 8CF00000 168184
+native-worker.bin 52864; native-ra-aux.bin 30656; resident-sci.bin 15868
+reader file 371516
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+stage.bin growth: 1572 bytes (under the 3 KiB stop; over the 1.5 KiB target)
+native-worker.bin: 52864 -> 52864 bytes; label copies 2; equal with each label replaced (0)
+native-ra-aux.bin: 30656 -> 30656 bytes; label copies 0; byte-identical (0)
+native-ra-aux.reloc: 2688 -> 2688 bytes; label copies 0; byte-identical (0)
+resident-sci.bin: 15868 -> 15868 bytes; label copies 1; equal with each label replaced (0)
+resident-legacy.bin: 15124 -> 15124 bytes; label copies 1; equal with each label replaced (0)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes; 0)
+stage symbols (sh-elf-nm -S, the base's and the new):
+  _kui_vmu_native_early_p2_form2_call  -> 000001e8
+  _native_sdk_coherence_install 00000220 -> 00000220
+  _kui_vmu_native_resolution_cache_replay 00000200 -> 00000228
+== K-UI (spec 3.13; stop rule: K-UI grows by more than 2.5 KiB or past its first segment's gap below 8C21E000)
+K-UI 31305dc93085: runtime.kui 3897052 bytes
+  text 3887908 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20d6e0 memsz 0x20d6e0
+  LOAD 0x8c21e000 filesz 0x1a7c64 memsz 0x1a7c64
+  LOAD 0x8c3c5ce4 filesz 0x019b8 memsz 0x42bf40
+K-UI 8eec1e9b3db7: runtime.kui 3897416 bytes
+  text 3890448 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20df60 memsz 0x20df60
+  LOAD 0x8c21e000 filesz 0x1a7dd0 memsz 0x1a7dd0
+  LOAD 0x8c3c5e50 filesz 0x019b8 memsz 0x42bf54
+runtime.kui growth: 364 bytes; code (text) growth: 2540 bytes; the first segment grew 0x880, 0xa0 (160) bytes still free below 8C21E000
+under the 2.5 KiB stop rule
+over the 1.5 KiB target (code growth 2540 bytes)
+K-UI's three switched objects (sh-elf-size text+data, base -> new):
+  core/vmu_native_discovery.o 7744 -> 9542 (+1798)
+  core/vmu_native_resolution_cache.o 7782 -> 8190 (+408)
+  apps/games_retail.o 122391 -> 122695 (+304)

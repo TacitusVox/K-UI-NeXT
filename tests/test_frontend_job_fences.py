@@ -136,7 +136,7 @@ int main(void){
     shell.page=KUI_SHELL_GAMES;kui_shell_set_games_edit(&shell,5,shell.games_edit_path,&edit,true,"closed");assert(shell.games_edit_loading);
     shell.page=KUI_SHELL_GAMES_EDIT;kui_shell_set_games_edit(&shell,5,shell.games_edit_path,&edit,true,"saved");
     assert(!shell.games_edit_loading && !strcmp(shell.games_edit.alias,"new alias"));
-    struct kui_vmu_history_request request={0};request.card.pair=3;
+    struct kui_vmu_history_request request={0};request.card.pair=3;request.action=KUI_VMU_HISTORY_RESTORE;
     struct kui_vmu_history_view view={0};view.known=true;view.restored=true;view.card.pair=77;
     shell.page=KUI_SHELL_VMU_HISTORY;shell.vmu_history_loading=true;shell.vmu_history_generation=11;shell.vmu_history_request=request;
     kui_shell_set_vmu_history(&shell,10,&request,&view);assert(shell.vmu_history_loading && !shell.games_vmu_selection.pair);
@@ -144,6 +144,12 @@ int main(void){
     request.sequence=0;shell.page=KUI_SHELL_GAMES;kui_shell_set_vmu_history(&shell,11,&request,&view);assert(shell.vmu_history_loading);
     shell.page=KUI_SHELL_VMU_HISTORY;kui_shell_set_vmu_history(&shell,11,&request,&view);
     assert(!shell.vmu_history_loading && shell.games_vmu_selection.pair==77);
+    shell.vmu_history_loading=true;shell.games_vmu_selection.pair=3;
+    view.known=false;kui_shell_set_vmu_history(&shell,11,&request,&view);
+    assert(!shell.vmu_history_loading && shell.games_vmu_selection.pair==3 && !shell.vmu_history.restored);
+    shell.vmu_history_loading=true;view.known=true;request.action=KUI_VMU_HISTORY_LIST;
+    shell.vmu_history_request=request;kui_shell_set_vmu_history(&shell,11,&request,&view);
+    assert(!shell.vmu_history_loading && shell.games_vmu_selection.pair==3);
     puts("PASS frontend job fences: actual automatic117/mounted launch request gates, VMUOff/no prefs, immutable query, stale prefetch/edit/history results");
     return 0;
 }

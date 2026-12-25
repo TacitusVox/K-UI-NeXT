@@ -1,0 +1,4 @@
+main baf5f5faf86c732cde49191bd607381a5ab7dfe8 {'format': 1, 'build': 'baf5f5faf86c', 'payload_bytes': 3914928, 'memory_bytes': 8282820, 'crc32': '3658d894'} b5c8cec8751e4f5064344c9ad8207198f421f4bd7b8dc2a6de43b129297f2e56 text room 3840 memory room 105788
+candidate 8657f2aa252aacd9e12004e019a6c42d54c60854 {'format': 1, 'build': '8657f2aa252a', 'payload_bytes': 3914148, 'memory_bytes': 8269764, 'crc32': '7553cdc3'} 0722599723aab473dd8adbe0fe1e8c243e61e44cb35ea7d7c1cb7dfd2bbc8b1f text room 8096 memory room 118844
+Change vs Main in bytes {'payload_bytes': -780, 'memory_bytes': -13056}
+KUI-Ripper-VA1-15DEC2026-0837-CST-8657f2aa252a.zip 36bdc497863d12ec605607a668fe91ba78bf1cc364958945dde8929631b961f7

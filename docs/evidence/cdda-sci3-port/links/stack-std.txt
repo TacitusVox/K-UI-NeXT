@@ -1,0 +1,48 @@
+== new-floor
+kui_retail_async_irq           today  212   sketch  196
+    today  kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+kui_retail_menu_return         today    4   sketch    4
+    today  kui_retail_menu_return(4)
+    sketch kui_retail_menu_return(4)
+kui_retail_resident_dispatch   today  192   sketch  176
+    today  kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+worst: today 212, sketch 196 (the gate adds 64 and compares with the stack the reader has)
+exit 0
+== new-toyslice
+kui_retail_async_irq           today  212   sketch  196
+    today  kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+kui_retail_menu_return         today    4   sketch    4
+    today  kui_retail_menu_return(4)
+    sketch kui_retail_menu_return(4)
+kui_retail_resident_dispatch   today  192   sketch  176
+    today  kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(40) -> stop_card(16) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(8) -> deliver_work(40) -> kui_retail_cursor_feed(56) -> locate(28)
+worst: today 212, sketch 196 (the gate adds 64 and compares with the stack the reader has)
+exit 0
+== legacy-base
+kui_retail_async_irq           today  252   sketch  212
+    today  kui_retail_async_irq(20) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+kui_retail_menu_return         today  148   sketch  148
+    today  kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+    sketch kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+kui_retail_resident_dispatch   today  228   sketch  192
+    today  kui_retail_resident_dispatch(40) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+worst: today 252, sketch 212 (the gate adds 64 and compares with the stack the reader has)
+exit 0
+== legacy-slice
+kui_retail_async_irq           today  252   sketch  212
+    today  kui_retail_async_irq(20) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+kui_retail_menu_return         today  148   sketch  148
+    today  kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+    sketch kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+kui_retail_resident_dispatch   today  228   sketch  192
+    today  kui_retail_resident_dispatch(40) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+worst: today 252, sketch 212 (the gate adds 64 and compares with the stack the reader has)
+exit 0

@@ -1,0 +1,5 @@
+Call rule, sixty reads of 40 to 234 blocks: run blocks sorted by the reader's interrupt
+  one pass a frame, handler's own work 1 ms               2027 of  7172 (28.3%)   read  50.9 ms
+  one pass a frame, handler's own work 2 ms               1833 of  7172 (25.6%)   read  50.9 ms
+  one pass a frame, main thread asks for the next read    1953 of  7172 (27.2%)   read  50.4 ms
+  calling without pause                                    116 of  7172 ( 1.6%)   read  44.3 ms

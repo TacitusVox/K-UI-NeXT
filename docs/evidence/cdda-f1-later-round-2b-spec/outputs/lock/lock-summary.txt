@@ -1,0 +1,7 @@
+program  family  lock cell word / expected  manager / initial  proof (live_prepare)  terms held/refused  refused not set by the submission  verdict
+1018     2       8c0d25f0 / 8c0d25f0  8cbbabac / 8cbbabac  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+1019     2       8c0cc270 / 8c0cc270  8cbb31ac / 8cbb31ac  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)
+169      2       8c0eb9f0 / 8c0eb9f0  8c180478 / 8c180478  -4  24/2  0  PASS
+         refused terms: manager+0x10b0 = source (P2); lock byte = 0x80 (held by the server)

@@ -8,9 +8,15 @@ Each component retains its build ID. The release page supplies three assets.
 
 | Asset | Use |
 | --- | --- |
-| `K-UI.kup` | Choose the nightly in Settings → Updates on an installation with the current software updater. |
-| `K-UI-SD.zip` | For a clean card or an older GUI, including stock K-UI 1.7, follow the included instructions and merge the supplied KUI folder onto the card. Use the compatible independent boot CD. Both boot paths start the supplied GUI. |
+| `K-UI.kup` | Install the nightly in Settings → Updates and choose Restart K-UI to use the new bank. |
+| `K-UI-SD.zip` | For physical startup, power off, merge the supplied `KUI` folder into the card root and cold boot from a compatible independent CD. |
 | `SHA256SUMS.txt` | Check the two downloads on a computer with `sha256sum -c SHA256SUMS.txt`. |
+
+An SD copy leaves the selected bank in place. To run the same build on
+cold boot and Restart, install both packages. New SD ZIPs include the
+optional [V4 disc and Card tools](sci2-boot-candidates.md). V3 still
+boots the updated GUI. KUP installation leaves the physical Card tools
+file unchanged.
 
 Nightlies are prereleases. The Main channel offers verified full stable KUPs.
 Games, cards, settings and personal themes remain outside managed software.

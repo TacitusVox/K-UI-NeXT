@@ -1,0 +1,18 @@
+programs [('exp', 4936230, 1497086439), ('exp', 4936198, 3188918284), ('cart', 1219876, 4206003933), ('cart', 1219236, 256891279)]
+ok   exp 4936230 593BB9E7 exp-old refused: Expendable reader: SDK check incomplete. Check the source and free memory. 
+ok   exp 4936230 593BB9E7 exp-runs refused: Expendable reader: SDK check incomplete. Check the source and free memory. 
+ok   exp 4936230 593BB9E7 cart-old refused: Expendable reader does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off 
+ok   exp 4936230 593BB9E7 cart-runs refused: Expendable reader does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off 
+ok   exp 4936198 BE13080C exp-old refused: Expendable reader: SDK check incomplete. Check the source and free memory. 
+ok   exp 4936198 BE13080C exp-runs refused: Expendable reader: SDK check incomplete. Check the source and free memory. 
+ok   exp 4936198 BE13080C cart-old refused: Expendable reader does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off 
+ok   exp 4936198 BE13080C cart-runs refused: Expendable reader does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off 
+ok   cart 1219876 FAB286DD exp-old refused: The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off 
+ok   cart 1219876 FAB286DD exp-runs refused: The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off 
+ok   cart 1219876 FAB286DD cart-old staged be05b52800ec []
+ok   cart 1219876 FAB286DD cart-runs staged 3f236a39e576 []
+ok   cart 1219236 0F4FD98F exp-old refused: The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off 
+ok   cart 1219236 0F4FD98F exp-runs refused: The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off 
+ok   cart 1219236 0F4FD98F cart-old staged be05b52800ec []
+ok   cart 1219236 0F4FD98F cart-runs staged 3f236a39e576 []
+PASS

@@ -9,7 +9,11 @@
 #endif
 /* Test 66's producer: the low reader's own delivery with a borrowed cursor. */
 #define AHEAD_LOW_PIPE (KUI_TOY_SUITE_MODE == 66 && !KUI_TOY_WIRE_STREAM)
-#if KUI_TOY_WIRE_STREAM
+#if KUI_TOY_WIRE_STREAM && KUI_TOY_CART_LEASE
+/* The CART lease's shorter arena (kui/native_readahead_layout.h): 34 slots
+ * before the stream's state, as toy_wire_ahead.inc's asserts place it. */
+enum { AHEAD_SLOTS=34u, AHEAD_TOKEN_WAIT=5u, AHEAD_TOKEN_LIMIT=65536u };
+#elif KUI_TOY_WIRE_STREAM
 /* The arena also holds the card stream's ring and state (toy_wire_ahead.inc). */
 enum { AHEAD_SLOTS=62u, AHEAD_TOKEN_WAIT=5u, AHEAD_TOKEN_LIMIT=65536u };
 #else

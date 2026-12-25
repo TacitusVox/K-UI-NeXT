@@ -26,3 +26,9 @@ $(MEDIA_TLS_DC_LIB): $(MEDIA_TLS_DEP)
 
 .PHONY: media-tls-host
 media-tls-host: $(MEDIA_TLS_ROOTS)
+
+# Additional SD jobs use the resident GUI's guarded BBA card engine.
+# This optional GUI switch never selects a different boot or game reader.
+ifneq ($(filter Makefile.dc,$(notdir $(MAKEFILE_LIST))),)
+include config/gui-scan-storage.mk
+endif

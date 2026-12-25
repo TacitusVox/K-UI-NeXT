@@ -97,6 +97,17 @@ C(kui_vmu_native_passive_submit_hook):
     mov.l @r15+,r4
     mov.l @r15+,r3
     mov.l @r15+,r2
+#if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_MAPLE_DELAY_POST_START_ISOLATION
+#error "pd 1.09's submit tail has no post-start isolation block"
+#endif
+    /* docs/cdda-early-sdk-spec.md 3.7: R0 and R1 are still free here and
+     * the SR restore below puts T back. Arm sets the word for pd 1.09. */
+    mov.l .Lsubmit_pd109,r0
+    mov.l @r0,r0
+    tst r0,r0
+    bf .Lsubmit_pd109_tail
+#endif
     mov.l @r15+,r0
     mov.l @r15+,r1
     /* Every frame word has been consumed before inherited IRQ admission. */
@@ -192,6 +203,68 @@ C(kui_vmu_native_passive_submit_hook):
 .Lregister_offset: .long 0x10f4
 .Lpending_offset: .long 0x0fd8
 .Lresume_cell: .long C(kui_vmu_native_passive_resume)
+#if KUI_NATIVE_EARLY_SDK
+.Lsubmit_pd109: .long C(kui_vmu_native_passive_submit_pd109)
+    /* pd 1.09's tail: replay its own six instructions at S (2 mod 4),
+     * 904E 63E2 023E 12D6 904F E500, with exactly one MDST store. */
+.Lsubmit_pd109_tail:
+#if KUI_NATIVE_PD202
+    /* Neither 0 nor 1: pd 2.02, and the word is its manager cell. */
+    cmp/eq #1,r0
+    bf .Lsubmit_pd202_tail
+#endif
+    mov.l @r15+,r0
+    mov.l @r15+,r1
+    ldc r0,sr
+    nop
+    nop
+    nop
+    nop
+    mov.l .Lpd109_register_offset,r0
+    mov.l @r14,r3
+    mov.l @(r0,r3),r2
+    mov.l r13,@(24,r2)
+    mov.l .Lpd109_pending_offset,r0
+    mov #0,r5
+    mov.l r2,@-r15
+    mov.l .Lpd109_resume_cell,r2
+    mov.l @r2,r2
+    jmp @r2
+    mov.l @r15+,r2
+    .align 2
+.Lpd109_register_offset: .long 0x10ec
+.Lpd109_pending_offset: .long 0x0fd0
+.Lpd109_resume_cell: .long C(kui_vmu_native_passive_resume)
+#endif
+#if KUI_NATIVE_PD202
+    /* pd 2.02's tail (docs/cdda-cleopatra-study.md 4.3): replay its own six
+     * instructions at S (2 mod 4), D223 6322 9037 013E E301 1136, with
+     * exactly one MDST store. R0 to R3 end as the window leaves them. */
+.Lsubmit_pd202_tail:
+    mov.l @r15+,r0
+    mov.l @r15+,r1
+    ldc r0,sr
+    nop
+    nop
+    nop
+    nop
+    mov.l .Lpd202_manager_word,r2
+    mov.l @r2,r2
+    mov.l @r2,r3
+    mov.l .Lpd202_register_offset,r0
+    mov.l @(r0,r3),r1
+    mov #1,r3
+    mov.l r3,@(24,r1)
+    mov.l r2,@-r15
+    mov.l .Lpd202_resume_cell,r2
+    mov.l @r2,r2
+    jmp @r2
+    mov.l @r15+,r2
+    .align 2
+.Lpd202_manager_word: .long C(kui_vmu_native_passive_submit_pd109)
+.Lpd202_register_offset: .long 0x10f4
+.Lpd202_resume_cell: .long C(kui_vmu_native_passive_resume)
+#endif
     .size C(kui_vmu_native_passive_submit_hook),.-C(kui_vmu_native_passive_submit_hook)
 
     .align 2
@@ -438,6 +511,14 @@ C(kui_native_heap_restart_entry):
      * (the exception, step 3a) and returns here. */
     mov.l .Lrestart_block,r1
     mov r9,r4
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* docs/cdda-f1-later-round-2b-spec.md 3.5: the block's family word
+     * (the record's bytes cell for DIRECT32, else 0; step 2 checked it
+     * against the worker's record) picks the replay. */
+    mov.l @(KUI_NATIVE_HEAP_RESTART_BYTES_CELL,r1),r2
+    tst r2,r2
+    bf .Lrestart_direct
+#endif
     mov.l r14,@-r15
     mov r10,r14
     add #31,r4
@@ -503,6 +584,26 @@ C(kui_native_heap_restart_return):
     lds r11,pr
     rts
     nop
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* Step 3, DIRECT32 (docs/cdda-f1-later-round-2b-spec.md 3.5): the six
+     * instructions under the initializer's patch (R2 already holds the
+     * bytes cell), then the rest of it from +0x0C with the call's R5. It
+     * pushes R14 itself. Its tail-called release keeps PR, so the release
+     * hook sees this return (step 3a) and comes back here. */
+.Lrestart_direct:
+    add #31,r4
+    mov.l @(KUI_NATIVE_HEAP_RESTART_COPY_CELL,r1),r3
+    mov #-32,r6
+    mov.l @(KUI_NATIVE_HEAP_RESTART_BEGIN_CELL,r1),r7
+    and r6,r4
+    mov.l @(KUI_NATIVE_HEAP_RESTART_RESUME,r1),r1
+    jsr @r1
+    mov r10,r5
+    .global C(kui_native_heap_restart_direct_return)
+C(kui_native_heap_restart_direct_return):
+    bra C(kui_native_heap_restart_return)
+    nop
+#endif
     .align 2
 .Lrestart_block: .long C(kui_native_heap_restart_block)
 .Lrestart_stack: .long RUNTIME_STACK_TOP
@@ -680,6 +781,14 @@ C(kui_vmu_native_passive_resume): .long 0
     .type C(kui_vmu_native_passive_consumer),@object
 C(kui_vmu_native_passive_consumer): .long 0
     .size C(kui_vmu_native_passive_consumer),4
+#if KUI_NATIVE_EARLY_SDK
+    /* Nonzero for a pd 1.09 driver: the submit hook takes its own tail.
+     * With KUI_NATIVE_PD202: 1 for that, or pd 2.02's manager cell. */
+    .global C(kui_vmu_native_passive_submit_pd109)
+    .type C(kui_vmu_native_passive_submit_pd109),@object
+C(kui_vmu_native_passive_submit_pd109): .long 0
+    .size C(kui_vmu_native_passive_submit_pd109),4
+#endif
 #if KUI_VMU_NATIVE_READONLY_PROBE
     .global C(kui_vmu_native_readonly_release_resume)
     .type C(kui_vmu_native_readonly_release_resume),@object

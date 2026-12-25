@@ -57,4 +57,10 @@ unsigned kui_vmu_collection_path_id(const char *path);
 /* Admission of one exact catalog path, with the same checks as list. */
 int kui_vmu_collection_verify(const char *path,struct kui_vmu_collection_card *out,
     kui_log_fn log,kui_cancel_fn cancel);
+/* Snapshot browsing only. Read KUI_VMU_IMAGE_BYTES into caller-owned memory
+ * disjoint from out, then check the filesystem and manifest against those
+ * same bytes. Discard the buffer on error. The browser independently rereads
+ * and compares the file before presenting it. */
+int kui_vmu_collection_read_verified(const char *path,struct kui_vmu_collection_card *out,
+    uint8_t *image,kui_log_fn log,kui_cancel_fn cancel);
 #endif

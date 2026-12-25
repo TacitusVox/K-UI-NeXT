@@ -1,0 +1,25 @@
+US 8C01D0A0-8C01D0E0 (32 instructions): J 8C03C4E0 with 0 different
+US 8C1701A0-8C170210 (56 instructions): J 8C21E0C0 with 0 different
+US 8C16F540-8C16F5F0 (88 instructions): J 8C21D460 with 0 different
+US 8C0192F2-8C019380 (71 instructions): J 8C02275E with 0 different
+US 8C019098-8C019130 (76 instructions): J 8C022504 with 0 different
+US 8C16EF36-8C16EF80 (37 instructions): J 8C21CE56 with 0 different
+US 8C16F140-8C16F200 (96 instructions): J 8C21D060 with 0 different
+US 8C16F7A0-8C16F810 (56 instructions): J 8C21D6C0 with 0 different
+US 8C02163C-8C0216C0 (52 instructions): J 8C040A7C with 0 different
+US 8C012E42-8C012E6A (20 instructions): J 8C012E42 with 0 different
+   8C012E44 same address A0000000
+   8C012E46 same address AC010000
+   8C012E50 same address ACF00000
+   8C012E5A same address ACFBE000
+US 8C012EA2-8C012EB6 (10 instructions): J 8C012EA2 with 0 different
+US 8C012EB6-8C012EF0 (29 instructions): J 8C012EB6 with 0 different
+US 8C012F88-8C013020 (76 instructions): J 8C012F88 with 0 different
+   8C013016 same address ACF00000
+US 8C0DA7A0-8C0DA800 (48 instructions): J 8C1815A8 with 0 different
+US 8C0D2700-8C0D2726 (19 instructions): J 8C179720 with 0 different
+US 8C0D9942-8C0D9960 (15 instructions): J 8C18074A with 0 different, J 8C18077A with 0 different
+US 8C0D99DC-8C0D9B40 (178 instructions): J 8C1807E4 with 0 different
+   8C0D9A16 same address 8CD00000
+   8C0D9A42 same address 8CD00000
+   8C0D9A72 same address 8CCF0000

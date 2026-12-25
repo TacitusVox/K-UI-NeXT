@@ -1,0 +1,11 @@
+Switch off (4cb9553b3834's recipe, without TOY_TMU2_RESET, BUILD_ID=4cb9553b3834):
+before commit 1 (f9d86500, clean worktree): 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f
+after commit 1 (5e4a7842): 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f
+4cb9553b3834 (docs/evidence/cdda-magforce-stack-round-1/retail-native-cdda-4cb9553b3834.kui): 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f
+before = 4cb9553b3834
+after = 4cb9553b3834
+switch-off toy-suite-config after commit 1 = 4cb9553b3834's build's: yes
+
+New (switch on, TOY_TMU2_RESET=1, BUILD_ID=5e4a7842d3c6): 364140 bytes, 75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650
+payload 364076 bytes, CRC32 38c335e8 (runtime-package-verify.txt)
+stage end: 4cb9553b3834 8CED5228, new 8CED5228 (unchanged); stage.bin 355884 bytes in both

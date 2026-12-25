@@ -1,0 +1,5 @@
+426
+40c40
+< 183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM	layout 1	arena refused	pool refused	exits alone refused
+---
+> 183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM	layout 1	arena HALF+rules:18	pool HALF+rules:18	exits alone HALF+rules:18

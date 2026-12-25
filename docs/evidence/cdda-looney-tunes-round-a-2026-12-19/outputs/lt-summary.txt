@@ -1,0 +1,20 @@
+== base
+  LT-LAUNCHER 108344 first READY fab8c5b186a89739 stored_key bc7b10e096831e70 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-FMV 497980 first READY 3c9f1ba7eff96bdd stored_key c5ae102dbe16ad96 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-SPACERACE 2217196 first UNSUPPORTED - stored_key none | repeat UNSUPPORTED hit False builds 1 | ['SDK not recognized; the stage would stop']
+== scr-off
+  LT-LAUNCHER 108344 first READY fab8c5b186a89739 stored_key bc7b10e096831e70 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-FMV 497980 first READY 3c9f1ba7eff96bdd stored_key c5ae102dbe16ad96 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-SPACERACE 2217196 first UNSUPPORTED - stored_key none | repeat UNSUPPORTED hit False builds 1 | ['SDK not recognized; the stage would stop']
+== d13
+  LT-LAUNCHER 108344 first READY fab8c5b186a89739 stored_key bc7b10e096831e70 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-FMV 497980 first READY 3c9f1ba7eff96bdd stored_key c5ae102dbe16ad96 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-SPACERACE 2217196 first UNSUPPORTED - stored_key none | repeat UNSUPPORTED hit False builds 1 | ['SDK not recognized; the stage would stop']
+== e2
+  LT-LAUNCHER 108344 first READY fab8c5b186a89739 stored_key bc7b10e096831e70 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-FMV 497980 first READY 3c9f1ba7eff96bdd stored_key c5ae102dbe16ad96 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-SPACERACE 2217196 first UNSUPPORTED - stored_key none | repeat UNSUPPORTED hit False builds 1 | ['SDK not recognized; the stage would stop']
+== both
+  LT-LAUNCHER 108344 first READY fab8c5b186a89739 stored_key bc7b10e096831e70 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-FMV 497980 first READY 3c9f1ba7eff96bdd stored_key c5ae102dbe16ad96 | repeat READY hit True builds 0 | ['allocator syMalloc 2.01']
+  LT-SPACERACE 2217196 first READY 9ab18b18b0cb7c44 stored_key none | repeat READY hit False builds 1 | ['exit rule family 19', 'layout rule D13', 'allocator syMalloc 2.01']

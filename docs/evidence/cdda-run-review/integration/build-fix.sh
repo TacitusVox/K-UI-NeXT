@@ -1,0 +1,23 @@
+#!/bin/bash
+# usage: build-fix.sh OUT [SRCROOT] [extra flags...]   real sources, patched private tests
+OUT=$1; ROOT=${2:-/home/user/K-UI-NeXT}; shift 2
+cd "$ROOT" || exit 1
+RUNSWITCH=${RUNSWITCH--DKUI_TOY_CDDA_RUN=1}
+if [ "$SCI3" = 1 ]; then LOW=src/experimental/sci3/sci3.c; set -- "$@" -DREV_SCI3=1 -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1 -DSCI3_HOST -DSCI3_HOST_REGION
+else LOW=src/loader/sci_stream.c; set -- "$@" -DREV_SCI3=0; fi
+gcc -std=gnu11 -O1 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-const-variable -Wno-format-truncation -ffunction-sections -fdata-sections -fsanitize=undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -O2 \
+ -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_TRANSPORT=1 -I/tmp/rev-data/fix/tests -Itests \
+ -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 \
+ -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_SPLIT_CONTROLLER_PREFETCH=1 \
+ -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 \
+ -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 \
+ -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 \
+ -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 \
+ -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_READAHEAD_AUX_HOST_TEST=1 \
+ -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_NATIVE_TOY_PLAYBACK_CAPTURE=1 -DKUI_TOY_SUITE_MODE=66 \
+ -DKUI_CD_EDC_CACHED_PAIR=1 -DKUI_TOY_WIRE_STREAM=1 -DKUI_WIRE_STREAM_TEST=1 -DKUI_TOY_WIRE_CACHED=1 -DKUI_TOY_WIRE_WORDS=1 -DKUI_TOY_WIRE_PACE=1 -DKUI_TOY_WIRE_IDLE=1 -DKUI_TOY_WIRE_LEAN=1 -DKUI_TOY_WIRE_STEADY=1 -DKUI_TOY_WIRE_LATER=0 -DKUI_TOY_WIRE_FLUID=1 -DKUI_TOY_WIRE_GAP=0 -DKUI_TOY_WIRE_SEQ=1 -DKUI_TOY_WIRE_ANY=1 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_WIRE_QUERY=1 -DKUI_TOY_WIRE_TIMER=1 -DKUI_TOY_WIRE_STAND=1 -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_HOOK=1 -DKUI_TOY_CDDA_DRIVE=1 -DKUI_TOY_CDDA_KEEP=1 -DKUI_TOY_CDDA_PICKUP=1 -DKUI_TOY_WIRE_WHOSE=1 -DKUI_TOY_WIRE_SHUT=1 -DKUI_TOY_ROUTE_REBIND=1 -DKUI_TOY_CDDA_CARD=1 -DKUI_TOY_CDDA_YIELD=1 -DKUI_TOY_CDDA_WAIT=1 -DKUI_TOY_CDDA_WAIT_ALL=1 $RUNSWITCH "$@" \
+ src/loader/retail_async.c $LOW src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c src/loader/native_readahead_aux.c src/core/native_readahead_cache.c \
+ src/loader/toy_wire_stream.c src/core/mode1_erasure.c \
+ src/core/hash.c src/core/data.c /tmp/rev-data/fix/tests/test_toy_wire_integration.c \
+ src/loader/toy_cdda_player.c src/loader/toy_cdda_card.c \
+ -Wl,--gc-sections -lpthread -o "$OUT"

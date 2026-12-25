@@ -4,6 +4,7 @@
 #include "kui/game_cover.h"
 #include "kui/pvr_texture.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,11 +15,11 @@ static bool stopped(kui_cancel_fn cancel) { return cancel && cancel(); }
 static const char *load(const char *path, uint8_t **data, size_t *size, kui_log_fn log, kui_cancel_fn cancel) {
     char c[KUI_FILES_PATH_CAP + 2u];
     if(snprintf(c, sizeof(c), "0:%s", path) >= (int)sizeof(c)) return "Invalid picture";
-    if(!kui_sd_connect()) return "SD card unavailable";
+    struct kui_storage_session session = {0};
     FATFS fs;
-    const char *problem = NULL;
-    if(!kui_mount(&fs, log)) problem = "Cannot mount SD card";
-    else {
+    const char *problem = kui_storage_session_open_media(&session, false);
+    if(!problem && !kui_mount(&fs, log)) problem = "Cannot mount SD card";
+    if(!problem) {
         FIL file;
         FRESULT r = f_open(&file, c, FA_READ);
         if(r != FR_OK) problem = r == FR_NO_FILE || r == FR_NO_PATH ? "This picture is no longer on the card" :
@@ -35,9 +36,8 @@ static const char *load(const char *path, uint8_t **data, size_t *size, kui_log_
             if(f_close(&file) != FR_OK && !problem) problem = "Cannot read this picture";
         }
     }
-    if(f_mount(NULL, "0:", 0) != FR_OK && !problem) problem = "Cannot release SD filesystem";
-    kui_sd_disconnect();
-    return problem;
+    const char *fault = kui_storage_session_close(&session);
+    return fault ? fault : problem;
 }
 bool kui_files_picture(const char *path, uint16_t *pixels, struct kui_files_picture *out,
                        kui_log_fn log, kui_cancel_fn cancel) {

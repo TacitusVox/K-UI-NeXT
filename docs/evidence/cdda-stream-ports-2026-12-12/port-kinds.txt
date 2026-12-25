@@ -1,0 +1,64 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  the one-shot open 8c05ed24 calls the common open routine 8c06ab84 (at 8c05ed56)
+    called at 8c05ed56 with the kind 'SHOT', in the open routine 8c05ed24, which the game calls at 8c050570
+    loaded into r4 at 8c06ac8e, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c0504f0: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c06ab8c 8c07fbca; 'PSTM' at 8c06aba0 8c07fc1e; 'SHOT' at 8c06ab9a 8c07fbf6
+    one set of them lies in the common open routine: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  the one-shot open 8c05fe64 calls the common open routine 8c06bd50 (at 8c05fe96)
+    called at 8c05fe96 with the kind 'SHOT', in the open routine 8c05fe64, which the game calls at 8c051604
+    loaded into r4 at 8c06be5a, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c051584: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c06bd58 8c080d8a; 'PSTM' at 8c06bd6c 8c080dde; 'SHOT' at 8c06bd66 8c080db6
+    one set of them lies in the common open routine: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  the one-shot open 8c05fe64 calls the common open routine 8c06bd50 (at 8c05fe96)
+    called at 8c05fe96 with the kind 'SHOT', in the open routine 8c05fe64, which the game calls at 8c051444
+    loaded into r4 at 8c06be5a, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c0513c4: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c06bd58 8c080d8a; 'PSTM' at 8c06bd6c 8c080dde; 'SHOT' at 8c06bd66 8c080db6
+    one set of them lies in the common open routine: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  the one-shot open 8c10830c calls the common open routine 8c116a54 (at 8c10833e)
+    called at 8c10833e with the kind 'SHOT', in the open routine 8c10830c, which the game calls at 8c013ee0
+    loaded into r4 at 8c116b5e, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c013e76: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c116a5c 8c130b1e; 'PSTM' at 8c116a70 8c130b72; 'SHOT' at 8c116a6a 8c130b4a
+    one set of them lies in the common open routine: yes
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  the one-shot open 8c08becc calls the common open routine 8c0b11fc (at 8c08befe)
+    called at 8c08befe with the kind 'SHOT', in the open routine 8c08becc, which the game calls at 8c020c04
+    loaded into r4 at 8c0b1306, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c020b9a: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c0b1204 8c0d47fe; 'PSTM' at 8c0b1218 8c0d4852; 'SHOT' at 8c0b1212 8c0d482a
+    one set of them lies in the common open routine: yes
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  the one-shot open 8c071b2c calls the common open routine 8c096e40 (at 8c071b5e)
+    called at 8c071b5e with the kind 'SHOT', in the open routine 8c071b2c, which the game calls at 8c0206a8
+    loaded into r4 at 8c096f4a, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c02063e: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c096e48 8c0ba69e; 'PSTM' at 8c096e5c 8c0ba6f2; 'SHOT' at 8c096e56 8c0ba6ca
+    one set of them lies in the common open routine: yes
+== 606 Jet Coaster Dream (J) T40902M
+program 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65, 1035136 bytes
+  the one-shot open 8c070b9c calls the common open routine 8c095f20 (at 8c070bba)
+    called at 8c070bba with the kind 2, in the open routine 8c070b9c, which the game calls at 8c01ffd4
+    loaded into r4 at 8c095fbe, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c01ff86: yes
+  the kinds' letters are loaded nowhere else
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  the one-shot open 8c1a0a6c calls the common open routine 8c1b2d7c (at 8c1a0a9e)
+    called at 8c1a0a9e with the kind 'SHOT', in the open routine 8c1a0a6c, which the game calls at 8c0268a0
+    loaded into r4 at 8c1b2e86, inside itself: its own name, for its error report
+  one open routine, the one-shot one, called only in the sound initializer 8c026836: yes
+  the kinds' letters loaded elsewhere (compares inside the library): 'MIDI' at 8c1b2d84 8c1d39be; 'PSTM' at 8c1b2d98 8c1d3a12; 'SHOT' at 8c1b2d92 8c1d39ea
+    one set of them lies in the common open routine: yes
+8 of 8 programs as expected

@@ -1,0 +1,4 @@
+96757f0eda4651b6111184c7b1f853250c71b4d0393f5e94106b5a72e450a0af  1-TAIL/KUI/apps/games/retail-native-standalone.kui
+1d35c2b95852af63262bfb6217ef5b0f90179b87fc2a06e1b1b2d2a50ef9d348  README.txt
+0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb  RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui
+283ad1182ef0569db43ae1889a0fcf438fd8d3d85c217bf700eca2c1cd929957  inventory.json

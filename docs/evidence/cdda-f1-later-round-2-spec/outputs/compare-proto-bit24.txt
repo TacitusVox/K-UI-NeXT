@@ -1,0 +1,45 @@
+READY before 186 after 189
+module words [('0xfc0003ff', '0xfd0003ff')]
+1017-MK-51010-RIPPIN-RIDERS: UNSUPPORTED -> READY
+    driver_family: null -> 1
+    exit_family: null -> 4
+    heap_family: null -> 1
+    heap_layout: null -> 1
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call"]
+    pool: null -> "8C1EAB20"
+    pool_bytes: null -> 14767328
+    record: null -> "fc81c21aa633562c68003c913e7054a83cc236bcc815a45ad259276f324a10ea"
+    replay: null -> true
+    standalone: true -> false
+    stored: null -> true
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1173-MK-5101050-SNOW-SURFERS: UNSUPPORTED -> READY
+    driver_family: null -> 1
+    exit_family: null -> 4
+    heap_family: null -> 1
+    heap_layout: null -> 1
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call"]
+    pool: null -> "8C1EAEE0"
+    pool_bytes: null -> 14766368
+    record: null -> "77f05a19dad8eb1ecf9e988830fc7c9d5c0cc6c15afa8fbd0f3f06221bd8072c"
+    replay: null -> true
+    standalone: true -> false
+    stored: null -> true
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD: UNSUPPORTED -> READY
+    driver_family: null -> 1
+    exit_family: null -> 4
+    heap_family: null -> 1
+    heap_layout: null -> 1
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call"]
+    pool: null -> "8C54FCA0"
+    pool_bytes: null -> 11207520
+    record: null -> "81a0cdf2b459b61794376b1d9ebb945a8f8bb4f92820fd3b26118bebd2776345"
+    replay: null -> true
+    standalone: true -> false
+    stored: null -> true
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+rows changed: 3 of 426

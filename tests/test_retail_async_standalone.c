@@ -167,7 +167,15 @@ static void demand_variants(void) {
                 int32_t token=request(45001u,64u,OUTPUT);
                 unsigned before=R.engine.stats.call_blocks;
                 CHECK(gd(KUI_GD_CHECK,(uint32_t)token,STATUS)==KUI_GD_PROCESSING);
+#if KUI_BG_RUN
+                /* Runs with the call rule (docs/background-call-spec.md
+                 * 5.1): a call never waits on a run; it takes what the run
+                 * already stored, at most 64. The floor of 20 no longer
+                 * holds on a run (it did before the rule). */
+                CHECK(R.engine.stats.call_blocks-before<=64u);
+#else
                 CHECK(R.engine.stats.call_blocks-before==20u);
+#endif
                 complete_standalone(token,45001u,64u,irq!=0u);
                 CHECK(publication_visits==
 #ifdef KUI_STANDALONE_DEMAND_ASAN
@@ -350,7 +358,11 @@ static void early_family_late_bind(void) {
 }
 
 #endif
-int main(void) {
+/* A variant that runs this suite first names it (tests/test_native_stop_step.c). */
+#ifndef KUI_STANDALONE_SUITE_MAIN
+#define KUI_STANDALONE_SUITE_MAIN main
+#endif
+int KUI_STANDALONE_SUITE_MAIN(void) {
 #if KUI_NATIVE_STANDALONE_STRUCTURAL && !defined(KUI_STANDALONE_DEMAND_ASAN)
     {
         void *early=mmap((void *)(uintptr_t)UINT32_C(0x8c000000),UINT32_C(0x200000),

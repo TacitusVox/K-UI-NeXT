@@ -1,0 +1,9 @@
+delivered 9d30e9155a1e: ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c
+== tree at 75d195c74fd5 (worktree changes 0)
+  build.sh off: exit 0
+  off build: ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c
+  PASS switch off: byte-identical to 9d30e9155a1e
+== tree at 0c299fc3bfb2 (worktree changes 0)
+  build.sh off: exit 0
+  off build: ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c
+  PASS switch off: byte-identical to 9d30e9155a1e

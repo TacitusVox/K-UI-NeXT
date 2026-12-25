@@ -1,0 +1,28 @@
+vertex buffer 0x382860 = 115012 units; arena 0x8E0000 = 290817 units
+arena carve-outs before SOUND.BIN: 0x29100 + 0x1FA40 = 0x48B40; base 0 gives 0x00048B40, base 8C39D780 gives 0x8C3E62C0
+
+CART (MK-51007): pool 0xC99BE0 bytes at 8C366420, ends 8D000000, 412895 units
+  the game's two blocks: 405829 units; left with no lease: 7066 units (226112 bytes)
+  largest lease that fits: 226080 bytes (0x37320); one unit more fails
+  lease 0x47000 = 9089 units: free after the release 403806; after both blocks -2023 units (-64736 bytes): arena gets 0
+  lease 0x51000 = 10369 units: free after the release 402526; after both blocks -3303 units (-105696 bytes): arena gets 0
+  lease 0x55000 = 10881 units: free after the release 402014; after both blocks -3815 units (-122080 bytes): arena gets 0
+  lease 0x37000 = 7041 units: free after the release 405854; after both blocks +25 units (+800 bytes): fits
+  lease 0x37320 = 7066 units: free after the release 405829; after both blocks +0 units (+0 bytes): fits
+  lease 0x37340 = 7067 units: free after the release 405828; after both blocks -1 units (-32 bytes): arena gets 0
+  quarter rule: pool/4 = 3303160 bytes vs lease+32 = 290848: passes
+
+Super Speed Racing (HDR-0013): pool 0xC99E60 bytes at 8C3661A0, ends 8D000000, 412915 units
+  the game's two blocks: 405829 units; left with no lease: 7086 units (226752 bytes)
+  largest lease that fits: 226720 bytes (0x375A0); one unit more fails
+  lease 0x47000 = 9089 units: free after the release 403826; after both blocks -2003 units (-64096 bytes): arena gets 0
+  lease 0x51000 = 10369 units: free after the release 402546; after both blocks -3283 units (-105056 bytes): arena gets 0
+  lease 0x55000 = 10881 units: free after the release 402034; after both blocks -3795 units (-121440 bytes): arena gets 0
+  lease 0x37000 = 7041 units: free after the release 405874; after both blocks +45 units (+1440 bytes): fits
+  lease 0x375A0 = 7086 units: free after the release 405829; after both blocks +0 units (+0 bytes): fits
+  lease 0x375C0 = 7087 units: free after the release 405828; after both blocks -1 units (-32 bytes): arena gets 0
+  quarter rule: pool/4 = 3303320 bytes vs lease+32 = 290848: passes
+
+lease 0x47000: data 0x2D000 (360 blocks), ring at 151552, 62 slots (state at 145824, block buffers at 147456, kept counters at 150528)
+
+lease 0x37000: data 0x1D000 (232 blocks), ring at 86016, 34 slots (state at 79968, block buffers at 81920, kept counters at 84992)

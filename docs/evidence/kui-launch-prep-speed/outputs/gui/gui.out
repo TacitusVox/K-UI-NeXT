@@ -1,0 +1,25 @@
+commit 4d8a905eaea21d0e3b7ab641b1d63066c25000bc; build 4d8a905eaea2; worktree changes: 0
+CD music reader 74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369; CART lease reader 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   boot-verify
+ok   reader-verify
+ok   cart-verify
+ok   switch-reach
+ok   metric-names
+ok   stage-output
+ok   verify-gui
+ok   launch-preparation
+ok   native-cache
+ok   route-synthetic
+ok   route-packaged
+ok   game-vga
+fbb5019f8db563a091bed72fa6f558926fdd62eb6c8add3d9e4b71649166a1a0  runtime.kui
+fbb5019f8db563a091bed72fa6f558926fdd62eb6c8add3d9e4b71649166a1a0  boot.kui
+boot.kui = runtime.kui
+-rw-r--r-- 1 root root 3914804 Dec 15 06:19 runtime.kui
+worktree changes after: 0
+done

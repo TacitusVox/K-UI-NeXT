@@ -1,0 +1,17 @@
+Trial reader M (docs/evidence/cdda-sg2-round-1/build_m.sh, at 914a28b4)
+  build ID        914a28b493c2
+  file            380,372 bytes
+  payload         380,308 bytes, CRC-32 53B8770E
+  SHA-256         f64a4fc78d18b01b816bf45d306f151b3c114a5ee07bb926bb765e93cbcadcdb
+  extension word  4b554958524c3032 01000000 04000000 (KUIXRL02, version 1, bits 0x4) at payload 0x0F0
+  card path       0:/KUI/apps/games/retail-native-cdda-m.kui (games_cdda_trials.inc trial_m)
+  rebuilt equal at e451460d, at commit 3 and at commit 4 (reader-builds-c*.txt)
+
+K-UI (docs/evidence/cdda-group-e-round-1/kui_build.sh, at 6e6ba115, GUI_LARGE_ROWS=1 by default)
+  build ID        6e6ba115ca11
+  runtime.kui     4,038,668 bytes; payload 4,038,604; memory 8,056,420; payload CRC-32 0cd72d74
+  SHA-256         2280a871c99ea2cd6ec1273730ae8708d17ac1df42f7c26685181767f5b2235c
+  boot.kui        identical to runtime.kui
+  make log        SHA-256 23b60caa4ab40c7e2a115fa3d7b2ffd174dc7452d5981b8f93a1c8f3341f1414 (not stored)
+
+Neither file is stored here. Both wait for the packaging step.

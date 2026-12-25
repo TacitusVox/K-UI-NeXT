@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Deep Fighter's stand-alone New reader (docs/cdda-deep-fighter-run-reader.md):
+# the reader with runs, as Makefile.native-standalone-bgrun-test builds it (no
+# read timer), with two switches it already has:
+#   STANDALONE_DISC_HEADER=1  the BIOS function 2 answer also leaves the disc's
+#                             256-byte header at 8C008100 (fix A).
+#   STANDALONE_STOP_STEP=1    the GD STOP page names the step that ended a
+#                             failed image read (STEP), above the card's rows.
+# A test recipe: no delivered source or recipe changes, and the reader-inputs
+# digest leaves it out.
+KUI_BG_RUN ?= 1
+STANDALONE_DISC_HEADER ?= 1
+STANDALONE_STOP_STEP ?= 1
+BUILD ?= build/native-standalone-deep-fighter-test
+include Makefile.native-standalone-bgrun-test
+
+# Its gates: the run reader's stack walk and package, fix A's linked hook and
+# guards, STEP's guards, STEP's cases with runs on the card/SCI/DMA model (after
+# the scheduler's own demand proof with the same switches), and the linked page.
+.PHONY: deep-fighter-gates
+deep-fighter-gates: $(BUILD)/retail-native-standalone.kui
+	python3 tests/test_retail_stack_graph.py
+	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
+	python3 tools/runtime_package.py verify $<
+	python3 tests/test_native_disc_header.py hook $(BUILD)/resident-sci.elf
+	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
+	python3 tests/test_native_stop_step.py guards $(CC) $(RESIDENT_FLAGS)
+	python3 tests/run_bgrun_demand.py --stop-step --cc $(HOST_CC) --output $(abspath $(BUILD))/stop-step
+	python3 tools/check_native_stop_step_page.py $(BUILD)/resident-sci.elf --runs

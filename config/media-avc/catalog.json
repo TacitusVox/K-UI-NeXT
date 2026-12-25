@@ -1,0 +1,1779 @@
+[
+  {
+    "key": "T2202M",
+    "sha256": "a114c7b0a156e371b7890de43921228913aebf88452eead3f53727dce6583eda",
+    "path": "sega-dreamcast-video-snaps/Heisei Mahjong Shou (Japan).mp4",
+    "releases": [
+      "Heisei Mahjong-sou (Japan)"
+    ]
+  },
+  {
+    "key": "T18701M",
+    "sha256": "ed8947948e166fddfd98227487897d631d053a058ce091017cc3f34cede749be",
+    "path": "sega-dreamcast-video-snaps/Nihon Pro Mahjong Renmei Kounin - Tetsuman Menkyokaiden (Japan).mp4",
+    "releases": [
+      "Nihon Pro Mahjong Renmei Kounin - Tetsuman Menkyokaiden (Japan)"
+    ]
+  },
+  {
+    "key": "T-43401M",
+    "sha256": "cab56a9e1315e4aadf0c0c1260ff20d1a539e0207416852feb54789db69d9780",
+    "path": "sega-dreamcast-video-snaps/Jahmong (Japan).mp4",
+    "releases": [
+      "Jahmong (Japan)"
+    ]
+  },
+  {
+    "key": "HDR-0091",
+    "sha256": "86dad6b90a33397a1d93085222327e4b52fa505ccab7696b6089214a6c279c49",
+    "path": "sega-dreamcast-video-snaps/Pro Yakyuu Team de Asobou Net! (Japan).mp4",
+    "releases": [
+      "Pro Yakyuu Team de Asobou Net! (Japan)"
+    ]
+  },
+  {
+    "key": "T2102M",
+    "sha256": "3a7caba46d8914c3e88c1317cb628ecb3a28749d5958c9ce1a10b5b532b1d8e7",
+    "path": "sega-dreamcast-video-snaps/Panzer Front (Japan).mp4",
+    "releases": [
+      "Panzer Front (Japan) (En,Ja)"
+    ]
+  },
+  {
+    "key": "T17718N",
+    "sha256": "2ff14ba6573821e4ad9dc607600c327493fbe3b697888216c3324192b25614c6",
+    "path": "sega-dreamcastsnaps/Speed Devils - Online Racing (US).mp4",
+    "releases": [
+      "Speed Devils - Online Racing (USA)"
+    ]
+  },
+  {
+    "key": "T41802M",
+    "sha256": "2112a914796a1e585d995fc2fa20276241949afa5f8891da7de3e8a3e5f5a3ac",
+    "path": "twitter-1420510855242735617/1420510855242735617.mp4",
+    "releases": [
+      "Boku Doraemon (Japan)"
+    ]
+  },
+  {
+    "key": "T41903N",
+    "sha256": "50f74a3743a48ff8f5d149a0348a27980690eb4d2b5a7d057048d77a80429890",
+    "path": "sega-dreamcast-video-snaps/4x4 Evolution (USA).mp4",
+    "releases": [
+      "4x4 Evo (USA)"
+    ]
+  },
+  {
+    "key": "T6807M",
+    "sha256": "54b98f3689bf7ed26f463fdcc7dd010db1d770b794910ff5404487c1bb876562",
+    "path": "sega-dreamcast-video-snaps/Aero Dancing I (Japan).mp4",
+    "releases": [
+      "Aero Dancing i (Japan)"
+    ]
+  },
+  {
+    "key": "T20112M",
+    "sha256": "c4066ef61fda9c4288479e4dbe76255cc745b5c17a75bc0669a2361c583c6fdf",
+    "path": "sega-dreamcast-video-snaps/Air (Japan).mp4",
+    "releases": [
+      "Air (Japan) (Rev A)"
+    ]
+  },
+  {
+    "key": "T47110M",
+    "sha256": "364ebd51c5b142d00991e65ada35cf456ab5e2dce13dde45954e197d27024fa9",
+    "path": "sega-dreamcast-video-snaps/Baldr Force EXE (Japan).mp4",
+    "releases": [
+      "Baldr Force EXE (Japan)"
+    ]
+  },
+  {
+    "key": "T5801M",
+    "sha256": "cd4d9aabb258e606e36b96d58fb9b9fe11e8fd8079b3422eff52623413f1f4d5",
+    "path": "sega-dreamcast-video-snaps/BassRush Dream - Ecogear PowerWorm Championship (Japan).mp4",
+    "releases": [
+      "Bass Rush Dream - EcoGear PowerWorm Championship (Japan)"
+    ]
+  },
+  {
+    "key": "T42903M",
+    "sha256": "cee5cd8fe4dcf96c73263c6231be659d3825106ad5225e6b1242f1068b5eb315",
+    "path": "sega-dreamcast-video-snaps/Bomber Hehhe! (Japan).mp4",
+    "releases": [
+      "Bomber Hehhe! (Japan)"
+    ]
+  },
+  {
+    "key": "T12504N",
+    "sha256": "292c3186efd139057d13ff10789ebcaaa6d697a7bdce9c1c5f8543531862604b",
+    "path": "sega-dreamcast-video-snaps/Caesars Palace 2000 - Millennium Gold Edition (USA).mp4",
+    "releases": [
+      "Caesars Palace 2000 - Millennium Gold Edition (USA)",
+      "Caesars Palace 2000 - Millennium Gold Edition (Europe)"
+    ]
+  },
+  {
+    "key": "T20111M",
+    "sha256": "011c3079e7dab6e638ba685c5c1c177994629adc1a9a704620ea7c03dd6b0404",
+    "path": "sega-dreamcast-video-snaps/Canary - Kono Omoi wo Uta ni Nosete (Japan).mp4",
+    "releases": [
+      "Canary - Kono Omoi o Uta ni Nosete (Japan)"
+    ]
+  },
+  {
+    "key": "T1102M",
+    "sha256": "9b8aadac5198c87dce30f347fbc7a0c7e7685fc6f16e97f95d6a8c33e14b965e",
+    "path": "sega-dreamcast-video-snaps/Densha de Go! 2 - Kousoku-hen 3000 Bandai (Japan).mp4",
+    "releases": [
+      "Densha de Go! 2 - Kousoku-hen 3000 Bandai (Japan)"
+    ]
+  },
+  {
+    "key": "T46701M",
+    "sha256": "12cb38588ec57d6ccf8b17d21e357b5f85cfa33a1fd329e65b03a1f567a2a551",
+    "path": "sega-dreamcast-video-snaps/Doki Doki Idol Star Seeker Remix (Japan).mp4",
+    "releases": [
+      "Doki Doki Idol Star Seeker Remix (Japan)"
+    ]
+  },
+  {
+    "key": "T9503M",
+    "sha256": "998bce4a7c83959819883f954ac22ca8e13a692d7e4a79b6e9d2e16d51d005cc",
+    "path": "sega-dreamcast-video-snaps/Eisei Meijin III - Game Creator Yoshimura Nobuhiro no Zunou (Japan).mp4",
+    "releases": [
+      "Eisei Meijin III - Game Creator Yoshimura Nobuhiro no Zunou (Japan)"
+    ]
+  },
+  {
+    "key": "T39802M",
+    "sha256": "2e92f4bb316d56be74c3cd66dac5bda1819adf6c092706a70b5c7f52a33fc826",
+    "path": "sega-dreamcast-video-snaps/Eve Zero - Ark of the Matter (Japan).mp4",
+    "releases": [
+      "Eve Zero Kanzenban - Ark of the Matter (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T8107N",
+    "sha256": "e6584f645bf7f225b57405033a79c3193853421feab8edbc8b788d6c0752f8de",
+    "path": "sega-dreamcast-video-snaps/Fur Fighters (USA).mp4",
+    "releases": [
+      "Fur Fighters (USA)",
+      "Fur Fighters (Europe) (En,Fr,De,Es)"
+    ]
+  },
+  {
+    "key": "T41501M",
+    "sha256": "11217547a7446eaa88524bc4a21e16265ac52b052236010a08f612bffb50969e",
+    "path": "sega-dreamcast-video-snaps/Golem no Maigo (Japan).mp4",
+    "releases": [
+      "Golem no Maigo (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0070",
+    "sha256": "9ec923410dad818d53b149e50b19e730db68b3b11860e0c5172a5ec72b269b7a",
+    "path": "sega-dreamcast-video-snaps/Hello Kitty - Magical Block (Japan).mp4",
+    "releases": [
+      "Hello Kitty no Magical Block (Japan)"
+    ]
+  },
+  {
+    "key": "6107381",
+    "sha256": "8b044d9091dae46a408c14ec20a7f13a8cc159d466f7f67f674d40789b080ae7",
+    "path": "sega-dreamcast-video-snaps/Hello Kitty no Garden Panic (Japan).mp4",
+    "releases": [
+      "Hello Kitty no Garden Panic (Japan)"
+    ]
+  },
+  {
+    "key": "T9507M",
+    "sha256": "91f9aec1a467dfc6dff77a8668cd5102edfaf4739d962008d6cb2aa1cea664a8",
+    "path": "sega-dreamcast-video-snaps/Jikkyo Powerful Pro Yakyu - Dreamcast Edition (Japan).mp4",
+    "releases": [
+      "Jikkyou Powerful Pro Yakyuu - Dreamcast Edition (Japan)"
+    ]
+  },
+  {
+    "key": "T18801M",
+    "sha256": "4fd504d6db367bb726de2e9bc122329e3a6d34b1c73a88bb204f4770118a3e48",
+    "path": "sega-dreamcast-video-snaps/Jissen Pachi Slot Hisshouhou! @Vpachi - Kongdom (Japan).mp4",
+    "releases": [
+      "Jissen Pachi-Slot Hisshouhou! @ VP@CHI - Kongdom (Japan)"
+    ]
+  },
+  {
+    "key": "T39801M",
+    "sha256": "bc601cceadc9f847af4c84bd70a3baab8a028a00ca4543eb21f8efafaec5f1e2",
+    "path": "sega-dreamcast-video-snaps/Kitahei Gold (Japan).mp4",
+    "releases": [
+      "Kitahei Gold (Japan)"
+    ]
+  },
+  {
+    "key": "T42401M",
+    "sha256": "a7474fad4c8aa5c57cbe6a8bd268b4de21e31b4c30e8ebf177c3194dccdd74a4",
+    "path": "sega-dreamcast-video-snaps/Lake Masters Pro Dreamcast Plus! (Japan).mp4",
+    "releases": [
+      "Lake Masters Pro - Dreamcast Plus! (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0139",
+    "sha256": "74fa3c214fb2ba789d802370b25348e552d91a772ed0d559046b55561f2f113d",
+    "path": "sega-dreamcast-video-snaps/Love Hina - Smile Again (Japan).mp4",
+    "releases": [
+      "Love Hina - Smile Again (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0102",
+    "sha256": "f0831e2905b6c625df3a2a4e077c0e20bbb66fbf0e1f8aeb7e437cf6ddeff1e2",
+    "path": "sega-dreamcast-video-snaps/Love Hina - Totsuzen no Engeji Happening (Japan).mp4",
+    "releases": [
+      "Love Hina - Totsuzen no Engage Happening (Japan)"
+    ]
+  },
+  {
+    "key": "T39102M",
+    "sha256": "44ddcc73110f513fa2b88aa4ce605e00cd90888b572bcc70e6923b15966da6f8",
+    "path": "sega-dreamcast-video-snaps/Morita no Saikyo Reversi (Japan).mp4",
+    "releases": [
+      "Morita no Saikyou Reversi (Japan)"
+    ]
+  },
+  {
+    "key": "T39101M",
+    "sha256": "e1cc5ca3be2bf8a46d2b6897d6c78983027b4f03eff36154aff33f152039050c",
+    "path": "sega-dreamcast-video-snaps/Morita no Saikyo Shougi (Japan).mp4",
+    "releases": [
+      "Morita no Saikyou Shougi (Japan)"
+    ]
+  },
+  {
+    "key": "T8115N",
+    "sha256": "80f5e1ab3716a978611e38e389659e8e9de403b07c170ac989b3e29c53d763c4",
+    "path": "sega-dreamcast-video-snaps/NFL QB Club 2001 (USA).mp4",
+    "releases": [
+      "NFL QB Club 2001 (USA)"
+    ]
+  },
+  {
+    "key": "T8101N",
+    "sha256": "c3ba5d3a78366c5cf4bb62cd7be7e2012eafd7e209087afb2ebd1cdf301d6be7",
+    "path": "sega-dreamcast-video-snaps/NFL Quarterback Club 2000 (USA).mp4",
+    "releases": [
+      "NFL Quarterback Club 2000 (USA)",
+      "NFL Quarterback Club 2000 (Europe)"
+    ]
+  },
+  {
+    "key": "T44702M",
+    "sha256": "43e7ead6e447cc6d93c82c792711272cf19b335c27bd44b7333bc9c77c9c41f8",
+    "path": "sega-dreamcast-video-snaps/Nakoruru - Ano Hito kara no Okurimono (Japan).mp4",
+    "releases": [
+      "Nakoruru - Ano Hito kara no Okurimono (Japan)"
+    ]
+  },
+  {
+    "key": "T41001M",
+    "sha256": "5d142084535343f00dcd5fddda1acd921793b79e5ab705a879ab6a63b1635619",
+    "path": "sega-dreamcast-video-snaps/Neppachi - 10-ren Chan de Las Vegas Ryokou (Japan).mp4",
+    "releases": [
+      "Neppachi - 10-ren Chan de Las Vegas Ryokou (Japan) (Rev A)"
+    ]
+  },
+  {
+    "key": "T41004M",
+    "sha256": "ff26b706762e31c3ae6b480d6da25752d77c13b2b206e9129418ab80ecc6e8ff",
+    "path": "sega-dreamcast-video-snaps/Neppachi III @VPACHI - CR Do Konjou Gaeru 2 - CR Do Konjou Gaeru H (Japan).mp4",
+    "releases": [
+      "Neppachi III - CR Dokonjou Gaeru 2 - CR Dokonjou Gaeru H (Japan)"
+    ]
+  },
+  {
+    "key": "T41005M",
+    "sha256": "0640bc75ba4144f003811712a1998fbb7de1d60b762660a6f705a3c58f23cd49",
+    "path": "sega-dreamcast-video-snaps/Neppachi IV @VPACHI - CR Aa!! Hana no Ouendan 3 (Japan).mp4",
+    "releases": [
+      "Neppachi IV - CR Aa!! Hana no Ouendan 3 (Japan)"
+    ]
+  },
+  {
+    "key": "T41006M",
+    "sha256": "7e77f480904bdb4f9d3bb8cc2242a7e90a302130fb1af3d0e083d8005dabd4e5",
+    "path": "sega-dreamcast-video-snaps/Neppachi V @VPACHI - CR Monster House (Japan).mp4",
+    "releases": [
+      "Neppachi V - CR Monster House (Japan)"
+    ]
+  },
+  {
+    "key": "T41007M",
+    "sha256": "8a3d40527f5e3a24c7e9fb9679568c54ffbdb2051f6ab9bca8a2a09effbd9807",
+    "path": "sega-dreamcast-video-snaps/Neppachi VI @VPACHI - CR O Takara Tankentai (Japan).mp4",
+    "releases": [
+      "Neppachi VI - CR Otakara Tankentai (Japan)"
+    ]
+  },
+  {
+    "key": "T45706M",
+    "sha256": "c05b82dbe79f06ae0d541f5ec278c5ad4e700dbcb8b7df0a64a11e7ccde4f5f6",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Chess (Japan).mp4",
+    "releases": [
+      "Net Versus - Chess (Japan)"
+    ]
+  },
+  {
+    "key": "T45705M",
+    "sha256": "647b6893fd21a43faa1277b0e5ab4f0ff3651c65f1b6ca8baafcc08ffb193c93",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Gomoku Narabe to Renju (Japan).mp4",
+    "releases": [
+      "Net Versus - Gomoku Narabe to Renju (Japan)"
+    ]
+  },
+  {
+    "key": "T45704M",
+    "sha256": "7ec37967a72c8566cb322a3f70b241435b09dcabe897fc5c68b68bc22158c1d6",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Hanafuda (Japan).mp4",
+    "releases": [
+      "Net Versus - Hanafuda (Japan)"
+    ]
+  },
+  {
+    "key": "T45703M",
+    "sha256": "68f4f7738135a8ec5c105a2feac618d3811853db1ea6504875dc71d780ed288f",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Igo (Japan).mp4",
+    "releases": [
+      "Net Versus - Igo (Japan)"
+    ]
+  },
+  {
+    "key": "T45701M",
+    "sha256": "df33aff4d7847f8b902a54bc3d52951f2de0c1c0d8aeecf674933c762508a11a",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Mahjong (Japan).mp4",
+    "releases": [
+      "Net Versus - Mahjong (Japan)"
+    ]
+  },
+  {
+    "key": "T45707M",
+    "sha256": "0855ad5a5644bbe363d2af549ee5045743e0b59d025f10a730cb74c373dc47ec",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Reversi (Japan).mp4",
+    "releases": [
+      "Net Versus - Reversi (Japan)"
+    ]
+  },
+  {
+    "key": "T45702M",
+    "sha256": "caaef956bd8712c19dad4615bddb62508ff4864486454680df99deb12fb9008e",
+    "path": "sega-dreamcast-video-snaps/Net Versus - Shogi (Japan).mp4",
+    "releases": [
+      "Net Versus - Shougi (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0006",
+    "sha256": "a1db20bd5d18d61599a68d4687aa28588265692e7f2754e8683392b336fda79d",
+    "path": "sega-dreamcast-video-snaps/Nettou Golf (Japan).mp4",
+    "releases": [
+      "Nettou Golf (Japan)"
+    ]
+  },
+  {
+    "key": "T20501M",
+    "sha256": "e575643a34be5972c0a5b6222ff6d8e1594d15c8fafcb1619bcc7e02b66c839e",
+    "path": "sega-dreamcast-video-snaps/Pachi-Slot Teiou - Dream Slot - Heiwa SP (Japan).mp4",
+    "releases": [
+      "Pachi-Slot Teiou - Dream Slot - Heiwa SP (Japan)"
+    ]
+  },
+  {
+    "key": "T20502M",
+    "sha256": "f68b78818eac0143f06721678d3e19327e4a276b600b68c74082103333e81a0e",
+    "path": "sega-dreamcast-video-snaps/Pachi-Slot Teiou - Dream Slot - Olympia SP (Japan).mp4",
+    "releases": [
+      "Pachi-Slot Teiou - Dream Slot - Olympia SP (Japan)"
+    ]
+  },
+  {
+    "key": "T5205M",
+    "sha256": "8f5b31439ffa4be93c35d12434c1414e66c7a60be727823e29d61a9bf964a600",
+    "path": "sega-dreamcast-video-snaps/Pachinko no Dendou - CR Nanasy (Japan).mp4",
+    "releases": [
+      "Pachinko no Dendou - CR Nanasy (Japan)"
+    ]
+  },
+  {
+    "key": "T37901M",
+    "sha256": "bad4f0234ba90ac1f286ba3f9c7eebeab0a2da816b4aa4081772b09afc0b3cba",
+    "path": "sega-dreamcast-video-snaps/Plus Plumb (Japan).mp4",
+    "releases": [
+      "Plus Plumb (Japan)"
+    ]
+  },
+  {
+    "key": "T16801M",
+    "sha256": "e506c434cfcb2b5e7386984a0593abdbdc5b06cd0837c67c286f128a61176fe4",
+    "path": "sega-dreamcast-video-snaps/Pro Mahjong Kiwame D (Japan).mp4",
+    "releases": [
+      "Pro Mahjong Kiwame D (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0074",
+    "sha256": "90c42f5221cdd935d6aa55f428b60c75b78d85e7d366f2c0e1889d15d5b677fb",
+    "path": "sega-dreamcast-video-snaps/Rent a Hero No.1 (Japan).mp4",
+    "releases": [
+      "Rent a Hero No.1 (Japan)"
+    ]
+  },
+  {
+    "key": "MK51031",
+    "sha256": "85f3f5a8d0fbff083d7cf4c6386aa25ed7879ce105ae00e3ab34fc18ccfb80bf",
+    "path": "sega-dreamcast-video-snaps/Sega Worldwide Soccer 2000 (Europe).mp4",
+    "releases": [
+      "Sega Worldwide Soccer 2000 (Europe) (En,Fr,De,Es)"
+    ]
+  },
+  {
+    "key": "T9902M",
+    "sha256": "84913591f2c212066c429a4a49af6ea01af59501a68eee52d56c7b088da89c25",
+    "path": "sega-dreamcast-video-snaps/Shanghai Dynasty (Japan).mp4",
+    "releases": [
+      "Shanghai - Dynasty (Japan)"
+    ]
+  },
+  {
+    "key": "T16601M",
+    "sha256": "fe40d1c1c95bc02777a18e8209396313a6a259db0195151ed59bac6c58ca3f79",
+    "path": "sega-dreamcast-video-snaps/Shin Honkaku Hanafuda (Japan).mp4",
+    "releases": [
+      "Shin Honkaku Hanafuda (Japan)"
+    ]
+  },
+  {
+    "key": "T28202M",
+    "sha256": "95a44b43c1d607c7a29ce4e75f93553497daa49718e4f5b784b9eddd114f79ca",
+    "path": "sega-dreamcast-video-snaps/Shin Nihon Pro Wrestling - Toukon Retsuden 4 (Japan).mp4",
+    "releases": [
+      "Shin Nihon Pro Wrestling - Toukon Retsuden 4 (Japan)"
+    ]
+  },
+  {
+    "key": "T22001M",
+    "sha256": "cb2ab96875c7769f3779bee4625ccde8de6204b6c65d9e33c06658939c221e53",
+    "path": "sega-dreamcast-video-snaps/Tanaka Torahiko no Urutoraryu Syougi - Ibisya Anaguma Hen (Japan).mp4",
+    "releases": [
+      "Tanaka Torahiko no Ultra-ryuu Shougi - Ibisha Anaguma-hen (Japan)"
+    ]
+  },
+  {
+    "key": "51146",
+    "sha256": "467e63731c56134f4cfc65e1a5591eb679a4ced20aab0b455cbf612cc3503136",
+    "path": "sega-dreamcastsnaps/Sega Smash Pack - Volume 1 (US).mp4",
+    "releases": [
+      "Sega Smash Pack - Volume 1 (USA)"
+    ]
+  },
+  {
+    "key": "T41801M",
+    "sha256": "0500afd003de230943b3232c5b25f1621211dc0c6d800e79fd1ed890641259ba",
+    "path": "sega-dreamcast-snap-videos/Sega Dreamcast/Video/Bikkuriman 2000 - Viva!Festiva! v1.002 (2000)(Sega Toys)(NTSC)(JP)[!].mp4",
+    "releases": [
+      "BikkuriMan 2000 - Viva! Festiva! (Japan)"
+    ]
+  },
+  {
+    "key": "T20101M",
+    "sha256": "abcabe5d040ec54311865876b5b9fa1d410f396d362856ee3a35a741c65bee0e",
+    "path": "sega-dreamcast-snap-videos/Sega Dreamcast/Video/Black Matrix A-D v1.002 (1999)(NEC InterChannel)(NTSC)(JP)(Disc 1 of 2)[!].mp4",
+    "releases": [
+      "Black-Matrix Advanced (Japan)"
+    ]
+  },
+  {
+    "key": "T9504M",
+    "sha256": "c0b1b1624fe27c05dc613fcd91c55f6713a54fc23d2dcc555152a1fb4b9070a4",
+    "path": "sega-dreamcast-snap-videos/Sega Dreamcast/Video/Dancing Blade - Katteni Momo Tenshi! Kanzen Ban v1.000 (1999)(Konami)(NTSC)(JP)(Disc 1 of 2)[!].mp4",
+    "releases": [
+      "Dancing Blade Katte ni Momotenshi! Kanzenban (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T41003M",
+    "sha256": "2b376f16bc4ebe14f42ac3e6fe5b718a08cae8dabf199bc49ee10590a6233db7",
+    "path": "sega-dreamcast-video-snaps/Neppachi II @VPACHI - CR Harenchi Gakuen (Japan).mp4",
+    "releases": [
+      "Neppachi II - CR Harenchi Gakuen (Japan)"
+    ]
+  },
+  {
+    "key": "T22904N",
+    "sha256": "d45f22a38e95d2e0d3ebd4670ff715b7ef8f3ad82536341cd232e6c7ec997390",
+    "path": "sega-dreamcast-video-snaps/Worms World Party (USA).mp4",
+    "releases": [
+      "Worms World Party (USA) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "Worms World Party (Europe) (En,Fr,De,Es,It,Nl,Sv,Da)"
+    ]
+  },
+  {
+    "key": "T8113N",
+    "sha256": "15ccbde8772cff667a138799f344ca49478fa0850befc186de9229b19c21b987",
+    "path": "sega-dreamcastsnaps/Ducati World - Racing Challenge (US).mp4",
+    "releases": [
+      "Ducati World - Racing Challenge (USA)",
+      "Ducati World (Europe) (En,Fr,De,It)"
+    ]
+  },
+  {
+    "key": "T36812N",
+    "sha256": "5deae22ac20e97285ef92138b4b88ab35916293a4135f46f18adabd9097b698d",
+    "path": "sega-dreamcastsnaps/Tomb Raider - Chronicles (US).mp4",
+    "releases": [
+      "Tomb Raider Chronicles (USA)",
+      "Tomb Raider Chronicles (Spain)",
+      "Tomb Raider Chronicles (Europe)",
+      "Tomb Raider - Die Chronik (Germany)",
+      "Tomb Raider - Sur les Traces de Lara Croft (France)",
+      "Tomb Raider Chronicles - La Leggenda di Lara Croft (Italy)"
+    ]
+  },
+  {
+    "key": "T40207N",
+    "sha256": "4d60ae9737ab8f91b8702dbf03495325ea285d723eb840fe37984c2df19348fb",
+    "path": "sega-dreamcastsnaps/SnoCross Championship Racing (US).mp4",
+    "releases": [
+      "SnoCross Championship Racing (USA)",
+      "SnoCross Championship Racing (Europe) (En,Fr,De)"
+    ]
+  },
+  {
+    "key": "T17708N",
+    "sha256": "950503a3a4fcbcbe0a7807c8f9e186c4397945d777c8692df4c4b3d0e355aa33",
+    "path": "sega-dreamcastsnaps/Stupid Invaders (US) - CD1.mp4",
+    "releases": [
+      "Stupid Invaders (USA)",
+      "Stupid Invaders (France) (Disc 1)",
+      "Stupid Invaders (Europe) (En,Fr,De,It) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T36810N",
+    "sha256": "74782b0a7764f4b7fd373b8529bffaca6a7bf825489babec0a3b8ec9a75e0d1e",
+    "path": "sega-dreamcastsnaps/Urban Chaos (US).mp4",
+    "releases": [
+      "Urban Chaos (USA) (En,Fr)",
+      "Urban Chaos (Europe) (En,Fr)"
+    ]
+  },
+  {
+    "key": "HDR0015",
+    "sha256": "fd4b9a61402f2167cca11b5fa2a60d54976443f03002d7634b1add50a7c0401f",
+    "path": "sega-dreamcast-snap-videos/Sega Dreamcast/Video/Atsumare! Guru Guru Onsen v1.008 (1999)(Sega)(NTSC)(JP)[!].mp4",
+    "releases": [
+      "Atsumare! Guru Guru Onsen (Japan)"
+    ]
+  },
+  {
+    "key": "832001150",
+    "sha256": "9e96aa05cba81a64106a0b29bc419369a2d0ac6bbaac512fa62d2411a8e4e20e",
+    "path": "shenmue-ii-movie-demo-sega-dreamcast-pal-gameplay-dreamon-collection/Sega Preview Trailer Movie Demo Sega Dreamcast PAL Gameplay (Dreamon Collection).mp4",
+    "releases": [
+      "Dreamon Volume 4 (Europe) (En,Fr,De,Es)"
+    ]
+  },
+  {
+    "key": "T41201M",
+    "sha256": "9f4e13eafa4c0b1790d9fde24ff341c6d8ef6ad6ecc2db36342a19872b03cfd5",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Jet Coaster Dream 2.mp4",
+    "releases": [
+      "Jet Coaster Dream 2 (Japan)"
+    ]
+  },
+  {
+    "key": "T14306M",
+    "sha256": "917b5e2d6bf1a4afad56b7d0edc4c4bc39f4cd90bbb66c5dd7fe8121e4f324a1",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kita e. Photo Memories.mp4",
+    "releases": [
+      "Kita e. Photo Memories (Japan)"
+    ]
+  },
+  {
+    "key": "T14305M",
+    "sha256": "ec5a84a35b25e7f69dd029fc4b8b98208562b7cf915ee90e33d2d3dba035b82b",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Denpa Shonenteki Kenshouseikatsu Soft Nasubi no Heya.mp4",
+    "releases": [
+      "Denpa Shounen-teki Kenshou Seikatsu Soft - Nasubi no Heya (Japan)"
+    ]
+  },
+  {
+    "key": "T42201M",
+    "sha256": "a3e78872db6163ea894f4059067f0e0b9ce55a510351bd893a7660e1a23ea6e7",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Seireiki Rayblade.mp4",
+    "releases": [
+      "Seireiki Rayblade (Japan)"
+    ]
+  },
+  {
+    "key": "T38801M",
+    "sha256": "26f94c0c6edac4078435745beecc9f87d948394e2468841bbe6852cfad889c03",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sengoku Turb.mp4",
+    "releases": [
+      "Sengoku Turb (Japan)",
+      "Dorimaga GD Vol. 1 (Japan)"
+    ]
+  },
+  {
+    "key": "T38805M",
+    "sha256": "01411c865727e842f1e4b65c18603a6022e940c2b01c2553c082ff8453effd5a",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sengoku Turb - Fanfan I Love me Dunce-doublentendre.mp4",
+    "releases": [
+      "Sengoku Turb - Fanfan I Love Me Dunce-doublentendre (Japan)"
+    ]
+  },
+  {
+    "key": "T14303M",
+    "sha256": "1ccc5b649e5b3a69d245c213798f4e365268758ebbf48b73bcd2fd6084ea9556",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Super Producers - Mezase Show Biz Kai.mp4",
+    "releases": [
+      "Super Producers - Mezase Show Biz Kai (Japan)"
+    ]
+  },
+  {
+    "key": "T6805M",
+    "sha256": "529821724564bfd22017f0b7c20e31ad34cddce00eac756ae0d273f835e6e041",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Aero Dancing F - Todoroki Tsubasa no Hatsu Hikou.mp4",
+    "releases": [
+      "Aero Dancing F - Todoroki Tsubasa no Hatsu Hikou (Japan)"
+    ]
+  },
+  {
+    "key": "T6809M",
+    "sha256": "fc44da35f6b40b3ec7ae773792d1ed1596a1e9e55cb756fd7f74782ed25f0a3b",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Aero Dancing i Jikai Saku Made Matemasen.mp4",
+    "releases": [
+      "Aero Dancing i - Jikai-saku made Matemasen (Japan)"
+    ]
+  },
+  {
+    "key": "T34101M",
+    "sha256": "2920dfa6129ee35246b76382df02075dd3bdaf5b364b3db9dd3e5e07d0c43270",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Animastar.mp4",
+    "releases": [
+      "Animastar (Japan)"
+    ]
+  },
+  {
+    "key": "T43801M",
+    "sha256": "bf5a5ce0396ba7f9fd9312f293011836cc9fbb34d7a501843d25a23f83e61fcb",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Battle Beaster.mp4",
+    "releases": [
+      "Battle Beaster (Japan)"
+    ]
+  },
+  {
+    "key": "T1240M",
+    "sha256": "c226faa7550ff15874a5074c19f1d000e0fcb45be32e45f6c545025231845971",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Biohazard Code - Veronica Kanzenban.mp4",
+    "releases": [
+      "Biohazard - Code - Veronica - Kanzenban (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "HDR0172",
+    "sha256": "0c696dfbf7524240cfc5191626e728fe06ae76cc266b6293109289f01b29a40f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Candy Stripe - Minarai Tenshi.mp4",
+    "releases": [
+      "Candy Stripe - Minarai Tenshi (Japan)"
+    ]
+  },
+  {
+    "key": "T46901M",
+    "sha256": "869e00c7606bd7970526c0054afe2e8bb400068bb1fd0a16af0a45751f381971",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Castle Fantasia Seima Taisen.mp4",
+    "releases": [
+      "Castle Fantasia - Seima Taisen (Japan)"
+    ]
+  },
+  {
+    "key": "T1232M",
+    "sha256": "0e088896dd8df50109fed438d3fcbaaf795d27668f6ba1b926ee4ac749198f8f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Choukou Senki Kikaioh for Matching Service.mp4",
+    "releases": [
+      "Choukou Senki Kikaioh for Matching Service (Japan)"
+    ]
+  },
+  {
+    "key": "T46502M",
+    "sha256": "09cea665bf07920d5f36016f5b18cd0c5eddd39172c73b6c2fd5f5b5c38d7016",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/D+vine [luv].mp4",
+    "releases": [
+      "D+Vine [Luv] (Japan)"
+    ]
+  },
+  {
+    "key": "T9505M",
+    "sha256": "c4c6228f9ad37fd87fda30fd810351920a7fa0fdab45ec396fae108b1babd637",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Dancing Blade Katte ni Momotenshi 2 - Tears of Eden Kanzenban.mp4",
+    "releases": [
+      "Dancing Blade Katte ni Momotenshi II - Tears of Eden Kanzenban (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T1226M",
+    "sha256": "d9820550b3d26c5c901bb741fb6ba960bbbb598fc270cecac996cd7501a9494c",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Eldorado Gate Vol. 4.mp4",
+    "releases": [
+      "Eldorado Gate Dai-4-kan (Japan)"
+    ]
+  },
+  {
+    "key": "T1227M",
+    "sha256": "5b6bf5154c1c42e7eca2e3972249047dca07f4f495b00bd4396029a5ffb44e56",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Eldorado Gate Vol. 5.mp4",
+    "releases": [
+      "Eldorado Gate Dai-5-kan (Japan)"
+    ]
+  },
+  {
+    "key": "T1228M",
+    "sha256": "cbd7918f9f20f76ff818addec7299eee83719b45fcc3c9e702db970c2fc6fe33",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Eldorado Gate Vol. 6.mp4",
+    "releases": [
+      "Eldorado Gate Dai-6-kan (Japan)"
+    ]
+  },
+  {
+    "key": "T1229M",
+    "sha256": "adb97ee37513dbff6893aa58b028d19bf7eca9255d37a3f1fb53bfc6a2b1a19e",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Eldorado Gate Vol. 7.mp4",
+    "releases": [
+      "Eldorado Gate Dai-7-kan (Japan)"
+    ]
+  },
+  {
+    "key": "T18804M",
+    "sha256": "d9293cf3032f9813829046581f186356e7f4f8ca8ef42ba4ae428053a1aed87e",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Fire Pro Wrestling D.mp4",
+    "releases": [
+      "Fire Pro Wrestling D (Japan)"
+    ]
+  },
+  {
+    "key": "T37904M",
+    "sha256": "aafb6f43f826df3a08e267e7ead2871833d534f8ba191acdac02f25863971d73",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Fragrance Tale.mp4",
+    "releases": [
+      "Fragrance Tale (Japan)"
+    ]
+  },
+  {
+    "key": "T1212M",
+    "sha256": "d6e1fb10e55d2c832bec28af6fd9fa591207c07966e1ed0e4275b618d32bf301",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Gaia Master Kessen! Seikiou Densetsu.mp4",
+    "releases": [
+      "GaiaMaster - Kessen! Seiki-ou Densetsu (Japan)"
+    ]
+  },
+  {
+    "key": "T45401D50",
+    "sha256": "2fb8c422f0b4664ac4aa01e1222c956260048b61b6083fba73458233303a47b0",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Giant Killers.mp4",
+    "releases": [
+      "GK - Giant Killers (Europe)"
+    ]
+  },
+  {
+    "key": "T46512M",
+    "sha256": "3ade6d9316fa492975b7fd3db395999c776a39cada677394dda8b07a1ca8d0e2",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Happy Breeding.mp4",
+    "releases": [
+      "Happy Breeding (Japan)"
+    ]
+  },
+  {
+    "key": "T19504M",
+    "sha256": "73ad36985eca746680e2c4733b588d64ccf9be72fdc0454f2541b362352f999d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Happy Lesson - First Lesson.mp4",
+    "releases": [
+      "Happy Lesson - First Lesson (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0055",
+    "sha256": "adc661842bad22e1bdf2e739b713eb97f77d43afc4d9045bb492ea601f68436c",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Hello Kitty no Lovely Fruit Park.mp4",
+    "releases": [
+      "Hello Kitty no Lovely Fruit Park (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0090",
+    "sha256": "173103a3f2dcbb44ffd05aa5f551f8dbf12556337b7706d64b2dc67f32b53c4c",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Hello Kitty no Waku Waku Cookies.mp4",
+    "releases": [
+      "Hello Kitty no Waku Waku Cookies (Japan)"
+    ]
+  },
+  {
+    "key": "T20117M",
+    "sha256": "2c4df991d2f11e3c942c1b80619fabbf0d5ba1294b279aaa3d3c4ed0d2516d1e",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Interlude.mp4",
+    "releases": [
+      "Interlude (Japan)"
+    ]
+  },
+  {
+    "key": "T46902M",
+    "sha256": "7f5e1259d9adcd7c7af5e70e0d4660cf46e2847764d6ecbe7f1c306095187318",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Izumo.mp4",
+    "releases": [
+      "Izumo (Japan)"
+    ]
+  },
+  {
+    "key": "T37910M",
+    "sha256": "f048a3217a5086088da577f3c7cb72546cce8501223d0f05bdc93d28275923f8",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kaitou Apricot.mp4",
+    "releases": [
+      "Kaitou Apricot (Japan)"
+    ]
+  },
+  {
+    "key": "T27901M",
+    "sha256": "5380543ecc59c6819598194c27fe30e18e57585576928d4e6ec162c546327b55",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kidou Senkan Nadesico - Nadesico the Mission.mp4",
+    "releases": [
+      "Kidou Senkan Nadesico - Nadesico the Mission (Japan)"
+    ]
+  },
+  {
+    "key": "T13305M",
+    "sha256": "87d30d81bae8a097539cc49ef8ac36f2261c3a360f2a55877bca5c3c1f489690",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kidou Senshi Gundam - Gihren no Yabou - Zeon no Keifu.mp4",
+    "releases": [
+      "Kidou Senshi Gundam - Gihren no Yabou - Zeon no Keifu (Japan) (Disc 1) (Earth Federation Disc)",
+      "Kidou Senshi Gundam - Gihren no Yabou - Zeon no Keifu (Japan) (Disc 2) (Zeon Disc)"
+    ]
+  },
+  {
+    "key": "T47102M",
+    "sha256": "f9a93bf745d488a9a9d4db125530a31938310aaf9da57ea0496ff00bd6a24f7b",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kimi ga Nozomu Eien.mp4",
+    "releases": [
+      "Kimi ga Nozomu Eien (Japan)"
+    ]
+  },
+  {
+    "key": "T14301M",
+    "sha256": "fc55240df072374f4dc057264ba8c240926bca25628f41126c79a481074e9b8b",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kita e. White Illumination.mp4",
+    "releases": [
+      "Kita e. White Illumination (Japan)"
+    ]
+  },
+  {
+    "key": "T9905M",
+    "sha256": "ae82e2efa6ce9d16ea769038b99bd72d98dfa8d2a162a92e00a90285d39d5bf5",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Konohana - True Report.mp4",
+    "releases": [
+      "Konohana - True Report (Japan)"
+    ]
+  },
+  {
+    "key": "T2501M",
+    "sha256": "e4c4fde161b2059dbf45ef55cf8f3916a110c3b08fd70da5a9aacd86819681fc",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Langrisser Millennium.mp4",
+    "releases": [
+      "Langrisser Millennium (Japan)"
+    ]
+  },
+  {
+    "key": "T4401M",
+    "sha256": "7f8e7bd79c14c5914adb730d13c01a50da5ccca0f2ae85bbcf7c435f6500b1ac",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Maboroshi Tsukiyo.mp4",
+    "releases": [
+      "Maboroshi Tsukiyo (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0116",
+    "sha256": "7b1ac340ef0c3a6b66420d799a19f13bb102940042156313c1b7a052c03733a6",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Magic - The Gathering.mp4",
+    "releases": [
+      "Magic - The Gathering (Japan)"
+    ]
+  },
+  {
+    "key": "T5203M",
+    "sha256": "168e21bf611616cbab07d1d7548b063097e44a8797107f82b6c2fa6a03e76ff4",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Marionette Company 2 Chu!.mp4",
+    "releases": [
+      "Marionette Company 2 Chu! (Japan)"
+    ]
+  },
+  {
+    "key": "T2204M",
+    "sha256": "6c770432e63f7fda2eea1a52a45527385fa45d25cdec31d35049ff393ab2b81c",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Marionette Handler 2.mp4",
+    "releases": [
+      "Marionette Handler 2 (Japan)"
+    ]
+  },
+  {
+    "key": "T46510M",
+    "sha256": "00b5f730a5807c8c9836983719f694fb6d9b7ead49170c719ebb360c10e8fd7f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Mei Puru.mp4",
+    "releases": [
+      "Mei Puru (Japan)"
+    ]
+  },
+  {
+    "key": "T19707M",
+    "sha256": "1fea672dd1cce6231997a3be953ea8f59dfa2fe525cd664ec6d02dcf432e38cd",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Memories Off 2nd.mp4",
+    "releases": [
+      "Memories Off 2nd (Japan)"
+    ]
+  },
+  {
+    "key": "T19702M",
+    "sha256": "6c70c25d2386fe95bcb5fe759963a99c07966f037823bf4b520882c3816f42d4",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Memories Off Complete.mp4",
+    "releases": [
+      "Memories Off Complete (Japan)"
+    ]
+  },
+  {
+    "key": "T18702M",
+    "sha256": "7bb59603d02dbf0527193bae0d0b64761c5ba87ff14737cc2a21738b93627796",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Miss Moonlight.mp4",
+    "releases": [
+      "Miss Moonlight (Japan)"
+    ]
+  },
+  {
+    "key": "T46515M",
+    "sha256": "b7b415251d0eec8b3d751bf5ddca4814262fa577922e705f6eb844f43da0d571",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Moekan.mp4",
+    "releases": [
+      "Moekan (Japan)"
+    ]
+  },
+  {
+    "key": "T7604M",
+    "sha256": "9a20c5a02960820aa0e6502181f69424a7aa214700b69159ce92632edd49356d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Nanatsu no Hikan - Senritsu no Bishou.mp4",
+    "releases": [
+      "Nanatsu no Hikan - Senritsu no Bishou (Japan)"
+    ]
+  },
+  {
+    "key": "T37903M",
+    "sha256": "f625ee36975223eeaa9fd291ab0415ec909a6bdb4c4a399d8c93eea8b3dc96ca",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Net de Para - Nekosogi Paradise.mp4",
+    "releases": [
+      "Net de Para (Japan)"
+    ]
+  },
+  {
+    "key": "T19703M",
+    "sha256": "29facafe62376f61d2a6bc93463ae5a72e4b44d967a6a1c099764e0f2cec5b63",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Never 7 - The End of Infinity.mp4",
+    "releases": [
+      "Never 7 - The End of Infinity (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0057",
+    "sha256": "abf470babe21fc588c41ee1a626e64cedc10119931f5baf64a668e641273fc87",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Ogami Ichiro Funtouki - Sakura Taisen Kayou Show Benitokage_ Yori_.mp4",
+    "releases": [
+      "Oogami Ichirou Funtou-ki - Sakura Taisen Kayou Show Beni Tokage yori (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T38704M",
+    "sha256": "20f335a1880dde37cdb74089196054ab9a4c2b2d3f0f37f0f2c51dd58fa79b0d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Oukahouzin - Ouka Sakishi Toki.mp4",
+    "releases": [
+      "Ouka Houshin - Ouka Sakishi Toki (Japan)"
+    ]
+  },
+  {
+    "key": "T20109M",
+    "sha256": "20fee7653a0ac5b85d32517f63c11f7248e59e7b5308a5d9db5104e38ec5daf5",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Pia Carrot e Youkoso!! 2.5.mp4",
+    "releases": [
+      "Pia Carrot e Youkoso!! 2.5 (Japan) (Disc 1) (Pia Carrot e Youkoso!! 2)",
+      "Pia Carrot e Youkoso!! 2.5 (Japan) (Disc 2) (Pia Carrot e Youkoso!! 2.2)"
+    ]
+  },
+  {
+    "key": "T19501M",
+    "sha256": "644f15b6a5a2f98237a332eca4616fb0e2cedd532d3e76a091d627fc9c8bb2ee",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Pocke-Kano - Yumi-Shizuka-Fumio.mp4",
+    "releases": [
+      "Pocke-Kano - Yumi, Shizuka, Fumio (Japan)"
+    ]
+  },
+  {
+    "key": "T30001M",
+    "sha256": "6fbeb5871788df633b39749abdc9f9ffc11f2d2ae7bcc861381475d0c5396f1d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Real Sound - Kaze no Regret.mp4",
+    "releases": [
+      "Real Sound - Kaze no Regret (Japan) (Disc 2)"
+    ]
+  },
+  {
+    "key": "T1301M",
+    "sha256": "262e4da10e91c197d54a477abdcda4e639feeca04d30dc7e1be93c39aba52486",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Revive... - Sosei.mp4",
+    "releases": [
+      "Revive... - Sosei (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0044",
+    "sha256": "e0afa20ef58929466ce3b0b6f4f67b58449375af863e7f5144124a879e09596c",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Roommania #203.mp4",
+    "releases": [
+      "Roommania #203 (Japan)"
+    ]
+  },
+  {
+    "key": "T19502M",
+    "sha256": "07899d3a17e7f685dcef4d611592adac04e4919fadac4199f18161817ebc2e16",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Roommate Novel - Satou Yuka.mp4",
+    "releases": [
+      "Roommate Novel - Satou Yuka (Japan)"
+    ]
+  },
+  {
+    "key": "T46202M",
+    "sha256": "75e1a08b13f1e9bb043ecb60b9b76cdd9c8f34381cb579d5899de86bff2e3cb3",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Run=Dim as Black Soul.mp4",
+    "releases": [
+      "Run=Dim as Black Soul (Japan)"
+    ]
+  },
+  {
+    "key": "T40001M",
+    "sha256": "543d5736902a6892f6c479ade00c5aa8b383fab7296a806babb349dddbcacfbf",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Rune Caster.mp4",
+    "releases": [
+      "Rune Caster (Japan)"
+    ]
+  },
+  {
+    "key": "T14304M",
+    "sha256": "6b2cae2f46484429e76167e11efc066432c363e782737887a10ea435fc2a17b6",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Rune Jade.mp4",
+    "releases": [
+      "Rune Jade (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0126",
+    "sha256": "cacfb8a59d72c9b7a1697aafac37d9a3be48204432d17316d14c6139df7896bd",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Saka Tsuku Tokudaigou_ J.League Pro Soccer Club o Tsukurou!.mp4",
+    "releases": [
+      "Saka Tsuku Tokudai-gou - J.League Pro Soccer Club o Tsukurou! (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0183",
+    "sha256": "1a60e4f09df3db318d79909f416458e5c69a2a0ed2ece5d05fcccf6e94ce2406",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Saka Tsuku Tokudaigou 2 - J.League Pro Soccer Club o Tsukurou!.mp4",
+    "releases": [
+      "Saka Tsuku Tokudai-gou 2 - J.League Pro Soccer Club o Tsukurou! (Japan)"
+    ]
+  },
+  {
+    "key": "T40802M",
+    "sha256": "568eb13b38c415bbeac929bffc2d31fbaa3c10312971fa9c4ce75edbc1a65041",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Momoko Gekijou - Coji Coji.mp4",
+    "releases": [
+      "Sakura Momoko Gekijou - Coji-Coji (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0072",
+    "sha256": "cfe0bd6049dc5f11782c0c04a582e3c243de5d336ff09b7334f48803de50964f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Taisen.mp4",
+    "releases": [
+      "Sakura Taisen (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "HDR0082",
+    "sha256": "1621149fa3d6399c7151869fe4a368fbf63ba0f12742e1c5fba6cdbdec1352bf",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Taisen 2 - Kimi, Shinitamou Koto Nakare.mp4",
+    "releases": [
+      "Sakura Taisen 2 - Kimi, Shinitamou Koto Nakare (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "HDR0191",
+    "sha256": "bc3b9de91424229953d520097e74b6a20f289bd2da51be258b2c1c1768a71675",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Taisen 4 - Koi Seyo, Otome.mp4",
+    "releases": [
+      "Sakura Taisen 4 - Koi Seyo Otome (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0185",
+    "sha256": "379ce579cacf0412f40a57257ac0e31c999189dd62bebca31046892eb4a87523",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Taisen Online - Paris no Nagai Hibi.mp4",
+    "releases": [
+      "Sakura Taisen Online - Paris no Yuuga na Hibi (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0184",
+    "sha256": "ea553f117f03967ab2f9a35f18601ad2c9bd6f684a6f73dcaae90d6447f7a19a",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sakura Taisen Online - Teito no Nagai Hibi.mp4",
+    "releases": [
+      "Sakura Taisen Online - Teito no Nagai Hibi (Japan)"
+    ]
+  },
+  {
+    "key": "T7607M",
+    "sha256": "31a6411f2d0c14fe4c11bd4be197a41b461319b90cb9b39269eb0860f82e073a",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sangokushi 6 with Power-Up Kit.mp4",
+    "releases": [
+      "Sangokushi VI with Power-Up Kit (Japan)"
+    ]
+  },
+  {
+    "key": "T20104M",
+    "sha256": "fd7df72c208653b38084dba5d498916d8c85fb9a3672fb3c44af899ad991f222",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sentimental Graffiti 2.mp4",
+    "releases": [
+      "Sentimental Graffiti 2 (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T35101M",
+    "sha256": "60e6da4d456700f0f39f2e88fad67eb38fa473799ed959648887310f8fe08c6a",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Shinseiki Evangelion - Typing E-Keikaku.mp4",
+    "releases": [
+      "Shin Seiki Evangelion - Typing E Keikaku (Japan)"
+    ]
+  },
+  {
+    "key": "T47402M",
+    "sha256": "530f9787b700d507b89879e0b5d772ec933375a48ae03cbfb8fac7ba4ecf3419",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Simple 2000 Series DC Vol.03 - Fureai - The Renai Simulation.mp4",
+    "releases": [
+      "Simple 2000 Series DC Vol. 03 - Fureai - The Ren'ai Simulation (Japan)"
+    ]
+  },
+  {
+    "key": "T20132M",
+    "sha256": "ad5f1388897b1cd54d450a95ed70297ef1273fde321f77d51267051b89ff85a2",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Snow.mp4",
+    "releases": [
+      "Snow (Japan)"
+    ]
+  },
+  {
+    "key": "T9102M",
+    "sha256": "3878fa47623a99a8e145e9cff570af6daaff9d7458a0cb540f55f0f5935654ef",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sorcerian - Shichisei Mahou no Shito.mp4",
+    "releases": [
+      "Sorcerian - Shichisei Mahou no Shito (Japan)"
+    ]
+  },
+  {
+    "key": "T8105D50",
+    "sha256": "37f8be778aed4c3dba74824f36f8ad1eeac618e9117726b40b5c5d48c8a36818",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/South Park - Chef's Luv Shack.mp4",
+    "releases": [
+      "South Park - Chef's Luv Shack (Europe)",
+      "South Park - Chef's Luv Shack (USA)"
+    ]
+  },
+  {
+    "key": "T1230M",
+    "sha256": "8fea247227d8c27fb462685a0d0f4b4b3717186bac81d3f4400022108d45fc1d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Street Fighter Zero 3 - Saikyo-ryu Dojo for Matching Service.mp4",
+    "releases": [
+      "Street Fighter Zero 3 - Saikyo-ryu Dojo for Matching Service (Japan)"
+    ]
+  },
+  {
+    "key": "T19725M",
+    "sha256": "3b16b194e0d734d800fca5a830951ae27a12c82d93f2a0ea35421b101ff245f6",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Suigetsu - Mayoigokoro.mp4",
+    "releases": [
+      "Suigetsu - Mayoigokoro (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T46508M",
+    "sha256": "938c29ba36ef3b2e99030980b2038495811a5a5d9b1816557d796b8828c8e7d2",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Suika.mp4",
+    "releases": [
+      "Suika (Japan)"
+    ]
+  },
+  {
+    "key": "T41101M",
+    "sha256": "31bb6d7e4a87cb3405ab454258b3734bfc3534347e184d29f717578b0f64a8b1",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sunrise Eiyuutan.mp4",
+    "releases": [
+      "Sunrise Eiyuutan (Japan)"
+    ]
+  },
+  {
+    "key": "T20602M",
+    "sha256": "9c46000856c1080d1027b5dc47b9e8a8b0408d2fd7c151d91439d3905a246287",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Super Robot Taisen Alpha for Dreamcast.mp4",
+    "releases": [
+      "Super Robot Taisen Alpha (Japan)"
+    ]
+  },
+  {
+    "key": "T37911M",
+    "sha256": "4a7ad2de8cdb485acfce0be0c2b4b7d9a4d8e06cfb71e28d214970f9acc473f3",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sweet Season.mp4",
+    "releases": [
+      "Sweet Season (Japan)"
+    ]
+  },
+  {
+    "key": "T5204M",
+    "sha256": "ff38c5f11a99a75cb3faba9d5ca2c939e38b1fdea4e5162b487da287bb862196",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tako no Marine.mp4",
+    "releases": [
+      "Tako no Marine (Japan)"
+    ]
+  },
+  {
+    "key": "T44401M",
+    "sha256": "3e0f18252fdd5e23712397da3354352c2b837ff5808f1c173e8bef7fe2d12a19",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tantei Shinshi Dash!.mp4",
+    "releases": [
+      "Tantei Shinshi Dash! (Japan)"
+    ]
+  },
+  {
+    "key": "T19710M",
+    "sha256": "f6217b7e2ad7b6b7e14394d622b9cf2ed2124dafbf1cf190619bd775c689b9c7",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tentama - 1st Sunny Side.mp4",
+    "releases": [
+      "Tentama - 1st Sunny Side (Japan)"
+    ]
+  },
+  {
+    "key": "T20601M",
+    "sha256": "49f330499eea679a05b87ec9f1c76c7d1ca5e82228637667dde10c1eec6aa610",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tokusatsu Bouken Katsugeki Super Hero Retsuden.mp4",
+    "releases": [
+      "Tokusatsu Bouken Katsugeki Super Hero Retsuden (Japan)"
+    ]
+  },
+  {
+    "key": "T35404M",
+    "sha256": "4cee4bb0616af4d9e2ebd9bd8fc4c6bce31273886be871b4890c5c0b84c3b644",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tokyo Bus Guide - Bijin Bus Guide Tenjou Disc.mp4",
+    "releases": [
+      "Tokyo Bus Guide - Bijin Bus Guide Tenjou Disc (Japan)"
+    ]
+  },
+  {
+    "key": "T19701M",
+    "sha256": "cd85c2ff51baa31573078446d05e29c0f410b07daaf744abeea1d1a9f87ff895",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Treasure Strike.mp4",
+    "releases": [
+      "Treasure Strike (Japan)"
+    ]
+  },
+  {
+    "key": "T9104M",
+    "sha256": "a275184767aa5ce1886f6bd39efcfa50a300a72a5a11e697ea880dacd39ccc3f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tricolore Crise.mp4",
+    "releases": [
+      "Tricolore Crise (Japan)"
+    ]
+  },
+  {
+    "key": "T35403M",
+    "sha256": "104d2c2425e32105ed11c4fe110994aa557ea9e9c79967e437874b20e9beeb1f",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tsuushin Taisen Logic Battle Daisessen.mp4",
+    "releases": [
+      "Tsuushin Taisen Logic Battle Daisessen (Japan)"
+    ]
+  },
+  {
+    "key": "T5302M",
+    "sha256": "13eeb4cc54b329a033611b2ca3a3083ab719bf9b48552584fbc424e7d938d5b2",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Vermilion Desert.mp4",
+    "releases": [
+      "Vermilion Desert (Japan)"
+    ]
+  },
+  {
+    "key": "T7606M",
+    "sha256": "4ebe1fcfee2e910967abf2ae70cfe5b36b3cdc00600d149baaeb157751999896",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Winning Post 4 - Program 2000.mp4",
+    "releases": [
+      "Winning Post 4 - Program 2000 (Japan)"
+    ]
+  },
+  {
+    "key": "T18704M",
+    "sha256": "348bb809f5da1d517a9f98421bd903e2fc0257683ae008bd97560a96910ed1b0",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Yoshia no Oka de Nekoronde....mp4",
+    "releases": [
+      "Yoshia no Oka de Nekoronde... (Japan)"
+    ]
+  },
+  {
+    "key": "T37907M",
+    "sha256": "565f9ef3c6464c3ffbccf5d4a7e5ff959d4368e8711e01ed09c2669cd97303be",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Yuki Gatari.mp4",
+    "releases": [
+      "Yukigatari (Japan)"
+    ]
+  },
+  {
+    "key": "T19705M",
+    "sha256": "a970f0d7d6f394ab35f1c915dc05279d636d34023478f56315ed909866bbd952",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Yume no Tsubasa - Fate of Heart.mp4",
+    "releases": [
+      "Yume no Tsubasa - Fate of Heart (Japan)"
+    ]
+  },
+  {
+    "key": "T27801M",
+    "sha256": "26b80c0e06b6e88b6618398220e7f6cc706979524ea3bfd9a565dc5224dcede3",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Yuukyuu Gensoukyoku 3 - Perpetual Blue.mp4",
+    "releases": [
+      "Yuukyuu Gensoukyoku 3 - Perpetual Blue (Japan)"
+    ]
+  },
+  {
+    "key": "T18712M",
+    "provider": "culturejv",
+    "sha256": "67ead7d4ae13d95bfb373e24f8490dab615cc73752112415116dc893b42831b4",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Angel Wish - Kimi no Egao ni Chu!.mp4",
+    "releases": [
+      "Angel Wish - Kimi no Egao ni Chu! (Japan)"
+    ]
+  },
+  {
+    "key": "T3106M",
+    "provider": "culturejv",
+    "sha256": "dab0279c733fe56d6d2be70543a20229c7343e17b9149cfb532eca88845cc382",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Cool Cool Toon.mp4",
+    "releases": [
+      "Cool Cool Toon (Japan)"
+    ]
+  },
+  {
+    "key": "T20116M",
+    "provider": "culturejv",
+    "sha256": "ee1faac19e843f7f00f78f86dede4acc3f4de98739b16a25e2d5e50d49d45e46",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Elysion - Eien no Sanctuary.mp4",
+    "releases": [
+      "Elysion - Eien no Sanctuary (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0050",
+    "provider": "culturejv",
+    "sha256": "2ad6e26f197846a4e2fcccc75408f91536aeb86c0d065280af91a23009478fbc",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Gakkyuu ou Yamazaki - Yamazaki Oukoku Daifunsou!.mp4",
+    "releases": [
+      "Gakkyuu-ou Yamazaki - Yamazaki Oukoku Daifunsou! (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0071",
+    "provider": "culturejv",
+    "sha256": "4146cf498598e6e7e5a09c5381d834c935d9edc9d71191beea5e0e0dd44c94da",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Get!! Colonies.mp4",
+    "releases": [
+      "Get!! Colonies (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0065",
+    "provider": "culturejv",
+    "sha256": "90c9dd8e2ffc7581d2c88607c43dea2c8aa5cde20bf22d99c43fbd1c11a1346d",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Hello Kitty no 'Otonaru' Mail.mp4",
+    "releases": [
+      "Hello Kitty no Otonaru Mail (Japan)"
+    ]
+  },
+  {
+    "key": "T46514M",
+    "provider": "culturejv",
+    "sha256": "7a4a7a4b084f42517e3a499842a1ed90e9bc8c94249ddb70d0a3c1bd3507a0a2",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Merge - Marginal.mp4",
+    "releases": [
+      "Margi - Marginal (Japan)"
+    ]
+  },
+  {
+    "key": "T46506M",
+    "provider": "culturejv",
+    "sha256": "1e8c99c2e15112d8e1d89b44c85785af134912cf8c749dec5231f8dca778ad31",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Metal Wolf.mp4",
+    "releases": [
+      "Metal Wolf (Japan)"
+    ]
+  },
+  {
+    "key": "T19713M",
+    "provider": "culturejv",
+    "sha256": "760bbd428fac6baa03bfd8467140b3d96d36428cfa2413550faaea7defb7f25f",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Milky Season.mp4",
+    "releases": [
+      "Milky Season (Japan)"
+    ]
+  },
+  {
+    "key": "T47105M",
+    "provider": "culturejv",
+    "sha256": "7dce61d754f9d3ca1950153d097c3df4e3f20e23b445e6af27749d29419819b1",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Princess Holiday - Korogaru Ringotei Senyaichiya.mp4",
+    "releases": [
+      "Princess Holiday - Korogaru Ringo Tei Sen'ya Ichiya (Japan)"
+    ]
+  },
+  {
+    "key": "T22101M",
+    "provider": "culturejv",
+    "sha256": "9ce64f36bf9c04d1a921d5c2f41790661fe9710c6fff4723dbace4f5c3077723",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Super Runabout.mp4",
+    "releases": [
+      "Super Runabout (Japan)"
+    ]
+  },
+  {
+    "key": "T20133M",
+    "provider": "culturejv",
+    "sha256": "b1f653f78cd071892f76d284abca8a87e8775255dcb493ecf98201839adc00f9",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tamakyuu.mp4",
+    "releases": [
+      "Tamakyuu (Japan)"
+    ]
+  },
+  {
+    "key": "T46516M",
+    "provider": "culturejv",
+    "sha256": "2c97b9a603893edf969ca7de7bf7db6fa2bd51ff11816f315f67d3a9e9ffeda3",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tenohira wo, Taiyou Ni.mp4",
+    "releases": [
+      "Tenohira o, Taiyou ni (Japan)"
+    ]
+  },
+  {
+    "key": "T40401N",
+    "provider": "culturejv",
+    "sha256": "40e6d90372912b394bb9a4eb8f5ff071fa11d3afa5203b1ccff02e64f59e8e6b",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tom Clancy's Rainbow Six.mp4",
+    "releases": [
+      "Tom Clancy's Rainbow Six incl. Eagle Watch Missions (Europe)",
+      "Tom Clancy's Rainbow Six incl. Eagle Watch Missions (France)",
+      "Tom Clancy's Rainbow Six incl. Eagle Watch Missions (Germany)",
+      "Tom Clancy's Rainbow Six with Eagle Watch Missions (USA)"
+    ]
+  },
+  {
+    "key": "T47109M",
+    "provider": "culturejv",
+    "sha256": "ac82f213a971d8ab2acf8a68f6594e5e4ce266a8f3998177e708ecaf2c1790cd",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tsukiha Higashini Hiha Nishini - Operation Sanctuary.mp4",
+    "releases": [
+      "Tsuki wa Higashi ni Hi wa Nishi ni - Operation Sanctuary (Japan)"
+    ]
+  },
+  {
+    "key": "T36701M",
+    "sha256": "e88a99596b7f90f4553b42e76cb08497b60b0b658c7261146701801de2bb9315",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kuon no Kizuna - Sairinshou.mp4",
+    "releases": [
+      "Kuon no Kizuna - Sairinshou (Japan)"
+    ]
+  },
+  {
+    "key": "T37001M",
+    "sha256": "56db1b8cb57d8d000a337c4b662d15b49811074f8a41f1516b75342ce9fde3c6",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Digital Keiba Shinbun - My Trackman.mp4",
+    "releases": [
+      "Digital Keiba Shinbun - My Trackman (Japan)"
+    ]
+  },
+  {
+    "key": "T45501M",
+    "sha256": "145260b22d6839b3f8d3860a2be228ae0764f91891597fbe88690bb7fa2c31f8",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Es.mp4",
+    "releases": [
+      "Es (Japan) (Disc 1)"
+    ]
+  },
+  {
+    "key": "T19503M",
+    "sha256": "8b583a09f19d518e0ce7eb95b295c1be919edd1915c6de71633f99577fc08bcc",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Happy Lesson.mp4",
+    "releases": [
+      "Happy Lesson (Japan)"
+    ]
+  },
+  {
+    "key": "T46101M",
+    "sha256": "da0bcdfcb1a6cddbf456fa3be84efca4b7573b817c308721958ce2d2078df850",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Himitsu - Yui ga Ita Natsu.mp4",
+    "releases": [
+      "Himitsu - Yui ga Ita Natsu (Japan)"
+    ]
+  },
+  {
+    "key": "T7001D50",
+    "sha256": "a3a691d0e83e14dfb6793acc8e7a8c824532bdac492e05601eeaeaffa5946d55",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Jimmy White's 2 - Cueball.mp4",
+    "releases": [
+      "Jimmy White's 2 - Cueball (Europe) (En,Fr,De,Es,It)"
+    ]
+  },
+  {
+    "key": "HDR0064",
+    "sha256": "de2c7900b1aaf89cee3ac00c33bed41a7d3ca633ab6132bc2e0b9e9be5d32285",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Kiteretsu Boy's Gangagan.mp4",
+    "releases": [
+      "Kiteretsu Boy's Gangagan (Japan)"
+    ]
+  },
+  {
+    "key": "T2201M",
+    "sha256": "f27f86af1aa586d8ef5836d5887af4dbb13f09d1c6f1ed29b92218f63ededffa",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Marionette Handler.mp4",
+    "releases": [
+      "Marionette Handler (Japan)"
+    ]
+  },
+  {
+    "key": "T20103M",
+    "sha256": "0b12edd833c78e50e25f8fc19bca2a6086a2eba95877b8776f76ce2252d19e86",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Mercurius Pretty - End of the Century.mp4",
+    "releases": [
+      "Mercurius Pretty - End of the Century (Japan)"
+    ]
+  },
+  {
+    "key": "T23203M",
+    "sha256": "72538da05aa5c8f99a9d6bc0239bb045ed0dbfe13fdee2edce637365f463e641",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Musapey no Choco Marker.mp4",
+    "releases": [
+      "Musapey's Choco Marker (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0022",
+    "sha256": "471554d2c39f095c2ee32f8286a4db7116eff61f83094e94d25268eb12e2042d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Pro Yakyuu Team o Tsukurou!.mp4",
+    "releases": [
+      "Pro Yakyuu Team o Tsukurou! (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0173",
+    "sha256": "a43e674eb9c45da83b9abcd2f691cbc425f0213ae5dcfeee994490ce6193d3f4",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Pro Yakyuu Team o Tsukurou! & Asobou!.mp4",
+    "releases": [
+      "Pro Yakyuu Team o Tsukurou! _ Asobou! (Japan)"
+    ]
+  },
+  {
+    "key": "T7603M",
+    "sha256": "1f6dbebc49d7e3f1eb5c65fcbc319125fe5a5da2763500371faccd155719c30d",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sangokushi  6.mp4",
+    "releases": [
+      "Sangokushi VI (Japan)"
+    ]
+  },
+  {
+    "key": "T39701M",
+    "sha256": "d67197bc5348e877efca375f587c419922a55e21526f7001f74767c0d1eeb6d9",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Sekai Fushigi Hakken! Troy.mp4",
+    "releases": [
+      "Sekai Fushigi Hakken! Troia (Japan)"
+    ]
+  },
+  {
+    "key": "T23206M",
+    "sha256": "01b0b0fddf1c0b41c8ac43c2d4e10c27eee06aabfe2ff0b7d17c5fcb7db02153",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Utau - Tumbling Dice.mp4",
+    "releases": [
+      "Utau - Tumbling Dice (Japan)"
+    ]
+  },
+  {
+    "key": "HDR0024",
+    "sha256": "73e45ae0a4ad2213c0d28f16ec85eb1cb5a2942f4df16190d7c850a75b21de22",
+    "provider": "culturejv",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Yukawa Motosenmu no Otakara Sagashi.mp4",
+    "releases": [
+      "Yukawa Moto Senmu no Otakara Sagashi (Japan)"
+    ]
+  },
+  {
+    "key": "T39403M",
+    "provider": "culturejv",
+    "sha256": "b1d344e2e6aba49d72eed39f112887c16a551a4c0398bfa6497ed638b3683519",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Christmas Seaman - Omoi o Tsutaeru Mou Hitotsu no Houhou.mp4",
+    "releases": [
+      "Christmas Seaman - Omoi o Tsutaeru Mou Hitotsu no Houhou (Japan) (Message Disc)",
+      "Christmas Seaman - Omoi o Tsutaeru Mou Hitotsu no Houhou (Japan) (Present Disc)"
+    ]
+  },
+  {
+    "key": "T44701M",
+    "provider": "culturejv",
+    "sha256": "422f53588f9616afd6edcc83aed28ca914c69e1aff052243ed39801dfb7bb5ca",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Marie & Elie no Atelier - Salberg no Renkinjutsushi 1-2.mp4",
+    "releases": [
+      "Marie _ Elie no Atelier - Salburg no Renkinjutsushi 1 _ 2 (Japan) (Game Disc)"
+    ]
+  },
+  {
+    "key": "T38703M",
+    "provider": "culturejv",
+    "sha256": "7e004fcdb023f0912ac86b1fc2ef370e1df2655ed26607a91ea660ca07cfb1d2",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Evolution 2 - Far Off Promise.mp4",
+    "releases": [
+      "Shinki Sekai Evolution 2 - Tooi Yakusoku (Japan)"
+    ]
+  },
+  {
+    "key": "T40901M",
+    "provider": "culturejv",
+    "sha256": "d7d99710e1fe5a8f8cb4787dfb272050acd1326842334bd8d1697d0a2490a6ed",
+    "path": "lGIV3VPPAjx7ayc4hqhxCLu/games/Dreamcast/videos/Tee Off.mp4",
+    "releases": [
+      "Golf Shiyou yo (Japan) (Rev A)"
+    ]
+  },
+  {
+    "key": "T45003D50",
+    "sha256": "b25c5884a64685d974117d98fdf1a8378302be146c9f4f2d8014113b84b314ae",
+    "path": "sega-dreamcast-video-snaps/Flintstones, The - Viva Rock Vegas (Europe) (Proto).mp4",
+    "releases": [
+      "Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)"
+    ]
+  }
+]

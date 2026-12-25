@@ -202,12 +202,48 @@ static void idle_repaint_skips(void) {
         bytes[i]=1;kui_ui_fingerprint_init(&b);kui_ui_fingerprint_bytes(&b,bytes,sizeof(bytes));
         assert(kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b));bytes[i]=0;
     }
+    /* One changed bit anywhere is seen, whatever its position in the word and
+     * however many words follow it. (Folded into 32 bits the two sums let a
+     * top bit an odd number of words from the end cancel.) */
+    for(unsigned count=8;count<=9;count++) {
+        uint32_t state[9];
+        for(unsigned i=0;i<count;i++) state[i]=UINT32_C(0x9e3779b9)*(i+1u)^UINT32_C(0x00c0ffee)<<(i%8u);
+        kui_ui_fingerprint_init(&a);kui_ui_fingerprint_words(&a,state,count);
+        for(unsigned i=0;i<count;i++) for(unsigned bit=0;bit<32;bit++) {
+            state[i]^=UINT32_C(1)<<bit;
+            kui_ui_fingerprint_init(&b);kui_ui_fingerprint_words(&b,state,count);
+            assert(kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b));
+            state[i]^=UINT32_C(1)<<bit;
+        }
+    }
+    /* A block is hashed as words where it is aligned and as bytes otherwise;
+     * either way every byte of it counts, and nothing outside it. */
+    _Alignas(uint32_t) unsigned char object[48];
+    for(unsigned i=0;i<sizeof(object);i++) object[i]=(unsigned char)(i*37u+11u);
+    for(unsigned start=0;start<4;start++) for(unsigned length=0;length<=11;length++) {
+        kui_ui_fingerprint_init(&a);kui_ui_fingerprint_block(&a,object+start,length);
+        for(unsigned i=0;i<sizeof(object);i++) {
+            object[i]^=0x80u;
+            kui_ui_fingerprint_init(&b);kui_ui_fingerprint_block(&b,object+start,length);
+            bool inside=i>=start && i<start+length;
+            assert((kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b))==inside);
+            object[i]^=0x80u;
+        }
+    }
     /* Decision rule. */
+    struct kui_ui_idle_cost idle={0};
+    kui_ui_idle_observe(&idle,500,529,true);
+    kui_ui_idle_observe(&idle,800,811,false);
+    kui_ui_idle_observe(&idle,900,800,true);
+    assert(idle.us==40 && idle.checks==2 && idle.skipped==1);
+    idle.checks=UINT32_MAX;kui_ui_idle_observe(&idle,1000,1100,true);
+    assert(idle.us==40 && idle.checks==UINT32_MAX && idle.skipped==1);
     assert(kui_ui_frame_unchanged(false,true,true,7,7,1500,1000));
     assert(!kui_ui_frame_unchanged(true,true,true,7,7,1500,1000));    /* input/result */
     assert(!kui_ui_frame_unchanged(false,false,true,7,7,1500,1000));  /* no cached frame */
     assert(!kui_ui_frame_unchanged(false,true,false,7,7,1500,1000));  /* first frame */
     assert(!kui_ui_frame_unchanged(false,true,true,7,8,1500,1000));   /* state changed */
+    assert(!kui_ui_frame_unchanged(false,true,true,7,UINT64_C(0x100000007),1500,1000)); /* second sum only */
     assert(!kui_ui_frame_unchanged(false,true,true,7,7,2000,1000));   /* periodic refresh */
     assert(!kui_ui_frame_unchanged(false,true,true,7,7,999,1000));    /* clock went back */
     /* Ten idle seconds checked every 33 ms, state changing every 2 s: paint the
@@ -222,7 +258,72 @@ static void idle_repaint_skips(void) {
     assert(checks>=300 && paints>=10 && paints<=16);
 }
 
+enum {LEFT_TRIGGER=1u<<30,RIGHT_TRIGGER=1u<<29,Y_KEY=4,BACK=8,ACCEPT=16,DOWN=32};
+#define SHOULDERS (LEFT_TRIGGER|RIGHT_TRIGGER)
+#define CAPTURE (SHOULDERS|Y_KEY)
+static void screenshot_sequences(void) {
+    /* Simultaneous, any one-poll split and all six staggered orders. */
+    static const unsigned key[]={LEFT_TRIGGER,RIGHT_TRIGGER,Y_KEY};
+    unsigned cases=0,old_spills=0;
+    for(unsigned i=0;i<3;i++)for(unsigned j=0;j<3;j++)for(unsigned k=0;k<3;k++) {
+        /* An empty poll between a single key and a chord is
+         * indistinguishable from a normal standalone press. */
+        if((i==0||j==0||k==0) && (i==2||j==2||k==2) && i!=1 && j!=1 && k!=1)continue;
+        unsigned when[]={i,j,k},buttons=0,captures=0;
+        bool previously_sent=false;
+        struct kui_ui_screenshot chord={0};
+        for(unsigned poll=0;poll<5;poll++) {
+            unsigned before=buttons,held=0;
+            for(unsigned bit=0;bit<3;bit++)if(when[bit]==poll)buttons|=key[bit];
+            unsigned edge=buttons&~before;
+            /* The old poll suppressed input only once both triggers were down. */
+            if(edge && (buttons&SHOULDERS)!=SHOULDERS)previously_sent=true;
+            bool capture=kui_ui_screenshot_poll(&chord,buttons,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false);
+            if(capture) {assert(buttons==CAPTURE);++captures;}
+            assert(!edge && !held);
+        }
+        assert(captures==1u);
+        old_spills+=previously_sent;
+        ++cases;
+    }
+    assert(cases==21u && old_spills==16u);
+    /* Every individual key works once, held or tapped between two polls.
+     * Delaying by one sample costs 8 ms in the idle no-draw simulation. */
+    for(unsigned i=0;i<3;i++)for(unsigned hold=0;hold<=1;hold++) {
+        struct kui_ui_screenshot chord={0};
+        for(unsigned poll=0;poll<6;poll++) {
+            unsigned buttons=!poll || hold?key[i]:0,edge=poll?0:key[i],held=0;
+            assert(!kui_ui_screenshot_poll(&chord,buttons,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false));
+            assert(edge==(poll==1?key[i]:0));
+        }
+    }
+    /* A new B edge wins over a pending shoulder and a full chord. A
+     * held B must not re-trigger capture when Y arrives. Once Y releases
+     * a fresh edge can take another screenshot without lifting L and R. */
+    struct kui_ui_screenshot chord={0};
+    unsigned held=0,edge=LEFT_TRIGGER;
+    assert(!kui_ui_screenshot_poll(&chord,edge,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false) && !edge);
+    edge=RIGHT_TRIGGER|Y_KEY|BACK;held=DOWN;
+    assert(!kui_ui_screenshot_poll(&chord,CAPTURE|BACK|DOWN,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false));
+    assert(edge==BACK && !held && !chord.pending);
+    for(unsigned i=0;i<2;i++) {
+        edge=0;
+        assert(!kui_ui_screenshot_poll(&chord,SHOULDERS,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false));
+        edge=Y_KEY;
+        assert(kui_ui_screenshot_poll(&chord,CAPTURE,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false) && !edge);
+    }
+    /* A deferred command cannot reach another screen or outlive its job. */
+    for(unsigned i=0;i<3;i++) {
+        chord=(struct kui_ui_screenshot){0};edge=RIGHT_TRIGGER;
+        assert(!kui_ui_screenshot_poll(&chord,edge,&edge,&held,SHOULDERS,Y_KEY,BACK,1,false) && !edge);
+        edge=i==2?ACCEPT:0;
+        assert(!kui_ui_screenshot_poll(&chord,edge,&edge,&held,SHOULDERS,Y_KEY,BACK,i==0?2:1,i==1));
+        assert(edge==(i==2?ACCEPT:0));
+    }
+    printf("PASS shell screenshot controls: %u/%u sequences with prior side effects, now zero, solo taps one poll, Back priority and stale edges\n",old_spills,cases);
+}
 int main(void) {
+    screenshot_sequences();
     idle_repaint_skips();
     games_idle_cadence();
     all_menu_input_latency();

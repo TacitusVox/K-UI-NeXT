@@ -88,7 +88,7 @@ int main(int argc,char **argv) {
     else if(!strcmp(test.fault,"wrong-disc") || !strcmp(test.fault,"cd-fixed-silence-mismatch"))assert(result==KUI_SAVED_IDENTITY_DIFFERENT);
     else if(!strcmp(test.fault,"fatal"))assert(result==KUI_SAVED_IDENTITY_FAILED && test.optical_reads==1);
     else if(!strcmp(test.fault,"cancel"))assert(result==KUI_SAVED_IDENTITY_STOPPED && !test.optical_reads);
-    else if(!strcmp(test.fault,"no-hd-prefix") || !strcmp(test.fault,"cd-silence") || !strcmp(test.fault,"cd-repeated"))assert(result==KUI_SAVED_IDENTITY_UNREADABLE);
+    else if(!strcmp(test.fault,"no-hd-prefix") || !strcmp(test.fault,"cd-silence") || !strcmp(test.fault,"cd-constant-pcm") || !strcmp(test.fault,"cd-repeated"))assert(result==KUI_SAVED_IDENTITY_UNREADABLE);
     else {
         if(result!=KUI_SAVED_IDENTITY_MATCH)fprintf(stderr,"result %u %s\n",result,message);
         assert(result==KUI_SAVED_IDENTITY_MATCH && kui_saved_identity_matches_source(&source,&identity));
@@ -103,7 +103,13 @@ int main(int argc,char **argv) {
         if(!strcmp(test.fault,"damaged-end")) {
             assert(identity.fad[0]==45151 && identity.fad[1]==45188);
             test.fault="anchor-change";assert(kui_saved_identity_recheck(&identity,&plan,&ops,5,message)==KUI_SAVED_IDENTITY_DIFFERENT);
-            test.fault="anchor-unreadable";assert(kui_saved_identity_recheck(&identity,&plan,&ops,5,message)==KUI_SAVED_IDENTITY_UNREADABLE);
+            test.fault="anchor-unreadable";
+            message[0]=0;
+            assert(kui_saved_identity_recheck(&identity,&plan,&ops,5,message)==KUI_SAVED_IDENTITY_UNREADABLE);
+            assert(strstr(message,"unreadable"));
+            message[0]=0;
+            assert(kui_saved_identity_recheck(&identity,&plan,&ops,0,message)==KUI_SAVED_IDENTITY_FAILED);
+            assert(message[0]);
         }
     }
     if(!cd) {struct kui_checkpoint checkpoint={.sequence=1,.count=3,.track={{.sectors=40},{.sectors=4},{.sectors=20}}};memcpy(checkpoint.identity,capture_id,32);memcpy(checkpoint.build,"000000000000",12);

@@ -1,0 +1,42 @@
+PASS check 3: pd 1.07 discovery resolves in exactly the ten: 1107 1315 502 583 753 868 869 870 940 941
+PASS check 3: family 5 in each
+PASS check 3: today unchanged in 426 of 426 (0 differ)
+PASS check 3: today_family unchanged in 426 of 426 (0 differ)
+PASS check 3: today_layout unchanged in 426 of 426 (0 differ)
+PASS check 3: pd109 unchanged in 426 of 426 (0 differ)
+PASS check 3: pd109_family unchanged in 426 of 426 (0 differ)
+PASS check 3: pd109_layout unchanged in 426 of 426 (0 differ)
+PASS check 3: the layout passes in nine, not Monaco 753: 1107 1315 502 583 868 869 870 940 941
+PASS check 3: gun_flag 0 in each
+PASS check 4: syMalloc 1.01 found in exactly 11: 1107 1315 292 502 583 753 868 869 870 940 941
+PASS check 4: family 7, layout 4 in each
+PASS check 4: 292-6107055-Dream-Passport                       call true pool ('8c3c4200', 12828160) (landing107: ('8c3c4200', 12828160))
+PASS check 4: 502-HDR-0004-GODZILLA-GENERATIONS                call false pool None (landing107: None)
+PASS check 4: 583-T15001M-INCOMING                             call true pool ('8caf7d40', 5276352) (landing107: ('8caf7d40', 5276352))
+PASS check 4: 753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2 call false pool None (landing107: None)
+PASS check 4: 868-T17001M-PENPEN-TRIICELON                     call true pool ('8c1fc8c0', 12859200) (landing107: ('8c1fc8c0', 12859200))
+PASS check 4: 869-6107102-PENPEN-TRIAL-VERSION                 call true pool ('8c1fba20', 12862944) (landing107: ('8c1fba20', 12862944))
+PASS check 4: 870-T17001M-PENPEN-TRIICELON                     call true pool ('8c1f0d20', 12841696) (landing107: ('8c1f0d20', 12841696))
+PASS check 4: 940-6107109-PUYO4                                call true pool ('8c3041a0', 13614688) (landing107: ('8c3041a0', 13614688))
+PASS check 4: 941-HDR-0014-PUYOPUYO4                           call true pool ('8c397ec0', 13009216) (landing107: ('8c397ec0', 13009216))
+PASS check 4: 1107-T38802M-SEVENTH-CROSS                       call true pool ('8c7c77c0', 8620096) (landing107: ('8c7c77c0', 8620096))
+PASS check 4: 1315-T20801M-TETRIS-4D                           call true pool ('8c1e2dc0', 14799424) (landing107: ('8c1e2dc0', 14799424))
+PASS check 4: heap unchanged in 426 of 426 (0 differ)
+PASS check 4: heap_family unchanged in 426 of 426 (0 differ)
+PASS check 4: heap_call unchanged in 426 of 426 (0 differ)
+PASS check 4: heap_pool unchanged in 426 of 426 (0 differ)
+PASS check 4: heap_pool_bytes unchanged in 426 of 426 (0 differ)
+PASS check 4: heap201 unchanged in 426 of 426 (0 differ)
+PASS check 4: heap201_family unchanged in 426 of 426 (0 differ)
+PASS check 4: heap201_call unchanged in 426 of 426 (0 differ)
+PASS check 4: heap201_pool unchanged in 426 of 426 (0 differ)
+PASS check 4: the 1.01 scan gives NONE in the other 415 (0 not)
+PASS check 5: family 21 in exactly the ten: 1107 1315 502 583 753 868 869 870 940 941
+PASS check 5: plain 8 (502 583 753 868 869 870 940 941), by the island proof 2 (1107 1315); landing107 plain 8, islands 2
+PASS check 5: exit_first unchanged in the other 416 (0 differ)
+PASS check 5: exit_first_family unchanged in the other 416 (0 differ)
+PASS check 5: exit_rules unchanged in the other 416 (0 differ)
+PASS check 5: exit_rules_family unchanged in the other 416 (0 differ)
+PASS check 5: exit_proof unchanged in the other 416 (0 differ)
+PASS check 5: exit_proof_family unchanged in the other 416 (0 differ)
+ALL PASS

@@ -1,0 +1,42 @@
+tests/test_stage_tv60.py 'stage main does not read PDTRA': the recorded false failure (docs/evidence/cdda-bd-round/tv60-check.txt,
+docs/evidence/cdda-wait-all-round-1/stage-tests-check.txt). Test files at fbdac344.
+$ python3 tests/test_stage_tv60.py --build build/ports-ctl
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED5228
+$ python3 tests/test_stage_tv60.py --build build/ports-a
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED5488
+$ python3 tests/test_stage_tv60.py --build build/ports-new
+AssertionError: stage main does not read PDTRA
+
+Each PCTRA (FF80002C) load in _kui_retail_stage_main, the two instructions after it, and whether the test's pool() filter
+drops one as a literal word (pctra_diag.py). ports-ctl: switch off at 87b0cf7e4123; ports-a: commit A (948759b94e83); ports-new: 87b0cf7e4123.
+ports-ctl      8ce05e8c mov.l  8ce05fa0 <_kui_retail_stage_main+0xc0c>,r1                 kept []
+ports-ctl      8ce05e8e mov.l  @r1,r0                                                     kept []
+ports-ctl      8ce05e90 swap.w r0,r0                                                      kept []
+ports-ctl      8ce062cc mov.l  8ce064fc <_kui_retail_stage_main+0x1168>,r1                kept []
+ports-ctl      8ce062ce mov.l  @r1+,r0                                                    kept []
+ports-ctl      8ce062d0 mov.w  @r1,r2                                                     kept []
+ports-a        8ce05ea4 mov.l  8ce05fb8 <_kui_retail_stage_main+0xc0c>,r1                 kept []
+ports-a        8ce05ea6 mov.l  @r1,r0                                                     kept []
+ports-a        8ce05ea8 swap.w r0,r0                                                      kept []
+ports-a        8ce0634e mov.l  8ce065c4 <_kui_retail_stage_main+0x1218>,r1                kept []
+ports-a        8ce06350 mov.l  @r1+,r0                                                    kept []
+ports-a        8ce06352 mov.w  @r1,r2                                                     kept []
+ports-new      8ce05ea4 mov.l  8ce05fb8 <_kui_retail_stage_main+0xc0c>,r1                 kept []
+ports-new      8ce05ea6 mov.l  @r1,r0                                                     kept []
+ports-new      8ce05ea8 swap.w r0,r0                                                      kept []
+ports-new      8ce0634e mov.l  8ce065c4 <_kui_retail_stage_main+0x1218>,r1                kept []
+ports-new      8ce06350 mov.l  @r1+,r0                                                    DROPPED ['8ce0627c mov.l 8ce06350 <_kui_retail_stage_main+0xfa4>,r11']
+ports-new      8ce06352 mov.w  @r1,r2                                                     DROPPED ['8ce0627c mov.l 8ce06350 <_kui_retail_stage_main+0xfa4>,r11']
+
+The dropping 'load' in ports-new, 8ce0627c, is itself a literal word of stage main's pool (pool() holds it):
+  8ce06278 add #-76,r12  in pool: True
+  8ce0627a .word 0x8cea  in pool: True
+  8ce0627c mov.l 8ce06350 <_kui_retail_stage_main+0xfa4>,r11  in pool: True
+  8ce0627e .word 0x8ce3  in pool: True
+  8ce06280 add #-80,r12  in pool: True
+  8ce06282 .word 0x8cea  in pool: True
+Reading: the word at 8ce0627c is 8CE3DB34, the address of _kui_game_memory_fit_profiles (stage main loads it for the
+memory-fit identify; the three Bangai-O rows moved it there). Its low half DB34 decodes as 'mov.l @(0x34*4+4,pc),r11'
+pointing at 8ce06350, the real 'mov.l @r1+,r0' after the second PCTRA load, so pool() drops it and the
+'mov.w @r1,r2' that reads PDTRA. The instructions after both PCTRA loads are the same in all three builds. The PDTRA read is
+present; the test's filter, not the reader, fails. At commit A's stage (without the three Bangai-O rows) it passes. The test is unchanged.

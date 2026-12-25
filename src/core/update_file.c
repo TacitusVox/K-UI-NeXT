@@ -21,7 +21,7 @@ struct snapshot_source {bool package;char path[160];uint64_t offset;};
 static enum kui_update_result snapshot_prepare(const struct kui_update_package *,
     const struct kui_update_activation *,struct kui_update_package *,struct snapshot_source *,
     struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,struct kui_update_review_problem *);
-static enum kui_update_result baseline_verify(struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,unsigned *,struct kui_update_review_problem *);
+static enum kui_update_result baseline_verify(struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,unsigned *,struct kui_update_review_problem *,struct kui_update_pin *);
 static enum kui_update_result activation_for_update(struct kui_update_activation *,unsigned *,kui_cancel_fn,bool *);
 static void review_problem(struct kui_update_review_problem *issue,const char *operation,const char *path,int fatfs) {
     if(!issue)return;
@@ -300,12 +300,12 @@ static bool recoverable_bank_error(enum kui_update_result r) {
     return r==KUI_UPDATE_NOT_FOUND || r==KUI_UPDATE_FORMAT || r==KUI_UPDATE_CHECKSUM ||
         r==KUI_UPDATE_COHORT || r==KUI_UPDATE_RUNTIME || r==KUI_UPDATE_STALE || r==KUI_UPDATE_ENGINE;
 }
-/* A damaged completed bank is never a writable destination. FULL delivery
- * bytes can repair its content through a separate deterministic instance.
- * Nonempty interrupted instances are retained too; a retry advances to the
- * next free instance and reuses any already verified matching completion. */
+/* snapshot_prepare has already checked the effective receipt and every
+ * retained source for a partial package. Only the resulting materialized
+ * snapshot can be repaired here, never the partial package in isolation.
+ * Preserve damaged banks and use the same deterministic alternatives as FULL. */
 static enum kui_update_result snapshot_target(struct kui_update_package *snapshot,
-    const struct kui_update_activation *active,struct kui_update_package *other,bool allow_repair,bool *complete,
+    const struct kui_update_activation *active,struct kui_update_package *other,bool incoming_full,bool *complete,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress,
     struct kui_update_review_problem *issue) {
     char canonical[13],effective[13]={0};uint8_t effective_hash[32]={0};memcpy(canonical,snapshot->build,13u);
@@ -317,14 +317,19 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
         if(record==KUI_UPDATE_IO || record==KUI_UPDATE_CANCELLED)return record;
         retained_valid[i]=record==KUI_UPDATE_OK;
     }
-    bool full=allow_repair;*complete=false;
-    if(!full && effective[0] && strcmp(effective,canonical)) {
+    bool failed_effective=false;*complete=false;
+    if(!incoming_full && known<0)return KUI_UPDATE_IO;
+    if(!incoming_full && effective[0] && strcmp(effective,canonical)) {
         enum kui_update_result found=receipt_read_diagnose(effective,other,cancel,issue);
         if(!found && snapshot_same(snapshot,other)) {
             review_problem(issue,"verify effective bank",effective,-1);
             enum kui_update_result verified=kui_update_bank_verify(effective,other,s,log,cancel,progress);
-            if(verified)return verified;
-            memcpy(snapshot->build,effective,13u);*complete=true;return KUI_UPDATE_OK;
+            if(!verified) {
+                if(!snapshot_same(snapshot,other))return KUI_UPDATE_STALE;
+                memcpy(snapshot->build,effective,13u);*complete=true;return KUI_UPDATE_OK;
+            }
+            if(!recoverable_bank_error(verified))return verified;
+            failed_effective=true;
         }
         if(found && !recoverable_bank_error(found))return found;
     }
@@ -338,13 +343,17 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
             kui_sha256_update(&hash,index,sizeof(index));kui_sha256_digest(&hash,identity);kui_hex(identity,32u,hex);
             memcpy(snapshot->build,hex,12u);snapshot->build[12]=0;
         }
+        if(failed_effective && !strcmp(effective,snapshot->build))continue;
         enum kui_update_result found=receipt_read_diagnose(snapshot->build,other,cancel,issue);
         if(!found) {
-            if(!snapshot_same(snapshot,other)) {if(full)continue;return KUI_UPDATE_STALE;}
+            if(!snapshot_same(snapshot,other)) {if(incoming_full || attempt)continue;return KUI_UPDATE_STALE;}
             review_problem(issue,"verify target bank",snapshot->build,-1);
             enum kui_update_result verified=kui_update_bank_verify(snapshot->build,other,s,log,cancel,progress);
-            if(!verified) {*complete=true;return KUI_UPDATE_OK;}
-            if(!full || !recoverable_bank_error(verified))return verified;
+            if(!verified) {
+                if(!snapshot_same(snapshot,other))return KUI_UPDATE_STALE;
+                *complete=true;return KUI_UPDATE_OK;
+            }
+            if(!recoverable_bank_error(verified))return verified;
             continue;
         }
         if(!recoverable_bank_error(found))return found;
@@ -352,16 +361,23 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
             (effective[0] && !strcmp(effective,snapshot->build));
         for(unsigned i=0;i<2u;i++)if(retained_valid[i] &&
             (!strcmp(retained[i].selected,snapshot->build) || !strcmp(retained[i].previous,snapshot->build)))protected=true;
-        if(protected) {if(full)continue;return KUI_UPDATE_PROTECTED;}
+        if(protected)continue;
         char directory_path[160];FILINFO info;
         snprintf(directory_path,sizeof(directory_path),KUI_UPDATE_SYSTEM "/%s",snapshot->build);
         FRESULT stat=f_stat(directory_path,&info);
-        if(stat==FR_OK && !(info.fattrib&AM_DIR)) {if(full)continue;return KUI_UPDATE_PROTECTED;}
+        if(stat==FR_OK && !(info.fattrib&AM_DIR)) {if(incoming_full || attempt)continue;return KUI_UPDATE_PROTECTED;}
         if(stat!=FR_OK && stat!=FR_NO_FILE && stat!=FR_NO_PATH) {review_problem(issue,"stat target directory",directory_path,stat);return KUI_UPDATE_IO;}
-        if(full && stat==FR_OK) {
-            /* Missing/bad receipts cannot prove that an old bank was never
-             * complete. Preserve every nonempty candidate, including failed
-             * repair instances. An empty directory is safe to reuse. */
+        if(!incoming_full && !attempt && found!=KUI_UPDATE_NOT_FOUND) {
+            /* A cut between creating and writing package.bin can leave an
+             * empty file. Reclaim only that unreferenced staging case. */
+            char receipt[160];snprintf(receipt,sizeof(receipt),KUI_UPDATE_SYSTEM "/%s/package.bin",snapshot->build);
+            FRESULT check=f_stat(receipt,&info);
+            if(check!=FR_OK) {review_problem(issue,"stat partial receipt",receipt,check);return KUI_UPDATE_IO;}
+            if(info.fsize || (info.fattrib&AM_DIR))continue;
+        }
+        if((incoming_full || attempt) && stat==FR_OK) {
+            /* Preserve nonempty FULL targets and interrupted recovery
+             * instances. An empty directory is safe to reuse. */
             DIR directory;FILINFO member;
             FRESULT opened=f_opendir(&directory,directory_path);
             if(opened!=FR_OK) {review_problem(issue,"open target directory",directory_path,opened);return KUI_UPDATE_IO;}
@@ -649,12 +665,12 @@ static enum kui_update_result review_contents(const struct kui_update_package *i
 }
 static enum kui_update_result review_bank_plan(const struct kui_update_package *p,
     struct kui_update_package *snapshot,struct kui_update_package *bank,const struct kui_update_activation *active,
-    bool allow_repair,bool *already_selected,uint64_t *needed,uint64_t *available,kui_cancel_fn cancel,
+    bool incoming_full,bool *already_selected,uint64_t *needed,uint64_t *available,kui_cancel_fn cancel,
     struct kui_update_review_problem *issue) {
     enum kui_update_result r;
     if(snapshot) {
         review_problem(issue,"inspect target bank",snapshot->build,-1);
-        bool complete=false;r=snapshot_target(snapshot,active,bank,allow_repair,&complete,NULL,NULL,cancel,NULL,issue);
+        bool complete=false;r=snapshot_target(snapshot,active,bank,incoming_full,&complete,NULL,NULL,cancel,NULL,issue);
         if(!r && !complete)r=quota(snapshot,needed,available,issue);
         if(r || !complete)return r;
         if(!snapshot_same(snapshot,bank))r=KUI_UPDATE_STALE;
@@ -702,7 +718,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
     if(!needed || !available)return KUI_UPDATE_ARGUMENT;
     *needed=*available=0u;
     if(!p || (kui_update_package_version(p)!=2u && !kui_update_package_find(p,"runtime.kui")))return KUI_UPDATE_ARGUMENT;
-    bool allow_repair=(p->flags&KUI_UPDATE_FULL)!=0u;
+    bool incoming_full=(p->flags&KUI_UPDATE_FULL)!=0u;
     struct kui_update_activation a;unsigned slot;
     enum kui_update_result r=kui_update_activation_for_update(&a,&slot,cancel);
     if(r)return r;
@@ -712,7 +728,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
     unsigned root_engine=0u;
     struct snapshot_source *sources=NULL;
     if(kui_update_package_version(p)==1u) {
-        r=baseline_verify(NULL,cancel,NULL,&root_engine,issue);
+        r=baseline_verify(NULL,cancel,NULL,&root_engine,issue,NULL);
         if(r==KUI_UPDATE_NOT_FOUND)r=KUI_UPDATE_OK;
         if(r) {free(bank);return r;}
     }
@@ -723,7 +739,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
         if(r) {free(sources);free(snapshot);free(bank);return r;}
         p=snapshot;
     }
-    r=review_bank_plan(p,snapshot,bank,&a,allow_repair,already_selected,needed,available,cancel,issue);
+    r=review_bank_plan(p,snapshot,bank,&a,incoming_full,already_selected,needed,available,cancel,issue);
     /* Comparing old software is for the display only. A read error invalidates the
      * current media session. Finish all required reads before the
      * comparison; the GUI disconnects after review and checks the card,
@@ -785,13 +801,17 @@ static enum kui_update_result record_write(const char *path,const uint8_t *wire,
     return ok?KUI_UPDATE_OK:KUI_UPDATE_IO;
 }
 static enum kui_update_result publish(const char *build,const uint8_t *hash,
-    const struct kui_update_activation *review,unsigned review_slot,struct kui_app_status *s,
+    const struct kui_update_activation *review,unsigned review_slot,struct kui_update_activation *published,
+    struct kui_app_status *s,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     struct kui_update_activation current;unsigned slot;bool recovering=false;
     enum kui_update_result r=activation_for_update(&current,&slot,cancel,&recovering);
     if(r)return r;
     if(!activation_equal(review,&current) || (current.sequence && slot!=review_slot))return KUI_UPDATE_STALE;
-    if(!recovering && !strcmp(current.selected,build) && (!build[0] || !memcmp(current.manifest_sha256,hash,32u)))return KUI_UPDATE_OK;
+    if(!recovering && !strcmp(current.selected,build) && (!build[0] || !memcmp(current.manifest_sha256,hash,32u))) {
+        if(published)*published=current;
+        return KUI_UPDATE_OK;
+    }
     if(current.sequence==UINT64_MAX)return KUI_UPDATE_SEQUENCE;
     struct kui_update_activation next={.sequence=current.sequence+1u};
     memcpy(next.selected,build,strlen(build));
@@ -806,9 +826,10 @@ static enum kui_update_result publish(const char *build,const uint8_t *hash,
      * retained former newest record and every complete bank remain intact. */
     phase(s,"Activating verified update; checking selection...",128u,progress);
     r=record_write(current.sequence?(slot?KUI_UPDATE_ACTIVE0:KUI_UPDATE_ACTIVE1):KUI_UPDATE_ACTIVE0,wire,sizeof(wire),true);
+    if(!r && published)*published=next;
     if(r) {
         if(s) {s->complete=true;s->passed=false;s->errors=1u;
-            snprintf(s->message,sizeof(s->message),"Activation could not be confirmed; restart and check selected version.");
+            snprintf(s->message,sizeof(s->message),"Activation could not be confirmed. Press X and check the selection.");
             if(progress)progress(s);}
         if(log)log("Offline update: activation could not be confirmed; retained prior record is unchanged");
     }
@@ -838,7 +859,7 @@ static enum kui_update_result activation_for_update(struct kui_update_activation
             uint64_t sequence=conflict?first.sequence:0u;
             unsigned keep=conflict && first.selected[0]?1u:0u;
             unsigned engine=0u;
-            r=baseline_verify(NULL,cancel,NULL,&engine,NULL);
+            r=baseline_verify(NULL,cancel,NULL,&engine,NULL,NULL);
             unsigned required=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
             if(!r && (engine<2u || engine<required))r=KUI_UPDATE_ENGINE;
             if(!r) {
@@ -852,9 +873,9 @@ enum kui_update_result kui_update_activation_for_update(struct kui_update_activa
     return activation_for_update(a,slot,cancel,NULL);
 }
 static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cancel_fn cancel,
-    kui_app_progress_fn progress,unsigned *engine_level,struct kui_update_review_problem *issue) {
+    kui_app_progress_fn progress,unsigned *engine_level,struct kui_update_review_problem *issue,struct kui_update_pin *pin) {
     if(engine_level)*engine_level=0u;
-    phase(s,"Verifying immutable baseline runtime...",0u,progress);
+    phase(s,"Verifying current SD runtime...",0u,progress);
     if(stopped(cancel))return KUI_UPDATE_CANCELLED;
     FIL file;FRESULT opened=physical_open(&file,KUI_RUNTIME_PATH,FA_READ);
     if(opened!=FR_OK) {
@@ -868,11 +889,14 @@ static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cance
        kui_update_build_withdrawn(info.build)))r=KUI_UPDATE_RUNTIME;
     struct capability capability={0},engine2={0},engine3={0};struct kui_update_handoff_scan handoff={0};
     uint32_t crc=0u,done=0u;
+    struct kui_sha256 digest;
+    if(!r && pin) {kui_sha256_init(&digest);kui_sha256_update(&digest,header,sizeof(header));}
     if(!r && s)s->total=info.payload_bytes;
     while(!r && done<info.payload_bytes) {
         UINT n=info.payload_bytes-done;if(n>sizeof(buffer))n=sizeof(buffer);
         r=read_baseline(&file,buffer,n,cancel,issue);
         if(!r) {
+            if(pin)kui_sha256_update(&digest,buffer,n);
             crc=kui_crc32(crc,buffer,n);capability_update(&capability,buffer,n);
             marker_update(&engine2,buffer,n,2u);marker_update(&engine3,buffer,n,3u);
             kui_update_handoff_scan_update(&handoff,buffer,n);done+=n;
@@ -884,6 +908,10 @@ static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cance
     if(closed!=FR_OK && !r) {review_problem(issue,"close physical runtime",KUI_RUNTIME_PATH,closed);r=KUI_UPDATE_IO;}
     if(!r && stopped(cancel))r=KUI_UPDATE_CANCELLED;
     if(!r && engine_level)*engine_level=engine_marker_level(&engine2,&engine3);
+    if(!r && pin) {
+        memcpy(pin->build,info.build,sizeof(pin->build));
+        kui_sha256_digest(&digest,pin->manifest_sha256);
+    }
     return r;
 }
 static enum kui_update_result root_descriptor(struct kui_update_entry *entry,kui_cancel_fn cancel) {
@@ -967,7 +995,7 @@ static enum kui_update_result snapshot_prepare(const struct kui_update_package *
         }
     }
     unsigned engine=0u;
-    r=baseline_verify(s,cancel,progress,&engine,issue);
+    r=baseline_verify(s,cancel,progress,&engine,issue,NULL);
     unsigned required=kui_update_engine_minimum(incoming);if(required<2u)required=2u;
     unsigned running_required=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
     if(required<running_required)required=running_required;
@@ -1060,22 +1088,32 @@ static enum kui_update_result final_selection(enum kui_update_result r,struct ku
     if(r==KUI_UPDATE_IO && s && s->complete && strstr(s->message,"Activation could not"))return r;
     return finish(r,s,log,progress,message);
 }
-enum kui_update_result kui_update_target_verify(const char *build,struct kui_update_package *out,
+static enum kui_update_result verify_target(const char *build,struct kui_update_package *out,struct kui_update_pin *pin,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(out)memset(out,0,sizeof(*out));
     phase(s,"Checking restore target and updater engine...",0u,progress);
     if(!build || (build[0] && (!kui_update_build_valid(build) || !out)))
         return finish(KUI_UPDATE_ARGUMENT,s,log,progress,"");
     unsigned root_engine=0u;
-    enum kui_update_result r=baseline_verify(NULL,cancel,NULL,&root_engine,NULL);
+    enum kui_update_result r=baseline_verify(NULL,cancel,NULL,&root_engine,NULL,pin);
     unsigned minimum=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
     if(minimum<root_engine)minimum=root_engine;
     if(!r && root_engine<minimum)r=KUI_UPDATE_ENGINE;
     if(!r && build[0])r=bank_verify_minimum(build,out,minimum,s,log,cancel,progress);
     return finish(r,s,log,progress,"Restore target verified.");
 }
-enum kui_update_result kui_update_select(const char *build,const uint8_t expected[32],
+enum kui_update_result kui_update_target_verify(const char *build,struct kui_update_package *out,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return verify_target(build,out,NULL,s,log,cancel,progress);
+}
+enum kui_update_result kui_update_review_sd(struct kui_update_pin *pin,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!pin)return KUI_UPDATE_ARGUMENT;
+    memset(pin,0,sizeof(*pin));
+    return verify_target("",NULL,pin,s,log,cancel,progress);
+}
+static enum kui_update_result select_verified(const char *build,const uint8_t expected[32],const struct kui_update_pin *sd,
+    struct kui_update_activation *published,struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     phase(s,"Checking selected update version...",0u,progress);
     if(!build || (build[0] && (!kui_update_build_valid(build) || !expected)) || (!build[0] && expected))
         return finish(KUI_UPDATE_ARGUMENT,s,log,progress,"");
@@ -1086,9 +1124,27 @@ enum kui_update_result kui_update_select(const char *build,const uint8_t expecte
         else r=kui_update_target_verify(build,p,s,log,cancel,progress);
         if(!r && memcmp(expected,p->manifest_sha256,32u))r=KUI_UPDATE_STALE;
     }
-    if(!r && !build[0])r=kui_update_target_verify(build,NULL,s,log,cancel,progress);
-    if(!r)r=publish(build,expected,&a,slot,s,log,cancel,progress);
+    if(!r && !build[0]) {
+        struct kui_update_pin now;
+        r=sd?kui_update_review_sd(&now,s,log,cancel,progress):kui_update_target_verify(build,NULL,s,log,cancel,progress);
+        if(!r && sd && memcmp(sd->manifest_sha256,now.manifest_sha256,32u))r=KUI_UPDATE_STALE;
+    }
+    if(!r)r=publish(build,expected,&a,slot,published,s,log,cancel,progress);
     free(p);return final_selection(r,s,log,progress,"Selected update version saved; restart to use it.");
+}
+enum kui_update_result kui_update_select(const char *build,const uint8_t expected[32],
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return select_verified(build,expected,NULL,NULL,s,log,cancel,progress);
+}
+enum kui_update_result kui_update_select_sd(const struct kui_update_pin *pin,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!pin)return KUI_UPDATE_ARGUMENT;
+    return select_verified("",NULL,pin,NULL,s,log,cancel,progress);
+}
+enum kui_update_result kui_update_restore_recorded(const char *build,const struct kui_update_pin *pin,
+    struct kui_update_activation *published,struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!build || !pin || !published)return KUI_UPDATE_ARGUMENT;
+    return select_verified(build,build[0]?pin->manifest_sha256:NULL,build[0]?NULL:pin,published,s,log,cancel,progress);
 }
 enum kui_update_result kui_update_rollback(struct kui_app_status *s,kui_log_fn log,
     kui_cancel_fn cancel,kui_app_progress_fn progress) {
@@ -1103,12 +1159,12 @@ enum kui_update_result kui_update_rollback(struct kui_app_status *s,kui_log_fn l
         if(!r)hash=p->manifest_sha256;
     }
     if(!r && !target[0])r=kui_update_target_verify(target,NULL,s,log,cancel,progress);
-    if(!r)r=publish(target,hash,&a,slot,s,log,cancel,progress);
+    if(!r)r=publish(target,hash,&a,slot,NULL,s,log,cancel,progress);
     free(p);return final_selection(r,s,log,progress,"Previous version selected; restart to use it.");
 }
 static enum kui_update_result install_snapshot(const char *path,const struct kui_update_pin *expected,
     const struct kui_update_package *incoming,const struct kui_update_activation *active,unsigned slot,
-    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    struct kui_update_activation *published,struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     struct kui_update_package *snapshot=malloc(sizeof(*snapshot)),*other=malloc(sizeof(*other));
     struct snapshot_source *sources=calloc(KUI_UPDATE_MAX_ENTRIES,sizeof(*sources));
     uint8_t *buffer=NULL,*receipt=NULL;FIL package;bool package_open=false;
@@ -1186,12 +1242,12 @@ static enum kui_update_result install_snapshot(const char *path,const struct kui
         if(!r)r=kui_update_bank_receipt_read(snapshot->build,other,cancel);
         if(!r && !kui_update_pin_matches(&snapshot_pin,other))r=KUI_UPDATE_STALE;
     }
-    if(!r)r=publish(snapshot->build,snapshot->manifest_sha256,active,slot,s,log,cancel,progress);
+    if(!r)r=publish(snapshot->build,snapshot->manifest_sha256,active,slot,published,s,log,cancel,progress);
     free(receipt);free(buffer);free(sources);free(other);free(snapshot);
     return r;
 }
-enum kui_update_result kui_update_install(const char *path,const struct kui_update_pin *expected,
-    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+enum kui_update_result kui_update_install_recorded(const char *path,const struct kui_update_pin *expected,
+    struct kui_update_activation *published,struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     phase(s,"Checking update before installation...",0u,progress);
     if(!expected)return finish(KUI_UPDATE_ARGUMENT,s,log,progress,"");
     struct kui_update_package *p=malloc(sizeof(*p)),*other=malloc(sizeof(*other));
@@ -1203,7 +1259,7 @@ enum kui_update_result kui_update_install(const char *path,const struct kui_upda
     if(!r)r=current(&active,&slot,cancel);
     if(!r && active.sequence==UINT64_MAX)r=KUI_UPDATE_SEQUENCE;
     if(!r && kui_update_package_version(p)==2u) {
-        r=install_snapshot(path,expected,p,&active,slot,s,log,cancel,progress);
+        r=install_snapshot(path,expected,p,&active,slot,published,s,log,cancel,progress);
         free(other);free(p);
         return final_selection(r,s,log,progress,"Update installed and selected; restart to use it.");
     }
@@ -1212,14 +1268,14 @@ enum kui_update_result kui_update_install(const char *path,const struct kui_upda
      * banks remain readable for verification and explicit rollback. */
     unsigned root_engine=0u;
     if(!r) {
-        enum kui_update_result root=baseline_verify(NULL,cancel,NULL,&root_engine,NULL);
+        enum kui_update_result root=baseline_verify(NULL,cancel,NULL,&root_engine,NULL,NULL);
         if(root!=KUI_UPDATE_NOT_FOUND && root!=KUI_UPDATE_OK)r=root;
     }
     if(!r && root_engine>=2u) {
         /* Legacy wire packages remain usable after engine migration. Their
          * policy2 rows preserve the effective selected software, and exact
          * legacy replacements are normalized into the new snapshot model. */
-        r=install_snapshot(path,expected,p,&active,slot,s,log,cancel,progress);
+        r=install_snapshot(path,expected,p,&active,slot,published,s,log,cancel,progress);
         free(other);free(p);
         return final_selection(r,s,log,progress,"Update installed and selected; restart to use it.");
     }
@@ -1269,7 +1325,11 @@ enum kui_update_result kui_update_install(const char *path,const struct kui_upda
         if(!r)r=kui_update_bank_receipt_read(p->build,other,cancel);
         if(!r && !kui_update_pin_matches(expected,other))r=KUI_UPDATE_STALE;
     }
-    if(!r)r=publish(p->build,p->manifest_sha256,&active,slot,s,log,cancel,progress);
+    if(!r)r=publish(p->build,p->manifest_sha256,&active,slot,published,s,log,cancel,progress);
     free(receipt);free(buffer);free(other);free(p);
     return final_selection(r,s,log,progress,"Update installed and selected; restart to use it.");
+}
+enum kui_update_result kui_update_install(const char *path,const struct kui_update_pin *expected,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return kui_update_install_recorded(path,expected,NULL,s,log,cancel,progress);
 }

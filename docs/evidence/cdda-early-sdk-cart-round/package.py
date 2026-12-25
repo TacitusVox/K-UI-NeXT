@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Assemble the early SDK CART fix's manual-copy archive (docs/cdda-early-sdk-cart-spec.md, 5.1): the new CD music
+reader 8f3c7caca525 (built by this folder's build.sh and kept here), a blank report file, and in CONTROL/ the accepted
+reader on the owner's card today, 2e92c839c1aa, its exact delivered bytes (docs/evidence/cdda-early-sdk-round-1).
+No K-UI: K-UI daa1ec0316e1 stays. Nothing is rebuilt here.
+usage: package.py OUTDIR STREAM_ID   (from the repository root)"""
+import hashlib, json, os, subprocess, sys, zipfile, datetime, zoneinfo
+out, stream_id = sys.argv[1:3]
+E = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(E, "../../.."))
+GUI = "daa1ec0316e1"
+READER, READER_SHA = "8f3c7caca525", "8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d"
+OLD_READER, OLD_READER_SHA = "2e92c839c1aa", "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865"
+reader_src = subprocess.check_output(["git", "-C", REPO, "rev-parse", READER], text=True).strip()
+commit = subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"], text=True).strip()
+now = datetime.datetime.now(zoneinfo.ZoneInfo("America/Chicago"))
+zone = now.tzname()
+stamp = now.strftime("%d%b%Y-%H%M").upper() + "-" + zone
+name = "KUI-CD-Music-Early-SDK-CART-%s-%s.zip" % (stamp, READER)
+os.makedirs(out, exist_ok=True)
+def sha(data): return hashlib.sha256(data).hexdigest()
+def read(path): return open(path, "rb").read()
+def runtime(path):
+    r = json.loads(subprocess.check_output([sys.executable, os.path.join(REPO, "tools/runtime_package.py"), "verify", path], text=True))
+    return {"format": r["format"], "build": r["build"], "payload_bytes": r["payload_bytes"], "memory_bytes": r["memory_bytes"], "crc32": r["crc32"]}
+reader_path = os.path.join(E, "retail-native-cdda-%s.kui" % READER)
+old_reader_path = os.path.join(REPO, "docs/evidence/cdda-early-sdk-round-1/retail-native-cdda-%s.kui" % OLD_READER)
+stream_path = os.path.join(out, "STREAM.TXT")
+subprocess.check_call([sys.executable, os.path.join(REPO, "tools/toy_survey.py"), "blank", stream_path, "--slots", "100", "--id", stream_id])
+reader, old_reader, stream = read(reader_path), read(old_reader_path), read(stream_path)
+# The new reader: the build record's bytes; CONTROL: the accepted, delivered 2e92c839c1aa.
+assert sha(reader) == READER_SHA and len(reader) == 366372 and ("\nBUILD " + READER).encode() in reader
+assert sha(old_reader) == OLD_READER_SHA and ("\nBUILD " + OLD_READER).encode() in old_reader and old_reader != reader
+for module in (reader, old_reader):
+    for line in (b"PAL 60 HZ ON TV: ", b"LOW AREA PUT BACK BEFORE HEAP HOOK", b"HEAP RESTARTS", b"LOW AREA KEPT: ", b"CD MUSIC PORTS: "):
+        assert line in module, line
+rr, rq = runtime(reader_path), runtime(old_reader_path)
+assert rr["build"] == READER and rr["crc32"] == "50288d09" and rr["payload_bytes"] == rr["memory_bytes"] == len(reader) - 64
+assert rq["build"] == OLD_READER and rq["crc32"] == "0afe03d3"
+reader_recipe = ("label %s (source %s), built in a clean worktree at that commit by "
+                 "docs/evidence/cdda-early-sdk-cart-round/build.sh new: round 1's recipe (the stream-ports recipe with "
+                 "TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1); packaged as retail-native-cdda.kui. The "
+                 "reader-inputs commit 77142457 changes no build input" % (READER, reader_src))
+inventory = {
+    "schema": "kui.manual-copy-inventory.v1",
+    "package": name,
+    "prepared": now.strftime("%Y-%m-%d %H:%M ") + zone + " (America/Chicago)",
+    "round": "CD music: early SDK CART fix, syInt 1.05's install routine with the nesting handler "
+             "(docs/cdda-early-sdk-cart-spec.md); a new CD music reader only (docs/cdda-early-sdk-cart-delivery.md)",
+    "source_commit": reader_src,
+    "source_commits": "8f3c7cac (the stage change and its host test), 77142457 (the reader-inputs record), "
+                      "c650dd86 (build evidence)",
+    "packaged_at": commit,
+    "decisions": "the owner: 'Yes, package it on Opus medium'",
+    "gui": {"build": GUI, "replaced": False,
+            "needs": "python3 tools/check_gui_lines.py --installed-has c0f17b54: PASS (gui-lines.txt); K-UI %s's "
+                     "production admission of this exact file (make test-games-native-cdda-route) and runtime_package "
+                     "verify: PASS (outputs/check6-admission.txt)" % GUI},
+    "changed": [
+        {"path": "KUI/apps/games/retail-native-cdda.kui", "bytes": len(reader), "sha256": sha(reader), "runtime": rr,
+         "status": "replaced: the CD music reader %s. Against %s: under KUI_NATIVE_SCI_EARLY_LOOP, with the loop "
+                   "initializer, the stage's early_nesting_common() takes syInt 1.05's install routine (its own "
+                   "fingerprint and nine role loads) in place of the reviewed one, so CART Flag to Flag (U) and Super "
+                   "Speed Racing (J) pass the table check with the nesting handler. Stage only: +252 bytes, stage end "
+                   "8CED5AE8; worker byte-identical apart from the label, 3,940 free to its stack. Report still "
+                   "TEST 105; manual copy only, no updater catalog entry" % (READER, OLD_READER),
+         "recipe": reader_recipe},
+        {"path": "KUI/SURVEY/STREAM.TXT", "bytes": len(stream), "sha256": sha(stream),
+         "status": "replaced: a new blank report file of this round, 100 slots, ID %s; a report file, not software" % stream_id},
+    ],
+    "control": [
+        {"path": "CONTROL/KUI/apps/games/retail-native-cdda.kui", "bytes": len(old_reader), "sha256": sha(old_reader),
+         "runtime": rq,
+         "status": "only to go back: the accepted CD music reader %s on the owner's card today, its exact delivered "
+                   "bytes (docs/evidence/cdda-early-sdk-round-1)" % OLD_READER},
+    ],
+    "retained": {
+        "everything else": "K-UI %s (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under "
+                           "KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, "
+                           "virtual VMU cards, saves and the games" % GUI,
+    },
+    "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+    "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build %s" % GUI,
+    "report_file": {"id": stream_id, "slots": 100},
+    "console": "not run on a console",
+}
+text = read(os.path.join(E, "README.template.txt")).decode("ascii")
+for key, value in {"@GUI@": GUI, "@READER@": READER, "@READERCRC@": rr["crc32"].upper(),
+                   "@READERBYTES@": format(len(reader), ","), "@OLDREADER@": OLD_READER,
+                   "@OLDREADERCRC@": rq["crc32"].upper(), "@OLDREADERBYTES@": format(len(old_reader), ","),
+                   "@STREAMBYTES@": format(len(stream), ","), "@STREAMID@": stream_id}.items():
+    assert key in text, key
+    text = text.replace(key, value)
+assert "@" not in text
+assert all(len(l) <= 72 for l in text.splitlines()), [l for l in text.splitlines() if len(l) > 72]
+readme = text.encode("ascii")
+inv = (json.dumps(inventory, indent=2) + "\n").encode("ascii")
+files = [("README.txt", readme), ("INVENTORY.json", inv),
+         ("KUI/apps/games/retail-native-cdda.kui", reader), ("KUI/SURVEY/STREAM.TXT", stream),
+         ("CONTROL/KUI/apps/games/retail-native-cdda.kui", old_reader)]
+sums = "".join("%s  %s\n" % (sha(data), path) for path, data in files).encode("ascii")
+files.append(("SHA256SUMS.txt", sums))
+date_time = (now.year, now.month, now.day, now.hour, now.minute, 0)
+zpath = os.path.join(out, name)
+with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    for path, data in files:
+        info = zipfile.ZipInfo(path, date_time)
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, data)
+with zipfile.ZipFile(zpath) as z:
+    assert z.namelist() == [p for p, _ in files] and all(z.read(p) == d for p, d in files)
+for path, data in files[:2] + files[-1:]:
+    open(os.path.join(E, "package-" + path), "wb").write(data)
+z = read(zpath)
+print(name, len(z), sha(z))
+print(json.dumps({"reader": {"bytes": len(reader), "sha256": sha(reader), **rr},
+                  "control_reader": {"bytes": len(old_reader), "sha256": sha(old_reader), **rq},
+                  "stream": {"bytes": len(stream), "sha256": sha(stream), "id": stream_id}}, indent=1))

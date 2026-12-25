@@ -2,7 +2,7 @@
 """Resolve the Toy Commander test-module switches off in a C source text.
 
 The pinned SCI history tests compare today's shared reader sources with
-complete historical files. The Toy test modules (Tests 26 to 82) added
+complete historical files. The Toy test modules added
 conditionals to those shared sources under their own switches; production
 builds never set them. This module removes exactly those conditionals, as a
 production build sees them, and keeps every other line as written:
@@ -26,6 +26,7 @@ TOY_TEST_SWITCH = re.compile(
     r'KUI_(?:TOY_(?:SUITE|WIRE|SURVEY|CDDA)_\w+|NATIVE_TOY_\w+|DISC_TOY_TRACE\w*|TOY_FMV_COMPARE\w*|'
     r'TOY_BURST_PRODUCER_TEST|TOY_AHEAD_HOT|TOY_LOW_TERMINAL|TOY_SCI_BURST_HOST_TEST|'
     r'TOY_WITNESS_HOST_TEST|TOY_DEMAND_TRACE_H|TOY_MOVIE_EXIT_H|TOY_MOVIE_TRACE_H|'
+    r'TOY_EXIT_STACK|TOY_POOL_WATCH|'
     r'TOY_RAM_WINDOW_H|TOY_SD_CRC16_H|TOY_TEST_BUILD|TOY_TEST_BUILD_H|'
     r'CD_EDC_CACHED_PAIR|WIRE_STREAM_TEST|WIRE_TEST)\Z')
 # The umbrella header only defines KUI_TOY_TEST_BUILD from the switches above.
@@ -56,8 +57,9 @@ class Condition:
     BINARY = (('||',), ('&&',), ('|',), ('^',), ('&',), ('==', '!='), ('<', '>', '<=', '>='),
               ('<<', '>>'), ('+', '-'), ('*', '/', '%'))
 
-    def __init__(self, text, derived):
+    def __init__(self, text, derived, switch=None):
         self.text, self.derived = text, derived
+        self.switch = switch or is_toy_switch
         self.tokens, at = [], 0
         while at < len(text):
             if text[at:].strip() == '':
@@ -163,23 +165,23 @@ class Condition:
                 _, _, _, end = self.take(')')
             if name in self.derived:
                 return 1, begin, end
-            if is_toy_switch(name):
+            if self.switch(name):
                 return 0, begin, end
             return Unknown(begin, end), begin, end
         if kind == 'id':
             if value in self.derived:
                 return self.derived[value], begin, end
-            if is_toy_switch(value):
+            if self.switch(value):
                 return 0, begin, end
             return Unknown(begin, end), begin, end
         raise AssertionError('Unparsed preprocessor condition: ' + self.text)
 
 
-def decide(condition, derived):
+def decide(condition, derived, switch=is_toy_switch):
     """Return (True|False, None) when the switches decide it, else (None, text)."""
     text = strip_comments(condition).strip()
-    parser = Condition(text, derived)
-    if not any(kind == 'id' and (is_toy_switch(value) or value in derived)
+    parser = Condition(text, derived, switch)
+    if not any(kind == 'id' and (switch(value) or value in derived)
                for kind, value, _, _ in parser.tokens):
         return None, condition
     value, begin, end = parser.evaluate()
@@ -188,14 +190,21 @@ def decide(condition, derived):
     return bool(value), None
 
 
+_is_toy_switch, _decide = is_toy_switch, decide
 DIRECTIVE = re.compile(r'\s*#\s*(\w+)\s*(.*?)\s*\Z', re.S)
 
 
-def resolve_toy_switches(source, origins=None):
+def resolve_toy_switches(source, origins=None, also_off=()):
     """Resolve every Toy test switch off; see the module's description.
 
     When origins is a list, it receives the source line index of each output
-    line, in order."""
+    line, in order. also_off names further switches a caller's build keeps
+    off; they are resolved in the same pass, exactly like the Toy switches."""
+    also_off = frozenset(also_off)
+    def is_toy_switch(name):
+        return _is_toy_switch(name) or name in also_off
+    def decide(condition, derived):
+        return _decide(condition, derived, is_toy_switch)
     out, stack, derived = [], [], {}
     if origins is None:
         origins = []
@@ -308,7 +317,7 @@ def resolve_toy_switches(source, origins=None):
                 # A default for a switch: remember what a production build sees.
                 value, text = decide(body.strip() or '1', derived) if body.strip() else (True, None)
                 if value is None:
-                    value = Condition(strip_comments(body), derived).evaluate()[0]
+                    value = Condition(strip_comments(body), derived, is_toy_switch).evaluate()[0]
                     if isinstance(value, Unknown):
                         raise AssertionError('Switch default not decided: ' + full.strip())
                 derived[name] = int(value)

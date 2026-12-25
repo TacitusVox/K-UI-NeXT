@@ -1,0 +1,16 @@
+# lease_697.py <MagForce E 1ST_READ.BIN> <697.wire from g3_rows> build/magforce-new (4cb9553b3834), 12 December 2026
+# MagForce E (697) 1ST_READ.BIN: 537,376 bytes, SHA-256 afaae83a2631ee61fa0b157373d8094eeeb3f9dfe99fcf661edb7c325c6f3a0c
+# record: K-UI's production record path (cdda-f1-round-1/build.sh's g3_rows, rule bits 1ff, stage end 8ced5228), 1,024 bytes, record digest fed9f8cff65eef20ccab07129f878c42ef37993ca0731a4fd39334a551f58f01 (= corpus-rows-on.json's row 697); kept in scratch
+# lease_697.py = docs/evidence/cdda-unreal-stack/lease_ut.py with the changes in lease-697.diff
+record kind 6, heap family 1 layout 1; pool 8c600000 +00a00000; lease 0x47000; stage 8ce00000-8ced5228; installer sp 8ce6b260
+budget scanner shape: 0 of 6 anchors after the call's return 8c021c56 (4 or more is the reviewed child-pool caller)
+PASS alias 00000000 SR 600000f0: budget NONE (0 reads), lease 0c600020, placeholder 0c647040, free remainder from 0c647020 (318591 units)
+PASS alias 00000000 SR 600001f1: budget NONE (0 reads), lease 0c600020, placeholder 0c647040, free remainder from 0c647020 (318591 units)
+PASS alias 00000000 SR 600080f1: budget NONE (0 reads), lease 0c600020, placeholder 0c647040, free remainder from 0c647020 (318591 units)
+PASS alias 80000000 SR 600000f0: budget NONE (0 reads), lease 8c600020, placeholder 8c647040, free remainder from 8c647020 (318591 units); stress 227 operations, 32 free nodes at most
+PASS alias 80000000 SR 600001f1: budget NONE (0 reads), lease 8c600020, placeholder 8c647040, free remainder from 8c647020 (318591 units)
+PASS alias 80000000 SR 600080f1: budget NONE (0 reads), lease 8c600020, placeholder 8c647040, free remainder from 8c647020 (318591 units)
+PASS alias a0000000 SR 600000f0: budget NONE (0 reads), lease ac600020, placeholder ac647040, free remainder from ac647020 (318591 units)
+PASS alias a0000000 SR 600001f1: budget NONE (0 reads), lease ac600020, placeholder ac647040, free remainder from ac647020 (318591 units)
+PASS alias a0000000 SR 600080f1: budget NONE (0 reads), lease ac600020, placeholder ac647040, free remainder from ac647020 (318591 units)
+PASS 9 cases; budget [('NONE', 0)]; production checks: {'production_full_free_list_validations': 27, 'production_release_admissions': 12, 'coherent_word_reads': 1069, 'actual_metadata_placement_cases': 5, 'wrong_payload_and_reinitializer_count_refused': True, 'lease_self_release_refused': True, 'bottom_transition_checks': 3, 'complete_allocator_code_checks': 2, 'intermediate_phase_not_runtime_owned': True, 'allocated_placeholder_full_release_admission': True}

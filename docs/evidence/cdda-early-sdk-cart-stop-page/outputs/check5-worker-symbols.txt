@@ -1,0 +1,7 @@
+symbols whose size changes, appear or go (name type size):
+< _CSWTCH.467 r 32
+> _CSWTCH.470 r 32
+< _report t 1784
+> _report t 2332
+> _toy_gd_word_rows t 152
+native-worker.bin 52512 -> 53472

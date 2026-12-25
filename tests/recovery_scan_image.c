@@ -49,9 +49,19 @@ static int sync_image(void *ctx) {
 FRESULT __real_f_read(FIL *file,void *buffer,UINT bytes,UINT *read);
 FRESULT __wrap_f_read(FIL *file,void *buffer,UINT bytes,UINT *read) {
     FRESULT result=__real_f_read(file,buffer,bytes,read);
+    if(fault("guard-part-read-fail") && *read==512 && !memcmp(buffer,"KUIGRD1",8)) {
+        test.injected=true;return FR_DISK_ERR;
+    }
     if(test.scanning) for(unsigned i=0;i<3;++i)
         if(file->obj.sclust==test.track_clusters[i]) {
             test.track_read_bytes+=*read;++test.track_reads[i];
+            if(i==0 && fault("unstable-read-fail") && test.track_reads[i]==3)return FR_DISK_ERR;
+            if(!test.injected && result==FR_OK && *read && i==0 &&
+               ((test.track_reads[i]==2 && (fault("unstable-read-fail") || fault("unstable-cancel"))) ||
+                (bytes==KUI_RAW_BYTES && fault("unstable-sample-cancel")))) {
+                ((uint8_t *)buffer)[0]^=1;test.injected=true;
+                if(!fault("unstable-read-fail"))test.cancelled=true;
+            }
             if(!test.injected && result==FR_OK && *read && test.track_reads[i]==2 &&
                ((!strcmp(test.fault,"unstable-data") && i==0) || (!strcmp(test.fault,"unstable-audio") && i==1))) {
                 ((uint8_t *)buffer)[0]^=1;test.injected=true;
@@ -193,9 +203,9 @@ int main(int argc,char **argv) {
     if(argc!=4) return 2;
     struct stat st;if(lstat(argv[1],&st) || !S_ISREG(st.st_mode) || st.st_size%512) return 2;
     test.image=fopen(argv[1],"r+b");assert(test.image);test.blocks=(uint64_t)st.st_size/512;test.fault=argv[3];
-    char long_folder[130];
+    char long_folder[137];
     if(!strcmp(test.fault,"long-folder")) {
-        memcpy(long_folder,"0:/Games/",9);memset(long_folder+9,'a',120);long_folder[129]=0;folder=long_folder;
+        memcpy(long_folder,"0:/Games/",9);memset(long_folder+9,'a',127);long_folder[136]=0;folder=long_folder;
     }
     kui_media_set(&media);assert(kui_mount(&fs,log_line));seed(argv[2]);
     bool guard_case=!strncmp(test.fault,"guard-",6);
@@ -204,6 +214,9 @@ int main(int argc,char **argv) {
         char path[KUI_DEST_PATH_CAP];file_path(path,".kui-readback-unstable");
         if(!strcmp(test.fault,"guard-torn")) {
             assert(f_unlink(path)==FR_OK);file_path(path,".kui-readback-unstable.part");write_file(path,"torn",4);
+        } else if(!strcmp(test.fault,"guard-part-read-fail")) {
+            char part[KUI_DEST_PATH_CAP];file_path(part,".kui-readback-unstable.part");
+            assert(f_rename(path,part)==FR_OK);
         } else if(!strcmp(test.fault,"guard-foreign") || !strcmp(test.fault,"guard-foreign-part") || !strcmp(test.fault,"guard-corrupt")) {
             uint8_t record[512];assert(load(path,record,sizeof(record))==512);record[48]^=1;
             if(strcmp(test.fault,"guard-corrupt")) {
@@ -231,7 +244,8 @@ int main(int argc,char **argv) {
     bool issues=!strcmp(test.fault,"damaged") || !strcmp(test.fault,"unsupported") || !strcmp(test.fault,"imported-damaged") ||
         !strcmp(test.fault,"imported-catalogue-bad-sector") || !strcmp(test.fault,"catalogue-manifest-mismatch") ||
         !strcmp(test.fault,"unstable-data") || !strcmp(test.fault,"unstable-audio");
-    bool stopped=!strcmp(test.fault,"cancel-before") || !strcmp(test.fault,"cancel-scan") || !strcmp(test.fault,"imported-catalogue-cancel") || !strcmp(test.fault,"guard-cancel");
+    bool stopped=!strcmp(test.fault,"unstable-cancel") || !strcmp(test.fault,"unstable-sample-cancel") ||
+        !strcmp(test.fault,"cancel-before") || !strcmp(test.fault,"cancel-scan") || !strcmp(test.fault,"imported-catalogue-cancel") || !strcmp(test.fault,"guard-cancel");
     assert(result==(good?KUI_SCAN_CLEAN:structural?KUI_SCAN_STRUCTURAL:issues?KUI_SCAN_ISSUES:stopped?KUI_SCAN_STOPPED:KUI_SCAN_FAILED));
     assert(status.complete==(good || structural || issues));
     if(good || issues || structural) {
@@ -268,13 +282,22 @@ int main(int argc,char **argv) {
     if(guard_case)assert(kui_recovery_guard_check(folder,log_line)==(good && status.complete));
     if(!strncmp(test.fault,"unstable-",9)) {
         assert(test.injected && status.storage_unstable && status.unstable_chunks && !kui_recovery_guard_check(folder,log_line));
+        bool damaged=!strcmp(test.fault,"unstable-sample-cancel");
         assert(f_mount(NULL,"0:",0)==FR_OK);test.scanning=true;
-        assert(kui_recovery_scan(folder,&ops,&status)==KUI_SCAN_CLEAN && status.complete && !status.storage_unstable && status.guard_cleared);
+        enum kui_scan_result retry=kui_recovery_scan(folder,&ops,&status);
+        assert(retry==(damaged?KUI_SCAN_ISSUES:KUI_SCAN_CLEAN) && status.complete &&
+               !status.storage_unstable && status.guard_cleared);
         test.scanning=false;remount();assert(kui_recovery_guard_check(folder,log_line));
     }
     if(status.report[0]) {
         FILINFO info;assert(f_stat(status.report,&info)==FR_OK);
         if(!status.complete) assert(strstr(status.report,".part"));
+        else {
+            char sample[KUI_DEST_PATH_CAP];uint8_t data[32768];
+            snprintf(sample,sizeof(sample),"%.*s.samples.bin",(int)strlen(status.report)-4,status.report);
+            assert(f_stat(sample,&info)==FR_OK);
+            size_t size=load(status.report,data,sizeof(data));assert(contains(data,size,sample+2));
+        }
         if(structural || !strcmp(test.fault,"imported-damaged")) {
             uint8_t data[32768];size_t size=load(status.report,data,sizeof(data));
             assert(contains(data,size,"NO manifest hash") && contains(data,size,"Audio: NO manifest hash"));

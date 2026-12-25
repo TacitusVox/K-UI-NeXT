@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Without its two after-checks: the trap passes silently. Scratch draft of the CD music SCI3 test recipe (docs/cdda-sci3-port-spec.md 5.1), used only to
+# show the mechanism with make -n. It is not the build's file.
+#   KUI_SCI3=1 (the default here): the New low resident's sci_stream.o is compiled from
+#              src/experimental/sci3/sci3.c with -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1 added to the
+#              flags that object already has (Test 66's, frozen by Makefile.vmu-native-toy-suite
+#              L381), and the New resident's link leaves sci_sd_bus.o out.
+#   KUI_SCI3=0: the delivered recipe unchanged.
+# The Legacy resident, the auxiliary, the worker and the stage are the delivered recipe's.
+KUI_SCI3 ?= 1
+include Makefile.vmu-native-toy-suite
+ifeq ($(KUI_SCI3),1)
+SCI3_NEW_OBJ := $(BUILD)/resident/src/loader/sci_stream.o
+ifneq ($(words $(filter $(SCI3_NEW_OBJ) $(BUILD)/resident/src/loader/sci_sd_bus.o,$(RESIDENT_OBJ))),2)
+$(error SCI3 replaces the New resident's sci_stream.o and sci_sd_bus.o, and its list lacks one)
+endif
+# Both residents take their object lists from RESIDENT_SRC when they link (Makefile.vmu-toy L63,
+# Makefile.vmu-native-dual-readers L15-16): the Legacy list is fixed here as delivered.
+# Makefile.vmu-native-background L7 sets the list with override: a plain assignment is ignored.
+override RESIDENT_SRC := $(filter-out src/loader/sci_sd_bus.c,$(RESIDENT_SRC))
+$(SCI3_NEW_OBJ): RESIDENT_FLAGS += -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1
+$(SCI3_NEW_OBJ): src/experimental/sci3/sci3.c
+	@mkdir -p $(@D)
+	$(CC) $(RESIDENT_FLAGS) -MMD -MP -c src/experimental/sci3/sci3.c -o $@
+else ifneq ($(KUI_SCI3),0)
+$(error KUI_SCI3 must be 0 or 1)
+endif

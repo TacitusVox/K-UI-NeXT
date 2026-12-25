@@ -42,9 +42,74 @@ static bool native_sdk_sci_route_disjoint(uint32_t vbr,uint32_t payload) {
 }
 #endif
 
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+#if !KUI_NATIVE_LATE_ROUTE || !KUI_NATIVE_SDK_SCI_STRUCTURAL
+#error "The cached route bind caches the late route's searches (docs/cdda-s5-cached-route-bind-spec.md 3.3)"
+#endif
+/* docs/cdda-s5-cached-route-bind-spec.md 3.3: the discovery's nine arguments
+ * as the scope's four. The three values and the plan sit in one 44-byte
+ * object the scope bounds; the callback is the stage's own RAM read. */
+#include "kui/native_sdk_sci_family.h"
+struct native_route_discover_io {uint32_t vbr,sr,callback;struct kui_native_sdk_sci_route_plan plan;};
+_Static_assert(sizeof(struct native_route_discover_io)==44u,"the discovery scope bounds 44 bytes");
+int kui_native_heap_cached_route_discover(const void *,size_t,uint32_t,struct native_route_discover_io *);
+int kui_native_heap_cached_sdk_family(const void *,size_t,uint32_t,struct kui_native_sdk_sci_family *);
+int kui_native_heap_route_discover_leaf(const void *,size_t,uint32_t,struct native_route_discover_io *);
+int __attribute__((noipa)) kui_native_heap_route_discover_leaf(const void *image,size_t bytes,uint32_t load,
+    struct native_route_discover_io *io) {
+    return kui_native_sdk_sci_route_discover(image,bytes,load,io->vbr,io->sr,io->callback,
+        native_read,NULL,&io->plan);
+}
+#endif
+#if KUI_NATIVE_LATE_ROUTE
+#if !KUI_NATIVE_SDK_SCI_STRUCTURAL || !KUI_TOY_ROUTE_REBIND
+#error "The waiting route needs the structural route and the front page's re-bind (TOY_ROUTE_REBIND=1)"
+#endif
+#if defined(KUI_NATIVE_STANDALONE_READER) && KUI_NATIVE_STANDALONE_READER
+/* The standalone reader keeps its source record in the same first words
+ * (include/kui/native_standalone_reader.h). */
+#error "The waiting route's record and the standalone reader's source record share the region's first words"
+#endif
+#define KUI_NATIVE_SDK_SCI_LATE_WORD(address) native_word(address)
+#define KUI_NATIVE_SDK_SCI_LATE_PUBLISH(address) native_publish(address)
+#include "kui/native_sdk_sci_late.h"
+_Static_assert(offsetof(kui_retail_async_region_type,vector100)==KUI_NATIVE_SDK_SCI_LATE_OFFSET &&
+    sizeof(((kui_retail_async_region_type *)0)->vector100)==4u*KUI_NATIVE_SDK_SCI_LATE_WORDS,
+    "the waiting route's record is the region's first eight words");
+/* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.4). A reviewed
+ * late program has not set its SDK table up at its heap call, so there is
+ * nothing live to prove and nothing is written to the game's memory here.
+ * The stage proves the family in the image, leaves its roles and the mark
+ * of the source vector's fixed words in the region's first words, and
+ * publishes the reader's three words as they stand after a game has filled
+ * its table again: the default, the vector base, the cookie last
+ * (kui_native_sdk_sci_late_wait). The auxiliary's front page binds at a
+ * stream's take-over, once the live table is the proved one. */
+static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_region_type *r,
+    uint32_t address,uint32_t vbr) {
+    const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
+    struct kui_native_sdk_sci_family f;
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same image-only finder in
+     * the heap call's guarded cache scope. */
+    const bool found=kui_native_heap_cached_sdk_family((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
+#else
+    const bool found=kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
+#endif
+    const uint32_t detail=kui_native_sdk_sci_late_wait(r->vector100,r->vector600,address,vbr,
+        found?&f:NULL,load,exec_bytes);
+    if(detail)native_report(10u,detail);
+    retail_display_line("SDK SCI ROUTE WAITS / LEVEL 0");
+}
+#endif
+
 static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 40 SDK ROUTE BIND BEGIN");
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.6: the CCR the scopes will read. */
+    retail_display_hex("COLD 40 CCR",native_word(UINT32_C(0xff00001c)));
+#endif
 #endif
     struct kui_native_sdk_sci_runtime_exports exports;
     uint32_t descriptor,sr,vbr;
@@ -103,9 +168,38 @@ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
 #if KUI_NATIVE_SDK_SCI_STRUCTURAL
     /* A known original with changed context must retain its exact refusal.
      * Only an unsupported identity may attempt the separately proved family. */
+#if KUI_NATIVE_LATE_ROUTE
+    const bool unknown=admitted==0;
+#endif
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same discovery, through
+     * the heap call's guarded cache scope; its plan is copied out after. */
+    if(admitted==0) {
+        struct native_route_discover_io io={.vbr=vbr,.sr=sr,.callback=exports.callback};
+        admitted=kui_native_heap_cached_route_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+            exec_bytes,KUI_RETAIL_EXEC_ADDRESS,&io);
+        plan=io.plan;
+    }
+#else
     if(admitted==0)admitted=kui_native_sdk_sci_route_discover(
         (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
         vbr,sr,exports.callback,native_read,NULL,&plan);
+#endif
+#endif
+#if KUI_NATIVE_LATE_ROUTE
+    /* Only an identity the exact owners do not know, which the structural
+     * admission refuses (-1), and only for a reviewed late program: every
+     * other refusal keeps its exact detail below. */
+    if(kui_native_sdk_sci_late_waits(unknown,admitted,native_driver.image_bytes,exec_bytes,
+       native_driver.image_sha256,
+       /* A refusal for the vector base or the mode is today's, detail 7. */
+       kui_native_sdk_sci_vbr_address(vbr),sr)) {
+        native_sdk_sci_route_wait(r,address,vbr);
+#if KUI_NATIVE_COLD_PROGRESS_STAGE
+        retail_display_line("COLD 41 SDK ROUTE WAITS");
+#endif
+        return;
+    }
 #endif
     if(admitted!=1)native_report(10u,admitted==0?6u:7u);
     /* Both independently fingerprinted owners use this exact SDK table

@@ -238,10 +238,14 @@ bool kui_problem_report_export_mounted(const struct kui_problem_report_options *
         if(r!=FR_OK || (info.fattrib&AM_DIR) || !info.fsize || info.fsize>KUI_GAME_LAUNCH_REPORT_MAX) {++out->unavailable;continue;}
         ok=item(b,launch_names[i],launch_paths[i],NULL,(size_t)info.fsize,true);
     }
+    bool screenshot_included=false;
     if(ok && options->include_latest_screenshot) {
         char screenshot[96];size_t bytes;
         ok=latest_screenshot(screenshot,&bytes,b);
-        if(ok && screenshot[0])ok=item(b,"screenshot.bmp",screenshot,NULL,bytes,true);
+        if(ok && screenshot[0]) {
+            ok=item(b,"screenshot.bmp",screenshot,NULL,bytes,true);
+            screenshot_included=ok;
+        }
         else if(ok)++out->unavailable;
     }
     if(ok)ok=append(b->manifest,sizeof(b->manifest),&b->used,
@@ -251,6 +255,8 @@ bool kui_problem_report_export_mounted(const struct kui_problem_report_options *
     out->status.stopped=stopped(b);
     if(ok && !out->status.stopped) {
         memcpy(out->path,b->final,strlen(b->final)+1u);out->status.passed=true;
+        out->screenshot_requested=options->include_latest_screenshot;
+        out->screenshot_included=screenshot_included;
         out->status.done=out->status.total=out->bytes;
         snprintf(out->status.message,sizeof(out->status.message),"Support report saved: %u files",out->files);
         snprintf(out->status.lines[0],KUI_APP_LINE_CAP,"%.79s",out->path+2u);

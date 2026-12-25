@@ -124,7 +124,17 @@ struct toy_wire_keep {
 #endif
 };
 #define TOY_WIRE_STATE_OFFSET (AHEAD_SLOTS*KUI_GAME_RAW_BYTES)
+#if KUI_TOY_CART_LEASE
+#if !KUI_TOY_WIRE_APART
+#error "The CART lease places the kept counters from the block buffers of Test 76's APART"
+#endif
+/* The CART lease: the kept counters 3,072 bytes after the block buffers
+ * begin, as in the full arena (64 x 2,352 = 147,456 + 3,072); a staged
+ * request is limited to the sectors before them (toy_resume_verify.inc). */
+#define TOY_WIRE_KEEP_OFFSET (TOY_WIRE_BLOCK_OFFSET+3072u)
+#else
 #define TOY_WIRE_KEEP_OFFSET (KUI_RETAIL_IMAGE_MAX_SECTORS*KUI_GAME_RAW_BYTES)
+#endif
 #define TOY_WIRE_RING_OFFSET (KUI_NATIVE_RA_DATA_BYTES-KUI_WIRE_RING_BYTES)
 #if KUI_TOY_WIRE_APART
 /* Test 76 (APART, toy_wire_stream.h): where the stream's two block buffers
@@ -171,6 +181,17 @@ _Static_assert(TOY_WIRE_KEEP_OFFSET+sizeof(struct toy_wire_keep)<=TOY_WIRE_RING_
     "Kept counters end before the ring");
 _Static_assert(TOY_WIRE_RING_OFFSET%32u==0u && TOY_WIRE_KEEP_OFFSET%32u==0u &&
     TOY_WIRE_STATE_OFFSET%32u==0u,"Each part owns whole cache lines");
+#if KUI_TOY_CART_LEASE
+/* docs/cdda-early-sdk-cart-sound-buffer-study.md, "Spec: a 0x37000 lease":
+ * 34 slots, the state at 79,968, the block buffers at 81,920, the kept
+ * counters at 84,992 and the 32 KiB ring at 86,016, to the lease's end. */
+_Static_assert(KUI_NATIVE_RA_LEASE_BYTES==UINT32_C(0x37000) && KUI_NATIVE_RA_DATA_OFFSET==UINT32_C(0x1a000) &&
+    KUI_NATIVE_RA_DATA_BYTES==UINT32_C(0x1d000) && KUI_NATIVE_RA_BLOCKS==232u && AHEAD_SLOTS==34u &&
+    AHEAD_REQUEST_MAX==32u,"The CART lease's data area and window");
+_Static_assert(TOY_WIRE_STATE_OFFSET==79968u && TOY_WIRE_BLOCK_OFFSET==81920u &&
+    TOY_WIRE_KEEP_OFFSET==84992u && TOY_WIRE_RING_OFFSET==86016u && KUI_WIRE_RING_BYTES==32768u,
+    "The CART lease's state, block buffers, kept counters and ring as the spec places them");
+#endif
 
 static struct toy_wire_keep *toy_wire_keep(void) {
     return (void *)(toy_resume_data()+TOY_WIRE_KEEP_OFFSET);
@@ -528,7 +549,24 @@ static bool toy_wire_take_over(kui_retail_async_region_type *r) {
     /* The SCI's interrupt reaches this reader only through the resident's
      * admitted callback, at its level. Without it a cut would never be
      * answered: stay with the low reader. */
+#if KUI_TOY_ROUTE_REBIND
+    /* The serial route bound again where the game's SDK has filled its
+     * table anew, then the low reader's hook() as below
+     * (docs/cdda-sci-route-rebind-spec.md, 2.2). The report is the keep's
+     * first member. (On the host the region has the host's layout, and
+     * the fixture gives the routine the place of the three words.) */
+#ifndef KUI_WIRE_STREAM_TEST
+    _Static_assert(offsetof(kui_retail_async_region_type,vector600)+4u*KUI_NATIVE_SDK_SCI_COOKIE_INDEX==
+        KUI_NATIVE_SDK_SCI_COOKIE_OFFSET,"the region's three saved words");
+#endif
+    _Static_assert(KUI_NATIVE_SDK_SCI_DEFAULT_OFFSET==KUI_NATIVE_SDK_SCI_COOKIE_OFFSET+4u &&
+        KUI_NATIVE_SDK_SCI_VBR_OFFSET==KUI_NATIVE_SDK_SCI_COOKIE_OFFSET+8u &&
+        KUI_NATIVE_SDK_SCI_DEFAULT_INDEX==KUI_NATIVE_SDK_SCI_COOKIE_INDEX+1u &&
+        KUI_NATIVE_SDK_SCI_VBR_INDEX==KUI_NATIVE_SDK_SCI_COOKIE_INDEX+2u,"the region's three saved words");
+    kui_wire_route_hook(&k->report,r,C.config.ops->hook);
+#else
     C.config.ops->hook();
+#endif
     /* Test 81: the stream's timer by the title's own table. The resident
      * holds what the cold stage admitted for the SCI's interrupt: the
      * vector base and the default callback. Its callback is armed only

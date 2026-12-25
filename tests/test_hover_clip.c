@@ -42,7 +42,11 @@ FRESULT f_open(FIL *file, const TCHAR *path, BYTE mode) {
     memset(file, 0, sizeof(*file)); file->obj.objsize = size;
     return FR_OK;
 }
-FRESULT kui_media_open_preview(FIL *file, const char *path) { return f_open(file, path, FA_READ); }
+FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index) {
+    FRESULT r = f_open(file, path, FA_READ);
+    if(r != FR_OK || kui_media_container_index(file,false,index)) return r;
+    return f_close(file) == FR_OK ? FR_INVALID_OBJECT : FR_DISK_ERR;
+}
 bool kui_media_local_fallback(const struct kui_games_entry *entry, enum kui_media_kind kind,
         char out[KUI_GAMES_FILE_CAP]) {
     (void)entry; (void)kind; (void)out; return false;

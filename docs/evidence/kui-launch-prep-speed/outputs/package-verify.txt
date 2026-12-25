@@ -1,0 +1,44 @@
+archive: KUI-launchprep-15DEC2026-0111-CST-58dc682931a2-control-4a668b1a8459.zip 11739616 cdb3dd3f4612df9b27ccba59286a1781e8b04efb53d01084643d119e93491e64
+== files
+./CONTROL/KUI/boot.kui
+./CONTROL/KUI/runtime.kui
+./INVENTORY.json
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+== sha256sum -c
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+== files not in SHA256SUMS (besides itself)
+== boot = runtime
+KUI pair identical
+CONTROL pair identical
+== matches evidence copies
+new ok
+control ok
+reader = S5 packaged 713ffc33dbcf
+== README, INVENTORY, SHA256SUMS = evidence package-* copies
+same
+== runtime_package verify
+-- KUI/boot.kui
+  "build": "58dc682931a2",
+  "crc32": "86cb1131"
+-- KUI/runtime.kui
+  "build": "58dc682931a2",
+  "crc32": "86cb1131"
+-- CONTROL/KUI/boot.kui
+  "build": "4a668b1a8459",
+  "crc32": "4dad7298"
+-- CONTROL/KUI/runtime.kui
+  "build": "4a668b1a8459",
+  "crc32": "4dad7298"
+-- KUI/apps/games/retail-native-cdda.kui
+  "build": "713ffc33dbcf",
+  "crc32": "e9cbd75c"

@@ -1,0 +1,12 @@
+== 1399 at the driver initializer's entry
+step 50917276 pc 8c03bb9c sr 600000f1 (IMASK 15) pr 8c03a998 sp 8cffff54
+8c0305f8:4 ac0305fc
+ac0305f8:4 ac0305fc
+8c0305fc:1 00
+ac0305fc:1 00
+== 1400 at the driver initializer's entry
+step 50917276 pc 8c03bb9c sr 600000f1 (IMASK 15) pr 8c03a998 sp 8cffff58
+8c0305f8:4 ac0305fc
+ac0305f8:4 ac0305fc
+8c0305fc:1 00
+ac0305fc:1 00

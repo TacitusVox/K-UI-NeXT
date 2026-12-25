@@ -16,6 +16,7 @@ from retail_package import inspect_retail
 from zso_package import inspect_zso
 from boot_badge import BADGE, inspect_badge, verify_cdi_badge
 from package_update_payload import write_release_update
+from stage_distribution import music_files, music_records
 
 ROOT = Path(__file__).resolve().parents[1]
 WINCE_CDDA_PROFILES = {"armada": "armada-us", "bam4": "bam4-us", "worms": "worms-us", "wwp": "wwp-us"}
@@ -362,7 +363,7 @@ def write_release_bundle(dist, sd, cdi, music_manifest, record, boot_record, can
     (bundle_sd / "apps").mkdir(parents=True)
     shutil.copyfile(sd / "runtime.kui", bundle_sd / "runtime.kui")
     bundle_apps = {
-        "music": [track["ogg"]["file"] for track in music_manifest["tracks"]],
+        "music": music_records(music_manifest),
         "games": GAME_FILES,
     }
     for app, files in bundle_apps.items():
@@ -618,16 +619,14 @@ def main():
     (dist / "retail-lzo-build/linked-audit.json").write_text(
         subprocess.check_output(["python3", "tools/check_zso_loader.py", "--codec", "lzo", "build/retail-lzo"],
                                 cwd=ROOT, text=True), encoding="utf-8")
-    # Menu music ships as the committed Ogg encodings recorded in the manifest.
-    # A fresh folder cannot carry WAVs from an earlier local package.
-    music_manifest = json.loads((ROOT / "resources/music/manifest.json").read_text())
+    # Use the same checked, pre-encoded menu tracks as the full distribution.
+    music = ROOT / "resources/music"
+    music_manifest = json.loads((music / "manifest.json").read_text())
+    bundled_music = music_files(music, music_manifest)
     shutil.rmtree(sd / "apps/music", ignore_errors=True)
     (sd / "apps/music").mkdir(parents=True)
-    for track in music_manifest["tracks"]:
-        data = (ROOT / "resources/music" / track["ogg"]["file"]).read_bytes()
-        if hashlib.sha256(data).hexdigest() != track["ogg"]["sha256"]:
-            raise SystemExit(f"resources/music/{track['ogg']['file']} differs from its manifest record")
-        (sd / "apps/music" / track["ogg"]["file"]).write_bytes(data)
+    for name, data in bundled_music.items():
+        (sd / "apps/music" / name).write_bytes(data)
     run("python3", "tools/generate_music_demo.py", "--directory", str(dist / "sd/Music"), "--ogg")
     run("python3", "tools/make_scan_fixtures.py", str(sd / "tests/scan"))
     shutil.copyfile(ROOT / "resources/music/README.md", dist / "MUSIC.md")
@@ -768,8 +767,8 @@ def main():
         "The bootstrap-cd artifact supplies optional KUI/tools.kui for measurement\n"
         "through an existing CD's Card tools entry; no ext4 repair image is bundled.\n"
         "Copy KUI/apps/music too for optional menu music; enable it in System Settings.\n"
-        "The six menu songs, now including Harbor Lights, are Ogg Vorbis.\n"
-        "Older menu WAVs in that folder are only a fallback.\n"
+        f"The {len(bundled_music)} menu songs use pre-encoded Yamaha ADPCM in *-aica.wav files.\n"
+        "Earlier menu Ogg and PCM WAV files can stay as fallbacks for the original songs.\n"
         "Music/ keeps Harbor Lights as WAV/Ogg for testing custom songs in Music.\n"
         "See MUSIC-DEMO.md for its format, playback check and composition provenance.\n"
         "Copy KUI/apps/games along with runtime.kui for the Games app.\n"

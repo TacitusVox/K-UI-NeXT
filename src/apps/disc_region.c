@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/disc_region.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <string.h>
 #if defined(KUI_ON_CONSOLE) && !defined(KUI_DISC_REGION_TEST)
 #include <dc/flashrom.h>
@@ -104,16 +105,37 @@ bool kui_disc_region_load(bool *enabled,kui_log_fn log,kui_cancel_fn cancel) {
     else log("Disc region setting unavailable, damaged or stopped");
     return ok;
 }
-bool kui_disc_region_save(bool enabled,kui_log_fn log,kui_cancel_fn cancel) {
-    if(stopped(cancel)) return false;
+/* Keep menu storage independent of the launch-time connection above.
+ * Publish a read only after release, and never retry an ambiguous write. */
+static bool menu_setting(bool save,bool *enabled,kui_log_fn log,kui_cancel_fn cancel) {
+    if(!enabled || stopped(cancel)) return false;
     if(!log) log=quiet;
-    if(!kui_sd_connect()) {log("Disc region setting: SD unavailable");return false;}
-    FATFS fs;bool mounted=kui_mount(&fs,log);
-    bool ok=mounted && !stopped(cancel) && save_mounted(enabled,cancel);
-    bool released=f_mount(NULL,"0:",0)==FR_OK;
-    kui_sd_disconnect();
-    if(!ok || !released) log("Disc region preference save not confirmed; prior slot retained");
-    return ok && released;
+    struct kui_storage_session card={0};
+    const char *error=kui_storage_session_open_media(&card,save);
+    if(error) {log("GD Play region setting: %s",error);return false;}
+    FATFS fs;
+    bool ok=kui_mount(&fs,log) && !stopped(cancel);
+    bool value=false;
+    if(ok && save) ok=save_mounted(*enabled,cancel);
+    else if(ok) {
+        struct slot slots[2];int current;
+        ok=read_slots(slots,&current);
+        if(ok) value=current<0 || slots[current].enabled;
+    }
+    error=kui_storage_session_close(&card);
+    if(error) {log("GD Play region release: %s",error);return false;}
+    if(!ok || (!save && stopped(cancel))) {
+        log("GD Play region %s not confirmed",save?"save":"read");
+        return false;
+    }
+    if(!save) *enabled=value;
+    return true;
+}
+bool kui_disc_region_menu_load(bool *enabled,kui_log_fn log,kui_cancel_fn cancel) {
+    return menu_setting(false,enabled,log,cancel);
+}
+bool kui_disc_region_save(bool enabled,kui_log_fn log,kui_cancel_fn cancel) {
+    return menu_setting(true,&enabled,log,cancel);
 }
 char kui_disc_region_console(void) {
 #ifdef KUI_DISC_REGION_TEST

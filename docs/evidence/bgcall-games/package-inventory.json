@@ -1,0 +1,33 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Call rule on more Background games: one baseline and one call-rule launch per game",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "modules": "copied from delivered ZIPs, no new build (record docs/bgcall-games-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-BASELINE/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "today's single-block reader with the read timer, the read-boundary timeline and the frame row (OVER8, MAXC); the 1-BASELINE of KUI-FrameCost-DOA2-21DEC2026-1651CST-8d26082d18b4.zip, byte for byte",
+      "bytes": 74416,
+      "sha256": "50417ac59e7ae4a7f9cca939163b08f1ddca8ceb74117738a73550261eaf103e",
+      "build": "3140e3a8583f"
+    },
+    "2-CALLRULE/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the run reader with the call rule and MAXC, passed on Dead or Alive 2 on 21 December; the 2-CALLRULE of KUI-CallRule-DOA2-21DEC2026-2047CST-8ba142e721b5.zip, byte for byte",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "build": "8ba142e721b5"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+programs 426; the model reached the start-up call in 354
+production, switch on    (early_family live, route): (-1, -1): 10, (0, -1): 9, (0, 1): 206, (1, -1): 5, (1, 1): 124
+prototype, switch on     (early_family live, route): (0, -1): 9, (0, 1): 206, (1, -1): 5, (1, 1): 134
+production, switch off   (early_family live, route): (-1, -1): 29, (0, -1): 9, (0, 1): 206, (1, -1): 4, (1, 1): 106
+prototype, switch off    (early_family live, route): (-1, -1): 29, (0, -1): 9, (0, 1): 206, (1, -1): 4, (1, 1): 106
+switch on, production and prototype differ in 10: 1280(-1->1) 1289(-1->1) 1290(-1->1) 1291(-1->1) 1292(-1->1) 1293(-1->1) 1294(-1->1) 1295(-1->1) 1296(-1->1) 455(-1->1)
+switch off, production and prototype differ in 0

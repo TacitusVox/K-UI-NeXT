@@ -14,13 +14,19 @@ BINARY = str(ROOT / "build/vmu-import-image")
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").digest()
-def main():
+def main(sci2=False):
     cases = ("vms", "padded", "vmi", "vmi-game", "dci", "dci-game", "dci-ignored-first", "uppercase", "metadata-highbit",
              "qualified", "deep", "preview-only", "bad-crc", "long-name", "missing-companion",
              "source-change", "vmi-change", "path-change", "no-preview", "unsafe", "other-drive",
+             "final-payload", "final-entry", "final-proof", "final-provenance",
              "media-fail", "cancel-before", "cancel-during")
     readonly = ("preview-only", "bad-crc", "long-name", "missing-companion", "path-change", "no-preview",
                 "unsafe", "other-drive", "media-fail", "cancel-before", "cancel-during")
+    if sci2:
+        refuse = ("card-cid", "card-capacity", "card-address", "card-volume", "card-link",
+                  "card-inactive", "card-unreadable", "preview-unreadable", "release-preview")
+        cases += refuse + ("release-commit", "other-storage")
+        readonly += refuse
     with tempfile.TemporaryDirectory(prefix="kui-vmu-import-") as temp:
         base = Path(temp)
         for kind in ("fat32", "exfat"):

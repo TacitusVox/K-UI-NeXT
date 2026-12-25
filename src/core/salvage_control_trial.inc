@@ -2,16 +2,9 @@
 /* Included after the ordinary candidate publication helpers. These trials use
  * the same authority and acceptance checks, but never enter endless recovery.
  * A fixed sample avoids crediting early profiles with an easier shrinking set. */
-#define CONTROL_TRIAL_BUDGET_MS 300000u
 static const char *trial_profile_name(unsigned profile) {
     static const char *const names[]={"Original","Original speed / retry 1","4x requested / retry 1","2x requested / retry 1"};
     return profile<KUI_SALVAGE_TRIAL_PROFILES?names[profile]:"Invalid";
-}
-static uint64_t trial_now(struct salvage *s) {return s->ops->now_ms(s->ops->ctx);}
-static bool trial_budget(struct salvage *s,uint64_t started) {
-    uint64_t now=trial_now(s);
-    if(now>=started && now-started>=CONTROL_TRIAL_BUDGET_MS)s->status->trial_budget_expired=true;
-    return s->status->trial_budget_expired;
 }
 static int trial_select(struct salvage *s,unsigned profile) {
     s->status->trial_profile=profile;
@@ -31,7 +24,7 @@ static bool trial_qualify(struct salvage *s,unsigned profile,uint64_t started) {
     unsigned matched=0;
     for(unsigned anchor=0;anchor<2 && !s->failed && !stop(s);++anchor) {
         if(trial_budget(s,started))return false;
-        uint32_t fad=get32(s->header+24+anchor*4);int track=anchor_track(s,fad);
+        uint32_t fad=get32(s->header+24+anchor*4);int track=salvage_anchor_track(s->plan,fad);
         if(track<0 || s->plan->tracks[track].control!=4)
             return fail(s,"Drive trials require saved data-sector identity anchors");
         s->status->track=(unsigned)track+1;
@@ -43,8 +36,8 @@ static bool trial_qualify(struct salvage *s,unsigned profile,uint64_t started) {
         if(!s->failed && !stop(s) && (result==KUI_READ_OK || result==KUI_READ_PARTIAL)) {
             check=sector_check(s,s->data,fad);
             if(!check) {
-                uint8_t digest[32];struct kui_sha256 hash;kui_sha256_init(&hash);
-                kui_sha256_update(&hash,s->data,KUI_RAW_BYTES);kui_sha256_digest(&hash,digest);
+                uint8_t digest[32];
+                anchor_digest(s->data,digest);
                 exact=!memcmp(digest,s->header+32+anchor*32,32);
                 if(!exact)fail(s,"Drive trial identity bytes differ; committed progress retained");
             }
@@ -59,34 +52,18 @@ static bool trial_qualify(struct salvage *s,unsigned profile,uint64_t started) {
 }
 static bool control_trial(struct salvage *s) {
     struct kui_salvage_status *o=s->status;
-    unsigned indices[KUI_SALVAGE_TRIAL_TARGETS],ranks[KUI_SALVAGE_TRIAL_TARGETS];
-    struct target frozen[KUI_SALVAGE_TRIAL_TARGETS];
-    bool enabled[KUI_SALVAGE_TRIAL_PROFILES]={false};bool ok=false;
-    unsigned count=0,available=0,qualified=0,admitted[KUI_SALVAGE_TRIAL_PROFILES];
+    struct trial_target frozen[KUI_SALVAGE_TRIAL_TARGETS];
+    bool ok=false;
+    bool enabled[KUI_SALVAGE_TRIAL_PROFILES]={false};
+    unsigned qualified=0,admitted[KUI_SALVAGE_TRIAL_PROFILES];
     uint64_t started=trial_now(s);
     o->trial_active=true;o->pass=0;s->read_failures=0;
     s->ops->log("TRIAL start: fixed data targets<=8 profiles=4 soft_budget_ms=300000; no automatic INIT");
     char identity_hex[65];kui_hex(s->identity,32,identity_hex);
     s->ops->log("TRIAL job=%s identity=%s",o->job,identity_hex);
-    for(unsigned i=0;i<s->target_count;++i) {
-        if(stop(s) || trial_budget(s,started))goto done;
-        struct target t;if(!target_get(s,i,&t))goto done;
-        if(!t.repaired && s->plan->tracks[t.track].control==4)++available;
-    }
-    if(!available) {
-        if(o->remaining) {fail(s,"No unresolved data sectors available for a drive-control trial");goto done;}
-        ok=true;goto done;
-    }
-    o->trial_sample_count=available<KUI_SALVAGE_TRIAL_TARGETS?available:KUI_SALVAGE_TRIAL_TARGETS;
-    for(unsigned i=0;i<o->trial_sample_count;++i)
-        ranks[i]=o->trial_sample_count==1?0:(unsigned)((uint64_t)i*(available-1)/(o->trial_sample_count-1));
-    unsigned rank=0;
-    for(unsigned i=0;i<s->target_count && count<o->trial_sample_count;++i) {
-        if(stop(s) || trial_budget(s,started))goto done;
-        struct target t;if(!target_get(s,i,&t))goto done;
-        if(t.repaired || s->plan->tracks[t.track].control!=4)continue;
-        if(rank++==ranks[count]) {indices[count]=i;frozen[count]=t;++count;}
-    }
+    if(!trial_sample(s,started,frozen,KUI_SALVAGE_TRIAL_TARGETS))goto done;
+    unsigned count=o->trial_sample_count;
+    if(!count) {ok=true;goto done;}
     for(unsigned p=0;p<KUI_SALVAGE_TRIAL_PROFILES && !s->failed && !stop(s);++p) {
         if(trial_budget(s,started))goto done;
         int selected=trial_select(s,p);
@@ -117,10 +94,8 @@ static bool control_trial(struct salvage *s) {
                 s->ops->log("TRIAL skip sample=%u profile=%u: mode unsupported; prior tuple restored",sample,p);continue;
             }
             if(stop(s) || trial_budget(s,started))goto done;
-            struct target t;if(!target_get(s,indices[sample],&t))goto done;
-            if(t.track!=frozen[sample].track || t.sector!=frozen[sample].sector) {
-                fail(s,"Frozen drive-trial target changed; no repair attempted");goto done;
-            }
+            struct target t;
+            if(!trial_load(s,&frozen[sample],&t))goto done;
             uint32_t fad=s->plan->tracks[t.track].start+t.sector;
             o->pass=1;o->track=t.track+1;
             snprintf(o->message,sizeof(o->message),"Drive trial %u/%u: %s",o->trial_done+1,o->trial_total,trial_profile_name(p));
@@ -135,20 +110,11 @@ static bool control_trial(struct salvage *s) {
                 check=sector_check(s,s->data,fad);valid=check==0;
             }
             if(valid) {
-                if(t.repaired) {
-                    if(!read_target(s,indices[sample]))goto done;
-                    if(memcmp(s->scratch,s->data,KUI_RAW_BYTES)) {
-                        fail(s,"Valid trial reread differs from saved repair; original repair retained");goto done;
-                    }
-                } else {
-                    uint32_t expected=kui_crc32(0,s->data,KUI_RAW_BYTES);
-                    if(!store_repair(s,indices[sample],&t,expected))goto done;
-                    repaired=true;++o->trial_profile_repairs[p];
-                }
-                ++o->trial_profile_valid[p];++o->repair_single_accepted;s->read_failures=0;
+                if(!trial_accept(s,frozen[sample].index,&t,p,1))goto done;
+                repaired=!t.repaired;
             }
             s->ops->log("TRIAL read sample=%u target=%u profile=%u FAD=%" PRIu32 " result=%u checks=%08x valid=%u repaired=%u read_ms=%" PRIu64,
-                sample,indices[sample],p,fad,(unsigned)result,check,valid?1u:0u,repaired?1u:0u,elapsed);
+                sample,frozen[sample].index,p,fad,(unsigned)result,check,valid?1u:0u,repaired?1u:0u,elapsed);
             if(s->failed || stop(s))goto done;
             read_outcome(s,valid?KUI_SALVAGE_READ_ACCEPTED:KUI_SALVAGE_READ_DEFERRED);
         }

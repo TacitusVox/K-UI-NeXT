@@ -1,0 +1,9 @@
+$ python3 tools/runtime_package.py verify docs/evidence/cdda-early-sdk-round-1/retail-native-cdda-2e92c839c1aa.kui
+{
+  "format": 1,
+  "build": "2e92c839c1aa",
+  "payload_bytes": 366056,
+  "memory_bytes": 366056,
+  "crc32": "0afe03d3"
+}
+rc=0

@@ -1,0 +1,288 @@
+{
+ "1107-T38802M-SEVENTH-CROSS": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c10da9e",
+    "8c10dab6"
+   ]
+  },
+  "cleanup": "8c10a4cc",
+  "first": "8c10da9c",
+  "first_mod4": 0,
+  "into_windows": [
+   [
+    "branch",
+    "8c10cc84",
+    "+4"
+   ]
+  ],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c10da9c"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c10daae",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "1315-T20801M-TETRIS-4D": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c03ec5e",
+    "8c03ec76"
+   ]
+  },
+  "cleanup": "8c0922ac",
+  "first": "8c03ec5c",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c03ec5c"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c03ec6e",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "502-HDR-0004-GODZILLA-GENERATIONS": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c0d2eca",
+    "8c0d2ee2"
+   ]
+  },
+  "cleanup": "8c0e93c4",
+  "first": "8c0d2ec8",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c0d2ec8"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c0d2eda",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "583-T15001M-INCOMING": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c0abac2",
+    "8c0abada"
+   ]
+  },
+  "cleanup": "8c0b3ff8",
+  "first": "8c0abac0",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c0abac0"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c0abad2",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c15f62e",
+    "8c15f646"
+   ]
+  },
+  "cleanup": "8c16e658",
+  "first": "8c15f62c",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c15f62c"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c15f63e",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "868-T17001M-PENPEN-TRIICELON": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c09a30e",
+    "8c09a326"
+   ]
+  },
+  "cleanup": "8c0ceab0",
+  "first": "8c09a30c",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c09a30c"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c09a31e",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "869-6107102-PENPEN-TRIAL-VERSION": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c09946e",
+    "8c099486"
+   ]
+  },
+  "cleanup": "8c0cdbe4",
+  "first": "8c09946c",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c09946c"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c09947e",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "870-T17001M-PENPEN-TRIICELON": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c08f2f6",
+    "8c08f30e"
+   ]
+  },
+  "cleanup": "8c0c2b28",
+  "first": "8c08f2f4",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c08f2f4"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c08f306",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "940-6107109-PUYO4": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c116afa",
+    "8c116b12"
+   ]
+  },
+  "cleanup": "8c122d6c",
+  "first": "8c116af8",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c116af8"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c116b0a",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ },
+ "941-HDR-0014-PUYOPUYO4": {
+  "between": [
+   "4f26",
+   "000b",
+   "0009"
+  ],
+  "boot_loads": 0,
+  "census": {
+   "0c0000e0": [
+    "8c187b16",
+    "8c187b2e"
+   ]
+  },
+  "cleanup": "8c1957b8",
+  "first": "8c187b14",
+  "first_mod4": 0,
+  "into_windows": [],
+  "pair_sha256": "7f02c156dacc22ccd4b9a95b670d042da80456c2dcb966134ede524128c65850",
+  "pairs": [
+   "8c187b14"
+  ],
+  "pool_after_pair": "+30",
+  "second": "8c187b26",
+  "second_mod4": 2,
+  "vector_literal": "8c0000e0",
+  "vector_loads_only_in_pair": true,
+  "vector_shared": true
+ }
+}

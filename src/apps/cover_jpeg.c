@@ -2,9 +2,71 @@
 #include "kui/cover_jpeg.h"
 #include "kui/compact_cover.h"
 #include "kui/cover_image.h"
+#include "kui/media_container.h"
 #include "../../third_party/tjpgd/tjpgd.h"
 #include <stdlib.h>
 #include <string.h>
+
+/* Wide manual spreads would need the decoder's whole YCbCr image and a
+ * full RGB plane at the same time. Convert one MCU at a time directly to
+ * native RGB565, keeping the original resolution for 1:1 panning. */
+struct spread {
+    const uint8_t *next;
+    size_t left;
+    uint16_t *pixels;
+};
+static size_t spread_bytes(JDEC *jd,uint8_t *dest,size_t count) {
+    struct spread *s=jd->device;
+    if(count>s->left) count=s->left;
+    if(dest) memcpy(dest,s->next,count);
+    s->next+=count;
+    s->left-=count;
+    return count;
+}
+static int spread_block(JDEC *jd,void *data,JRECT *r) {
+    struct spread *s=jd->device;
+    const uint8_t *rgb=data;
+    if(r->left>r->right || r->top>r->bottom || r->right>=jd->width || r->bottom>=jd->height)
+        return 0;
+    for(unsigned y=r->top;y<=r->bottom;++y) {
+        uint16_t *row=s->pixels+y*jd->width;
+        for(unsigned x=r->left;x<=r->right;++x,rgb+=3)
+            row[x]=(uint16_t)((rgb[0]&0xf8u)<<8 | (rgb[1]&0xfcu)<<3 | rgb[2]>>3);
+    }
+    return 1;
+}
+enum kui_cover_image_status kui_manual_jpeg_decode(const uint8_t *data,size_t size,
+        uint8_t **pixels,unsigned *width,unsigned *height,unsigned *channels) {
+    if(!pixels || !width || !height || !channels) return KUI_COVER_IMAGE_CORRUPT;
+    *pixels=NULL;
+    *width=*height=*channels=0;
+    if(!data || size<4 || size>KUI_MANUAL_PAGE_BYTES_MAX || data[0]!=0xff || data[1]!=0xd8 ||
+       data[size-2]!=0xff || data[size-1]!=0xd9) return KUI_COVER_IMAGE_CORRUPT;
+    struct spread s={.next=data,.left=size};
+    JDEC jd;
+    void *pool=malloc(16384);
+    if(!pool || jd_prepare(&jd,spread_bytes,pool,16384,&s)!=JDR_OK || jd.width<=KUI_MANUAL_EDGE_MAX) {
+        free(pool);
+        return kui_cover_image_decode(data,size,pixels,width,height,channels);
+    }
+    enum kui_cover_image_status status=KUI_COVER_IMAGE_TOO_LARGE;
+    if(kui_manual_dimensions(jd.width,jd.height)) {
+        s.pixels=malloc((size_t)jd.width*jd.height*sizeof(*s.pixels));
+        if(!s.pixels) status=KUI_COVER_IMAGE_MEMORY;
+        else if(jd_decomp(&jd,spread_block,0)!=JDR_OK) {
+            free(s.pixels);
+            status=KUI_COVER_IMAGE_CORRUPT;
+        } else {
+            *pixels=(uint8_t *)s.pixels;
+            *width=jd.width;
+            *height=jd.height;
+            *channels=2;
+            status=KUI_COVER_IMAGE_OK;
+        }
+    }
+    free(pool);
+    return status;
+}
 
 struct input {
     FIL *file;

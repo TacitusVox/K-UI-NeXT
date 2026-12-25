@@ -15,7 +15,7 @@ from test_images import run
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = str(ROOT / "build/games-library-image")
-CASES = ("cold", "groups", "stale", "rescan-subfolders", "rebuild-subfolders", "scan-volume-root", "cancel", "cancel-before", "cancel-readback",
+CASES = ("cold", "groups", "stale", "rescan-subfolders", "rebuild-subfolders", "refresh-folder", "scan-volume-root", "cancel", "cancel-before", "cancel-readback",
          "first-write-fail", "load-read-fail", "corrupt-newer", "pending-newer", "epoch", "corrupt-epoch",
          "volume-identity", "generation-read-fail", "source-read-fail", "failed-invalidation-readonly",
          "activity", "activity-write-fail", "activity-corrupt")

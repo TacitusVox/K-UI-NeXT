@@ -11,9 +11,15 @@
 #define MIB (1024ull * 1024ull)
 #define SH4_HZ 200000000ull   /* Dreamcast CPU clock, for cycles-per-byte */
 
-/* One buffer for every bench, sized for the largest SD chunk so nothing here
- * allocates. It is ~1.2 MB of the 15+ MB the runtime leaves free. */
+/* Refill the entire buffer at entry, including after an AVC scan. */
+#if KUI_AVC_PREVIEWS
+#include "worker_scratch.h"
+union kui_worker_scratch kui_worker_scratch;
+#define buffer (kui_worker_scratch.diagnostics.data)
+#define pipe_buffer (kui_worker_scratch.diagnostics.pipe)
+#else
 static uint8_t buffer[KUI_OPT_CHUNK_MAX * KUI_RAW_BYTES];
+#endif
 static const struct kui_bench_ops *ops;
 /* "uihz=4 if=scif crc=on"; prefixed to every SD line so a swept report is unambiguous. */
 static char transport[48];
@@ -654,7 +660,9 @@ static enum kui_bench_result bench_sweep(const struct kui_options *o) {
  * chunk while the CPU writes and hashes this one, which is the design the numbers argue for
  * (Trip 6a: a DMA read costs the CPU under 1%). Nothing here writes a dump; the scratch file is
  * deleted afterwards and the capture engine is untouched. */
+#if !KUI_AVC_PREVIEWS
 static _Alignas(32) uint8_t pipe_buffer[2][KUI_CAPTURE_CHUNK * KUI_RAW_BYTES];
+#endif
 
 static enum kui_bench_result pipeline_run(const char *label, unsigned fad, unsigned chunk,
                                           unsigned sectors, bool dma, bool overlap) {
@@ -832,6 +840,8 @@ static enum kui_bench_result bench_capture(const struct kui_options *o) {
         co.skip_end_readback = !o->end_readback[e];
         co.sample_every = o->sample_readback[s];
         co.read_dma = o->capture_dma[d];
+        co.retry_limit = o->capture_retry_limit;
+        co.strict_sectors = o->capture_strict_sectors;
         snprintf(brief, sizeof(brief), "hash=%s end=%s sample=%u read=%s", co.crc_only ? "crc32" : "both",
             o->end_readback[e] ? "on" : "off", co.sample_every, co.read_dma ? "dma" : "pio");
         cpu_begin();

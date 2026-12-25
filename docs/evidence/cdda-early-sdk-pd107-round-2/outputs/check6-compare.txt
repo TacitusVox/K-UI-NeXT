@@ -1,0 +1,18 @@
+PASS 426 rows in each
+PASS one module word in both: ['0xf00003ff']
+PASS rows that differ are among the ten: 583 868 869 870 940 941 1107 1315
+PASS gain a record: 868 869 870
+   502-HDR-0004-GODZILLA-GENERATIONS                base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: SDK not recognized; the stage would stop
+   583-T15001M-INCOMING                             base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8CAF7D60+5276352 ends past main RAM
+   753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2 base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: SDK not recognized; the stage would stop
+   868-T17001M-PENPEN-TRIICELON                     base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C1FC8C0+12859200 record 7a64609b51cde2f9 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   869-6107102-PENPEN-TRIAL-VERSION                 base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C1FBA20+12862944 record 88d4623f2b3cdc81 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   870-T17001M-PENPEN-TRIICELON                     base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C1F0D20+12841696 record 89ff8bdec1ed388a replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   940-6107109-PUYO4                                base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C3041C0+13614688 ends past main RAM
+   941-HDR-0014-PUYOPUYO4                           base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C397EE0+13009216 ends past main RAM
+   1107-T38802M-SEVENTH-CROSS                       base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: controller pd 1.07 | Native reader: SDK pool 8C7C77E0+8620096 ends past main RAM
+   1315-T20801M-TETRIS-4D                           base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: controller pd 1.07 | Native reader: SDK pool 8C1E2DE0+14799424 ends past main RAM
+PASS five refused at the pool's span (ends past main RAM): 583 940 941 1107 1315
+PASS Godzilla 502 and Monaco 753 refused before the pool (no proved start-up call), as the base K-UI refuses them: Native reader: SDK not recognized; the stage would stop | Native reader: SDK not recognized; the stage would stop
+PASS the three: family 5, heap 7/4, exit 21, replayed and stored
+ALL PASS

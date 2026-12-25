@@ -5,6 +5,9 @@
 #include "kui/media.h"
 #include "wifi_model.h"
 #include "ff.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "storage_session.h"
+#endif
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +23,7 @@ static FILE *card;
 static uint64_t card_blocks;
 static bool connected, active, cancel_before, cancel_writing, cancel_committing;
 static bool corrupt_sidecar, keep_sidecar, change_stream, changed_stream;
+static bool reserved, reserved_on_open;
 static unsigned writes, connects, disconnects, publications;
 static uint8_t firmware[IMAGE_BYTES];
 static struct kui_wifi_view last;
@@ -59,7 +63,29 @@ void kui_sd_disconnect(void) {
     ++disconnects;
     kui_media_set(NULL);
 }
-bool kui_storage_sci_reserved(void) { return false; }
+bool kui_storage_sci_reserved(void) { return reserved || (connected && reserved_on_open); }
+#if KUI_SCI2_STORAGE_GUI
+/* The physical Wi-Fi link requires SCI. Its files must come from a separate
+ * transport and every product session request must be read-only. */
+static struct kui_storage_session *lease;
+static bool refuse, release_error;
+static unsigned requests;
+const char *kui_storage_session_open_media(struct kui_storage_session *s,bool writable) {
+    assert(!lease && !writable);
+    ++requests;
+    if(refuse) return "Card blocked";
+    assert(kui_sd_connect());
+    lease=s;
+    return NULL;
+}
+const char *kui_storage_session_close(struct kui_storage_session *s) {
+    if(!lease) return NULL;
+    assert(lease==s && f_mount(NULL,"0:",0)==FR_OK);
+    kui_sd_disconnect();
+    lease=NULL;
+    return release_error?"Release failed":NULL;
+}
+#endif
 const struct kui_wifi_port *kui_wifi_console_port(void) { return &wifi_model_port; }
 static bool cancel(void) {
     return cancel_before || (cancel_writing && wifi_model_ota_result()->writes && last.firmware_done >= 2048u) ||
@@ -127,6 +153,11 @@ static void model(const struct wifi_model_ota_faults *faults) {
     memset(&last, 0, sizeof(last));
     cancel_before = cancel_writing = cancel_committing = false;
     change_stream = changed_stream = false;
+    reserved=reserved_on_open=false;
+#if KUI_SCI2_STORAGE_GUI
+    refuse=release_error=false;
+    requests=0;
+#endif
     writes = connects = disconnects = publications = 0;
 }
 static void run(struct kui_wifi_request *request, struct kui_wifi_view *view) {
@@ -135,6 +166,9 @@ static void run(struct kui_wifi_request *request, struct kui_wifi_view *view) {
     active = false;
     assert(!connected && connects == disconnects);
     assert(!writes);
+#if KUI_SCI2_STORAGE_GUI
+    assert(!lease && requests==connects+(refuse?1u:0u));
+#endif
 }
 static struct kui_wifi_request preview(struct kui_wifi_view *view) {
     struct kui_wifi_request request = {.action = KUI_WIFI_UPDATE_CHECK};
@@ -234,6 +268,37 @@ static void refused_images(void) {
     wifi_model_stop();
     puts("PASS Wi-Fi updater: wrong app, missing/mismatched digest, changed image and changed adapter refused before flash");
 }
+static void storage_conflicts(void) {
+    for(unsigned i=0;i<2;i++) {
+        model(NULL);
+        struct kui_wifi_view view;
+        struct kui_wifi_request request={.action=KUI_WIFI_UPDATE_CHECK};
+        reserved=i==0;
+        reserved_on_open=i==1;
+        run(&request,&view);
+        assert(view.failed && !view.found && !view.firmware_ready && strstr(view.message,"reserved"));
+        assert(connects==i && !wifi_model_ota_result()->begins);
+        wifi_model_stop();
+    }
+#if KUI_SCI2_STORAGE_GUI
+    model(NULL);
+    struct kui_wifi_view view;
+    struct kui_wifi_request request={.action=KUI_WIFI_UPDATE_CHECK};
+    refuse=true;
+    run(&request,&view);
+    assert(!connects && !view.found && view.failed && !view.firmware_ready);
+    wifi_model_stop();
+    model(NULL);
+    request=preview(&view);
+    release_error=true;
+    run(&request,&view);
+    const struct wifi_model_ota_result *result=wifi_model_ota_result();
+    assert(view.failed && !view.firmware_ready && result->begins==1 && result->aborts==1);
+    assert(!result->ends && !result->committed && !result->reboots);
+    wifi_model_stop();
+#endif
+    puts("PASS Wi-Fi firmware storage ownership and SCI pin conflicts");
+}
 static void changed_during_transfer(void) {
     model(NULL);
     struct kui_wifi_view view;
@@ -313,6 +378,7 @@ int main(int argc, char **argv) {
     successful_update(false, true, 50);
     successful_update(false, false, 3300);
     refused_images();
+    storage_conflicts();
     changed_during_transfer();
     failures();
     cancellation();

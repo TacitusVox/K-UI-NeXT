@@ -1,0 +1,67 @@
+== inputs
+Centipede US 1ST_READ.BIN: 3332420 bytes, CRC-32 711A898A, SHA-256 02c3a4d11ab7814e42bdb0d9de086b4a330bc0f1e73f3ab41b52b01ebbafad2e
+Centipede US AUDIO64.DRV: 20824 bytes, CRC-32 797914BE, SHA-256 91979d045fb7e164ee4a993e143b54d8a70522c41a315fa468717a255d5a53f5
+Disney US 1ST_READ.BIN: 2510340 bytes, CRC-32 F3C7105E, SHA-256 ed5bc9d0a2a1914a77cb90a989642ce383808f8639362fc29d63a2a24073e6db
+Disney US AUDIO64.DRV: 20824 bytes, CRC-32 E6E90572, SHA-256 af8f90440edceacf33a90d094c9b570d8d40c2774a5f6067953277859a6ba413
+Disney EU 1ST_READ.BIN: 2510468 bytes, CRC-32 35B5983A, SHA-256 90fa5cecff6830a23ffa87612696b82a382fb62c5ebb66dc9f59cd2ed1ac8d2c
+Disney EU AUDIO64.DRV: 20824 bytes, CRC-32 E6E90572, SHA-256 af8f90440edceacf33a90d094c9b570d8d40c2774a5f6067953277859a6ba413
+ok   Centipede is the routed program (3,332,420 bytes, CRC-32 711A898A)
+ok   Disney US is the routed program (2,510,340 bytes, CRC-32 F3C7105E)
+ok   Disney EU is the routed program (2,510,468 bytes, CRC-32 35B5983A)
+== libraries
+Centipede 8C04A55D KAMUI Ver 1.10.0.1 Build:Jul 09 1999 11:27:46
+Centipede 8C04A65D gdFs Ver 1.07 Build:Mar 03 1999 15:41:47
+Centipede 8C04ABDD syMalloc Ver 1.35 Build:Mar 03 1999 10:48:43
+Centipede 8C04AD71 Shinobi Ver 1.43 Build:Jul 23 1999 16:13:51
+Centipede 8C04B409 mwSfd Ver.1.28 Build:Apr 24 1999 00:58:24
+Centipede 8C1936D1 Audio64 Ver 8.2b8 Build:Oct 12 1999 15:15:03
+Disney US 8C057155 mwSfd Ver.2.19 Build:Sep 02 1999 11:56:00
+Disney US 8C059A79 gdFs Ver 1.07 Build:Mar 03 1999 15:41:47
+Disney US 8C05A081 syMalloc Ver 1.35 Build:Mar 03 1999 10:48:43
+Disney US 8C05A215 Shinobi Ver 1.43 Build:Jul 23 1999 16:13:51
+Disney US 8C11E0D5 Audio64 Ver 9.0.b.3 Build:Nov 01 1999 14:19:38
+== sound drivers (version bytes at 0x20; toy_cdda_output.c family_of)
+Centipede AUDIO64.DRV 01 50 67, AUDIO64 family accepted: True
+Disney US AUDIO64.DRV 01 5A 62, AUDIO64 family accepted: True
+Disney EU AUDIO64.DRV 01 5A 62, AUDIO64 family accepted: True
+ok   Centipede's driver: major 1, minor 0x50, build 0x67
+== Centipede: the bank load (8C0AB85C)
+ok   8C0AB8C0/2: amHeapAlloc's alignment 32 and type 1 (FIXED, from the top)
+ok   8C0AB8C4: jsr amHeapAlloc 8C164314
+ok   8C0AB8B4: the bank pointer cell 8C20B434 (amHeapAlloc's out)
+ok   8C0AB902: the name 'cbank.kat' at 8C182C70
+ok   8C0AB904/6: the destination is *8C20B434, the heap block
+ok   8C0AB90C: jsr amFileLoad 8C1653FC
+ok   8C182C90: the allocation's error text
+== Centipede: the audio heap lies in sound memory (amHeapGetInfo 8C16427E)
+ok   amHeapGetInfo calls 8C163EF6 and 8C163F02
+amHeapGetInfo literal pool 8C164340..8C16437F: 01F7012E 8C27BCEC 8C05DDF4 8C164160 8C193BC0 8C193BE8 8C163EF6 8C193C08 8C163F02 5F800000 001F4000 8C193C40 8C193C6C 8C193C90 8C193CBC 8C193CDC
+ok   the heap's end is sound memory offset 0x1F4000
+ok   the base is turned into a sound offset by + 0x5F800000 (A0800000 -> 0)
+== Centipede: the file callback's read (MyFileRead 8C0ACCEC)
+ok   8C0ACD78..7C: refuses a buffer that is not 32-byte aligned
+ok   8C0ACDB6: size / 2048 (8C168D38)
+ok   8C0ACE9A: with a tail, the first read is sectors - 1
+ok   8C0ACEA4: jsr gdFsRead 8C01FE0E into the caller's buffer (@(4,r15))
+ok   8C0ACE18: jsr gdFsRead 8C01FE0E (no tail: one read)
+ok   8C0ACE82: the tail sector goes to a stack buffer first
+== Centipede: gdFs's read builder (8C02A8DE)
+ok   8C02A8EC: mov r6,r13 (the destination)
+ok   mode 1: command 17 (DMA) with destination & 1FFFFFFF
+ok   mode 0: command 16 (PIO) with destination | A0000000
+ok   8C02A91C: the REQUEST wrapper 8C1613A8
+== CBANK.KAT on the disc, and the read's destination
+ok   CBANK.KAT is listed once
+CBANK.KAT: 1721956 bytes at LBA 383495 (FAD 383645); 841 sectors, tail 1636 bytes; first read 840 sectors
+if it is the heap's first FIXED block: sound offset 4F980..1F4000 (A084F980), 227712 bytes above the reader's spans' top 0x18000
+ok   a first FIXED block lies clear of [0xD040,0x10000) and [0x15000,0x18000)
+ok   the block stays clear unless earlier FIXED blocks take more than 227,712 bytes
+== Disney US: its bank load goes through main RAM (8C0D4D20)
+ok   Disney loader calls 8C0DD7CC amBankGetSize
+ok   Disney loader calls 8C0495EE malloc (main RAM)
+ok   Disney loader calls 8C0DD816 amBankLoad into that buffer
+ok   Disney loader calls 8C0DE358 amHeapAlloc
+ok   Disney loader calls 8C0DD734 amBankTransfer (CPU copy to sound memory)
+ok   Disney loader calls 8C0496A0 free
+ok   in that order
+== result: all checks pass

@@ -1,0 +1,614 @@
+F-1 study, 11 December 2026: the scripts' outputs. Host only. See README.md.
+The eight candidates are the six round-1 rows (571, 752, 950, 867, 871, 792) and the Suzuki Alstare pair
+(1284, 1285), whose pool row is right but whose start order fails section 16.
+
+== 1. The model against K-UI's own proofs (summ.py)
+ 236 proved, model agrees (r4,r5,pr)
+   5 proved, model did not reach: step limit
+('1352-HDR-0052-TOY-RANGER', 'noreach', 'step limit', '8c0ca9b2', 400000000)
+('1354-MK-5102050-TOY-COMMANDER', 'noreach', 'step limit', '8c0c4bfe', 400000001)
+('1355-MK-57020-TOY-COMMANDER', 'noreach', 'step limit', '8c0c4bfe', 400000001)
+('1356-MK-5114950-TOY-RACER', 'noreach', 'step limit', '8c0c71d6', 400000000)
+('731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC', 'noreach', 'step limit', '8c0271e4', 400000000)
+unproved by K-UI with a row: 185
+
+== 2. The programs K-UI does not prove, by the sizing study's subset (summ2.py)
+   (r4, r5, pr, sp at the model's first entry to the initializer; the last word is K-UI's pool refusals
+    worked out from that pool: passes, over-program, quarter, meets-stage, align/size, outside-ram)
+## E1 second allocator build 59
+  002-T36813D-05-102-DALMATIANS                              r4 8c452c80 r5 00bad380 pr 8c073768 sp 8c00f37c marks 0000 mb 7 fw 2 steps 5353659 passes
+  040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE          r4 8c2ef3e0 r5 00d10c20 pr 8c01bcc6 sp 8c00f3cc marks 0000 mb 6 fw 2 steps 3554179 passes
+  042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE          r4 8c2ef400 r5 00d10c00 pr 8c01bcc6 sp 8c00f3cc marks 0000 mb 6 fw 2 steps 3554179 passes
+  046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE            r4 8c2ef440 r5 00d10bc0 pr 8c01bcc6 sp 8c00f3cc marks 0000 mb 6 fw 2 steps 3554179 passes
+  052-T40509D-50-AQUA-GT                                     r4 8c1df3c0 r5 00e20c40 pr 8c0282e8 sp 8c00f3ac marks 0000 mb 6 fw 2 steps 2007758 passes
+  054-T9708D-50-ARMY-MEN-SARGES-HEROES                       r4 8c1f6800 r5 00e09800 pr 8c022d04 sp 8c00f3c0 marks 0000 mb 6 fw 2 steps 2793367 passes
+  055-T-9715N-ARMY-MEN-SARGES-HEROES                         r4 8c25f1a0 r5 00da0e60 pr 8c022440 sp 8c00f3e8 marks 0000 mb 6 fw 2 steps 2905592 passes
+  056-T-9715N-ARMY-MEN-SARGES-HEROES                         r4 8c25c640 r5 00da39c0 pr 8c0223ec sp 8c00f3e8 marks 0000 mb 6 fw 2 steps 2905547 passes
+  1026-9D-0800-50-RUSH-2049                                  r4 8c20cec0 r5 00df3140 pr 8c039316 sp 8c00f3b8 marks 0000 mb 7 fw 2 steps 2798178 passes
+  1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049                    r4 8c20ad20 r5 00df52e0 pr 8c0392ca sp 8c00f3c0 marks 0000 mb 6 fw 2 steps 2797985 passes
+  1068-T-9707N-RUSH-2049                                     r4 8c20b040 r5 00df4fc0 pr 8c0392ca sp 8c00f3c0 marks 0000 mb 6 fw 2 steps 2797986 passes
+  1077-MK-5108150-SEGA-EXTREME-SPORTS                        r4 8c716540 r5 008a9ac0 pr 8c01569a sp 8cffffe8 marks 0000 mb 1 fw 0 steps 8489396 passes
+  1078-HDR-0146-SEGA-EXTREME-SPORTS                          r4 8c71ff20 r5 008a00e0 pr 8c0157de sp 8cffffe8 marks 0000 mb 2 fw 0 steps 8489448 passes
+  1174-T17726D-50-SOLDIER-OF-FORTUNE                         r4 8c120920 r5 00edf6e0 pr 8c014d30 sp 8c00f3b8 marks 0000 mb 6 fw 2 steps 2226077 passes
+  1221-T17713D-50-SPEED-DEVILS-ONLINE                        r4 8c136280 r5 00ec9d80 pr 8c0150a8 sp 8c00f358 marks 0000 mb 6 fw 2 steps 2185169 passes
+  1232-T13010D-05-STAR-WARS-DEMOLITION                       r4 8c392bc0 r5 00c69440 pr 8c0c0890 sp 8cffff78 marks 0000 mb 2 fw 0 steps 4391477 over-program
+  1233-T23003N-STAR-WARS-DEMOLITION                          r4 8c392f80 r5 00c69080 pr 8c0c0c30 sp 8cffff78 marks 0000 mb 2 fw 0 steps 4391605 over-program
+  1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES      r4 8caad460 r5 00552ba0 pr 8c07a0b0 sp 8c00f180 marks 0000 mb 6 fw 2 steps 11139001 passes
+  1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES      r4 8caad900 r5 00552700 pr 8c07a110 sp 8c00f180 marks 0000 mb 6 fw 2 steps 11139065 passes
+  1313-T15123N-TEST-DRIVE-LE-MANS                            r4 8c0541a0 r5 00fabe60 pr 8c01010e sp 8c00ec08 marks 0000 mb 6 fw 2 steps 318401 passes
+  1326-T45002D-05-ROGUE-SPEAR                                r4 8c096160 r5 00f69ea0 pr 8c010284 sp 8c00ebdc marks 0000 mb 6 fw 2 steps 1366708 passes
+  1370-MK-5109505-UEFA-DREAM-SOCCER                          r4 8c23dbe0 r5 00dc2420 pr 8c10fa6a sp 8c00f3e0 marks 0000 mb 0 fw 0 steps 2411161 passes
+  1395-T-8110D-50-VANISHING-POINT                            r4 8c900000 r5 006f0000 pr 8c08b73c sp 8c00f388 marks 0000 mb 6 fw 2 steps 40027007 passes
+  1396-T-8110N-VANISHING-POINT                               r4 8c900000 r5 006f0000 pr 8c08b73c sp 8c00f388 marks 0000 mb 6 fw 2 steps 40026975 passes
+  142-T36814D-87-CHICKEN-RUN                                 r4 8c2553c0 r5 00daac40 pr 8c0138f2 sp 8c00f384 marks 0000 mb 6 fw 2 steps 3292647 passes
+  143-T36814D-05-CHICKEN-RUN                                 r4 8c255300 r5 00daad00 pr 8c0138a6 sp 8c00f384 marks 0000 mb 6 fw 2 steps 3292647 passes
+  144-T36811N-CHICKEN-RUN                                    r4 8c255120 r5 00daaee0 pr 8c013872 sp 8c00f384 marks 0000 mb 6 fw 2 steps 3292647 passes
+  1446-T36811D-05-WWTBAM                                     r4 8c0f0240 r5 00f0fdc0 pr 8c0190fe sp 8c00f3f4 marks 0000 mb 0 fw 0 steps 1799574 passes
+  1467-T15126N-XTREME-SPORTS                                 r4 8c716120 r5 008a9ee0 pr 8c01569a sp 8cffffe8 marks 0000 mb 1 fw 0 steps 8489396 passes
+  167-T46604D-CONFLICT-ZONE                                  r4 8c3993c0 r5 00c66c40 pr 8c0ad810 sp 8c00f18c marks 0000 mb 6 fw 2 steps 3011983 passes
+  168-T17721N-CONFLICT-ZONE                                  r4 8c395fc0 r5 00c6a040 pr 8c0ad464 sp 8c00f18c marks 0000 mb 6 fw 2 steps 3011958 passes
+  251-T36813D-50-102-DALMATIANS                              r4 8c4532c0 r5 00bacd40 pr 8c0739a8 sp 8c00f37c marks 0000 mb 7 fw 2 steps 5353659 passes
+  252-T36803N-102-DALMATIANS                                 r4 8c451380 r5 00baec80 pr 8c073468 sp 8c00f37c marks 0000 mb 7 fw 2 steps 5352795 passes
+  283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN         r4 8c315500 r5 00ceab00 pr 8c0874a8 sp 8c00f39c marks 0000 mb 6 fw 2 steps 4025440 passes
+  284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN            r4 8c315960 r5 00cea6a0 pr 8c0877e8 sp 8c00f39c marks 0000 mb 6 fw 2 steps 4025430 passes
+  416-T46605D-71-EVILTWIN                                    r4 8c20f7e0 r5 00df0820 pr 8c014776 sp 8c00f3b8 marks 0000 mb 2 fw 0 steps 417000 passes
+  417-T46605D-80-EVILTWIN                                    r4 8c20f820 r5 00df07e0 pr 8c014776 sp 8c00f3b8 marks 0000 mb 2 fw 0 steps 417000 passes
+  422-T22903D-50-EOS                                         r4 8ccde420 r5 00321be0 pr 8c018ba8 sp 8c00f2f0 marks 0000 mb 15 fw 4 steps 15781262 passes
+  464-T40214D-50-FREESTYLE-SCOOTER                           r4 8c1c0d20 r5 00e3f2e0 pr 8c0a4df4 sp 8c00f3c4 marks 0000 mb 6 fw 2 steps 2515257 passes
+  465-T40604N-FROGGER-2                                      r4 8c257ee0 r5 00da8120 pr 8c069218 sp 8c00f154 marks 0000 mb 6 fw 2 steps 3440374 passes
+  522-T9503D-THE-GRINCH                                      inits 1  NO HIT  end=the program counter left the program pc=00000000 steps=1387015 mb=5 hw=6
+  523-T9512N-THE-GRINCH                                      inits 1  NO HIT  end=the program counter left the program pc=00000000 steps=1386995 mb=5 hw=6
+  604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000               r4 8c4fca20 r5 00002800 pr 8c0bffca sp 8c00f394 marks 0000 mb 6 fw 2 steps 5447203 quarter
+  605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000                 r4 8c4f1280 r5 00002800 pr 8c0bfd0a sp 8c00f394 marks 0000 mb 6 fw 2 steps 5438624 quarter
+  628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY r4 8c2169a0 r5 00de9660 pr 8c017b78 sp 8c00f324 marks 0000 mb 8 fw 2 steps 1909069 passes
+  629-T22902D-50-KAO-THE-KANGAROO                            r4 8c289880 r5 00d76780 pr 8c017c48 sp 8c00f294 marks 0000 mb 8 fw 2 steps 2475121 passes
+  630-T22903N-KAO-THE-KANGAROO                               r4 8c289420 r5 00d76be0 pr 8c017c48 sp 8c00f294 marks 0000 mb 8 fw 2 steps 2475121 passes
+  668-T15111D-50-LE-MANS-24-HOURS                            r4 8c0541a0 r5 00fabe60 pr 8c01010e sp 8c00ec08 marks 0000 mb 6 fw 2 steps 318401 passes
+  677-T15108D-LOONEY-TUNES-SPACE-RACE                        r4 8c054180 r5 00fabe80 pr 8c01010e sp 8c00ec08 marks 0000 mb 6 fw 2 steps 318401 passes
+  691-T10001D-50-MTV-SPORTS-SKATEBOARDING                    inits 1  NO HIT  end=jmp to a marked address pc=00000000 steps=4258402 mb=5 hw=4
+  692-T10004N-MTV-SPORTS-SKATEBOARDING                       inits 1  NO HIT  end=jmp to a marked address pc=00000000 steps=4258402 mb=5 hw=4
+  748-T40508D-50-MOHO                                        r4 8cb34bc0 r5 004cb440 pr 8c08bbce sp 8c00f3c0 marks 0000 mb 6 fw 2 steps 14602697 passes
+  765-T1404N-MS-PAC-MAN-MAZE-MADNESS                         r4 8c2ecc80 r5 00d13380 pr 8c0fef3e sp 8c00f340 marks 0000 mb 6 fw 2 steps 3724304 passes
+  778-T9713D-NBA-HOOPZ                                       inits 1  NO HIT  end=step limit pc=8c044ea8 steps=400000000 mb=18 hw=21
+  779-T9709N-NBA-HOOPZ                                       inits 1  NO HIT  end=step limit pc=8c044ea8 steps=400000000 mb=18 hw=21
+  946-T36811D-05-WWTBAM                                      r4 8caedce0 r5 00512320 pr 8c0196be sp 8c00f3f4 marks 0000 mb 0 fw 0 steps 14907014 passes
+  970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2                r4 8c222600 r5 00ddda00 pr 8c068e88 sp 8c00f384 marks 0000 mb 1 fw 0 steps 2352641 passes
+  971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2                r4 8c222600 r5 00ddda00 pr 8c068e88 sp 8c00f384 marks 0000 mb 1 fw 0 steps 2352641 passes
+  972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2                   r4 8c222600 r5 00ddda00 pr 8c068e88 sp 8c00f384 marks 0000 mb 1 fw 0 steps 2352641 passes
+## E1x no allocator found 3
+  1368-HDR-0067-THE-TYPING-OF-THE-DEAD                       inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1369-MK-51144-THE-TYPING-OF-THE-DEAD                       inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+## E2 no word names the initializer 25
+  039-MK-51171-ALIENFRONT-ONLINE                             inits 1  NO HIT  end=step limit pc=0c0d3fe0 steps=400000000 mb=988 hw=987
+  107-T45801M-PACHITTECHONMAGE                               inits 1  NO HIT  end=the program counter left the program pc=8c000000 steps=4406864 mb=776 hw=685
+  1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000                  inits 1  NO HIT  end=step limit pc=8c103cc8 steps=400000001 mb=19 hw=20
+  1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000                  inits 1  NO HIT  end=step limit pc=8c103d08 steps=400000001 mb=19 hw=20
+  1094-MK51083-50-SWWS-2000-EE                               inits 1  NO HIT  end=step limit pc=8c11fce8 steps=400000001 mb=20 hw=21
+  1204-T-8112D-50-SOUTH-PARK-RALLY                           inits 1  NO HIT  end=step limit pc=8c029748 steps=400000000 mb=12 hw=18
+  1205-T-8116N-SOUTH-PARK-RALLY                              inits 1  NO HIT  end=step limit pc=8c029748 steps=400000000 mb=12 hw=18
+  1314-T15110N-TEST-DRIVE-V-RALLY                            inits 1  NO HIT  end=step limit pc=8c22dba8 steps=400000001 mb=20 hw=21
+  1358-T-8101D-50-TRICKSTYLE                                 inits 1  NO HIT  end=step limit pc=8c0fdba8 steps=400000000 mb=5 hw=7
+  1359-T-8102N-TRICKSTYLE                                    inits 1  NO HIT  end=step limit pc=8c0ff0c8 steps=400000001 mb=5 hw=7
+  1393-T15105D-50-V-RALLY-2-EXPERT-EDITION                   inits 1  NO HIT  end=step limit pc=8c22d568 steps=400000000 mb=20 hw=21
+  226-T17704D-05-DEEP-FIGHTER                                inits 1  NO HIT  end=step limit pc=8c19b028 steps=400000001 mb=19 hw=20
+  228-T17704D-09-DEEP-FIGHTER                                inits 1  NO HIT  end=step limit pc=8c19b368 steps=400000001 mb=19 hw=20
+  230-T17704D-18-DEEP-FIGHTER                                inits 1  NO HIT  end=step limit pc=8c19b028 steps=400000001 mb=19 hw=20
+  232-T17705N-DEEP-FIGHTER                                   inits 1  NO HIT  end=step limit pc=8c199068 steps=400000000 mb=19 hw=20
+  265-T9101M-DOGU-SENKI-HAOH                                 inits 1  NO HIT  end=step limit pc=8c129708 steps=400000001 mb=21 hw=23
+  380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE     inits 1  NO HIT  end=an instruction the model does not know pc=8c0553b2 steps=62813532 mb=1113263 hw=7
+  381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE       inits 1  NO HIT  end=an instruction the model does not know pc=8c0558d2 steps=62680367 mb=1111125 hw=13
+  382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE       inits 1  NO HIT  end=an instruction the model does not know pc=8c0553d6 steps=62784390 mb=1112661 hw=7
+  449-T18805M-FIRE-PROWRESTLING-D                            inits 1  NO HIT  end=step limit pc=8c195b88 steps=400000000 mb=21 hw=23
+  454-T9105M-FISHEYESWILD                                    inits 1  NO HIT  end=step limit pc=8c1613e8 steps=400000000 mb=21 hw=23
+  757-T9701D-MORTAL-KOMBAT-GOLD                              inits 1  NO HIT  end=step limit pc=8c03aa68 steps=400000001 mb=3 hw=7
+  758-T-9701N-MORTAL-KOMBAT-GOLD                             inits 1  NO HIT  end=step limit pc=8c03aa68 steps=400000001 mb=3 hw=7
+  759-T-9701N-MORTAL-KOMBAT-GOLD                             inits 1  NO HIT  end=step limit pc=8c03a748 steps=400000001 mb=3 hw=7
+  989-T44303N-REELFISHINGWILD                                inits 1  NO HIT  end=step limit pc=8c161e28 steps=400000000 mb=21 hw=23
+## E3 start-up call not proved 45
+  007-T-9706D-50-4WHEELTHUNDER                               r4 8c3a6100 r5 00c41860 pr 8c015d86 sp 8c00f23c marks 0000 mb 1 fw 0 steps 4888526 passes
+  008-T-9708N-4WHEELTHUNDER                                  r4 8c3a6040 r5 00c41920 pr 8c015d86 sp 8c00f23c marks 0000 mb 1 fw 0 steps 4888526 passes
+  1018-T22901D-50-ROADSTERS                                  r4 8cbd0020 r5 0042ffe0 pr 8c015608 sp 8c00f2e0 marks 0000 mb 8 fw 0 steps 57421060 passes
+  1019-T22901N-ROADSTERS-RC7                                 r4 8cbc8620 r5 004379e0 pr 8c015488 sp 8c00f2e8 marks 0000 mb 7 fw 0 steps 57392255 passes
+  1236-T23001D-50-STAR-WARS-EPISODE-1-RACER                  r4 8c2b1440 r5 00d4ebc0 pr 8c01688e sp 8c00f3dc marks 0000 mb 0 fw 0 steps 8739918 passes
+  1237-T23001N-STAR-WARS-EPISODE-1-RACER                     r4 8c2a9300 r5 00d56d00 pr 8c065212 sp 8c00f3dc marks 0000 mb 0 fw 0 steps 8588558 passes
+  125-T44406M-CARDOFDESTINY                                  r4 8c7df920 r5 008206e0 pr 8c07947e sp 8c00efe4 marks 0000 mb 774 fw 2 steps 10888606 passes
+  1282-T17721D-50-SURF-ROCKET-RACERS                         r4 8cfa6940 r5 000596c0 pr 8c1f9112 sp 8c00f3e0 marks 0000 mb 1 fw 0 steps 6438914 quarter
+  1283-T40216N-SURF-ROCKET-RACERS                            r4 8cfa68c0 r5 00059740 pr 8c1f9092 sp 8c00f3e0 marks 0000 mb 1 fw 0 steps 6438914 quarter
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING              r4 8c23f500 r5 00dc0b00 pr 8c0aa8c4 sp 8c00f3e0 marks 0000 mb 0 fw 0 steps 6302905 passes
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING                 r4 8c23f3e0 r5 00dc0c20 pr 8c0aaaa4 sp 8c00f3e0 marks 0000 mb 0 fw 0 steps 6303385 passes
+  1398-T36501M-VIGILANTE8-SECOND-BATTLE                      r4 8c354400 r5 00ca7c00 pr 8c05b78e sp 8cffff8c marks 0000 mb 1 fw 0 steps 2649099 over-program
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE                    r4 8c34e1c0 r5 00cade40 pr 8c05bace sp 8cffff8c marks 0000 mb 1 fw 0 steps 2649123 over-program
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE                    r4 8c34dea0 r5 00cae160 pr 8c05bace sp 8cffff90 marks 0000 mb 1 fw 0 steps 2649123 over-program
+  1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0                   inits 1  NO HIT  end=step limit pc=8c15f568 steps=400000000 mb=2275885 hw=758631
+  1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET  inits 1  NO HIT  end=step limit pc=8c070402 steps=400000000 mb=2275751 hw=758586
+  1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62                  inits 1  NO HIT  end=step limit pc=8c0d27be steps=400000000 mb=2275099 hw=758369
+  156-T16603M-CLEOPATRA-FORTUNE                              r4 8c18c940 r5 00e736c0 pr 8c03b4de sp 8c00efd0 marks 0000 mb 771 fw 2 steps 1861119 passes
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX                     r4 8c39a5c0 r5 00c65a40 pr 8c1417d8 sp 8c00f330 marks 0000 mb 0 fw 0 steps 2737404 over-program
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX                       r4 8c3a4cc0 r5 00c5b340 pr 8c147918 sp 8c00f330 marks 0000 mb 0 fw 0 steps 2737402 over-program
+  457-T-45003D50-VIVA-ROCK-VEGAS                             r4 8c20b4e0 r5 00df4b20 pr 8c0b14d4 sp 8c00f3c8 marks 0000 mb 1 fw 0 steps 2087786 passes
+  470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSI r4 8c3ed7c0 r5 00c12840 pr 8c0107ca sp 8c00f3cc marks 0000 mb 2 fw 0 steps 8919293 passes
+  509-T40502D-93-GRAND-THEFT-AUTO-2                          r4 8c447a60 r5 00bb85a0 pr 8c0c133a sp 8c00f3d4 marks 0000 mb 60410 fw 0 steps 7107827 over-program
+  511-T42102N-GRAND-THEFT-AUTO-2                             r4 8c43ab60 r5 00bc54a0 pr 8c0bb23a sp 8c00f3d0 marks 0000 mb 60391 fw 0 steps 7150753 over-program
+  571-T-9702D-50-HYDRO-THUNDER                               r4 8c3f32e0 r5 00c0cd20 pr 8c09643e sp 8c00f32c marks 0000 mb 73728 fw 0 steps 12810228 passes
+  663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS                  r4 8c2bc080 r5 00d43f80 pr 8c0107ec sp 8c00f3a0 marks 0000 mb 8 fw 3 steps 4030185 passes
+  665-T44305N-THE-LAST-BLADE-2                               r4 8ce465e0 r5 001b9a20 pr 8c0cd482 sp 8c00efc8 marks 0000 mb 774 fw 2 steps 17635129 meets-stage
+  715-T2204M-MARIONETTE-HANDLER2                             r4 8c3c9fc0 r5 00c36040 pr 8c049616 sp 8c00f3d0 marks 0000 mb 2 fw 0 steps 4077271 passes
+  752-17701N-MONACO-GRAND-PRIX                               r4 8c44eda0 r5 00bb1260 pr 8c0cd7a6 sp 8c00b39c marks 0000 mb 1 fw 0 steps 15280105 passes
+  792-T9712N-NFL-BLITZ-2001                                  r4 8c493fe0 r5 00b6c020 pr 8c115436 sp 8c00f38c marks 0000 mb 6 fw 2 steps 4378065 passes
+  796-MK-5102550-NHL-2K                                      r4 8cfee768 r5 00000800 pr 8c04711e sp 8c00f3a4 marks 0000 mb 196 fw 0 steps 12214875 align/size,quarter
+  797-MK-51025-NHL-2K                                        r4 8cfee768 r5 00000800 pr 8c046c5e sp 8c00f3cc marks 0000 mb 196 fw 0 steps 12219009 align/size,quarter
+  798-MK-51182-NHL2K2                                        r4 8cffeb80 r5 00000800 pr 8c046cfe sp 8c00f3c8 marks 0000 mb 52 fw 0 steps 11019094 quarter
+  799-MK-51182-NHL2K2                                        r4 8cffeb80 r5 00000800 pr 8c046cfe sp 8c00f3c8 marks 0000 mb 52 fw 0 steps 11019094 quarter
+  867-T15103D-50-PENPEN                                      r4 8c23e460 r5 00c01ba0 pr 8c0101c6 sp 8c00f3b8 marks 0000 mb 17 fw 10 steps 3430396 passes
+  871-T15105N-PENPEN-TRIICELON                               r4 8c23e8c0 r5 00c01740 pr 8c0101c6 sp 8c00f3b8 marks 0000 mb 13 fw 6 steps 3430081 passes
+  875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO               inits 1  NO HIT  end=step limit pc=8c02fb12 steps=400000000 mb=1633073 hw=2177438
+  881-T20109M-WELCOME-TO-PIACARROT2-5                        r4 8c1485e0 r5 00ab7a20 pr 8c079164 sp 8cffffd4 marks 0000 mb 774 fw 2 steps 2575036 passes
+  898-T6806M-POWER-JET-RACING-2001                           r4 8cfc0100 r5 0003ff00 pr 8c262d52 sp 8c00f3e0 marks 0000 mb 2 fw 0 steps 7241229 quarter
+  919-T16801M-PRO-MAHJONG-KIWAME-D                           r4 8c4c84a0 r5 00b37b40 pr 8c039852 sp 8c00f3e4 marks 0000 mb 2 fw 0 steps 6755582 passes
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2           r4 8c44ee80 r5 00bb1180 pr 8c0cd886 sp 8c00b39c marks 0000 mb 5 fw 4 steps 15280428 passes
+  961-6100003-50-RE-VOLT-DEMO                                r4 8c345ee0 r5 00cba120 pr 8c0a09e4 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 2666275 over-program
+  962-T8107D-50-REVOLT                                       r4 8c2bdcc0 r5 00d42340 pr 8c078684 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 872437 over-program
+  963-T-8101M-RE-VOLT                                        r4 8c2bde60 r5 00d421a0 pr 8c078684 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 872357 over-program
+  964-T-8109N-RE-VOLT                                        r4 8c2bd160 r5 00d42ea0 pr 8c0785e4 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 872410 over-program
+## E4 two proved start-up calls 15
+  1017-MK-51010-RIPPIN-RIDERS                                r4 8c1eab20 r5 00e154e0 pr 8c0818c0 sp 8c00f3d0 marks 0000 mb 8 fw 3 steps 1790304 passes
+  1173-MK-5101050-SNOW-SURFERS                               r4 8c1eaee0 r5 00e15120 pr 8c081c00 sp 8c00f3cc marks 0000 mb 8 fw 3 steps 1790308 passes
+  1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD                      r4 8c54fca0 r5 00ab0360 pr 8c04f224 sp 8c00f37c marks 0000 mb 8 fw 3 steps 7248853 passes
+  1424-T-8103N-50-WWF-ATTITUDE                               r4 8c2f3fe0 r5 00280000 pr 8c0b85ca sp 8c00f1bc marks 0000 mb 0 fw 0 steps 7455594 passes
+  1426-T-8103N-WWF-ATTITUDE                                  r4 8c2f4940 r5 00280000 pr 8c0b89fa sp 8c00f1bc marks 0000 mb 0 fw 0 steps 7460714 passes
+  169-6107174-COOL-BOARDERS-BURRRN                           r4 8c1c3ea0 r5 00e3c160 pr 8c063220 sp 8c00f3cc marks 0000 mb 7 fw 3 steps 2785239 passes
+  170-T36901M-COOL-BOARDERS-BURRRN                           r4 8c1f1540 r5 00e0eac0 pr 8c07bae0 sp 8c00f3cc marks 0000 mb 7 fw 3 steps 3073239 passes
+  372-T8119D-50-ECW-ANARCHY-RULZ                             r4 8c453c80 r5 00280000 pr 8c0d461a sp 8c00f1bc marks 0000 mb 0 fw 0 steps 13600396 passes
+  373-T-8114N-ECW-ANARCHY-RULZ                               r4 8c453b80 r5 00280000 pr 8c0d46ae sp 8c00f1bc marks 0000 mb 0 fw 0 steps 13600396 passes
+  374-T-8111D-50-ECW-HARDCORE-REVOLUTION                     r4 8c2a9f80 r5 00280000 pr 8c0b780e sp 8c00f1bc marks 0000 mb 0 fw 0 steps 6660876 passes
+  375-T-8111D-58-ECW-HARDCORE-REVOLUTION                     r4 8c2a94c0 r5 00280000 pr 8c0b728e sp 8c00f1bc marks 0000 mb 0 fw 0 steps 6655756 passes
+  376-T-8112N-ECW-HARDCORE-REVOLUTION                        r4 8c2a9f80 r5 00280000 pr 8c0b7812 sp 8c00f1bc marks 0000 mb 0 fw 0 steps 6660876 passes
+  596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER                 r4 8ce80000 r5 00180000 pr 8c159da8 sp 8c00f390 marks 0000 mb 0 fw 0 steps 8815892 meets-stage
+  599-T42501M-JRAPAT-FOR-DREAMCAST                           r4 8c2b81c0 r5 00d47e40 pr 8c01043a sp 8c00f3b8 marks 0000 mb 2 fw 0 steps 3867867 passes
+  726-T13005N-MAT-HOFFMANS-PRO-BMX                           r4 8c697080 r5 00968f80 pr 8c139b4c sp 8c00f3bc marks 0000 mb 2 fw 0 steps 2708985 over-program
+## F0 no card-interrupt family at all 17
+  1114-MK-5105950-SHENMUE                                    inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1117-MK-5105950-SHENMUE                                    inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1118-MK-51059-SHENMUE                                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1121-MK-51059-SHENMUE                                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1122-HDR-0016-SHENMUE                                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1125-HDR-0016-SHENMUE                                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1126-HDR-0016-SHENMUE                                      inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1127-MK-5118450-SHENMUE2-EU                                inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1131-HDR-0164-SHENMUE2                                     inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1376-HDR-0156-US-SHENMUE                                   inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1379-HDR-0156-US-SHENMUE                                   inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1445-6107179-WHATS-SHENMUE                                 inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1469-6108099-YS-GAME-WORKS-VOL-1                           inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  292-6107055-Dream-Passport                                 inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJEC inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJE inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  850-MK-51140-OOGA-BOOGA                                    inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+## F1 early family: stubs or common handler differ 1
+  870-T17001M-PENPEN-TRIICELON                               inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+## F2 early family: table initializer or default differs 40
+  032-T9502M-AIRFORCE-DELTA                                  r4 8c988a00 r5 00677600 pr 8c01ff52 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 42369261 passes
+  033-T9501N-AIRFORCE-DELTA                                  r4 8c986f00 r5 00679100 pr 8c01ff06 sp 8c00f3bc marks 0000 mb 0 fw 0 steps 42346381 passes
+  1107-T38802M-SEVENTH-CROSS                                 inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1146-6107134-SHUTOKOU-BATTLE                               r4 8c42caa0 r5 00bd3560 pr 8c0101ec sp 8c00f3b0 marks 0000 mb 1 fw 0 steps 16130537 passes
+  1230-6107181-STAR-GLADIATOR-2                              r4 8c804ec0 r5 007fb140 pr 8c862d4c sp 8c00f378 marks 0000 mb 2 fw 0 steps 38476728 over-program
+  1231-T1204M-STAR-GLADIATOR-2                               r4 8c804ec0 r5 007fb140 pr 8c862d2c sp 8c00f378 marks 0000 mb 2 fw 0 steps 38476408 over-program
+  1280-HDR-0013-SUPER-SPEED-RACING                           r4 8c3661a0 r5 00c99e60 pr 8c01e158 sp 8c00f3a4 marks 0000 mb 4 fw 0 steps 11415425 passes
+  1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc00 r5 00c54400 pr 8c11e0e4 sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc00 r5 00c54400 pr 8c11e0e4 sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc40 r5 00c543c0 pr 8c11e10c sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc40 r5 00c543c0 pr 8c11e10c sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc40 r5 00c543c0 pr 8c11e10c sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1294-T1237M-SYDNEY2000                                     r4 8c3af1e0 r5 00c50e20 pr 8c120d02 sp 8c00f3dc marks 0000 mb 19 fw 3 steps 3965932 passes
+  1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE r4 8c3abc00 r5 00c54400 pr 8c11e0e4 sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1296-T36808N-SYDNEY-2000                                   r4 8c3abb00 r5 00c54500 pr 8c11e088 sp 8c00f3e0 marks 0000 mb 19 fw 3 steps 3965773 passes
+  1315-T20801M-TETRIS-4D                                     inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSER                      inits 1  NO HIT  end=step limit pc=8c05f4ae steps=400000000 mb=2256725 hw=752244
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER                       inits 1  NO HIT  end=step limit pc=8c05f2f0 steps=400000000 mb=2256751 hw=752253
+  1443-T40504D-50-WETRIXPLUS                                 r4 8c782a80 r5 0087d580 pr 8c01068a sp 8c00f3ac marks 0000 mb 1 fw 0 steps 31685704 passes
+  1444-T8111N-WETRIXPLUS                                     r4 8c782860 r5 0087d7a0 pr 8c01068a sp 8c00f3ac marks 0000 mb 1 fw 0 steps 31685704 passes
+  220-T9501N-50-DEADLY-SKIES                                 r4 8c9b4fa0 r5 0064b060 pr 8c01ff0e sp 8c00f3bc marks 0000 mb 0 fw 0 steps 42159981 passes
+  235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO  r4 8c08bfe0 r5 00f74020 pr 8c0103c8 sp 8c00ebe8 marks 0000 mb 1 fw 0 steps 1753332 passes
+  243-T37001M-MY-TRACKMAN                                    r4 8cb6d3e0 r5 00492c20 pr 8c0106b6 sp 8c00f3b8 marks 0000 mb 3 fw 0 steps 37435611 passes
+  455-MK-51007-CART-RACING                                   r4 8c366420 r5 00c99be0 pr 8c01e158 sp 8c00f3a4 marks 0000 mb 2 fw 0 steps 11415470 passes
+  502-HDR-0004-GODZILLA-GENERATIONS                          inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  573-T-9702N-HYDRO-THUNDER                                  r4 8c3f1d00 r5 00c0e300 pr 8c0a8980 sp 8c00f32c marks 0000 mb 73728 fw 0 steps 12611260 passes
+  583-T15001M-INCOMING                                       inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2          inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  868-T17001M-PENPEN-TRIICELON                               inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  869-6107102-PENPEN-TRIAL-VERSION                           inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  890-T7005D-50-PLASMA-SWORD                                 r4 8c805580 r5 007faa80 pr 8c86362c sp 8c00f394 marks 0000 mb 1 fw 0 steps 38483985 over-program
+  891-T1207N-PLASMA-SWORD                                    r4 8c804ea0 r5 007fb160 pr 8c862d0c sp 8c00f378 marks 0000 mb 0 fw 0 steps 38475173 over-program
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN             r4 8cf80000 r5 00080000 pr 8c010298 sp 8c00f3cc marks 0000 mb 9 fw 3 steps 2568651 quarter
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN         r4 8cc00000 r5 00400000 pr 8c010660 sp 8c00f3bc marks 0000 mb 3 fw 0 steps 4442130 passes
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU                      r4 8cf80000 r5 00080000 pr 8c0102ac sp 8c00f3ac marks 0000 mb 9 fw 3 steps 2568812 quarter
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU                   r4 8cc80000 r5 00380000 pr 8c010720 sp 8c00f3bc marks 0000 mb 9 fw 3 steps 4661939 passes
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU                   r4 8cc80000 r5 00380000 pr 8c010720 sp 8c00f3bc marks 0000 mb 9 fw 3 steps 4662099 passes
+  940-6107109-PUYO4                                          inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  941-HDR-0014-PUYOPUYO4                                     inits 0  NO HIT  end=None pc=None steps=None mb=None hw=None
+  987-T15002M-REDLINE-RACER                                  r4 8c221fa0 r5 00dde060 pr 8c097f28 sp 8c00f3ec marks 0000 mb 0 fw 0 steps 6361414 passes
+## F3 full family: table initializer or default differs 5
+  670-T36802N-SOUL-REAVER                                    r4 8c33bb80 r5 00cc4480 pr 8c128b6c sp 8c00f3ac marks 0000 mb 7 fw 3 steps 2646224 over-program
+  671-T36802N-SOUL-REAVER                                    r4 8c33bb80 r5 00cc4480 pr 8c128b6c sp 8c00f3ac marks 0000 mb 7 fw 3 steps 2646224 over-program
+  672-T36802N-SOUL-REAVER                                    r4 8c33bb80 r5 00cc4480 pr 8c128b6c sp 8c00f3ac marks 0000 mb 7 fw 3 steps 2646224 over-program
+  673-T36802N-SOUL-REAVER                                    r4 8c33bb80 r5 00cc4480 pr 8c128b6c sp 8c00f3ac marks 0000 mb 7 fw 3 steps 2646224 over-program
+  674-T36802N-SOUL-REAVER                                    r4 8c33bb80 r5 00cc4480 pr 8c128b6c sp 8c00f3ac marks 0000 mb 7 fw 3 steps 2646224 over-program
+
+== 3. Writes into the reader's stage window before the first start-up call (stagew.py)
+('E1', 'reached') 53
+('E1', 'writes') 5
+('E3', 'reached') 41
+('E3', 'writes') 10
+('E4', 'reached') 15
+('E4', 'writes') 1
+('F2', 'reached') 7
+('other', 'reached') 1
+('proved', 'reached') 237
+('proved', 'writes') 9
+('E1', '1077-MK-5108150-SEGA-EXTREME-SPORTS', ['0cfc0000', '0cff0000'], '8c716540', '008a9ac0', 'E')
+('E1', '1078-HDR-0146-SEGA-EXTREME-SPORTS', ['0cfc0000', '0cff0000'], '8c71ff20', '008a00e0', 'E')
+('E3', '1282-T17721D-50-SURF-ROCKET-RACERS', ['0cfa6904', '0cfa6920'], '8cfa6940', '000596c0', 'E')
+('E3', '1283-T40216N-SURF-ROCKET-RACERS', ['0cfa6884', '0cfa68a0'], '8cfa68c0', '00059740', 'E')
+('E1', '1395-T-8110D-50-VANISHING-POINT', ['0ce00000', '0cff0000'], '8c900000', '006f0000', 'E')
+('E1', '1396-T-8110N-VANISHING-POINT', ['0ce00000', '0cff0000'], '8c900000', '006f0000', 'E')
+('E1', '1467-T15126N-XTREME-SPORTS', ['0cfc0000', '0cff0000'], '8c716120', '008a9ee0', 'E')
+('proved', '257-T13005D-05-BUZZ-2000', ['0ce00000', '0cfcdf60'], '8cfcdf80', '00032080', 'C')
+('proved', '258-T13007N-BUZZ-2000', ['0ce00000', '0cfcc140'], '8cfcc160', '00033ea0', 'C')
+('proved', '259-T13005D-18-BUZZ-2000', ['0ce00000', '0cfcdbc0'], '8cfcdbe0', '00032420', 'C')
+('proved', '260-T13005D-09-BUZZ-2000', ['0ce00000', '0cfce120'], '8cfce140', '00031ec0', 'C')
+('proved', '439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES', ['0ce00000', '0ced0600'], '8ced0600', '0012fa00', 'D')
+('E3', '470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-O', ['0ce00000', '0cff0000'], '8c3ed7c0', '00c12840', 'E')
+('proved', '480-T3108M-GAROU-MARK-OF-THE-WOLVES', ['0ce00000', '0ced05a0'], '8ced05a0', '0012fa60', 'D')
+('proved', '647-T47303M-THE-KING-OF-FIGHTERS-2000', ['0ce00000', '0ceed800'], '8ceed800', '00112800', 'D')
+('proved', '648-T47304M-THE-KING-OF-FIGHTERS-2001', ['0ce00000', '0ceeb2c0'], '8ceeb2c0', '00114d40', 'D')
+('proved', '649-T47305M-THE-KING-OF-FIGHTERS-2002', ['0ce00000', '0cee26a0'], '8cee26a0', '0011d960', 'D')
+('E3', '665-T44305N-THE-LAST-BLADE-2', ['0ce00000', '0ce465e0'], '8ce465e0', '001b9a20', 'E')
+('E4', '726-T13005N-MAT-HOFFMANS-PRO-BMX', ['0cf8f000', '0cff0000'], '8c697080', '00968f80', 'E')
+('E3', '796-MK-5102550-NHL-2K', ['0ce00000', '0cff0000'], '8cfee768', '00000800', 'E')
+('E3', '797-MK-51025-NHL-2K', ['0ce00000', '0cff0000'], '8cfee768', '00000800', 'E')
+('E3', '798-MK-51182-NHL2K2', ['0ce00000', '0cff0000'], '8cffeb80', '00000800', 'E')
+('E3', '799-MK-51182-NHL2K2', ['0ce00000', '0cff0000'], '8cffeb80', '00000800', 'E')
+('E3', '881-T20109M-WELCOME-TO-PIACARROT2-5', ['0cfe0000', '0cff0000'], '8c1485e0', '00ab7a20', 'E')
+('E3', '898-T6806M-POWER-JET-RACING-2001', ['0cfc00c4', '0cfc00e0'], '8cfc0100', '0003ff00', 'E')
+
+== 4. The 21 rows (rowsfile.py; rows.json has every field)
+1284-T17703D-50-SUZUKI-ALSTARE-EXTRE needs-late-route-bind tr 4+ fam d2 h3 ext 1033152 slot 8c0aa900 load 8c0aa8b8 call 8c0aa8c0 begin 8c23f500 bytes 00dc0b00 sp 8c00f3e0 ip-window site=True seeds 6/6 d1 ref[] route -1 table-first False
+1285-T17703N-SUZUKI-ALSTARE-EXTREME- needs-late-route-bind tr 4+ fam d2 h3 ext 1032768 slot 8c0aaae0 load 8c0aaa98 call 8c0aaaa0 begin 8c23f3e0 bytes 00dc0c20 sp 8c00f3e0 ip-window site=True seeds 6/6 d1 ref[] route -1 table-first False
+571-T-9702D-50-HYDRO-THUNDER         round-1               tr 4+ fam d2 h3 ext 1888290 slot 8c0964a0 load 8c09642e call 8c09643a begin 8c3f32e0 bytes 00c0cd20 sp 8c00f32c ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+752-17701N-MONACO-GRAND-PRIX         round-1               tr 4+ fam d2 h3 ext 1399652 slot 8c0cd7e4 load 8c0cd79a call 8c0cd7a2 begin 8c44eda0 bytes 00bb1260 sp 8c00b39c ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+950-17701D-MONACO-GRAND-PRIX-RACING- round-1               tr 4+ fam d2 h3 ext 1399876 slot 8c0cd8c4 load 8c0cd87a call 8c0cd882 begin 8c44ee80 bytes 00bb1180 sp 8c00b39c ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+867-T15103D-50-PENPEN                round-1               tr 4+ fam d2 h3 ext 2286684 slot 8c010278 load 8c0101b6 call 8c0101c2 begin 8c23e460 bytes 00c01ba0 sp 8c00f3b8 ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+871-T15105N-PENPEN-TRIICELON         round-1               tr 4+ fam d2 h3 ext 2287804 slot 8c010278 load 8c0101b6 call 8c0101c2 begin 8c23e8c0 bytes 00c01740 sp 8c00f3b8 ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+792-T9712N-NFL-BLITZ-2001            round-1               tr 1-3 fam d1 h1 ext 1955320 slot 8c1154d4 load 8c11542a call 8c115432 begin 8c493fe0 bytes 00b6c020 sp 8c00f38c ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+1018-T22901D-50-ROADSTERS            needs-restart-row     tr 4+ fam d2 h3 ext  840576 slot 8c0156b8 load 8c0155f8 call 8c015604 begin 8cbd0020 bytes 0042ffe0 sp 8c00f2e0 ip-window site=True seeds 4/6 d1 ref[] route 1 table-first True
+1019-T22901N-ROADSTERS-RC7           needs-restart-row     tr 4+ fam d2 h3 ext  815104 slot 8c015538 load 8c015478 call 8c015484 begin 8cbc8620 bytes 004379e0 sp 8c00f2e8 ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+470-HDR-0187-FUSIGINODANZYON-FUURAIN needs-preclear        tr short fam d1 h1 ext 1941796 slot 8c010858 load 8c0107b6 call 8c0107c6 begin 8c3ed7c0 bytes 00c12840 sp 8c00f3cc ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+1017-MK-51010-RIPPIN-RIDERS          needs-restart-row-two tr 4+ fam d1 h0 ext 1395392 slot 8c081938 load 8c0818b2 call 8c0818bc begin 8c1eab20 bytes 00e154e0 sp 8c00f3d0 ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+1173-MK-5101050-SNOW-SURFERS         needs-restart-row-two tr 4+ fam d1 h0 ext 1396352 slot 8c081c78 load 8c081bf2 call 8c081bfc begin 8c1eaee0 bytes 00e15120 sp 8c00f3cc ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUA needs-restart-row-two tr 4+ fam d1 h0 ext 1004180 slot 8c04f2f0 load 8c04f21e call 8c04f220 begin 8c54fca0 bytes 00ab0360 sp 8c00f37c ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+169-6107174-COOL-BOARDERS-BURRRN     needs-restart-row-two tr 1-3 fam d2 h0 ext 1232256 slot 8c063298 load 8c063212 call 8c06321c begin 8c1c3ea0 bytes 00e3c160 sp 8c00f3cc ip-window site=True seeds 6/6 d1 ref[] route 1 table-first True
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-B needs-zero-tail-and-l tr 4+ fam d2 h3 ext 3843492 slot 8c141820 load 8c1417cc call 8c1417d4 begin 8c39a5c0 bytes 00c65a40 sp 8c00f330 ip-window site=True seeds 6/6 d1 ref[over_program] route -1 table-first False
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX needs-zero-tail-and-l tr 4+ fam d2 h3 ext 3886244 slot 8c147960 load 8c14790c call 8c147914 begin 8c3a4cc0 bytes 00c5b340 sp 8c00f330 ip-window site=True seeds 6/6 d1 ref[over_program] route -1 table-first False
+1399-T13002D-VIGILANTE-8-SECOND-OFFE needs-zero-tail-and-t tr 4+ fam d2 h3 ext 3531172 slot 8c05bbf4 load 8c05bac8 call 8c05baca begin 8c34e1c0 bytes 00cade40 sp 8cffff8c top-window site=True seeds 6/6 d1 ref[over_program] route 1 table-first True
+1400-T13002N-VIGILANTE-8-SECOND-OFFE needs-zero-tail-and-t tr 4+ fam d2 h3 ext 3530372 slot 8c05bbf4 load 8c05bac8 call 8c05baca begin 8c34dea0 bytes 00cae160 sp 8cffff90 top-window site=True seeds 4/6 d1 ref[over_program] route 1 table-first True
+1232-T13010D-05-STAR-WARS-DEMOLITION needs-zero-tail-and-t tr 4+ fam d1 h0 ext 3812260 slot None load None call 8c0c088c begin 8c392bc0 bytes 00c69440 sp 8cffff78 top-window site=None seeds 4/6 d1 ref[over_program] route 1 table-first True
+1233-T23003N-STAR-WARS-DEMOLITION    needs-zero-tail-and-t tr 4+ fam d1 h0 ext 3813220 slot None load None call 8c0c0c2c begin 8c392f80 bytes 00c69080 sp 8cffff78 top-window site=None seeds 5/6 d1 ref[over_program] route 1 table-first True
+
+== 5. The six whose pool begins inside the file (zero_tail.py)
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX   pool file-offset 38a5c0; zeros before pool: 2221072; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX     pool file-offset 394cc0; zeros before pool: 2221072; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE  pool file-offset 33e1c0; zeros before pool: 2316736; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE  pool file-offset 33dea0; zeros before pool: 2316736; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+1232-T13010D-05-STAR-WARS-DEMOLITION     pool file-offset 382bc0; zeros before pool: 2778552; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+1233-T23003N-STAR-WARS-DEMOLITION        pool file-offset 382f80; zeros before pool: 2778680; nonzero at tail offsets ['0x1ffe0', '0x1ffe1', '0x1ffe2', '0x1ffe3'] (from file end: ['0x4', '0x3', '0x2', '0x1']); word addeadde
+
+== 6. The four two-call programs: the function holding each call, and what names it (callers.py)
+1017-MK-51010-RIPPIN-RIDERS [{"load": "8c0818b2", "call": "8c0818bc", "function": "8c081880", "back": 50, "words": ["8c05cf48"], "branches": []}, {"load": "8c0819e8", "call": "8c0819f2", "function": "8c0819c6", "back": 34, "words": ["8c05d4f0"], "branches": []}]
+1173-MK-5101050-SNOW-SURFERS [{"load": "8c081bf2", "call": "8c081bfc", "function": "8c081bc0", "back": 50, "words": ["8c05d310"], "branches": []}, {"load": "8c081d28", "call": "8c081d32", "function": "8c081d06", "back": 34, "words": ["8c05d7b0"], "branches": []}]
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD [{"load": "8c04f21e", "call": "8c04f220", "function": "8c04f1d0", "back": 78, "words": [], "branches": []}, {"load": "8c04f3ce", "call": "8c04f3d0", "function": "8c04f39c", "back": 50, "words": ["8c067e08"], "branches": []}]
+169-6107174-COOL-BOARDERS-BURRRN [{"load": "8c063212", "call": "8c06321c", "function": "8c0631e0", "back": 50, "words": ["8c048468"], "branches": []}, {"load": "8c063348", "call": "8c063352", "function": "8c063326", "back": 34, "words": ["8c04898c"], "branches": []}]
+
+== 7. The second start-up routine against the reader's 26-instruction restart template (routine.py)
+1018-T22901D-50-ROADSTERS 8c01565c differs from the template at 25 of 26 positions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25]
+1019-T22901N-ROADSTERS-RC7 8c0154dc differs from the template at 25 of 26 positions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25]
+1017-MK-51010-RIPPIN-RIDERS 8c0819c6 differs from the template at 9 of 26 positions: [2, 3, 17, 19, 20, 22, 23, 24, 25]
+1173-MK-5101050-SNOW-SURFERS 8c081d06 differs from the template at 9 of 26 positions: [2, 3, 17, 19, 20, 22, 23, 24, 25]
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD 8c04f39c differs from the template at 25 of 26 positions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+169-6107174-COOL-BOARDERS-BURRRN 8c063326 differs from the template at 9 of 26 positions: [2, 3, 17, 19, 20, 22, 23, 24, 25]
+
+== 8. Roadsters: what names the second routine, and what loads that word (callers2.py, loads.py)
+1018-T22901D-50-ROADSTERS 8c015670 words ['8c015bec'] branches []
+1019-T22901N-ROADSTERS-RC7 8c0154f0 words ['8c015a4c'] branches []
+1018-T22901D-50-ROADSTERS 8c015bec [('8c015b62', 13)]
+1019-T22901N-ROADSTERS-RC7 8c015a4c [('8c0159e2', 14)]
+
+== 9. What the initializer itself writes into the reader's stage window, the eight candidates (initw.py)
+   (per program: the pool; then at the initializer's entry and at its return: address, steps, the window's
+    write range so far, the stack pointer. ffffffff-00000000 is no write.)
+1284-T17703D-50-SUZUKI-ALSTARE pool 8c23f500 8d000000 [('8c0f4dbc', 6302905, ['ffffffff', '00000000'], '8c00f3e0'), ('8c0aa8c4', 6302990, ['ffffffff', '00000000'], '8c00f3e0')]
+1285-T17703N-SUZUKI-ALSTARE-EX pool 8c23f3e0 8d000000 [('8c0f4fa4', 6303385, ['ffffffff', '00000000'], '8c00f3e0'), ('8c0aaaa4', 6303470, ['ffffffff', '00000000'], '8c00f3e0')]
+571-T-9702D-50-HYDRO-THUNDER pool 8c3f32e0 8d000000 [('8c1bf89c', 12810228, ['ffffffff', '00000000'], '8c00f32c'), ('8c09643e', 12810313, ['ffffffff', '00000000'], '8c00f32c')]
+752-17701N-MONACO-GRAND-PRIX pool 8c44eda0 8d000000 [('8c1150a4', 15280105, ['ffffffff', '00000000'], '8c00b39c'), ('8c0cd7a6', 15280190, ['ffffffff', '00000000'], '8c00b39c')]
+950-17701D-MONACO-GRAND-PRIX-R pool 8c44ee80 8d000000 [('8c115184', 15280428, ['ffffffff', '00000000'], '8c00b39c'), ('8c0cd886', 15280513, ['ffffffff', '00000000'], '8c00b39c')]
+867-T15103D-50-PENPEN pool 8c23e460 8ce40000 [('8c09efc8', 3430396, ['ffffffff', '00000000'], '8c00f3b8'), ('8c0101c6', 3430481, ['ffffffff', '00000000'], '8c00f3b8')]
+871-T15105N-PENPEN-TRIICELON pool 8c23e8c0 8ce40000 [('8c09f428', 3430081, ['ffffffff', '00000000'], '8c00f3b8'), ('8c0101c6', 3430166, ['ffffffff', '00000000'], '8c00f3b8')]
+792-T9712N-NFL-BLITZ-2001 pool 8c493fe0 8d000000 [('8c04c648', 4378065, ['ffffffff', '00000000'], '8c00f38c'), ('8c115436', 4378172, ['ffffffff', '00000000'], '8c00f38c')]
+
+== 10. The low reader area [0C004000, 0C008000): writes before the first start-up call (model-low21.jsonl),
+    and for the eight candidates to 60 million steps, writes after it and entries to the initializer (model-low8-long.jsonl)
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN first entry at step 6302905   low reader area no write  stage window no write  stack floor 0c00f3b0
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING   first entry at step 6303385   low reader area no write  stage window no write  stack floor 0c00f3b0
+  571-T-9702D-50-HYDRO-THUNDER                 first entry at step 12810228  low reader area no write  stage window no write  stack floor 0c00f318
+  752-17701N-MONACO-GRAND-PRIX                 first entry at step 15280105  low reader area 0c0073e0-0c0073e4  stage window no write  stack floor 0c0073e0
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI first entry at step 15280428  low reader area 0c007370-0c0073e4  stage window no write  stack floor 0c007370
+  867-T15103D-50-PENPEN                        first entry at step 3430396   low reader area no write  stage window no write  stack floor 0c00f36c
+  871-T15105N-PENPEN-TRIICELON                 first entry at step 3430081   low reader area no write  stage window no write  stack floor 0c00f398
+  792-T9712N-NFL-BLITZ-2001                    first entry at step 4378065   low reader area no write  stage window no write  stack floor 0c00f364
+  470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGA first entry at step 8919293   low reader area no write  stage window 0ce00000-0cff0000  stack floor 0c00f3a8
+  1018-T22901D-50-ROADSTERS                    not reached in 20000000 steps
+  1019-T22901N-ROADSTERS-RC7                   not reached in 20000000 steps
+  1017-MK-51010-RIPPIN-RIDERS                  first entry at step 1790304   low reader area no write  stage window no write  stack floor 0c00f3a8
+  1173-MK-5101050-SNOW-SURFERS                 first entry at step 1790308   low reader area no write  stage window no write  stack floor 0c00f3a4
+  1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD        first entry at step 7248853   low reader area no write  stage window no write  stack floor 0c00f354
+  169-6107174-COOL-BOARDERS-BURRRN             first entry at step 2785239   low reader area no write  stage window no write  stack floor 0c00f3b0
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      first entry at step 2649123   low reader area no write  stage window no write  stack floor 0c00f3b0
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      first entry at step 2649123   low reader area no write  stage window no write  stack floor 0c00f3b0
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       first entry at step 2737404   low reader area no write  stage window no write  stack floor 0c00f330
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         first entry at step 2737402   low reader area no write  stage window no write  stack floor 0c00f330
+  1232-T13010D-05-STAR-WARS-DEMOLITION         first entry at step 4391477   low reader area no write  stage window no write  stack floor 0c00f3ac
+  1233-T23003N-STAR-WARS-DEMOLITION            first entry at step 4391605   low reader area no write  stage window no write  stack floor 0c00f3ac
+
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING   entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  571-T-9702D-50-HYDRO-THUNDER                 entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  752-17701N-MONACO-GRAND-PRIX                 entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI entries to the initializer 1; low reader area after the first no write; ran 60000001 steps (step limit)
+  867-T15103D-50-PENPEN                        entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  871-T15105N-PENPEN-TRIICELON                 entries to the initializer 1; low reader area after the first no write; ran 60000000 steps (step limit)
+  792-T9712N-NFL-BLITZ-2001                    entries to the initializer 1; low reader area after the first no write; ran 60000001 steps (step limit)
+
+== 11. The eight candidates and the two controls under seeds 1 to 6 for the unknown inputs (seedw.py,
+    model-seedw.jsonl): at the first entry to the initializer, against the row (a control: against the base
+    run, which equals K-UI's proof), and the write ranges so far
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING   reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  571-T-9702D-50-HYDRO-THUNDER                 reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  752-17701N-MONACO-GRAND-PRIX                 reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: 0c0073e0-0c0073e4
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: 0c007370-0c0073e4
+  867-T15103D-50-PENPEN                        reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  871-T15105N-PENPEN-TRIICELON                 reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  792-T9712N-NFL-BLITZ-2001                    reached 6 of 6; pool, caller and stack equal the row: True; stage window: no write; low reader area: no write
+  951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMU reached 6 of 6; pool, caller and stack equal the base run (control): True; stage window: no write; low reader area: 0c00736c-0c0073e0
+  651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH- reached 6 of 6; pool, caller and stack equal the base run (control): True; stage window: no write; low reader area: no write
+
+== 12. Every program whose start-up writes the low reader area before the first start-up call (lowall.py)
+  1026-9D-0800-50-RUSH-2049                    low reader area 0c004000-0c008000  stack at the call 8c00f3b8  stack floor 0c00f390
+  1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049      low reader area 0c004000-0c008000  stack at the call 8c00f3c0  stack floor 0c00f398
+  1068-T-9707N-RUSH-2049                       low reader area 0c004000-0c008000  stack at the call 8c00f3c0  stack floor 0c00f398
+  752-17701N-MONACO-GRAND-PRIX                 low reader area 0c0073e0-0c0073e4  stack at the call 8c00b39c  stack floor 0c0073e0
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI low reader area 0c007370-0c0073e4  stack at the call 8c00b39c  stack floor 0c007370
+  951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMU low reader area 0c00736c-0c0073e0  stack at the call 8c00b3b0  stack floor 0c00736c
+  programs that write it: 6 of the 354 the model took to the call
+
+== 13. The three Monaco programs between the first low-area write and the start-up call (order.py):
+    951 is Monaco On-Line, the control the console showed fixed by the hook put-back on 5 December
+951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMU first low write at step 5112034 sp 8c0073dc | the call at step 5119756 sp 8c00b3b0
+   firmware calls before the write: 0 | from the write to the call: 4 by vector {'b8': 4}
+   flash calls (r7 function, r4, r5, r6): [('00000000', '00000002', '8c007370', '00000010'), ('00000001', '00000000', '8c47abd0', '00000040'), ('00000003', '00000000', '8c1f96bd', '0000000b'), ('00000002', '00000000', '8c47abd0', '00000012')]
+   disc and misc calls (r6, r7): []
+752-17701N-MONACO-GRAND-PRIX                 first low write at step 15274211 sp 8c0073e0 | the call at step 15280105 sp 8c00b39c
+   firmware calls before the write: 0 | from the write to the call: 0 by vector {}
+   flash calls (r7 function, r4, r5, r6): []
+   disc and misc calls (r6, r7): []
+950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI first low write at step 15274202 sp 8c0073e0 | the call at step 15280428 sp 8c00b39c
+   firmware calls before the write: 0 | from the write to the call: 4 by vector {'b8': 4}
+   flash calls (r7 function, r4, r5, r6): [('00000000', '00000002', '8c007374', '00000010'), ('00000001', '00000000', '8c42e28c', '00000040'), ('00000003', '00000000', '8c1528f5', '0000000b'), ('00000002', '00000000', '8c42e28c', '00000012')]
+   disc and misc calls (r6, r7): []
+
+== 14. The eight candidates: every static way into the initializer that the program's bytes show (entries.py)
+1284-T17703D-50-SUZUKI-ALSTARE initializer 8c0f4dbc | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+1285-T17703N-SUZUKI-ALSTARE-EX initializer 8c0f4fa4 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+571-T-9702D-50-HYDRO-THUNDER   initializer 8c1bf89c | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+752-17701N-MONACO-GRAND-PRIX   initializer 8c1150a4 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+950-17701D-MONACO-GRAND-PRIX-R initializer 8c115184 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+867-T15103D-50-PENPEN          initializer 8c09efc8 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+871-T15105N-PENPEN-TRIICELON   initializer 8c09f428 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+792-T9712N-NFL-BLITZ-2001      initializer 8c04c648 | words holding its address 1 (the slot only) | long loads of them 1 (the row's load only) | bra or bsr to its entry 0 | bt or bf to its entry 0
+
+== 15. The eight candidates: what they ask of their pool in the model's reach, 60 million steps (alloc8.py).
+    The programs wait for hardware the model lacks before they ask for much, so this is no measure of play.
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN pool 14420736 | allocate entries    10, release entries     4 | sizes' sum     37700 ( 0.3% of the pool) | largest    32772 ( 0.2%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING   pool 14421024 | allocate entries    10, release entries     4 | sizes' sum     37700 ( 0.3% of the pool) | largest    32772 ( 0.2%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  571-T-9702D-50-HYDRO-THUNDER                 pool 12635424 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  752-17701N-MONACO-GRAND-PRIX                 pool 12259936 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI pool 12259712 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000001 steps (step limit)
+  867-T15103D-50-PENPEN                        pool 12589984 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  871-T15105N-PENPEN-TRIICELON                 pool 12588864 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000000 steps (step limit)
+  792-T9712N-NFL-BLITZ-2001                    pool 11976736 | allocate entries     0, release entries     1 | sizes' sum         0 ( 0.0% of the pool) | largest        0 ( 0.0%) | sum and lease fit: True | ran 60000001 steps (step limit)
+
+== 16. The start order: is the SDK interrupt table set up before the start-up heap call? (start_order.py,
+    route_at_call.c, start_tab.py). The stage binds its SCI route at that call; route 1 is admitted, -1 refused.
+programs 426; the model reached the start-up call in 354; K-UI admits (a record and no pool refusal, rows asked) 168, of them reached 160
+VBR at the call: {'8c00f400': 354}
+table set up before the call | route result at the call | K-UI admits | programs
+   True  |  1 | True  | 159
+   True  |  1 | False | 153
+   True  | -1 | False | 33
+   False | -1 | True  | 1
+   False | -1 | False | 8
+programs whose table is not set up before the call (every one has route -1):
+   1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING      call at step   6302905, table first written at step   6320450; K-UI admits False
+   1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING         call at step   6303385, table first written at step   6320924; K-UI admits False
+   1370-MK-5109505-UEFA-DREAM-SOCCER                  call at step   2411161, table first written at step   2430478; K-UI admits False
+   1446-T36811D-05-WWTBAM                             call at step   1799574, table first written at step   1822533; K-UI admits False
+   206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX             call at step   2737404, table first written at step   2752236; K-UI admits False
+   207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX               call at step   2737402, table first written at step   2755399; K-UI admits False
+   425-17706D-50-F1-RACING-CHAMPIONSHIP               call at step   5488079, table first written at step   5490486; K-UI admits True
+   946-T36811D-05-WWTBAM                              call at step  14907014, table first written at step  14929973; K-UI admits False
+   987-T15002M-REDLINE-RACER                          call at step   6361414, table first written at step   6379084; K-UI admits False
+admitted by K-UI with a route result other than 1:
+   425-17706D-50-F1-RACING-CHAMPIONSHIP  route -1
+set up before the call and written again within the steps after it (the model waits for hardware early): 0
+console results of 9 December with the CD music reader (round 3), against this check:
+   651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999   console: played                                         model: route  1, table before the call True
+   432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST       console: played                                         model: route  1, table before the call True
+   765-T1404N-MS-PAC-MAN-MAZE-MADNESS                 console: played                                         model: route  1, table before the call True
+   1077-MK-5108150-SEGA-EXTREME-SPORTS                console: played                                         model: route  1, table before the call True
+   422-T22903D-50-EOS                                 console: played                                         model: route  1, table before the call True
+   1079-MK-5105350-SEGAGT                             console: played                                         model: route  1, table before the call True
+   1195-T41401D-50-SOUL-FIGHTER                       console: played                                         model: route  1, table before the call True
+   629-T22902D-50-KAO-THE-KANGAROO                    console: played                                         model: route  1, table before the call True
+   425-17706D-50-F1-RACING-CHAMPIONSHIP               console: stopped at the route bind, phase 0xA detail 7  model: route -1, table before the call False
+the 21 rows:
+   1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING  needs-late-route-bind                route -1  table before the call False (table step   6320450, call step   6302905)
+   1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING     needs-late-route-bind                route -1  table before the call False (table step   6320924, call step   6303385)
+   571-T-9702D-50-HYDRO-THUNDER                   round-1                              route  1  table before the call True  (table step  12806190, call step  12810228)
+   752-17701N-MONACO-GRAND-PRIX                   round-1                              route  1  table before the call True  (table step  15276065, call step  15280105)
+   950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION round-1                              route  1  table before the call True  (table step  15276388, call step  15280428)
+   867-T15103D-50-PENPEN                          round-1                              route  1  table before the call True  (table step   3426361, call step   3430396)
+   871-T15105N-PENPEN-TRIICELON                   round-1                              route  1  table before the call True  (table step   3426046, call step   3430081)
+   792-T9712N-NFL-BLITZ-2001                      round-1                              route  1  table before the call True  (table step   4373941, call step   4378065)
+   1018-T22901D-50-ROADSTERS                      needs-restart-row                    route  1  table before the call True  (table step  57417020, call step  57421060)
+   1019-T22901N-ROADSTERS-RC7                     needs-restart-row                    route  1  table before the call True  (table step  57388215, call step  57392255)
+   470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAID needs-preclear                       route  1  table before the call True  (table step   5552632, call step   8919293)
+   1017-MK-51010-RIPPIN-RIDERS                    needs-restart-row-two-slots          route  1  table before the call True  (table step   1786174, call step   1790304)
+   1173-MK-5101050-SNOW-SURFERS                   needs-restart-row-two-slots          route  1  table before the call True  (table step   1786178, call step   1790308)
+   1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD          needs-restart-row-two-slots          route  1  table before the call True  (table step   7244718, call step   7248853)
+   169-6107174-COOL-BOARDERS-BURRRN               needs-restart-row-two-slots          route  1  table before the call True  (table step   2781221, call step   2785239)
+   206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX         needs-zero-tail-and-late-route-bind  route -1  table before the call False (table step   2752236, call step   2737404)
+   207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX           needs-zero-tail-and-late-route-bind  route -1  table before the call False (table step   2755399, call step   2737402)
+   1399-T13002D-VIGILANTE-8-SECOND-OFFENSE        needs-zero-tail-and-top-stack        route  1  table before the call True  (table step   2636957, call step   2649123)
+   1400-T13002N-VIGILANTE-8-SECOND-OFFENSE        needs-zero-tail-and-top-stack        route  1  table before the call True  (table step   2636957, call step   2649123)
+   1232-T13010D-05-STAR-WARS-DEMOLITION           needs-zero-tail-and-top-stack        route  1  table before the call True  (table step   4379221, call step   4391477)
+   1233-T23003N-STAR-WARS-DEMOLITION              needs-zero-tail-and-top-stack        route  1  table before the call True  (table step   4379349, call step   4391605)
+
+== 17. At the start-up call, on the model's memory: the installed stage's lease transaction (its reports 4 to 6)
+    and its live comparisons before it patches (reports 3 and 9). The controls 951 and 651 play on the console
+    today. (lease_tab.py, lease_at_return.c, proto/stage_replay.c)
+program | pool | allocate calls (model steps) | stage-window writes to the end of the calls | lease | the 11 lease checks | the 5 live comparisons
+951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULA | 8c493d40+00b6c2c0 | [53, 48, 58] | none | 8c493d40-8c4dad60 | 11 of 11 | 5 of 5
+651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-19 | 8caad220+00552de0 | [53, 48, 58] | none | 8caad220-8caf4240 | 11 of 11 | no record in REC
+571-T-9702D-50-HYDRO-THUNDER                   | 8c3f32e0+00c0cd20 | [53, 48, 58] | none | 8c3f32e0-8c43a300 | 11 of 11 | 5 of 5
+752-17701N-MONACO-GRAND-PRIX                   | 8c44eda0+00bb1260 | [53, 48, 58] | none | 8c44eda0-8c495dc0 | 11 of 11 | 5 of 5
+950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION | 8c44ee80+00bb1180 | [53, 48, 58] | none | 8c44ee80-8c495ea0 | 11 of 11 | 5 of 5
+867-T15103D-50-PENPEN                          | 8c23e460+00c01ba0 | [53, 48, 58] | none | 8c23e460-8c285480 | 11 of 11 | 5 of 5
+871-T15105N-PENPEN-TRIICELON                   | 8c23e8c0+00c01740 | [53, 48, 58] | none | 8c23e8c0-8c2858e0 | 11 of 11 | 5 of 5
+792-T9712N-NFL-BLITZ-2001                      | 8c493fe0+00b6c020 | [53, 48, 58] | none | 8c493fe0-8c4db000 | 11 of 11 | 5 of 5
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING  | 8c23f500+00dc0b00 | [53, 48, 58] | none | 8c23f500-8c286520 | 11 of 11 | no record in REC
+1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING     | 8c23f3e0+00dc0c20 | [53, 48, 58] | none | 8c23f3e0-8c286400 | 11 of 11 | no record in REC
+control of the tools, on 951: pool size 32 bytes short -> bottom_fresh False; one changed byte in the allocator's code -> heap_code False
+
+== 18. What the model could not work out before the start-up call: the two controls and the eight candidates
+    (fptab.py; model-base.jsonl and model-seedw.jsonl), then the count over all the programs (fpall.py).
+    A marked value is one the model does not know: a hardware read, firmware state, a floating-point result.
+    A store through a marked address is one whose place the model does not know.
+  951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+     base run: hardware reads 4; firmware calls 4 (flash bytes marked 72); branches on a marked T 6; SR 600000f1
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 5 to 154; stores through a marked address at most 44 (first at 8c1cba44), into RAM at most 0; store-queue flushes into RAM at most 0
+  651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999
+     base run: hardware reads 3; firmware calls 0 (flash bytes marked 0); branches on a marked T 0; SR 600000f1
+       floating point: loads 0, stores 2, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 0 to 0; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  571-T-9702D-50-HYDRO-THUNDER
+     base run: hardware reads 3; firmware calls 0 (flash bytes marked 0); branches on a marked T 73728; SR 600000f1
+       floating point: loads 139269, stores 65539, register moves 172032, arithmetic 106496, conversions 32768, compares 24576 (16384 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 70272 to 71409; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  752-17701N-MONACO-GRAND-PRIX
+     base run: hardware reads 4; firmware calls 0 (flash bytes marked 0); branches on a marked T 1; SR 600000f0
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 1 to 1; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+     base run: hardware reads 4; firmware calls 4 (flash bytes marked 72); branches on a marked T 5; SR 600000f0
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 4 to 5; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  867-T15103D-50-PENPEN
+     base run: hardware reads 7; firmware calls 10 (flash bytes marked 76); branches on a marked T 17; SR 600000f1
+       floating point: loads 4, stores 28, register moves 8, arithmetic 1, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 12 to 16; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  871-T15105N-PENPEN-TRIICELON
+     base run: hardware reads 7; firmware calls 6 (flash bytes marked 4); branches on a marked T 13; SR 600000f1
+       floating point: loads 5, stores 28, register moves 8, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 11 to 13; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  792-T9712N-NFL-BLITZ-2001
+     base run: hardware reads 6; firmware calls 2 (flash bytes marked 0); branches on a marked T 6; SR 600000f1
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 7 to 118; stores through a marked address at most 42 (first at 8c0570d4), into RAM at most 0; store-queue flushes into RAM at most 0
+  1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING
+     base run: hardware reads 1; firmware calls 0 (flash bytes marked 0); branches on a marked T 0; SR 700000f1
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 0 to 0; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING
+     base run: hardware reads 1; firmware calls 0 (flash bytes marked 0); branches on a marked T 0; SR 700000f1
+       floating point: loads 0, stores 0, register moves 0, arithmetic 0, conversions 0, compares 0 (0 marked)
+       stores through a marked address 0 (0 into RAM); store-queue flushes 0 (0 into RAM)
+     seeds 1 to 6 (6 reached): branches on a marked T 0 to 0; stores through a marked address at most 0 (first at none), into RAM at most 0; store-queue flushes into RAM at most 0
+  all programs, base run: reached 354; with a store through a marked address before the call 61, into RAM 0;
+     with a store-queue flush before the call 0, into RAM 0; with flash bytes marked 63
+     of the 21 rows among those with a store through a marked address: 470 (needs-preclear): 2, into RAM 0
+
+== 19. Reach: what K-UI's builder still lacks for each program without a record, once round 1's rows are in
+    (recount.py; the corpus run with the rows asked, rows.json, model-base.jsonl, start-order.jsonl)
+programs 426; with a record once round 1's rows are in: 221; without: 205
+round 1's rows among the records: 571, 752, 792, 867, 871, 950
+without a record and lacking only the start-up call's proof: 13
+   1018-T22901D-50-ROADSTERS                          needs-restart-row                    tracks 4+    model pool 8cbd0020+0042ffe0; K-UI's pool refusals from it: none
+   1019-T22901N-ROADSTERS-RC7                         needs-restart-row                    tracks 4+    model pool 8cbc8620+004379e0; K-UI's pool refusals from it: none
+   1232-T13010D-05-STAR-WARS-DEMOLITION               needs-zero-tail-and-top-stack        tracks 4+    model pool 8c392bc0+00c69440; K-UI's pool refusals from it: over the program
+   1233-T23003N-STAR-WARS-DEMOLITION                  needs-zero-tail-and-top-stack        tracks 4+    model pool 8c392f80+00c69080; K-UI's pool refusals from it: over the program
+   1282-T17721D-50-SURF-ROCKET-RACERS                 not one of the 21                    tracks 1-3   model pool 8cfa6940+000596c0; K-UI's pool refusals from it: quarter rule
+   1283-T40216N-SURF-ROCKET-RACERS                    not one of the 21                    tracks 1-3   model pool 8cfa68c0+00059740; K-UI's pool refusals from it: quarter rule
+   1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING      needs-late-route-bind                tracks 4+    model pool 8c23f500+00dc0b00; K-UI's pool refusals from it: none
+   1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING         needs-late-route-bind                tracks 4+    model pool 8c23f3e0+00dc0c20; K-UI's pool refusals from it: none
+   1399-T13002D-VIGILANTE-8-SECOND-OFFENSE            needs-zero-tail-and-top-stack        tracks 4+    model pool 8c34e1c0+00cade40; K-UI's pool refusals from it: over the program
+   1400-T13002N-VIGILANTE-8-SECOND-OFFENSE            needs-zero-tail-and-top-stack        tracks 4+    model pool 8c34dea0+00cae160; K-UI's pool refusals from it: over the program
+   206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX             needs-zero-tail-and-late-route-bind  tracks 4+    model pool 8c39a5c0+00c65a40; K-UI's pool refusals from it: over the program
+   207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX               needs-zero-tail-and-late-route-bind  tracks 4+    model pool 8c3a4cc0+00c5b340; K-UI's pool refusals from it: over the program
+   470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-O needs-preclear                       tracks short model pool 8c3ed7c0+00c12840; K-UI's pool refusals from it: none
+the 21's others without a record: 4
+   1017-MK-51010-RIPPIN-RIDERS                        needs-restart-row-two-slots          tracks 4+    lacks: heap scan (-2)
+   1173-MK-5101050-SNOW-SURFERS                       needs-restart-row-two-slots          tracks 4+    lacks: heap scan (-2)
+   1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD              needs-restart-row-two-slots          tracks 4+    lacks: heap scan (-2)
+   169-6107174-COOL-BOARDERS-BURRRN                   needs-restart-row-two-slots          tracks 1-3   lacks: heap scan (-2)
+without a record and lacking the call's proof and at least one other gate: 40; by tracks: 1-3 10, 4+ 18, short 12
+   tracks 1-3     5  call + layout
+   tracks 1-3     3  call + exit
+   tracks 1-3     2  driver + call + layout + exit
+   tracks 4+      8  call + layout
+   tracks 4+      5  driver + sci + call + layout + exit
+   tracks 4+      2  call + exit
+   tracks 4+      2  extent + call + layout + exit
+   tracks 4+      1  driver + call + layout + exit
+   tracks short   6  call + layout
+   tracks short   2  call + exit
+   tracks short   2  driver + call + layout + exit
+   tracks short   2  driver + sci + call + layout + exit
+of them, the programs with 4 or more tracks (the model's first start-up call; the stage's route result there):
+   1398-T36501M-VIGILANTE8-SECOND-BATTLE              lacks: call + exit                            call reached, route 1
+   457-T-45003D50-VIVA-ROCK-VEGAS                     lacks: call + exit                            call reached, route 1
+   1395-T-8110D-50-VANISHING-POINT                    lacks: call + layout                          call reached, route 1
+   1396-T-8110N-VANISHING-POINT                       lacks: call + layout                          call reached, route 1
+   1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62          lacks: call + layout                          call not reached
+   663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS          lacks: call + layout                          call reached, route 1
+   715-T2204M-MARIONETTE-HANDLER2                     lacks: call + layout                          call reached, route 1
+   962-T8107D-50-REVOLT                               lacks: call + layout                          call reached, route 1
+   963-T-8101M-RE-VOLT                                lacks: call + layout                          call reached, route 1
+   964-T-8109N-RE-VOLT                                lacks: call + layout                          call reached, route 1
+   156-T16603M-CLEOPATRA-FORTUNE                      lacks: driver + call + layout + exit          call reached, route 1
+   032-T9502M-AIRFORCE-DELTA                          lacks: driver + sci + call + layout + exit    call reached, route -1
+   033-T9501N-AIRFORCE-DELTA                          lacks: driver + sci + call + layout + exit    call reached, route -1
+   220-T9501N-50-DEADLY-SKIES                         lacks: driver + sci + call + layout + exit    call reached, route -1
+   573-T-9702N-HYDRO-THUNDER                          lacks: driver + sci + call + layout + exit    call reached, route -1
+   987-T15002M-REDLINE-RACER                          lacks: driver + sci + call + layout + exit    call reached, route -1
+   007-T-9706D-50-4WHEELTHUNDER                       lacks: extent + call + layout + exit          call reached, route 1
+   008-T-9708N-4WHEELTHUNDER                          lacks: extent + call + layout + exit          call reached, route 1

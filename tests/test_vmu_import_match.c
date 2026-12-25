@@ -261,7 +261,68 @@ static void known_games_absent_from_library(void) {
     assert(for_entry(0)->reasons&KUI_VMU_IMPORT_MATCH_CONFLICT);
     assert(!(for_entry(0)->reasons&KUI_VMU_IMPORT_MATCH_KNOWN_MISSING));
 }
+static void backup_labels(void) {
+    /* The left column covers both the original 12-byte VMU name and the
+     * corresponding sanitized backup stem when only the SD name remains. */
+    static const struct {const char *name,*short_text,*long_text,*want;} cases[]={
+        {"ZOMBIE_U_001","","","Zombie Revenge"},
+        {"ZOMBIE_U_SYS","","","Zombie Revenge"},
+        {"S.ARCADIA001","","","Skies of Arcadia"},
+        {"S_ARCADIA002","","","Skies of Arcadia"},
+        {"ARCADIA_E001","","","Skies of Arcadia"},
+        {"ARCADIA__001","","","Skies of Arcadia"},
+        {"S.ARCADIAD03","","","Skies of Arcadia"},
+        {"TOY_COMM.001","","","Toy Commander"},
+        {"TOY_COMM_001","","","Toy Commander"},
+        {"TOY_COMM_AAA","","","Toy Commander"},
+        {"TOY_COMM____","","","Toy Commander"},
+        {"ICONDATA_VMS","Dream Key","","VMU icon"},
+        {"MAXPOOL2.SYS","","","Maximum Pool"},
+        {"MAXPOOL2_SYS","","","Maximum Pool"},
+        {"BANGBANG_SYS","","","Bang! Gunship Elite"},
+        {"PW_BOOKMARKS","","","SEGA Dreamcast Browser"},
+        {"OTHER","","MaximumPool Prefs","Maximum Pool"},
+        {"OTHER","","FROGGER2 SWAMPYS REVENGE        ","Frogger 2"},
+        {"OTHER","Frogger 2","Swampy's Revenge","Frogger 2"},
+        {"OTHER","","  \x8a\xfb\x91\xbe\x95\xbd" "GOLD  ","Kitahei Gold"},
+        {"OTHER","","\x93\x4f\xe4\xdd\x96\xc6\x8b\x96\x8a\x46\x93\x60","Tetsuman Menkyokaiden"},
+        {"OTHER","\x83\x6f\x81\x5b\x83\x60\x83\x83\x83\x52\x83\x62\x83\x76\x82\x51","","Virtua Cop 2"},
+        {"OTHER","","\x83\x6f\x81\x5b\x83\x60\x83\x83\x83\x52\x83\x62\x83\x76" "2","Virtua Cop 2"},
+        {"OTHER","","\x83\x5a\x81\x5b\x83\x75","\x83\x5a\x81\x5b\x83\x75"},
+        /* Incomplete names, near-matches and contradictory evidence. */
+        {"S_ARCADIA00","","","S_ARCADIA00"},
+        {"S_ARCADIA0O1","","","S_ARCADIA0O1"},
+        {"ZOMBIE_U_00X","","","ZOMBIE_U_00X"},
+        {"ZOMBIE_U_001","SAVE","Skies of Arcadia","ZOMBIE_U_001"},
+        {"TOY_COMM_001","","MaximumPool Prefs","TOY_COMM_001"},
+        {"OTHER","Frogger 2","Kitahei Gold","OTHER"},
+        {"OTHER","","FROGGER 22","FROGGER 22"},
+        {"OTHER","","\x8a\xfb\x91\xbe\x95\xbd" "GOLD2","\x8a\xfb\x91\xbe\x95\xbd" "GOLD2"}
+    };
+    for(unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);i++) {
+        struct kui_vmu_import_entry e={0};
+        assert(strlen(cases[i].name)<sizeof(e.name) && strlen(cases[i].short_text)<sizeof(e.short_description)
+               && strlen(cases[i].long_text)<sizeof(e.long_description));
+        strcpy(e.name,cases[i].name);
+        strcpy(e.short_description,cases[i].short_text);
+        strcpy(e.long_description,cases[i].long_text);
+        uint8_t copy[sizeof(e)];memcpy(copy,&e,sizeof(e));
+        const char *label=kui_vmu_import_save_label(&e);
+        assert(label && !strcmp(label,cases[i].want));
+        assert(!memcmp(copy,&e,sizeof(e)));
+    }
+    struct kui_vmu_import_entry bad={0};
+    memset(bad.name,'X',sizeof(bad.name));
+    assert(!kui_vmu_import_save_label(&bad) && !kui_vmu_import_save_label(NULL));
+    /* Reading the caption must leave the import wizard's assignment unknown. */
+    blank();game(0,"Zombie Revenge","T-0001N",1);add("ZOMBIE_U_001","","","");run(1u);
+    assert(!strcmp(kui_vmu_import_save_label(plan.entries),"Zombie Revenge"));
+    assert(for_entry(0)->state==KUI_VMU_IMPORT_MATCH_CHOOSE_GAME &&
+        !for_entry(0)->candidate_count && (for_entry(0)->reasons&KUI_VMU_IMPORT_MATCH_UNKNOWN));
+    puts("Backup labels: exact names, SD stems, Japanese captions, conflicts and wizard isolation passed");
+}
 int main(void) {
+    backup_labels();
     representative_metadata_inventory();
     separate_pso_sources_and_release_choice();
     truncated_long_and_case_punctuation();

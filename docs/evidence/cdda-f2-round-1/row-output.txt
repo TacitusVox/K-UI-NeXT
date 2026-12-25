@@ -1,0 +1,25 @@
+compiled row product          equals 5.1
+compiled row version          equals 5.1
+compiled row region           equals 5.1
+compiled row ip_crc32         equals 5.1
+compiled row launcher_bytes   equals 5.1
+compiled row launcher_sha256  equals 5.1
+compiled row target           equals 5.1
+compiled row target_bytes     equals 5.1
+compiled row target_sha256    equals 5.1
+owner's files product         ok
+owner's files version         ok
+owner's files region          ok
+owner's files bootfile        ok
+owner's files native_gd       ok
+owner's files ip_crc32        ok
+owner's files launcher_bytes  ok
+owner's files launcher_crc32  ok
+owner's files launcher_sha256 ok
+owner's files target_bytes    ok
+owner's files target_crc32    ok
+owner's files target_sha256   ok
+owner's files candidate       ok
+owner's files launcher        ok
+owner's files target          ok
+rows 1; all ok: True

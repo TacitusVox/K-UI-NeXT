@@ -1,0 +1,2 @@
+  File "<scratch>/wt-base/tests/test_games_native_witness.py", line 181, in main
+  File "<scratch>/wt-c3/tests/test_games_native_witness.py", line 200, in main

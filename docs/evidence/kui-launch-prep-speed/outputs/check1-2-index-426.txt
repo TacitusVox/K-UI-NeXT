@@ -1,0 +1,32 @@
+== route vmu0: index off (commit 2, frozen worktree d92673ce) vs on
+rows 426; differing rows 0
+first POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+repeat POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+index built on first launch: 425 of 426; entries median 149721 max 659450
+== route vmu0: index off vs on with the shadow
+rows 426; differing rows 0
+first POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+repeat POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+index built on first launch: 425 of 426; entries median 149721 max 659450
+shadow failures (cumulative, last row per process): max 0
+shadow summary lines (one per process):
+      1 scan-shadow: calls 4857 indexed 4857 failures 0
+      1 scan-shadow: calls 4830 indexed 4830 failures 0
+      1 scan-shadow: calls 4801 indexed 4801 failures 0
+      1 scan-shadow: calls 4605 indexed 4605 failures 0
+== route vmu1: index off (commit 2, frozen worktree d92673ce) vs on
+rows 426; differing rows 0
+first POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304
+repeat POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304
+index built on first launch: 425 of 426; entries median 149721 max 659450
+== route vmu1: index off vs on with the shadow
+rows 426; differing rows 0
+first POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304
+repeat POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304
+index built on first launch: 425 of 426; entries median 149721 max 659450
+shadow failures (cumulative, last row per process): max 0
+shadow summary lines (one per process):
+      1 scan-shadow: calls 3890 indexed 3890 failures 0
+      1 scan-shadow: calls 3863 indexed 3863 failures 0
+      1 scan-shadow: calls 3730 indexed 3730 failures 0
+      1 scan-shadow: calls 3664 indexed 3664 failures 0

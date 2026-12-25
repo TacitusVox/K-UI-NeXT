@@ -1,0 +1,12 @@
+66582b57129f59d711df4a61884cade29b56cc08
+HOST_CC="cc" sh tests/run_sci3_cdda.sh build/sci3-cdda-host
+-- CD music form (mode 66) --
+SAME 828 blocks, 814174 lines identical; 83 ended at the old engine's resume (D1-a) (256 seeds)
+      ok   13: a lost byte with the resume's conditions set is an overrun, and one reread delivers the block
+      ok   27: a failed hand-back latches port.fault, and nothing more is clocked on that claim
+      2 checks passed, 0 failures
+PASS  cdda-new own checks
+-- compile checks (6.4) --
+PASS  mode 66 without KUI_SCI3_SLICE: stops with "SCI3 in the CD music low reader needs KUI_SCI3_SLICE..."
+PASS  KUI_SCI3_SLICE with Toy mode 65: stops with "SCI3's CD music form is copied from Toy suite mode 66 only..."
+exit 0

@@ -1,0 +1,4 @@
+worktree be05b52800ec6f9bb4ec9bae0419556d490b0065, changes: 0; reader 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5
+$ python3 tools/check_native_test_vga.py build/cart-lease
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc=0

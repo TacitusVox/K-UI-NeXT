@@ -1,0 +1,21 @@
+# check 6: stage426.sh <worktree at e3690f64> <base reader source fb41effd> <reader source e3690f64, with the switch> <the new reader 005d600b1889> check6-stage426
+K tree e3690f642191 [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1]; module d48d8fda3af5; programs 426
+R tree fb41effd8238 [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1]
+R tree e3690f642191 [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1]
+records 186 stage answers the same 182 differ 4
+base stage replays 182 prototype stage replays 186
+prototype stage release_head true 186
+prototype stage coherence true 186
+prototype stage placed true 186
+  1232-T13010D-05-STAR-WARS-DEMOLITION 
+    base  {"extent": 3812260, "replay": false, "source": 3812260, "zero_tail": false} 
+    proto {"call": ["8C0C088A", "8C0C088C", "8C0C0890"], "coherence": true, "driver": 1, "exit": 4, "extent": 3681216, "heap": "5/3", "placed": true, "pool": ["8C392BC0", 13014080], "pool_end": "8CFFC000", "release_head": true, "replay": true, "source": 3812260, "zero_tail": true}
+  1233-T23003N-STAR-WARS-DEMOLITION 
+    base  {"extent": 3813220, "replay": false, "source": 3813220, "zero_tail": false} 
+    proto {"call": ["8C0C0C2A", "8C0C0C2C", "8C0C0C30"], "coherence": true, "driver": 1, "exit": 4, "extent": 3682176, "heap": "5/3", "placed": true, "pool": ["8C392F80", 13013120], "pool_end": "8CFFC000", "release_head": true, "replay": true, "source": 3813220, "zero_tail": true}
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE 
+    base  {"extent": 3531172, "replay": false, "source": 3531172, "zero_tail": false} 
+    proto {"call": ["8C05BAC8", "8C05BACA", "8C05BACE"], "coherence": true, "driver": 2, "exit": 7, "extent": 3400128, "heap": "3/2", "placed": true, "pool": ["8C34E1C0", 13295168], "pool_end": "8CFFC000", "release_head": true, "replay": true, "source": 3531172, "zero_tail": true}
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE 
+    base  {"extent": 3530372, "replay": false, "source": 3530372, "zero_tail": false} 
+    proto {"call": ["8C05BAC8", "8C05BACA", "8C05BACE"], "coherence": true, "driver": 2, "exit": 7, "extent": 3399328, "heap": "3/2", "placed": true, "pool": ["8C34DEA0", 13295968], "pool_end": "8CFFC000", "release_head": true, "replay": true, "source": 3530372, "zero_tail": true}

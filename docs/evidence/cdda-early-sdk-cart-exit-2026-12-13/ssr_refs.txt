@@ -1,0 +1,17 @@
+# Super Speed Racing: every reference to the GD REQUEST wrapper, the stream request routine, the stream transfer routine and the seek routine
+8C072934: literal words at 8C0BC970 8C0BCAC4
+    load at 8C0BC7BC into r2
+    load at 8C0BC806 into r3
+    load at 8C0BC93C into r2
+    load at 8C0BC954 into r3
+    load at 8C0BC9BC into r2
+    load at 8C0BC9DE into r2
+    load at 8C0BC9F8 into r3
+    load at 8C0BCA0E into r2
+    load at 8C0BCA2C into r3
+    load at 8C0BCA4A into r2
+    load at 8C0BCA7E into r3
+    load at 8C0BCA9E into r2
+8C090D8E: literal words at none
+8C090E6C: literal words at none
+8C090F32: literal words at none

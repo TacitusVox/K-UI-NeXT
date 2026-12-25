@@ -10,6 +10,15 @@ __asm__(".global __kui_native_virtual_slot_stage\n.set __kui_native_virtual_slot
 #include "kui/vmu_native_patch.h"
 #include "kui/vmu_native_worker.h"
 #include "kui/vmu_native_relocate.h"
+#if KUI_NATIVE_DISC_CHECK_PASS
+/* docs/cdda-disc-check-a1-spec.md 3.3: the CD music reader's stage only. */
+#if !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_VMU_NATIVE_BACKGROUND || !KUI_RETAIL_NATIVE_DISC_CHECK
+#error "KUI_NATIVE_DISC_CHECK_PASS needs the persistent Background stage whose resident answers the disc check"
+#endif
+#if KUI_NATIVE_PHYSICAL_DISC || defined(KUI_RETAIL_CE) || KUI_NATIVE_SESSION_CONTROLS || KUI_SMASH_NATIVE_MENU
+#error "KUI_NATIVE_DISC_CHECK_PASS is the CD music reader's: not the physical disc, CE, session or Smash stages"
+#endif
+#endif
 #if KUI_NATIVE_SESSION_CONTROLS
 #include "vmu_native_session_stage.inc"
 #endif
@@ -158,7 +167,12 @@ static uint16_t readonly_init_window[6],readonly_release_window[10];
 static bool readonly_release_replay_valid(void) {
     uint32_t address=native_heap.release|0x80000000u;
     const uint16_t *op=(const void *)(uintptr_t)address;
-#if KUI_NATIVE_HEAP_V201
+#if KUI_NATIVE_PD107
+    /* syMalloc2.01 and 1.01 keep the saved mask in R5 (mov r0,r5), the
+     * reviewed build in R7; the release hook writes both. */
+    const uint16_t save=native_heap.family==KUI_VMU_NATIVE_HEAP_V201 ||
+        native_heap.family==KUI_VMU_NATIVE_HEAP_V101?0x6503u:0x6703u;
+#elif KUI_NATIVE_HEAP_V201
     /* syMalloc2.01 keeps the saved mask in R5 (mov r0,r5), the reviewed
      * build in R7; the release hook writes both. */
     const uint16_t save=native_heap.family==KUI_VMU_NATIVE_HEAP_V201?0x6503u:0x6703u;
@@ -235,8 +249,16 @@ static uint32_t __attribute__((noipa)) native_passive_prepare_image(void) {
     const struct kui_vmu_native_patch_window windows[3]={{native_driver.submit,12u},
         {native_heap.initializer,12u},{native_heap.release,20u}};
     const size_t count=native_arena?1u:sizeof(windows)/sizeof(windows[0]);
+#if KUI_NATIVE_PD107
+    /* syMalloc 1.01's release sits at 2 mod 4 (pd 1.07 spec 3.4). */
+    if(!native_arena && ((native_heap.initializer&3u) ||
+       (native_heap.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(native_heap.family) ||
+       !readonly_release_replay_valid()))
+        return 12u;
+#else
     if(!native_arena && (((native_heap.initializer|native_heap.release)&3u) || !readonly_release_replay_valid()))
         return 12u;
+#endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(!kui_vmu_native_exit_discover_guarded((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,windows,count,
@@ -297,6 +319,54 @@ bool __attribute__((noipa)) kui_smash_native_menu_resolution_replay(void) {
 extern bool kui_vmu_native_cached_resolution_replay(const void *,size_t,uint32_t,
     const void *,size_t,const uint8_t [32],struct kui_vmu_native_resolution *);
 #endif
+#if KUI_NATIVE_CACHED_ZERO_TAIL && !KUI_NATIVE_ZERO_TAIL
+#error "The zero tail's cache scope needs the zero tail (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
+#if KUI_NATIVE_ZERO_TAIL
+#if KUI_NATIVE_CACHED_ZERO_TAIL && (!KUI_NATIVE_CACHED_EXTENT || !KUI_VMU_NATIVE_CACHED_CODE)
+#error "The zero tail's cache scope is the extent scope's (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
+#if KUI_NATIVE_CACHED_ZERO_TAIL && KUI_NATIVE_PHYSICAL_DISC
+#error "The zero tail's cache scope is the CD music reader's (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
+#if !KUI_NATIVE_GAME_STACK
+#error "The zero tail's top-window reserve is the CD music reader's (TOY_GAME_STACK=1)"
+#endif
+#include "kui/vmu_native_program.h"
+/* docs/cdda-f1-later-round-1-spec.md 3.6: K-UI's record names the prefix it
+ * proved. A zero tail or a reviewed six-byte suffix may name fewer bytes. */
+#if KUI_NATIVE_DIRECT_TAIL
+#include "kui/native_direct_tail.h"
+static const struct kui_native_direct_tail *native_direct_tail;
+#endif
+static bool native_zero_tail;
+static void __attribute__((noipa)) native_zero_tail_select(void) {
+    const uint8_t *wire,*digest;
+    if(!kui_vmu_native_cache_seed_read(native_resolution_seed,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&digest)) return;
+    const uint32_t named=(uint32_t)wire[24]|(uint32_t)wire[25]<<8|(uint32_t)wire[26]<<16|(uint32_t)wire[27]<<24;
+#if KUI_NATIVE_DIRECT_TAIL
+    /* Provisional until the replay below has checked the prefix's SHA-256
+     * and all metadata. No zero-tail top-window stack reserve applies. */
+    const struct kui_native_direct_tail *row=kui_native_direct_tail_size(exec_bytes);
+    if(kui_native_direct_tail_suffix(row,(const uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,named)) {
+        exec_bytes=named;native_direct_tail=row;return;
+    }
+#endif
+#if KUI_NATIVE_CACHED_ZERO_TAIL
+    /* docs/cdda-s1-zero-tail-cache-spec.md 3.3: the same pure proof in the
+     * extent scope's operand-cache scope. */
+    extern bool kui_vmu_native_cached_zero_tail(const void *,size_t,uint32_t,size_t);
+#define native_zero_tail_proof kui_vmu_native_cached_zero_tail
+#else
+#define native_zero_tail_proof kui_vmu_native_program_zero_tail
+#endif
+    if(named>=exec_bytes || !native_zero_tail_proof((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+       exec_bytes,KUI_RETAIL_EXEC_ADDRESS,named)) return;
+#undef native_zero_tail_proof
+    retail_display_line("VERIFIED ZERO TAIL");
+    exec_bytes=named;native_zero_tail=true;
+}
+#endif
 static bool __attribute__((noipa)) native_resolution_replay(void) {
 #if KUI_SMASH_NATIVE_MENU
     extern bool kui_smash_native_menu_cached_resolution_replay(void);
@@ -314,6 +384,10 @@ static bool __attribute__((noipa)) native_resolution_replay(void) {
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,wire,KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,digest,&native_cached_resolution))
 #endif
         return false;
+#if KUI_NATIVE_DIRECT_TAIL
+    if(native_direct_tail && !kui_native_direct_tail_record(native_direct_tail,&native_cached_resolution))
+        return false;
+#endif
     native_driver=native_cached_resolution.driver;passive_layout=native_cached_resolution.layout;
     native_heap=native_cached_resolution.heap;native_call=native_cached_resolution.call;
     native_exits=native_cached_resolution.exits;
@@ -332,9 +406,16 @@ static bool __attribute__((noipa)) native_resolution_replay(void) {
        (native_heap.family==KUI_VMU_NATIVE_HEAP_ARENA?!native_arena_plan_bind(true):
         (!native_heap.initializer_slot && !native_fixed_plan_bind(true))) ||
 #endif
+#if KUI_NATIVE_PD107
+       (!native_arena && ((native_heap.initializer&3u) ||
+                          (native_heap.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(native_heap.family) ||
+                          !readonly_release_replay_valid())) ||
+       !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes) ||
+#else
        (!native_arena && (((native_heap.initializer|native_heap.release)&3u) ||
                           !readonly_release_replay_valid())) ||
        !allocation_safe(native_call.entry_begin,native_call.entry_bytes) ||
+#endif
        /* Successful replay freshly hashed this image and proved EARLY_P2
         * roles; do not repeat that full immutable scan with operands uncached. */
        !native_sdk_coherence_after_image_proof()) return false;
@@ -387,6 +468,39 @@ static void __attribute__((noipa)) native_passive_lease_only(
 #if KUI_NATIVE_HEAP_RESTART
 #include "native_heap_restart_stage.inc"
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+#if !KUI_NATIVE_HEAP_RESTART || !KUI_VMU_NATIVE_BACKGROUND || !KUI_VMU_NATIVE_CACHED_CODE
+#error "The sound map's bind follows the heap restart handler's, in the CD music reader's stage"
+#endif
+#include "kui/native_gd_sound.h"
+#include "gd_sound_symbols.h"
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type,shared.service.ops.map)==
+    KUI_NATIVE_GD_SOUND_MAP_OFFSET,"the live region's map pointer");
+/* docs/cdda-sound-memory-read-spec.md 4.3: once, after the region has moved
+ * into the live lease and the worker is relocated and checked, as KHR1 is
+ * bound, and before the game resumes from the heap call. The descriptor
+ * KSM1 behind KHR1 (the trace table +84) names the sound map's entry inside
+ * the worker's image (8, 0x76); the live region's map pointer holds the
+ * resident's map (11, 0x76); the entry written there, published and read
+ * back through P2 (11, 0x77). */
+static void __attribute__((noipa)) native_gd_sound_bind(const struct kui_vmu_native_passive_exports *e,
+    uint32_t dest,uint32_t bytes,uint32_t payload) {
+    const uint32_t table=e->trace_exports,at=table&UINT32_C(0x1fffffff),begin=dest&UINT32_C(0x1fffffff);
+    const uint32_t end=KUI_NATIVE_GD_SOUND_TABLE_OFFSET+KUI_NATIVE_GD_SOUND_DESCRIPTOR_BYTES;
+    if((table&3u) || bytes<end || at<begin || at-begin>bytes-end) native_report(8u,0x76u);
+    const uint32_t *d=(const void *)(uintptr_t)(table+KUI_NATIVE_GD_SOUND_TABLE_OFFSET);
+    if(d[0]!=KUI_NATIVE_GD_SOUND_MAGIC || d[1]!=1u || !passive_entry(d[2],dest,bytes))
+        native_report(8u,0x76u);
+    const uint32_t region=((payload&UINT32_C(0x1fffffff))|UINT32_C(0x80000000))+
+        KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET,slot=region+KUI_NATIVE_GD_SOUND_MAP_OFFSET;
+    if(!kui_vmu_native_background_region_address(payload,region) ||
+       native_word(slot|UINT32_C(0x20000000))!=UINT32_C(KUI_GD_SOUND_RESIDENT_MAP))
+        native_report(11u,0x76u);
+    *(volatile uint32_t *)(uintptr_t)slot=d[2];
+    native_publish(slot);
+    if(native_word(slot|UINT32_C(0x20000000))!=d[2]) native_report(11u,0x77u);
+}
+#endif
 static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_E1_WAIT_CAPTURE || KUI_NATIVE_MAPLE_DELAY_ISOLATION || KUI_NATIVE_METADATA_CACHE_ISOLATION || KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION
     /* These controls have exact Evolution contracts. Check the complete
@@ -424,7 +538,12 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     uint32_t bytes=(uint32_t)(__native_worker_blob_end-__native_worker_blob_begin);
     uint32_t reloc_bytes=(uint32_t)(__native_worker_reloc_end-__native_worker_reloc_begin);
     if(bytes<sizeof(struct kui_vmu_native_passive_exports) || bytes>=span-KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
+#if KUI_NATIVE_EARLY_SDK
+       /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's submit sits at 2 mod 4. */
+       (native_driver.submit&3u)!=kui_vmu_native_submit_phase(native_driver.family) ||
+#else
        (native_driver.submit&3u) ||
+#endif
        !kui_vmu_native_heap_lease_valid(lease,native_read,NULL,1u)) native_report(8u,1u);
     struct kui_vmu_native_passive_config cfg;memset(&cfg,0,sizeof(cfg));
     cfg.version=1u;cfg.bytes=sizeof(cfg);cfg.driver=native_driver;cfg.lease=*lease;
@@ -564,6 +683,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_HEAP_RESTART
     native_restart_bind(e,dest,bytes);
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    native_gd_sound_bind(e,dest,bytes,lease->payload);
+#endif
     uint32_t unused=0;
 #if KUI_NATIVE_PHYSICAL_DISC
     /* Unlike image readers, physical disc leaves all firmware RAM intact.
@@ -585,6 +707,39 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
        native_word(native_heap.initializer_slot)!=NATIVE_LOW_HEAP_HOOK ||
        native_word(native_driver.completion_slot)!=native_driver.consumer) native_report(9u,2u);
     static const uint16_t original[6]={0x9028u,0x63e2u,0x023eu,0x12c6u,0x9029u,0x63e2u};
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's window and its two MOV.W
+     * literals, 0x10EC and 0x0FD0. */
+    static const uint16_t pd109[6]={0x904eu,0x63e2u,0x023eu,0x12d6u,0x904fu,0xe500u};
+#if KUI_NATIVE_PD107
+    /* docs/cdda-early-sdk-pd107-spec.md 3.7: pd 1.07's window, then the
+     * words its resume runs (S+12 MOV.W 0x0FD0, S+14 the R5 store) and its
+     * two MOV.W literals, 0x10EC at S+0xA6 and 0x0FD0 at S+0xB0. */
+    static const uint16_t pd107[8]={0x63e2u,0x9050u,0x023eu,0x12d6u,0xe500u,0x63e2u,0x9050u,0x0356u};
+    if(kui_vmu_native_pd107(native_driver.family)) {
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd107,sizeof(pd107)) ||
+           w[0xa6u/2u]!=0x10ecu || w[0xb0u/2u]!=0x0fd0u) native_report(9u,3u);
+    } else
+#endif
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 1.1: pd 2.02's window, whose tail makes
+     * R0 to R3 again, with its two literals: the MMIO pointer's place in the
+     * manager at S+0x76 and the manager cell at S+0x8E. */
+    if(kui_vmu_native_pd202(native_driver.family)) {
+        static const uint16_t pd202[6]={0xd223u,0x6322u,0x9037u,0x013eu,0xe301u,0x1136u};
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd202,sizeof(pd202)) ||
+           w[0x76u/2u]!=0x10f4u || native_word(native_driver.submit+0x8eu)!=native_driver.manager_cell)
+            native_report(9u,3u);
+    } else
+#endif
+    if(kui_vmu_native_pd109(native_driver.family)) {
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd109,sizeof(pd109)) ||
+           w[0xa0u/2u]!=0x10ecu || w[0xaau/2u]!=0x0fd0u) native_report(9u,3u);
+    } else
+#endif
     if(memcmp((const void *)(uintptr_t)native_driver.submit,original,sizeof(original))) native_report(9u,3u);
 #if KUI_VMU_NATIVE_READONLY_PROBE
     if(!native_arena &&
@@ -601,7 +756,14 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_PHYSICAL_DISC
     retail_display_line("PUBLISHING PASSIVE MAPLE HOOKS");
 #endif
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.5: no gate for pd 1.09 either. The
+     * install predicate itself stays as pinned (its family-2 line). */
+    if(!kui_vmu_native_pd109(native_driver.family) &&
+       native_sdk_coherence_install(e,dest,bytes)!=1) native_report(9u,0x47u);
+#else
     if(native_sdk_coherence_install(e,dest,bytes)!=1) native_report(9u,0x47u);
+#endif
 #endif
     /* The first real initializer has returned and our lease is allocated.
      * Every later direct/indirect entry now stops before reclaiming it. */
@@ -613,6 +775,11 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     for(unsigned i=0;i<native_exits.count;i++) {
         if(memcmp((const void *)(uintptr_t)native_exits.entries[i],persistent_exit_windows[i],12u))
             native_report(9u,7u);
+#if KUI_NATIVE_DISC_CHECK_PASS
+        /* docs/cdda-disc-check-a1-spec.md 3.3: the disc check (entries[1])
+         * and the early pair's head are left to the resident. */
+        if(!kui_vmu_native_exit_hooked(&native_exits,i)) continue;
+#endif
         readonly_patch_entry(native_exits.entries[i],NATIVE_LOW_RETURN_HOOK);
     }
 #endif
@@ -620,8 +787,17 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_HEAP_RESTART
     native_restart_install();
 #endif
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.6: at 2 mod 4 the encoder gives
+     * D001 402B 0009 lo hi 0009; families 1 to 3 keep today's array. */
+    uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
+        (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
+    if(kui_vmu_native_submit_phase(native_driver.family) &&
+       !kui_vmu_native_patch_encode(native_driver.submit,e->submit_hook,patch)) native_report(9u,4u);
+#else
     const uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
         (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
+#endif
     memcpy((void *)(uintptr_t)native_driver.submit,patch,sizeof(patch));
     kui_native_passive_publish(native_driver.submit,native_driver.resume);
     *(volatile uint32_t *)(uintptr_t)native_driver.completion_slot=e->complete_hook;

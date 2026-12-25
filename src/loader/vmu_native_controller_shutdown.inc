@@ -122,7 +122,7 @@ static bool controller_suspended(const struct kui_vmu_native_passive_frame *f,un
        (!reader_only() && !durable_card.ready) ||
        !stack_valid() || !controller_shutdown_mmio_read(1u,&enabled)) fail(phase?0x47u:0x46u);
     if(enabled>1u || !controller_shutdown_mmio_read(4u,&source) ||
-       (source!=physical(config.tx_base) && source!=physical(config.tx_base)+KUI_VMU_NATIVE_TX_BANK_BYTES))
+       (source!=physical(config.tx_base) && source!=physical(config.tx_base)+KUI_NATIVE_TX_STRIDE(config.layout.inputs)))
         fail(phase?0x47u:0x46u);
     unsigned bank=source==physical(config.tx_base)?0u:1u;
     state.source=source;controller_pair.bank=bank;

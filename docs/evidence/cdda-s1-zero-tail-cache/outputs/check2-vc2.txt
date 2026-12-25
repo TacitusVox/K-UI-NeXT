@@ -1,0 +1,7 @@
+units: 2
+== build/smash-swirl-child (header e740b19d7720f11d)
+  exit new 0 base 0; bytes 5539; lines from native_proof_cache_scope.inc markers: 3
+  PASS equal
+== build/smash-vc2-child (header 3d479f1dd3447d98)
+  exit new 0 base 0; bytes 5533; lines from native_proof_cache_scope.inc markers: 3
+  PASS equal

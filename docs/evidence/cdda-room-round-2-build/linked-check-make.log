@@ -1,0 +1,44 @@
+$ make -f Makefile.vmu-native-toy-suite <the recipe> TOY_CDDA_SHARE=1 BUILD_ID=99d6c6eb6b93 BUILD=build/room2-new toy-wire-linked-check
+python3 tests/test_toy_cdda_share_linked.py build/room2-new/native-worker.elf
+PASS room round 2 (SHARE) linked: _issued_chain_storage is 4096 bytes at ac10d460; no _captured or _protected_ranges; its users are exactly chain (+0x0,+0xc), kui_vmu_native_passive_arm (+0x0), kui_vmu_native_persistent_sd_transaction (+0x0,+0x400), protect_range (+0x0), report (+0x0,+0x3f4), toy_report_format (+0x0,+0x10,+0x46,+0x3f4), toy_report_pause (+0x800); no table word inside it; chain called from controller_suspended, kui_vmu_native_passive_complete, kui_vmu_native_passive_submit only; report from fail, kui_vmu_native_passive_report; arm only from the exports; the 5 entries set the mask to 15 before their first call
+python3 tests/test_toy_cdda_share_linked.py --self-test build/room2-new/native-worker.elf
+  refused  the chain copy still linked: symbols that SHARE removes are linked: ['_captured']
+  refused  the ranges still linked: symbols that SHARE removes are linked: ['_protected_ranges.lto_priv.0']
+  refused  a smaller block: _issued_chain_storage is 4092 bytes, not 4096
+  refused  a block off its boundary: _issued_chain_storage at ac10d464, not at a 32-byte boundary
+  refused  one more user of the block: the block is used by ['chain', 'kui_toy_cdda_output_heartbeat', 'kui_vmu_native_passive_arm', 'kui_v
+  refused  one more user, by an offset only: the block is used by ['chain', 'driver_restart', 'kui_vmu_native_passive_arm', 'kui_vmu_native_persi
+  refused  a user fewer: the block is used by ['chain', 'kui_vmu_native_passive_arm', 'kui_vmu_native_persistent_sd_transacti
+  refused  a table word inside the block: a word outside the code lies inside the block: [('.rodata', 2349907968, 16)]
+  refused  chain called from arm: chain is called from ['controller_suspended', 'kui_vmu_native_passive_arm', 'kui_vmu_native_passive_
+  refused  chain called from the release check: chain is called from ['controller_suspended', 'kui_vmu_native_passive_complete', 'kui_vmu_native_pas
+  refused  chain in a table: chain has its address in a table
+  refused  protect_range called from the submit: protect_range is called from ['kui_vmu_native_passive_arm', 'kui_vmu_native_passive_submit'], not ex
+  refused  arm called from a function: kui_vmu_native_passive_arm is called from ['kui_vmu_native_passive_submit'], not exactly []
+  refused  arm in no table: kui_vmu_native_passive_arm is in no table (the exports name it)
+  refused  report called from chain: report is called from ['chain', 'fail', 'kui_vmu_native_passive_report'], not exactly ['fail', 'kui_
+  refused  the report entry called from arm: kui_vmu_native_passive_report is called from ['kui_vmu_native_passive_arm', 'kui_vmu_native_passive_
+  refused  the report entry in a table: kui_vmu_native_passive_report has its address in a table
+  refused  the report's wait called from the completion: toy_report_pause is called from ['kui_vmu_native_passive_complete', 'report'], not exactly ['report'
+  refused  the report's text called from the submit: toy_report_format is called from ['kui_vmu_native_passive_submit', 'report'], not exactly ['report']
+  refused  the card write called from the completion: kui_vmu_native_persistent_sd_transaction is called from ['kui_vmu_native_passive_complete', 'report'
+  refused  a completion entry without its mask: kui_vmu_native_passive_complete_hook does not set the mask to 15 before its first call
+  refused  a call before the terminal stub's mask: kui_vmu_native_passive_terminal does not set the mask to 15 before its first call
+  refused  a restart entry that sets the mask but not SR: kui_native_heap_restart_entry does not set the mask to 15 before its first call
+  refused  a release entry missing: the entry kui_vmu_native_readonly_release_hook is not in the linked worker
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+python3 tests/test_toy_cdda_page_layout.py
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -Iinclude \
+ -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_NATIVE_BACKGROUND_MAP160=1 \
+ -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_STREAM=1 \
+ -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_PAGE=1 -DKUI_TOY_WIRE_WHOSE=1 tests/test_toy_cdda_page_relocate.c \
+ src/core/vmu_native_relocate.c src/core/hash.c src/core/data.c -o build/room2-new/test-toy-cdda-page-relocate
+ASAN_OPTIONS=detect_leaks=0 build/room2-new/test-toy-cdda-page-relocate build/room2-new/native-ra-aux.bin \
+ build/room2-new/native-ra-aux.reloc build/room2-new/native-worker.bin build/room2-new/native-worker.reloc
+FAIL tests/test_toy_cdda_page_relocate.c:135: word(e,36u)==lease+p2+span-WORKER_STACK
+  auxiliary at lease 0x8c40e000: front page 0x8c420000, header 0x8c421000, visit 0x8c427238, probe's word 0x8c427238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c40c000: front page 0x8c41e000, header 0x8c41f000, visit 0x8c425238, probe's word 0x8c425238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c410000: front page 0x8c422000, header 0x8c423000, visit 0x8c429238, probe's word 0x8c429238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+make: *** [Makefile.vmu-native-toy-suite:1378: toy-wire-linked-check] Error 1
+rc=2

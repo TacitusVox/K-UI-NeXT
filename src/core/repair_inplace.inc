@@ -71,7 +71,7 @@ static bool inplace_backup_metadata(struct recovery_copy *s) {
         if(r!=FR_OK)return fail(s,"Cannot retain source metadata before in-place edits");
         uint64_t bytes=f_size(&f);bool ok=bytes && bytes<=KUI_SCAN_MANIFEST_LIMIT;
         if(ok)ok=exact_read(s,&f,s->metadata,(unsigned)bytes);
-        if(!close_file(s,&f,ok))return false;
+        if(!close_metadata(s,&f))return false;
         if(!ok)return fail(s,"Source metadata backup exceeds its bound");
         if(!inplace_job_store_once(s,inplace_original_names[index],s->metadata,(unsigned)bytes))return false;
         present|=1u<<index;repair_put64(table+128u+index*40u,bytes);
@@ -88,7 +88,7 @@ static bool inplace_original_path(struct recovery_copy *s,unsigned index,bool *p
     job_path(s,"original-metadata.bin");FIL f;uint8_t table[512];
     if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"In-place original metadata receipt is missing");
     bool ok=f_size(&f)==512 && exact_read(s,&f,table,512);
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     uint8_t directory[32];struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,s->directory,strlen(s->directory)+1);kui_sha256_digest(&hash,directory);
     if(!ok || memcmp(table,"KUIIPB2",8) || repair_get32(table+8)!=2 || repair_get32(table+12)!=512 ||
@@ -106,7 +106,7 @@ static bool inplace_original_path(struct recovery_copy *s,unsigned index,bool *p
     ok=f_size(&f)==bytes;uint8_t buffer[512];kui_sha256_init(&hash);uint64_t at=0;
     while(ok && at<bytes) {unsigned n=(unsigned)(bytes-at>sizeof(buffer)?sizeof(buffer):bytes-at);
         ok=exact_read(s,&f,buffer,n);if(ok)kui_sha256_update(&hash,buffer,n);at+=n;}
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     uint8_t digest[32];kui_sha256_digest(&hash,digest);
     if(!ok || memcmp(digest,table+136u+index*40u,32))return fail(s,"Original transaction metadata checksum differs");
     *present=true;return true;
@@ -116,7 +116,7 @@ static bool inplace_metadata_digest(struct recovery_copy *s,const char *name,uin
     uint64_t bytes=f_size(&f);bool ok=bytes && bytes<=KUI_SCAN_MANIFEST_LIMIT;struct kui_sha256 hash;kui_sha256_init(&hash);
     uint8_t data[512];while(ok && bytes) {unsigned n=(unsigned)(bytes>sizeof(data)?sizeof(data):bytes);
         ok=exact_read(s,&f,data,n);if(ok)kui_sha256_update(&hash,data,n);bytes-=n;}
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     if(!ok)return fail(s,"Completed in-place metadata length is invalid");
     kui_sha256_digest(&hash,digest);return true;
 }
@@ -125,11 +125,9 @@ static bool inplace_job_complete(struct recovery_copy *s) {
     job_path(s,(s->state_sequence&1u)?"resume-a.bin":"resume-b.bin");FIL f;
     if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Final in-place repair checkpoint is missing");
     bool ok=f_size(&f)==REPAIR_STATE_BYTES && exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-    if(!close_file(s,&f,ok))return false;
-    if(!ok || memcmp(s->state,"KUIRPC2",8) || repair_get32(s->state+8)!=2 ||
-       repair_get64(s->state+16)!=s->state_sequence || memcmp(s->state+24,s->binding,32) ||
-       repair_get64(s->state+64)!=s->source.plan.bytes ||
-       repair_get32(s->state+REPAIR_STATE_BYTES-4)!=kui_crc32(0,s->state,REPAIR_STATE_BYTES-4))
+    if(!close_metadata(s,&f))return false;
+    if(!ok || !repair_state_valid(s,false) || repair_get64(s->state+16)!=s->state_sequence ||
+       repair_get64(s->state+64)!=s->source.plan.bytes)
         return fail(s,"Final in-place repair checkpoint differs from transaction");
     for(unsigned i=0;i<s->source.plan.count;++i) {
         const uint8_t *track=s->state+128+i*80;const struct kui_capture_track *t=&s->source.plan.tracks[i];
@@ -176,10 +174,10 @@ static bool inplace_start_fresh(struct recovery_copy *s) {
     FIL f;bool ok=false;uint8_t expected[32];struct kui_sha256 hash;
     if(s->manifest_present) {
     source_path(s,".kui-inplace-complete");r=f_open(&f,s->path,FA_READ);
-    if(r==FR_NO_FILE)return false;
+    if(r==FR_NO_FILE)return fail(s,"Prior in-place completion receipt is missing");
     if(r!=FR_OK)return fail(s,"Cannot inspect prior in-place completion");
     uint8_t receipt[512];ok=f_size(&f)==512 && exact_read(s,&f,receipt,512);
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     kui_sha256_init(&hash);
     kui_sha256_update(&hash,s->directory,strlen(s->directory)+1);kui_sha256_digest(&hash,expected);
     if(!ok || memcmp(receipt,"KUIIPD1",8) || repair_get32(receipt+8)!=1 || repair_get32(receipt+12)!=512 ||
@@ -202,33 +200,21 @@ static bool inplace_start_fresh(struct recovery_copy *s) {
         bool present=false;if(!inplace_original_path(s,descriptor,&present) || !present)return s->failed?false:fail(s,"Imported descriptor transaction backup is missing");
         job_path(s,"original-metadata.bin");uint8_t table[512];
         if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Imported metadata receipt is missing");
-        ok=f_size(&f)==512 && exact_read(s,&f,table,512);if(!close_file(s,&f,ok))return false;
+        ok=f_size(&f)==512 && exact_read(s,&f,table,512);if(!close_metadata(s,&f))return false;
         if(!ok || !inplace_metadata_digest(s,name,expected) || memcmp(expected,table+136u+descriptor*40u,32))
             return s->failed?false:fail(s,"Imported source descriptor changed after completed repair");
     }
     job_path(s,"resume.bin");uint8_t header[512];
     if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Prior completed repair header is missing");
-    ok=f_size(&f)==512 && exact_read(s,&f,header,512);if(!close_file(s,&f,ok))return false;
+    ok=f_size(&f)==512 && exact_read(s,&f,header,512);if(!close_metadata(s,&f))return false;
     if(!ok || memcmp(header,"KUIRPH2",8) || repair_get32(header+8)!=2 || repair_get32(header+12)!=1 ||
        memcmp(header+32,s->binding,32) || !memchr(header+128,0,KUI_DEST_JOB_CAP) ||
        strcmp((const char *)header+128,s->directory) || repair_get32(header+508)!=kui_crc32(0,header,508))
         return fail(s,"Prior repair header does not bind this completed source");
-    uint64_t sequence=0,fence=0,records=0;
-    for(unsigned slot=0;slot<2u;++slot) {
-        job_path(s,slot?"resume-b.bin":"resume-a.bin");r=f_open(&f,s->path,FA_READ);if(r==FR_NO_FILE)continue;
-        if(r!=FR_OK)return fail(s,"Cannot inspect completed repair checkpoints");
-        ok=f_size(&f)==REPAIR_STATE_BYTES && exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-        if(!close_file(s,&f,true))return false;
-        if(s->failed)return false;
-        const uint8_t *state=s->state;
-        bool valid=ok && !memcmp(state,"KUIRPC2",8) && repair_get32(state+8)==2 && repair_get32(state+12)==REPAIR_STATE_BYTES &&
-            !memcmp(state+24,s->binding,32) && (repair_get32(state+56)&2u) && repair_get32(state+60)==s->source.plan.count &&
-            repair_get32(state+REPAIR_STATE_BYTES-4)==kui_crc32(0,state,REPAIR_STATE_BYTES-4);
-        uint64_t current=valid?repair_get64(state+16):0;
-        if(current>sequence) {sequence=current;memcpy(s->metadata,state,REPAIR_STATE_BYTES);}
-    }
+    uint64_t sequence,fence=0,records=0;
+    if(!repair_select_checkpoint(s,true,&sequence))return false;
     if(!sequence)return fail(s,"No valid completed repair evidence checkpoint");
-    memcpy(s->state,s->metadata,REPAIR_STATE_BYTES);const uint8_t *state=s->state;
+    const uint8_t *state=s->state;
     bool final=repair_get64(state+64)==s->source.plan.bytes && repair_get32(state+76)<=repair_get32(state+72);
     for(unsigned i=0;i<s->source.plan.count && final;++i) {
         const uint8_t *track=state+128+i*80;const struct kui_capture_track *t=&s->source.plan.tracks[i];
@@ -238,7 +224,7 @@ static bool inplace_start_fresh(struct recovery_copy *s) {
     if(!final)return fail(s,"Prior completed repair state differs from published metadata");
     job_path(s,"inplace-complete.bin");uint8_t completed[512];
     if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Prior in-place transaction completion record is missing");
-    ok=f_size(&f)==512 && exact_read(s,&f,completed,512);if(!close_file(s,&f,ok))return false;
+    ok=f_size(&f)==512 && exact_read(s,&f,completed,512);if(!close_metadata(s,&f))return false;
     kui_sha256_init(&hash);kui_sha256_update(&hash,s->directory,strlen(s->directory)+1);kui_sha256_digest(&hash,expected);
     if(!ok || memcmp(completed,"KUIIPC2",8) || repair_get32(completed+8)!=2 || repair_get32(completed+12)!=512 ||
        repair_get64(completed+16)!=sequence || memcmp(completed+24,s->binding,32) || memcmp(completed+56,expected,32) ||
@@ -255,7 +241,7 @@ static bool inplace_start_fresh(struct recovery_copy *s) {
     job_path(s,"chunk.bin");if(f_stat(s->path,&info)!=FR_NO_FILE)return fail(s,"Prior repair still has a pending copied chunk");
     job_path(s,"evidence.txt");if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Prior repair evidence was not finalized");
     uint64_t bytes=f_size(&f),start=bytes>4096u?bytes-4096u:0u;unsigned n=(unsigned)(bytes-start);
-    ok=n && repair_seek(s,&f,start) && exact_read(s,&f,s->metadata,n);if(!close_file(s,&f,ok))return false;
+    ok=n && repair_seek(s,&f,start) && exact_read(s,&f,s->metadata,n);if(!close_metadata(s,&f))return false;
     s->metadata[n]=0;
     if(!ok || !strstr(s->metadata,"COMPLETE IN_PLACE all changed sectors backed up"))return fail(s,"Prior repair has no completed evidence footer");
     return true;
@@ -299,7 +285,7 @@ static bool inplace_ready(struct recovery_copy *s) {
             memcpy(marker,"KUIIPG1",8);put32(marker+8,1);put32(marker+508,kui_crc32(0,marker,508));
         }
         same=same && !memcmp(saved,marker,sizeof(saved));
-        if(!close_file(s,&f,same))return false;
+        if(!close_metadata(s,&f))return false;
         if(!same)return fail(s,"Another or damaged in-place transaction owns this source");
         if(repair_get32(marker+8)==2u)for(unsigned index=0;index<5u;++index) {
             bool present;if(!inplace_original_path(s,index,&present))return false;
@@ -358,6 +344,8 @@ static bool inplace_publish(struct recovery_copy *s) {
             "\"profile\":\"%s\",\"identity\":\"%s\",\"capture_build\":\"%.12s\",\n"
             "\"title\":\"Repaired K-UI dump\",\"sector_bytes\":2352,\"audio\":\"raw drive bytes; no offset/subchannel correction\",\n",
             kui_capture_profile_name(s->optical_plan),identity,s->optical_ops->build?s->optical_ops->build:"000000000000"))return false;
+        if(s->manifest.disc_number && !inplace_append(s,&used,"\"disc_number\":%u,\"disc_total\":%u,\n",
+            s->manifest.disc_number,s->manifest.disc_total))return false;
         if(s->manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE) {
             if(!inplace_append(s,&used,"\"output_format\":\"bin_cue\",\"gdi_file\":\"%s\",\"cue_file\":\"%s\",\n",s->manifest.gdi,s->manifest.cue))return false;
         } else if(!inplace_append(s,&used,"\"gdi_file\":\"%s\",\n",s->manifest.gdi))return false;
@@ -394,7 +382,7 @@ static bool inplace_publish(struct recovery_copy *s) {
         source_path(s,".kui-inplace-complete");FIL checked;uint8_t saved[512];
         if(f_open(&checked,s->path,FA_READ)!=FR_OK)return fail(s,"Cannot reopen in-place completion receipt");
         bool same=f_size(&checked)==512 && exact_read(s,&checked,saved,512) && !memcmp(saved,receipt,512);
-        if(!close_file(s,&checked,same))return false;
+        if(!close_metadata(s,&checked))return false;
         if(!same)return fail(s,"Published in-place completion receipt differs");
     }
     if(!line(s,"COMPLETE IN_PLACE all changed sectors backed up, all saved bytes read back; source metadata finalized\n") || !sync_file(s,&s->evidence) || !sync_file(s,&s->log))return false;

@@ -11,6 +11,29 @@
 #define HEADER_LIMIT 32768u
 #define CONNECT_MS 30000u
 #define IDLE_MS 90000u
+#define PAGE_BODY_IDLE_MS 15000u
+#define PAGE_FINAL_IDLE_MS 45000u
+#define PAGE_DIRECT_WAIT_MS 30000u
+#define PAGE_WINDOW_BYTES 2048u
+#define PAGE_WINDOW_MS 20000u
+#define PAGE_FINAL_WINDOW_MS 60000u
+
+/* Only the authenticated transport survives a page. No sink, caller
+ * pointers, header state or partial response is carried to the next GET. */
+struct kui_http_page_link {
+    struct kui_internet *session;
+    kui_media_tls_t *tls;
+    char host[KUI_HTTP_HOST];
+};
+
+/* Kept only for one manual-page request including redirects. */
+struct page_watch {
+    const struct kui_http_page *options;
+    enum kui_http_page_phase phase;
+    uint64_t started,window;
+    unsigned seconds,wire,retries;
+    bool timed_url;
+};
 
 struct conditional {
     const struct kui_http_validators *known;
@@ -30,7 +53,9 @@ struct transfer {
     size_t at, end;
     uint8_t input[IO_BYTES];
     char line[IO_BYTES], url[KUI_HTTP_URL], target[KUI_HTTP_URL], host[KUI_HTTP_HOST];
-    bool socket_open, finished, retried;
+    bool socket_open, finished, retried, idle_timeout;
+    struct page_watch *page;
+    bool reused, reusable, peer_closed;
     unsigned retry_ms;
     bool (*complete)(void *);
     int eof;
@@ -44,12 +69,49 @@ static bool fail(struct kui_internet *s,const char *message) {
     return false;
 }
 static bool stopped(struct kui_internet *s) { return s->cancel && s->cancel(); }
+static bool page_step(struct transfer *t,uint64_t now) {
+    struct page_watch *p=t->page;
+    const struct kui_http_page *opt=p->options;
+    uint64_t elapsed=now-p->started;
+    /* The first response may be generated on demand. Limit the entire
+     * wait, including redirects, rather than restarting on header bytes. */
+    bool fast=opt->direct && opt->retryable;
+    if(!t->received && elapsed>(fast ? PAGE_DIRECT_WAIT_MS : IDLE_MS)) {
+        t->idle_timeout=true;
+        return fail(t->session,"Website timed out during transfer before manual page data");
+    }
+    if(t->received && now-p->window>(opt->retryable ? PAGE_WINDOW_MS : PAGE_FINAL_WINDOW_MS)) {
+        t->idle_timeout=true;
+        snprintf(t->session->problem,sizeof(t->session->problem),
+                 "Manual page too slow after %lu bytes (%u bytes in %lus)",
+                 (unsigned long)t->received,p->wire,(unsigned long)((now-p->window)/1000u));
+        return false;
+    }
+    if(opt->status && elapsed>=(p->seconds+1u)*1000u) {
+        p->seconds=(unsigned)(elapsed/1000u);
+        /* Show the latest authenticated byte count even if the last small
+         * record arrived inside the ordinary 250 ms progress throttle. */
+        if(t->received && t->progress) t->progress(t->progress_ctx,t->received,t->total);
+        opt->status(t->progress_ctx,p->phase,p->seconds);
+    }
+    return true;
+}
 static bool step(struct transfer *t) {
     struct kui_internet *s=t->session;
     if(stopped(s)) return fail(s,"Scan cancelled");
     uint64_t now=s->now();
-    if(now-t->active>IDLE_MS)
+    bool page_body=t->page && t->received;
+    unsigned idle=page_body ? (t->page->options->retryable ? PAGE_BODY_IDLE_MS : PAGE_FINAL_IDLE_MS) : IDLE_MS;
+    if(now-t->active>idle) {
+        t->idle_timeout=true;
+        if(page_body && !s->problem[0]) {
+            snprintf(s->problem,sizeof(s->problem),"Manual page timed out after %lu bytes (%us idle)",
+                     (unsigned long)t->received,idle/1000u);
+            return false;
+        }
         return fail(s,"Website timed out during transfer");
+    }
+    if(t->page && !page_step(t,now)) return false;
     return s->poll(s) || fail(s,"Network connection lost");
 }
 static bool hostname(const char *p,size_t n) {
@@ -107,6 +169,51 @@ static bool close_socket(struct transfer *t) {
     struct kui_internet *s=t->session;
     return s->net.close(s->net.ctx,0) || fail(s,"Could not release network socket");
 }
+bool kui_internet_page_close(struct kui_http_page_link **link) {
+    if(!link || !*link) return true;
+    struct kui_http_page_link *l=*link;
+    struct kui_internet *s=l->session;
+    *link=NULL;
+    kui_media_tls_free(l->tls);
+    free(l);
+    return s->net.close(s->net.ctx,0) || fail(s,"Could not release network socket");
+}
+
+/* No pipelining. If anything arrived between GETs (e.g. close_notify),
+ * reopen rather than guessing which response it belongs to. */
+static bool take_link(struct transfer *t,struct kui_http_page_link **link) {
+    if(!link || !*link) return true;
+    struct kui_http_page_link *l=*link;
+    struct kui_internet *s=t->session;
+    size_t ready;
+    uint8_t state;
+    if(l->session!=s || strcasecmp(l->host,t->host) ||
+       !s->net.state(s->net.ctx,0,&state) || state!=KUI_NET_ESTABLISHED ||
+       !s->net.received(s->net.ctx,0,&ready) || ready)
+        return kui_internet_page_close(link);
+    t->tls=l->tls;
+    free(l);
+    *link=NULL;
+    t->socket_open=t->reused=true;
+    t->active=s->now();
+    if(s->log) s->log("Manual: reusing HTTPS connection to %s",t->host);
+    return true;
+}
+
+static void park_link(struct transfer *t) {
+    struct kui_http_page_link **link=t->page->options->link;
+    uint8_t extra;
+    if(!link || t->at!=t->end || t->eof || kui_media_tls_read(t->tls,&extra,1)!=0) return;
+    struct kui_http_page_link *l=malloc(sizeof(*l));
+    if(!l) return; /* No memory for reuse. Finish with the normal close. */
+    l->session=t->session;
+    strcpy(l->host,t->host);
+    l->tls=t->tls;
+    t->tls=NULL;
+    t->socket_open=false;
+    *link=l;
+}
+
 static enum kui_http_result connect_to(struct transfer *t,const uint8_t ip[4]) {
     struct kui_internet *s=t->session;
     const struct kui_net_sockets *net=&s->net;
@@ -138,7 +245,9 @@ static enum kui_http_result connect_host(struct transfer *t) {
     for(unsigned attempt=0;;attempt++) {
         if(!s->resolve(s,t->host,ip,attempt ? previous : NULL)) {
             if(!s->problem[0]) snprintf(s->problem,sizeof(s->problem),"DNS lookup failed: %.100s",t->host);
-            return KUI_HTTP_ERROR;
+            /* The learned server may have disappeared. Let the public
+             * item URL pick a current host before giving up this page. */
+            return t->page && t->page->options->direct ? KUI_HTTP_CONNECT_FAILED : KUI_HTTP_ERROR;
         }
         t->active=s->now();
         enum kui_http_result r=connect_to(t,ip);
@@ -148,6 +257,7 @@ static enum kui_http_result connect_host(struct transfer *t) {
             return r;
         }
         if(!close_socket(t)) return KUI_HTTP_ERROR;
+        if(t->page) ++t->page->retries;
         memcpy(previous,ip,4);
         if(s->log) s->log("HTTPS: retrying %s:443 after connection to %u.%u.%u.%u failed",
                           t->host,ip[0],ip[1],ip[2],ip[3]);
@@ -165,10 +275,24 @@ static int receive_wire(void *ctx,void *bytes,size_t count) {
     size_t ready;
     uint8_t state;
     if(!net->state(net->ctx,0,&state) || !net->received(net->ctx,0,&ready)) return -1;
-    if(!ready) return state==KUI_NET_ESTABLISHED ? 0 : -2;
+    if(!ready) {
+        if(state==KUI_NET_ESTABLISHED) return 0;
+        t->peer_closed=true;
+        return -2;
+    }
     if(count>ready) count=ready;
     if(!net->receive(net->ctx,0,bytes,count)) return -1;
     t->active=t->session->now();
+    /* A TLS record can be 16 KiB. Count incoming wire bytes for liveness
+     * so dial-up can make progress before that record can be delivered.
+     * Outbound traffic and tiny fragments cannot renew the window alone. */
+    if(t->page && t->received) {
+        t->page->wire+=(unsigned)count;
+        if(t->page->wire>=PAGE_WINDOW_BYTES) {
+            t->page->window=t->active;
+            t->page->wire=0;
+        }
+    }
     return (int)count;
 }
 static int send_wire(void *ctx,const void *bytes,size_t count) {
@@ -178,7 +302,10 @@ static int send_wire(void *ctx,const void *bytes,size_t count) {
     if(!net->room(net->ctx,0,&room)) return -1;
     if(!room) return 0;
     if(count>room) count=room;
-    if(!net->send(net->ctx,0,bytes,count)) return -1;
+    if(!net->send(net->ctx,0,bytes,count)) {
+        t->peer_closed=true;
+        return -1;
+    }
     t->active=t->session->now();
     return (int)count;
 }
@@ -246,6 +373,10 @@ static enum kui_http_result body(struct transfer *t,uint32_t count,bool until_eo
         if(n>t->limit-t->received) {
             if(!t->complete || t->received==t->limit) return KUI_HTTP_TOO_LARGE;
             n=t->limit-t->received;
+        }
+        if(t->page && !t->received) {
+            t->page->window=t->session->now();
+            t->page->phase=KUI_HTTP_PAGE_RECEIVE;
         }
         if(!t->write(t->destination,t->input+t->at,n)) {
             fail(t->session,"Cannot save downloaded media to storage");
@@ -357,6 +488,7 @@ static enum kui_http_result response(struct transfer *t,bool *again) {
     size_t budget=HEADER_LIMIT;
     if(!line(t,&budget) || (strncmp(t->line,"HTTP/1.1 ",9) && strncmp(t->line,"HTTP/1.0 ",9)))
         return KUI_HTTP_ERROR;
+    bool persistent=t->page && t->page->options->link && t->line[7]=='1';
     const char *p=t->line+9;
     if(strlen(p)<3 || (p[3] && p[3]!=' ')) return KUI_HTTP_ERROR;
     unsigned code=0;
@@ -382,6 +514,9 @@ static enum kui_http_result response(struct transfer *t,bool *again) {
     unsigned expected=t->start ? 206u : 200u;
     if(code!=expected && !follow && !temporary && !not_modified) {
         snprintf(t->session->problem,sizeof(t->session->problem),"Website returned HTTP %u",code);
+        /* A provider outage can use an independent mirror. Do not treat
+         * local I/O, TLS or protocol errors as a reason to try another site. */
+        if(code==500 || code==502 || code==503 || code==504) return KUI_HTTP_SERVER_ERROR;
         return code==404 || code==410 ? KUI_HTTP_MISSING : code==429 ? KUI_HTTP_LIMITED : KUI_HTTP_ERROR;
     }
     bool located=false,length=false,chunked=false,range=false,saw_tag=false,saw_date=false;
@@ -414,7 +549,9 @@ static enum kui_http_result response(struct transfer *t,bool *again) {
                (!length || t->total) && !strcmp(check->known->etag,check->response.etag))
                 return unchanged(check,saw_tag,saw_date);
             if(t->progress) t->progress(t->progress_ctx,0,t->total);
-            return chunked ? chunks(t) : body(t,t->total,!length);
+            enum kui_http_result r=chunked ? chunks(t) : body(t,t->total,!length);
+            t->reusable=persistent && (length || chunked) && r==KUI_HTTP_OK;
+            return r;
         }
         char *value=strchr(t->line,':');
         if(!value || value==t->line) return KUI_HTTP_ERROR;
@@ -446,6 +583,10 @@ static enum kui_http_result response(struct transfer *t,bool *again) {
             if(!saw_date && valid_date(value,n)) memcpy(check->response.modified,value,n+1);
             else memset(check->response.modified,0,sizeof(check->response.modified));
             saw_date=true;
+        } else if(!strcasecmp(t->line,"Connection")) {
+            /* HTTP/1.1 defaults to persistence. Conservatively close for
+             * anything except an unambiguous keep-alive. */
+            if(strcasecmp(value,"keep-alive")) persistent=false;
         } else if(!strcasecmp(t->line,"Content-Range")) {
             char expected_range[64];
             if(!t->start || range) return KUI_HTTP_ERROR;
@@ -467,16 +608,22 @@ static enum kui_http_result request(struct transfer *t,bool *again) {
     struct kui_internet *s=t->session;
     if(!split_url(t)) {fail(s,"Provider returned an unsupported HTTPS URL");return KUI_HTTP_ERROR;}
     t->at=t->end=t->eof=t->total=0;
-    enum kui_http_result connected=connect_host(t);
-    if(connected!=KUI_HTTP_OK) return connected;
-    t->tls=kui_media_tls_open(t->host);
-    if(!t->tls) {fail(s,"TLS setup failed; check console date and free memory");return KUI_HTTP_ERROR;}
+    struct kui_http_page_link **link=t->page ? t->page->options->link : NULL;
+    t->reused=t->reusable=t->peer_closed=false;
+    if(!take_link(t,link)) return KUI_HTTP_ERROR;
+    if(t->page) t->page->phase=t->reused ? KUI_HTTP_PAGE_WAIT : KUI_HTTP_PAGE_CONNECT;
+    if(!t->reused) {
+        enum kui_http_result connected=connect_host(t);
+        if(connected!=KUI_HTTP_OK) return connected;
+        t->tls=kui_media_tls_open(t->host);
+        if(!t->tls) {fail(s,"TLS setup failed; check console date and free memory");return KUI_HTTP_ERROR;}
+    }
     char condition[160]="",range_header[48]="";
     conditional_header(t,condition,sizeof(condition));
     if(t->start) snprintf(range_header,sizeof(range_header),"Range: bytes=%lu-\r\n",(unsigned long)t->start);
     int n=snprintf(t->line,sizeof(t->line),
-        "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: K-UI-Dreamcast/1\r\nAccept: */*\r\nAccept-Encoding: identity\r\n%s%sConnection: close\r\n\r\n",
-        t->target,t->host,range_header,condition);
+        "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: K-UI-Dreamcast/1\r\nAccept: */*\r\nAccept-Encoding: identity\r\n%s%sConnection: %s\r\n\r\n",
+        t->target,t->host,range_header,condition,link?"keep-alive":"close");
     if(n<=0 || (size_t)n>=sizeof(t->line)) return KUI_HTTP_ERROR;
     size_t sent=0;
     while(sent<(size_t)n) {
@@ -484,10 +631,12 @@ static enum kui_http_result request(struct transfer *t,bool *again) {
         if(wrote<0 || (!wrote && !pump(t))) return KUI_HTTP_ERROR;
         sent+=(size_t)wrote;
     }
+    if(t->page) t->page->phase=KUI_HTTP_PAGE_WAIT;
     return response(t,again);
 }
 static enum kui_http_result get(struct kui_internet *s,const char *url,uint32_t limit,uint32_t start,uint32_t asset_size,
-        kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx,bool (*complete)(void *),struct conditional *check) {
+        kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx,
+        bool (*complete)(void *),struct conditional *check,struct page_watch *page) {
     if(!s) return KUI_HTTP_ERROR;
     s->problem[0]=0;
     if(stopped(s)) return KUI_HTTP_STOPPED;
@@ -497,18 +646,32 @@ static enum kui_http_result get(struct kui_internet *s,const char *url,uint32_t 
     }
     struct transfer *t=calloc(1,sizeof(*t));
     if(!t) {fail(s,"Insufficient memory for HTTPS");return KUI_HTTP_ERROR;}
-    t->start=start;t->asset_size=asset_size;
+    t->start=start;t->asset_size=asset_size;t->page=page;
     t->session=s;t->check=check;t->write=write;t->destination=dest;t->limit=limit;t->complete=complete;
     t->progress=progress;t->progress_ctx=progress_ctx;
     strcpy(t->url,url);
+    if(page) page->started=s->now();
     enum kui_http_result result=KUI_HTTP_ERROR;
     for(unsigned redirects=0;;) {
         bool again=false;
         result=request(t,&again);
+        if(t->reusable && !stopped(s)) park_link(t);
         if(t->tls) {kui_media_tls_free(t->tls);t->tls=NULL;}
         if(!close_socket(t)) result=KUI_HTTP_ERROR;
+        else if(t->idle_timeout && result==KUI_HTTP_ERROR) result=KUI_HTTP_IDLE_TIMEOUT;
+        else if(t->reused && result==KUI_HTTP_ERROR && (t->peer_closed || t->eof==-2) &&
+                !t->end && !t->received && !stopped(s)) {
+            /* Peer closed in the gap between our socket check and GET.
+             * Only one fresh attempt, within the original page deadline,
+             * and never after even a partial response header. */
+            s->problem[0]=0;
+            ++page->retries;
+            if(s->log) s->log("Manual: idle connection closed, reconnecting");
+            continue;
+        }
         if(result!=KUI_HTTP_OK) break;
         if(t->retry_ms) {
+            if(page) ++page->retries;
             t->retried=true;
             if(s->log) s->log("Website temporarily unavailable. Retrying the same file.");
             uint64_t start=s->now();
@@ -529,6 +692,25 @@ static enum kui_http_result get(struct kui_internet *s,const char *url,uint32_t 
         result=KUI_HTTP_ERROR;
     }
     if(stopped(s)) result=KUI_HTTP_STOPPED;
+    /* Keep only the hostname in diagnostics, never a query string. On
+     * timeout a sent request can also seed a validated mirror lookup. */
+    if(page) {
+        page->timed_url=result==KUI_HTTP_IDLE_TIMEOUT && page->phase!=KUI_HTTP_PAGE_CONNECT;
+        struct kui_http_page_stats *stats=page->options->stats;
+        if(stats) {
+            snprintf(stats->host,sizeof(stats->host),"%.47s",t->host);
+            stats->bytes=t->received;stats->total=t->total;
+            stats->elapsed_ms=(unsigned)(s->now()-page->started);
+            stats->retries=page->retries;
+            stats->reused=t->reused;
+        }
+    }
+    if(page && (result==KUI_HTTP_OK || page->timed_url) &&
+       page->options->final_url && page->options->capacity) {
+        size_t length=strlen(t->url);
+        if(length<page->options->capacity) memcpy(page->options->final_url,t->url,length+1);
+        else page->options->final_url[0]=0;
+    }
     if(result==KUI_HTTP_OK && progress) progress(progress_ctx,t->received,t->total);
     if(result==KUI_HTTP_TOO_LARGE) fail(s,"Website file exceeds the download size limit");
     if(result==KUI_HTTP_ERROR) fail(s,"Incomplete or unsupported website response");
@@ -538,22 +720,35 @@ static enum kui_http_result get(struct kui_internet *s,const char *url,uint32_t 
 }
 enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *url,uint32_t limit,
         kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx,bool (*complete)(void *)) {
-    return get(s,url,limit,0,0,write,dest,progress,progress_ctx,complete,NULL);
+    return get(s,url,limit,0,0,write,dest,progress,progress_ctx,complete,NULL,NULL);
 }
 enum kui_http_result kui_internet_get_remainder(struct kui_internet *s,const char *url,uint32_t start,uint32_t size,
         kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx) {
     if(start>=size) return KUI_HTTP_ERROR;
-    return get(s,url,size-start,start,size,write,dest,progress,progress_ctx,NULL,NULL);
+    return get(s,url,size-start,start,size,write,dest,progress,progress_ctx,NULL,NULL,NULL);
 }
 enum kui_http_result kui_internet_get(struct kui_internet *s,const char *url,uint32_t limit,
         kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx) {
     return kui_internet_get_prefix(s,url,limit,write,dest,progress,progress_ctx,NULL);
 }
+enum kui_http_result kui_internet_get_manual_page(struct kui_internet *s,const char *url,uint32_t limit,
+        kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx,
+        struct kui_http_page *page) {
+    if(!page) return KUI_HTTP_ERROR;
+    if(page->stats) memset(page->stats,0,sizeof(*page->stats));
+    struct page_watch watch={.options=page};
+    enum kui_http_result r=get(s,url,limit,0,0,write,dest,progress,progress_ctx,NULL,NULL,&watch);
+    if(r!=KUI_HTTP_OK) {
+        if(!kui_internet_page_close(page->link)) r=KUI_HTTP_ERROR;
+        if((r!=KUI_HTTP_IDLE_TIMEOUT || !watch.timed_url) && page->final_url && page->capacity) page->final_url[0]=0;
+    }
+    return r;
+}
 enum kui_http_result kui_internet_get_conditional(struct kui_internet *s,const char *url,uint32_t limit,
         kui_http_write_fn write,void *dest,kui_http_progress_fn progress,void *progress_ctx,
         const struct kui_http_validators *known,struct kui_http_validators *received) {
     struct conditional check={.known=known};
-    enum kui_http_result r=get(s,url,limit,0,0,write,dest,progress,progress_ctx,NULL,&check);
+    enum kui_http_result r=get(s,url,limit,0,0,write,dest,progress,progress_ctx,NULL,&check,NULL);
     if(received && (r==KUI_HTTP_OK || r==KUI_HTTP_NOT_MODIFIED)) *received=check.response;
     return r;
 }

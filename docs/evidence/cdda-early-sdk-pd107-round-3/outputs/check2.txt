@@ -1,0 +1,8 @@
+off build:  df4e520a60e1f4ac12cb75713266a30a8663103894070774033c2fe1d65dbba5
+recorded:   df4e520a60e1f4ac12cb75713266a30a8663103894070774033c2fe1d65dbba5
+PASS switch off: byte-identical to 372697beaff9
+compile lines for the two files in the off build: 3
+  src/core/vmu_native_heap.c -> build/ramend-off/native/src/core/vmu_native_heap.o: equal (57060 bytes)
+  src/core/vmu_native_heap.c -> build/ramend-off/stage/src/core/vmu_native_heap.o: equal (58249 bytes)
+  src/core/vmu_native_stage_placement.c -> build/ramend-off/stage/src/core/vmu_native_stage_placement.o: equal (30494 bytes)
+PASS preprocessed without the switch: equal to 3ec361b0's in 3 of 3

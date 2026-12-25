@@ -1,0 +1,42 @@
+== cdda-r3 (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/r3/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_passive.c build/r3/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/r3/resident/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/r3/legacy/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/r3/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/r3/legacy/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+== cart (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/cart/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_passive.c build/cart/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/cart/resident/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/cart/legacy/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/cart/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/cart/legacy/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+== dual (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/native-background-compact/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_passive.c build/native-background-compact/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/native-background-compact/resident/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/native-background-compact/legacy/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/native-background-compact/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/native-background-compact/legacy/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+== dual-a1 (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/native-background-compact-a1/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_passive.c build/native-background-compact-a1/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/native-background-compact-a1/resident/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  vmu_native_background_resident.c build/native-background-compact-a1/legacy/src/loader/vmu_native_background_resident.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/native-background-compact-a1/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+  retail_resident.S build/native-background-compact-a1/legacy/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_NATIVE_DUAL_READERS=1 KUI_VMU_NATIVE_BACKGROUND=1
+== retail-boot (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/native-vmu-lite-paced-sci/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1
+  vmu_native_passive.c build/native-vmu-lite-paced-sci/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1
+  retail_resident.S build/native-vmu-lite-paced-sci/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1
+== disc-vmu (make -n exit 0)
+  disc_vmu_stage.c build/disc-vmu/disc/src/loader/disc_vmu_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+  vmu_native_passive.c build/disc-vmu/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+== disc-vmu-a1 (make -n exit 0)
+  disc_vmu_stage.c build/disc-vmu-a1/disc/src/loader/disc_vmu_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+  vmu_native_passive.c build/disc-vmu-a1/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+== smash-native-menu (make -n exit 0)
+  vmu_native_heap_probe_stage.c build/smash-native-menu/stage/src/loader/vmu_native_heap_probe_stage.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_SMASH_NATIVE_MENU=1
+  vmu_native_passive.c build/smash-native-menu/native/src/loader/vmu_native_passive.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_SMASH_NATIVE_MENU=1
+  retail_resident.S build/smash-native-menu/resident_asm.o: KUI_VMU_NATIVE_PERSISTENT_PROBE=1 KUI_RETAIL_NATIVE_DISC_CHECK=1 KUI_SMASH_NATIVE_MENU=1

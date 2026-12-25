@@ -1,4 +1,14 @@
-# K-UI Bootloader v3
+# K-UI boot discs
+
+## Bootloader V4 in new SD packages
+
+The packager builds `boot-cd/kui-bootloader-v4.cdi` from the V3 reference
+image below and [the pinned Card tools file](../distribution/tools.kui)
+for `f846ecf18e03`. The SD ZIP includes that file at `KUI/tools.kui`.
+See [V4 build and checksums](../../docs/sci2-boot-candidates.md) for
+reproduction from source. Existing V3 discs can boot the same installation.
+
+## Bootloader V3 reference image
 
 `v3-0e4ab5a.cdi.gz` is the redundant bootstrap CDI from the console-tested
 `K-UI-Bootloader-v3-17NOV2026-1240-CST-0e4ab5a.zip`. The SHA-256 of that

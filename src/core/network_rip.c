@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define HEADER 48u
-#define TAG 32u
+#define HEADER KUI_NETWORK_RIP_HEADER_BYTES
+#define TAG KUI_NETWORK_RIP_TAG_BYTES
 enum { CHALLENGE = 1, AUTH, READ, WRITE, SYNC, CLOSE };
 static uint32_t u32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
@@ -99,44 +99,59 @@ static bool transfer(struct kui_network_rip *c, void *data, size_t n, bool sendi
     }
     return true;
 }
-static void mac(const uint8_t key[32], const uint8_t header[HEADER], const uint8_t *p, size_t n, uint8_t out[TAG]) {
+static void mac(const uint8_t key[32], const uint8_t *frame, size_t n, uint8_t out[TAG]) {
     uint8_t pad[64],inner[32];struct kui_sha256 s;
     memset(pad,0x36,sizeof(pad));for(unsigned i=0;i<32;i++)pad[i]^=key[i];
-    kui_sha256_init(&s);kui_sha256_update(&s,pad,64);kui_sha256_update(&s,header,HEADER);kui_sha256_update(&s,p,n);kui_sha256_digest(&s,inner);
+    kui_sha256_init(&s);kui_sha256_update(&s,pad,64);kui_sha256_update(&s,frame,n);kui_sha256_digest(&s,inner);
     memset(pad,0x5c,sizeof(pad));for(unsigned i=0;i<32;i++)pad[i]^=key[i];
     kui_sha256_init(&s);kui_sha256_update(&s,pad,64);kui_sha256_update(&s,inner,32);kui_sha256_digest(&s,out);
     wipe(pad,sizeof(pad));wipe(inner,sizeof(inner));wipe(&s,sizeof(s));
 }
-static uint32_t checksum(uint8_t h[HEADER], const uint8_t *p, size_t n) {
-    uint32_t stored=u32(h+40);put32(h+40,0);uint32_t crc=kui_crc32(kui_crc32(0,h,HEADER),p,n);put32(h+40,stored);return crc;
-}
 static bool receive_frame(struct kui_network_rip *c, unsigned op, uint64_t seq, uint32_t block, uint32_t count,
                           size_t bytes, bool challenge, uint64_t since) {
-    uint8_t h[HEADER],tag[TAG],expected[TAG];
-    if(!transfer(c,h,sizeof(h),false,since))return false;
+    uint8_t *h=c->buffer,expected[TAG];
+    if(!transfer(c,h,HEADER,false,since))return false;
     size_t received_bytes=u32(h+32);
     if(memcmp(h,"KNR1",4)||h[4]!=1||h[5]!=op||h[6]!=1||h[7]||u64(h+16)!=seq||
        u32(h+24)!=block||u32(h+28)!=count||
-       (received_bytes!=bytes&&!(u32(h+36)&&!received_bytes))||received_bytes>sizeof(c->buffer)||u32(h+44)||
+       (received_bytes!=bytes&&!(u32(h+36)&&!received_bytes))||received_bytes>KUI_NETWORK_RIP_BYTES||u32(h+44)||
        (!challenge&&u64(h+8)!=c->session)||!u64(h+8))return fail(c,"Invalid PC capture response");
     bytes=received_bytes;
-    if(!transfer(c,c->buffer,bytes,false,since)||!transfer(c,tag,sizeof(tag),false,since))return false;
-    if(u32(h+40)!=checksum(h,c->buffer,bytes))return fail(c,"PC capture response checksum failed");
+    if(!transfer(c,h+HEADER,bytes+TAG,false,since))return false;
+    uint32_t crc=u32(h+40);
+    put32(h+40,0);
+    if(crc!=kui_crc32_capture(0,h,HEADER+bytes))
+        return fail(c,"PC capture response checksum failed");
+    put32(h+40,crc);
     if(challenge){memset(expected,0,sizeof(expected));c->session=u64(h+8);}
-    else mac(c->config.key,h,c->buffer,bytes,expected);
-    if(!same(tag,expected,sizeof(tag)))return fail(c,"PC capture authentication failed");
+    else mac(c->config.key,h,HEADER+bytes,expected);
+    if(!same(h+HEADER+bytes,expected,TAG))return fail(c,"PC capture authentication failed");
     if(u32(h+36))return fail(c,"PC capture server refused I/O");
     return true;
 }
 static bool request(struct kui_network_rip *c, unsigned op, uint32_t block, uint32_t count,
                     const uint8_t *data, size_t bytes, size_t reply) {
-    if(!c->live||c->sequence==UINT64_MAX)return fail(c,"PC capture session is unavailable");
-    uint8_t h[HEADER]={0},tag[TAG];uint64_t since=c->hooks.now_ms(c->hooks.ctx);
-    memcpy(h,"KNR1",4);h[4]=1;h[5]=(uint8_t)op;put64(h+8,c->session);put64(h+16,++c->sequence);
-    put32(h+24,block);put32(h+28,count);put32(h+32,(uint32_t)bytes);put32(h+40,checksum(h,data,bytes));
-    mac(c->config.key,h,data,bytes,tag);
-    return transfer(c,h,sizeof(h),true,since)&&transfer(c,(void *)data,bytes,true,since)&&transfer(c,tag,sizeof(tag),true,since)&&
-        receive_frame(c,op,c->sequence,block,count,reply,false,since);
+    if(!c->live || c->sequence==UINT64_MAX || bytes>KUI_NETWORK_RIP_BYTES)
+        return fail(c,"PC capture session is unavailable");
+    uint64_t since=c->hooks.now_ms(c->hooks.ctx);
+    /* W5500 waits for the previous SEND before advertising room. Let the
+     * adapter split one frame at its window, not at each protocol field.
+     * AUTH moves the nonce out of the previous reply before clearing it. */
+    uint8_t *frame=c->buffer;
+    if(bytes)memmove(frame+HEADER,data,bytes);
+    memset(frame,0,HEADER);
+    memcpy(frame,"KNR1",4);
+    frame[4]=1;
+    frame[5]=(uint8_t)op;
+    put64(frame+8,c->session);
+    put64(frame+16,++c->sequence);
+    put32(frame+24,block);
+    put32(frame+28,count);
+    put32(frame+32,(uint32_t)bytes);
+    put32(frame+40,kui_crc32_capture(0,frame,HEADER+bytes));
+    mac(c->config.key,frame,HEADER+bytes,frame+HEADER+bytes);
+    return transfer(c,frame,HEADER+bytes+TAG,true,since) &&
+           receive_frame(c,op,c->sequence,block,count,reply,false,since);
 }
 bool kui_network_rip_open(struct kui_network_rip *c, const struct kui_net_sockets *net, unsigned socket,
     const struct kui_network_rip_config *config, const struct kui_network_rip_hooks *hooks) {
@@ -154,17 +169,17 @@ bool kui_network_rip_open(struct kui_network_rip *c, const struct kui_net_socket
         uint8_t state;if(!service(c,since))return false;
         if(!net->state(net->ctx,socket,&state))return fail(c,"PC capture socket failed");
         if(state==KUI_NET_ESTABLISHED)break;
-        if(state!=KUI_NET_CONNECTING&&state!=0x13u)return fail(c,"PC capture connection refused");
+        if(state!=KUI_NET_CONNECTING&&state!=KUI_NET_INIT)return fail(c,"PC capture connection refused");
         hooks->pause(hooks->ctx,1);
     }
     if(net->keepalive&&!net->keepalive(net->ctx,socket,30))return fail(c,"PC capture keepalive failed");
     if(!receive_frame(c,CHALLENGE,0,0,0,56,true,since))return false;
-    uint64_t blocks=u64(c->buffer+16);
-    if(!same(config->volume,c->buffer,16)||!blocks||blocks>UINT32_MAX)return fail(c,"PC capture volume identity or capacity changed");
-    uint8_t nonce[32];memcpy(nonce,c->buffer+24,sizeof(nonce));c->live=true;
-    bool ok=request(c,AUTH,0,0,nonce,sizeof(nonce),24);wipe(nonce,sizeof(nonce));
-    if(!ok)return false;
-    if(!same(config->volume,c->buffer,16)||u64(c->buffer+16)!=blocks)return fail(c,"PC capture authenticated volume changed");
+    const uint8_t *payload=c->buffer+HEADER;
+    uint64_t blocks=u64(payload+16);
+    if(!same(config->volume,payload,16)||!blocks||blocks>UINT32_MAX)return fail(c,"PC capture volume identity or capacity changed");
+    c->live=true;
+    if(!request(c,AUTH,0,0,payload+24,32,24))return false;
+    if(!same(config->volume,payload,16)||u64(payload+16)!=blocks)return fail(c,"PC capture authenticated volume changed");
     c->blocks=blocks;return true;
 }
 static uint64_t blocks(void *ctx){struct kui_network_rip *c=ctx;return c->live?c->blocks:0;}
@@ -175,7 +190,7 @@ static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     struct kui_network_rip *c=ctx;if(!data||!range(c,block,count))return -1;
     while(count){uint32_t n=count>KUI_NETWORK_RIP_BLOCKS?KUI_NETWORK_RIP_BLOCKS:(uint32_t)count;
         if(!request(c,READ,block,n,NULL,0,n*512u))return -1;
-        memcpy(data,c->buffer,n*512u);data+=n*512u;block+=n;count-=n;
+        memcpy(data,c->buffer+HEADER,n*512u);data+=n*512u;block+=n;count-=n;
     }return 0;
 }
 static int write_blocks(void *ctx, uint32_t block, size_t count, const uint8_t *data) {

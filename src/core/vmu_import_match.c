@@ -336,6 +336,92 @@ static int informative(const char *s,size_t cap) {
     for(unsigned i=0;i<n;i++) if(text[i]>='A' && text[i]<='Z') return 1;
     return 0;
 }
+/* Only the backup browser uses these spellings. They cannot vote in the
+ * wizard, join two saves, choose a destination or affect restore checks.
+ * Compare complete VMU names. The SD writer replaces
+ * dots with underscores, e.g. S.ARCADIA001 becomes S_ARCADIA001. */
+static const char *display_name_alias(const char *name) {
+    if(strlen(name)!=12u) return NULL;
+    if(!strcmp(name,"ICONDATA_VMS")) return "VMU icon";
+    if(!strcmp(name,"BANGBANG_SYS")) return "Bang! Gunship Elite";
+    if(!strcmp(name,"MAXPOOL2.SYS") || !strcmp(name,"MAXPOOL2_SYS")) return "Maximum Pool";
+    if(!strcmp(name,"PW_BOOKMARKS")) return "SEGA Dreamcast Browser";
+    /* Numeric slots and Skies' Dnn additional content have separate
+     * entries, even though their game heading is the same. */
+    if(name[10]>='0' && name[10]<='9' && name[11]>='0' && name[11]<='9') {
+        int slot=name[9]>='0' && name[9]<='9';
+        if(slot && starts(name,"ZOMBIE_U_")) return family_label(F_ZOMBIE);
+        if((slot || name[9]=='D') && (starts(name,"S.ARCADIA") || starts(name,"S_ARCADIA") ||
+           starts(name,"ARCADIA_E") || starts(name,"ARCADIA__"))) return family_label(F_SKIES);
+    }
+    if(name[8]=='_' && !name_family(name)) {
+        char original[13];memcpy(original,name,sizeof(original));original[8]='.';
+        return family_label(name_family(original));
+    }
+    return NULL;
+}
+/* Original, fixed-width Shift-JIS bytes. Compare entire fields, allowing
+ * outer spaces. Preserve unknown Japanese descriptions for the decoder. */
+static const char *display_text_alias(const char *field,size_t cap) {
+    static const struct {const char *field,*label;} japanese[]={
+        /* 棋太平GOLD, 棋太平ＧＯＬＤ, 棋太平ゴールド */
+        {"\x8a\xfb\x91\xbe\x95\xbd" "GOLD","Kitahei Gold"},
+        {"\x8a\xfb\x91\xbe\x95\xbd\x82\x66\x82\x6e\x82\x6b\x82\x63","Kitahei Gold"},
+        {"\x8a\xfb\x91\xbe\x95\xbd\x83\x53\x81\x5b\x83\x8b\x83\x68","Kitahei Gold"},
+        /* バーチャコップ２ and バーチャコップ2 */
+        {"\x83\x6f\x81\x5b\x83\x60\x83\x83\x83\x52\x83\x62\x83\x76\x82\x51","Virtua Cop 2"},
+        {"\x83\x6f\x81\x5b\x83\x60\x83\x83\x83\x52\x83\x62\x83\x76" "2","Virtua Cop 2"},
+        /* 徹萬免許皆伝 with no separator, ASCII space or full-width space */
+        {"\x93\x4f\xe4\xdd\x96\xc6\x8b\x96\x8a\x46\x93\x60","Tetsuman Menkyokaiden"},
+        {"\x93\x4f\xe4\xdd\x20\x96\xc6\x8b\x96\x8a\x46\x93\x60","Tetsuman Menkyokaiden"},
+        {"\x93\x4f\xe4\xdd\x81\x40\x96\xc6\x8b\x96\x8a\x46\x93\x60","Tetsuman Menkyokaiden"}
+    };
+    char text[33];
+    if(normalized(field,cap,text)) {
+        if(!strcmp(text,"FROGGER2SWAMPYSREVENGE") || !strcmp(text,"FROGGER2")) return "Frogger 2";
+        if(!strcmp(text,"MAXIMUMPOOLPREFS") || !strcmp(text,"MAXIMUMPOOL")) return "Maximum Pool";
+        if(!strcmp(text,"BANGGUNSHIPELITE")) return "Bang! Gunship Elite";
+        if(!strcmp(text,"VIRTUACOP2")) return "Virtua Cop 2";
+        if(!strcmp(text,"KITAHEIGOLD")) return "Kitahei Gold";
+        if(!strcmp(text,"TETSUMANMENKYOKAIDEN")) return "Tetsuman Menkyokaiden";
+        return NULL;
+    }
+    while(*field==' ') ++field;
+    size_t n=strlen(field);
+    while(n && field[n-1]==' ') --n;
+    for(unsigned i=0;i<sizeof(japanese)/sizeof(japanese[0]);i++)
+        if(n==strlen(japanese[i].field) && !memcmp(field,japanese[i].field,n)) return japanese[i].label;
+    return NULL;
+}
+const char *kui_vmu_import_save_label(const struct kui_vmu_import_entry *e) {
+    if(!e || !memchr(e->name,0,sizeof(e->name)) ||
+       !memchr(e->long_description,0,sizeof(e->long_description)) ||
+       !memchr(e->short_description,0,sizeof(e->short_description)) ||
+       !memchr(e->application,0,sizeof(e->application))) return NULL;
+    /* Never promote conflicting evidence to a confident game label. */
+    if(conflicting_family(e)) return e->name;
+    const char *label=display_name_alias(e->name);
+    const char *fields[]={e->long_description,e->short_description};
+    const size_t caps[]={sizeof(e->long_description),sizeof(e->short_description)};
+    const char *known[]={family_label(entry_family(e)),display_text_alias(fields[0],caps[0]),
+        display_text_alias(fields[1],caps[1])};
+    for(unsigned i=0;i<sizeof(known)/sizeof(known[0]);i++) if(known[i]) {
+        if(label && strcmp(label,known[i])) return e->name;
+        label=known[i];
+    }
+    if(label) return label;
+    for(unsigned i=0;i<2;i++) {
+        const char *field=fields[i];
+        while(*field==' ') ++field;
+        /* The wizard intentionally matches ASCII only. Keep Japanese
+         * descriptions available to the display decoder without matching. */
+        char text[33];normalized(fields[i],caps[i],text);
+        if(!role_tail(text) && informative(fields[i],caps[i])) return field;
+        for(const unsigned char *p=(const unsigned char *)field;*p;p++)
+            if(*p>=0x80u) return field;
+    }
+    return e->name;
+}
 static void label_group(const struct kui_vmu_import_plan *plan,
     const struct kui_vmu_import_match_game *games,size_t count,
     struct kui_vmu_import_match_group *group) {

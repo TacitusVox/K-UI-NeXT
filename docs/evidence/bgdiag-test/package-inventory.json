@@ -1,0 +1,27 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Read-pattern diagnostic, Dead or Alive 2: one console launch (the control with counters)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "Makefile.native-standalone-bgdiag-test at d6f257fa (record docs/bgdiag-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-DIAG/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer and the read-pattern diagnostic: Makefile.native-standalone-bgdiag-test BUILD_ID=d6f257fab025",
+      "bytes": 74172,
+      "sha256": "c76fff8013e1f1231455cf98b0be173ff507c0c21064fe57d9b34e0a24c56b1e",
+      "build": "d6f257fab025"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

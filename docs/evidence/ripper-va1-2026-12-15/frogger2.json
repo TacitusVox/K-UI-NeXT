@@ -1,0 +1,32 @@
+{
+  "source_sha256": {
+    "new_stop": "39d66afac5f12f28c796c54c2584d1fde3e19f610e7580e0c7c87f3bfa5a163e",
+    "resume": "13449e303dfb5f14263e8296da0b36f1c8362e01914200b3de794b9e768e43d7"
+  },
+  "gui": "8657f2aa252a",
+  "transport": "SCI",
+  "filesystem": "exFAT",
+  "cluster_bytes": 131072,
+  "title": "Frogger 2 - Swampy's Revenge v1.001 (US)",
+  "format": "GDI, raw 2352",
+  "checkpoint": 125,
+  "stop_track": 4,
+  "resume_fad": 539766,
+  "prefix_readback_bytes": 1180372368,
+  "final_bytes": 1202443536,
+  "end_readback": false,
+  "remaining_bytes_without_readback": 22071168,
+  "reference": "TOSEC full track match, five stream CRC32s",
+  "capture_us": 1216991282,
+  "capture_buckets_us": {
+    "disc": 18062489,
+    "write": 1013089654,
+    "edc": 50858373,
+    "crc32": 126492551,
+    "checkpoint": 4662737,
+    "other": 3825478
+  },
+  "prefix_check_us": 1137699025,
+  "capture_KiB_s": 964.889,
+  "write_calls_KiB_s": 1159.089
+}

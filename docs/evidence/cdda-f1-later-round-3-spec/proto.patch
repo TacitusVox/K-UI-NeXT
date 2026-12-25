@@ -1,0 +1,487 @@
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -352,6 +352,15 @@
+ $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+ $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
++# The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
++# late table, their start rows and its launch check; admitted only for a
++# reader that publishes bit 25. K-UI withdraws them by
++# KUI_NATIVE_LATE_ROUTE_ALLOWED 0, with no new reader. The reader's own
++# recipe sets KUI_NATIVE_LATE_ROUTE.
++GUI_LATE_ROUTE_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
++$(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE=1
++$(GUI_LATE_ROUTE_OBJECTS): Makefile.dc
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1
+ # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
+ # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
+ ifdef KUI_EXPERIMENTAL
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -151,6 +151,7 @@
+ # top window's reserve for that launch (bit 26); the CD music reader's stage
+ # and entry; needs TOY_PD107_RAM_END=1 and TOY_GAME_STACK=1.
+ TOY_ZERO_TAIL ?= 0
++TOY_LATE_ROUTE ?= 0
+ # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
+ TOY_TV60 ?= 0
+ # docs/cdda-speed-devils-5b-spec.md: games that ask for less memory beside
+@@ -1329,6 +1330,28 @@
+ else ifneq ($(TOY_ZERO_TAIL),0)
+ $(error TOY_ZERO_TAIL must be 0 or 1)
+ endif
++ifeq ($(TOY_LATE_ROUTE),1)
++# docs/cdda-f1-later-round-3-spec.md 3.4 to 3.7: for a reviewed late
++# program the stage leaves a waiting route, the auxiliary's front page
++# binds it under the late rule, the worker's report has its row, and the
++# entry publishes bit 25. Built on F-1 later kinds round 1's reader.
++ifneq ($(TOY_ZERO_TAIL),1)
++$(error TOY_LATE_ROUTE is built on F-1 later kinds round 1's reader: it needs TOY_ZERO_TAIL=1)
++endif
++ifneq ($(TOY_ROUTE_REBIND),1)
++$(error TOY_LATE_ROUTE binds in the front page's re-bind routine: it needs TOY_ROUTE_REBIND=1)
++endif
++FLAGS += -DKUI_NATIVE_LATE_ROUTE=1
++NATIVE_FLAGS += -DKUI_NATIVE_LATE_ROUTE=1
++$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
++# The stage proves the family in the game's image before it leaves the
++# waiting route: the image-only finder K-UI and the reader-only module use.
++override STAGE_SRC += src/core/native_sdk_sci_family.c
++$(BUILD)/stage.elf: $(STAGE_OBJ)
++-include $(BUILD)/stage/src/core/native_sdk_sci_family.d
++else ifneq ($(TOY_LATE_ROUTE),0)
++$(error TOY_LATE_ROUTE must be 0 or 1)
++endif
+ ifeq ($(TOY_DRIVER_RESTART),1)
+ # docs/cdda-d1-spec-s-h1.md (fix S): the worker retires a capture whose
+ # controller driver shut down and started again (Speed Devils). It is the CD
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -107,6 +107,16 @@
+ #ifndef KUI_NATIVE_ZERO_TAIL_ALLOWED
+ #define KUI_NATIVE_ZERO_TAIL_ALLOWED 0
+ #endif
++/* docs/cdda-f1-later-round-3-spec.md 3.6: bit 25 of the same word says the
++ * reader leaves the serial route of a listed late program
++ * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
++ * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
++#define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
++/* K-UI withdraws the late programs by KUI_NATIVE_LATE_ROUTE_ALLOWED 0 (its
++ * default; 1 for games_retail.o only), with no new reader. */
++#ifndef KUI_NATIVE_LATE_ROUTE_ALLOWED
++#define KUI_NATIVE_LATE_ROUTE_ALLOWED 0
++#endif
+ 
+ #ifndef __ASSEMBLER__
+ #include <stdbool.h>
+@@ -170,6 +180,13 @@
+     return KUI_NATIVE_ZERO_TAIL_ALLOWED && dual &&
+         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_ZERO_TAIL_BIT)!=0u;
+ }
++/* Whether K-UI may admit a listed late program
++ * (docs/cdda-f1-later-round-3-spec.md 3.3): the combined reader only, where
++ * it publishes bit 25. */
++static inline bool kui_native_late_route_allowed(const void *module,size_t bytes,bool dual) {
++    return KUI_NATIVE_LATE_ROUTE_ALLOWED && dual &&
++        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_LATE_ROUTE_BIT)!=0u;
++}
+ /* A record of family 12 or higher is for the combined reader only, where the
+  * module publishes that family's bit and K-UI knows the rule. Records of the
+  * families before them are not this function's to judge. */
+--- a/include/kui/native_sdk_sci_late.h
++++ b/include/kui/native_sdk_sci_late.h
+@@ -0,0 +1,125 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_SDK_SCI_LATE_H
++#define KUI_NATIVE_SDK_SCI_LATE_H
++/* docs/cdda-f1-later-round-3-spec.md 3.2. Programs that call their start-up
++ * heap initializer before the SDK has set its interrupt table up: at that
++ * call the CD music reader's stage cannot bind the serial route (phase 0xA,
++ * detail 7). For these images only, a reader that publishes bit 25 leaves a
++ * record in its region and binds at a stream's take-over, once the game has
++ * set the table up. Keyed as K-UI's reviewed rows: the image's size and
++ * SHA-256 (for a zero-tail row, the prefix's). Shared by the stage, K-UI and
++ * the host tests. */
++#include <stdbool.h>
++#include <stdint.h>
++#include <string.h>
++struct kui_native_sdk_sci_late_row {uint32_t bytes;uint8_t sha256[32];};
++static const struct kui_native_sdk_sci_late_row kui_native_sdk_sci_late_rows[5] __attribute__((__unused__))={
++    /* F1 Racing Championship (PAL, 17706D-50) */
++    {2064580u,{0xcf,0x06,0xad,0x94,0xdd,0x54,0xca,0x6d,0xec,0x5e,0x6c,0x41,0x61,0xcf,0x58,0x59,
++               0x4b,0xec,0x1c,0xb6,0xfe,0x31,0xc8,0xae,0x9b,0x34,0xcf,0x3a,0x51,0x31,0x51,0x1d}},
++    /* Suzuki Alstare Extreme Racing (PAL, T17703D-50) */
++    {1033152u,{0x35,0xd3,0x05,0x71,0x47,0x69,0xc5,0x0f,0xd2,0x2a,0xc3,0x07,0x7e,0x76,0x50,0xc3,
++               0xc5,0x7c,0x84,0xa4,0x0c,0x65,0x16,0x60,0x85,0xe2,0xfc,0x6c,0x71,0xbf,0xe4,0x8a}},
++    /* Suzuki Alstare Extreme Racing (US, T17703N) */
++    {1032768u,{0x41,0xd5,0xfb,0xc3,0xfc,0xb4,0xac,0x61,0x9a,0x79,0x67,0x0e,0x1f,0x0d,0x26,0x9e,
++               0x3e,0x4e,0x67,0x36,0xa7,0xa1,0x78,0xf1,0xc7,0xf8,0x44,0x74,0x7c,0x2b,0x9e,0xcd}},
++    /* Dave Mirra Freestyle BMX (PAL, T8120D-50): the zero-tail row's prefix */
++    {3712448u,{0x1c,0x4d,0xbf,0x14,0x5e,0x15,0xaf,0x17,0x20,0x7d,0x86,0x96,0xdc,0x77,0xf3,0xa8,
++               0xde,0xc1,0x9a,0xf1,0x0f,0x37,0xb0,0x1f,0x4b,0xa9,0x5a,0x11,0x74,0xc5,0x1d,0x17}},
++    /* Dave Mirra Freestyle BMX (US, T-8120N): the zero-tail row's prefix */
++    {3755200u,{0xbe,0x0e,0xb2,0xe3,0x68,0x9d,0xa9,0x22,0xbf,0x01,0x51,0x4d,0x96,0x0f,0xfe,0xa3,
++               0x05,0x68,0x9a,0xa6,0xbd,0x67,0x21,0xab,0x77,0x51,0x39,0xe9,0x90,0x78,0x06,0xa0}},
++};
++static inline bool kui_native_sdk_sci_late_row(const uint8_t sha256[32],uint32_t bytes) {
++    for(unsigned i=0;sha256 && i<sizeof(kui_native_sdk_sci_late_rows)/sizeof(kui_native_sdk_sci_late_rows[0]);i++)
++        if(kui_native_sdk_sci_late_rows[i].bytes==bytes &&
++           !memcmp(kui_native_sdk_sci_late_rows[i].sha256,sha256,32u))return true;
++    return false;
++}
++
++/* The waiting route's record: the reader region's first eight words
++ * (vector100, which SDK routing leaves unused). The stage writes it once,
++ * at the heap call, before the cookie; afterwards only the state word
++ * changes, and only the auxiliary's front page writes it. */
++#define KUI_NATIVE_SDK_SCI_LATE_OFFSET 0u
++#define KUI_NATIVE_SDK_SCI_LATE_MAGIC UINT32_C(0x4c525431)
++enum {
++    KUI_NATIVE_SDK_SCI_LATE_VECTOR,   /* the family proof's four roles at the heap call */
++    KUI_NATIVE_SDK_SCI_LATE_NORMAL,
++    KUI_NATIVE_SDK_SCI_LATE_FPU,
++    KUI_NATIVE_SDK_SCI_LATE_ORIGINAL,
++    KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD,
++    KUI_NATIVE_SDK_SCI_LATE_MARK,     /* the source vector's fixed words, mixed, at the heap call */
++    KUI_NATIVE_SDK_SCI_LATE_STATE,
++    KUI_NATIVE_SDK_SCI_LATE_SPARE,    /* zero */
++    KUI_NATIVE_SDK_SCI_LATE_WORDS
++};
++/* The state word. Bit 0: the route was bound under the late rule at least
++ * once. Bits 8..10: the rule's first refusal, kept once set. Bits 16..20:
++ * for STUB, which word of the live copy differed. */
++#define KUI_NATIVE_SDK_SCI_LATE_BOUND UINT32_C(1)
++#define KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT 8u
++#define KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK UINT32_C(0x001f0700)
++enum {
++    KUI_NATIVE_SDK_SCI_LATE_ROLES = 1,    /* a word of the record is out of place */
++    KUI_NATIVE_SDK_SCI_LATE_STUB = 2,     /* a fixed word of the live copy is not the image's */
++    KUI_NATIVE_SDK_SCI_LATE_COMMON = 3,   /* the selected handler is not a proved one, or not the image's */
++    KUI_NATIVE_SDK_SCI_LATE_MARK_LOST = 4 /* the copy's fixed words are not the ones marked at the heap call */
++};
++static inline uint32_t kui_native_sdk_sci_late_mix(uint32_t mark,uint32_t word) {
++    return ((mark<<5)|(mark>>27))^word;
++}
++/* The early family's vector is its 13-word INTEVT stub, 0x34 bytes before
++ * its plain handler (native_standalone_reader.inc reads the shape so). */
++static inline bool kui_native_sdk_sci_late_early(uint32_t vector,uint32_t normal) {
++    return (normal&UINT32_C(0x1fffffff))==(vector&UINT32_C(0x1fffffff))+UINT32_C(0x34);
++}
++#ifdef KUI_NATIVE_SDK_SCI_LATE_WORD
++/* KUI_NATIVE_SDK_SCI_LATE_WORD(address) reads one 32-bit word: the includer
++ * defines it (the stage, the auxiliary's front page, a host fixture).
++ *
++ * The mark the stage keeps: the source vector's fixed words in the image,
++ * every word but the scratch word and the common word, in order. */
++static inline __attribute__((__always_inline__)) uint32_t kui_native_sdk_sci_late_mark(uint32_t vector,bool early) {
++    const unsigned words=early?13u:24u,scratch=early?11u:20u,common=early?12u:22u;
++    uint32_t mark=KUI_NATIVE_SDK_SCI_LATE_MAGIC;
++    for(unsigned word=0u;word<words;++word)
++        if(word!=scratch && word!=common)
++            mark=kui_native_sdk_sci_late_mix(mark,KUI_NATIVE_SDK_SCI_LATE_WORD(vector+4u*word));
++    return mark;
++}
++/* The late rule: is the table at `vbr` the one the stage proved in the
++ * image? Zero when it is; else a refusal, with the word for STUB in bits 8
++ * up. `fallback` is the reader's saved default; `load` and `most` bound the
++ * program (KUI_RETAIL_EXEC_ADDRESS, KUI_RETAIL_EXEC_MAX_BYTES). The caller
++ * has proved the saved words, the vector base and the two entries. This is
++ * native_standalone_reader.inc's comparison, and the mark besides. */
++static inline __attribute__((__always_inline__)) uint32_t kui_native_sdk_sci_late_rule(
++    const uint32_t *record,uint32_t vbr,uint32_t fallback,uint32_t load,uint32_t most) {
++    const uint32_t vector=record[KUI_NATIVE_SDK_SCI_LATE_VECTOR];
++    const uint32_t normal=record[KUI_NATIVE_SDK_SCI_LATE_NORMAL],fpu=record[KUI_NATIVE_SDK_SCI_LATE_FPU];
++    const bool early=kui_native_sdk_sci_late_early(vector,normal);
++    if(record[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]!=KUI_NATIVE_SDK_SCI_LATE_MAGIC ||
++       record[KUI_NATIVE_SDK_SCI_LATE_SPARE] || !fallback ||
++       record[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL]!=fallback ||
++       (vector&3u) || vector-load>most-96u || (early && vector<load+UINT32_C(0x34)))
++        return KUI_NATIVE_SDK_SCI_LATE_ROLES;
++    const unsigned words=early?13u:24u,scratch=early?11u:20u,common=early?12u:22u;
++    uint32_t mark=KUI_NATIVE_SDK_SCI_LATE_MAGIC;
++    for(unsigned word=0u;word<words;++word) {
++        if(word==scratch)continue; /* the copied vector's own mutable scratch word */
++        const uint32_t live=KUI_NATIVE_SDK_SCI_LATE_WORD(vbr+UINT32_C(0x600)+4u*word);
++        const uint32_t image=KUI_NATIVE_SDK_SCI_LATE_WORD(vector+4u*word);
++        if(word==common) {
++            if((live!=normal && live!=fpu) || (image!=normal && image!=fpu) ||
++               (early && (live!=image || KUI_NATIVE_SDK_SCI_LATE_WORD(vector-4u)!=live)))
++                return KUI_NATIVE_SDK_SCI_LATE_COMMON;
++        } else {
++            if(live!=image)return KUI_NATIVE_SDK_SCI_LATE_STUB|word<<8;
++            mark=kui_native_sdk_sci_late_mix(mark,live);
++        }
++    }
++    return mark==record[KUI_NATIVE_SDK_SCI_LATE_MARK]?0u:KUI_NATIVE_SDK_SCI_LATE_MARK_LOST;
++}
++#endif
++#endif
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -8,6 +8,9 @@
+ #include "kui/vmu_native_stage_window.h"
+ #include "kui/vmu_native_program.h"
+ #include "kui/native_sdk_sci_family.h"
++#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
++#include "kui/native_sdk_sci_late.h"
++#endif
+ #include "kui/native_sdk_proof_capability.h"
+ #include "kui/hash.h"
+ #include "kui/sha256_prefix.h"
+@@ -754,6 +757,22 @@
+         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
+         "Native reader: data-word proof");
+ #endif
++#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
++    /* A listed late program (docs/cdda-f1-later-round-3-spec.md 3.3), fresh
++     * or stored: only for a reader that publishes bit 25. Any other
++     * combined reader's stage would stop at its route bind (phase 0xA,
++     * detail 7), so K-UI refuses before launch with today's sentence. */
++    if(dual && kui_native_sdk_sci_late_row(work->resolution.driver.image_sha256,
++        work->resolution.driver.image_bytes)) {
++        if(!kui_native_late_route_allowed(package->data,package->info.payload_bytes,dual)) {
++            if(log)log("Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only");
++            native_cache_standalone(boot,map,standalone);
++            result=NATIVE_CACHE_UNSUPPORTED;
++            goto finished;
++        }
++        if(log)log("Native reader: late serial route");
++    }
++#endif
+ #if KUI_NATIVE_LAYOUT_RULES
+     /* And for a layout a rule found, fresh or stored. */
+     if(log && layout_rule)log("Native reader: layout rule %s",
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1312,6 +1312,29 @@
+                0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
+      UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
+ #endif
++#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
++    /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
++     * record builder only; each is also listed in
++     * include/kui/native_sdk_sci_late.h. */
++    /* Suzuki Alstare Extreme Racing (PAL, T17703D-50) */
++    {1033152u,{0x35,0xd3,0x05,0x71,0x47,0x69,0xc5,0x0f,0xd2,0x2a,0xc3,0x07,0x7e,0x76,0x50,0xc3,
++               0xc5,0x7c,0x84,0xa4,0x0c,0x65,0x16,0x60,0x85,0xe2,0xfc,0x6c,0x71,0xbf,0xe4,0x8a},
++     UINT32_C(0x8c0aa8b8),UINT32_C(0x8c0aa8c0),UINT32_C(0x8c23f500),UINT32_C(0x00dc0b00)START_ROW_WHOLE(0u)},
++    /* Suzuki Alstare Extreme Racing (US, T17703N) */
++    {1032768u,{0x41,0xd5,0xfb,0xc3,0xfc,0xb4,0xac,0x61,0x9a,0x79,0x67,0x0e,0x1f,0x0d,0x26,0x9e,
++               0x3e,0x4e,0x67,0x36,0xa7,0xa1,0x78,0xf1,0xc7,0xf8,0x44,0x74,0x7c,0x2b,0x9e,0xcd},
++     UINT32_C(0x8c0aaa98),UINT32_C(0x8c0aaaa0),UINT32_C(0x8c23f3e0),UINT32_C(0x00dc0c20)START_ROW_WHOLE(0u)},
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++    /* Dave Mirra Freestyle BMX (PAL, T8120D-50): a zero-tail row */
++    {3712448u,{0x1c,0x4d,0xbf,0x14,0x5e,0x15,0xaf,0x17,0x20,0x7d,0x86,0x96,0xdc,0x77,0xf3,0xa8,
++               0xde,0xc1,0x9a,0xf1,0x0f,0x37,0xb0,0x1f,0x4b,0xa9,0x5a,0x11,0x74,0xc5,0x1d,0x17},
++     UINT32_C(0x8c1417cc),UINT32_C(0x8c1417d4),UINT32_C(0x8c39a5c0),UINT32_C(0x00c65a40),3843492u},
++    /* Dave Mirra Freestyle BMX (US, T-8120N): a zero-tail row */
++    {3755200u,{0xbe,0x0e,0xb2,0xe3,0x68,0x9d,0xa9,0x22,0xbf,0x01,0x51,0x4d,0x96,0x0f,0xfe,0xa3,
++               0x05,0x68,0x9a,0xa6,0xbd,0x67,0x21,0xab,0x77,0x51,0x39,0xe9,0x90,0x78,0x06,0xa0},
++     UINT32_C(0x8c14790c),UINT32_C(0x8c147914),UINT32_C(0x8c3a4cc0),UINT32_C(0x00c5b340),3886244u},
++#endif
++#endif
+ };
+ static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t bytes) {
+     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -231,7 +231,14 @@
+ #if KUI_NATIVE_ZERO_TAIL && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END)
+ #error "KUI_NATIVE_ZERO_TAIL is built on pd 1.07 round 3's reader (docs/cdda-f1-later-round-1-spec.md 3.6)"
+ #endif
+-#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
++#if KUI_NATIVE_LATE_ROUTE && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL)
++#error "KUI_NATIVE_LATE_ROUTE is built on F-1 later kinds round 1's reader (docs/cdda-f1-later-round-3-spec.md 3.7)"
++#endif
++#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_LATE_ROUTE
++    /* Bit 25 as well: the waiting route for a reviewed late program
++     * (docs/cdda-f1-later-round-3-spec.md 3.7). The word is 0xFE0003FF. */
++    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT|KUI_NATIVE_LATE_ROUTE_BIT
++#elif KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
+     /* Bit 26 as well: the zero tail's record and the top window's reserve
+      * (docs/cdda-f1-later-round-1-spec.md 3.6). The word is 0xFC0003FF. */
+     .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT
+--- a/src/loader/toy_suite_report_save.inc
++++ b/src/loader/toy_suite_report_save.inc
+@@ -65,6 +65,9 @@
+     *at+=bytes;
+ }
+ 
++#if KUI_NATIVE_LATE_ROUTE
++#include "kui/native_sdk_sci_late.h"
++#endif
+ #ifndef KUI_TOY_WIRE_REPORT_HOST_TEST
+ /* The auxiliary keeps its stream counters in the reader arena and writes
+  * them through the cached view; read them the same way. */
+@@ -442,6 +445,18 @@
+             w->timers.lost[0],w->timers.lost[1],w->timers.lost[2]},6u);
+     toy_report_short(at,end,"CD TF A B",(uint32_t[]){w->timers.first[0],w->timers.first[1]},2u);
+ #endif
++#if KUI_NATIVE_LATE_ROUTE && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
++    /* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.6): a row
++     * only on a launch whose stage left its record in the region's first
++     * words. ST: the record's state word
++     * (include/kui/native_sdk_sci_late.h). */
++    {
++        const uint32_t *late=(const void *)(uintptr_t)(((config.lease.payload&UINT32_C(0x1fffffff))|
++            UINT32_C(0x80000000))+KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET+KUI_NATIVE_SDK_SCI_LATE_OFFSET);
++        if(late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]==KUI_NATIVE_SDK_SCI_LATE_MAGIC)
++            toy_report_short(at,end,"CD RL ST",(uint32_t[]){late[KUI_NATIVE_SDK_SCI_LATE_STATE]},1u);
++    }
++#endif
+ #if KUI_TOY_WIRE_SHUT
+     /* Test 105 (SHUT). OW: windows opened for ordinary reads. ER:
+      * windows given up for an error of any kind. WT: windows given
+--- a/src/loader/toy_wire_stream.c
++++ b/src/loader/toy_wire_stream.c
+@@ -877,6 +877,21 @@
+ #endif
+ /* The table's two entries read back through the uncached address. */
+ #define ROUTE_UNCACHED UINT32_C(0x20000000)
++#if KUI_NATIVE_LATE_ROUTE
++/* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.5). The stage
++ * bound nothing at the heap call, because the game had not set its table
++ * up, and left its record in the region's first words. Every bind of such
++ * a launch, the first and each later one, first proves the live table by
++ * the late rule. A refusal writes nothing to the game's memory. */
++#define KUI_NATIVE_SDK_SCI_LATE_WORD(address) word_read(address)
++#include "kui/native_sdk_sci_late.h"
++#ifdef KUI_WIRE_STREAM_TEST
++extern uint32_t kui_wire_test_late_offset(void);
++#define ROUTE_LATE_OFFSET kui_wire_test_late_offset()
++#else
++#define ROUTE_LATE_OFFSET KUI_NATIVE_SDK_SCI_LATE_OFFSET
++#endif
++#endif
+ ROUTE_FRONT void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void)) {
+     uint32_t *const record = &report->timers.lost[0];
+     const uint32_t was = *record;
+@@ -918,13 +933,29 @@
+                 const uint32_t at_eri = word_read(eri), at_rxi = word_read(rxi);
+                 if(at_eri == fallback && at_rxi == fallback) {
+                     /* The SDK filled its table again: the re-bind. */
++#if KUI_NATIVE_LATE_ROUTE
++                    uint32_t *const late =
++                        (uint32_t *)(void *)((uint8_t *)(uintptr_t)region + ROUTE_LATE_OFFSET);
++                    uint32_t *const late_state = &late[KUI_NATIVE_SDK_SCI_LATE_STATE];
++                    const bool waiting = late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] == KUI_NATIVE_SDK_SCI_LATE_MAGIC;
++                    const uint32_t late_refusal = waiting ? kui_native_sdk_sci_late_rule(late, vbr, fallback,
++                        (uint32_t)KUI_RETAIL_EXEC_ADDRESS, (uint32_t)KUI_RETAIL_EXEC_MAX_BYTES) : 0u;
++                    if(late_refusal) {
++                        /* The first refusal only; later ones change nothing. */
++                        if(!(*late_state & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK))
++                            *late_state |= late_refusal << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT;
++                    } else
++#endif
+                     if(count >= KUI_WIRE_ROUTE_MOST) cause = KUI_WIRE_ROUTE_FULL;
+                     else {
+                         word_publish(eri, callback);
+                         word_publish(rxi, callback);
+-                        if(word_read(eri | ROUTE_UNCACHED) == callback && word_read(rxi | ROUTE_UNCACHED) == callback)
++                        if(word_read(eri | ROUTE_UNCACHED) == callback && word_read(rxi | ROUTE_UNCACHED) == callback) {
+                             ++count;
+-                        else {
++#if KUI_NATIVE_LATE_ROUTE
++                            if(waiting) *late_state |= KUI_NATIVE_SDK_SCI_LATE_BOUND;
++#endif
++                        } else {
+                             word_publish(eri, fallback);
+                             word_publish(rxi, fallback);
+                             cause = KUI_WIRE_ROUTE_VERIFY;
+--- a/src/loader/vmu_native_sdk_sci_route_stage.inc
++++ b/src/loader/vmu_native_sdk_sci_route_stage.inc
+@@ -42,6 +42,65 @@
+ }
+ #endif
+ 
++#if KUI_NATIVE_LATE_ROUTE
++#if !KUI_NATIVE_SDK_SCI_STRUCTURAL || !KUI_TOY_ROUTE_REBIND
++#error "The waiting route needs the structural route and the front page's re-bind (TOY_ROUTE_REBIND=1)"
++#endif
++#define KUI_NATIVE_SDK_SCI_LATE_WORD(address) native_word(address)
++#include "kui/native_sdk_sci_late.h"
++#include "kui/native_sdk_sci_family.h"
++_Static_assert(offsetof(kui_retail_async_region_type,vector100)==KUI_NATIVE_SDK_SCI_LATE_OFFSET &&
++    sizeof(((kui_retail_async_region_type *)0)->vector100)==4u*KUI_NATIVE_SDK_SCI_LATE_WORDS,
++    "the waiting route's record is the region's first eight words");
++/* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.4). A reviewed
++ * late program has not set its SDK table up at its heap call, so there is
++ * nothing live to prove and nothing is written to the game's memory here.
++ * The stage proves the family in the image, leaves its roles and the mark
++ * of the source vector's fixed words in the region's first words, and
++ * publishes the reader's three words as they stand after a game has filled
++ * its table again: the default, the vector base, the cookie last. The
++ * auxiliary's front page binds at a stream's take-over, once the live
++ * table is the proved one. */
++static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_region_type *r,
++    uint32_t address,uint32_t vbr) {
++    const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
++    struct kui_native_sdk_sci_family f;
++    /* The finder bounds every role inside the image; the mark below reads
++     * the vector's words, so its place is checked here as well. */
++    if(kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f)!=1 ||
++       (f.vector&3u) || f.vector<load || exec_bytes<96u || f.vector-load>exec_bytes-96u ||
++       !f.original || (f.original&1u))native_report(10u,0x0du);
++    const bool early=kui_native_sdk_sci_late_early(f.vector,f.normal);
++    if(early && f.vector<load+UINT32_C(0x34))native_report(10u,0x0du);
++    for(unsigned i=0u;i<KUI_NATIVE_SDK_SCI_LATE_WORDS;i++)
++        if(r->vector100[i])native_report(10u,0x0eu);
++    const uint32_t mark=kui_native_sdk_sci_late_mark(f.vector,early);
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_VECTOR]=f.vector;
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_NORMAL]=f.normal;
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_FPU]=f.fpu;
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL]=f.original;
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_MARK]=mark;
++    r->vector100[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]=KUI_NATIVE_SDK_SCI_LATE_MAGIC;
++    native_publish(address+KUI_NATIVE_SDK_SCI_LATE_OFFSET);
++    const uint32_t record=(address+KUI_NATIVE_SDK_SCI_LATE_OFFSET)|UINT32_C(0x20000000);
++    if(native_word(record)!=f.vector || native_word(record+4u)!=f.normal ||
++       native_word(record+8u)!=f.fpu || native_word(record+12u)!=f.original ||
++       native_word(record+16u)!=KUI_NATIVE_SDK_SCI_LATE_MAGIC || native_word(record+20u)!=mark ||
++       native_word(record+24u) || native_word(record+28u))native_report(10u,0x0fu);
++    r->vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX]=f.original;
++    r->vector600[KUI_NATIVE_SDK_SCI_VBR_INDEX]=vbr;
++    native_publish(address+KUI_NATIVE_SDK_SCI_DEFAULT_OFFSET);
++    if(native_word((address+KUI_NATIVE_SDK_SCI_DEFAULT_OFFSET)|UINT32_C(0x20000000))!=f.original ||
++       native_word((address+KUI_NATIVE_SDK_SCI_VBR_OFFSET)|UINT32_C(0x20000000))!=vbr)
++        native_report(10u,8u);
++    r->vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX]=KUI_NATIVE_SDK_SCI_COOKIE;
++    native_publish(address+KUI_NATIVE_SDK_SCI_COOKIE_OFFSET);
++    if(native_word((address+KUI_NATIVE_SDK_SCI_COOKIE_OFFSET)|UINT32_C(0x20000000))!=
++       KUI_NATIVE_SDK_SCI_COOKIE)native_report(10u,9u);
++    retail_display_line("SDK SCI ROUTE WAITS / LEVEL 0");
++}
++#endif
++
+ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
+ #if KUI_NATIVE_COLD_PROGRESS_STAGE
+     retail_display_line("COLD 40 SDK ROUTE BIND BEGIN");
+@@ -103,10 +162,28 @@
+ #if KUI_NATIVE_SDK_SCI_STRUCTURAL
+     /* A known original with changed context must retain its exact refusal.
+      * Only an unsupported identity may attempt the separately proved family. */
++#if KUI_NATIVE_LATE_ROUTE
++    const bool unknown=admitted==0;
++#endif
+     if(admitted==0)admitted=kui_native_sdk_sci_route_discover(
+         (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
+         vbr,sr,exports.callback,native_read,NULL,&plan);
+ #endif
++#if KUI_NATIVE_LATE_ROUTE
++    /* Only an identity the exact owners do not know, which the structural
++     * admission refuses (-1), and only for a reviewed late program: every
++     * other refusal keeps its exact detail below. */
++    if(unknown && admitted==-1 && native_driver.image_bytes==exec_bytes &&
++       kui_native_sdk_sci_late_row(native_driver.image_sha256,native_driver.image_bytes) &&
++       /* A refusal for the vector base or the mode is today's, detail 7. */
++       kui_native_sdk_sci_vbr_address(vbr) && (sr&UINT32_C(0x400000f0))==UINT32_C(0x400000f0)) {
++        native_sdk_sci_route_wait(r,address,vbr);
++#if KUI_NATIVE_COLD_PROGRESS_STAGE
++        retail_display_line("COLD 41 SDK ROUTE WAITS");
++#endif
++        return;
++    }
++#endif
+     if(admitted!=1)native_report(10u,admitted==0?6u:7u);
+     /* Both independently fingerprinted owners use this exact SDK table
+      * layout. The unchanged low readiness predicate checks these same

@@ -39,15 +39,22 @@ test-internet-preview: build/test-internet-preview build/test-preview-prefix
 	python3 tests/test_internet_preview.py
 
 build/test-internet-extra: tests/test_internet_extra.c src/apps/internet_extra.c src/apps/internet_cover.c \
-        src/apps/internet_extra_data.inc src/apps/internet_preview_regions.inc src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc
+        src/apps/internet_extra_data.inc src/apps/media_equivalents.inc src/apps/internet_preview_regions.inc src/preview_avc/avc_routes.h src/preview_avc/avc_sources.h src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc
 	@mkdir -p $(@D)
 	$(CC) -std=c11 -Wall -Wextra -Werror -O2 -Iinclude -I.deps/fatfs/source \
 	    tests/test_internet_extra.c src/apps/internet_extra.c src/apps/internet_cover.c -o $@
 
+build/test-manual-route: tests/test_manual_route.c src/apps/manual_route.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $< -o $@
+
 .PHONY: test-internet-extra
-test-internet-extra: build/test-internet-extra
+test-internet-extra: build/test-internet-extra build/test-manual-route
 	./build/test-internet-extra
+	./build/test-manual-route
 	python3 tests/test_preview_regions.py
+	python3 tools/index_media_equivalents.py --check
+	python3 tests/test_media_equivalents.py
 
 # Makefile.dc includes dependency files for all GUI objects. Ogg/Theora
 # sources are immutable at this pin; do not look for derived *.d.c inputs.

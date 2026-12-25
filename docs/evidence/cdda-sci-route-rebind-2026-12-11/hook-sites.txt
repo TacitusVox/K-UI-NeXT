@@ -1,0 +1,9 @@
+8c4224e8 in toy_ahead_clear: calls the table's unhook
+8c423352 in toy_cdda_fill: calls the table's hook
+8c4233a2 in toy_cdda_fill: calls the table's hook
+8c42364c in toy_ahead_pump: calls the table's hook
+8c423870 in toy_ahead_pump: calls the table's hook
+front page: kui_toy_cdda_page_probe at 8c420000, 0xc bytes
+front page: timer_look at 8c42000c, 0x3b8 bytes
+front page: timer_choose at 8c4203c4, 0x194 bytes
+front page: timer_take at 8c420558, 0x80 bytes

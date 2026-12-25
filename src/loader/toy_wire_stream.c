@@ -20,6 +20,15 @@
 #if KUI_TOY_WIRE_WHOSE
 #include "kui/toy_pilot_clock.h"
 #endif
+#if KUI_TOY_ROUTE_REBIND
+#include "kui/native_sdk_sci_runtime.h"
+#ifndef KUI_WIRE_STREAM_TEST
+#include "kui/retail_loader_layout.h"
+#elif KUI_NATIVE_LATE_ROUTE
+/* The late rule's bounds of the program (its host scenarios as well). */
+#include "kui/retail_loader_layout.h"
+#endif
+#endif
 
 #define SMR UINT32_C(0xffe00000)
 #define BRR UINT32_C(0xffe00004)
@@ -322,7 +331,12 @@ FRONT bool timer_look(struct kui_wire_stream *w, uint32_t how) {
             if(!(state & 0xf00u)) {
                 /* The first let-go, as read before anything was written. */
                 state |= reason << 8 | (w->mode | (armed ? 8u : 0u)) << 12;
+#if KUI_TOY_ROUTE_REBIND
+                /* Bits 18..31 are the serial route's re-bind record. */
+                t->lost[0] = (t->lost[0] & ~KUI_WIRE_ROUTE_LOW) | ((start | control << 8) & KUI_WIRE_ROUTE_LOW);
+#else
                 t->lost[0] = start | control << 8;
+#endif
                 t->lost[1] = reload;
                 t->lost[2] = count;
             }
@@ -834,6 +848,134 @@ static void timer_select(struct kui_wire_stream *w, uint32_t callback) {
 }
 #endif
 
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md, section
+ * 2). At a stream's take-over, in place of the low reader's hook(): when
+ * the game's vector base is the one the stage saved at its bind and both
+ * serial entries of the SDK's table hold the default it saved there, the
+ * callback is written into both again. In every other case nothing is
+ * written. Then hook() arms the route as before: always, once, last.
+ *
+ * It lies in the auxiliary's front page and names no symbol of the
+ * auxiliary's: all it needs comes by its arguments and by constants. The
+ * stage proved the low reader's descriptor before its bind; that memory has
+ * since been the game's to reach, so it is proved again here, with the
+ * reserved range's limit for its bound. */
+#ifdef KUI_WIRE_STREAM_TEST
+/* On the host the callback is a host address: the fixture gives the low
+ * reader's two bounds. */
+extern uint32_t kui_wire_test_low_base(void);
+extern uint32_t kui_wire_test_low_limit(void);
+#define ROUTE_LOW_BASE kui_wire_test_low_base()
+#define ROUTE_LOW_LIMIT kui_wire_test_low_limit()
+/* And the place of the region's three words in the host's layout. */
+extern uint32_t kui_wire_test_saved_offset(void);
+#define ROUTE_SAVED_OFFSET kui_wire_test_saved_offset()
+#define ROUTE_FRONT
+#else
+#define ROUTE_SAVED_OFFSET KUI_NATIVE_SDK_SCI_COOKIE_OFFSET
+#define ROUTE_LOW_BASE ((uint32_t)KUI_RETAIL_LOW_RESIDENT_ADDRESS)
+#define ROUTE_LOW_LIMIT ((uint32_t)KUI_RETAIL_LOW_ASYNC_LIMIT)
+#define ROUTE_FRONT __attribute__((__noinline__, __section__(".native_ra_front_code")))
+#endif
+/* The table's two entries read back through the uncached address. */
+#define ROUTE_UNCACHED UINT32_C(0x20000000)
+#if KUI_NATIVE_LATE_ROUTE
+/* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.5). The stage
+ * bound nothing at the heap call, because the game had not set its table
+ * up, and left its record in the region's first words. Every bind of such
+ * a launch, the first and each later one, first proves the live table by
+ * the late rule. A refusal writes nothing to the game's memory. */
+#define KUI_NATIVE_SDK_SCI_LATE_WORD(address) word_read(address)
+#include "kui/native_sdk_sci_late.h"
+#ifdef KUI_WIRE_STREAM_TEST
+extern uint32_t kui_wire_test_late_offset(void);
+#define ROUTE_LATE_OFFSET kui_wire_test_late_offset()
+#else
+#define ROUTE_LATE_OFFSET KUI_NATIVE_SDK_SCI_LATE_OFFSET
+#endif
+#endif
+ROUTE_FRONT void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void)) {
+    uint32_t *const record = &report->timers.lost[0];
+    const uint32_t was = *record;
+    uint32_t cause = was >> KUI_WIRE_ROUTE_CAUSE_SHIFT & 7u, count = was >> KUI_WIRE_ROUTE_COUNT_SHIFT;
+    /* Row 0: after a stop nothing is looked at. */
+    if(cause < KUI_WIRE_ROUTE_VERIFY) {
+        uint32_t refusal = 0u;
+        /* Row 1: the reader's three words, as the stage saved them. */
+        const uint32_t *const saved =
+            (const uint32_t *)(const void *)((const uint8_t *)region + ROUTE_SAVED_OFFSET);
+        const uint32_t cookie = saved[0], fallback = saved[1], vbr = saved[2];
+        if(cookie != (uint32_t)KUI_NATIVE_SDK_SCI_COOKIE || !fallback || !kui_native_sdk_sci_vbr_address(vbr))
+            refusal = KUI_WIRE_ROUTE_WORDS;
+        /* Row 2: the live vector base, read once. */
+        else if(vector_base() != vbr) refusal = KUI_WIRE_ROUTE_BASE;
+        else {
+            /* Row 3: the low reader's descriptor, and with it the callback. */
+            const uint32_t base = ROUTE_LOW_BASE, limit = ROUTE_LOW_LIMIT;
+            const uint32_t descriptor = word_read(base + KUI_NATIVE_SDK_SCI_DESCRIPTOR_ENTRY_OFFSET);
+            uint32_t callback = 0u;
+            bool proved = !(descriptor & 3u) && descriptor >= base + 40u &&
+                descriptor <= limit - KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES;
+            if(proved) {
+                callback = word_read(descriptor + 12u);
+                const uint32_t storage = word_read(descriptor + 16u);
+                proved = word_read(descriptor) == (uint32_t)KUI_NATIVE_SDK_SCI_DESCRIPTOR_MAGIC &&
+                    word_read(descriptor + 4u) == KUI_NATIVE_SDK_SCI_DESCRIPTOR_VERSION &&
+                    word_read(descriptor + 8u) == KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES &&
+                    !(callback & 1u) && callback >= base + 40u && callback < limit &&
+                    !(storage & 3u) && storage >= descriptor + KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES &&
+                    storage <= limit - 4u &&
+                    (word_read(storage) & UINT32_C(0x1fffffff)) == physical(region);
+            }
+            if(!proved) refusal = KUI_WIRE_ROUTE_RESIDENT;
+            else {
+                /* Row 4: the two entries, each read once. */
+                const uint32_t eri = vbr + KUI_NATIVE_SDK_SCI_ERI_SLOT_OFFSET;
+                const uint32_t rxi = vbr + KUI_NATIVE_SDK_SCI_RXI_SLOT_OFFSET;
+                const uint32_t at_eri = word_read(eri), at_rxi = word_read(rxi);
+                if(at_eri == fallback && at_rxi == fallback) {
+                    /* The SDK filled its table again: the re-bind. */
+#if KUI_NATIVE_LATE_ROUTE
+                    uint32_t *const late =
+                        (uint32_t *)(void *)((uint8_t *)(uintptr_t)region + ROUTE_LATE_OFFSET);
+                    uint32_t *const late_state = &late[KUI_NATIVE_SDK_SCI_LATE_STATE];
+                    const bool waiting = late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] == KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+                    const uint32_t late_refusal = waiting ? kui_native_sdk_sci_late_rule(late, vbr, fallback,
+                        (uint32_t)KUI_RETAIL_EXEC_ADDRESS, (uint32_t)KUI_RETAIL_EXEC_MAX_BYTES) : 0u;
+                    if(late_refusal) {
+                        /* The first refusal only; later ones change nothing. */
+                        if(!(*late_state & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK))
+                            *late_state |= late_refusal << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT;
+                    } else
+#endif
+                    if(count >= KUI_WIRE_ROUTE_MOST) cause = KUI_WIRE_ROUTE_FULL;
+                    else {
+                        word_publish(eri, callback);
+                        word_publish(rxi, callback);
+                        if(word_read(eri | ROUTE_UNCACHED) == callback && word_read(rxi | ROUTE_UNCACHED) == callback) {
+                            ++count;
+#if KUI_NATIVE_LATE_ROUTE
+                            if(waiting) *late_state |= KUI_NATIVE_SDK_SCI_LATE_BOUND;
+#endif
+                        } else {
+                            word_publish(eri, fallback);
+                            word_publish(rxi, fallback);
+                            cause = KUI_WIRE_ROUTE_VERIFY;
+                        }
+                    }
+                } else if(at_eri != callback || at_rxi != callback)
+                    refusal = at_eri == fallback || at_rxi == fallback ? KUI_WIRE_ROUTE_HALF : KUI_WIRE_ROUTE_OTHER;
+            }
+        }
+        /* A first refusal only while there is none; a stop always. */
+        if(!cause) cause = refusal;
+        *record = (was & KUI_WIRE_ROUTE_LOW) | cause << KUI_WIRE_ROUTE_CAUSE_SHIFT | count << KUI_WIRE_ROUTE_COUNT_SHIFT;
+    }
+    hook();
+}
+#endif
+
 static void wire_tables(struct kui_wire_stream *w, uint8_t *tables) {
     w->reverse = tables;
     w->inverse = tables + 256u;
@@ -1028,6 +1170,100 @@ bool kui_wire_stop(struct kui_wire_stream *w) {
     w->state = KUI_WIRE_OFF;
     return usable;
 }
+
+#if KUI_TOY_CDDA_RUN
+/* ---- a run's reception (docs/cdda-run-spec.md, section 6.1) ---- */
+#if !KUI_TOY_WIRE_MSB
+#error "A run's reception asks for the bits as sent (SDIR): KUI_TOY_CDDA_RUN needs KUI_TOY_WIRE_MSB"
+#endif
+
+/* The low reader's stream stands paused in an open CMD18 and no wire stream
+ * runs. One reception of `bytes` bytes into physical memory at `to`, taken
+ * as the card sends them (MSB first): kui_wire_start's checks of bus and
+ * channel, its select and wire_start_dma's sequence, with the destination
+ * the caller's and the channel's registers saved for its owner (the low
+ * reader's stream state has the room while no block of its own arrives).
+ * They lie in the auxiliary's front page: once per run, never per block. */
+#ifdef KUI_WIRE_STREAM_TEST
+#define RUN_FRONT
+#define RUN_FENCE(to) kui_wire_test_fence()
+#else
+#define RUN_FRONT __attribute__((__noinline__, __section__(".native_ra_front_code")))
+/* An uncached read of the reception's first word: as fence() for the ring,
+ * a transfer the channel had begun has landed when it returns. */
+#define RUN_FENCE(to) ((void)*(volatile uint32_t *)(uintptr_t)((to) | UINT32_C(0xa0000000)))
+#endif
+RUN_FRONT bool kui_wire_run_arm(uint32_t to, uint32_t bytes, uint32_t sptr, uint32_t *saved) {
+    const uint8_t status = rd8(SSR);
+    if((sptr & 0x0au) || rd8(SCR) != 0x30u || rd8(SMR) != 0x80u || rd8(BRR) != 0 ||
+       (status & (RDRF | FLAGS)) || !(rd16(PDTR) & CS) || (rd8(STBCR) & 1u) ||
+       (rd32(CHCR1) & 7u) || (rd32(DMAOR) & 7u) != 1u) return false;
+    for(unsigned i = 0; i < 4u; ++i) saved[i] = rd32(SAR1 + 4u * i);
+    wire_select();
+    wr8(SPTR, 0x83u); /* TxD latched high as GPIO before the transmitter is off */
+    if((rd8(SPTR) & 0x8au) != 0x82u) {
+        /* Nothing was clocked: the card stands where the stream paused. */
+        (void)wire_deselect();
+        wr8(SPTR, sptr);
+        return false;
+    }
+    wr8(SCR, 0);
+    wr8(SCMR, SDIR);
+    wr32(CHCR1, 0);
+    wr32(SAR1, RDR_PHYSICAL);
+    wr32(DAR1, to);
+    wr32(TCR1, bytes);
+    wr32(CHCR1, RX_DMA);
+    wr8(SCR, 0x50u);
+    return true;
+}
+
+/* Bytes the channel has stored of the reception at `to`, after an uncached
+ * read has let a transfer it had begun land; *running: it still takes
+ * bytes. NONE: the channel is no longer this reception's. */
+RUN_FRONT uint32_t kui_wire_run_stored(uint32_t to, uint32_t bytes, bool *running) {
+    RUN_FENCE(to);
+    const uint32_t control = rd32(CHCR1), at = rd32(DAR1) - to;
+    *running = !(control & 2u) && (control & 1u) && !(rd8(SSR) & ORER) && (rd32(DMAOR) & 7u) == 1u;
+    return rd32(SAR1) == RDR_PHYSICAL && at <= bytes ? at : NONE;
+}
+
+/* End the reception at `to` on a whole byte, as kui_wire_stop ends a run
+ * (Test 76): the channel takes no more, the receiver's register fills and
+ * the byte behind it overruns, two byte times on. Then wire_capture's
+ * sequence and wire_handoff, and the channel's registers back to their
+ * owner as kui_wire_stop gives them back. 1: the reception's, *left bytes
+ * of its count not stored; 0: the channel had become someone else's and is
+ * left alone; -1: the SCI could not be handed back. The stream `w` is off:
+ * its next start writes the two fields the handoff reads again. */
+RUN_FRONT int kui_wire_run_end(struct kui_wire_stream *w, uint32_t to, uint32_t bytes, uint32_t sptr,
+                               const uint32_t *saved, uint32_t *left) {
+    uint32_t count = 1;
+    bool ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
+    if(ours) wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(1));
+    for(unsigned n = 0; n < 4096u && !(rd8(SSR) & ORER); ++n) {}
+    wr8(SCR, 0);
+    RUN_FENCE(to);
+    ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
+    if(ours) {
+        wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(5));
+        (void)rd32(CHCR1);
+        RUN_FENCE(to);
+        count = rd32(TCR1);
+        ours = rd32(DAR1) == to + bytes - count;
+        if(ours) wr32(CHCR1, 0);
+    }
+    const uint8_t status = rd8(SSR);
+    if(status & RDRF) (void)rd8(RDR);
+    wr8(SSR, status & ~(RDRF | FLAGS));
+    w->asked = 1u; w->sptr = (uint8_t)sptr;
+    if(wire_handoff(w, (status & ORER) != 0)) return -1;
+    if(!ours) return 0;
+    for(unsigned i = 0; i < 4u; ++i) wr32(SAR1 + 4u * i, saved[i]);
+    *left = count;
+    return 1;
+}
+#endif
 
 /* ---- the reader of the ring ---- */
 

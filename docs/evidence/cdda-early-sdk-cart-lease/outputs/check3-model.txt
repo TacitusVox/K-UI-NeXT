@@ -1,0 +1,25 @@
+lease from the module: 0x37000 (KDR1DUAL word 6 = KUIVMT01 word 5)
+== cart-built
+  pool initializer 8c091748: pool 8c366420 bytes 00c99be0 returns to 8c01e158 (step 11415470)
+  stage's three calls: placeholder -> 8c39d460, lease -> 8c366440, then release 8c39d460
+  break 8c0101cc (step 42199601): r0 8c39d780 r6 00000020 r12 00000001
+  break 8c0293c2 (step 43093738): r0 00000000 r6 8c3e62c0 r12 8c3e62c0
+  release  8c366440 from 8c01e158
+  allocate 00c62ba0 from 8c01e158 -> 8c39d460
+  allocate 00037000 from 8c01e158 -> 8c366440
+  release  8c39d460 from 8c01e158
+  allocate 00382860 from 8c0b4446 -> 8cc7d7a0
+  allocate 008e0000 from 8c0101c4 -> 8c39d780
+  hardware answers 17, skips [1, 0, 0, 0], end: step limit at step 44415470
+== ssr-built
+  pool initializer 8c0914c8: pool 8c3661a0 bytes 00c99e60 returns to 8c01e158 (step 11415425)
+  stage's three calls: placeholder -> 8c39d1e0, lease -> 8c3661c0, then release 8c39d1e0
+  break 8c0101cc (step 42199556): r0 8c39d780 r6 00000020 r12 00000001
+  break 8c029372 (step 43093693): r0 00000000 r6 8c3e62c0 r12 8c3e62c0
+  release  8c3661c0 from 8c01e158
+  allocate 00c62e20 from 8c01e158 -> 8c39d1e0
+  allocate 00037000 from 8c01e158 -> 8c3661c0
+  release  8c39d1e0 from 8c01e158
+  allocate 00382860 from 8c0b41c6 -> 8cc7d7a0
+  allocate 008e0000 from 8c0101c4 -> 8c39d780
+  hardware answers 17, skips [1, 0, 0, 0], end: step limit at step 44415425

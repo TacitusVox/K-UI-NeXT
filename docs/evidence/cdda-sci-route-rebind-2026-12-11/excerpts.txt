@@ -1,0 +1,116 @@
+Short excerpts of program 752, Monaco Grand Prix (US), by
+docs/evidence/cdda-monaco-music-2026-12-11/excerpt.sh. Addresses are P1 at
+8C010000.
+
+== A. The set-up 8C0CB8A0: only while the first-time flag 8C10AE48 is set, it
+== calls 8C139978, which hands a stack (8C42C178, 0x800 words) to 8C127AAC
+8c0cb8ca:	mov.l	0x8c0cb9d0,r3	! 8c10ae48
+8c0cb8cc:	mov.l	@r3,r2
+8c0cb8ce:	tst	r2,r2
+8c0cb8d0:	bt	0x8c0cb920
+8c0cb8d2:	mov.l	0x8c0cb9d4,r2	! 8c139978
+8c0cb8d4:	jsr	@r2
+8c139978:	mov.l	0x8c139988,r3	! 8c127aac
+8c13997a:	mov.l	0x8c139984,r4	! 8c42c178
+8c13997c:	mov.w	0x8c139982,r5	! 800
+8c13997e:	jmp	@r3
+
+== B. 8C127AAC: the only writer of the two words syHwInit passes to the vector
+== installer: 80000000 into 8C151CAC, the stack's top into 8C154FA8
+8c127abc:	mov.l	0x8c127c58,r3	! 8c151cac
+8c127abe:	shll2	r5
+8c127ac0:	mov.l	0x8c127c54,r2	! 80000000
+8c127ac2:	add	r4,r5
+8c127ac4:	mov.l	r2,@r3
+8c127ac6:	mov.l	0x8c127c5c,r2	! 8c154fa8
+8c127ac8:	mov.l	r5,@r15
+8c127aca:	mov.l	r5,@r2
+
+== C. sbInitSystem: syHwInit is called on every run; the heap initializer
+== 8C1150A4 only while the first-time flag (r10 = 8C10AE48) is set
+8c0cd77a:	mov.l	0x8c0cd7e0,r3	! 8c12825c
+8c0cd77c:	jsr	@r3
+8c0cd77e:	nop	
+8c0cd780:	mov.l	@r10,r2
+8c0cd782:	tst	r2,r2
+8c0cd784:	bt	0x8c0cd7a6
+8c0cd79a:	mov.l	0x8c0cd7e4,r2	! 8c1150a4
+8c0cd79c:	sub	r0,r5
+8c0cd79e:	mov.l	r0,@r15
+8c0cd7a0:	add	#-32,r5
+8c0cd7a2:	jsr	@r2
+8c0cd7a4:	add	#32,r4
+
+== D. syHwInit: it first calls the routine at 8C1282FC, which clears ICR, IPRA
+== and IPRB (IPRC follows); then the installer, with the two words of B in r4, r5
+8c12825c:	sts.l	pr,@-r15
+8c12825e:	bsr	0x8c1282fc
+8c128260:	nop	
+8c128262:	mov.l	0x8c128328,r2	! 8c154fa8
+8c128264:	mov.l	0x8c128330,r1	! 8c13cb94
+8c128266:	mov.l	0x8c12832c,r3	! 8c151cac
+8c128268:	mov.l	@r2,r5
+8c12826a:	jsr	@r1
+8c12826c:	mov.l	@r3,r4
+8c1282fe:	mov	#0,r4
+8c128300:	mov.w	r4,@r3
+8c128302:	mov.l	0x8c128368,r2	! ffd00004
+8c128304:	mov.w	r4,@r2
+8c128306:	mov.l	0x8c12836c,r1	! ffd00008
+8c128308:	mov.w	r4,@r1
+
+== E. The installer's choice of handler: with r4 = 80000000 the nesting handler
+== 8C13CEE8 goes into both stub templates (8C13CD64, 8C13CD98); else 8C13CD9C
+8c13cbb8:	mov.l	0x8c13cc1c,r3	! 80000000
+8c13cbba:	cmp/eq	r3,r4
+8c13cbbc:	bf.s	0x8c13cbd2
+8c13cbbe:	mov	#0,r6
+8c13cbc0:	mov.l	0x8c13cc28,r2	! 8c13d074
+8c13cbc2:	mov.l	0x8c13cc24,r0	! 8c13cd64
+8c13cbc4:	mov.l	0x8c13cc20,r4	! 8c13cee8
+8c13cbc6:	mov.l	0x8c13cc2c,r3	! 8c13d06c
+8c13cbc8:	mov.l	r4,@r0
+8c13cbca:	mov.l	r4,@r7
+8c13cbd6:	mov.l	0x8c13cc30,r4	! 8c13cd9c
+
+== F. The installer's fill: the default 8C13D07C into VBR+0x1C8 to VBR+0x2C0,
+== one slot for each 0x20 of event code
+8c13ccee:	mov.w	0x8c13cd14,r5	! 200
+8c13ccf0:	mov.w	0x8c13cd16,r4	! fe40
+8c13ccf2:	mov.l	0x8c13cd18,r7	! 8c13d07c
+8c13ccf4:	mov.w	0x8c13cd12,r6	! 620
+8c13ccf6:	mov	r4,r2
+8c13ccf8:	shar	r2
+8c13ccfa:	stc	vbr,r3
+8c13ccfc:	shar	r2
+8c13ccfe:	shar	r2
+8c13cd00:	add	r2,r3
+8c13cd02:	add	#32,r4
+8c13cd04:	add	r5,r3
+8c13cd06:	cmp/ge	r6,r4
+8c13cd08:	mov.l	r7,@r3
+8c13cd0a:	bf	0x8c13ccf6
+
+== G. The only other load of the default: the routine that takes a handler off
+== an event's chain writes it into that event's slot when the chain is empty
+8c1280ec:	stc	vbr,r3
+8c1280ee:	add	r2,r13
+8c1280f0:	mov.l	0x8c12812c,r0	! 8c13d07c
+8c1280f2:	shlr2	r13
+8c1280f4:	shlr	r13
+8c1280f6:	add	r13,r3
+8c1280f8:	add	r8,r3
+8c1280fa:	mov.l	r0,@r3
+
+== H. The installer's head: it raises the interrupt mask to 15 (r3 = FF0F), and
+== sets bit 0x800 of the cache control register FF00001C, before it writes
+8c13cba4:	stc	sr,r0
+8c13cba6:	and	r3,r0
+8c13cba8:	or	#240,r0
+8c13cbaa:	ldc	r0,sr
+8c13cbac:	mov.l	0x8c13cc14,r3	! ff00001c
+8c13cbae:	mov.w	0x8c13cc0c,r2	! 800
+8c13cbb0:	mov.l	@r3,r1
+8c13cbb2:	mov.l	0x8c13cc18,r7	! 8c13cd98
+8c13cbb4:	or	r2,r1
+8c13cbb6:	mov.l	r1,@r3

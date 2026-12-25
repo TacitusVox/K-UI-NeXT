@@ -1,0 +1,7 @@
+# check 3, the stage replay case: B2_CORPUS=... stage_case.sh <worktree at e3690f64> <1399's prototype record>
+R tree e3690f642191 [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1]
+R tree e3690f642191 [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1]
+record f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c
+with the switch:              {"source":3531172,"extent":3400128,"zero_tail":true,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34E1C0",13295168],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF8C","stack_today":false,"stack_reserve":true}
+without the switch:           {"source":3531172,"extent":3531172,"zero_tail":false,"replay":false}
+with it, tail byte 0x100 changed: {"source":3531172,"extent":3531172,"zero_tail":false,"replay":false}

@@ -36,11 +36,14 @@ def function(name):
 state_start = SOURCE.index("static uint16_t *boot_canvas;")
 state_end = SOURCE.index("static bool boot_canvas_tried;") + len("static bool boot_canvas_tried;")
 STATE = SOURCE[state_start:state_end]
+HELPERS = "\n".join(function(n) for n in ("log_row", "append_log_locked", "log_window_locked"))
+LOG = SOURCE[SOURCE.index("void kui_log(const char *format, ...) {"):SOURCE.index("bool kui_cancelled(void) {")]
 
 PROGRAM = r'''
 #include "kui/boot_ui.h"
 #include <assert.h>
 #include <stdint.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,7 +51,8 @@ PROGRAM = r'''
 #define LINE_BYTES 77
 #define LOG_LINES 64
 static char lines[LOG_LINES][LINE_BYTES];
-static unsigned line_count;
+static unsigned line_head,line_count;
+static bool log_truncated;
 static struct kui_boot_ui boot_ui;
 static bool busy,cancel_requested,saving_report,boot_worker_available=true;
 static char boot_notice[128]="Ready";
@@ -72,8 +76,17 @@ static void *test_aligned_alloc(size_t alignment,size_t bytes) {
 }
 #define aligned_alloc test_aligned_alloc
 static uint16_t *painted;
+static unsigned expected_start;
 void kui_boot_ui_draw(uint16_t *frame,const struct kui_boot_ui *ui,const struct kui_boot_view *view) {
     assert(!locked && frame && ui==&boot_ui && view && view->status);
+    if(expected_start) {
+        assert(view->line_count==KUI_BOOT_LOG_ROWS && view->total_lines==LOG_LINES);
+        assert(!strcmp(view->status,"row 133"));
+        for(unsigned i=0;i<view->line_count;i++) {
+            char expected[32];snprintf(expected,sizeof(expected),"row %u",expected_start+i);
+            assert(!strcmp(view->lines[i],expected));
+        }
+    }
     painted=frame;event('D');
     for(unsigned i=0;i<640u*480u;i++) frame[i]=(uint16_t)(i*7u+view->line_count);
 }
@@ -84,8 +97,8 @@ static void sq_cpy(void *dest,const void *src,size_t bytes) {
 static void sq_wait(void) {event('S');}
 static void vid_waitvbl(void) {event('V');}
 static void vid_flip(int which) {assert(which==-1);event('F');vram_s=vram_s==screen[0]?screen[1]:screen[0];}
-''' + STATE + "\n" + function("draw_boot") + r'''
-static void add_line(const char *text) {snprintf(lines[line_count++],LINE_BYTES,"%s",text);}
+''' + "\n".join((STATE, HELPERS, LOG, function("draw_boot"))) + r'''
+static void add_line(const char *text) {kui_log("%s",text);}
 static void reset_events(void) {event_count=0;events[0]=0;}
 int main(void) {
     add_line("Running");
@@ -110,6 +123,34 @@ int main(void) {
     assert(!strcmp(events,"MDVF") && painted==target && !boot_canvas && allocations==2);
     reset_events();add_line("Still direct");target=vram_s;draw_boot();
     assert(!strcmp(events,"DVF") && painted==target && allocations==2);
+    for(unsigned i=1;i<=133;i++)kui_log("row %u",i);
+    assert(log_truncated && line_count==LOG_LINES);
+    busy=true;expected_start=122;reset_events();draw_boot();assert(!strcmp(events,"DF"));
+    boot_ui.scroll=3;expected_start=119;reset_events();draw_boot();assert(!strcmp(events,"DF"));
+    boot_ui.scroll=999;expected_start=70;reset_events();draw_boot();assert(!strcmp(events,"DF"));
+    assert(boot_ui.scroll==LOG_LINES-KUI_BOOT_LOG_ROWS && !locked);
+    /* The GUI uses a ten-row snapshot. It must outlive the lock, even if
+     * the worker overwrites every slot before the renderer runs. */
+    char visible[10][LINE_BYTES];const char *rows[10];unsigned scroll=1;
+    mutex_lock(&lock);
+    assert(log_window_locked(&scroll,10,visible,rows)==10 && scroll==1);
+    mutex_unlock(&lock);
+    for(unsigned i=0;i<LOG_LINES;i++)add_line("");
+    assert(!strcmp(rows[0],"row 123") && !strcmp(rows[9],"row 132"));
+    /* Simulate fresh BSS counters. No stale rows after a restart. */
+    mutex_lock(&lock);
+    line_head=line_count=0;log_truncated=false;
+    assert(!log_window_locked(&scroll,10,visible,rows) && !scroll);
+    mutex_unlock(&lock);
+    add_line("");
+    kui_log("%076d",1);
+    kui_log("%0152dZ",2);
+    mutex_lock(&lock);
+    assert(log_window_locked(&scroll,10,visible,rows)==5 && !log_truncated);
+    assert(!*rows[0] && strlen(rows[1])==76 && rows[1][75]=='1');
+    assert(strlen(rows[2])==76 && rows[2][75]=='0');
+    assert(strlen(rows[3])==76 && rows[3][75]=='2' && !strcmp(rows[4],"Z"));
+    mutex_unlock(&lock);
     puts("PASS boot canvas: actual draw_boot C, one aligned RAM canvas, full-frame store-queue copy before the unchanged wait/flip, unchanged frames skipped, direct VRAM fallback without retry");
     return 0;
 }

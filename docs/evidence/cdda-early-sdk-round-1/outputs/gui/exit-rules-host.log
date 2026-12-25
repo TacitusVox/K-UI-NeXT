@@ -1,0 +1,205 @@
+== exit rules: off ==
+Exit descriptor reference: 2550536 checks across eleven families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 13382 checks passed
+Native CRT cold prearm: 615 checks; 1 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/off/firmware-exit-host.json sha256: e9c5939d954ba6bdb10eecae47259cb79933a766197d9778567e2970a1d26c2b
+Native complete resolution cache: 38955 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 150093 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1688 checks passed
+== exit rules: forms ==
+Exit descriptor reference: 17478948 checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 13382 checks passed
+Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/forms/firmware-exit-host.json sha256: ececcb7a21986a60bbc67e422a315c4bf20957b9ba98bc3ad7ecf27a6a445a6b
+Native complete resolution cache: 94468 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 150093 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+== exit rules: rules ==
+Exit descriptor reference: 17478948 checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 20654 checks passed
+Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/rules/firmware-exit-host.json sha256: d4a18b4aa38ce32e48e037bb7bb608fd431ea895fef02fcf3c6bc8b9d41bb90e
+Native complete resolution cache: 94468 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 152740 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; the flag reaches no pass; a row is a proof record
+Exit rule builder: 19296 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Start-up pool row: 241 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+PASS mixed-pool guard: 1458 synthetic and original checks
+== exit rules: layout ==
+Exit descriptor reference: 17478948 checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 20654 checks passed
+Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/layout/firmware-exit-host.json sha256: 58a81d0938ac94b5897a2275d0bcf1d2d258b9220751be35fceffb8ced4d82c4
+Native complete resolution cache: 94468 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and K-UI's value, unaligned records admitted only there
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 153443 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+Layout rules: 2521 checks passed
+Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; the flag reaches no pass; a row is a proof record
+Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record
+Exit rule builder: 21114 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Start-up pool row: 241 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+PASS mixed-pool guard: 1458 synthetic and original checks
+== exit rules: heap ==
+Exit descriptor reference: 17478948 checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 20654 checks passed
+Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/heap/firmware-exit-host.json sha256: 7e46bcafeece3f5743d42db477c53fb36c9ccf46ad82ef7c8f8d6454e9b978b9
+Native complete resolution cache: 94468 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and K-UI's value, unaligned records admitted only there
+PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's switch and bits, no record stored for a rule's layout
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 153670 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+Layout rules: 2521 checks passed
+Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; the flag reaches no pass; a row is a proof record
+Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record
+Exit rule builder: the syMalloc 2.01 scan only when asked and no allocator was found, only its FOUND taken, with release's save 6503; no other entry point scans
+Exit rule builder: 40698 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+PASS mixed-pool guard: 1458 synthetic and original checks
+== exit rules: early ==
+Exit descriptor reference: 17478948 checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 20654 checks passed
+Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+Native layout: 369 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+report: $SCRATCH/gui/host-exit-rules/early/firmware-exit-host.json sha256: e3a481dbbf12b339c0b60205857488d76f032095285bd64f14305d838df58561
+Native complete resolution cache: 94468 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and K-UI's value, unaligned records admitted only there
+PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's switch and bits, no record stored for a rule's layout
+PASS pd 1.09 in the launch check: bit 29, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's text
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 153822 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1859 checks passed
+pd 1.09 discovery: 4126 checks passed
+Layout rules: 2521 checks passed
+Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; the flag reaches no pass; a row is a proof record
+Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record
+Exit rule builder: pd 1.09's discovery only with its flag where the layout proof finds nothing; the flag reaches no pass
+Exit rule builder: the syMalloc 2.01 scan only when asked and no allocator was found, only its FOUND taken, with release's save 6503; no other entry point scans
+Exit rule builder: 40791 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+PASS mixed-pool guard: 1458 synthetic and original checks
+Exit rules: the host tests passed in each build state

@@ -53,6 +53,38 @@ learned as a single automatic choice. A later explicit correction can replace a
 remembered choice. Existing game/card assignments are independent of these
 recognition records.
 
+## Choose a backup to restore
+
+Open **VMU tools → Backups & restore**. For individual saves, K-UI shows a
+recognized game title when available, otherwise a save description or the
+original name. Check the selected file and numbered folder to distinguish
+copies, especially when two backups share a timestamp. Older backups work
+without renaming or conversion.
+
+The list sorts the entire set of saves A–Z, with the newest known SD
+time first for each title. Only the selected row is highlighted. **Same
+title 2 of 5** means the second of five saves with that display name across
+all pages. They can contain different slots, settings or progress.
+**X** reads the list again and keeps the same file selected if it still
+exists. VMU images follow the individual files. Press **A** on a
+**VMU save collection** to browse the saves in `saves.vmd`.
+
+A title can come from the SD filename even if the save cannot be verified.
+**Unverified details** calls for a check with **A**. An **Archive only**
+warning means this build cannot safely write the save to a VMU.
+`ICONDATA_VMS` is the VMU icon. A game or tool may have supplied the
+graphic. Its filename alone cannot identify which one.
+
+**SD backup time** uses the local modification time of the completed save's
+`.crc` file or the `.vmd` image. This records when K-UI saved that copy to SD.
+It can change after a PC copy and depends on the console clock. FAT32 and
+exFAT display seconds in two-second steps. Invalid dates and known clock
+defaults show **Time unknown**. The game's own save date stays intact.
+
+Press **A** on a save to verify it. Check the title, folder, time, original
+VMU filename and target slot before confirming. **B** cancels the preview.
+An image opens for browsing and extraction.
+
 ## Back up the black VMU
 
 1. Open **VMU tools → Physical VMUs** and choose the black VMU with Left/Right.

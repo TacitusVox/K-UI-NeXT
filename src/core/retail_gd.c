@@ -21,6 +21,14 @@
 #endif
 #include <stddef.h>
 #include <string.h>
+#if KUI_NATIVE_GD_SOUND_READ
+/* docs/cdda-sound-memory-read-spec.md 4.1: the CD music reader's resident,
+ * whose VALIDATE callers are the REQUEST's read destination and GETSCD. */
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS || KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_NATIVE_GD_LEGACY_STREAM || KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_VRAM_DMA
+#error "The sound-memory read is built for the native background reader's plain RAM service"
+#endif
+#include "kui/native_gd_sound.h"
+#endif
 #if KUI_NATIVE_GD_LEGACY_STREAM && !defined(KUI_RETAIL_GD_ASYNC)
 #error "Legacy native stream pieces require the native async payload engine"
 #endif
@@ -98,7 +106,18 @@ static uint8_t *guest(struct kui_retail_gd *s, uint32_t address,
         return s->ops.map(s->ops.context, address, bytes, writing);
     }
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.1 (a): a VALIDATE caller's
+     * destination outside main RAM is the map's to decide, with the
+     * alignment in its access (0x60 DMA, 0x42 PIO, 0x41 GETSCD). Before the
+     * stage's bind the resident's map stops on it, as before; after it the
+     * worker's sound map admits sound memory clear of the reader's rings. */
+    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u)
+        return writing == KUI_RETAIL_MAP_VALIDATE ?
+            s->ops.map(s->ops.context, address, bytes, (int)(KUI_RETAIL_MAP_SOUND_VALIDATE + align)) : NULL;
+#else
     if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;
+#endif
 #endif
     uint32_t p1 = (address & 0x00ffffffu) | 0x8c000000u;
     if(!bytes || (p1 & (align - 1u)) || p1 < s->guest_begin ||
@@ -467,7 +486,12 @@ accept_request:
     if(stream) s->status = KUI_RETAIL_GD_STREAMING;
     s->xfer_left = 0;
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T2: the low resident's room.
+     * Only the GD stop page reads the count, not in this recipe; it stays 0. */
+#else
     DIAG_OBSERVE(++s->diag.requests);
+#endif
     return (int32_t)s->token;
 #if KUI_RETAIL_GD_REJECTION_DETAILS
 rejected:
@@ -549,7 +573,12 @@ static void subcode(const struct kui_retail_gd *s, uint8_t *out) {
     memcpy(out, data, s->request_bytes);
 }
 static int32_t execute(struct kui_retail_gd *s) {
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T1: the low resident's room.
+     * Nothing in this recipe reads the count; it stays 0. */
+#else
     DIAG_OBSERVE(++s->diag.exec_calls);
+#endif
     if(!s->pending) return 0;
 #if KUI_NATIVE_GD_LEGACY_STREAM
     if(s->command==KUI_RETAIL_GD_DMAREAD_LEGACY_STREAM) return 0;
@@ -945,7 +974,9 @@ void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t 
     if(sectors > s->count) sectors = s->count;
     if(sectors > done) {
         s->completed_bytes = sectors * s->sector_bytes;
+#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
         DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);
+#endif
         s->position_lba = s->lba + sectors - 1u; s->drive_status = 1;
     }
     if(error) s->error = error;
@@ -1076,8 +1107,15 @@ static int32_t legacy_dma_check(struct kui_retail_gd *s,uint32_t token,uint32_t 
 int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
                               uint32_t r5, uint32_t r6, uint32_t r7) {
     if(!s || !s->initialized) return -1;
+#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)
+    /* Diag A: the stop page shows none of the dropped counters, and
+     * diag.rejected holds the reader's STEP word. */
+    DIAG_OBSERVE(s->diag.last_function = r7;
+        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
+#else
     DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
         if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
+#endif
     int32_t result = -1;
     if(r6) {
         if(r7 == KUI_GD_REQUEST) {
@@ -1179,6 +1217,8 @@ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
     }
 done:
     s->diag.last_result = result;
+#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
     DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);
+#endif
     return result;
 }

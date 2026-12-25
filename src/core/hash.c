@@ -3,9 +3,7 @@
  * https://doi.org/10.6028/NIST.FIPS.180-4
  */
 #include "kui/toy_test_build.h"
-#if KUI_TOY_TEST_BUILD
 #include "kui/target.h"
-#endif
 #include "kui/hash.h"
 #include <string.h>
 static uint32_t rotate(uint32_t n, unsigned r) { return n >> r | n << (32-r); }
@@ -62,6 +60,29 @@ void kui_hex(const uint8_t *bytes, size_t size, char *out) {
     for(size_t i=0;i<size;i++) { out[2*i]=digits[bytes[i]>>4];out[2*i+1]=digits[bytes[i]&15]; }
     out[2*size]=0;
 }
+
+#if KUI_SCI2_RIPPER && defined(__GNUC__) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#define CAPTURE_WORD_CHECKS 1
+/* Both reflected checksums consume the low byte first. On SH-4 keep the
+ * index in r0 and shift the remaining bytes while the table load completes. */
+static inline uint32_t take_lane(uint32_t *word,const uint32_t *row) {
+#ifdef KUI_SH_COMPILER
+    uint32_t result;
+    __asm__("extu.b %1,r0\n\t"
+            "shll2 r0\n\t"
+            "mov.l @(r0,%2),%0\n\t"
+            "shlr8 %1"
+            : "=&r"(result), "+r"(*word) : "r"(row) : "r0", "memory");
+#else
+    uint32_t result=row[*word&255u];
+    *word>>=8;
+#endif
+    return result;
+}
+#else
+#define CAPTURE_WORD_CHECKS 0
+#endif
+
 uint32_t kui_crc32_capture(uint32_t previous,const void *data,size_t size) {
     static uint32_t table[4][256];static bool ready;
     if(!ready) {
@@ -79,14 +100,35 @@ uint32_t kui_crc32_capture(uint32_t previous,const void *data,size_t size) {
         ready=true;
     }
     const uint8_t *bytes=data;uint32_t crc=~previous;
-    /* Read individual bytes: the SH-4 cannot dereference an unaligned word.
-     * Explicit little-endian assembly also keeps the result host-independent.
-     * Four independent table lookups reduce the per-byte dependency chain. */
+    /* Peel any unaligned prefix, then use a single aligned word load
+     * for each slicing-by-four step. Portable assembly on big-endian hosts. */
+#if defined(__GNUC__) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    typedef uint32_t raw_word __attribute__((__may_alias__));
+    while(size && ((uintptr_t)bytes&3u)) {
+        crc=(crc>>8)^table[0][(crc^*bytes++)&255u];
+        --size;
+    }
+#endif
+    const uint32_t *table0=table[0],*table1=table[1],*table2=table[2],*table3=table[3];
+#if defined(KUI_SH_COMPILER) && defined(__GNUC__) && !CAPTURE_WORD_CHECKS
+    /* Keep row addresses in registers for SH-4 indexed loads. */
+    __asm__("" : "+r"(table0),"+r"(table1),"+r"(table2),"+r"(table3));
+#endif
     while(size>=4u) {
+#if defined(__GNUC__) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        crc^=*(const raw_word *)(const void *)bytes;
+#else
         crc^=(uint32_t)bytes[0]|(uint32_t)bytes[1]<<8|
             (uint32_t)bytes[2]<<16|(uint32_t)bytes[3]<<24;
-        crc=table[3][crc&255u]^table[2][(crc>>8)&255u]^
-            table[1][(crc>>16)&255u]^table[0][crc>>24];
+#endif
+#if CAPTURE_WORD_CHECKS
+        uint32_t a=take_lane(&crc,table3);
+        uint32_t b=take_lane(&crc,table2);
+        uint32_t c=take_lane(&crc,table1);
+        crc=a^b^c^table0[crc];
+#else
+        crc=table3[crc&255u]^table2[(crc>>8)&255u]^table1[(crc>>16)&255u]^table0[crc>>24];
+#endif
         bytes+=4u;size-=4u;
     }
     for(size_t i=0;i<size;++i)crc=(crc>>8)^table[0][(crc^bytes[i])&255u];
@@ -153,6 +195,21 @@ uint32_t kui_cd_edc(const uint8_t *data, size_t size) {
         ready=true; /* The sole I/O worker owns this routine. */
     }
     uint32_t crc=0;
+#if CAPTURE_WORD_CHECKS
+    /* Fold a word using the existing 1 KiB EDC table. Sector data normally
+     * starts aligned. Keep the byte path for unaligned input and any tail. */
+    if(!((uintptr_t)data&3u)) {
+        typedef uint32_t raw_word __attribute__((__may_alias__));
+        for(;size>=4u;size-=4u,data+=4u) {
+            crc^=*(const raw_word *)(const void *)data;
+            #pragma GCC unroll 4
+            for(unsigned i=0;i<4u;++i) {
+                uint32_t lane=take_lane(&crc,table);
+                crc^=lane;
+            }
+        }
+    }
+#endif
     for(size_t i=0;i<size;i++) crc=(crc>>8)^table[(crc^data[i])&255];
     return crc;
 #endif

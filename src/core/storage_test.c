@@ -11,7 +11,13 @@
 
 /* One filesystem worker owns this buffer. Pattern work is deliberately outside
  * timed FatFs calls, including the full comparison after each read. */
+#if KUI_AVC_PREVIEWS
+#include "worker_scratch.h"
+#define buffer (kui_worker_scratch.diagnostics.storage)
+_Static_assert(sizeof(buffer)==MAX_CHUNK, "Storage test chunk size");
+#else
 static uint32_t buffer[MAX_CHUNK / sizeof(uint32_t)] __attribute__((aligned(32)));
+#endif
 struct test_run {
     const struct kui_storage_test_ops *ops;
     struct kui_storage_test_result *result;

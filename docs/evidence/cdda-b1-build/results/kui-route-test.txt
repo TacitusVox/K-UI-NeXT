@@ -1,0 +1,13 @@
+== check 8, K-UI's route test on the six (tests/test_games_native_b1_route.py), at the merge 24bbf42dda98
+PASS trial_b1 9b45e89e94cc: six rows, the arena table's programs; it is this module; 6 programs match
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 2: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 3: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 4: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 5: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 6: refused without the route (no pool found); with it ready, arena 8C2F9000, and replayed on the next launch
+B1 route: 595 checks passed
+PASS round B1's route in K-UI
+exit 0

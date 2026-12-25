@@ -1,0 +1,6 @@
+# K-UI's answers: route_run.sh (SDP=1) on the 426, read in place. K-UI tree: 24e67e824a4c.
+# Modules: A1's run 75805fbde542 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd; new cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc
+== A: A1's route E (K-UI 24e67e824a4c, reader 75805fbde542); B: K-UI 24e67e824a4c, the new reader
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0

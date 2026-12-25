@@ -1,0 +1,139 @@
+F-2 study, 11 December 2026 (CST): the scripts' outputs. Host only. See README.md.
+Ids, titles, file names, sizes, addresses, hashes and group letters only. No game bytes.
+
+== A. The file lists (launchers.py over inventory_scan.py's output and the stored production run)
+1. Counts over 426 file lists
+   GINSU.INI in the root: 24; GINXFER.BIN: 39; GINRESET.BIN: 17
+
+2. Launcher shape: GINSU.INI in the root and a boot file under 600,000 bytes
+   (id, title, boot bytes, high-density audio tracks, launch check group today, the two largest program-like files)
+   944   QUAKE 3 ARENA                    98692  audio  16  A  2_DP.BIN 2845252, QUAKE3/Q3_EUR.BIN 1294884
+   945   QUAKE III ARENA                  98692  audio  16  A  QUAKE3/Q3_USA.BIN 1316164, QUAKE3/INTRO.BIN 354724
+   677   LOONEY TUNES SPACE RACE         108344  audio  13  A  SPACERACE.BIN 2217196, FMV.BIN 497980
+   1313  TEST DRIVE LE MANS              108376  audio   1  A  LEMANS24.BIN 2283504, FMV.BIN 499388
+   668   LE MANS 24 HOURS                108376  audio   1  A  LEMANS24.BIN 2283504, FMV.BIN 499388
+   235   DEMOLITION RACER - NO EXIT INF  161952  audio   1  F  DRDEMO.BIN 1518468, CARS/CARLOGOS.BIN 195936
+   484   DREAMCAST GENERATOR             162784  audio   5  A  SONICADV.BIN 10430536, PSTONE/INST.BIN 4651952
+   483   DREAMCAST GENERATOR             163008  audio   5  B  SONICADV.BIN 10430536, PSTONE/INST.BIN 4651952
+   841   OFFICIAL SEGA DREAMCAST MAGAZI  163008  audio   1  B  ALPHA3/P01D0.BIN 15826944, ALPHA3/P0280.BIN 11206656
+   379   ESPN NBA2NIGHT                  167136  audio   1  A  ITZ.BIN 1769028, INTRO/N2NINTRO.BIN 954920
+   1326  ROGUE SPEAR                     169120  audio  94  A  RELEASE.BIN 3215524
+   1389  UNREAL TOURNAMENT               170208  audio  19  A  2_DP.BIN 3604480, 2_ACC.BIN 2845252
+   1251  STRIKER PRO 2000                187808  audio   3  A  STRIPS.BIN 182913024, ENGC.BIN 100614144
+   1090  SEGA SMASH PACK VOLUME 1        212324  audio  36  A  VC2/BIN/COMMON/P_ROB.BIN 3179040, MDE_US.BIN 1848288
+   1221  SPEED DEVILS ONLINE             506932  audio   9  A  DATABINDC/TRACKS/CANADA1/RTE.BIN 4683240, DATABINDC/TRACKS/CANADA2/RTE.BIN 4670546
+
+3. GINXFER.BIN in the root and a boot file of 600,000 bytes or more
+   (the boot file is the game or a menu; it keeps the transfer program for a browser or for its parts)
+   054   ARMY MEN SARGES HEROES          1609084  audio   1  A  GINSU.INI no   program-like files 12
+   257   BUZZ 2000                        993060  audio   1  C  GINSU.INI yes  program-like files 1
+   258   BUZZ 2000                        985380  audio   1  C  GINSU.INI yes  program-like files 1
+   259   BUZZ 2000                        992132  audio   1  C  GINSU.INI yes  program-like files 1
+   260   BUZZ 2000                        993508  audio   1  C  GINSU.INI yes  program-like files 1
+   336   DREAMON 1                        997952  audio   5  D  GINSU.INI no   program-like files 9
+   340   DREAMON 11                      1048160  audio   1  D  GINSU.INI no   program-like files 25
+   343   DREAMON 14                      1050240  audio   1  D  GINSU.INI no   program-like files 20
+   349   DREAMON 2                        997984  audio   1  D  GINSU.INI no   program-like files 13
+   354   DREAMON 4                        996960  audio   8  A  GINSU.INI no   program-like files 6
+   355   DREAMON 5                       1046208  audio   2  B  GINSU.INI no   program-like files 4
+   333   DREAMON HW2                     1046784  audio   4  B  GINSU.INI no   program-like files 17
+   337   DREAMON10                       1047968  audio   1  D  GINSU.INI no   program-like files 8
+   469   FUR FIGHTERS AND DOA 2 DEMO DI  1115168  audio   1  A  GINSU.INI no   program-like files 2
+   726   MAT HOFFMANS PRO BMX            6975588  audio   1  E  GINSU.INI no   program-like files 0
+   770   NBA 2K                          3309732  audio   1  C  GINSU.INI no   program-like files 4
+   784   NFL 2K                          3309092  audio   1  C  GINSU.INI no   program-like files 1
+   1438  SEGA DREAMCAST BROWSER 2.0      3604480  audio   1  E  GINSU.INI yes  program-like files 4
+   1440  SEGA DREAMCAST BROWSER 2.62     3604480  audio   4  E  GINSU.INI yes  program-like files 153
+   1439  SEGA DREAMCAST WEB BROWSER 2.0  3604480  audio   1  E  GINSU.INI yes  program-like files 3
+   1174  SOLDIER OF FORTUNE               773008  audio   2  A  GINSU.INI no   program-like files 1
+   1264  SUPER EURO SOCCER 2000          2644978  audio   3  C  GINSU.INI yes  program-like files 6
+   1388  UNREAL TOURNAMENT               2611836  audio  19  A  GINSU.INI yes  program-like files 0
+
+4. The menu and demo discs of the brief: program-like files of 64 KiB or more (count, the four largest)
+   274   DREAMCASTMAGAZINE GD VOL3    boot   565600  audio   8  B  77: EVO2.BIN 3659520, EVO2/1ST_READ.BIN 3659520, OUKA.BIN 2058692, BERSERK.BIN 1613496
+   276   DREAMCASTMAGAZINE GD VOL5    boot   621608  audio   9  B  6: DABITUKU.BIN 3849504, ZV.BIN 1427904, DABITUKU/DABITUKU/RACE/HORSE.BIN 1238988, DRILL.BIN 951616
+   279   DREAMCASTMAGAZINE GD VOL8    boot   736520  audio  10  B  150: GGX/KYPAC.BIN 3909120, GGX/SLPAC.BIN 3608736, POWER/TEXTURE_HUMAN_HUMAN.BIN 2963456, POWER.BIN 2565593
+   302   DREAMCAST EXPRESS EXTRA      boot   564360  audio  14  B  12: SHUTOKO/SB2DATE.BIN 36237312, SONICAD.BIN 6737664, SOUL.BIN 3580900, CHUCHU/2_DP.BIN 3567876
+   333   DREAMON HW2                  boot  1046784  audio   4  B  17: INCOMING/INCOMING.BIN 11436262, SONICADV/SONICADV.BIN 10430536, BUGGY/1ST_READ.BIN 4588094, REDDOG/RDDEMO.BIN 3061192
+   336   DREAMON 1                    boot   997952  audio   5  D  9: INCOMING/INCOMING.BIN 11436262, INCOMING/MODELS/AFRICA_M.BIN 2011944, R2R/SEGABOX.BIN 1862400, MONACO/MONACO.BIN 1632068
+   483   DREAMCAST GENERATOR          boot   163008  audio   5  B  236: SONICADV.BIN 10430536, PSTONE/INST.BIN 4651952, SSR/CAR.BIN 4355156, SSR/AUSTRALI.BIN 3640848
+   1102  SENGOKUTURB FID              boot   390788  audio   4  A  28: ZERO.BIN 4795300, CAMERA.BIN 4396416, 2_DP.BIN 3567876, BKTB.BIN 1263040
+   1421  VISUALPARK                   boot  2274828  audio   9  B  6: 2_DP.BIN 3640580, SETUP_DP.BIN 3640580, PHOTOFUN/CORE.BIN 2656733, PHOTOFUN.BIN 2197892
+
+== B. K-UI's launch check today for the hand-over discs, with the CD music reader (handover_today.py)
+   (the stored production run of the F-1 study: K-UI 1ea24df141e9's rule set, arguments 1ff 8ced3728)
+274   6107164 03   DREAMCASTMAGAZINE GD VOL3      565600  tracks 4+     B  refused: the exit check
+276   6107164 06   DREAMCASTMAGAZINE GD VOL5      621608  tracks 4+     B  refused: the exit check
+279   6107164 09   DREAMCASTMAGAZINE GD VOL8      736520  tracks 4+     B  refused: the exit check
+302   6107709      DREAMCAST EXPRESS EXTRA        564360  tracks 4+     B  refused: the exit check
+333   8320021 50   DREAMON HW2                   1046784  tracks 4+     B  refused: the exit check
+336   8320002 50   DREAMON 1                      997952  tracks 4+     D  refused: driver or layout
+483   51034        DREAMCAST GENERATOR            163008  tracks 4+     B  refused: the exit check
+484   51034        DREAMCAST GENERATOR            162784  tracks 4+     A  admitted
+668   T15111D 50   LE MANS 24 HOURS               108376  tracks short  A  admitted
+677   T15108D      LOONEY TUNES SPACE RACE        108344  tracks 4+     A  admitted
+944   MK-5106150   QUAKE 3 ARENA                   98692  tracks 4+     A  admitted
+945   MK-51061     QUAKE III ARENA                 98692  tracks 4+     A  admitted
+1102  T38805M      SENGOKUTURB FID                390788  tracks 4+     A  admitted
+1313  T15123N      TEST DRIVE LE MANS             108376  tracks short  A  admitted
+1326  T45002D-05   ROGUE SPEAR                    169120  tracks 4+     A  admitted
+1388  T15113D 50   UNREAL TOURNAMENT             2611836  tracks 4+     A  admitted
+1389  T15125N      UNREAL TOURNAMENT              170208  tracks 4+     A  admitted
+1421  6107801      VISUALPARK                    2274828  tracks 4+     B  refused: the exit check
+
+== C. The installed CD music reader's two low readers, as linked (sh-elf-size -A; reader 2169b7ca8619)
+   The low area's limit is KUI_RETAIL_LOW_ASYNC_LIMIT 0x8c007e80 (include/kui/retail_loader_layout.h).
+   resident-sci.elf
+     .text               13564 bytes  8c00402c to 8c007528
+     .vmu_sd_lease         956 bytes  8c007528 to 8c0078e4
+     .toy_pio_payload      940 bytes  8c0078e4 to 8c007c90
+     .rodata               364 bytes  8c007c90 to 8c007dfc
+     .bss                  128 bytes  8c007e00 to 8c007e80
+   resident-legacy.elf
+     .text               13756 bytes  8c004024 to 8c0075e0
+     .vmu_sd_lease         840 bytes  8c0075e0 to 8c007928
+     .rodata               492 bytes  8c007928 to 8c007b14
+     .bss                  128 bytes  8c007b20 to 8c007ba0
+   resident-sci.elf: 4 bytes between its last read-only byte (8c007dfc) and its variables (8c007e00); the
+   variables end at the limit. resident-legacy.elf: 12 bytes before its variables, 736 bytes after them.
+   The lease holds the disc map (2,172 bytes at +0x11000) and the engine state (1,888 bytes at +0x11880):
+   include/kui/vmu_native_background.h.
+
+== D. The US Unreal Tournament game program, UTDC.BIN, on the host (the owner's file, read in place)
+   2,609,020 bytes, SHA-256 7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3
+   D1. K-UI's production launch check (the F-1 evidence's g3_prod, arguments 1ff 8ced3728):
+     group A; record True; encode True; placed True; replay True; layout True; sci 1; driver 1 (family 1)
+     pool 8c312cc0, 00cca340 bytes (to 8cfdd000); small False; overlap False; meets_stage False
+     exit family 9, entries 8c014e28 8c014e5e 8c044cfe; controller submit 8c01e828; driver initializer 8c01e2ec
+     record digest 82f9551cfbf05cdd34473515f68c180d6ad6bc1aa697c8a45dce9c7fba656f44
+   D2. The record file (the F-1 prototype's g3_rows, which is the production code plus the row lookup;
+       UTDC.BIN is not a row image). Its 35 results equal D1's; it adds the record's call:
+     record_call 8c05b07a 8c05b080 8c05b084
+   D3. K-UI's reader-admission check on that record against the installed reader's packaged bytes
+       (the F-1 evidence's admits; module SHA-256 a53928f7...8b35b8da):
+     utus.wire: exit family 9, extended proof 0, admitted as the combined reader 1, as another module 1
+   D4. The installed reader's stage checks on that record (the F-1 evidence's stage_replay; stage end
+       8ced3728; the stack pointer given is the boot stack 8c00f400, not a modelled one):
+     stage_replay True, release_head True, aligned_entries True, placed True, owner_stack True, coherence True, unmapped_reads 0, budget 0
+   D5. The disc's GINSU.INI, described (its text is not copied here): 365 bytes, SHA-256
+       7de52b2131d02d0d9de0359eb07a9164063ea5719f0063612c1549eb88bd164e.
+       GINXFER.BIN beside it: 8,436 bytes, SHA-256
+       fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3.
+     the first program and the default program are both the entry named UTDC
+     that entry's command file is UTDC.BIN in the root directory; its path is the root; its first audio track is 4
+     the transfer program is GINXFER.BIN in the root directory
+     one other entry, the web browser: command file 2_DP.BIN in the root directory, first audio track 4
+   D6. The disc's identities, from the bundle's files (python3 -I, zlib and hashlib) and from the console:
+     IP.BIN: 32,768 bytes, CRC32 fe2b9b73; product T15125N, version V1.000, area U (the field is " U      ");
+       boot file name 1ST_READ.BIN; its bytes 0xF0..0xFF are sixteen 0x20
+     1ST_READ.BIN: 170,208 bytes, CRC32 14f8aa93,
+       SHA-256 3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90
+       (equal to the corpus record's program_sha256 for id 1389)
+     UTDC.BIN: 2,609,020 bytes (hex 0027CF7C), CRC32 46509b88
+     The console's own launch record of 6 December for this disc, in
+       docs/evidence/cdda-data-word-round-2/console-2026-12-06/reports.txt:
+       PRODUCT T15125N; BOOT 1ST_READ.BIN REGION U; IPCRC FE2B9B73; BOOTCRC 14F8AA93; BOOTBYTES 000298E0;
+       TRACKS 23, HDAUDIO 19
+   D7. The installed reader's packaged bytes (docs/evidence/cdda-bd-round/retail-native-cdda-2169b7ca8619.kui,
+       363,500 bytes, SHA-256 a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da):
+     the 32 bytes of UTDC.BIN's SHA-256 occur once, at offset 259156 (the heap restart row of the US program)

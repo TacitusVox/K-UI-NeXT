@@ -2,9 +2,11 @@
 /* Exercise the real batch worker against paginated catalogue snapshots.
  * The separate image-backed network test checks the TCP/file implementation. */
 #include "kui/games_media.h"
+#include "kui/games_media_storage.h"
 #include "kui/artwork_cleanup.h"
 #include "kui/media_scan_report.h"
 #include "kui/internet.h"
+#include "kui/internet_cover.h"
 #include "kui/media_download.h"
 #include "kui/games_covers.h"
 #include "kui/games_library.h"
@@ -19,20 +21,40 @@ static struct {
     enum kui_artwork_mode expected_artwork_mode;
     bool selected_group,independent_media,saw_second_disc;
     bool saw_page,saw_conversion,saw_scaling;
+    bool retry_manual,copy_manual,large_catalogue;
+    struct kui_manual_batch *books;
+    char at_connect[KUI_APP_LINE_CAP];
+    struct kui_app_status latest;
     bool stopped,online,opened_sd,fail_mount;
     enum kui_internet_route route;
     enum kui_media_result inject;
-    unsigned inject_at,inject_count;
+    unsigned inject_at,inject_count,failed_page;
+    bool us_manual;
+    enum kui_media_reason inject_reason;
+    unsigned cached_at,not_modified_at;
     struct kui_media_report_entry details[40];
     unsigned detail_count;
     char report_state[32];
     bool report_failed;
     bool fail_cleanup;
-    unsigned cleanups;
+    unsigned cleanups,ms;
+    bool linked,saw_close,saw_sweep,saw_save,saw_release,stop_close,slow_last;
+    bool saw_burrrn,saw_dorimaga;
 } state;
 
+const char *kui_internet_preview_sample(const char *name) {(void)name;return NULL;}
+const char *kui_internet_cover_name(const struct kui_games_disc_identity *id) {
+    if(!strcmp(id->product,"T-0"))return "Cool Boarders Burrrn! (Japan) (Taikenban)";
+    if(!strcmp(id->product,"T-12"))return "Dorimaga GD Vol. 1 (Japan)";
+    return "Cool Boarders Burrrn! (Japan)";
+}
+
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_special_scan.inc"
+#endif
 struct kui_media_report_writer { int placeholder; };
 static struct kui_media_report_writer writer;
+unsigned kui_media_scan_ms(void) {return state.ms;}
 struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,kui_log_fn log) {
     (void)all;(void)kinds;(void)log;
     return &writer;
@@ -42,9 +64,16 @@ void kui_media_report_add(struct kui_media_report_writer *w,const struct kui_med
     state.details[state.detail_count++]=*entry;
 }
 bool kui_media_report_finish(struct kui_media_report_writer *w,const char *status,bool publish) {
+#if KUI_SCI2_SPECIAL_GUI
+    state.report_state[0]=0;
+    if(w && publish) check_report(status);
+#endif
     if(!w || !publish || state.report_failed) return false;
     snprintf(state.report_state,sizeof(state.report_state),"%s",status);
     return true;
+}
+void kui_media_report_trace(struct kui_media_report_writer *w,const char *line) {
+    assert(w==&writer && line && *line);
 }
 static bool stop(void) {return state.stopped;}
 bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn cancel) {
@@ -55,12 +84,14 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
 }
 struct kui_internet {unsigned active;};
 static struct kui_internet mock;
+#if !KUI_SCI2_SPECIAL_GUI
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     (void)log;
     if(state.fail_mount)return KUI_GAMES_STORAGE_NO_CARD;
     state.opened_sd=true;
     return KUI_GAMES_STORAGE_OK;
 }
+#endif
 struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn log,kui_cancel_fn cancel,char problem[128]) {
     (void)log;
     assert(!cancel() && state.opened_sd && !mock.active);
@@ -72,18 +103,48 @@ struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn 
 const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock && s->active);return "Test adapter";}
 const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->active);return state.inject==KUI_MEDIA_CONNECT_FAILED ? "Cannot connect: media.example.org:443" : "Certificate check failed.";}
 void kui_internet_close(struct kui_internet *s) {assert(s==&mock && s->active && state.opened_sd);++state.ends;s->active=0;}
+#if !KUI_SCI2_SPECIAL_GUI
 bool kui_games_storage_release(void) {assert(!mock.active);state.opened_sd=false;++state.releases;return true;}
+#endif
 
 static void game(struct kui_games_entry *entry,unsigned id) {
     snprintf(entry->name,sizeof(entry->name),"Game %u",id);
     snprintf(entry->path,sizeof(entry->path),"/Games/Test %u/disc.gdi",id);
+}
+static struct kui_media_report_page source;
+enum kui_media_report_result kui_media_report_read_page(unsigned cursor,struct kui_media_report_page *page,kui_log_fn log) {
+    (void)log;
+    assert(!cursor);
+    *page=source;
+    return KUI_MEDIA_REPORT_OK;
+}
+bool kui_games_library_retry_entry(const char *path,struct kui_games_entry *entry,kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;(void)cancel;
+    memset(entry,0,sizeof(*entry));game(entry,12);
+    return !strcmp(path,entry->path);
+}
+bool kui_games_library_media_disc1(const struct kui_games_entry *entry,char path[KUI_GAMES_FILE_CAP]) {
+    (void)entry;(void)path;assert(0);return false;
+}
+enum kui_games_identity_result kui_games_media_identity(const char *path,struct kui_games_disc_identity *out,
+        kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;(void)cancel;
+    assert(!strcmp(path,"/Games/Test 12/disc.gdi"));
+    strcpy(out->product,"T-12");return KUI_GAMES_IDENTITY_FOUND;
 }
 bool kui_games_library_rows(const char *root,const char *group,unsigned offset,unsigned view,
         struct kui_games_page *page,kui_log_fn log,kui_cancel_fn cancel) {
     (void)log;
     assert(cancel && !cancel() && view==KUI_GAMES_VIEW_SAVED);
     memset(page,0,sizeof(*page));
-    if(*group && state.selected_group) {
+    if(state.large_catalogue) {
+        assert(!*group && offset<=KUI_GAMES_SCAN_MAX);
+        page->total=KUI_GAMES_SCAN_MAX+1;
+        page->count=page->total-offset;
+        if(page->count>8)page->count=8;
+        page->has_more=offset+page->count<page->total;
+        for(unsigned i=0;i<page->count;i++)game(&page->entries[i],offset+i);
+    } else if(*group && state.selected_group) {
         assert(!strcmp(root,"/Games/Category") && !strcmp(group,"two-discs") && offset<2);
         ++state.group_pages;
         page->count=1;page->total=2;page->has_more=offset==0;
@@ -123,10 +184,37 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     assert(!cancel());
     assert(!entry->directory && !entry->disabled && !entry->group[0]);
     assert(game->artwork_mode==state.expected_artwork_mode);
+#if KUI_SCI2_SPECIAL_GUI
+    if(fail_lookup(kind,connect,ctx)) return KUI_MEDIA_ERROR;
+#endif
+    if(state.inject_reason==KUI_MEDIA_REASON_LOOSE_BIN) {
+        assert(!state.checked++ && kind==KUI_MEDIA_COVER);
+        game->reason=state.inject_reason;
+        return KUI_MEDIA_UNIDENTIFIED;
+    }
+    if(!state.books)state.books=game->manual_batch;
+    assert(state.books && state.books==game->manual_batch);
+    if(state.large_catalogue) {
+        assert(kind==KUI_MEDIA_COVER);
+        ++state.checked;
+        return KUI_MEDIA_EXISTING;
+    }
     unsigned id;
     assert(sscanf(entry->name,"Game %u",&id)==1 && id<14 && kind<=KUI_MEDIA_PREVIEW);
     assert(!state.seen[id][kind]++);
-    if(++state.checked<=state.cached)return KUI_MEDIA_EXISTING;
+    game->provider_responded=false;
+#if KUI_SCI2_SPECIAL_GUI
+    if(state.linked && kind==KUI_MEDIA_COVER) ++card.epoch;
+#endif
+    if(state.slow_last) state.ms+=9000u;
+    if(++state.checked<=state.cached || state.checked==state.cached_at)return KUI_MEDIA_EXISTING;
+    if(kind==KUI_MEDIA_MANUAL && state.copy_manual) {
+        progress(ctx,KUI_MEDIA_MANUAL_COPY,0,0);
+        assert(!strcmp(state.latest.message,"Copying manual: Game 12"));
+        progress(ctx,KUI_MEDIA_RECEIVE,512,1024);
+        assert(!strcmp(state.latest.message,"Copying manual: Game 12"));
+        return KUI_MEDIA_INSTALLED;
+    }
     char product[11];
     snprintf(product,sizeof(product),"T-%u",id);
     if(game->identity.product[0])assert(!strcmp(game->identity.product,product));
@@ -134,30 +222,92 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     struct kui_internet *session=connect(ctx);
     if(!session)return KUI_MEDIA_ERROR;
     assert(session==&mock && session->active);
+    if(++state.requests==state.not_modified_at) {
+        assert(kind==KUI_MEDIA_COVER && game->artwork_mode==KUI_ART_CHECK);
+        game->provider_responded=true;
+        return KUI_MEDIA_EXISTING;
+    }
     if(id==10 && !state.selected_group)assert(!strcmp(entry->cover_path,"/Custom/group.png"));
     if(id==11 && !state.selected_group)assert(!strcmp(entry->cover_path,"/Custom/disc2.png"));
-    if(kind==KUI_MEDIA_MANUAL)progress(ctx,KUI_MEDIA_MANUAL_PAGE,1,5);
+    if(kind==KUI_MEDIA_MANUAL && state.retry_manual) {
+        progress(ctx,KUI_MEDIA_MANUAL_PAGE,2,12);
+        progress(ctx,KUI_MEDIA_PAGE_CONNECT,2,0);
+        assert(strstr(state.latest.lines[1],"Connecting to website") && !state.latest.done);
+        progress(ctx,KUI_MEDIA_PAGE_WAIT,12,0);
+        assert(strstr(state.latest.lines[1],"Waiting for page data") && strstr(state.latest.lines[1],"12s elapsed"));
+        progress(ctx,KUI_MEDIA_RECEIVE,17*1024,56*1024);
+        progress(ctx,KUI_MEDIA_PAGE_RECEIVE,19,0);
+        assert(strstr(state.latest.lines[1],"Receiving page data") && strstr(state.latest.lines[1],"19s elapsed"));
+        assert(!strcmp(state.latest.message,"Manual page 2 of 12: Game 12"));
+        assert(state.latest.done==17*1024 && state.latest.total==56*1024);
+        progress(ctx,KUI_MEDIA_MANUAL_RESUME,2,12);
+        assert(!strcmp(state.latest.message,"Resuming page 2 of 12: Game 12"));
+        progress(ctx,KUI_MEDIA_MANUAL_RETRY,2,12);
+        assert(strstr(state.latest.lines[1],"Unavailable assets"));
+        assert(!state.latest.done && !state.latest.total);
+        assert(!strcmp(state.latest.message,"Retrying page 2 of 12: Game 12"));
+        progress(ctx,KUI_MEDIA_RECEIVE,512,1024);
+        assert(!strcmp(state.latest.message,"Retrying page 2 of 12: Game 12"));
+        assert(state.latest.done==512 && state.latest.total==1024);
+        progress(ctx,KUI_MEDIA_MANUAL_PDF,0,0);
+        assert(!state.latest.done && !state.latest.total);
+    } else if(kind==KUI_MEDIA_MANUAL)progress(ctx,KUI_MEDIA_MANUAL_PAGE,1,5);
     progress(ctx,KUI_MEDIA_RECEIVE,512,1024);
+    if(kind==KUI_MEDIA_PREVIEW && id==0) {
+        assert(!strcmp(state.latest.lines[1],KUI_SAMPLE_BURRRN_TRIAL));
+        state.saw_burrrn=true;
+    } else if(kind==KUI_MEDIA_PREVIEW && id==12) {
+        assert(!strcmp(state.latest.lines[1],KUI_SAMPLE_DORIMAGA_1));
+        state.saw_dorimaga=true;
+    } else assert(!strstr(state.latest.lines[1],"Online sample"));
+    if(state.retry_manual) {
+        assert(!strcmp(state.latest.message,"Manual PDF: Game 12"));
+        assert(strstr(state.latest.lines[0],"Games checked: 0 "));
+    }
     if(kind==KUI_MEDIA_PREVIEW)progress(ctx,KUI_MEDIA_CONVERTING,0,0);
     if(kind==KUI_MEDIA_COVER)progress(ctx,KUI_MEDIA_COVER_SCALING,0,0);
-    ++state.requests;
     if(state.requests==state.inject_at || (state.requests>state.inject_at && state.requests-state.inject_at<state.inject_count)) {
         if(state.inject==KUI_MEDIA_STOPPED)state.stopped=true;
+        game->reason=state.inject_reason;
+        game->failed_page=state.failed_page;
+        if(game->reason==KUI_MEDIA_REASON_AVC_MEMORY || game->reason==KUI_MEDIA_REASON_AVC_LIMIT) {
+            game->avc_available=5*1024*1024;
+            game->avc_peak=3700000;
+            game->avc_denied=game->reason==KUI_MEDIA_REASON_AVC_MEMORY?554163:0;
+        }
+        game->us_manual=state.us_manual;
         return state.inject;
     }
     if(id==0 && kind==KUI_MEDIA_COVER) {
         game->reason=KUI_MEDIA_REASON_NOT_LISTED;
         return KUI_MEDIA_MISSING;
     }
-    if(id==10 && kind==KUI_MEDIA_MANUAL)return KUI_MEDIA_ORIGINAL;
     if(id==1 && kind==KUI_MEDIA_COVER) {
         game->reason=KUI_MEDIA_REASON_NO_RELEASE;
         return KUI_MEDIA_UNIDENTIFIED;
     }
     if(entry->cover_path[0] && kind==KUI_MEDIA_COVER)return KUI_MEDIA_EXISTING;
+    game->provider_responded=true;
+    if(id==10 && kind==KUI_MEDIA_MANUAL)return KUI_MEDIA_ORIGINAL;
     return KUI_MEDIA_INSTALLED;
 }
 static void report(const struct kui_app_status *out) {
+    state.latest=*out;
+    if(!strcmp(out->message,"Closing internet connection...")) {
+        assert(!state.ends && !out->complete && !out->done && !out->total);
+        state.saw_close=true;
+        if(state.stop_close) state.stopped=true;
+    }
+    if(!strcmp(out->message,"Checking replaced artwork..."))state.saw_sweep=true;
+    if(!strcmp(out->message,"Saving scan report...")) {
+        assert(!out->complete && !out->done && !out->total);
+        state.saw_save=true;
+    }
+    if(!strcmp(out->message,"Releasing SD card..."))state.saw_release=true;
+    if(!strncmp(out->message,"Connecting ",11)) {
+        assert(!state.opens && out->line_count>=2);
+        strcpy(state.at_connect,out->lines[0]);
+    }
     if(strstr(out->message,"Disc 2 - Game 11"))state.saw_second_disc=true;
     if(!strncmp(out->message,"Manual page 1 of 5:",19))state.saw_page=true;
     if(!strncmp(out->message,"Resizing box art:",17))state.saw_scaling=true;
@@ -166,26 +316,60 @@ static void report(const struct kui_app_status *out) {
         state.saw_conversion=true;
     }
     if(out->total) {
-        assert(out->total==1024 && out->done==512);
+        assert((out->total==1024 && out->done==512) ||
+               (state.retry_manual && out->total==56*1024 && out->done==17*1024));
         ++state.progress_updates;
     }
 }
 static void reset(void) {memset(&state,0,sizeof(state));state.online=true;}
+static void retry_jobs(void) {
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.retry_failed=true,.kinds=7};
+    const char *const kinds[]={"Artwork","Manual page 13","Preview"};
+    for(unsigned i=0;i<3;i++) {
+        reset();
+        source=(struct kui_media_report_page){.total=1,.count=1,.entries={{
+            .category="Connection failure",.path="/Games/Test 12/disc.gdi",.product="T-12",.title="Game 12"}}};
+        strcpy(source.entries[0].asset,kinds[i]);
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(status.passed && state.checked==1 && state.seen[12][i]==1 && state.requests==1);
+        assert(!state.main_pages && !state.folder_pages && !state.cleanups);
+    }
+    reset();strcpy(source.entries[0].path,"/Games/../Bad.cdi");
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && !state.opens && !state.checked && !state.report_state[0]);
+    reset();source.next=1;source.first=1;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && !state.opens && !state.checked && !state.report_state[0]);
+    puts("PASS exact artwork, manual and preview retries, stale path and invalid page");
+}
 int main(void) {
+#if KUI_SCI2_SPECIAL_GUI
+    native_cases();
+#endif
+    retry_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
     assert(status.complete && status.passed && !status.stopped && !status.errors);
     assert(state.route==KUI_INTERNET_AUTO && state.opens==1 && state.ends==1 && state.releases==1);
+    assert(state.saw_close && state.saw_save && state.saw_sweep);
+#if KUI_SCI2_SPECIAL_GUI
+    assert(state.saw_release);
+#endif
     assert(state.main_pages==2 && state.group_pages==1 && state.folder_pages==1);
     assert(state.seen[0][KUI_MEDIA_MANUAL] && state.seen[0][KUI_MEDIA_PREVIEW]); /* Missing cover only. */
     assert(!state.seen[1][KUI_MEDIA_MANUAL] && !state.seen[1][KUI_MEDIA_PREVIEW]); /* No game identity. */
     assert(!state.seen[5][0] && !state.seen[9][0]); /* Disabled row and group representative. */
     assert(state.seen[8][0] && state.seen[10][0] && state.seen[11][0] && state.seen[12][0] && state.seen[13][0]);
     assert(state.requests==34 && state.progress_updates==34 && state.saw_page && state.saw_conversion && state.saw_scaling);
-    assert(strstr(status.lines[0],"Downloaded: 30") && strstr(status.lines[0],"Already present: 2"));
+    assert(state.saw_burrrn && state.saw_dorimaga);
+    assert(strstr(state.at_connect,"Games checked: 0 "));
+    assert(strstr(status.lines[0],"Games checked: 12 "));
+    assert(strstr(status.lines[0],"Installed: 30") && strstr(status.lines[0],"Already present: 2"));
     assert(strstr(status.lines[1],"Unavailable assets: 1") && strstr(status.lines[1],"Unmatched games: 1"));
     assert(strstr(status.lines[2],"PDF-only manuals: 1"));
+    assert(strstr(status.message,"Some media unavailable") && strstr(status.lines[3],"Art 1   Manuals 0   Previews 0"));
     assert(state.detail_count==3 && !strcmp(state.report_state,"Completed"));
     assert(!strcmp(status.lines[status.line_count-2],"Unmatched: Game 1"));
     assert(!strcmp(state.details[0].title,"Game 0") && !strcmp(state.details[0].category,"Unavailable") &&
@@ -206,6 +390,8 @@ int main(void) {
         reset();state.inject_at=2;state.inject=failures[i];kui_games_media_run(&job,&status,NULL,stop,report);
         assert(status.complete && !status.passed && status.stopped==(state.inject==KUI_MEDIA_STOPPED));
         assert(state.requests==2 && state.ends==1 && state.releases==1 && state.main_pages==1);
+        assert(strstr(status.lines[0],"Games checked: 0 "));
+        assert(!strcmp(state.report_state,status.stopped?"Stopped":"Incomplete"));
     }
     reset();state.inject_at=2;state.inject=KUI_MEDIA_CONNECT_FAILED;
     kui_games_media_run(&job,&status,NULL,stop,report);
@@ -216,16 +402,58 @@ int main(void) {
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(!status.passed && status.errors==3 && state.requests==3 && state.main_pages==1);
     assert(strstr(status.message,"three connection failures") && strstr(status.lines[2],"Failed Preview: Game 0"));
+    /* Two failures, an unchanged cover, then another failure. Only a
+     * provider reply breaks the streak. Both runs retain the error total. */
+    struct kui_games_media_job artwork={.all=true,.kinds=KUI_GAMES_MEDIA_ART,.artwork_mode=KUI_ART_CHECK};
+    reset();state.expected_artwork_mode=KUI_ART_CHECK;
+    state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=4;state.not_modified_at=3;
+    kui_games_media_run(&artwork,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==3 && state.seen[12][KUI_MEDIA_COVER]);
+    assert(!strcmp(state.report_state,"Completed with errors") && strstr(status.message,"Retry 3 failed connections"));
+    reset();state.expected_artwork_mode=KUI_ART_CHECK;
+    state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=3;state.cached_at=3;
+    kui_games_media_run(&artwork,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==3 && state.requests==3 && state.checked==4);
+    assert(!strcmp(state.report_state,"Incomplete") && strstr(status.message,"three connection failures"));
     reset();state.online=false;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.errors==1 && !strcmp(status.message,"Adapter link down.") && !state.requests && !state.ends && state.releases==1);
+    assert(strstr(state.at_connect,"Games checked: 0 ") && strstr(status.lines[0],"Games checked: 0 "));
+    assert(!strcmp(state.report_state,"Incomplete") && state.detail_count==1);
     reset();state.online=false;state.cached=4;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.errors && state.checked==5 && state.opens==1 && state.releases==1 && !state.ends);
     assert(!strcmp(status.message,"Adapter link down.") && strstr(status.lines[0],"Already present: 4"));
+    assert(strstr(state.at_connect,"Games checked: 1 ") && strstr(status.lines[0],"Games checked: 1 "));
     reset();state.online=false;state.cached=36;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.checked==36 && !state.opens && !state.ends && state.releases==1);
-    assert(strstr(status.lines[0],"Already present: 36"));
+    assert(strstr(status.lines[0],"Games checked: 12 ") && strstr(status.lines[0],"Already present: 36"));
+#if KUI_SCI2_SPECIAL_GUI
+    assert(state.cleanups==1 && !state.saw_close && !state.saw_sweep && state.saw_save && state.saw_release);
+    reset();state.cached=36;state.linked=true;state.slow_last=true;state.ms=UINT32_MAX-500u;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !state.opens && state.cleanups==2 && state.saw_sweep);
+    assert(strstr(status.lines[status.line_count-2],"Last Preview 9s   Finish 0s"));
+#endif
+    reset();state.stop_close=true;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(state.saw_close && state.ends==1 && !state.saw_sweep && state.cleanups==1);
+    assert(!status.passed && status.stopped && !strcmp(state.report_state,"Stopped"));
+    reset();state.large_catalogue=true;job.kinds=KUI_GAMES_MEDIA_ART;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && state.checked==KUI_GAMES_SCAN_MAX && !state.opens);
+    assert(strstr(status.message,"game scan limit") && !strcmp(state.report_state,"Incomplete"));
     reset();state.fail_mount=true;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.errors && !state.opens && !state.requests);
+    reset();job.all=false;job.kinds=7;game(&job.selected,12);
+    strcpy(job.selected.path,"/Games/Example/extra17.bin");
+    strcpy(job.selected.title,"Cached title");
+    state.inject_reason=KUI_MEDIA_REASON_LOOSE_BIN;
+    assert(!kui_games_media_run(&job,&status,NULL,stop,report));
+    assert(status.passed && !status.errors && !state.opens && state.checked==1 && state.detail_count==1);
+    assert(strstr(status.lines[0],"Games checked: 0") && strstr(status.lines[1],"Unmatched games: 0"));
+    assert(strstr(status.lines[2],"1 possible extra BIN file") && strstr(status.lines[2],"kept"));
+    assert(!strcmp(state.details[0].category,"Check folder") && !strcmp(state.details[0].asset,"BIN file"));
+    assert(!strcmp(state.details[0].title,"extra17.bin") && !strcmp(state.details[0].path,job.selected.path));
+    assert(strstr(state.details[0].reason,"GDI/CUE") && !state.details[0].product[0]);
     reset();job.all=false;job.kinds=KUI_GAMES_MEDIA_ART;job.route=KUI_INTERNET_DREAMPI;game(&job.selected,12);
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.route==KUI_INTERNET_DREAMPI && state.requests==1 && state.seen[12][0]);
@@ -233,7 +461,52 @@ int main(void) {
     assert(status.passed && !state.opens && !state.requests && state.checked==1 && state.releases==1);
     reset();state.stopped=true;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.stopped && !state.opens && !state.requests);
+    for(unsigned i=0;i<2;i++) {
+        reset();job.kinds=KUI_GAMES_MEDIA_PREVIEW;
+        state.inject_at=1;state.inject=KUI_MEDIA_MISSING;
+        state.inject_reason=i?KUI_MEDIA_REASON_AVC_LIMIT:KUI_MEDIA_REASON_AVC_MEMORY;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(status.passed && state.detail_count==1);
+        assert(strstr(state.details[0].reason,i?"decoder limit":"allocation failed"));
+        assert(strstr(state.details[0].reason,"peak 3700000 B"));
+        assert(strstr(state.details[0].reason,i?"heap 0 B":"heap 554163 B"));
+        assert(strstr(state.details[0].reason,"start 5120 KiB"));
+    }
+    reset();job.kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_PREVIEW;
+    state.inject_at=1;state.inject=KUI_MEDIA_OWNER;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(state.requests==2 && state.seen[12][KUI_MEDIA_PREVIEW] && status.passed &&
+        strstr(status.lines[1],"Owner art kept: 1") && !strstr(status.message,"Some media unavailable"));
+    reset();state.inject_at=1;state.inject_count=2;state.inject=KUI_MEDIA_MISSING;
+    state.inject_reason=KUI_MEDIA_REASON_NOT_LISTED;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.detail_count==2 && strstr(status.message,"Some media unavailable"));
+    assert(strstr(status.lines[2],"Box art   No source") && strstr(status.lines[3],"Preview   No source"));
+    reset();state.cached=1;state.inject_at=1;state.inject=KUI_MEDIA_MISSING;
+    state.inject_reason=KUI_MEDIA_REASON_PROVIDER_MISSING;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.detail_count==1 && state.seen[12][KUI_MEDIA_PREVIEW] &&
+        strstr(status.lines[2],"Preview   Provider") && strstr(status.lines[2],"404/410"));
     job.kinds=KUI_GAMES_MEDIA_MANUAL;
+    reset();state.retry_manual=true;state.inject_at=1;state.inject=KUI_MEDIA_ORIGINAL;
+    assert(!kui_games_media_run(&job,&status,NULL,stop,report) && status.passed);
+    assert(strstr(state.latest.lines[0],"Games checked: 1 ") && strstr(status.lines[0],"Games checked: 1 "));
+    reset();state.copy_manual=true;
+    assert(kui_games_media_run(&job,&status,NULL,stop,report) && status.passed && !state.opens);
+    assert(strstr(status.lines[0],"Installed: 1") && !strstr(status.lines[0],"Downloaded"));
+    reset();state.inject_at=1;state.inject=KUI_MEDIA_INSTALLED;state.us_manual=true;
+    assert(kui_games_media_run(&job,&status,NULL,stop,report) && status.passed);
+    assert(strstr(status.lines[3],"US English") && strstr(status.lines[3],"1"));
+    reset();state.inject_at=1;state.inject=KUI_MEDIA_CONNECT_FAILED;state.failed_page=11;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && state.detail_count==1 && !strcmp(state.details[0].asset,"Manual page 11"));
+    assert(strstr(status.lines[2],"Manual page 11"));
+    reset();state.inject_at=1;state.inject=KUI_MEDIA_GUIDE;
+    assert(kui_games_media_run(&job,&status,NULL,stop,report));
+    assert(status.passed && strstr(status.lines[2],"K-UI quick guide ready"));
+    assert(strstr(status.lines[0],"Installed: 0") && strstr(status.lines[0],"Already present: 0"));
+    assert(state.detail_count==1 && !strcmp(state.details[0].category,"Quick guide"));
+    assert(strstr(state.details[0].reason,"Original manual unavailable"));
     const enum kui_media_result manuals[]={KUI_MEDIA_INSTALLED,KUI_MEDIA_EXISTING,KUI_MEDIA_ORIGINAL,
                                           KUI_MEDIA_ORIGINAL_EXISTING,KUI_MEDIA_MISSING};
     for(unsigned i=0;i<sizeof(manuals)/sizeof(manuals[0]);i++) {
@@ -247,6 +520,7 @@ int main(void) {
     state.inject_at=2;state.inject=KUI_MEDIA_STOPPED;
     assert(kui_games_media_run(&job,&status,NULL,stop,report));
     assert(status.stopped && strstr(status.lines[2],"offline reading"));
+    assert(strstr(status.lines[0],"Games checked: 0 ") && strstr(status.lines[0],"Installed: 1"));
 
     /* Selecting the set inside a category checks each disc's cover, across
      * page boundaries. The successful shared assets are fetched once. */

@@ -13,7 +13,7 @@ enum kui_vmu_library_result {
     KUI_VMU_LIBRARY_OK=0, KUI_VMU_LIBRARY_ARGUMENT=-1,
     KUI_VMU_LIBRARY_IO=-2, KUI_VMU_LIBRARY_INVALID=-3,
     KUI_VMU_LIBRARY_CANCELLED=-4,
-    KUI_VMU_LIBRARY_UNCERTAIN=-5
+    KUI_VMU_LIBRARY_UNCERTAIN=-5, KUI_VMU_LIBRARY_UNEXTRACTABLE=-6
 };
 bool kui_vmu_library_path(const char *path);
 /* Admits only this page's cards. Optional game titles come from one bounded
@@ -21,6 +21,12 @@ bool kui_vmu_library_path(const char *path);
  * stamps. Save descriptions come from the admitted in-RAM image. Neither
  * is a launch/compatibility check, and listing never changes stored names. */
 int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,
+    kui_log_fn log,kui_cancel_fn cancel);
+/* Virtual VMUs menu display only. Active cards use independently checked
+ * filesystem metadata and save descriptions. An unreadable opaque payload
+ * may only be detected on opening the saves. No operation may use display
+ * data as authority. All operations must admit the card independently. */
+int kui_vmu_library_browse(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel);
 int kui_vmu_library_read(const char *path,uint8_t image[KUI_VMU_IMAGE_BYTES],
     kui_log_fn log,kui_cancel_fn cancel);
@@ -59,8 +65,34 @@ int kui_vmu_library_delete_preview(const char *path,const uint8_t expected_ident
  * Stop is deferred once reference or namespace commit begins. UNCERTAIN means
  * a storage failure may have changed references or left quarantined files;
  * never automatically retry or roll back. */
+/* Nonempty sources require the matching, verified VS folder throughout
+ * staging and publication. Never retire an unprotected original. */
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
-    const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel);
+    const struct kui_vmu_game_candidates_storage *storage,const char backup[8],kui_log_fn log,kui_cancel_fn cancel);
+/* SD already mounted. Archive a nonempty card's effective image separately
+ * from its assignments. On success, folder identifies the new backup. */
+int kui_vmu_predelete_archive(const struct kui_vmu_delete_preview *,char folder[8],
+    kui_log_fn,kui_cancel_fn);
 int kui_vmu_library_describe(const char *path,const uint8_t expected_identity[16],
     struct kui_vmu_backup_entry *out,kui_log_fn log,kui_cancel_fn cancel);
+/* Owned by the sole I/O worker. Zero-initialize before first use. Only
+ * page turns reuse these captions. Open, refresh and focus always reread SD.
+ * No restore operation takes a pointer to an index or uses it as evidence. */
+struct kui_vmu_backup_index {
+    struct kui_vmu_backup_item **rows;
+    unsigned count,capacity;
+};
+void kui_vmu_backup_index_clear(struct kui_vmu_backup_index *index);
+void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsigned page,const char *focus,
+    struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress);
+/* An exact import path can select a page during the normal read-only scan.
+ * For SD backup rows (distinct from the virtual card catalogue) titles
+ * holds the optional game/save caption and label the local SD time.
+ * Keep name, folder and path unchanged for disambiguation and selection. */
+void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup_view *out,
+    kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
+/* The caller holds a mounted SD volume. Include import.txt in the same
+ * publication and final verification as the restorable bundle. */
+bool kui_vmu_import_publish_record(const uint8_t entry[32],const uint8_t *data,size_t length,
+    const char *record,struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress);
 #endif

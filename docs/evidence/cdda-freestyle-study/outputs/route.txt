@@ -1,0 +1,3 @@
+K-UI's own launch check for the disc, with the everyday CD music reader 1897440c59f4 (first and repeat launch)
+464-T40214D-50-FREESTYLE-SCOOTER first: READY, record 705a068c180f71d7, lines ['Native reader: allocator syMalloc 2.01']
+464-T40214D-50-FREESTYLE-SCOOTER repeat: READY, record 705a068c180f71d7, lines ['Native reader: allocator syMalloc 2.01']

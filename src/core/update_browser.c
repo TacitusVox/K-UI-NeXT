@@ -21,14 +21,22 @@ static int order(const void *aa,const void *bb) {
 }
 enum kui_update_browser_result kui_update_browser_list(const char *directory,unsigned page,
     struct kui_update_browser_view *out,kui_cancel_fn cancel) {
+    return kui_update_browser_focus(directory,page,NULL,out,cancel);
+}
+enum kui_update_browser_result kui_update_browser_focus(const char *directory,unsigned page,
+    const char *child,struct kui_update_browser_view *out,kui_cancel_fn cancel) {
     if(!out)return KUI_UPDATE_BROWSER_ARGUMENT;
     memset(out,0,sizeof(*out));
     if(!kui_update_browser_path(directory) || page>UINT_MAX/KUI_UPDATE_BROWSER_ROWS)return KUI_UPDATE_BROWSER_ARGUMENT;
+    if(child && !kui_update_browser_child(directory,child))return KUI_UPDATE_BROWSER_ARGUMENT;
     strcpy(out->directory,directory);out->page=page;
     if(cancel && cancel())return KUI_UPDATE_BROWSER_STOPPED;
     DIR folder;FILINFO info;FRESULT fr=f_opendir(&folder,directory);
-    if(fr==FR_NO_FILE || fr==FR_NO_PATH)return strcmp(directory,KUI_UPDATE_BROWSER_ROOT)?KUI_UPDATE_BROWSER_NOT_FOUND:
-        page?KUI_UPDATE_BROWSER_STALE:KUI_UPDATE_BROWSER_OK;
+    if(fr==FR_NO_FILE || fr==FR_NO_PATH) {
+        if(strcmp(directory,KUI_UPDATE_BROWSER_ROOT))return KUI_UPDATE_BROWSER_NOT_FOUND;
+        if(page && !child)return KUI_UPDATE_BROWSER_STALE;
+        out->page=0;return KUI_UPDATE_BROWSER_OK;
+    }
     if(fr!=FR_OK)return KUI_UPDATE_BROWSER_IO;
     struct entry *entries=NULL;size_t count=0u,capacity=0u;unsigned visited=0u;
     enum kui_update_browser_result result=KUI_UPDATE_BROWSER_OK;
@@ -49,9 +57,18 @@ enum kui_update_browser_result kui_update_browser_list(const char *directory,uns
         entries[count].zip=!is_directory && kui_update_browser_suffix(path,".zip");++count;
     }
     if(f_closedir(&folder)!=FR_OK || fr!=FR_OK)result=KUI_UPDATE_BROWSER_IO;
-    if(result==KUI_UPDATE_BROWSER_OK && page && (uint64_t)page*KUI_UPDATE_BROWSER_ROWS>=count)result=KUI_UPDATE_BROWSER_STALE;
+    if(result==KUI_UPDATE_BROWSER_OK && !child && page && (uint64_t)page*KUI_UPDATE_BROWSER_ROWS>=count)result=KUI_UPDATE_BROWSER_STALE;
     if(result==KUI_UPDATE_BROWSER_OK) {
         if(count>1u)qsort(entries,count,sizeof(*entries),order);
+        if(child) {
+            /* The reviewed file can move across pages or disappear. */
+            unsigned last=count?(unsigned)(count-1u)/KUI_UPDATE_BROWSER_ROWS:0u;
+            if(page>last)page=last;
+            for(size_t i=0;i<count;i++) if(!strcmp(entries[i].path,child)) {
+                page=(unsigned)i/KUI_UPDATE_BROWSER_ROWS;break;
+            }
+            out->page=page;
+        }
         out->total=(unsigned)count;
         size_t first=(size_t)page*KUI_UPDATE_BROWSER_ROWS;
         for(size_t i=first;i<count && out->count<KUI_UPDATE_BROWSER_ROWS;i++) {

@@ -5,6 +5,16 @@
 #include "kui/game_launch_settings.h"
 #include "kui/media.h"
 #include "kui/storage.h"
+#if KUI_SCI2_NETWORK_GUI
+#include "games_scan_storage.h"
+#include "kui/cd_audio.h"
+#include "kui/games_library.h"
+#include "kui/music.h"
+#include "platform.h"
+#include "sci2_gate.h"
+#include "sci2_session.h"
+#include "storage_session.h"
+#endif
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -20,17 +30,22 @@ static struct {
     const char *fault;
     unsigned writes, connects, disconnects, files, dirs, progress, cancel_after, imports;
     unsigned block_reads,record_opens,opened;
-    bool active, connected, cancelled,art_open_fail,art_close_fail,art_cancel_open;
+    bool active, connected, stale_mount, cancelled,art_open_fail,art_close_fail,art_cancel_open;
     FIL *art_file;
     FIL *view_file, *replacing_cover, *backing_up_cover;
     const char *cover_fault;
     unsigned cover_syncs;
     const char *view_fault;
-    bool view_read;
+    bool view_read,fail_user,retry_only,unreadable;
 } test;
 static FATFS fs;
 static uint16_t pixels[KUI_GAMES_ROWS][KUI_COVER_PIXELS];
 
+#if KUI_SCI2_STORAGE_GUI
+void kui_log(const char *format, ...) {
+    va_list args; va_start(args, format); vprintf(format, args); va_end(args); puts("");
+}
+#endif
 static void log_line(const char *format, ...) {
     if(strstr(format,"compressed image requires offline import")) ++test.imports;
     va_list args; va_start(args, format); vprintf(format, args); va_end(args); puts("");
@@ -47,12 +62,62 @@ static int write_image(void *ctx, uint32_t block, size_t count, const uint8_t *d
 }
 static int sync_image(void *ctx) { (void)ctx; return fflush(test.image) || fsync(fileno(test.image)) ? -1 : 0; }
 static const struct kui_media_ops media = {NULL, blocks, read_image, write_image, sync_image};
+#if KUI_SCI2_NETWORK_GUI
+static bool guarded;
+static unsigned local_opens;
+static bool halted;
+unsigned kui_storage_active(void) {return KUI_STORAGE_SCI;}
+unsigned kui_storage_selected(void) {return KUI_STORAGE_SCI;}
+void kui_sd_set_params(unsigned transport,bool crc) {assert(transport==KUI_STORAGE_AUTO && crc);}
+bool kui_disc_read_pending(void *ctx) {(void)ctx;return false;}
+bool kui_disc_reset_required(void) {return false;}
+bool kui_cd_audio_owns_drive(void) {return false;}
+void kui_music_status_copy(struct kui_music_status *out) {out->playing=false;}
+void kui_music_pause(void) {abort();}
+void kui_music_resume(void) {abort();}
+bool kui_cancelled(void) {return test.cancelled;}
+bool kui_sci2_storage_blocked(void) {return guarded || halted;}
+const char *kui_sci2_failure(void) {return "";}
+/* Local cover imports never invoke internet-only read recovery. */
+const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {abort();}
+void kui_sci2_reset_failure(void) {assert(!guarded);}
+bool kui_sci2_ftp_open(void) {
+    assert(!guarded && test.connected && !test.files && !test.dirs);
+    guarded=true;
+    return true;
+}
+bool kui_sci2_local_open(bool writable,enum kui_sci2_volume_mode mode) {
+    assert(writable && mode==KUI_VOLUME_MEDIA);
+    ++local_opens;
+    if(!strcmp(test.fault,"local-refused")) {
+        kui_sd_disconnect();
+        return false;
+    }
+    return kui_sci2_ftp_open();
+}
+bool kui_sci2_local_finish(void) {abort();}
+bool kui_sci2_capture_close(void) {
+    assert(guarded && !test.files && !test.dirs);
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    guarded=false;
+    kui_sd_disconnect();
+    halted=!strcmp(test.fault,"local-release");
+    return !halted;
+}
+#else
 unsigned kui_storage_active(void) { return KUI_STORAGE_SCIF; }
+#endif
 bool kui_sd_connect(void) {
     assert(!test.connected); ++test.connects;
     test.connected = true; kui_media_set(&media); return true;
 }
 void kui_sd_disconnect(void) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guarded);
+#endif
+    /* sd.c ignores disconnects after a foreign unmount. Allow that one
+     * stale owner to close its session, retaining strict pairing elsewhere. */
+    if(!test.connected && test.stale_mount) {test.stale_mount=false;return;}
     assert(test.connected); assert(!test.files && !test.dirs);
     test.connected = false; ++test.disconnects; kui_media_set(NULL);
 }
@@ -64,6 +129,10 @@ static void progress(const struct kui_app_status *status) {
 
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
+    if(test.retry_only && !strncmp(path,"0:/Games/",9))assert(!strncmp(path,"0:/Games/User Art/",18));
+    if(test.fail_user && (flags&FA_WRITE) && !strcmp(path,KUI_GAMES_COVERS_FOLDER "/User Art.new"))
+        return FR_DISK_ERR;
+    if(test.unreadable && !strcmp(path,"0:/Games/User Art/track03.bin"))return FR_DISK_ERR;
     bool view=test.active && !strcmp(path,KUI_GAMES_VIEW_FILE);
     if(view && (flags&FA_WRITE) && test.view_fault && !strcmp(test.view_fault,"open"))return FR_DISK_ERR;
     if(test.active && (flags&FA_WRITE)) assert(!strncmp(path,"0:/KUI/",7));
@@ -124,6 +193,7 @@ FRESULT __wrap_f_sync(FIL *file) {
 }
 FRESULT __real_f_opendir(DIR *dir, const TCHAR *path);
 FRESULT __wrap_f_opendir(DIR *dir, const TCHAR *path) {
+    assert(!test.retry_only || strncmp(path,"0:/Games",8)); /* No rediscovery on retry. */
     FRESULT result = __real_f_opendir(dir, path);
     if(test.active && result == FR_OK) ++test.dirs;
     return result;
@@ -286,6 +356,70 @@ static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     struct kui_app_status status;
     assert(kui_games_scan(&status, counts, progress, log_line, cancel) == expect_ok);
     assert(status.complete && status.message[0] && status.line_count >= 5);
+    assert(status.errors==counts->failed && status.passed==(expect_ok && !counts->failed));
+    if(expect_ok && counts->failed)assert(strstr(status.message,"incomplete:") && !strstr(status.message,"ready"));
+    assert(strstr(status.lines[1],"New covers:") && strstr(status.lines[2],"Unchanged") &&
+           strstr(status.lines[3],"No artwork") && strstr(status.lines[4],"failures"));
+    struct kui_app_status copy=status;
+    kui_games_scan_catalogue_result(&copy,false,true,test.cancelled);
+    assert(!copy.passed && strstr(copy.lines[copy.line_count-1],"Previous catalogue kept.") &&
+        strstr(copy.lines[copy.line_count-1],test.cancelled?"stopped.":"failed."));
+    copy=status;
+    kui_games_scan_catalogue_result(&copy,false,false,false);
+    assert(!copy.passed && !strstr(copy.lines[copy.line_count-1],"kept."));
+    copy=status;
+    kui_games_scan_catalogue_result(&copy,true,false,false);
+    assert(copy.passed==status.passed && !strcmp(copy.lines[copy.line_count-1],"Catalogue updated."));
+}
+static void check_review(void) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts c;
+    struct kui_app_status status;
+    bool changed=!strcmp(test.fault,"review-changed");
+    test.unreadable=!strcmp(test.fault,"review-unreadable");
+    test.fail_user=!test.unreadable;
+    assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+    assert(c.games==9 && c.disc==5 && c.none==3 && c.failed==1 && !c.user && !status.passed &&
+        review.count==1 && review.retryable==!test.unreadable && strstr(status.message,"incomplete"));
+    assert(strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"User Art/disc.gdi"));
+    if(!test.unreadable) {
+        test.retry_only=true;
+        unsigned writes=test.writes;
+        review.volume[0]^=1;
+        assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(!status.passed && strstr(status.message,"same SD card") && test.writes==writes);
+        review.volume[0]^=1;
+        test.cancel_after=test.progress+2;
+        assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(status.stopped && review.retryable==1 && c.failed==1 && test.writes==writes);
+        test.cancelled=false;
+        /* A repeated error remains one failure. */
+        assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(review.count==1 && c.failed==1 && !status.passed);
+        test.fail_user=false;
+        if(changed) {
+            /* Leave the selector itself untouched. Change only the identity
+             * inside the sector of the same-size backing track. */
+            test.active=false;mounted(true);
+            FIL file;UINT put;
+            assert(f_open(&file,"0:/Games/User Art/track03.bin",FA_WRITE)==FR_OK);
+            assert(f_lseek(&file,16+64)==FR_OK && f_write(&file,"X",1,&put)==FR_OK && put==1);
+            assert(f_close(&file)==FR_OK);
+            mounted(false);test.active=true;
+        }
+        writes=test.writes;
+        assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(status.done==1 && status.total==1 && !review.retryable && c.games==9 && c.disc==5 && c.none==3);
+        if(changed)assert(!status.passed && c.failed==1 && review.count==1 && test.writes==writes &&
+            strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"Check"));
+        else assert(status.passed && !c.failed && c.user==1 && !review.count && test.writes>writes);
+    }
+    unsigned connects=test.connects;
+    assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(connects==test.connects); /* Empty review must never mean a full scan. */
+    kui_games_scan_forget(&review);kui_games_scan_forget(&review);
+    assert(!review.items && !review.count);
+    test.retry_only=test.unreadable=false;
 }
 static void check_replacement(const char *host) {
     const char *png = KUI_GAMES_COVERS_FOLDER "/User Art.png";
@@ -301,6 +435,18 @@ static void check_replacement(const char *host) {
     unsigned row;
     assert(entry(&page, "User Art", &row)->cover);
     memcpy(original, pixels[row], sizeof(original));
+    /* A damaged replacement has no usable disc fallback. Retain the
+     * previous cover byte-for-byte across a cold lookup, then repair it. */
+    mounted(true);
+    write_file(png,"truncated",9);
+    mounted(false);
+    test.writes=0;
+    scan(&counts,true);
+    assert(counts.failed==1 && !counts.none && counts.unchanged==8 && !test.writes);
+    kui_games_covers_cache_clear();
+    list(KUI_GAMES_VIEW_SAVED,&page);
+    selected(&page,"User Art",KUI_COVER_SIZE_LARGE);
+    assert(entry(&page,"User Art",&row)->cover && !memcmp(original,pixels[row],sizeof(original)));
     char path[1024];
     snprintf(path, sizeof(path), "%s/extra/User Art.png", host);
     size_t bytes;
@@ -442,6 +588,16 @@ static void check_scan(const char *host) {
     selected(&page,"User Art",KUI_COVER_SIZE_LARGE);
     assert(!e->cover && !strcmp(e->title, "USER ART GAME"));
     assert(records() == 8);
+    /* A usable disc fallback still wins over a damaged owner image. */
+    mounted(true);
+    write_file(KUI_GAMES_COVERS_FOLDER "/Twiddled Game.png","bad",3);
+    mounted(false);
+    scan(&c,true);
+    assert(c.disc==1 && c.unchanged==8 && !c.failed);
+    list(KUI_GAMES_VIEW_LIST,&page);
+    selected(&page,"Twiddled Game",KUI_COVER_SIZE_LARGE);
+    assert(entry(&page,"Twiddled Game",&row)->cover);
+    check_split(pixels[row],KUI_COVER_LARGE);
 }
 static void check_selected_cache(void) {
     struct kui_games_scan_counts counts;scan(&counts,true);
@@ -550,9 +706,9 @@ static void check_session(void) {
      * work area; the next browsing job reconnects rather than use it. */
     FATFS reused;test.active=false;
     assert(f_mount(&reused,"0:",1)==FR_OK && f_mount(NULL,"0:",0)==FR_OK);
-    kui_sd_disconnect();test.active=true;kui_games_covers_cache_clear();
+    kui_sd_disconnect();test.stale_mount=true;test.active=true;kui_games_covers_cache_clear();
     assert(kui_games_selected_cover(base,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) && result.cover);
-    assert(test.connected && kui_games_storage_active() && test.connects==connects+3u);
+    assert(!test.stale_mount && test.connected && kui_games_storage_active() && test.connects==connects+3u);
     assert(kui_games_storage_release() && !test.connected && !kui_games_storage_active());
     assert(kui_games_storage_release() && test.disconnects==disconnects+3u);
     kui_games_storage_hold(false);kui_games_covers_cache_clear();
@@ -626,7 +782,74 @@ static void check_layout_save(void) {
     assert(test.writes==writes && !test.files && !test.dirs && !test.connected);
     puts("PASS layout-only persistence: exact cold readback, open/write/short/sync/close/read/substitution failures and no-write cancel");
 }
+#if KUI_SCI2_NETWORK_GUI
+static void check_sci2(bool stop) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts counts;
+    struct kui_app_status status;
+    if(stop)test.cancel_after=4;
+    assert(kui_games_scan_begin(log_line) && kui_games_scan_active());
+    assert(kui_games_scan_reviewed(&status,&counts,&review,false,progress,log_line,cancel)==!stop);
+    assert(status.complete && status.stopped==stop && status.passed==!stop);
+    assert(!kui_games_storage_active() && guarded && test.connected && !test.files && !test.dirs);
+    if(!stop) {
+        assert(counts.games==9 && counts.disc==5 && counts.user==1 && counts.none==3 && !counts.failed);
+        kui_games_cache_clear();
+        assert(kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,log_line,cancel));
+        assert(kui_games_library_ready(KUI_GAMES_SCAN_ROOT));
+        assert(kui_games_library_refresh("/Games/Fighting",log_line,cancel));
+        assert(kui_games_library_ready("/Games/Fighting") && !test.files && !test.dirs);
+    }
+    assert(guarded && test.connects==1 && !test.disconnects);
+    assert(!kui_games_scan_end() && !kui_games_scan_active() && !guarded);
+    assert(!test.connected && test.disconnects==1 && !local_opens);
+    kui_games_scan_forget(&review);
+    unsigned kept=records();
+    assert(stop ? kept>0 && kept<8 : kept==8);
+}
+static void check_local(void) {
+    struct kui_games_scan_counts counts;
+    struct kui_app_status status;
+    assert(!kui_games_scan_active());
+    if(!strcmp(test.fault,"local-busy")) {
+        struct kui_storage_session other={0};
+        assert(!kui_storage_session_open_media(&other,true));
+        assert(!kui_games_scan(&status,&counts,progress,log_line,cancel));
+        assert(status.complete && !status.passed && !status.stopped);
+        assert(local_opens==1 && test.connects==1 && guarded && !test.disconnects && !test.writes);
+        assert(!kui_storage_session_close(&other) && !guarded && test.disconnects==1);
+        return;
+    }
+    if(!strcmp(test.fault,"local-early-stop")) {
+        test.cancel_after=1;
+        assert(!kui_games_scan(&status,&counts,progress,log_line,cancel));
+        assert(status.complete && status.stopped && !status.passed);
+        assert(!local_opens && !test.connects && !test.writes);
+        return;
+    }
+    bool refuse=!strcmp(test.fault,"local-refused");
+    bool release=!strcmp(test.fault,"local-release");
+    bool stop=!strcmp(test.fault,"local-stop");
+    if(stop || release)test.cancel_after=4;
+    assert(kui_games_scan(&status,&counts,progress,log_line,cancel)==!(stop || release || refuse));
+    assert(!kui_games_storage_active() && !guarded && !test.connected && !test.files && !test.dirs);
+    assert(local_opens==1 && test.connects==1 && test.disconnects==1);
+    assert(status.complete && status.stopped==stop && status.passed==!(stop || release || refuse));
+    if(refuse)assert(!test.writes && !test.block_reads);
+    else if(release) {
+        assert(test.cancelled && status.errors && strstr(status.message,"release"));
+        test.cancelled=false;
+        assert(!kui_games_scan(&status,&counts,progress,log_line,cancel));
+        assert(local_opens==1 && test.connects==1 && test.disconnects==1);
+    } else if(!stop)assert(counts.games==9 && counts.disc==5 && counts.user==1 && !counts.failed);
+}
+#endif
 static void check(const char *host) {
+#if KUI_SCI2_NETWORK_GUI
+    if(!strncmp(test.fault,"sci2",4)) {check_sci2(!strcmp(test.fault,"sci2-cancel"));return;}
+    if(!strncmp(test.fault,"local",5)) {check_local();return;}
+#endif
+    if(!strncmp(test.fault,"review",6)) {check_review();return;}
     if(!strcmp(test.fault,"replace-fail")) {check_replacement(host);return;}
     if(!strcmp(test.fault,"layout-save")) {check_layout_save();return;}
     if(!strcmp(test.fault,"session")) {check_session();return;}
@@ -683,6 +906,11 @@ static void check(const char *host) {
     if(!strcmp(test.fault, "write-fail")) {
         scan(&c, true);
         assert(c.failed == 9 && c.disc + c.user + c.none == 0);
+        struct kui_games_scan_review review={0};
+        struct kui_app_status status;
+        assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+        assert(c.failed==9 && status.errors==9 && review.count==KUI_GAMES_SCAN_DETAIL_CAP);
+        kui_games_scan_forget(&review);
         assert(records() == 0);
         return;
     }

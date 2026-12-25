@@ -1,0 +1,10 @@
+== route vmu0: K2 off vs on (index on, commit 3 tree a2ea2243)
+rows 426; differing rows 0; f_stat count off != on + skipped: 0
+first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171; names skipped total 5049, launches with a skip 426, max 12
+repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171; names skipped total 3308, launches with a skip 327, max 12
+repeat hits (same opens and record bytes read as without the listing): 187
+== route vmu1: K2 off vs on (index on, commit 3 tree a2ea2243)
+rows 426; differing rows 0; f_stat count off != on + skipped: 0
+first: POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304; names skipped total 0, launches with a skip 0, max 0
+repeat: POOL_OVERLAP 33 POOL_SMALL 9 READER_TOO_OLD 1 READY 79 UNSUPPORTED 304; names skipped total 0, launches with a skip 0, max 0
+repeat hits (same opens and record bytes read as without the listing): 0

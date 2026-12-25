@@ -74,6 +74,7 @@ static void equals(const struct kui_theme_settings *actual,const struct kui_them
     assert(!strcmp(actual->header_id,expected->header_id));
     assert(!strcmp(actual->background_id,expected->background_id));
     assert(actual->override_mask==expected->override_mask);
+    assert(actual->music_collection==expected->music_collection && actual->music_mode==expected->music_mode);
     assert(!memcmp(&actual->palette,&expected->palette,sizeof(actual->palette)));
 }
 static void write_file(const char *path,const void *data,size_t bytes) {
@@ -249,7 +250,9 @@ int main(int argc,char **argv) {
     strcpy(previous.theme_id,"default");strcpy(previous.header_id,"none");
     strcpy(changed.theme_id,"blue-theme");strcpy(changed.splash_id,"moonlit-muramasa");
     changed.override_mask=1u<<KUI_THEME_ACCENT;changed.palette.colors[KUI_THEME_ACCENT]=0x123456;
+    changed.music_collection=1;changed.music_mode=2;
     strcpy(third.theme_id,"third");strcpy(third.background_id,"default");
+    third.music_collection=2;third.music_mode=1;
     const char *name=argv[2];
     if(!strcmp(name,"missing")) {
         assert(!strcmp(defaults.theme_id,KUI_THEME_FACTORY_ID));

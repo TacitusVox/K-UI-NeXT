@@ -1,0 +1,297 @@
+diff --git a/Makefile.vmu-native-toy-suite-sci3-test b/Makefile.vmu-native-toy-suite-sci3-test
+index aa716dba..2080707a 100644
+--- a/Makefile.vmu-native-toy-suite-sci3-test
++++ b/Makefile.vmu-native-toy-suite-sci3-test
+@@ -35,6 +35,17 @@ $(SCI3_NEW_OBJ): private RESIDENT_FLAGS += -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1
+ $(SCI3_NEW_OBJ): src/experimental/sci3/sci3.c
+ 	@mkdir -p $(@D)
+ 	$(CC) $(RESIDENT_FLAGS) -MMD -MP -c src/experimental/sci3/sci3.c -o $@
++# SKETCH ONLY (docs/cdda-run-spec.md): runs and the call rule. The switch
++# reaches the auxiliary's two objects, the worker's player and the worker's
++# report and nothing else: the residents and the stage's own code keep
++# their bytes.
++KUI_CDDA_RUN ?= 0
++ifeq ($(KUI_CDDA_RUN),1)
++$(BUILD)/ra/src/loader/native_readahead_aux.o $(BUILD)/ra/src/loader/toy_wire_stream.o: private RA_FLAGS += -DKUI_TOY_CDDA_RUN=1
++$(BUILD)/native/src/loader/toy_cdda_player.o $(BUILD)/native/src/loader/vmu_native_passive.o: private NATIVE_FLAGS += -DKUI_TOY_CDDA_RUN=1
++else ifneq ($(KUI_CDDA_RUN),0)
++$(error KUI_CDDA_RUN must be 0 or 1)
++endif
+ else ifneq ($(KUI_SCI3),0)
+ $(error KUI_SCI3 must be 0 or 1)
+ endif
+diff --git a/include/kui/native_readahead.h b/include/kui/native_readahead.h
+index d4ce8dee..067b5623 100644
+--- a/include/kui/native_readahead.h
++++ b/include/kui/native_readahead.h
+@@ -96,6 +96,52 @@ typedef uint32_t (*kui_toy_cdda_player)(uint32_t event,uint32_t arg,
+     kui_retail_async_region_type *region,const struct kui_native_ra_low_ops *ops);
+ uint32_t kui_toy_cdda_player_visit(uint32_t event,uint32_t arg,
+     kui_retail_async_region_type *region,const struct kui_native_ra_low_ops *ops);
++#ifndef KUI_TOY_CDDA_RUN
++#define KUI_TOY_CDDA_RUN 0
++#endif
++/* docs/cdda-run-spec.md 7: runs. Two more calls of the player, both from a
++ * delivery visit and both with a struct kui_toy_cdda_run_call of the
++ * visit's own in arg: HARVEST before anything else of the visit may want
++ * the card, BEGIN where the visit would hand the read to the low reader.
++ * Not zero: the visit is done. */
++#define KUI_TOY_CDDA_RUN_HARVEST UINT32_C(0x102)
++#define KUI_TOY_CDDA_RUN_BEGIN UINT32_C(0x103)
++/* A run's reception, the auxiliary's to read and write, kept where its
++ * user says (the player's memory). base: the region, at the game's cached
++ * address; lines: its length in cache lines; have: bytes of it that may be
++ * read; parsed: bytes sorted out; lba: the card block the next token
++ * opens; state: idle, live (the channel stores) or ended (blocks may be
++ * left to take). */
++struct kui_toy_cdda_run {
++    uint32_t base, have, parsed, lba;
++    uint16_t lines;
++    uint8_t state, bad, still;
++};
++/* The auxiliary's receiver for a run (src/loader/toy_cdda_run_aux.inc):
++ * the only functions of the auxiliary the player calls. arm: into bytes
++ * (whole cache lines) at base, from the low reader's stream paused in
++ * front of card block lba; more than zero: armed; zero: the stream is not
++ * paused there, nothing was touched; less: the channel or the port
++ * refused, nothing is armed. next: the next checked
++ * block, in place, with its card block; NULL with PENDING (not all stored
++ * yet, the reception still going), OVERRUN (the reception has ended and no
++ * whole block is left) or CRC (a bad block or token: nothing past it is
++ * used). stop: the reception ended where it stands and the run idle. */
++struct kui_toy_cdda_run_port {
++    int (*arm)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region,
++        uint32_t base,uint32_t bytes,uint32_t lba);
++    const uint8_t *(*next)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region,
++        uint32_t *lba,enum kui_sci_stream_result *result);
++    void (*stop)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region);
++};
++/* wait: the blocks the visit still waits for, in and out. */
++struct kui_toy_cdda_run_call {
++    uint32_t wait;
++    struct kui_toy_cdda_run_port port;
++};
++/* The report's row: runs armed, runs that brought fewer than four blocks,
++ * blocks taken from runs, runs that ended on a block that failed its check. */
++const uint32_t *kui_toy_cdda_run_counts(void);
+ #endif
+ #if KUI_TOY_CDDA_CARD
+ struct kui_toy_cdda_mail;
+diff --git a/src/loader/native_readahead_aux.c b/src/loader/native_readahead_aux.c
+index ac1e7c35..6b3f5fae 100644
+--- a/src/loader/native_readahead_aux.c
++++ b/src/loader/native_readahead_aux.c
+@@ -615,6 +615,9 @@ static bool toy_sequential_pio_step(kui_retail_async_region_type *r,bool selecte
+     return offered && stream->stats.toy_pio_window_blocks!=reads;
+ }
+ #endif
++#if KUI_TOY_CDDA_RUN
++#include "toy_cdda_run_aux.inc"
++#endif
+ static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
+ #if KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ
+     const bool raw=suite_raw(r);
+@@ -653,6 +656,12 @@ static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
+ #if KUI_TOY_SUITE_VERIFIED_RESUME
+ #if KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ
+ #if KUI_TOY_WIRE_TITLES
++#if KUI_TOY_CDDA_RUN
++    /* docs/cdda-run-spec.md 7: a run that is held is served before
++     * anything else of the visit may want the card. */
++    wait=toy_run_call(KUI_TOY_CDDA_RUN_HARVEST,wait,r);
++    if(wait==TOY_RUN_DONE)return;
++#endif
+     /* Test 79: the window is every such request's, in any title: the
+      * stage calls a disc a source for it by its raw track alone. */
+     if(toy_movie_ahead(r,variant,raw,wait))return;
+@@ -742,6 +751,15 @@ static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
+         }
+         return;
+     }
++#endif
++#if KUI_TOY_CDDA_RUN
++    /* docs/cdda-run-spec.md 7: what is left to the low reader here is a
++     * read no window serves, with no window open and no audio at the card.
++     * Outside the verified title's movie files a run may bring it. */
++    if(!variant) {
++        wait=toy_run_call(KUI_TOY_CDDA_RUN_BEGIN,wait,r);
++        if(wait==TOY_RUN_DONE)return;
++    }
+ #endif
+     C.config.ops->deliver(wait);
+ }
+diff --git a/src/loader/toy_cdda_player.c b/src/loader/toy_cdda_player.c
+index 2a6a0e92..93de5375 100644
+--- a/src/loader/toy_cdda_player.c
++++ b/src/loader/toy_cdda_player.c
+@@ -366,10 +366,29 @@ static void keep(struct kui_retail_gd *s,const kui_retail_async_region_type *r)
+     ++D.keeps;
+ }
+ #endif
++#ifndef KUI_TOY_CDDA_RUN
++#define KUI_TOY_CDDA_RUN 0
++#endif
++#if KUI_TOY_CDDA_RUN
++#include "kui/retail_image.h"
++#include "toy_cdda_run.inc"
++/* The report's row (docs/cdda-run-spec.md 9): the four counts. */
++const uint32_t *kui_toy_cdda_run_counts(void) { return &toy_run.arms; }
++#endif
+ uint32_t kui_toy_cdda_player_visit(uint32_t event,uint32_t arg,
+     kui_retail_async_region_type *r,const struct kui_native_ra_low_ops *ops) {
+     (void)arg;(void)ops;
+     struct kui_retail_gd *s=&r->shared.service;
++#if KUI_TOY_CDDA_RUN
++    /* docs/cdda-run-spec.md 7: the two calls a delivery visit makes for
++     * runs, and before anything else of any visit, the rule that a run
++     * never outlives the read it was armed for. */
++    if(event==KUI_TOY_CDDA_RUN_HARVEST)
++        return toy_run_harvest(r,ops,(struct kui_toy_cdda_run_call *)(uintptr_t)arg);
++    if(event==KUI_TOY_CDDA_RUN_BEGIN)
++        return toy_run_begin(r,ops,(struct kui_toy_cdda_run_call *)(uintptr_t)arg);
++    toy_run_guard(r,event);
++#endif
+     if(event==KUI_NATIVE_RA_MOVIE_COMPLETE) {
+         /* After the functions INIT and RESET, and an ABORT of the play's own
+          * request before it was executed. */
+diff --git a/src/loader/toy_suite_report_save.inc b/src/loader/toy_suite_report_save.inc
+index 82c2dba8..f781ed76 100644
+--- a/src/loader/toy_suite_report_save.inc
++++ b/src/loader/toy_suite_report_save.inc
+@@ -543,6 +543,11 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
+ #if KUI_TOY_WIRE_SEQ
+     toy_report_short(at,end,"D N T SEEK",
+         (uint32_t[]){w->deliver_calls,w->deliver_ticks,w->seek_ticks},3u);
++#if KUI_TOY_CDDA_RUN
++    /* docs/cdda-run-spec.md 9: runs armed, runs that brought fewer than
++     * four blocks, blocks taken from runs, runs ended by a bad block. */
++    toy_report_short(at,end,"RUN ARM SHORT BLK BAD",kui_toy_cdda_run_counts(),4u);
++#endif
+ #else
+     toy_report_short(at,end,"D N T SEEK CAP",
+         (uint32_t[]){w->deliver_calls,w->deliver_ticks,w->seek_ticks,w->buffer_capacity},4u);
+diff --git a/src/loader/toy_wire_stream.c b/src/loader/toy_wire_stream.c
+index 084d6ce2..e4714c42 100644
+--- a/src/loader/toy_wire_stream.c
++++ b/src/loader/toy_wire_stream.c
+@@ -1171,6 +1171,93 @@ bool kui_wire_stop(struct kui_wire_stream *w) {
+     return usable;
+ }
+ 
++#if KUI_TOY_CDDA_RUN
++/* ---- a run's reception (docs/cdda-run-spec.md, section 6) ---- */
++
++/* The low reader's stream stands paused in an open CMD18 and no wire stream
++ * runs. One reception of `bytes` bytes into physical memory at `to`, taken
++ * as the card sends them (MSB first): kui_wire_start's checks of bus and
++ * channel, its select and wire_start_dma's sequence, with the destination
++ * the caller's and the channel's registers saved for its owner (the low
++ * reader's stream state has the room while no block of its own arrives).
++ * They lie in the auxiliary's front page: once per run, never per block. */
++#ifdef KUI_WIRE_STREAM_TEST
++#define RUN_FRONT
++#else
++#define RUN_FRONT __attribute__((__noinline__, __section__(".native_ra_front_code")))
++#endif
++RUN_FRONT bool kui_wire_run_arm(uint32_t to, uint32_t bytes, uint32_t sptr, uint32_t *saved) {
++    const uint8_t status = rd8(SSR);
++    if((sptr & 0x0au) || rd8(SCR) != 0x30u || rd8(SMR) != 0x80u || rd8(BRR) != 0 ||
++       (status & (RDRF | FLAGS)) || !(rd16(PDTR) & CS) || (rd8(STBCR) & 1u) ||
++       (rd32(CHCR1) & 7u) || (rd32(DMAOR) & 7u) != 1u) return false;
++    for(unsigned i = 0; i < 4u; ++i) saved[i] = rd32(SAR1 + 4u * i);
++    wire_select();
++    wr8(SPTR, 0x83u); /* TxD latched high as GPIO before the transmitter is off */
++    if((rd8(SPTR) & 0x8au) != 0x82u) {
++        /* Nothing was clocked: the card stands where the stream paused. */
++        (void)wire_deselect();
++        wr8(SPTR, sptr);
++        return false;
++    }
++    wr8(SCR, 0);
++    wr8(SCMR, SDIR);
++    wr32(CHCR1, 0);
++    wr32(SAR1, RDR_PHYSICAL);
++    wr32(DAR1, to);
++    wr32(TCR1, bytes);
++    wr32(CHCR1, RX_DMA);
++    wr8(SCR, 0x50u);
++    return true;
++}
++
++/* Bytes the channel has stored of the reception at `to`, after an uncached
++ * read has let a transfer it had begun land; *running: it still takes
++ * bytes. NONE: the channel is no longer this reception's. */
++RUN_FRONT uint32_t kui_wire_run_stored(uint32_t to, uint32_t bytes, bool *running) {
++    (void)*(volatile uint32_t *)(uintptr_t)(to | UINT32_C(0xa0000000));
++    const uint32_t control = rd32(CHCR1), at = rd32(DAR1) - to;
++    *running = !(control & 2u) && (control & 1u) && !(rd8(SSR) & ORER) && (rd32(DMAOR) & 7u) == 1u;
++    return rd32(SAR1) == RDR_PHYSICAL && at <= bytes ? at : NONE;
++}
++
++/* End the reception at `to` on a whole byte, as kui_wire_stop ends a run
++ * (Test 76): the channel takes no more, the receiver's register fills and
++ * the byte behind it overruns, two byte times on. Then wire_capture's
++ * sequence and wire_handoff, and the channel's registers back to their
++ * owner as kui_wire_stop gives them back. 1: the reception's, *left bytes
++ * of its count not stored; 0: the channel had become someone else's and is
++ * left alone; -1: the SCI could not be handed back. The stream `w` is off:
++ * its next start writes the two fields the handoff reads again. */
++RUN_FRONT int kui_wire_run_end(struct kui_wire_stream *w, uint32_t to, uint32_t bytes, uint32_t sptr,
++                               const uint32_t *saved, uint32_t *left) {
++    uint32_t count = 1;
++    bool ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
++    if(ours) wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(1));
++    for(unsigned n = 0; n < 4096u && !(rd8(SSR) & ORER); ++n) {}
++    wr8(SCR, 0);
++    (void)*(volatile uint32_t *)(uintptr_t)(to | UINT32_C(0xa0000000));
++    ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
++    if(ours) {
++        wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(5));
++        (void)rd32(CHCR1);
++        (void)*(volatile uint32_t *)(uintptr_t)(to | UINT32_C(0xa0000000));
++        count = rd32(TCR1);
++        ours = rd32(DAR1) == to + bytes - count;
++        if(ours) wr32(CHCR1, 0);
++    }
++    const uint8_t status = rd8(SSR);
++    if(status & RDRF) (void)rd8(RDR);
++    wr8(SSR, status & ~(RDRF | FLAGS));
++    w->asked = 1u; w->sptr = (uint8_t)sptr;
++    if(wire_handoff(w, (status & ORER) != 0)) return -1;
++    if(!ours) return 0;
++    for(unsigned i = 0; i < 4u; ++i) wr32(SAR1 + 4u * i, saved[i]);
++    *left = count;
++    return 1;
++}
++#endif
++
+ /* ---- the reader of the ring ---- */
+ 
+ /* How far the stream has landed in memory. */
+diff --git a/src/loader/toy_wire_stream.h b/src/loader/toy_wire_stream.h
+index ef487f12..c0ea0113 100644
+--- a/src/loader/toy_wire_stream.h
++++ b/src/loader/toy_wire_stream.h
+@@ -4,6 +4,9 @@
+ #include <stdbool.h>
+ #include <stdint.h>
+ #include "kui/toy_wire_report.h"
++#ifndef KUI_TOY_CDDA_RUN
++#define KUI_TOY_CDDA_RUN 0
++#endif
+ 
+ /* Toy Commander Test 68: the card's open CMD18 stream received continuously
+  * in the background, as Test 67 measured it beside the running decoder.
+@@ -253,4 +256,12 @@ bool kui_wire_stop(struct kui_wire_stream *);
+  * report->timers.lost[0], bits 18..31 (toy_wire_report.h). */
+ void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void));
+ #endif
++#if KUI_TOY_CDDA_RUN
++/* A run's reception (docs/cdda-run-spec.md, section 5): the card's bytes as
++ * sent, straight into physical memory, while no wire stream runs. */
++bool kui_wire_run_arm(uint32_t to, uint32_t bytes, uint32_t sptr, uint32_t *saved);
++uint32_t kui_wire_run_stored(uint32_t to, uint32_t bytes, bool *running);
++int kui_wire_run_end(struct kui_wire_stream *w, uint32_t to, uint32_t bytes, uint32_t sptr,
++                     const uint32_t *saved, uint32_t *left);
++#endif
+ #endif

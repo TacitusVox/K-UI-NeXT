@@ -1,0 +1,11 @@
+stage-8CED8188.jsonl: records 195 (same ids as the baseline: True); same record digest 195; same stage answers 195; differ 0
+  replay true: 195
+  release_head true: 195
+  coherence true: 195
+  placed true: 195
+stage-8CED8268.jsonl: records 195 (same ids as the baseline: True); same record digest 195; same stage answers 195; differ 0
+  replay true: 195
+  release_head true: 195
+  coherence true: 195
+  placed true: 195
+named records (the start-up model's stack pointer at the heap call) at 8CED8188 and 8CED8268: equal; equal to fix A1's check 7 lines: yes

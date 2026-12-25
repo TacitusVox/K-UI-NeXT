@@ -88,7 +88,7 @@ kui_vmu_native_lifetime_release_prepared_inline(
     if(payload) {
         uint32_t at=payload&UINT32_C(0x1fffffff),units;
         if((payload&UINT32_C(0xe0000000))!=alias || (at&31u) ||
-           at<begin+32u || at>end) return false;
+           at<begin+32u || KUI_VMU_NATIVE_HEAP_RELEASE_PAST_RAM(at) at>end) return false;
         release_begin=at-32u;
         if((at>=guard && at<guard_end) ||
            !read(context,(release_begin|alias)+4u,&units) || !units ||
@@ -104,9 +104,12 @@ kui_vmu_native_lifetime_release_prepared_inline(
     for(unsigned i=0;i<KUI_VMU_NATIVE_HEAP_FREE_LIMIT;i++) {
         if(node==sentinel) return cursor_seen;
         uint32_t at=node&UINT32_C(0x1fffffff),area=node&UINT32_C(0xe0000000),units,next;
-        /* Alignment plus at<end<=RAM_END proves both node words fit RAM. */
+        /* Alignment plus at<end<=RAM_END proves both node words fit RAM.
+         * pd 1.07's tolerated pool ends at 0D000020: there the node bound
+         * below keeps at<0D000000 (round 3 spec 3.6). */
         if((payload?(area!=alias):(area!=0u && area!=UINT32_C(0x80000000) &&
-           area!=UINT32_C(0xa0000000))) || (node&31u) || at<begin || at>=end ||
+           area!=UINT32_C(0xa0000000))) || (node&31u) || at<begin ||
+           KUI_VMU_NATIVE_HEAP_NODE_PAST_RAM(at) at>=end ||
            (previous_end && at<previous_end) || !read(context,node+4u,&units) ||
            !units || units>(end-at)/32u) return false;
         uint32_t node_end=at+units*32u;

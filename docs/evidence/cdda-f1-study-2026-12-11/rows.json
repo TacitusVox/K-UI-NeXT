@@ -1,0 +1,1265 @@
+[
+ {
+  "id": "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING",
+  "kind": "needs-late-route-bind",
+  "product": "T17703D 50",
+  "region": "E",
+  "title": "SUZUKI ALSTARE EXTREME RACING",
+  "tracks": "4+",
+  "file_bytes": 1033152,
+  "extent": 1033152,
+  "sha256": "35d305714769c50fd22ac3077e7650c3c57c84a40c65166085e2fc6c71bfe48a",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c0f4dbc",
+  "begin": "8c23f500",
+  "pool_bytes": "00dc0b00",
+  "return_pr": "8c0aa8c4",
+  "call": "8c0aa8c0",
+  "sp": "8c00f3e0",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 6302905,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0aa900",
+  "sites": [
+   {
+    "load": "8c0aa8b8",
+    "reg": 3,
+    "jsr": "8c0aa8c0",
+    "kui_expression_stops_at_opcode": "1421"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0aa8b8",
+  "start_order": {
+   "route_at_call": -1,
+   "table_set_up_before_call": false,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING",
+  "kind": "needs-late-route-bind",
+  "product": "T17703N",
+  "region": "U",
+  "title": "SUZUKI ALSTARE EXTREME RACING",
+  "tracks": "4+",
+  "file_bytes": 1032768,
+  "extent": 1032768,
+  "sha256": "41d5fbc3fcb4ac619a79670e1f0d269e3e4e6736a7a178f1c7f844747c2b9ecd",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c0f4fa4",
+  "begin": "8c23f3e0",
+  "pool_bytes": "00dc0c20",
+  "return_pr": "8c0aaaa4",
+  "call": "8c0aaaa0",
+  "sp": "8c00f3e0",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 6303385,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0aaae0",
+  "sites": [
+   {
+    "load": "8c0aaa98",
+    "reg": 3,
+    "jsr": "8c0aaaa0",
+    "kui_expression_stops_at_opcode": "1421"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0aaa98",
+  "start_order": {
+   "route_at_call": -1,
+   "table_set_up_before_call": false,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "571-T-9702D-50-HYDRO-THUNDER",
+  "kind": "round-1",
+  "product": "T-9702D-50",
+  "region": "E",
+  "title": "HYDRO THUNDER",
+  "tracks": "4+",
+  "file_bytes": 1888290,
+  "extent": 1888290,
+  "sha256": "d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c1bf89c",
+  "begin": "8c3f32e0",
+  "pool_bytes": "00c0cd20",
+  "return_pr": "8c09643e",
+  "call": "8c09643a",
+  "sp": "8c00f32c",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 12810228,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0964a0",
+  "sites": [
+   {
+    "load": "8c09642e",
+    "reg": 3,
+    "jsr": "8c09643a",
+    "kui_expression_stops_at_opcode": "252b"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c09642e",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "752-17701N-MONACO-GRAND-PRIX",
+  "kind": "round-1",
+  "product": "17701N",
+  "region": "U",
+  "title": "MONACO GRAND PRIX",
+  "tracks": "4+",
+  "file_bytes": 1399652,
+  "extent": 1399652,
+  "sha256": "aeddd1f5f6ab7e4707d2608167d7a3a2afd70d7399d03d4085ba17516b36ea50",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c1150a4",
+  "begin": "8c44eda0",
+  "pool_bytes": "00bb1260",
+  "return_pr": "8c0cd7a6",
+  "call": "8c0cd7a2",
+  "sp": "8c00b39c",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 15280105,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0cd7e4",
+  "sites": [
+   {
+    "load": "8c0cd79a",
+    "reg": 2,
+    "jsr": "8c0cd7a2",
+    "kui_expression_stops_at_opcode": "3508"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0cd79a",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2",
+  "kind": "round-1",
+  "product": "17701D",
+  "region": "E",
+  "title": "MONACO GRAND PRIX RACING SIMULATION 2",
+  "tracks": "4+",
+  "file_bytes": 1399876,
+  "extent": 1399876,
+  "sha256": "24d693e6e943c4acbbd5fe3071171f8b2fd7ebd3431854ad346b6d5a53a23b5a",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c115184",
+  "begin": "8c44ee80",
+  "pool_bytes": "00bb1180",
+  "return_pr": "8c0cd886",
+  "call": "8c0cd882",
+  "sp": "8c00b39c",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 15280428,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0cd8c4",
+  "sites": [
+   {
+    "load": "8c0cd87a",
+    "reg": 2,
+    "jsr": "8c0cd882",
+    "kui_expression_stops_at_opcode": "3508"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0cd87a",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "867-T15103D-50-PENPEN",
+  "kind": "round-1",
+  "product": "T15103D 50",
+  "region": "E",
+  "title": "PENPEN",
+  "tracks": "4+",
+  "file_bytes": 2286684,
+  "extent": 2286684,
+  "sha256": "af542ace65dbd5dc171c383e3e0a35605a4406c854febeab12609d7a26490064",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c09efc8",
+  "begin": "8c23e460",
+  "pool_bytes": "00c01ba0",
+  "return_pr": "8c0101c6",
+  "call": "8c0101c2",
+  "sp": "8c00f3b8",
+  "pool_end": "8ce40000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 3430396,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": true,
+  "slot": "8c010278",
+  "sites": [
+   {
+    "load": "8c0101b6",
+    "reg": 1,
+    "jsr": "8c0101c2",
+    "kui_expression_stops_at_opcode": "655b"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0101b6",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "871-T15105N-PENPEN-TRIICELON",
+  "kind": "round-1",
+  "product": "T15105N",
+  "region": "U",
+  "title": "PENPEN TRIICELON",
+  "tracks": "4+",
+  "file_bytes": 2287804,
+  "extent": 2287804,
+  "sha256": "e1f16ce1d46cba458b26f3b791a6f2939fcc54e064b80c75c13dac9b4583c59d",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c09f428",
+  "begin": "8c23e8c0",
+  "pool_bytes": "00c01740",
+  "return_pr": "8c0101c6",
+  "call": "8c0101c2",
+  "sp": "8c00f3b8",
+  "pool_end": "8ce40000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 3430081,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": true,
+  "slot": "8c010278",
+  "sites": [
+   {
+    "load": "8c0101b6",
+    "reg": 1,
+    "jsr": "8c0101c2",
+    "kui_expression_stops_at_opcode": "655b"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0101b6",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "792-T9712N-NFL-BLITZ-2001",
+  "kind": "round-1",
+  "product": "T9712N",
+  "region": "U",
+  "title": "NFL BLITZ 2001",
+  "tracks": "1-3",
+  "file_bytes": 1955320,
+  "extent": 1955320,
+  "sha256": "342a9a097c387800d2df7ff017e5cca7164a751756006fea65a885523bc35007",
+  "driver_family": 1,
+  "heap_family": 1,
+  "initializer": "8c04c648",
+  "begin": "8c493fe0",
+  "pool_bytes": "00b6c020",
+  "return_pr": "8c115436",
+  "call": "8c115432",
+  "sp": "8c00f38c",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 4378065,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c1154d4",
+  "sites": [
+   {
+    "load": "8c11542a",
+    "reg": 1,
+    "jsr": "8c115432",
+    "kui_expression_stops_at_opcode": "358c"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c11542a",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1018-T22901D-50-ROADSTERS",
+  "kind": "needs-restart-row",
+  "product": "T22901D 50",
+  "region": "E",
+  "title": "ROADSTERS",
+  "tracks": "4+",
+  "file_bytes": 840576,
+  "extent": 840576,
+  "sha256": "3ef48a632796a951b68ae3d5b3499b12caa3eae0c1a3a6c114bcfd465222595d",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c0b168c",
+  "begin": "8cbd0020",
+  "pool_bytes": "0042ffe0",
+  "return_pr": "8c015608",
+  "call": "8c015604",
+  "sp": "8c00f2e0",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 57421060,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c0156b8",
+  "sites": [
+   {
+    "load": "8c0155f8",
+    "reg": 2,
+    "jsr": "8c015604",
+    "kui_expression": {
+     "begin": "8cbd0020",
+     "bytes": "0042ffe0"
+    }
+   },
+   {
+    "load": "8c01568a",
+    "reg": 3,
+    "jsr": null
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0155f8",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 4,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": [
+    3,
+    5
+   ]
+  }
+ },
+ {
+  "id": "1019-T22901N-ROADSTERS-RC7",
+  "kind": "needs-restart-row",
+  "product": "T22901N",
+  "region": "U",
+  "title": "ROADSTERS RC7",
+  "tracks": "4+",
+  "file_bytes": 815104,
+  "extent": 815104,
+  "sha256": "6534c7c73abc65718017925d0c0af86c3b6d1c9e09407ee648f51a5fdc46da56",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c0ab30c",
+  "begin": "8cbc8620",
+  "pool_bytes": "004379e0",
+  "return_pr": "8c015488",
+  "call": "8c015484",
+  "sp": "8c00f2e8",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 57392255,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c015538",
+  "sites": [
+   {
+    "load": "8c015478",
+    "reg": 2,
+    "jsr": "8c015484",
+    "kui_expression": {
+     "begin": "8cbc8620",
+     "bytes": "004379e0"
+    }
+   },
+   {
+    "load": "8c01550a",
+    "reg": 3,
+    "jsr": null
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c015478",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS",
+  "kind": "needs-preclear",
+  "product": "HDR-0187",
+  "region": "J",
+  "title": "FUSIGINODANZYON FUURAINOSIRENGAIDEN ONNAKENSIASUKAKENZAN",
+  "tracks": "short",
+  "file_bytes": 1941796,
+  "extent": 1941796,
+  "sha256": "30f62554c01f7c00685063df7fb397a3fa1abdf5f9f6ca8f298bb961af21e0b9",
+  "driver_family": 1,
+  "heap_family": 1,
+  "initializer": "8c1876d8",
+  "begin": "8c3ed7c0",
+  "pool_bytes": "00c12840",
+  "return_pr": "8c0107ca",
+  "call": "8c0107c6",
+  "sp": "8c00f3cc",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 8919293,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c010858",
+  "sites": [
+   {
+    "load": "8c0107b6",
+    "reg": 2,
+    "jsr": "8c0107c6",
+    "kui_expression_stops_at_opcode": "25c9"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0107b6",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1017-MK-51010-RIPPIN-RIDERS",
+  "kind": "needs-restart-row-two-slots",
+  "product": "MK-51010",
+  "region": "U",
+  "title": "RIPPIN' RIDERS",
+  "tracks": "4+",
+  "file_bytes": 1395392,
+  "extent": 1395392,
+  "sha256": "91526a90852eb2213430178c21d2fd91e1894dba720eaf61d35ca7c157686bfb",
+  "driver_family": 1,
+  "heap_family": 0,
+  "initializer": "8c0c71f0",
+  "begin": "8c1eab20",
+  "pool_bytes": "00e154e0",
+  "return_pr": "8c0818c0",
+  "call": "8c0818bc",
+  "sp": "8c00f3d0",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 1790304,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "calls": [
+   {
+    "slot": "8c081938",
+    "load": "8c0818b2",
+    "call": "8c0818bc",
+    "begin": "8c1eab20",
+    "bytes": "00e154e0"
+   },
+   {
+    "slot": "8c081a44",
+    "load": "8c0819e8",
+    "call": "8c0819f2",
+    "begin": "8c1eab20",
+    "bytes": "00e154e0"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c0818b2",
+  "slot": "8c081938",
+  "model_equals_kui": true,
+  "other_slot": "8c081a44",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1173-MK-5101050-SNOW-SURFERS",
+  "kind": "needs-restart-row-two-slots",
+  "product": "MK-5101050",
+  "region": "E",
+  "title": "SNOW SURFERS",
+  "tracks": "4+",
+  "file_bytes": 1396352,
+  "extent": 1396352,
+  "sha256": "96b6c7987f1b4db3dcbc842240b295324324a2644a53821b8f3175e8e13b6155",
+  "driver_family": 1,
+  "heap_family": 0,
+  "initializer": "8c0c75b0",
+  "begin": "8c1eaee0",
+  "pool_bytes": "00e15120",
+  "return_pr": "8c081c00",
+  "call": "8c081bfc",
+  "sp": "8c00f3cc",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 1790308,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "calls": [
+   {
+    "slot": "8c081c78",
+    "load": "8c081bf2",
+    "call": "8c081bfc",
+    "begin": "8c1eaee0",
+    "bytes": "00e15120"
+   },
+   {
+    "slot": "8c081d84",
+    "load": "8c081d28",
+    "call": "8c081d32",
+    "begin": "8c1eaee0",
+    "bytes": "00e15120"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c081bf2",
+  "slot": "8c081c78",
+  "model_equals_kui": true,
+  "other_slot": "8c081d84",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD",
+  "kind": "needs-restart-row-two-slots",
+  "product": "T45004D 50",
+  "region": "E",
+  "title": "SPEC OPS2: OMEGA SQUAD",
+  "tracks": "4+",
+  "file_bytes": 1004180,
+  "extent": 1004180,
+  "sha256": "c856462f6ca3c0f4197b8b6fffd03bcae98aeffaff4af1d33459f23d946af13f",
+  "driver_family": 1,
+  "heap_family": 0,
+  "initializer": "8c0ce18c",
+  "begin": "8c54fca0",
+  "pool_bytes": "00ab0360",
+  "return_pr": "8c04f224",
+  "call": "8c04f220",
+  "sp": "8c00f37c",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 7248853,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "calls": [
+   {
+    "slot": "8c04f2f0",
+    "load": "8c04f21e",
+    "call": "8c04f220",
+    "begin": "8c54fca0",
+    "bytes": "00ab0360"
+   },
+   {
+    "slot": "8c04f3f0",
+    "load": "8c04f3ce",
+    "call": "8c04f3d0",
+    "begin": "8c54fca0",
+    "bytes": "00ab0360"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c04f21e",
+  "slot": "8c04f2f0",
+  "model_equals_kui": true,
+  "other_slot": "8c04f3f0",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "169-6107174-COOL-BOARDERS-BURRRN",
+  "kind": "needs-restart-row-two-slots",
+  "product": "6107174",
+  "region": "J",
+  "title": "COOL BOARDERS BURRRN",
+  "tracks": "1-3",
+  "file_bytes": 1232256,
+  "extent": 1232256,
+  "sha256": "092239f949fd0a3133e90b0ac4436d2eab6433a236590a680e3cfe5a4def1a85",
+  "driver_family": 2,
+  "heap_family": 0,
+  "initializer": "8c0a2188",
+  "begin": "8c1c3ea0",
+  "pool_bytes": "00e3c160",
+  "return_pr": "8c063220",
+  "call": "8c06321c",
+  "sp": "8c00f3cc",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 2785239,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": false,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "calls": [
+   {
+    "slot": "8c063298",
+    "load": "8c063212",
+    "call": "8c06321c",
+    "begin": "8c1c3ea0",
+    "bytes": "00e3c160"
+   },
+   {
+    "slot": "8c0633a4",
+    "load": "8c063348",
+    "call": "8c063352",
+    "begin": "8c1c3ea0",
+    "bytes": "00e3c160"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c063212",
+  "slot": "8c063298",
+  "model_equals_kui": true,
+  "other_slot": "8c0633a4",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX",
+  "kind": "needs-zero-tail-and-late-route-bind",
+  "product": "T8120D  50",
+  "region": "E",
+  "title": "DAVE MIRRA FREESTYLE BMX",
+  "tracks": "4+",
+  "file_bytes": 3843492,
+  "extent": 3843492,
+  "sha256": "230b694e6445c6d0e91e8f350ad950bf27166776ba0117a16537b37ddaebe552",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c045f40",
+  "begin": "8c39a5c0",
+  "pool_bytes": "00c65a40",
+  "return_pr": "8c1417d8",
+  "call": "8c1417d4",
+  "sp": "8c00f330",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 2737404,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c141820",
+  "sites": [
+   {
+    "load": "8c1417cc",
+    "reg": 3,
+    "jsr": "8c1417d4",
+    "kui_expression_stops_at_opcode": "1421"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c1417cc",
+  "start_order": {
+   "route_at_call": -1,
+   "table_set_up_before_call": false,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX",
+  "kind": "needs-zero-tail-and-late-route-bind",
+  "product": "T-8120N",
+  "region": "U",
+  "title": "DAVE MIRRA FREESTYLE BMX",
+  "tracks": "4+",
+  "file_bytes": 3886244,
+  "extent": 3886244,
+  "sha256": "92a401674dce43cd6c8239b1954fca133228285569db74e3c7f36a4f867e7fbf",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c045f40",
+  "begin": "8c3a4cc0",
+  "pool_bytes": "00c5b340",
+  "return_pr": "8c147918",
+  "call": "8c147914",
+  "sp": "8c00f330",
+  "pool_end": "8d000000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 2737402,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "ip-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c147960",
+  "sites": [
+   {
+    "load": "8c14790c",
+    "reg": 3,
+    "jsr": "8c147914",
+    "kui_expression_stops_at_opcode": "1421"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c14790c",
+  "start_order": {
+   "route_at_call": -1,
+   "table_set_up_before_call": false,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE",
+  "kind": "needs-zero-tail-and-top-stack",
+  "product": "T13002D",
+  "region": "E",
+  "title": "VIGILANTE 8 SECOND OFFENSE",
+  "tracks": "4+",
+  "file_bytes": 3531172,
+  "extent": 3531172,
+  "sha256": "bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c033adc",
+  "begin": "8c34e1c0",
+  "pool_bytes": "00cade40",
+  "return_pr": "8c05bace",
+  "call": "8c05baca",
+  "sp": "8cffff8c",
+  "pool_end": "8cffc000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 2649123,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "top-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c05bbf4",
+  "sites": [
+   {
+    "load": "8c05bac8",
+    "reg": 1,
+    "jsr": "8c05baca",
+    "kui_expression_stops_at_opcode": "7420"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c05bac8",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 6,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": []
+  }
+ },
+ {
+  "id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE",
+  "kind": "needs-zero-tail-and-top-stack",
+  "product": "T13002N",
+  "region": "U",
+  "title": "VIGILANTE 8 SECOND OFFENSE",
+  "tracks": "4+",
+  "file_bytes": 3530372,
+  "extent": 3530372,
+  "sha256": "06f5a6fcdc9f8e0ef486a1ce1df7fcf61f5a756dbef7248139291ae520e3d3e7",
+  "driver_family": 2,
+  "heap_family": 3,
+  "initializer": "8c033adc",
+  "begin": "8c34dea0",
+  "pool_bytes": "00cae160",
+  "return_pr": "8c05bace",
+  "call": "8c05baca",
+  "sp": "8cffff90",
+  "pool_end": "8cffc000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 2649123,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "top-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "slot": "8c05bbf4",
+  "sites": [
+   {
+    "load": "8c05bac8",
+    "reg": 1,
+    "jsr": "8c05baca",
+    "kui_expression_stops_at_opcode": "7420"
+   }
+  ],
+  "model_pr_is_site": true,
+  "load": "8c05bac8",
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 4,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": [
+    5,
+    6
+   ]
+  }
+ },
+ {
+  "id": "1232-T13010D-05-STAR-WARS-DEMOLITION",
+  "kind": "needs-zero-tail-and-top-stack",
+  "product": "T13010D 05",
+  "region": "E",
+  "title": "STAR WARS:DEMOLITION",
+  "tracks": "4+",
+  "file_bytes": 3812260,
+  "extent": 3812260,
+  "sha256": "bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3",
+  "driver_family": 1,
+  "heap_family": 0,
+  "initializer": "8c0c1030",
+  "begin": "8c392bc0",
+  "pool_bytes": "00c69440",
+  "return_pr": "8c0c0890",
+  "call": "8c0c088c",
+  "sp": "8cffff78",
+  "pool_end": "8cffc000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 4391477,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "top-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 4,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": [
+    4,
+    5
+   ]
+  }
+ },
+ {
+  "id": "1233-T23003N-STAR-WARS-DEMOLITION",
+  "kind": "needs-zero-tail-and-top-stack",
+  "product": "T23003N",
+  "region": "U",
+  "title": "STAR WARS DEMOLITION",
+  "tracks": "4+",
+  "file_bytes": 3813220,
+  "extent": 3813220,
+  "sha256": "5a2e46e7b4c0937837923552592319b00f06cf49e433a7da97e24327efbace0f",
+  "driver_family": 1,
+  "heap_family": 0,
+  "initializer": "8c0c13d0",
+  "begin": "8c392f80",
+  "pool_bytes": "00c69080",
+  "return_pr": "8c0c0c30",
+  "call": "8c0c0c2c",
+  "sp": "8cffff78",
+  "pool_end": "8cffc000",
+  "marked": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "steps": 4391605,
+  "kui_refusals": {
+   "aligned": true,
+   "over_program": true,
+   "quarter_fails": false,
+   "meets_stage": false
+  },
+  "stack": "top-window",
+  "pool_end_at_or_below_0cff0000": false,
+  "start_order": {
+   "route_at_call": 1,
+   "table_set_up_before_call": true,
+   "table_written_again_after_call": false
+  },
+  "seeds": {
+   "reached": 5,
+   "of": 6,
+   "distinct_results": 1,
+   "all_equal_base": true,
+   "missed": [
+    5
+   ]
+  }
+ }
+]

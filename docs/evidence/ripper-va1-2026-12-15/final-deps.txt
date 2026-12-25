@@ -1,0 +1,40 @@
+960 tracked reader inputs 83820470058cd78f51cf4701d689629dafd47741549facb0c7edbb9c9ec17ff4
+Configured digest 83820470058cd78f51cf4701d689629dafd47741549facb0c7edbb9c9ec17ff4
+961 tracked reader inputs 7000d65a5347726d8f092e057acafd4f114b67be2a94b3dd068170bbd77f8f5f
+Configured digest 7000d65a5347726d8f092e057acafd4f114b67be2a94b3dd068170bbd77f8f5f
+All 49 pinned distribution files identical
+Changed include/kui/capture.h
+  include/kui/bench.h:4 uses include/kui/capture.h
+  src/dreamcast/platform.h:7 uses include/kui/bench.h
+  src/dreamcast/sd.c:2 uses src/dreamcast/platform.h
+  Makefile.vmu:55 uses src/dreamcast/sd.c
+  src/dreamcast/platform.h:6 uses include/kui/capture.h
+Changed include/kui/capture_format.h
+  include/kui/capture.h:9 uses include/kui/capture_format.h
+  include/kui/bench.h:4 uses include/kui/capture.h
+  src/dreamcast/platform.h:7 uses include/kui/bench.h
+  src/dreamcast/sd.c:2 uses src/dreamcast/platform.h
+  Makefile.vmu:55 uses src/dreamcast/sd.c
+  src/dreamcast/platform.h:6 uses include/kui/capture.h
+  include/kui/options.h:5 uses include/kui/capture_format.h
+  include/kui/bench.h:5 uses include/kui/options.h
+Added include/kui/capture_retry.h
+  include/kui/capture.h:10 uses include/kui/capture_retry.h
+  include/kui/bench.h:4 uses include/kui/capture.h
+  src/dreamcast/platform.h:7 uses include/kui/bench.h
+  src/dreamcast/sd.c:2 uses src/dreamcast/platform.h
+  Makefile.vmu:55 uses src/dreamcast/sd.c
+  src/dreamcast/platform.h:6 uses include/kui/capture.h
+Changed include/kui/options.h
+  include/kui/bench.h:5 uses include/kui/options.h
+  src/dreamcast/platform.h:7 uses include/kui/bench.h
+  src/dreamcast/sd.c:2 uses src/dreamcast/platform.h
+  Makefile.vmu:55 uses src/dreamcast/sd.c
+Changed src/core/recovery_sector.c
+  Makefile.vmu-native-toy-suite:1748 uses src/core/recovery_sector.c
+Changed src/dreamcast/platform.h
+  src/dreamcast/sd.c:2 uses src/dreamcast/platform.h
+  Makefile.vmu:55 uses src/dreamcast/sd.c
+A/build  617 dependency files, no affected paths
+A-ce/build  1529 dependency files, no affected paths
+PASS  Fingerprint scope and payload comparison only. Run the normal distribution checks separately.

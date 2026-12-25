@@ -1,0 +1,51 @@
+# trace.sh on 98e7183e instrumented by instrument.py: Godzilla Generations (502), Monaco Grand Prix Racing Simulation 2 (J, 753)
+502-HDR-0004-GODZILLA-GENERATIONS/1ST_READ.BIN
+753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2/1ST_READ.BIN
+TRACE discover: rules/pd109 layout none
+TRACE pd107: wrappers 1 at 8c049630 (A)
+TRACE pd107: api 1 at 8c0d1510
+TRACE pd107: first-form root 8c010238 rx 8c15abc0 tx 8c166be0
+TRACE pd107: r5-form root 8c010238
+TRACE pd107: D2 store root 8c010238 rx 8c15abc0 tx 8c166be0 (after the entry prologue)
+TRACE pd107: roots first 1 r1 0 r5 1 D2 1 tail 0
+TRACE pd107: api word at 8c0102e8
+TRACE pd107: api words 1
+TRACE pd107: timers 8c364408 8c364410
+TRACE discover: layout ok family 5 call 8c010238 rx 8c15abc0 tx 8c166be0 rule 0
+TRACE discover: heap result 1 family 7 init 8c0d1b74 slot 8c03563c target 8c0d1b74
+TRACE call: slot load at 8c0355d0 into R3
+TRACE call:  JMP @R3 at 8c0355d2, delay slot pops R14
+TRACE call:  no JSR @R3 within 16 bytes (JMP 1)
+TRACE call: REFUSED no proved call
+TRACE discover: REFUSED at heap (heap 1, call load 00000000 call 00000000; or release window)
+TRACE discover: rules/pd109 layout none
+TRACE pd107: wrappers 1 at 8c137f64 (B)
+TRACE pd107: api 1 at 8c15e204
+TRACE pd107: D2 store root 8c0f485e rx 8c3c48fc tx 8c3d091c (after a call whose delay slot stores a register)
+TRACE pd107: roots first 0 r1 0 r5 0 D2 1 tail 0
+TRACE pd107: api word at 8c0f48f8
+TRACE pd107: api words 1
+TRACE pd107: REFUSED at root (first-form roots 0)
+TRACE discover: REFUSED at layout (no layout form)
+{"published":"0xf80003ff","lease":290816,"result":"UNSUPPORTED","standalone":false,"text":"Background loading cannot recognize this game's system library. Set Background loading Off","log":["Native reader: SDK not recognized; the stage would stop"]}
+{"published":"0xf80003ff","lease":290816,"result":"UNSUPPORTED","standalone":false,"text":"Background loading cannot recognize this game's system library. Set Background loading Off","log":["Native reader: SDK not recognized; the stage would stop"]}
+
+# the same for 753 with -DSCRATCH_PD107_D2: layout rule D2's root as the pd 1.07 layout's last pass (the what-if)
+753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2/1ST_READ.BIN
+TRACE discover: rules/pd109 layout none
+TRACE pd107: wrappers 1 at 8c137f64 (B)
+TRACE pd107: api 1 at 8c15e204
+TRACE pd107: D2 store root 8c0f485e rx 8c3c48fc tx 8c3d091c (after a call whose delay slot stores a register)
+TRACE pd107: roots first 0 r1 0 r5 0 D2 1 tail 0
+TRACE pd107: api word at 8c0f48f8
+TRACE pd107: api words 1
+TRACE pd107: SCRATCH D2 root taken 8c0f485e
+TRACE pd107: timers 8c44ce60 8c44ce68
+TRACE discover: layout ok family 5 call 8c0f485e rx 8c3c48fc tx 8c3d091c rule 0
+TRACE discover: heap result 1 family 7 init 8c15e868 slot 8c0f48d4 target 8c15e868
+TRACE call: slot load at 8c0f4814 into R2
+TRACE call:  JSR @R2 at 8c0f481c
+TRACE call:  JSR at 8c0f481c expression NOT resolved from any start within 48 bytes
+TRACE call: REFUSED no proved call
+TRACE discover: REFUSED at heap (heap 1, call load 00000000 call 00000000; or release window)
+{"published":"0xf80003ff","lease":290816,"result":"UNSUPPORTED","standalone":false,"text":"Background loading cannot recognize this game's system library. Set Background loading Off","log":["Native reader: SDK not recognized; the stage would stop"]}

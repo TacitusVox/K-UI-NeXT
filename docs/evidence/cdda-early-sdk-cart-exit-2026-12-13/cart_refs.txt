@@ -1,0 +1,17 @@
+# CART: every reference to the GD REQUEST wrapper, the stream request routine, the stream transfer routine and the seek routine
+8C072BC0: literal words at 8C0BCBF0 8C0BCD44
+    load at 8C0BCA3C into r2
+    load at 8C0BCA86 into r3
+    load at 8C0BCBBC into r2
+    load at 8C0BCBD4 into r3
+    load at 8C0BCC3C into r2
+    load at 8C0BCC5E into r2
+    load at 8C0BCC78 into r3
+    load at 8C0BCC8E into r2
+    load at 8C0BCCAC into r3
+    load at 8C0BCCCA into r2
+    load at 8C0BCCFE into r3
+    load at 8C0BCD1E into r2
+8C09100E: literal words at none
+8C0910EC: literal words at none
+8C0911B2: literal words at none

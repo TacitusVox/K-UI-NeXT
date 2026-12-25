@@ -1,0 +1,11 @@
+commit:     8f841f109962 against 98e7183e1f40
+reader:     9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+recorded:   9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+PASS reader: byte-identical to 36dda6dc085a
+compile lines for the three files in the reader build: 5
+  src/core/vmu_native_heap.c -> build/ramend-new/native/src/core/vmu_native_heap.o: equal (57414 bytes)
+  src/core/vmu_native_layout.c -> build/ramend-new/native/src/core/vmu_native_layout.o: equal (59933 bytes)
+  src/core/vmu_native_heap.c -> build/ramend-new/stage/src/core/vmu_native_heap.o: equal (58603 bytes)
+  src/core/vmu_native_layout.c -> build/ramend-new/stage/src/core/vmu_native_layout.o: equal (59625 bytes)
+  src/core/vmu_native_resolution_cache.c -> build/ramend-new/stage/src/core/vmu_native_resolution_cache.o: equal (43089 bytes)
+PASS preprocessed with the reader's switches: equal to 98e7183e's in 5 of 5

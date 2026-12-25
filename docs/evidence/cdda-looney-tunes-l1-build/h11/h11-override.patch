@@ -1,0 +1,39 @@
+diff --git a/src/apps/games_cdda_trials.inc b/src/apps/games_cdda_trials.inc
+index cdcdac36..edabb38f 100644
+--- a/src/apps/games_cdda_trials.inc
++++ b/src/apps/games_cdda_trials.inc
+@@ -47,6 +47,20 @@ static const struct cdda_trial_reader trial_m={
+     "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
+ static const struct cdda_trial_reader trial_s={
+     "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
++#ifdef B2DIAG_TRIAL_OVERRIDE
++/* Diagnosis harness only (scratch tree): B2DIAG_CRC / B2DIAG_SHA replace a matched row's pins. */
++#include <stdio.h>
++#include <stdlib.h>
++static const struct cdda_trial *b2diag_trial_override(const struct cdda_trial *t) {
++    static struct cdda_trial copy;copy=*t;
++    const char *crc=getenv("B2DIAG_CRC"),*sha=getenv("B2DIAG_SHA");
++    if(!crc || !sha || strlen(sha)!=64u)return t;
++    copy.crc=(uint32_t)strtoul(crc,NULL,16);
++    if(getenv("B2DIAG_BYTES"))copy.bytes=(uint32_t)strtoul(getenv("B2DIAG_BYTES"),NULL,10);
++    for(unsigned i=0;i<32u;i++){unsigned v;sscanf(sha+2u*i,"%2x",&v);copy.sha256[i]=(uint8_t)v;}
++    return &copy;
++}
++#endif
+ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
+     static const struct cdda_trial trials[]={
+         /* Yamazaki, Japan */
+@@ -132,7 +146,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
+     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
+         const struct cdda_trial *t=&trials[i];
+         if(!strcmp(m->product,t->product) &&
+-           !strcmp(m->version,t->version) && !strcmp(m->region,t->region))return t;
++           !strcmp(m->version,t->version) && !strcmp(m->region,t->region)) {
++#ifdef B2DIAG_TRIAL_OVERRIDE
++            return b2diag_trial_override(t);
++#endif
++            return t;
++        }
+     }
+     return NULL;
+ }

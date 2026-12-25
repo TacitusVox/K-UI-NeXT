@@ -1,0 +1,65 @@
+Reviewed 02321f27 against Main d4db8232. /home/user/K-UI-NeXT is untouched; scratch is in /tmp/rev-merge.
+
+**1. VERDICT**
+
+For users: no, nothing should stop the merge. I found no game that Main's K-UI launches today that would be refused, sent to another reader or launched differently.
+
+One repair belongs before the merge (F1). It is in two test files only.
+
+**2. FINDINGS**
+
+**F1. Blocks merge until repaired. Confirmed by running and by PR 45's CI (run 51662333740).**
+- `src/core/retail_gd.c:970,1103,1213` and `src/loader/retail_async.c` (from line 476) gained `KUI_NATIVE_STOP_STEP` blocks. Two tests that rebuild the older source text do not know them: `tests/test_ce_gd_completion_lifecycle.py:106` and `tests/test_ce_virtual_vram_copy.py:44`.
+- So `make test` stops, and most host tests, `test-images` and the `dreamcast` job never run. Main's "Diagnostic build" would go from green to red. The nightly would still publish.
+- Fix: 18 added lines, tried; both tests then pass: `/tmp/rev-merge/f1-test-repair.patch`.
+- I ran what the failure hides: the rest of `make test`, `test-images` and the console build all pass. One Wi-Fi browser test failed once under heavy load and passed alone.
+
+**F2. Fix later. By reading.** `src/apps/games_retail.c:1312,1393,1395,2123,2126`. With CD music On, Background New and Virtual VMU Off, 19 listed pressings (such as Vanishing Point and Airforce Delta) show "C-L trial reader missing or unreadable. Copy the complete KUI folder." The published folder does not contain those files. Main refuses these launches too, but names the file and adds "or set CD music Off". Fix: use Main's wording.
+
+**F3. Fix later. By reading.** `docs/evidence/cdda-deep-fighter-fix-a-build/s0.3-rerun/reios.cpp` is third-party emulator source without a licence notice. It also holds its credited author's public e-mail address. Fix: replace it with a link.
+
+**F4. Note. By reading.** `src/dreamcast/main.c:1042`. If a too-large SD game is refused before the first menu song has loaded, the song request is lost and the menu stays silent. Fix: keep the pending request.
+
+**F5. Note. By reading.** `src/dreamcast/main.c:5288`. "Check launch" does not free the menu songs, so it can say too large where the launch works. Main behaves the same.
+
+**F6. Note.** The tree grows by 156 MB, of which 113 MB is 65 `.kui` evidence files. Main already keeps 130 such files.
+
+**F7. Note.** `AGENTS.md` calls `docs/cdda-sci3-port-spec.md` "once written", but it is in the branch. `docs/accepted-progress.md` says the run code had no independent read; update it after these reviews. I found no conflict of rules, and the manual-copy rule for CD readers stays.
+
+**F8. Note, already so on Main.** `tools/check_gui_lines.py`, which the release-candidate job runs, fails on Main for three lines; after the merge only `codex/gui-priority-fixes` fails.
+
+**What supports the verdict**
+
+*K-UI*
+- I ran the nightly's packaging and verification on both trees. Each package has 137 files, and only `runtime.kui` differs. Neither contains a `retail-native-cdda*` reader.
+- All new K-UI switches are on by default in the nightly, the release candidate and the owner's test build. The code equals the tested `55e8593d95a2`. The nightly differs in two settings: it uses the normal Standard reader list, not the SCI4 test list, and it records its channel.
+- With the new switches off, 253 of 260 K-UI objects match Main's. I read the other seven and `main.c`.
+- The new game rules need marks that no distributed reader carries (searched), so they stay off for ordinary users.
+- CD music Off, Legacy, and Virtual VMU On keep Main's routes. CD music On with New and VMU Off needs a hand-copied file before and after.
+- Old saved records keep their format and keys, and still replay (by reading).
+- K-UI grows by 28 KB and stays 155,024 bytes under the 4 MiB loader limit. I found no buffer overrun.
+
+*Distributed readers*
+- Those I rebuilt from both trees are identical apart from the build ID: standalone, SCI4 Standard, three disc readers, 24 Windows CE payloads, background, ZSO and LZO.
+- Main's accepted hand-copied CD reader also rebuilds byte for byte.
+- Not behind a switch: `KUI_NATIVE_TX_STRIDE`, the restart-row array, extra arguments in `vmu_native_patch.c`, and the Looney Tunes row in `native_direct_start.c`. None changes a reader's code; the Looney Tunes row acts only with a CD music reader.
+
+*Public content*
+- I found no secrets, private addresses, home paths of a real person, photos, game programs, disc data or saves.
+- CI and `resources/` are unchanged. No test was deleted, skipped or weakened.
+
+**3. WHAT USERS WILL NOTICE**
+- A new nightly appears soon after the merge.
+- Menu music starts sooner when going straight to Games, and an interrupted song load continues where it stopped. On slow serial-port SD adapters, the first covers may come a few seconds later.
+- Stereo custom songs start more safely.
+- Some very large games that were refused while menu songs filled memory can now be checked; the music then stops.
+- Idle screens repaint only when something changes.
+- START on the VMU card list opens history without changing the launch card.
+- With CD music On, some refusal messages read differently (F2; Expendable names its own file).
+- No extra game plays CD music without the hand-copied readers.
+
+**4. NOT CHECKED**
+- I had no console and no original game files, so statements about particular games are by reading.
+- The new run code, which others review.
+- The CI console job's packaging step (`meson` is missing here; the branch does not touch packaging tools). Tests needing private files or MAME's `chdman` skipped themselves.
+- The new K-UI with an older hand-copied CD reader was not run. `713ffc33dbcf` carries none of the new marks. Main's records say the 19 pressings and Expendable were refused with it anyway.

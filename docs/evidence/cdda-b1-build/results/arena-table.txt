@@ -1,0 +1,2 @@
+== check 4: the table on the six originals
+B1 arena table: 307 checks; 6 of the 6 programs given, 0 other programs refused

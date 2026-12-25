@@ -1,0 +1,20 @@
+MagForce stack round 1, 11 December 2026 (CST): CD music reader 4cb9553b3834 (the page's BUILD line; every
+report slot), K-UI 70cec325e38a by the owner's usual check. Settings: Virtual VMU Off, Background loading New,
+CD music On.
+
+Sega Extreme Sports (E, MK-5108150, boot CRC 67E1AA49, program 1077; slot 001, no report saved).
+The page, transcribed from the owner's two photos (the photos are not kept here). Both pages show the same
+rows; only the last line differs (PAGE 1 OF 2, PAGE 2 OF 2):
+  HYBRID
+  BUILD 4CB9553B3834
+  NATIVE
+
+  FAULT CODE AT VALUE EXPECT RESULT
+  00000100 A05F6C18 00000000 FFFFFFFF 00000000
+  HEAP RESTARTS 00000000
+  GAME PR R14 R13 R12 R11
+  8C16032A 00000000 8CB82D24 00000000 000001B8
+  R10 R9 R8 SP FROM
+  8CB82E10 8CB82E04 00000000 AC007FB8 00000410
+  R12 NOT IN RAM
+  PAGE 1 OF 2 / PHOTO BOTH / POWER OFF

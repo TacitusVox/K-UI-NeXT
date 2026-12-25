@@ -1,0 +1,18 @@
+driver 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06, 36160 bytes
+version 2.00.09, image 36128 bytes
+literals loaded, 0x12800 to 0x1ffff: 12800(1) 13800(1) 13f00(1) 13f01(4) 13f04(2) 13f08(2) 13f0c(1) 13f10(4) 13f1c(1) 13f1d(3) 13f1e(4) 13f80(1) 13f81(2) 13f94(1) 13f95(2) 14080(5) 14100(1) 14180(1) 14200(2) 14280(2) 14288(5) 1428c(2) 14290(6) 14298(1)
+mov values, 0x12800 to 0x1ffff: 12800(16) 13800(15) 14000(3) 14800(2) 15000(1) 18000(3)
+the one-shot records at 12800 and the stream records at 13800 are named, 64 x 0x40 bytes apart: yes
+cmp r4,r0; movmi r1,#0x10; bmi; mov r4,#0x12800; mov r5,#0x40; mla r5,r0,r5,r4 at: 05160 05588 05610 0569c 05724 0579c 05814 058c4 05968 05a04 05b14
+  before each: ldr r4,=0x12061; ldrb r4,[r4]; tst r4,#0xff; moveq pc,lr (the one-shot count; none: leave): yes
+  a one-shot command refuses a port above the count with error 0x10, and its record is 12800 + 0x40 x port: yes
+  a port equal to the count passes: count - port is not negative there. The check is one too wide
+  then ldr r8,=0x12064; ldr r8,[r8]; add r8,r8,r0,lsl #7 (the port's channel registers: the one-shot base + 0x80 x port) at 10 of them: 05588 05610 0569c 05724 0579c 05814 058c4 05968 05a04 05b14
+  so the port equal to the count has the first stream port's registers: yes
+the highest work area named is 15000, once, at 020ec; its index is stepped by 4 and masked with fff: it ends at 15fff: yes
+14000 is moved at 004c0 07448 08c4c: cleared at 004c0 (0x20 words), read at 07448 08c4c at an index shifted left by 3 (a byte: 147f8 at most): yes
+14800 is moved at 07220 07270: a ring of 0x10-byte entries, its index stepped by 0x10 and masked with 7ff (at 07270): it ends at 14fff: yes
+nothing in the image names an address from 16000 to 17fff, and 18000 is named: yes
+aligned words of the image, code or data, with a value from 16000 to 17fff: 0: none
+18000 is moved at 0016c 00868 07e3c: stored at 0016c, and at 00868 07e3c compared with a pointer that is not used when lower: yes
+as expected: yes

@@ -51,6 +51,10 @@
     "include/kui/apps.h": {
       "bytes": 7720,
       "sha256": "bc11151b8d736a261052bc92476d06c17dcb2f0fa1752e5952a16a052e43ce4b"
+    },
+    "src/core/hash.c": {
+      "bytes": 10539,
+      "sha256": "c37aa158f49a3b892162e25bab90bc3c25e43debfc5f67501d5029bf29b2e18e"
     }
   },
   "shared_current_files": {
@@ -65,10 +69,6 @@
     "src/core/storage_policy.c": {
       "bytes": 2070,
       "sha256": "7a238a1b16d9148ef578dd69dbb1dcc98cde5720969765b9e135ed96a0d26e4a"
-    },
-    "src/core/hash.c": {
-      "bytes": 10539,
-      "sha256": "c37aa158f49a3b892162e25bab90bc3c25e43debfc5f67501d5029bf29b2e18e"
     },
     "src/core/game_launch_settings.c": {
       "bytes": 16470,

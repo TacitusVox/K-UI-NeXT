@@ -1,0 +1,69 @@
+KUI-CD-Music-Early-SDK-12DEC2026-1930-CST-daa1ec0316e1-2e92c839c1aa.zip, 11852289 bytes, SHA-256 24e44b172f56555bcb1eb4ad427443a267ef40c4f2981370b63f9664532ae37e
+Extracted to a fresh folder; sha256sum -c SHA256SUMS.txt:
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+cmp KUI/boot.kui KUI/runtime.kui:
+identical
+CONTROL pair identical
+$ python3 tools/runtime_package.py verify KUI/boot.kui
+{
+  "format": 1,
+  "build": "daa1ec0316e1",
+  "payload_bytes": 3876516,
+  "memory_bytes": 8244292,
+  "crc32": "4703a32c"
+}
+rc=0
+$ python3 tools/runtime_package.py verify KUI/runtime.kui
+{
+  "format": 1,
+  "build": "daa1ec0316e1",
+  "payload_bytes": 3876516,
+  "memory_bytes": 8244292,
+  "crc32": "4703a32c"
+}
+rc=0
+$ python3 tools/runtime_package.py verify CONTROL/KUI/boot.kui
+{
+  "format": 1,
+  "build": "70cec325e38a",
+  "payload_bytes": 3866860,
+  "memory_bytes": 8234628,
+  "crc32": "2cda6d64"
+}
+rc=0
+$ python3 tools/runtime_package.py verify CONTROL/KUI/runtime.kui
+{
+  "format": 1,
+  "build": "70cec325e38a",
+  "payload_bytes": 3866860,
+  "memory_bytes": 8234628,
+  "crc32": "2cda6d64"
+}
+rc=0
+$ python3 tools/runtime_package.py verify KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "2e92c839c1aa",
+  "payload_bytes": 366056,
+  "memory_bytes": 366056,
+  "crc32": "0afe03d3"
+}
+rc=0
+$ python3 tools/runtime_package.py verify CONTROL/KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "87b0cf7e4123",
+  "payload_bytes": 364988,
+  "memory_bytes": 364988,
+  "crc32": "941d4d47"
+}
+rc=0
+Every changed and control file's SHA-256 and size equal INVENTORY.json (7 files); no file outside SHA256SUMS.txt; no .kup, bank or selection record.

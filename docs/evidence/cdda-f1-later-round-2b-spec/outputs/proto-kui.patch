@@ -1,0 +1,260 @@
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -132,6 +132,13 @@
+  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
+  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
+ #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
++/* docs/cdda-f1-later-round-2b-spec.md 3.6: bit 22 of the same word says the
++ * reader's restart handler replays a DIRECT32 initializer and follows its
++ * listed rows. K-UI withdraws it by KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0. */
++#define KUI_NATIVE_HEAP_RESTART_DIRECT_BIT 0x00400000
++#ifndef KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED
++#define KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0
++#endif
+ /* K-UI withdraws the late programs by KUI_NATIVE_LATE_ROUTE_ALLOWED 0 (its
+  * default; 1 for games_retail.o only), with no new reader. */
+ #ifndef KUI_NATIVE_LATE_ROUTE_ALLOWED
+@@ -220,6 +227,15 @@
+         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_P2_FORM2_BIT)!=0u;
+ }
+ #endif
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++/* Whether K-UI may admit a listed DIRECT32 restart row
++ * (docs/cdda-f1-later-round-2b-spec.md 3.6): the combined reader only, where
++ * it publishes bit 22. Under the switch only. */
++static inline bool kui_native_heap_restart_direct_allowed(const void *module,size_t bytes,bool dual) {
++    return KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED && dual &&
++        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_RESTART_DIRECT_BIT)!=0u;
++}
++#endif
+ #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+ /* Whether K-UI may admit a listed late program
+  * (docs/cdda-f1-later-round-3-spec.md 3.3): the combined reader only, where
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -166,6 +166,16 @@
+  * either slot. K-UI's launch check asks the reader's bit 24 for it. */
+ bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes);
+ #endif
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++/* docs/cdda-f1-later-round-2b-spec.md 3.2: whether an image is one of the
++ * DIRECT32 restart rows. K-UI's launch check asks the reader's bit 22. */
++bool kui_vmu_native_heap_restart_direct_image(const uint8_t sha256[32],uint32_t image_bytes);
++/* 3.3: Roadsters' routine rows: one slot, loaded by the start-up call and by
++ * the restart routine. The call is the ordinary proof's with the routine's
++ * load excused; the routine is proved by its form and its pool. */
++bool kui_vmu_native_heap_restart_routine(const void *image,size_t n,const uint8_t sha256[32],
++    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out);
++#endif
+ /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
+  * the listed images (size and SHA-256), whose start-up call the ordinary
+  * proof above cannot read, a row names the call's load, its JSR and the
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1191,6 +1191,18 @@
+           0xe9,0x8a,0xef,0xfa,0xff,0x4a,0xf1,0xd3,0x34,0x59,0xf2,0x3d,0x94,0x6a,0xf1,0x3f},
+      UINT32_C(0x8c04f2f0),0u,UINT32_C(0x8c04f3f0),0u,0u},
+ #endif
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++    /* docs/cdda-f1-later-round-2b-spec.md 3.2: the same call rows on a
++     * DIRECT32 initializer. Each is also a DIRECT32 restart row below. */
++    /* Cool Boarders Burrrn (J, 6107174) */
++    {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
++          0xab,0x64,0x33,0xa2,0x36,0x59,0x0a,0x68,0x0e,0x3c,0xfe,0x5a,0x4d,0xef,0x1a,0x85},
++     UINT32_C(0x8c063298),0u,UINT32_C(0x8c0633a4),0u,0u},
++    /* Cool Boarders Burrrn (J, T36901M) */
++    {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
++          0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},
++     UINT32_C(0x8c07bb58),0u,UINT32_C(0x8c07bc64),0u,0u},
++#endif
+ };
+ static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint32_t bytes) {
+     for(size_t i=0;i<sizeof(reviewed_reinits)/sizeof(reviewed_reinits[0]);i++)
+@@ -1201,6 +1213,36 @@
+ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes) {
+     return sha256 && reviewed_plan(sha256,image_bytes);
+ }
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++/* docs/cdda-f1-later-round-2b-spec.md 3.2 and 3.3: the DIRECT32 restart
++ * rows. Cool Boarders Burrrn's are call rows (above): routine 0. Roadsters'
++ * name the restart routine and its load of the one slot. */
++static const struct direct_restart_row {
++    uint32_t bytes;uint8_t sha256[32];uint32_t slot,routine,routine_load;
++} direct_restart_rows[4]={
++    /* Cool Boarders Burrrn (J, 6107174) */
++    {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
++          0xab,0x64,0x33,0xa2,0x36,0x59,0x0a,0x68,0x0e,0x3c,0xfe,0x5a,0x4d,0xef,0x1a,0x85},UINT32_C(0x8c063298),0u,0u},
++    /* Cool Boarders Burrrn (J, T36901M) */
++    {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
++          0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},UINT32_C(0x8c07bb58),0u,0u},
++    /* Roadsters (PAL, T22901D 50) */
++    {840576u,{0x3e,0xf4,0x8a,0x63,0x27,0x96,0xa9,0x51,0xb6,0x8a,0xe3,0xd5,0xb3,0x49,0x9b,0x12,
++          0xca,0xa3,0xea,0xe0,0xc1,0xa3,0xa6,0xc1,0x14,0xbc,0xfd,0x46,0x52,0x22,0x59,0x5d},UINT32_C(0x8c0156b8),UINT32_C(0x8c015670),UINT32_C(0x8c01568a)},
++    /* Roadsters (US, T22901N) */
++    {815104u,{0x65,0x34,0xc7,0xc7,0x3a,0xbc,0x65,0x71,0x80,0x17,0x92,0x5d,0x0c,0x0a,0xf8,0x6c,
++          0x3b,0x6d,0x1c,0x9e,0x09,0x40,0x7e,0xe6,0x48,0xf5,0x1a,0x5f,0xdc,0x46,0xda,0x56},UINT32_C(0x8c015538),UINT32_C(0x8c0154f0),UINT32_C(0x8c01550a)},
++};
++static const struct direct_restart_row *direct_restart_row(const uint8_t sha256[32],uint32_t bytes) {
++    for(size_t i=0;i<4u;i++)
++        if(direct_restart_rows[i].bytes==bytes && !memcmp(direct_restart_rows[i].sha256,sha256,32u))
++            return &direct_restart_rows[i];
++    return NULL;
++}
++bool kui_vmu_native_heap_restart_direct_image(const uint8_t sha256[32],uint32_t image_bytes) {
++    return sha256 && direct_restart_row(sha256,image_bytes);
++}
++#endif
+ #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+ bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes) {
+     const struct reviewed_reinit *plan=sha256?reviewed_plan(sha256,image_bytes):NULL;
+@@ -1248,7 +1290,15 @@
+         if(++count>1u) return false;
+         found=h;
+     }
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++    /* docs/cdda-f1-later-round-2b-spec.md 3.2: a DIRECT32 allocator for a
++     * listed DIRECT32 call row only. */
++    const struct direct_restart_row *direct=direct_restart_row(sha256,(uint32_t)n);
++    if(count!=1u || (found.family!=KUI_VMU_NATIVE_HEAP_TAIL32 &&
++       !(found.family==KUI_VMU_NATIVE_HEAP_DIRECT32 && direct && !direct->routine))) return false;
++#else
+     if(count!=1u || found.family!=KUI_VMU_NATIVE_HEAP_TAIL32) return false;
++#endif
+     /* Exactly the plan's two pointer copies. */
+     unsigned references=0u;
+     for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+@@ -1428,6 +1478,51 @@
+     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+     return true;
+ }
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++/* Roadsters' restart routine (docs/cdda-f1-later-round-2b-spec.md 3.3), 21
++ * instructions; a PC-relative load (Dnxx) is compared by opcode and register.
++ * It works the pool out from the cell as the start-up call does, loads the
++ * slot into R3 (instruction 13) and jumps through it with ADD #4,R15 in the
++ * delay slot, so the initializer returns to the routine's caller. */
++static const uint16_t direct_routine_ops[21]={
++    0x7ffc,0xd200,0xd300,0x6522,0xd200,0x2539,0xd300,0xd100,0x6032,0xe3e0,0x251b,
++    0x202b,0x2039,0xd300,0x6403,0x3508,0x7420,0x2f02,0x75e0,0x432b,0x7f04};
++bool kui_vmu_native_heap_restart_routine(const void *image,size_t n,const uint8_t sha256[32],
++    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
++    if(!image || !sha256 || !out || !metadata(h) || n>UINT32_MAX || n!=h->image_bytes ||
++       overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
++    const struct direct_restart_row *row=direct_restart_row(sha256,(uint32_t)n);
++    /* 1. A listed routine row, its one DIRECT32 allocator and its slot. */
++    if(!row || !row->routine || h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32 ||
++       h->initializer_slot!=row->slot || row->routine_load!=row->routine+26u) return false;
++    /* 2. The ordinary proof finds no call: the slot has two loads. */
++    struct kui_vmu_native_heap_call ordinary;
++    if(call_discover(image,n,h,&ordinary,0u)!=0) return false;
++    /* 3. The routine's 21 instructions and its literals. */
++    const uint8_t *p=image;size_t at;uint32_t lit[21];
++    if(!index(row->routine,h->load,n,42u,&at)) return false;
++    for(unsigned i=0;i<21u;i++) {
++        const uint16_t op=h16(p+at+2u*i),want=direct_routine_ops[i];
++        const bool load=(want&0xf000u)==0xd000u;
++        if((load?op&0xff00u:op)!=want) return false;
++        lit[i]=load?((row->routine+2u*i+4u)&~3u)+4u*(op&255u):0u;
++    }
++    size_t c1,c2,k1,k2,k3,cell;
++    if(lit[13]!=row->slot || !index(lit[1],h->load,n,4u,&c1) || !index(lit[6],h->load,n,4u,&c2) ||
++       !index(lit[2],h->load,n,4u,&k1) || !index(lit[4],h->load,n,4u,&k2) || !index(lit[7],h->load,n,4u,&k3) ||
++       h32(p+c1)!=h32(p+c2) || h32(p+k1)!=UINT32_C(0xe0000000) || h32(p+k2)!=UINT32_C(0x80000000) ||
++       h32(p+k3)!=UINT32_C(0x0d000000) || !index(h32(p+c1),h->load,n,4u,&cell)) return false;
++    /* 4. The start-up call: the ordinary proof with the routine's load
++     * excused, as UT's data word is. */
++    struct kui_vmu_native_heap_call call;
++    if(call_discover(image,n,h,&call,row->routine_load)!=1) return false;
++    /* 5. The routine's pool, from the cell's word in the file, is the call's. */
++    const uint32_t end=h32(p+cell),base=(end|UINT32_C(0x80000000))&~31u;
++    if(base+32u!=call.entry_begin ||
++       ((end&UINT32_C(0xe0000000))|UINT32_C(0x0d000000))-base-32u!=call.entry_bytes) return false;
++    *out=call;return true;
++}
++#endif
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+ /* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.4): a listed file
+  * whose prefix ends where its row's pool begins, whose tail passes
+--- a/src/core/vmu_native_resolution_cache.c
++++ b/src/core/vmu_native_resolution_cache.c
+@@ -376,6 +376,9 @@
+         r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+ #endif
+     bool row=false;
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++    bool routine=false;
++#endif
+ #endif
+ #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
+     /* syMalloc2.01, only when asked and where neither scan above found an
+@@ -413,7 +416,16 @@
+ #endif
+ #if KUI_VMU_NATIVE_HEAP_REVIEWED
+        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call) &&
+-            !(row=rows_asked && kui_vmu_native_heap_start_row(image,n,r->driver.image_sha256,&r->heap,&r->call)):
++            !(row=rows_asked && kui_vmu_native_heap_start_row(image,n,r->driver.image_sha256,&r->heap,&r->call))
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++            /* docs/cdda-f1-later-round-2b-spec.md 3.3: Roadsters' routine rows,
++             * where the data-word proof may run beside a rule bit; its record
++             * counts as one through the proof pass, as a start row's. */
++            && !(routine=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
++                 (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
++                 kui_vmu_native_heap_restart_routine(image,n,r->driver.image_sha256,&r->heap,&r->call))
++#endif
++            :
+ #else
+        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call):
+ #endif
+@@ -448,6 +460,9 @@
+      * deferred form gets none: a stage replays its record by running today's
+      * check again, and would stop the launch after the bootstrap. */
+     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++    if(routine && proof) *proof=true;
++#endif
+     if((reviewed || row) && proof) *proof=true;
+     if(kui_vmu_native_exit_discover_guarded(image,n,load,windows,3u,&r->exits)) return schema(r);
+     if(!bits || kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -782,6 +782,22 @@
+         if(log)log("Native reader: second heap call");
+     }
+ #endif
++#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
++    /* A listed DIRECT32 restart row (docs/cdda-f1-later-round-2b-spec.md
++     * 3.6), fresh or stored: only for a reader that publishes bit 22. Any
++     * other combined reader's stage binds no row for it, so the game would
++     * stop at its second start: K-UI refuses before launch. */
++    if(dual && kui_vmu_native_heap_restart_direct_image(work->resolution.driver.image_sha256,
++        work->resolution.driver.image_bytes)) {
++        if(!kui_native_heap_restart_direct_allowed(package->data,package->info.payload_bytes,dual)) {
++            if(log)log("Native reader: the game starts its DIRECT32 heap again; this reader does not follow it");
++            native_cache_standalone(boot,map,standalone);
++            result=NATIVE_CACHE_UNSUPPORTED;
++            goto finished;
++        }
++        if(log)log("Native reader: second heap start, DIRECT32");
++    }
++#endif
+ #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+     /* A listed late program (docs/cdda-f1-later-round-3-spec.md 3.3), fresh
+      * or stored: only for a reader that publishes bit 25. Any other
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -380,6 +380,15 @@
+ $(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE=1
+ $(GUI_LATE_ROUTE_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1
++# The DIRECT32 restart rows (docs/cdda-f1-later-round-2b-spec.md 3.2 to 3.6):
++# K-UI's rows, Roadsters' routine proof and the launch check; admitted only
++# for a reader that publishes bit 22. K-UI withdraws them by
++# KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0, with no new reader.
++GUI_RESTART_DIRECT_OBJECTS := build/dc/src/core/vmu_native_heap.o \
++    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
++$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
++$(GUI_RESTART_DIRECT_OBJECTS): Makefile.dc
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+ # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
+ # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
+ ifdef KUI_EXPERIMENTAL

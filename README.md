@@ -1,8 +1,12 @@
 # K-UI for Dreamcast
 
-**3.0 RC1** brings the native and Windows CE loader work into one testing distribution. The full KUP installs the GUI, matching game readers, helpers and factory assets together. The SD ZIP installs the same software on the physical card and includes the optional v3 boot disc. Existing games, saves and preferences stay on the card.
+**3.0 RC1** brings the native and Windows CE loader work into one testing distribution. The full KUP installs the GUI, matching game readers, helpers and factory assets together. The original RC1 SD ZIP installs the same software on the physical card and includes the optional V3 boot disc. Existing games, saves and preferences stay on the card.
 
 [3.0 RC1 installation](docs/release-v3.0.0.md) · [RC1 loader coverage](docs/release-v3.0.0-notes.md) · [Nightly downloads](https://github.com/TacitusVox/K-UI-NeXT/tree/nightly-channel)
+
+## SCI2 on the menu and boot disc
+
+New nightly and candidate SD ZIPs include [Bootloader V4 and Card tools](docs/sci2-boot-candidates.md). **Keep your working V3 or V4 disc.** Both can start the updated GUI from the same card. V4 uses SCI2 for the initial SCI microSD read. See [menu changes and checks](docs/sci2-closeout.md) for startup, VMU backup browsing and storage errors.
 
 ## Stable release · 2.0.0 “Tyrfing”
 

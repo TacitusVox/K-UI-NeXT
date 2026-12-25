@@ -1,0 +1,28 @@
+# check 1: the base rebuilt in a clean worktree at 92923eefe2c9d79da8f9f4d6e91ba721541768a9 (worktree changes: 0)
+reader (build.sh off: A1's recipe, label 75805fbde542):
+b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/r2b-off/retail-toy-test-105.kui
+recorded (A1): b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+PASS reader = delivered 75805fbde542
+the merge's own K-UI (build_distribution_gui.sh --candidate; runtime_package.py --build-id 92923eefe2c9):
+d85f175a2793e6ad72912cde45a0edd66e738a5e86ea01fe709b3eb002154700  -
+runtime.kui bytes: 3906204
+24e67e824a4c (round 3, for comparison): ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c, 3897980 bytes
+layout (sh-elf-readelf -lW build/kui-runtime.elf):
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x000100 0x8c010000 0x8c010000 0x20e1e0 0x20e1e0 R E 0x80
+  LOAD           0x20e300 0x8c220000 0x8c220000 0x1a8024 0x1a8024 R E 0x80
+  LOAD           0x3b6324 0x8c3c80a4 0x8c3c80a4 0x019b8 0x42bf40 RW  0x80
+  TLS            0x3b6324 0x8c3c80a4 0x8c3c80a4 0x00000 0x0001c R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .init .fini .rodata .eh_frame 
+   02     .ctors .dtors .data .got .bss 
+   03     .tbss 
+.text end and .init:
+  [ 1] .text             PROGBITS        8c010000 000100 20e1e0 00  AX  0   0 32
+  [ 2] .init             PROGBITS        8c220000 20e300 000036 00  AX  0   0  4
+worktree changes after: 0
+rc=0

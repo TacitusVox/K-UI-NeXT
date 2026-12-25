@@ -1,0 +1,1 @@
+Direct start table: 92 checks passed; the row is found for its product, version, area, boot file name and size only; the launcher and target checks take exactly the row's CRC, size and hash

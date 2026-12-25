@@ -1,0 +1,29 @@
+K2 fixture with 713ffc33dbcf capabilities
+PASS baseline 426/426 identical to archived 426-cd-index-k2.jsonl
+1232-T13010D-05-STAR-WARS-DEMOLITION  stored 316b12c4fd450ced  hit True  builds 0  scan 115397 -> 0
+1233-T23003N-STAR-WARS-DEMOLITION  stored 0c7e3e1f5e12e0a7  hit True  builds 0  scan 115567 -> 0
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE  stored b3e1589a3f37b6be  hit True  builds 0  scan 132111 -> 132111
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE  stored 91888e061814dd1a  hit True  builds 0  scan 132644 -> 132644
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX  stored 4a993ed4e2b5ec4f  hit True  builds 0  scan 197156 -> 0
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX  stored 5d3776b934604514  hit True  builds 0  scan 205548 -> 0
+PASS 420/420 other originals unchanged in every field on both launches, including 187 identical stored files
+PASS 6/6 new distinct records and hits, same seeded record, named length and Native reader lines
+PASS 426/426 rollback, prior repeat result on both launches with S3 card, zero tail names requested
+PASS 426/426 S3 reload, S3 repeat result on both launches with S3 card
+First-launch results {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READER_TOO_OLD': 1, 'READY': 195, 'UNSUPPORTED': 171}
+
+Complete 713ffc33dbcf reader payload
+Reader fixture difference for 833, identical on both commits
+1232-T13010D-05-STAR-WARS-DEMOLITION  stored 5f873bdc0626bb10  hit True  builds 0  scan 115397 -> 0
+1233-T23003N-STAR-WARS-DEMOLITION  stored 9a3ba2ad9ee43eb8  hit True  builds 0  scan 115567 -> 0
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE  stored 909aad9404982ca8  hit True  builds 0  scan 132111 -> 132111
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE  stored 474c35b64ba43cf4  hit True  builds 0  scan 132644 -> 132644
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX  stored eef84de8de4fbe0c  hit True  builds 0  scan 197156 -> 0
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX  stored af090a34c59c6e77  hit True  builds 0  scan 205548 -> 0
+PASS 420/420 other originals unchanged in every field on both launches, including 188 identical stored files
+PASS 6/6 new distinct records and hits, same seeded record, named length and Native reader lines
+PASS 426/426 rollback, prior repeat result on both launches with S3 card, zero tail names requested
+PASS 426/426 S3 reload, S3 repeat result on both launches with S3 card
+First-launch results {'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'POOL_STAGE': 2, 'READY': 196, 'UNSUPPORTED': 171}
+
+PASS instrumented S5 trace for all six matches uninstrumented reload. Only both Vigilante pairs build an index.

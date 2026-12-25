@@ -1,0 +1,16 @@
+== c-off
+  callback 240, receiver 0, player 88: _kui_toy_cdda_player_visit 56 -> _advance 32
+  _kui_native_readahead_aux_dispatch        1084  _kui_native_readahead_aux_dispatch 176 -> _toy_movie_ahead 88 -> _toy_ahead_pump 148 -> _kui_wire_route_hook 80 -> indirect(592)
+  _kui_native_readahead_aux_init             112  _kui_native_readahead_aux_init 96 -> _kui_native_ra_cache_init 16
+PASS auxiliary stack bound: 1084 bytes deepest with every indirect call charged 352 or the player 88, 1140 with the gate; 1776 usable of 1792 (1.56 x)
+PASS cached gate at 0x8c427238: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 and 0xac427ff0 as before
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+== c-run
+  callback 240, receiver 88, player 664: _kui_toy_cdda_player_visit 60 -> _toy_run_end 12 -> indirect(592)
+  _kui_native_readahead_aux_dispatch        1088  _kui_native_readahead_aux_dispatch 180 -> _toy_movie_ahead 88 -> _toy_ahead_pump 148 -> _kui_wire_route_hook 80 -> indirect(592)
+  _kui_native_readahead_aux_init             112  _kui_native_readahead_aux_init 96 -> _kui_native_ra_cache_init 16
+PASS auxiliary stack bound: 1088 bytes deepest with every indirect call charged 352 or the player 664, 1144 with the gate; 1776 usable of 1792 (1.55 x)
+PASS cached gate at 0x8c42727c: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 and 0xac427ff0 as before
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+== the repository's own stack test on c-run (expected to refuse: the player now makes indirect calls; section 11)
+AssertionError: the player makes an indirect call

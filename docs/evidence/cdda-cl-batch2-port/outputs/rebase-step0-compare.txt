@@ -1,0 +1,22 @@
+standard reader 78b9fec622e6 (3d55f24f...), K-UI exit bits 0x37ff, KUIXRL02 copied when present
+batch 1 after, standard run: READY 202 of 426
+rebased,       standard run: READY 202 of 426
+batch 1 after, K-UI routing (batch 1 kit readers for their targets): READY 209
+rebased,       K-UI routing (batch 1 and 2 kit readers for their targets): READY 214
+standard run: rows differing from batch 1's standard run in any field:
+   target 032-T9502M-AIRFORCE-DELTA: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READER_TOO_OLD', 'READER_TOO_OLD', False); fields ['first', 'repeat']
+   target 033-T9501N-AIRFORCE-DELTA: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READER_TOO_OLD', 'READER_TOO_OLD', False); fields ['first', 'repeat']
+   target 220-T9501N-50-DEADLY-SKIES: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READER_TOO_OLD', 'READER_TOO_OLD', False); fields ['first', 'repeat']
+   target 663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READER_TOO_OLD', 'READER_TOO_OLD', False); fields ['first', 'repeat']
+   target 987-T15002M-REDLINE-RACER: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READER_TOO_OLD', 'READER_TOO_OLD', False); fields ['first', 'repeat']
+   total 5; non-targets identical in every field: 421 of 421
+kit C run: READY 201; non-target decisions differing from the standard run (records differ by module): 2 [('1026-9D-0800-50-RUSH-2049', ('READY', 'READY', True), ('UNSUPPORTED', 'UNSUPPORTED', False)), ('1370-MK-5109505-UEFA-DREAM-SOCCER', ('READY', 'READY', False), ('UNSUPPORTED', 'UNSUPPORTED', False))]
+kit J run: READY 203; non-target decisions differing from the standard run (records differ by module): 2 [('1026-9D-0800-50-RUSH-2049', ('READY', 'READY', True), ('UNSUPPORTED', 'UNSUPPORTED', False)), ('1370-MK-5109505-UEFA-DREAM-SOCCER', ('READY', 'READY', False), ('UNSUPPORTED', 'UNSUPPORTED', False))]
+kit L run: READY 201; non-target decisions differing from the standard run (records differ by module): 2 [('1026-9D-0800-50-RUSH-2049', ('READY', 'READY', True), ('UNSUPPORTED', 'UNSUPPORTED', False)), ('1370-MK-5109505-UEFA-DREAM-SOCCER', ('READY', 'READY', False), ('UNSUPPORTED', 'UNSUPPORTED', False))]
+C/J/L targets on their kit reader vs MATRIX-426.tsv (kit column):
+   663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS kit C: ours ('READY', 'READY', True, '18dc2d496f42a8f69f94a7f501bf8cebb1d281059917be1bf46cea44acfbb84e')  matrix ('READY', 'READY', True, '18dc2d496f42a8f69f94a7f501bf8cebb1d281059917be1bf46cea44acfbb84e')  match
+   032-T9502M-AIRFORCE-DELTA kit J: ours ('READY', 'READY', True, '87bb217ef422c8e73aef83985730663d9940a4082809b5b2cf620ce79aa65ea7')  matrix ('READY', 'READY', True, '87bb217ef422c8e73aef83985730663d9940a4082809b5b2cf620ce79aa65ea7')  match
+   033-T9501N-AIRFORCE-DELTA kit J: ours ('READY', 'READY', True, 'c7f5f0a70fd01a7f0681e8071e54d1b73c8ced516e915d6cbe93f89371fde3fc')  matrix ('READY', 'READY', True, 'c7f5f0a70fd01a7f0681e8071e54d1b73c8ced516e915d6cbe93f89371fde3fc')  match
+   220-T9501N-50-DEADLY-SKIES kit J: ours ('READY', 'READY', True, 'c91a724bdee453804f3e5ba191702f561d0c9b53b826fc88679299e738aea93e')  matrix ('READY', 'READY', True, 'c91a724bdee453804f3e5ba191702f561d0c9b53b826fc88679299e738aea93e')  match
+   987-T15002M-REDLINE-RACER kit L: ours ('READY', 'READY', False, '33ee8b8e03537990e37ff4e1760f73071746858673296ff4e2d73889e5578a9d')  matrix ('READY', 'READY', False, '33ee8b8e03537990e37ff4e1760f73071746858673296ff4e2d73889e5578a9d')  match
+target mismatches: 0

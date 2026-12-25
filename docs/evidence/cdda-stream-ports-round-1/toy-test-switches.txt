@@ -1,0 +1,10 @@
+$ make test-toy-test-switches   (clean worktree at 9f1c5887)
+python3 tests/test_toy_test_switches.py
+AssertionError: Production text changed with the Toy test switches off: include/kui/vmu_native_passive.h, src/loader/retail_resident.c, src/loader/retail_stage.c, src/loader/vmu_native_heap_probe_stage.c, src/loader/vmu_native_passive.c, src/loader/vmu_native_passive_stage.inc
+make: *** [Makefile:128: test-toy-test-switches] Error 1
+
+$ make test-toy-test-switches   (clean worktree at fbdac344)
+python3 tests/test_toy_test_switches.py
+AssertionError: Production text changed with the Toy test switches off: include/kui/vmu_native_passive.h, src/loader/retail_resident.c, src/loader/retail_stage.c, src/loader/vmu_native_heap_probe_stage.c, src/loader/vmu_native_passive.c, src/loader/vmu_native_passive_stage.inc
+make: *** [Makefile:128: test-toy-test-switches] Error 1
+

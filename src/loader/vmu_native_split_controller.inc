@@ -18,16 +18,16 @@ static bool split_controller_geometry(void) {
     if(config.lease.lease_bytes>UINT32_MAX-32u || physical(config.lease.payload)<32u ||
        !ram(config.driver.manager_cell,4u,4u) || !ram(config.driver.lock_cell,8u,4u) ||
        !ram(config.driver.manager_initial,0x1100u,4u) || !ram(config.driver.completion_slot,4u,4u) ||
-       !ram(config.tx_base,2u*KUI_VMU_NATIVE_TX_BANK_BYTES,32u) ||
+       !ram(config.tx_base,2u*KUI_NATIVE_TX_STRIDE(config.layout.inputs),32u) ||
        !ram(guard,guard_bytes,1u) ||
-       !split_separate(tx,2u*KUI_VMU_NATIVE_TX_BANK_BYTES,guard,guard_bytes)) return false;
+       !split_separate(tx,2u*KUI_NATIVE_TX_STRIDE(config.layout.inputs),guard,guard_bytes)) return false;
     unsigned nonzero=0u;
     for(unsigned i=0u;i<KUI_VMU_NATIVE_RX_SLOTS;i++) {
         uint32_t raw=config.layout.rx_slots[i],rx=physical(raw);
         if(!raw) continue;
         if((raw&UINT32_C(0xe0000000))!=UINT32_C(0xa0000000) || !ram(raw,1024u,32u) ||
            !split_separate(rx,1024u,guard,guard_bytes) ||
-           !split_separate(rx,1024u,tx,2u*KUI_VMU_NATIVE_TX_BANK_BYTES) ||
+           !split_separate(rx,1024u,tx,2u*KUI_NATIVE_TX_STRIDE(config.layout.inputs)) ||
            !split_separate(rx,1024u,physical(config.driver.manager_initial),0x1100u) ||
            !split_separate(rx,1024u,physical(config.driver.manager_cell),4u) ||
            !split_separate(rx,1024u,physical(config.driver.lock_cell),8u) ||
@@ -61,15 +61,17 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
      * its initializer also retains the literal's original U0/P1 pointer.
      * Match the full transfer proof without accepting alternate aliases. */
     if(((current_sr()>>4)&15u)!=15u || sp<low+256u || sp>=low+KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
-       (mask!=6u && mask!=15u && !kui_vmu_native_early_server(config.driver.family)) || f->r12!=1u ||
-       !ram(f->r14,4u,4u) || physical(f->r14)!=physical(config.driver.manager_cell)) return false;
+       (mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(config.driver.family)) ||
+       kui_vmu_native_start_value(f,config.driver.family)!=1u ||
+       !ram(kui_vmu_native_manager_register(f,config.driver),4u,4u) ||
+       physical(kui_vmu_native_manager_register(f,config.driver))!=physical(config.driver.manager_cell)) return false;
     uint32_t source,manager,lock,value;
     if(!split_controller_word(UINT32_C(0xa05f6c04),&source)) return false;
     unsigned bank;
     if(source==physical(config.tx_base)) bank=0u;
-    else if(source==physical(config.tx_base)+KUI_VMU_NATIVE_TX_BANK_BYTES) bank=1u;
+    else if(source==physical(config.tx_base)+KUI_NATIVE_TX_STRIDE(config.layout.inputs)) bank=1u;
     else return false;
-    if(!split_controller_word(f->r14,&manager) ||
+    if(!split_controller_word(kui_vmu_native_manager_register(f,config.driver),&manager) ||
        !ram(manager,0x1100u,4u) || physical(manager)!=physical(config.driver.manager_initial) ||
        !split_controller_word(config.driver.lock_cell,&lock) ||
        lock!=kui_vmu_native_lock_pointer(&config.driver) ||
@@ -80,12 +82,14 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
     SPLIT_EXPECT(UINT32_C(0xa05f6c18),0u);
     SPLIT_EXPECT(UINT32_C(0xa05f6c10),0u);
     SPLIT_EXPECT(UINT32_C(0xa05f6c14),1u);
-    SPLIT_EXPECT(manager+0xfc0u,1u);
-    SPLIT_EXPECT(manager+0x10b0u,source|UINT32_C(0xa0000000));
-    SPLIT_EXPECT(manager+0x10b4u,bank);
-    SPLIT_EXPECT(manager+0x10b8u,bank);
-    SPLIT_EXPECT(manager+0x10c4u,0u);
-    SPLIT_EXPECT(manager+0x10f4u,UINT32_C(0xa05f6c00));
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
+    const uint32_t shift=kui_vmu_native_manager_shift(config.driver.family);
+    SPLIT_EXPECT(manager+0xfc0u-shift,1u);
+    SPLIT_EXPECT(manager+0x10b0u-shift,source|UINT32_C(0xa0000000));
+    SPLIT_EXPECT(manager+0x10b4u-shift,bank);
+    SPLIT_EXPECT(manager+0x10b8u-shift,bank);
+    SPLIT_EXPECT(manager+0x10c4u-shift,0u);
+    SPLIT_EXPECT(manager+0x10f4u-shift,UINT32_C(0xa05f6c00));
 #undef SPLIT_EXPECT
     unsigned at=0u,ports=0u,count=0u;
     while(at<CONTROLLER_WORDS) {
@@ -140,14 +144,20 @@ static void __attribute__((noinline)) driver_restart(
     if(read) goto refuse;
     n=4u;at=0u;expect=1u;
     if(!f) goto refuse;
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's start value is in R13. */
+    at=kui_vmu_native_pd109(config.driver.family)?13u:12u;
+    read=kui_vmu_native_start_value(f,config.driver.family);
+#else
     at=12u;read=f->r12;
+#endif
     if(read!=1u) goto refuse;
-    at=14u;read=f->r14;expect=config.driver.manager_cell;
+    at=14u;read=kui_vmu_native_manager_register(f,config.driver);expect=config.driver.manager_cell;
     if(!ram(read,4u,4u) || physical(read)!=physical(expect)) goto refuse;
     n=5u;at=read;read=UINT32_MAX;expect=config.driver.manager_initial;
     if(!split_controller_word(at,&read) || !ram(read,0x1100u,4u) || physical(read)!=physical(expect))
         goto refuse;
-    n=6u;at=read+0xfc0u;read=UINT32_MAX;expect=1u;
+    n=6u;at=read+0xfc0u-kui_vmu_native_manager_shift(config.driver.family);read=UINT32_MAX;expect=1u;
     if(!split_controller_word(at,&read) || read!=expect) goto refuse;
     n=7u;at=UINT32_C(0xa05f6c18);read=UINT32_MAX;expect=0u;
     if(!split_controller_word(at,&read) || read) goto refuse;
@@ -183,7 +193,7 @@ static void split_controller_prepare_complete(const struct kui_vmu_native_passiv
     unsigned bank=controller_pair.bank,words=controller_pair.words;
     if(controller_pair.pending!=NATIVE_CONTROLLER_CAPTURED || bank>1u || !words ||
        words>CONTROLLER_WORDS || source!=state.source ||
-       source!=physical(config.tx_base)+bank*KUI_VMU_NATIVE_TX_BANK_BYTES)
+       source!=physical(config.tx_base)+bank*KUI_NATIVE_TX_STRIDE(config.layout.inputs))
         CONTROLLER_FAIL(0x30u,0u,source,words,CONTROLLER_WORDS);
     if(!live_plan.ready) {
         struct kui_vmu_native_runtime_snapshot snapshot;

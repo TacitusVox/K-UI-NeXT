@@ -36,6 +36,14 @@ static void unlock_codec(void) {}
 static uint32_t le32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
+/* Four MSB-first shifts with polynomial 0x04c11db7. Keep this read-only:
+ * stb's own table can be rewritten by a simultaneous decoder open. */
+static const uint32_t page_crc4[16]={
+    0x00000000u,0x04c11db7u,0x09823b6eu,0x0d4326d9u,
+    0x130476dcu,0x17c56b6bu,0x1a864db2u,0x1e475005u,
+    0x2608edb8u,0x22c9f00fu,0x2f8ad6d6u,0x2b4bcb61u,
+    0x350c9b64u,0x31cd86d3u,0x3c8ea00au,0x384fbdbdu
+};
 /* Reject truncated/corrupt pages, serial changes/chained streams and trailing
  * bytes before asking the codec to inspect setup packets. CRC is the Ogg page
  * checksum (not reflected IEEE CRC32). Cancellation is checked each 4 KiB. */
@@ -55,7 +63,8 @@ static bool pages_valid(const uint8_t *p,size_t bytes,bool (*cancel)(void)) {
         for(size_t i=0;i<page;i++) {
             if(!(i&4095u) && cancel && cancel()) return false;
             crc^=(uint32_t)((i>=22u && i<26u)?0:p[at+i])<<24;
-            for(unsigned bit=0;bit<8;bit++) crc=crc&0x80000000u?(crc<<1)^0x04c11db7u:crc<<1;
+            crc=(crc<<4)^page_crc4[crc>>28];
+            crc=(crc<<4)^page_crc4[crc>>28];
         }
         if(crc!=le32(p+at+22)) return false;
         eos=(p[at+5]&4u)!=0;at+=page;

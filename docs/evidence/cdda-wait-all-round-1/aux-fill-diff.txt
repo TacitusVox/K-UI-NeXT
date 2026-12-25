@@ -1,0 +1,29 @@
+176c176
+< mov.b	@r5,r15
+---
+> swap.b	r4,r15
+545c545,546
+< bf	 <_toy_cdda_fill>
+---
+> bf.s	 <_toy_cdda_fill>
+> mov.l	@(32,r15),r1
+548,550d548
+< mov.l	@(12,r10),r2
+< tst	r2,r2
+< bt	 <_toy_cdda_fill>
+553d550
+< mov.l	@(32,r15),r1
+585d581
+< nop	
+596c592
+< mov.l	@(48,r1),r15
+---
+> mov.l	@(16,r1),r15
+608c604
+< mov.b	@r13+,r0
+---
+> extu.b	r12,r0
+666c662
+< mov.b	@r12+,r4
+---
+> extu.b	r11,r4

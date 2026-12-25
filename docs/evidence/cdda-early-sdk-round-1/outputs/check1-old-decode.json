@@ -1,0 +1,119 @@
+{
+ "1230-6107181-STAR-GLADIATOR-2": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "1231-T1204M-STAR-GLADIATOR-2": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "1280-HDR-0013-SUPER-SPEED-RACING": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "1443-T40504D-50-WETRIXPLUS": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "1444-T8111N-WETRIXPLUS": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "455-MK-51007-CART-RACING": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "890-T7005D-50-PLASMA-SWORD": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "891-T1207N-PLASMA-SWORD": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ },
+ "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "codec": true,
+  "decode": false,
+  "family": 4,
+  "family_valid": false,
+  "header": true,
+  "schema": false,
+  "sealed": true
+ }
+}

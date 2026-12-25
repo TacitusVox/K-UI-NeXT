@@ -1,0 +1,8 @@
+docs/evidence/cdda-run-build/console-2026-12-24-standard/STREAM.TXT: ID 985EA4B7A8D8743C13F08928258C8EDD, 7 of 100 slots used
+slot 000: report saved: MK-57020 TOY COMMANDER (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB
+slot 001: report saved: T40902M JETCOASTER DREAM (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C10CB80-8CE00000 in 10 VB
+slot 002: report saved: T40207D 50 MAGFORCE RACING (build 5feb45896865; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 11 VB
+slot 003: report saved: T-8109N RE-VOLT (build 5feb45896865; source 1; tracks 18, CD music tracks 14); cleared 8C2DD144-8CE00000 in 9 VB
+slot 004: report saved: T23003N STAR WARS DEMOLITION (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C3B2F64-8CE00000 in 8 VB
+slot 005: report saved: MK-5109505 UEFA DREAM SOCCER (build 5feb45896865; source 1; tracks 8, CD music tracks 4); cleared 8C1A7F44-8CE00000 in 10 VB
+slot 006: report saved: T2204M MARIONETTE HANDLER2 (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C1A2ECE-8CE00000 in 10 VB

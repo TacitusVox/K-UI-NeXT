@@ -1,0 +1,27 @@
+H3: S against the standard reader, built at commit 2 (08d46058) in one clean worktree.
+std = build/r-std (the standard recipe, label 78b9fec622e6): SHA-256 3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4
+S   = build/r-S (build_s.sh, label 08d46058a9ed): SHA-256 f49392c2a7b0c14d2c33831bd1280cc0d46246a7255d3eff5377121e17f182e4
+SL  = build/r-S-stdlabel (build_s.sh with the standard's label 78b9fec622e6): SHA-256 4238dc49f7835dbc94ad84825ad1e2f493f8af52c852c6671806943c63f73560
+
+Packaged parts, std against SL:
+same native-ra-aux.bin
+same native-ra-aux.reloc
+same native-worker.bin
+same native-worker.reloc
+same resident-legacy.bin
+same resident-sci.bin
+DIFF stage.bin
+same vmu-sd-profile.bin
+same worker.bin
+
+Objects without debug sections (objcmp.py), std against SL:
+r-std vs r-S-stdlabel (122 objects, lists equal, without debug sections): differ: entry_asm.o legacy/src/core/retail_cursor.o legacy/src/core/retail_gd.o legacy/src/core/retail_image.o legacy/src/core/retail_pace.o legacy/src/loader/minic.o legacy/src/loader/retail_async.o legacy/src/loader/retail_display.o legacy/src/loader/sci_sd_bus.o legacy/src/loader/sci_stream.o legacy/src/loader/vmu_native_background_resident.o resident/src/core/retail_cursor.o resident/src/core/retail_gd.o resident/src/core/retail_image.o resident/src/core/retail_pace.o resident/src/loader/minic.o resident/src/loader/retail_async.o resident/src/loader/retail_display.o resident/src/loader/sci_sd_bus.o resident/src/loader/sci_stream.o resident/src/loader/vmu_native_background_resident.o stage/src/loader/vmu_native_heap_probe_stage.o
+
+toy-suite-config, std against S:
+69a70
+> TOY_SPACE_RACE_FIT=1
+
+Packages (tools/runtime_package.py verify):
+r-std: {"format":1,"build":"78b9fec622e6","payload_bytes":380032,"memory_bytes":380032,"crc32":"cba66e0a"}  file 380096 bytes
+r-S: {"format":1,"build":"08d46058a9ed","payload_bytes":380100,"memory_bytes":380100,"crc32":"8ea2f36e"}  file 380164 bytes
+r-S-stdlabel: {"format":1,"build":"78b9fec622e6","payload_bytes":380100,"memory_bytes":380100,"crc32":"b863aec6"}  file 380164 bytes

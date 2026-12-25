@@ -1,0 +1,97 @@
+caught  accept-without-tail        a block is accepted without the byte behind it having arrived
+        0 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  accept-unfinished          a block is accepted although the channel had not stored all of it
+        0 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  channel-not-restored       the channel is not given back after a reception
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  no-module-reset            the module is not reset after the overrun that ends a reception
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  no-wake                    the claim does not wake a module it finds stopped
+        0 transcripts differ, 8 runs stopped by the model, 10 builds fail their own checks
+caught  no-stuff-byte              CMD12 is sent without its stuff byte
+        6 transcripts differ, 2 runs stopped by the model, 10 builds fail their own checks
+caught  crc-unchecked              a stream block is published without its check
+        0 transcripts differ, 6 runs stopped by the model, 0 builds fail their own checks
+caught  fault-ignored              a programmed byte's error is not latched
+        0 transcripts differ, 2 runs stopped by the model, 6 builds fail their own checks
+caught  paced-not-awaited          the paced capture clocks the next byte without waiting for the channel
+        1 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  unpaced-no-witness         the unpaced capture clears TDRE without having read it set
+        0 transcripts differ, 1 runs stopped by the model, 2 builds fail their own checks
+caught  unpaced-one-short          the unpaced capture clocks one byte too few
+        0 transcripts differ, 1 runs stopped by the model, 2 builds fail their own checks
+caught  capture-unmasked           the capture borrows the channel without masking interrupts
+        0 transcripts differ, 2 runs stopped by the model, 4 builds fail their own checks
+caught  mask-left-set              the capture leaves interrupts masked
+        2 transcripts differ, 0 runs stopped by the model, 4 builds fail their own checks
+caught  channel-looked-at-unmasked the capture looks at the channel before masking interrupts
+        2 transcripts differ, 0 runs stopped by the model, 4 builds fail their own checks
+caught  capture-count              the capture programs the channel for one byte too few
+        0 transcripts differ, 2 runs stopped by the model, 4 builds fail their own checks
+caught  release-forgets-rate       release does not put the bit rate back
+        8 transcripts differ, 0 runs stopped by the model, 10 builds fail their own checks
+caught  kept-block-overwritten     the reread after a failed reception overwrites the block taken before it
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  stop-without-drain         the stream is stopped without waiting out the card's busy time
+        3 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  run-not-stopped            a run read to its last block is not stopped with CMD12
+        0 transcripts differ, 2 runs stopped by the model, 2 builds fail their own checks
+caught  loan-bit-order             the lent byte transfer forgets the bit order
+        0 transcripts differ, 3 runs stopped by the model, 0 builds fail their own checks
+caught  byte-not-awaited           a programmed byte is taken without waiting for it to arrive
+        0 transcripts differ, 8 runs stopped by the model, 10 builds fail their own checks
+caught  claim-takes-busy-port      the claim takes a port another user has enabled
+        8 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  foreign-channel-taken      a channel someone else reprogrammed is stopped and overwritten
+        6 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  byte-address               a standard-capacity card is addressed in blocks
+        0 transcripts differ, 6 runs stopped by the model, 0 builds fail their own checks
+caught  budget-not-charged         the block reader's bytes are not charged to the run's budget
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  pin-not-latched            a reception starts without TxD latched high as a pin
+        0 transcripts differ, 6 runs stopped by the model, 6 builds fail their own checks
+caught  loan-work-not-counted      the lent byte transfer does not advance the worker's clock
+        3 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  tail-byte-dropped          the check value's second byte is not taken from the receiver
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  stop-ignores-answer        the stream's CMD12 answer is not checked
+        3 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  revive-unlimited           revival has no limit
+        2 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  slice-keeps-card           a spent budget leaves the card selected
+        0 transcripts differ, 0 runs stopped by the model, 3 builds fail their own checks
+caught  retry-never-programmed     the Standard reader's last retries are not by programmed bytes
+        0 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  capture-fault-not-latched  a failed capture does not latch the port fault
+        0 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  claim-unchecked            the claim does not check that the port took the fast setting
+        0 transcripts differ, 0 runs stopped by the model, 10 builds fail their own checks
+caught  wake-before-refusal        the claim wakes a stopped module before it has decided to take the port
+        8 transcripts differ, 0 runs stopped by the model, 10 builds fail their own checks
+caught  refusal-after-write        a refused claim has already switched the port off
+        0 transcripts differ, 8 runs stopped by the model, 10 builds fail their own checks
+caught  revive-touches-stopped     revival writes the registers of a module left stopped
+        0 transcripts differ, 0 runs stopped by the model, 2 builds fail their own checks
+caught  capture-keeps-channel      the capture does not put the channel's source address back
+        2 transcripts differ, 0 runs stopped by the model, 4 builds fail their own checks
+caught  state-renumbered           the receiving and lost states swap numbers
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  resume-number-used         the stream uses the old engine's resume number for a state of its own
+        0 transcripts differ, 6 runs stopped by the model, 4 builds fail their own checks
+caught  areas-cached               the stream keeps its own copy of where its receive areas are
+        0 transcripts differ, 6 runs stopped by the model, 0 builds fail their own checks
+caught  dead-field-written         the stream writes a field it must leave zero (the old engine's lost-byte count)
+        6 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  revive-clears-foreign-fault revival clears a fault that another program latched
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  pins-written-at-claim      the claim writes the pin register
+        6 transcripts differ, 0 runs stopped by the model, 6 builds fail their own checks
+caught  pins-not-saved             the stream does not save the pin register when it opens
+        6 transcripts differ, 0 runs stopped by the model, 4 builds fail their own checks
+caught  pins-written-at-release    release writes the pin register, which the delivered release never does
+        6 transcripts differ, 0 runs stopped by the model, 10 builds fail their own checks
+caught  last-response-not-kept     the block reader does not record the card's answer
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  failed-command-not-kept    after a failure the card shows the stop's command, not the one that failed
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+48 of 48 deliberate faults caught by a check

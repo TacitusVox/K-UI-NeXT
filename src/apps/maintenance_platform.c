@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/maintenance.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <dc/flashrom.h>
 #include <stdio.h>
 #include <string.h>
@@ -26,31 +27,43 @@ static int read_memory(void *ctx,bool bios,uint32_t offset,uint8_t *data,size_t 
 }
 static const struct kui_maintenance_source source={NULL,identity,read_memory};
 static void quiet(const char *format,...){(void)format;}
+static bool open_card(struct kui_storage_session *card,FATFS *fs,bool writable,
+    struct kui_app_status *out,kui_log_fn log){
+    const char *error=kui_storage_session_open(card,writable);
+    if(!error && kui_mount(fs,log?log:quiet))return true;
+    snprintf(out->message,sizeof(out->message),"%s",error?error:"Cannot mount SD for maintenance");
+    ++out->errors;
+    return false;
+}
+static void close_card(struct kui_storage_session *card,struct kui_app_status *out){
+    const char *error=kui_storage_session_close(card);
+    if(error){
+        ++out->errors;
+        out->passed=out->complete=out->stopped=false;
+        snprintf(out->message,sizeof(out->message),"%s",error);
+    }
+}
 void kui_maintenance_run(unsigned action,struct kui_app_status *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress){
     if(!out)return;
-    memset(out,0,sizeof(*out));bool connected=false,mounted=false;FATFS fs;
+    memset(out,0,sizeof(*out));struct kui_storage_session card={0};FATFS fs;
     if(cancel&&cancel()){out->stopped=true;snprintf(out->message,sizeof(out->message),"System maintenance stopped");goto done;}
     if(action!=KUI_MAINTENANCE_INSPECT){
         if(action>KUI_MAINTENANCE_BIOS_BACKUP){snprintf(out->message,sizeof(out->message),"Invalid maintenance action");++out->errors;goto done;}
-        if(!kui_sd_connect()){snprintf(out->message,sizeof(out->message),"Cannot connect SD for system backup");++out->errors;goto done;}connected=true;
-        if(!kui_mount(&fs,log?log:quiet)){snprintf(out->message,sizeof(out->message),"Cannot mount SD for system backup");++out->errors;goto done;}mounted=true;
+        if(!open_card(&card,&fs,true,out,log))goto done;
     }
     kui_maintenance_execute(action,&source,out,log,cancel,progress);
 done:
-    if(mounted&&f_mount(NULL,"0:",0)!=FR_OK){++out->errors;out->passed=false;snprintf(out->message,sizeof(out->message),"System backup unmount failed");}
-    if(connected)kui_sd_disconnect();
+    close_card(&card,out);
     if(progress)progress(out);
 }
 void kui_maintenance_compare_run(const char *path,bool bios,struct kui_app_status *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress){
     if(!out)return;
-    memset(out,0,sizeof(*out));bool connected=false,mounted=false;FATFS fs;
+    memset(out,0,sizeof(*out));struct kui_storage_session card={0};FATFS fs;
     if(cancel&&cancel()){out->stopped=true;snprintf(out->message,sizeof(out->message),"System comparison stopped");goto done;}
-    if(!kui_sd_connect()){snprintf(out->message,sizeof(out->message),"Cannot connect SD for system comparison");++out->errors;goto done;}connected=true;
-    if(!kui_mount(&fs,log?log:quiet)){snprintf(out->message,sizeof(out->message),"Cannot mount SD for system comparison");++out->errors;goto done;}mounted=true;
+    if(!open_card(&card,&fs,false,out,log))goto done;
     kui_maintenance_compare_execute(path,bios,&source,out,log,cancel,progress);
 done:
-    if(mounted&&f_mount(NULL,"0:",0)!=FR_OK){++out->errors;out->passed=false;out->complete=false;snprintf(out->message,sizeof(out->message),"System comparison unmount failed");}
-    if(connected)kui_sd_disconnect();
+    close_card(&card,out);
     if(progress)progress(out);
 }

@@ -1,0 +1,26 @@
+base <scratch>/rel/build/r2b-off/native-worker.elf: entry 0x8c10bd84, 172 bytes, 80 instructions
+new  <scratch>/rel/build/r2b-new/native-worker.elf: entry 0x8c10bdb4, 196 bytes, 92 instructions
+differences (base -> new):
+  insert base[25:25] new[25:28]
+      + mov.l @(40,r1),r2
+      + tst r2,r2
+      + bf @new82
+  insert base[79:79] new[82:91]
+      + add #31,r4
+      + mov.l @(12,r1),r3
+      + mov #-32,r6
+      + mov.l @(8,r1),r7
+      + and r6,r4
+      + mov.l @(16,r1),r1
+      + jsr @r1
+      + mov r10,r5
+      + bra @b33
+PASS the test after the block's load and mov r9,r4: mov.l @(40,r1),r2; tst r2,r2; bf @new82
+kui_native_heap_restart_return is base[33]
+PASS the DIRECT32 path after the base's last instruction: add #31,r4; mov.l @(12,r1),r3; mov #-32,r6; mov.l @(8,r1),r7; and r6,r4; mov.l @(16,r1),r1; jsr @r1; mov r10,r5; bra @b33; nop
+PASS bf goes to the DIRECT32 path's first instruction (0x8c10be58)
+PASS the DIRECT32 jsr at 0x8c10be64 returns at kui_native_heap_restart_direct_return 0x8c10be68
+jsr count base 5 new 6
+block 0xac10cf40, 48 bytes, inside ['.bss']; base block 40 bytes
+the header under the switch: sizeof(block) 48, KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 48
+PASS

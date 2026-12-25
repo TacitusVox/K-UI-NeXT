@@ -4,7 +4,11 @@
  * are probed with a live model seeded from their own images and, for the
  * early titles, with the state their own install routine leaves when it is
  * executed instruction by instruction over one main-RAM model, which the
- * route then reads as both the image and the live memory, as on console. */
+ * route then reads as both the image and the live memory, as on console.
+ * Built with KUI_NATIVE_SCI_EARLY_LOOP, the second and third arguments are
+ * "--loop" and a pd 1.09 original (syInt 1.05's loop initializer). Built
+ * also with KUI_NATIVE_SCI_EARLY_UNROLLED, the fourth and fifth are
+ * "--unrolled" and a pd 1.07 original (syInt 1.02/1.03's). */
 #include "kui/native_sdk_sci_route.h"
 #include "kui/native_sdk_sci_family.h"
 #include "kui/hash.h"
@@ -484,10 +488,197 @@ static void probe(const char *path) {
     free(live);free(p);image=saved_image;live=saved_live;bytes=saved_bytes;stub_at=saved_stub;
     default_at=saved_default;area=saved_area;vbr=UINT32_C(0x8c00e000);
 }
+#if KUI_NATIVE_SCI_EARLY_LOOP
+/* docs/cdda-early-sdk-cart-spec.md 3.1, check 3: syInt 1.05's install routine
+ * with the loop initializer (pd 1.09). The fixture keeps the reviewed
+ * fixture's stubs and handlers, which pass the same fingerprints in both, and
+ * takes the loop initializer and the routine 0x15a bytes before it from a
+ * pd 1.09 original (--loop PATH); none of its bytes are embedded here. */
+#define LOOP_INIT_BYTES 0x32u
+static uint8_t loop_install[0x84u],reviewed_install[0x84u],loop_init[LOOP_INIT_BYTES];
+/* syInt 1.05's nine role loads (spec 2.4) and the values the fixture gives
+ * them: 0 saved-SP word, 1 INTEVT word, 2 event+4, 3 nesting, 4 EXPEVT word,
+ * 5 plain handler. */
+static const uint8_t loop_loads[9][2]={{0x1eu,0u},{0x2cu,1u},{0x2eu,2u},{0x30u,3u},{0x32u,4u},
+    {0x3eu,1u},{0x40u,2u},{0x42u,5u},{0x44u,4u}};
+static uint32_t loop_value(unsigned role) {
+    const uint32_t values[]={LOAD+EVENT_AT-4u,LOAD+I_AT+0x30u,LOAD+EVENT_AT+4u,LOAD+N_AT,
+        LOAD+E_AT+0x30u,LOAD+C_AT};
+    return values[role];
+}
+/* Puts a routine at INSTALL_AT and gives its role loads their values. */
+static void install_routine(bool loop) {
+    memcpy(image+INSTALL_AT,loop?loop_install:reviewed_install,0x84u);
+    if(loop) {
+        for(size_t i=0u;i<9u;i++) {
+            size_t slot=install_literal(loop_loads[i][0]);
+            CHECK(slot>=INSTALL_AT+0x84u && slot+4u<=INIT_AT);put(image+slot,loop_value(loop_loads[i][1]));
+        }
+    } else {
+        put(image+install_literal(0x1eu),LOAD+I_AT+0x30u);put(image+install_literal(0x2eu),LOAD+E_AT+0x30u);
+        put(image+install_literal(0x30u),LOAD+N_AT);put(image+install_literal(0x42u),LOAD+C_AT);
+    }
+}
+static void loop_checks(const uint8_t *source,size_t n) {
+    struct kui_native_sdk_sci_route_plan out;
+    /* The loop initializer: MOV.W @(disp,PC),R6; MOV #64,R5; its MOV.L at +8
+     * loads the default handler's literal at +0x2e. Exactly one. */
+    size_t init=0u;unsigned count=0u;
+    for(size_t at=0u;at+LOOP_INIT_BYTES<=n;at+=2u) {
+        uint32_t address=LOAD+(uint32_t)at+8u;unsigned op=source[at+8u]|(unsigned)source[at+9u]<<8;
+        if(source[at+1u]!=0x96u || source[at+2u]!=0x40u || source[at+3u]!=0xe5u ||
+           (op&0xff00u)!=0xde00u || ((address+4u)&~3u)+4u*(op&255u)!=LOAD+(uint32_t)at+0x2eu)continue;
+        init=at;++count;
+    }
+    CHECK(count==1u && init>=0x15au && (init&3u)==(INIT_AT&3u));
+    uint8_t *saved=malloc(bytes);CHECK(saved);memcpy(saved,image,bytes);
+    memcpy(reviewed_install,image+INSTALL_AT,0x84u);memcpy(loop_install,source+init-0x15au,0x84u);
+    memcpy(image+INIT_AT,source+init,LOOP_INIT_BYTES);put(image+INIT_AT+0x2eu,LOAD+D_AT);
+    memcpy(loop_init,source+init,LOOP_INIT_BYTES);
+    /* 1. syInt 1.05's routine with the loop initializer: the nesting handler
+     * is admitted, and the plain one as before. */
+    install_routine(true);
+    good_nesting();good();
+    /* 2. Any one of its nine loads naming another word: the nesting handler
+     * is refused (-1), the plain one still admitted. */
+    for(size_t i=0u;i<9u;i++) {
+        size_t slot=install_literal(loop_loads[i][0]);uint32_t kept=word(image+slot);
+        put(image+slot,kept+4u);seed_nesting();CHECK(nesting_result()==-1);seed();CHECK(discover(&out)==1);
+        exported_alternate(plain_handler());put(image+slot,kept);
+    }
+    good_nesting();
+    /* 3. The reviewed routine before the loop initializer: refused. */
+    install_routine(false);
+    seed_nesting();CHECK(nesting_result()==-1);seed();CHECK(discover(&out)==1);exported_alternate(plain_handler());
+    /* 4. syInt 1.05's routine before the reviewed initializer: refused. */
+    memcpy(image+INIT_AT,saved+INIT_AT,LOOP_INIT_BYTES);install_routine(true);
+    seed_nesting();CHECK(nesting_result()==-1);seed();CHECK(discover(&out)==1);exported_alternate(plain_handler());
+    memcpy(image,saved,bytes);free(saved);good_nesting();good();
+    printf("early SDK SCI syInt 1.05 install routine: 4 cases (admitted; 9 loads, reviewed routine, reviewed initializer refused)\n");
+}
+#endif
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+/* docs/cdda-early-sdk-pd107-spec.md 3.1, check 2a: syInt 1.02/1.03's install
+ * routine with the unrolled initializer (pd 1.07). The fixture keeps the
+ * reviewed fixture's stubs and handlers and takes the unrolled initializer
+ * (0x54 bytes, its pad and its literal at +0x56) and the routine 0x182 bytes
+ * before it from a pd 1.07 original (--unrolled PATH); none of its bytes
+ * are embedded here. The loop pieces come from loop_checks()'s source. */
+#define UNROLLED_INIT_BYTES 0x5au
+#define UNROLLED_INSTALL_AT (INIT_AT-0x182u)
+static uint8_t unrolled_install[0x84u],unrolled_init[UNROLLED_INIT_BYTES],reviewed_init[0x2eu];
+/* Its ten role loads (spec 3.1) and the values the fixture gives them: 0
+ * saved-SP word, 1 INTEVT word, 2 event+4, 3 nesting, 4 EXPEVT word, 5 plain
+ * handler, 6 the mode 0x80000000. */
+static const uint8_t unrolled_loads[10][2]={{0x20u,1u},{0x26u,6u},{0x2eu,3u},{0x30u,4u},{0x36u,2u},
+    {0x38u,0u},{0x40u,5u},{0x42u,4u},{0x44u,2u},{0x4cu,0u}};
+static uint32_t unrolled_value(unsigned role) {
+    return role==6u?UINT32_C(0x80000000):loop_value(role);
+}
+/* The literal slot of a routine's MOV.L @(disp,PC) at base+instruction. */
+static size_t routine_literal(size_t base,size_t instruction) {
+    uint32_t at=LOAD+(uint32_t)(base+instruction);
+    unsigned op=image[base+instruction]|(unsigned)image[base+instruction+1u]<<8;
+    CHECK((op&0xf000u)==0xd000u);
+    return (((at+4u)&~3u)+4u*(op&255u))-LOAD;
+}
+/* Puts one routine (0 reviewed, 1 syInt 1.05, 2 syInt 1.02/1.03) at base,
+ * with its role loads given their values. */
+static void routine_at(size_t base,unsigned which) {
+    memcpy(image+base,which==2u?unrolled_install:which==1u?loop_install:reviewed_install,0x84u);
+    if(which==2u) {
+        for(size_t i=0u;i<10u;i++) {
+            size_t slot=routine_literal(base,unrolled_loads[i][0]);
+            CHECK(slot>=base+0x84u && slot+4u<=INIT_AT);put(image+slot,unrolled_value(unrolled_loads[i][1]));
+        }
+    } else if(which==1u) {
+        for(size_t i=0u;i<9u;i++) {
+            size_t slot=routine_literal(base,loop_loads[i][0]);
+            CHECK(slot>=base+0x84u && slot+4u<=INIT_AT);put(image+slot,loop_value(loop_loads[i][1]));
+        }
+    } else {
+        put(image+routine_literal(base,0x1eu),LOAD+I_AT+0x30u);put(image+routine_literal(base,0x2eu),LOAD+E_AT+0x30u);
+        put(image+routine_literal(base,0x30u),LOAD+N_AT);put(image+routine_literal(base,0x42u),LOAD+C_AT);
+    }
+}
+/* One initializer at INIT_AT (0 reviewed, 1 loop, 2 unrolled), its default
+ * literal naming the fixture's default handler; the bytes after the shorter
+ * ones are cleared. */
+static void initializer(unsigned which) {
+    memset(image+INIT_AT,0,UNROLLED_INIT_BYTES);
+    if(which==2u) {memcpy(image+INIT_AT,unrolled_init,UNROLLED_INIT_BYTES);put(image+INIT_AT+0x56u,LOAD+D_AT);}
+    else if(which==1u) {memcpy(image+INIT_AT,loop_init,LOOP_INIT_BYTES);put(image+INIT_AT+0x2eu,LOAD+D_AT);}
+    else {memcpy(image+INIT_AT,reviewed_init,0x2eu);put(image+INIT_AT+0x2au,LOAD+D_AT);}
+}
+/* Both routine windows cleared: the one 0x15a and the one 0x182 before. */
+static void no_routines(void) {
+    memset(image+UNROLLED_INSTALL_AT,0,INIT_AT-UNROLLED_INSTALL_AT);
+}
+static void refused_nesting(void) {
+    struct kui_native_sdk_sci_route_plan out;
+    seed_nesting();CHECK(nesting_result()==-1);seed();CHECK(discover(&out)==1);exported_alternate(plain_handler());
+}
+static void unrolled_checks(const uint8_t *source,size_t n) {
+    struct kui_native_sdk_sci_route_plan out;
+    /* The unrolled initializer: MOV #64,R6; MOV.W @(disp,PC),R4; its MOV.L
+     * at +4 loads R0 from +0x56. Exactly one with the routine before it. */
+    size_t init=0u;unsigned count=0u;
+    for(size_t at=0x182u;at+UNROLLED_INIT_BYTES<=n;at+=2u) {
+        uint32_t address=LOAD+(uint32_t)at+4u;unsigned op=source[at+4u]|(unsigned)source[at+5u]<<8;
+        if(source[at]!=0x40u || source[at+1u]!=0xe6u || source[at+3u]!=0x94u ||
+           (op&0xff00u)!=0xd000u || ((address+4u)&~3u)+4u*(op&255u)!=LOAD+(uint32_t)at+0x56u)continue;
+        init=at;++count;
+    }
+    CHECK(count==1u && (init&3u)==(INIT_AT&3u) && ((init-0x182u)&3u)==(UNROLLED_INSTALL_AT&3u));
+    uint8_t *saved=malloc(bytes);CHECK(saved);memcpy(saved,image,bytes);
+    memcpy(unrolled_install,source+init-0x182u,0x84u);memcpy(unrolled_init,source+init,UNROLLED_INIT_BYTES);
+    memcpy(reviewed_init,saved+INIT_AT,0x2eu);
+    /* 1. syInt 1.02/1.03's routine with the unrolled initializer: the nesting
+     * handler is admitted, and the plain one as before. */
+    no_routines();initializer(2u);routine_at(UNROLLED_INSTALL_AT,2u);
+    good_nesting();good();
+    /* 2. Any one of its ten loads naming another word (its literal + 4): the
+     * nesting handler is refused (-1), the plain one still admitted. */
+    for(size_t i=0u;i<10u;i++) {
+        size_t slot=routine_literal(UNROLLED_INSTALL_AT,unrolled_loads[i][0]);uint32_t kept=word(image+slot);
+        put(image+slot,kept+4u);refused_nesting();put(image+slot,kept);
+    }
+    good_nesting();
+    /* 3. The reviewed and the syInt 1.05 routine before the unrolled
+     * initializer: refused. */
+    no_routines();routine_at(UNROLLED_INSTALL_AT,0u);refused_nesting();
+    no_routines();routine_at(UNROLLED_INSTALL_AT,1u);refused_nesting();
+    /* 4. syInt 1.02/1.03's routine before the reviewed and before the loop
+     * initializer (0x15a before each): refused. */
+    no_routines();initializer(0u);routine_at(INSTALL_AT,2u);refused_nesting();
+    no_routines();initializer(1u);routine_at(INSTALL_AT,2u);refused_nesting();
+    /* 5. syInt 1.02's EXPEVT stub (EFFF for E1FF at +0x12, PenPen 870): the
+     * unrolled fixture is admitted with either stub. */
+    no_routines();initializer(2u);routine_at(UNROLLED_INSTALL_AT,2u);
+    CHECK(image[E_AT+0x12u]==0xffu && image[E_AT+0x13u]==0xe1u);
+    image[E_AT+0x13u]=0xefu;good_nesting();good();
+    image[E_AT+0x13u]=0xeeu;seed();CHECK(discover(&out)==-1);image[E_AT+0x13u]=0xe1u;
+    /* 6. A second unrolled initializer is a second initializer. */
+    memcpy(image+0x3000u,unrolled_init,UNROLLED_INIT_BYTES);seed();CHECK(discover(&out)==-1);
+    memset(image+0x3000u,0,UNROLLED_INIT_BYTES);
+    memcpy(image,saved,bytes);free(saved);good_nesting();good();
+    printf("early SDK SCI syInt 1.02/1.03 install routine: 6 cases (admitted; 10 loads, reviewed and 1.05 routines,"
+        " reviewed and loop initializers refused; 1.02 EXPEVT stub; a second initializer)\n");
+}
+#endif
 int main(int argc,char **argv) {
     CHECK(argc>=2);size_t n;uint8_t *source=file_bytes(argv[1],&n);fixture(source,n);free(source);
     fixture_checks();nesting_checks();
-    for(int i=2;i<argc;i++)probe(argv[i]);
+    int first=2;
+#if KUI_NATIVE_SCI_EARLY_LOOP
+    CHECK(argc>=4 && !strcmp(argv[2],"--loop"));
+    source=file_bytes(argv[3],&n);loop_checks(source,n);free(source);first=4;
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+    CHECK(argc>=6 && !strcmp(argv[4],"--unrolled"));
+    source=file_bytes(argv[5],&n);unrolled_checks(source,n);free(source);first=6;
+#endif
+#endif
+    for(int i=first;i<argc;i++)probe(argv[i]);
     free(live);free(image);
     printf("early SDK SCI family: %u checks passed; fingerprints, live stub/common/default, slots, aliases, read faults\n",checks);
     return 0;

@@ -1,0 +1,15 @@
+worktree 990176ee56451b21ddfcd1147ead083011712abc, changes: 0
+compile line has -DKUI_TOY_GD_STOP_PAGE=1: 1
+the object (compiled under -Werror): ec302428ce6bd09250f955d0f3182223ff67ea8a09ee293a53af38671792ca94
+preprocess rc=0
+region offset asserts in the preprocessed worker source: 33 (spec 3.1 lists 33)
+outputs compiled or linked with -DKUI_TOY_GD_STOP_PAGE=1, by part:
+      1 native_fault_capture_hooks.o
+      1 native_passive_exports.o
+      1 native_passive_hooks.o
+      1 native_ra_aux_entry.o
+      1 native_sdk_coherence_hooks.o
+      1 native_trace_hooks.o
+      8 read-ahead aux: ra/...
+      1 toy_return_hardware.o
+     31 worker: native/...

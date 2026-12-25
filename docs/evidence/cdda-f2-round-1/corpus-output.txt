@@ -1,0 +1,4 @@
+426 programs, production code at 85556a4d (round 3's harness bd_gates3.c as g3_prod, 1ff 8ced3728):
+  11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  prod-426.json (this build)
+  11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  the stored baseline (F-1 study runs/prod.json; corpus-compare.txt)
+  byte-identical: every program as the baseline

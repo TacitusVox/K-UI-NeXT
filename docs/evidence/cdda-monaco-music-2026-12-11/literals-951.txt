@@ -1,0 +1,123 @@
+8c0c3d74 ldc r6,vbr
+8c0c4390 ldc r6,vbr
+8c10f4a6 mov.l #ffd80004 (TSTR),r3
+8c10f4ac mov.l #ffd80000 (TOCR),r0
+8c10f4b2 mov.l #ffd80010 (TCR0),r1
+8c10f4b8 mov.l #ffd80008 (TCOR0),r2
+8c10f4be mov.l #ffd8000c (TCNT0),r3
+8c10f4c4 mov.l #ffd8001c (TCR1),r0
+8c10f4ca mov.l #ffd80014 (TCOR1),r1
+8c10f4d0 mov.l #ffd80018 (TCNT1),r2
+8c10f4d6 mov.l #ffd80004 (TSTR),r3
+8c10f586 mov.l #ffd80018 (TCNT1),r2
+8c10f5ca mov.l #ffd80018 (TCNT1),r1
+8c1174b8 mov.l #ffd80000 (TOCR),r2
+8c1174be mov.l #ffd80004 (TSTR),r4
+8c1174c6 mov.l #ffd80010 (TCR0),r1
+8c1174cc mov.l #ffd80008 (TCOR0),r3
+8c1174de mov.l #ffd8000c (TCNT0),r2
+8c117544 mov.l #ffd80004 (TSTR),r13
+8c117550 mov.l #ffd80000 (TOCR),r3
+8c11755c mov.l #ffd8001c (TCR1),r14
+8c11757e mov.l #ffd00004 (IPRA),r6
+8c117590 mov.l #ffd80014 (TCOR1),r3
+8c117594 mov.l #ffd80018 (TCNT1),r2
+8c1175be mov.l #ffd80004 (TSTR),r3
+8c117614 mov.l #ffd80004 (TSTR),r3
+8c11761c mov.l #ffd8001c (TCR1),r4
+8c117638 mov.l #ffd80004 (TSTR),r3
+8c117640 mov.l #ffd80028 (TCR2),r4
+8c11765c mov.l #ffd80000 (TOCR),r1
+8c117662 mov.l #ffd80004 (TSTR),r3
+8c11766c mov.l #ffd80004 (TSTR),r3
+8c117678 mov.l #ffd80004 (TSTR),r7
+8c117680 mov.l #ffd80028 (TCR2),r6
+8c1176a2 mov.l #ffd00004 (IPRA),r5
+8c1176bc mov.l #ffd80000 (TOCR),r2
+8c1176e2 mov.l #ffd80004 (TSTR),r4
+8c1176ec mov.l #ffd80028 (TCR2),r3
+8c11774c mov.l #ffd80004 (TSTR),r5
+8c117756 mov.l #ffd80028 (TCR2),r7
+8c117766 mov.l #ffd80004 (TSTR),r5
+8c117770 mov.l #ffd80020 (TCOR2),r2
+8c117776 mov.l #ffd80024 (TCNT2),r3
+8c117780 mov.l #ffd80024 (TCNT2),r2
+8c14d8ec ldc r3,vbr
+8c14d950 ldc r7,vbr
+8c14d960 ldc r7,vbr
+8c14d970 ldc r7,vbr
+8c14d980 ldc r7,vbr
+8c14d990 ldc r7,vbr
+8c14d9a0 ldc r7,vbr
+8c14d9b0 ldc r7,vbr
+8c14d9c0 ldc r7,vbr
+8c14d9d0 ldc r7,vbr
+8c14d9e0 ldc r7,vbr
+8c14d9f0 ldc r7,vbr
+8c14da00 ldc r7,vbr
+8c14da10 ldc r7,vbr
+8c14da20 ldc r7,vbr
+8c14da30 ldc r7,vbr
+8c14da40 ldc r7,vbr
+8c14da50 ldc r7,vbr
+8c14da60 ldc r7,vbr
+8c14dd40 ldc r1,vbr
+8c14dd50 ldc r1,vbr
+8c14dd60 ldc r1,vbr
+8c14dd70 ldc r1,vbr
+8c14dd80 ldc r1,vbr
+8c14dd90 ldc r1,vbr
+8c14dda0 ldc r1,vbr
+8c14ddb0 ldc r1,vbr
+8c14ddc0 ldc r1,vbr
+8c14ddd0 ldc r1,vbr
+8c14dde0 ldc r1,vbr
+8c14ddf0 ldc r1,vbr
+8c14de00 ldc r1,vbr
+8c14de10 ldc r1,vbr
+8c14de20 ldc r1,vbr
+8c14de30 ldc r1,vbr
+8c14de40 ldc r1,vbr
+8c14de50 ldc r1,vbr
+8c14e164 ldc r14,vbr
+8c14e184 ldc r3,vbr
+8c14e1b4 ldc r8,vbr
+8c151780 ldc r3,vbr
+8c151790 ldc r14,vbr
+8c151d08 ldc r2,vbr
+8c151e96 ldc r3,vbr
+8c151edc ldc r2,vbr
+8c152052 ldc r3,vbr
+8c1520f0 ldc r4,vbr
+8c152138 ldc r4,vbr
+8c1524a8 ldc r5,vbr
+8c1524cc ldc r5,vbr
+8c1572f0 ldc r2,vbr
+8c157300 ldc r2,vbr
+8c157310 ldc r2,vbr
+8c158ae0 ldc r3,vbr
+8c158af0 ldc r14,vbr
+8c159cc2 ldc r4,vbr
+8c159d26 ldc r15,vbr
+8c15ae12 ldc r14,vbr
+8c16ab76 ldc r0,vbr
+8c16ac4e ldc r0,vbr
+8c16ae7e ldc r0,vbr
+8c16b6ce ldc r0,vbr
+8c16b9b2 ldc r0,vbr
+8c16bb32 ldc r0,vbr
+8c185ae8 ldc r12,vbr
+8c196dda mov.l #ffd8000c (TCNT0),r0
+8c19a0c8 mov.l #ffe00000 (SCSMR1),r3
+8c19a272 mov.l #ffd00000 (ICR),r3
+8c19f06a mov.l #ffd00000 (ICR),r3
+8c19f070 mov.l #ffd00004 (IPRA),r2
+8c19f074 mov.l #ffd00008 (IPRB),r1
+8c1ab516 mov.l #ffa00040 (DMAOR),r2
+8c1aeb72 mov.l #ffd8000c (TCNT0),r1
+8c1aefaa mov.l #ffd8000c (TCNT0),r1
+8c1af4a4 mov.l #ffd8000c (TCNT0),r0
+8c1af6e2 mov.l #ffd8000c (TCNT0),r0
+8c1b77c0 ldc r4,vbr
+8c1d15a0 mov.l #ffe00000 (SCSMR1),r1
+8c1d15a2 mov.l #ffe00008 (SCSCR1),r3

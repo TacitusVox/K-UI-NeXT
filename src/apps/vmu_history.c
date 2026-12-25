@@ -6,12 +6,13 @@
 #include "kui/media.h"
 #include "kui/clock.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <string.h>
 
 static bool storage(void *unused,struct kui_vmu_game_candidates_storage *out) {
     (void)unused;struct kui_vmu_sd_identity identity={0};const struct kui_volume *volume=kui_media_volume();
-    if(!out || !volume || !volume->count || !kui_sd_vmu_profile_identity(&identity) || !identity.sectors)return false;
+    if(!out || !volume || !volume->count || !kui_storage_session_identity(&identity) || !identity.sectors)return false;
     memset(out,0,sizeof(*out));memcpy(out->cid,identity.cid,16u);
     out->card_sectors=identity.sectors;out->high_capacity=identity.high_capacity?1u:0u;
     out->partition_first=volume->start;out->partition_end=(uint64_t)volume->start+volume->count;
@@ -55,6 +56,9 @@ void kui_vmu_history_resume_run(struct kui_vmu_history_view *out,kui_log_fn log,
     if(!log)return;
     if(cancel && cancel()){result=KUI_VMU_HISTORY_CANCELLED;goto done;}
     opened=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(opened && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(opened)result=kui_vmu_history_session_resume(seconds(),&platform,out,log,cancel);
 done:
     if(opened && !kui_games_storage_release()) {
@@ -73,6 +77,9 @@ void kui_vmu_history_run(const struct kui_vmu_history_request *request,
     bool opened=false;int result=KUI_VMU_HISTORY_IO;
     if(cancel && cancel()){result=KUI_VMU_HISTORY_CANCELLED;goto done;}
     opened=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(opened && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!opened)goto done;
     result=kui_vmu_history_apply(request,KUI_VMU_HISTORY_MANUAL,seconds(),&platform,out,log,cancel);
 done:

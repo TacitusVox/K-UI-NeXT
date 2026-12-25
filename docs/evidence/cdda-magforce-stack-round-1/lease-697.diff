@@ -1,0 +1,16 @@
+39c39
+< ROOT = Path(__file__).resolve().parents[3]
+---
+> ROOT = Path('/home/user/K-UI-NeXT')
+45c45
+< UT_SP = 0x8CFFFE6C
+---
+> UT_SP = 0x8C15BD48  # MagForce E's stack at its heap call (program_facts.txt)
+117c117
+<     assert kind == 1 and owner[2:4] == (1, 1), 'not the reviewed initializer TAIL32 owner'
+---
+>     assert kind in (1, 6) and owner[2:4] == (1, 1), 'not the reviewed initializer TAIL32 owner'
+147c147
+<     with tempfile.TemporaryDirectory(prefix='kui-ut-lease-') as temporary:
+---
+>     with tempfile.TemporaryDirectory(prefix='kui-697-lease-') as temporary:

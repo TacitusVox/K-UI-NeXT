@@ -1,0 +1,171 @@
+{
+  "format": 1,
+  "build": "f6419bb24044",
+  "payload_bytes": 75976,
+  "memory_bytes": 75976,
+  "crc32": "ddf490de"
+}
+python3 tools/runtime_package.py verify /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/retail-native-standalone.kui
+{
+  "format": 1,
+  "build": "f6419bb24044",
+  "payload_bytes": 75976,
+  "memory_bytes": 75976,
+  "crc32": "ddf490de"
+}
+python3 tests/test_retail_stack_graph.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+
+OK
+python3 tools/check_retail_stack.py /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/resident-sci.elf.ltrans0.ltrans.ci
+{
+ "worst_bytes": 220,
+ "margin": 64,
+ "available_bytes": 304,
+ "paths": {
+  "kui_retail_resident_dispatch": {
+   "bytes": 212,
+   "path": "kui_retail_resident_dispatch(52) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(32) -> start.lto_priv.1(24) -> command(28)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 220,
+   "path": "kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(32) -> start.lto_priv.1(24) -> command(28)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 164,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(16) -> retail_display_values(76) -> retail_display_line(44)"
+  }
+ }
+}
+python3 tools/runtime_package.py verify /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/retail-native-standalone.kui
+{
+  "format": 1,
+  "build": "f6419bb24044",
+  "payload_bytes": 75976,
+  "memory_bytes": 75976,
+  "crc32": "ddf490de"
+}
+python3 tests/test_native_disc_header.py hook /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/resident-sci.elf
+PASS fn2 with SEGA: R0=0, 256 bytes copied to 8C008100, nothing else written, 64 OCBWB over 8 lines, R4-R15/MACH/MACL kept
+PASS fn2 without SEGA: R0=0, no byte changed, no cache operation
+PASS fn1 reaches the stop path at 8C006C84
+PASS fn0 jumps through kui_retail_original_menu
+PASS fn3 jumps through kui_retail_original_menu
+PASS fn4 jumps through kui_retail_original_menu
+python3 tests/test_native_disc_header.py guards sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -I/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"f6419bb24044"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -DKUI_SCI3=1 -DKUI_BG_RUN=1
+PASS the standalone's flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no disc check: stopped by the switch's #error
+PASS no low resident: stopped by the switch's #error
+PASS no standalone: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS session controls: stopped by the switch's #error
+PASS Smash native menu: stopped by the switch's #error
+PASS Smash CE child: stopped by the switch's #error
+PASS VC2 late: stopped by the switch's #error
+python3 tests/test_native_stop_step.py guards sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -I/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"f6419bb24044"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -DKUI_SCI3=1 -DKUI_BG_RUN=1
+PASS the standalone's resident flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no KUI_RETAIL_ASYNC: stopped by the switch's #error
+PASS no KUI_RETAIL_GD_ASYNC: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS no standalone reader: stopped by the switch's #error
+PASS not structural: stopped by the switch's #error
+PASS 64-slot map: stopped by the switch's #error
+PASS no stream report: stopped by the switch's #error
+PASS VMU background: stopped by the switch's #error
+PASS standalone foreground: stopped by the switch's #error
+PASS RAM map: stopped by the switch's #error
+PASS OCRAM bootstrap: stopped by the switch's #error
+PASS Toy test build: stopped by the switch's #error
+PASS GD DMA stream: stopped by the switch's #error
+PASS GD legacy stream: stopped by the switch's #error
+PASS GD VRAM DMA: stopped by the switch's #error
+PASS GD rejection details: stopped by the switch's #error
+PASS GD sound read: stopped by the switch's #error
+guards: 17 excluded configurations refused
+python3 tests/run_bgrun_demand.py --stop-step --cc cc --output /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/stop-step
+PASS ubsan BGRUN_STOP_STEP cases 12, checks 2419328
+PASS ubsan {"run_arms": 127, "run_shorts": 15, "run_blocks": 4702, "requests_no_run": 0, "purges": 127, "last_crc_errors": 0}
+PASS asan-ubsan BGRUN_STOP_STEP cases 12, checks 2150443
+PASS asan-ubsan {"run_arms": 114, "run_shorts": 15, "run_blocks": 4194, "requests_no_run": 0, "purges": 114, "last_crc_errors": 0}
+python3 tools/check_native_stop_step_page.py /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfnew/final/two/resident-sci.elf --runs
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+{
+  "schema": "kui.native.stop-step-page.audit.v1",
+  "elf_sha256": "d68e59826fda4bfe9fcdd5b795e8f48514453b0357e19f2b5c81033619436a27",
+  "label": "f6419bb24044",
+  "runs": true,
+  "cases": [
+    {
+      "values": {
+        "last_function": "B02FE9C1",
+        "last_command": "303B663F",
+        "last_lba": "587E01A9",
+        "last_count": "BE00D79D",
+        "last_destination": "979885A5",
+        "rejected": "2A209EB3",
+        "blocks": "CB65921F",
+        "polled": "9813272F",
+        "starts": "92E64BFA",
+        "kept": "DCBEAA7A",
+        "overruns": "5F2B46EF",
+        "crc_errors": "870BA6C4",
+        "token_errors": "C20C9598",
+        "foreign": "C6AD27C8",
+        "repaired": "FD3F8ADC",
+        "ahead": "3E621817",
+        "deferred": "6A5EE320",
+        "arms": "DF189356",
+        "shorts": "A42BF315",
+        "run_blocks": "314683D8",
+        "skipped": "170B8AF7",
+        "irq_blocks": "DBFF231F",
+        "call_blocks": "1DD81886",
+        "waits": "A0A2520D"
+      },
+      "lines": 16,
+      "frame_sha256": "2be8c95539ae25106cc9d1fdad02bc1192b99cafde1831c9fe3bf8f074c9c99c",
+      "stack_bytes_written": 140,
+      "instructions": 1084580,
+      "display_register_writes": 15
+    },
+    {
+      "values": {
+        "last_function": "D2366FCB",
+        "last_command": "647BEF88",
+        "last_lba": "2FB81DB2",
+        "last_count": "3C98BADA",
+        "last_destination": "E9C92357",
+        "rejected": "00841137",
+        "blocks": "01DA6F37",
+        "polled": "CB4F9593",
+        "starts": "4C233EEA",
+        "kept": "D5CB231C",
+        "overruns": "63869D52",
+        "crc_errors": "6D242479",
+        "token_errors": "1A42A719",
+        "foreign": "9FBE9F43",
+        "repaired": "A0175A91",
+        "ahead": "75990020",
+        "deferred": "3AA4D26D",
+        "arms": "1F34D5FB",
+        "shorts": "880E1814",
+        "run_blocks": "7C061F44",
+        "skipped": "28C37C7E",
+        "irq_blocks": "968A2212",
+        "call_blocks": "F9B87BF2",
+        "waits": "742F9B2E"
+      },
+      "lines": 16,
+      "frame_sha256": "2f43c09e7d065d152f41cb55479dc557305aadb51deff5002601794cf7ae7051",
+      "stack_bytes_written": 140,
+      "instructions": 1084255,
+      "display_register_writes": 15
+    }
+  ],
+  "dreamcast_executed": false
+}

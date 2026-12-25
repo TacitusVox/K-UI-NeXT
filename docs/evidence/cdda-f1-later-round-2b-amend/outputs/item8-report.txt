@@ -1,0 +1,20 @@
+# item 8: where CD HR N is read (A1's console record, docs/evidence/cdda-disc-check-a1/console-2026-12-15/)
+STREAM.TXT sha256 3ab21fafc06a6e0f8e554a908d2a5e4d5ead901d8c4069e1e171a22b9bd382a0 (README: 3ab21faf...a0); decoded.txt sha256 8d7fb0297975256c0230b8ae0938ebab5d14e4f2da03c17114347f990b880760
+exit families of the four programs (route426-A.jsonl, K-UI's records on the base):
+  1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING: READY, exit family 7, driver family 2
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX: READY, exit family 7, driver family 2
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX: READY, exit family 7, driver family 2
+  425-17706D-50-F1-RACING-CHAMPIONSHIP: READY, exit family 4, driver family 1
+slot 000: PRODUCT T8120D  50; SURVEY 83 BUILD 75805fbde542; rows to END REPORT: 43; last rows: CD RL ST|1|CD E OW ER WT BAD ST SRC|2F 0 0 0 0 1|
+      the drive at the save: playing, first track 11, repeat byte 0F, generation byte 02; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 3097 positions from the play
+slot 001: PRODUCT T-8120N; SURVEY 83 BUILD 75805fbde542; rows to END REPORT: 43; last rows: CD RL ST|1|CD E OW ER WT BAD ST SRC|30 0 0 0 0 1|
+      the drive at the save: playing, first track 4, repeat byte 0F, generation byte 03; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 4585 positions from the play
+slot 002: PRODUCT T17703N; SURVEY 83 BUILD 75805fbde542; rows to END REPORT: 43; last rows: CD RL ST|1|CD E OW ER WT BAD ST SRC|26 0 0 0 0 1|
+      the drive at the save: playing, first track 12, repeat byte 0F, generation byte 02; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 3 positions from the play
+slot 003: PRODUCT 17706D-50; SURVEY 83 BUILD 75805fbde542; rows to END REPORT: 43; last rows: CD RL ST|1|CD E OW ER WT BAD ST SRC|0 0 0 0 0 1|
+      the drive at the save: playing, first track 5, repeat byte 00, generation byte 06; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 124 positions from the play
+the code (base tree): the report is written by report() -> toy_suite_save_report() (vmu_native_passive.c:1841); the held-button
+gesture reaches it through toy_suite_finish_gesture() (vmu_native_passive.c:1211, called at :2840 and :3100, the worker's controller
+hook), which ends in fail(0x4F). Under A1 a family 7 game has neither exit entry patched and the worker witnesses no exit
+word (A1's delivery record; its check 8: family 7 witnesses nothing), so no exit of a family 7 game reaches report(); a
+function 1 exit takes the resident's RET page (A1's independent read, note 3).

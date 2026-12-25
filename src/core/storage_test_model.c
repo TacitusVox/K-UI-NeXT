@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/storage_test.h"
+#include "kui/storage.h"
 #include <string.h>
 
 void kui_storage_test_defaults(struct kui_storage_test_request *request) {
@@ -39,6 +40,15 @@ const char *kui_storage_test_outcome_name(unsigned outcome) {
         case KUI_STORAGE_TEST_PASSED: return "Passed";
         case KUI_STORAGE_TEST_STOPPED: return "Stopped";
         case KUI_STORAGE_TEST_FAILED: return "Failed";
+        default: return "Unknown";
+    }
+}
+
+const char *kui_storage_test_driver_name(const struct kui_storage_test_metadata *metadata) {
+    switch(metadata->transport) {
+        case KUI_STORAGE_SCIF: return "SCIF";
+        case KUI_STORAGE_SCI: return metadata->sci2 ? "SCI2" : "SCI";
+        case KUI_STORAGE_IDE: return "IDE";
         default: return "Unknown";
     }
 }

@@ -1,0 +1,7 @@
+T2201M     V1.002, 1194948 bytes, CRC-32 2A88BA17: VGA row none, TV 60 Hz row none, low-area row none, sound-channel row none, memory-fit row none
+T41301N    V1.000, 1709892 bytes, CRC-32 84379C0C: VGA row none, TV 60 Hz row none, low-area row none, sound-channel row none, memory-fit row yes
+byte 114887: A0 -> 00
+the word at 8C124884: A0000000 -> 00000000; bytes changed: 1
+found by identity, checked, applied, nothing else changed: ok
+T2204M     V1.004, 1650382 bytes, CRC-32 0C19FAEA: VGA row none, TV 60 Hz row none, low-area row none, sound-channel row none, memory-fit row none
+T38802M    V1.000, 1725088 bytes, CRC-32 461136BD: VGA row none, TV 60 Hz row none, low-area row none, sound-channel row none, memory-fit row none

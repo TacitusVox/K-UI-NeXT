@@ -1,0 +1,84 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+entry 8c010000 jumps at 8c01001a to 8c804ea0 (the code)
+the code jumps at 8c804ea0 to 8c804eac (crt0)
+crt0 8c804eac..8c804f3e loads 11 region words:
+  word at 8c091830 = 8c060000
+  word at 8c091838 = 8c0a0560
+  word at 8c091844 = 8c0a0560
+  word at 8c091848 = 8c0af200
+  word at 8c091854 = 8c7cc560
+  word at 8c0a0560 = 8c010000
+  word at 8c0a0570 = 8c0a22e0
+  word at 8c0a0578 = 8c0af200
+  word at 8c0a0584 = 8c0af200
+  word at 8c0a0588 = 8c7cc560
+  word at 8c0a0594 = 8c804ea0
+  8c010000..8c060000: 327680 bytes in the file, 327624 non-zero
+  8c060000..8c0a0560: 263520 bytes in the file, 144099 non-zero
+  8c0a0560..8c0a22e0: 7552 bytes in the file, 5363 non-zero
+  8c0a22e0..8c0af200: 53024 bytes in the file, 33205 non-zero
+  8c0af200..8c7cc560: 7459680 bytes in the file, 128 non-zero
+  8c7cc560..8c804ea0: 231744 bytes in the file, 196 non-zero
+######## 1231-T1204M-STAR-GLADIATOR-2
+entry 8c010000 jumps at 8c01001a to 8c804ea0 (the code)
+the code jumps at 8c804ea0 to 8c804eac (crt0)
+crt0 8c804eac..8c804f3e loads 11 region words:
+  word at 8c091860 = 8c060000
+  word at 8c091868 = 8c0a05a0
+  word at 8c091874 = 8c0a05a0
+  word at 8c091878 = 8c0af240
+  word at 8c091884 = 8c7cc560
+  word at 8c0a05a0 = 8c010000
+  word at 8c0a05b0 = 8c0a2320
+  word at 8c0a05b8 = 8c0af240
+  word at 8c0a05c4 = 8c0af240
+  word at 8c0a05c8 = 8c7cc560
+  word at 8c0a05d4 = 8c804ea0
+  8c010000..8c060000: 327680 bytes in the file, 327624 non-zero
+  8c060000..8c0a05a0: 263584 bytes in the file, 144127 non-zero
+  8c0a05a0..8c0a2320: 7552 bytes in the file, 5367 non-zero
+  8c0a2320..8c0af240: 53024 bytes in the file, 33213 non-zero
+  8c0af240..8c7cc560: 7459616 bytes in the file, 128 non-zero
+  8c7cc560..8c804ea0: 231744 bytes in the file, 196 non-zero
+######## 890-T7005D-50-PLASMA-SWORD
+entry 8c010000 jumps at 8c01001a to 8c805560 (the code)
+the code jumps at 8c805560 to 8c80556c (crt0)
+crt0 8c80556c..8c8055fe loads 11 region words:
+  word at 8c0918a0 = 8c060000
+  word at 8c0918a8 = 8c0a0680
+  word at 8c0918b4 = 8c0a0680
+  word at 8c0918b8 = 8c0af320
+  word at 8c0918c4 = 8c7ccc20
+  word at 8c0a0680 = 8c010000
+  word at 8c0a0690 = 8c0a2400
+  word at 8c0a0698 = 8c0af320
+  word at 8c0a06a4 = 8c0af320
+  word at 8c0a06a8 = 8c7ccc20
+  word at 8c0a06b4 = 8c805560
+  8c010000..8c060000: 327680 bytes in the file, 327624 non-zero
+  8c060000..8c0a0680: 263808 bytes in the file, 144294 non-zero
+  8c0a0680..8c0a2400: 7552 bytes in the file, 5364 non-zero
+  8c0a2400..8c0af320: 53024 bytes in the file, 33196 non-zero
+  8c0af320..8c7ccc20: 7461120 bytes in the file, 116 non-zero
+  8c7ccc20..8c805560: 231744 bytes in the file, 196 non-zero
+######## 891-T1207N-PLASMA-SWORD
+entry 8c010000 jumps at 8c01001a to 8c804e80 (the code)
+the code jumps at 8c804e80 to 8c804e8c (crt0)
+crt0 8c804e8c..8c804f1e loads 11 region words:
+  word at 8c091860 = 8c060000
+  word at 8c091868 = 8c0a0680
+  word at 8c091874 = 8c0a0680
+  word at 8c091878 = 8c0af320
+  word at 8c091884 = 8c7cc540
+  word at 8c0a0680 = 8c010000
+  word at 8c0a0690 = 8c0a2400
+  word at 8c0a0698 = 8c0af320
+  word at 8c0a06a4 = 8c0af320
+  word at 8c0a06a8 = 8c7cc540
+  word at 8c0a06b4 = 8c804e80
+  8c010000..8c060000: 327680 bytes in the file, 327624 non-zero
+  8c060000..8c0a0680: 263808 bytes in the file, 143275 non-zero
+  8c0a0680..8c0a2400: 7552 bytes in the file, 5365 non-zero
+  8c0a2400..8c0af320: 53024 bytes in the file, 33233 non-zero
+  8c0af320..8c7cc540: 7459360 bytes in the file, 128 non-zero
+  8c7cc540..8c804e80: 231744 bytes in the file, 196 non-zero

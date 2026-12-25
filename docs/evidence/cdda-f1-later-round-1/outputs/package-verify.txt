@@ -1,0 +1,35 @@
+package: KUI-CD-Music-f1tail1-14DEC2026-0328-CST-e3690f642191-005d600b1889.zip
+sha256: a470b24aacfd09b1295d79be28a9ab85cda5a033e885ee60f53918968d809599  bytes: 11923395
+Archive:<scratch>/pkg/KUI-CD-Music-f1tail1-14DEC2026-0328-CST-e3690f642191-005d600b1889.zip
+Length      Date    Time    Name
+---------- -----   ----
+  10240  2026-12-14 03:28   README.txt
+   6892  2026-12-14 03:28   INVENTORY.json
+3896756  2026-12-14 03:28   KUI/boot.kui
+3896756  2026-12-14 03:28   KUI/runtime.kui
+ 369500  2026-12-14 03:28   KUI/apps/games/retail-native-cdda.kui
+ 154112  2026-12-14 03:28   KUI/SURVEY/STREAM.TXT
+3896312  2026-12-14 03:28   CONTROL/KUI/boot.kui
+3896312  2026-12-14 03:28   CONTROL/KUI/runtime.kui
+ 368584  2026-12-14 03:28   CONTROL/KUI/apps/games/retail-native-cdda.kui
+    800  2026-12-14 03:28   SHA256SUMS.txt
+                   -------
+                    10 files
+== sha256sum -c SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+rc=0
+KUI/boot.kui = KUI/runtime.kui
+CONTROL boot = runtime
+KUI/runtime.kui: {"format":1,"build":"e3690f642191","payload_bytes":3896692,"memory_bytes":8264452,"crc32":"01f791b1"}
+KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"005d600b1889","payload_bytes":369436,"memory_bytes":369436,"crc32":"c5d54454"}
+CONTROL/KUI/runtime.kui: {"format":1,"build":"fb41effd8238","payload_bytes":3896248,"memory_bytes":8264004,"crc32":"6e9593c4"}
+CONTROL/KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"36dda6dc085a","payload_bytes":368520,"memory_bytes":368520,"crc32":"e09eb6b7"}
+kup/bank/selection files: 0

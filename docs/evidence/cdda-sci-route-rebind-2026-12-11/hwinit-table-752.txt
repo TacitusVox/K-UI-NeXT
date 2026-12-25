@@ -1,0 +1,6 @@
+table at 8c151cb0: 84 pairs, ending at 8c151f50
+  system bus controller: 84 (a05f6800 to a05f7c80)
+  processor registers (FF000000 and above): 0
+  elsewhere: 0
+word at 8c151cac: 00000000
+word at 8c154fa8: 00000000

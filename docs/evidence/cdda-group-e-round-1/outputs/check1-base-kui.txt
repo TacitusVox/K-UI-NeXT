@@ -1,0 +1,11 @@
+# check 1: the base K-UI rebuilt from Main 187cea66 (worktree) with BUILD_ID=67db511b7a9d KUI_CLEAN_HEAD=67db511b7a9d
+runtime.kui SHA-256 5e2c30e7a9afe6aeaccc722d78ba40de417cffc30979f7f49e268764326606be, 4011356 bytes
+{
+  "format": 1,
+  "build": "67db511b7a9d",
+  "payload_bytes": 4011292,
+  "memory_bytes": 8028580,
+  "crc32": "743c86ab"
+}
+boot.kui = runtime.kui
+recorded: installed 67db511b7a9d payload CRC32 C351A138; rebuilt: see crc32 above (no match: no CONTROL pair)

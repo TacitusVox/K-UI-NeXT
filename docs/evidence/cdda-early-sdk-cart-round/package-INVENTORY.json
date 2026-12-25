@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Early-SDK-CART-12DEC2026-2129-CST-8f3c7caca525.zip",
+  "prepared": "2026-12-12 21:29 CST (America/Chicago)",
+  "round": "CD music: early SDK CART fix, syInt 1.05's install routine with the nesting handler (docs/cdda-early-sdk-cart-spec.md); a new CD music reader only (docs/cdda-early-sdk-cart-delivery.md)",
+  "source_commit": "8f3c7caca5251bce9a90100c39fd212a44d74c67",
+  "source_commits": "8f3c7cac (the stage change and its host test), 77142457 (the reader-inputs record), c650dd86 (build evidence)",
+  "packaged_at": "b1065897d7f5825f4e8da88e1e42531f7cdcea14",
+  "decisions": "the owner: 'Yes, package it on Opus medium'",
+  "gui": {
+    "build": "daa1ec0316e1",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has c0f17b54: PASS (gui-lines.txt); K-UI daa1ec0316e1's production admission of this exact file (make test-games-native-cdda-route) and runtime_package verify: PASS (outputs/check6-admission.txt)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 366372,
+      "sha256": "8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d",
+      "runtime": {
+        "format": 1,
+        "build": "8f3c7caca525",
+        "payload_bytes": 366308,
+        "memory_bytes": 366308,
+        "crc32": "50288d09"
+      },
+      "status": "replaced: the CD music reader 8f3c7caca525. Against 2e92c839c1aa: under KUI_NATIVE_SCI_EARLY_LOOP, with the loop initializer, the stage's early_nesting_common() takes syInt 1.05's install routine (its own fingerprint and nine role loads) in place of the reviewed one, so CART Flag to Flag (U) and Super Speed Racing (J) pass the table check with the nesting handler. Stage only: +252 bytes, stage end 8CED5AE8; worker byte-identical apart from the label, 3,940 free to its stack. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "label 8f3c7caca525 (source 8f3c7caca5251bce9a90100c39fd212a44d74c67), built in a clean worktree at that commit by docs/evidence/cdda-early-sdk-cart-round/build.sh new: round 1's recipe (the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1); packaged as retail-native-cdda.kui. The reader-inputs commit 77142457 changes no build input"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "61ee51247e05aaf429e5e3894c875c20ffaba6cbba433afa178fc5422e9f0dbb",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID D78737637878C88594BF7413328DD1C8; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 366120,
+      "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+      "runtime": {
+        "format": 1,
+        "build": "2e92c839c1aa",
+        "payload_bytes": 366056,
+        "memory_bytes": 366056,
+        "crc32": "0afe03d3"
+      },
+      "status": "only to go back: the accepted CD music reader 2e92c839c1aa on the owner's card today, its exact delivered bytes (docs/evidence/cdda-early-sdk-round-1)"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI daa1ec0316e1 (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build daa1ec0316e1",
+  "report_file": {
+    "id": "D78737637878C88594BF7413328DD1C8",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

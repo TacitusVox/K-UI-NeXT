@@ -1,0 +1,395 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  routines that load the handle table 8c4c9a50: sound initializer 8c0504f0, direct 8c050678, flush 8c050768, fade 8c05086a
+    they are the initializer, direct, flush and fade: yes
+    queue 8c0505c2: 196 calls (jmp 4, jsr 192); the one-pass sweep sees 192 of them
+      its address is in the program 114 times, each the literal of a load: yes
+    direct 8c050678: 35 calls (jsr 35); the one-pass sweep sees 35 of them
+      its address is in the program 22 times, each the literal of a load: yes
+      r5 = 2: 30
+          8c01d53a 8c03ed9e 8c03ede4 8c03ee2a 8c03ee64 8c03eebe 8c03eef2 8c03ef26 8c03efb0 8c03f006
+          8c03f022 8c03f21c 8c03f47e 8c03f4bc 8c040630 8c040876 8c041018 8c041260 8c04128e 8c04503a
+          8c045af6 8c047926 8c048514 8c04bd6a 8c04c448 8c04c470 8c04d490 8c04d9f6 8c04db6e 8c04fd62
+      r5 = byte(x@8c03030e): 1
+          8c030326
+      r5 = byte(x@8c030ebc): 1
+          8c030f3c
+      r5 = byte(x@8c030edc) | byte(x@8c030ee2): 1
+          8c030eea
+      r5 = byte(x@8c031666): 1
+          8c03167e
+      r5 = byte(x@8c0318f4): 1
+          8c03190a
+      every channel is the constant 0, 1 or 2, or an unsigned byte: yes
+    flush 8c050768: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    fade 8c05086a: 2 calls (bsr 2); the one-pass sweep sees 2 of them
+      its address is in the program 0 times, each the literal of a load: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  routines that load the handle table 8c4cace8: sound initializer 8c051584, direct 8c05170c, flush 8c0517fc, fade 8c0518fe
+    they are the initializer, direct, flush and fade: yes
+    queue 8c051656: 203 calls (jmp 4, jsr 199); the one-pass sweep sees 199 of them
+      its address is in the program 116 times, each the literal of a load: yes
+    direct 8c05170c: 35 calls (jsr 35); the one-pass sweep sees 35 of them
+      its address is in the program 22 times, each the literal of a load: yes
+      r5 = 2: 30
+          8c01e5ce 8c03fe32 8c03fe78 8c03febe 8c03fef8 8c03ff52 8c03ff86 8c03ffba 8c040044 8c04009a
+          8c0400b6 8c0402b0 8c040512 8c040550 8c0416c4 8c04190a 8c0420ac 8c0422f4 8c042322 8c0460ce
+          8c046b8a 8c0489ba 8c0495a8 8c04cdfe 8c04d4dc 8c04d504 8c04e524 8c04ea8a 8c04ec02 8c050df6
+      r5 = byte(x@8c0313a2): 1
+          8c0313ba
+      r5 = byte(x@8c031f50): 1
+          8c031fd0
+      r5 = byte(x@8c031f70) | byte(x@8c031f76): 1
+          8c031f7e
+      r5 = byte(x@8c0326fa): 1
+          8c032712
+      r5 = byte(x@8c032988): 1
+          8c03299e
+      every channel is the constant 0, 1 or 2, or an unsigned byte: yes
+    flush 8c0517fc: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    fade 8c0518fe: 2 calls (bsr 2); the one-pass sweep sees 2 of them
+      its address is in the program 0 times, each the literal of a load: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  routines that load the handle table 8c4cacec: sound initializer 8c0513c4, direct 8c05154c, flush 8c05163c, fade 8c05173e
+    they are the initializer, direct, flush and fade: yes
+    queue 8c051496: 195 calls (jmp 4, jsr 191); the one-pass sweep sees 191 of them
+      its address is in the program 115 times, each the literal of a load: yes
+    direct 8c05154c: 35 calls (jsr 35); the one-pass sweep sees 35 of them
+      its address is in the program 22 times, each the literal of a load: yes
+      r5 = 2: 30
+          8c01e3f2 8c03fc72 8c03fcb8 8c03fcfe 8c03fd38 8c03fd92 8c03fdc6 8c03fdfa 8c03fe84 8c03feda
+          8c03fef6 8c0400f0 8c040352 8c040390 8c041504 8c04174a 8c041eec 8c042134 8c042162 8c045f0e
+          8c0469ca 8c0487fa 8c0493e8 8c04cc3e 8c04d31c 8c04d344 8c04e364 8c04e8ca 8c04ea42 8c050c36
+      r5 = byte(x@8c0311e2): 1
+          8c0311fa
+      r5 = byte(x@8c031d90): 1
+          8c031e10
+      r5 = byte(x@8c031db0) | byte(x@8c031db6): 1
+          8c031dbe
+      r5 = byte(x@8c03253a): 1
+          8c032552
+      r5 = byte(x@8c0327c8): 1
+          8c0327de
+      every channel is the constant 0, 1 or 2, or an unsigned byte: yes
+    flush 8c05163c: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    fade 8c05173e: 2 calls (bsr 2); the one-pass sweep sees 2 of them
+      its address is in the program 0 times, each the literal of a load: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  routines that load the handle table 8c1db98c: 8c013e76 8c013f04 8c013f70 8c013f92 8c013fa6 8c013fd0 8c014002
+    they are the seven programs.py names: yes
+    sound-init 8c013e76: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    play 8c013f04: 80 calls (bsr 1, jsr 79); the one-pass sweep sees 67 of them
+      its address is in the program 37 times, each the literal of a load: yes
+      r4 = 0: 64
+          8c01141e 8c011eac 8c011ed6 8c011fe8 8c0145ec 8c014b02 8c014cb4 8c015106 8c015c86 8c015d70
+          8c015e1a 8c015e84 8c015fb4 8c016082 8c016126 8c016182 8c016df8 8c016ed2 8c017014 8c017084
+          8c01854c 8c018572 8c018e8e 8c0191b0 8c019270 8c019338 8c0193aa 8c019df0 8c019eae 8c019f6c
+          8c019fd6 8c01a060 8c01a0ce 8c01a15c 8c01a1ca 8c01a25c 8c01a2be 8c01a33c 8c01a39e 8c01a418
+          8c01a474 8c01b976 8c01ba02 8c01ba2e 8c01bb82 8c01bbac 8c01dfda 8c01e006 8c01e0ae 8c01e244
+          8c01e25e 8c01e278 8c01e29e 8c01e32c 8c01e358 8c01edb0 8c01eec0 8c01ef48 8c01f616 8c01f69e
+          8c01fed8 8c020236 8c023152 8c023428
+      r4 = 1: 1
+          8c0192f0
+      r4 = 3: 6
+          8c02819c 8c028392 8c0285e0 8c028688 8c0287e4 8c0288f4
+      r4 = 4: 1
+          8c0289b6
+      r4 = 5: 1
+          8c02ac1a
+      r4 = 8: 1
+          8c02ab76
+      r4 = 9: 1
+          8c02aba4
+      r4 = a: 2
+          8c0244e0 8c02452a
+      r4 = 0 | 1 | 2 | 3 | 4 | 5 | loop@8c014086: 1
+          8c014080
+      r4 = byte(x@8c027bf8)+1: 1
+          8c027bfc
+      r4 = byte(x@8c027c14)+1: 1
+          8c027c1e
+    status 8c013f70: 0 calls (none); the one-pass sweep sees 0 of them
+      its address is in the program 0 times, each the literal of a load: yes
+    stop 8c013f92: 0 calls (none); the one-pass sweep sees 0 of them
+      its address is in the program 0 times, each the literal of a load: yes
+    stop-all 8c013fa6: 2 calls (jsr 2); the one-pass sweep sees 2 of them
+      its address is in the program 2 times, each the literal of a load: yes
+    volume 8c013fd0: 0 calls (none); the one-pass sweep sees 0 of them
+      its address is in the program 0 times, each the literal of a load: yes
+    pitch 8c014002: 0 calls (none); the one-pass sweep sees 0 of them
+      its address is in the program 0 times, each the literal of a load: yes
+  highest port where it is a constant on every path: 10
+  calls where it is not: 8c014080 8c027bfc 8c027c1e
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  routines that load the handle table 8c250e14: 8c020b9a 8c020c28 8c020c92 8c020cb4 8c020cc8 8c020cf2 8c020d24
+    they are the seven programs.py names: yes
+    sound-init 8c020b9a: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    play 8c020c28: 69 calls (jsr 69); the one-pass sweep sees 66 of them
+      its address is in the program 35 times, each the literal of a load: yes
+      r4 = 0: 60
+          8c0112d6 8c0127f6 8c01281c 8c012a26 8c014608 8c01463e 8c01466e 8c014972 8c0149ea 8c014d06
+          8c014d7a 8c0159c4 8c015ac6 8c015aec 8c015bf2 8c015c40 8c015d26 8c01607c 8c0160a4 8c017402
+          8c017416 8c01854a 8c01857c 8c018826 8c01884a 8c01aeae 8c01bd6a 8c01c680 8c01c6b6 8c01c746
+          8c01c782 8c0201c2 8c0205c8 8c0205f0 8c0214a8 8c0218fc 8c02192a 8c02199c 8c0219b8 8c021ce8
+          8c021d48 8c021e1a 8c021ec4 8c0224d6 8c022528 8c0225a8 8c0225c0 8c022aa6 8c022bca 8c0231da
+          8c0231fa 8c0238d2 8c02398c 8c023ddc 8c023f30 8c02415e 8c02463e 8c024750 8c024dd6 8c024ef2
+      r4 = 1: 5
+          8c01affa 8c01b0be 8c01b390 8c01b3ca 8c0210d0
+      r4 = 2: 1
+          8c01b0e0
+      r4 = 7: 1
+          8c01bfce
+      r4 = 7 | word(byte(x@8c025952)): 1
+          8c025972
+      r4 = x@8c01b262: 1
+          8c01b260
+    status 8c020c92: 7 calls (jsr 7); the one-pass sweep sees 7 of them
+      its address is in the program 6 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c01afe0 8c01b0a4 8c01b376 8c0210b8
+      r4 = 2: 1
+          8c01b0c6
+      r4 = 7: 1
+          8c01bfb6
+      r4 = 3 | 4 | 5 | 6 | 7 | 8 | 9 | loop@8c01b27a: 1
+          8c01b220
+    stop 8c020cb4: 4 calls (jsr 4); the one-pass sweep sees 4 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 0: 1
+          8c015c6a
+      r4 = 1: 1
+          8c01c80e
+      r4 = 2: 1
+          8c01b3b4
+      r4 = 7: 1
+          8c01bfee
+    stop-all 8c020cc8: 14 calls (jsr 14); the one-pass sweep sees 14 of them
+      its address is in the program 12 times, each the literal of a load: yes
+    volume 8c020cf2: 6 calls (jsr 6); the one-pass sweep sees 6 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c010c3a 8c01b00c 8c01b0fc 8c01b3a2
+      r4 = 2: 2
+          8c010c46 8c01b112
+    pitch 8c020d24: 3 calls (jsr 3); the one-pass sweep sees 3 of them
+      its address is in the program 2 times, each the literal of a load: yes
+      r4 = 1: 1
+          8c01b128
+      r4 = 2: 1
+          8c01b130
+      r4 = x@8c02598e: 1
+          8c02598c
+  highest port where it is a constant on every path: 7
+  calls where it is not: 8c01b220 8c01b260 8c025972 8c02598c
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  routines that load the handle table 8c236cd4: 8c02063e 8c0206cc 8c020736 8c020758 8c02076c 8c020796 8c0207c8
+    they are the seven programs.py names: yes
+    sound-init 8c02063e: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    play 8c0206cc: 69 calls (jsr 69); the one-pass sweep sees 66 of them
+      its address is in the program 36 times, each the literal of a load: yes
+      r4 = 0: 60
+          8c010c62 8c01204a 8c012070 8c01225a 8c013eb4 8c013eea 8c013f1a 8c01421e 8c014296 8c0145b2
+          8c014626 8c015278 8c01537a 8c0153a0 8c0154a6 8c0154f4 8c0155da 8c015924 8c01594c 8c016c9e
+          8c016cb2 8c017dce 8c017e00 8c0180aa 8c0180ce 8c01a976 8c01b82a 8c01c154 8c01c18a 8c01c21a
+          8c01c256 8c01fc82 8c020078 8c0200a0 8c020f14 8c021350 8c02137e 8c0213f0 8c02140c 8c0216a4
+          8c0216ea 8c0217ba 8c02181e 8c021e32 8c021e84 8c021f04 8c021f1c 8c022402 8c022526 8c022b90
+          8c022bc4 8c0232a6 8c023360 8c0237ac 8c023900 8c023b18 8c023ff2 8c024104 8c024790 8c0248ac
+      r4 = 1: 5
+          8c01aac2 8c01ab86 8c01ae58 8c01ae92 8c020b74
+      r4 = 2: 1
+          8c01aba8
+      r4 = 7: 1
+          8c01ba9c
+      r4 = 7 | word(byte(x@8c02530e)): 1
+          8c02532e
+      r4 = x@8c01ad2a: 1
+          8c01ad28
+    status 8c020736: 7 calls (jsr 7); the one-pass sweep sees 7 of them
+      its address is in the program 6 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c01aaa8 8c01ab6c 8c01ae3e 8c020b5c
+      r4 = 2: 1
+          8c01ab8e
+      r4 = 7: 1
+          8c01ba84
+      r4 = 3 | 4 | 5 | 6 | 7 | 8 | 9 | loop@8c01ad42: 1
+          8c01ace8
+    stop 8c020758: 4 calls (jsr 4); the one-pass sweep sees 4 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 0: 1
+          8c01551e
+      r4 = 1: 1
+          8c01c2e2
+      r4 = 2: 1
+          8c01ae7c
+      r4 = 7: 1
+          8c01bac2
+    stop-all 8c02076c: 14 calls (jsr 14); the one-pass sweep sees 14 of them
+      its address is in the program 13 times, each the literal of a load: yes
+    volume 8c020796: 6 calls (jsr 6); the one-pass sweep sees 6 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c0105ba 8c01aad4 8c01abc4 8c01ae6a
+      r4 = 2: 2
+          8c0105c6 8c01abda
+    pitch 8c0207c8: 3 calls (jsr 3); the one-pass sweep sees 3 of them
+      its address is in the program 2 times, each the literal of a load: yes
+      r4 = 1: 1
+          8c01abf0
+      r4 = 2: 1
+          8c01abf8
+      r4 = x@8c02534a: 1
+          8c025348
+  highest port where it is a constant on every path: 7
+  calls where it is not: 8c01ace8 8c01ad28 8c02532e 8c025348
+== 606 Jet Coaster Dream (J) T40902M
+program 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65, 1035136 bytes
+  routines that load the handle table 8c226730: 8c01ff86 8c01fff8 8c020062 8c020084 8c020098 8c0200c2 8c0200f4
+    they are the seven programs.py names: yes
+    sound-init 8c01ff86: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    play 8c01fff8: 68 calls (jsr 68); the one-pass sweep sees 65 of them
+      its address is in the program 34 times, each the literal of a load: yes
+      r4 = 0: 59
+          8c010bfa 8c011d82 8c011da8 8c011eec 8c013aa4 8c013ada 8c013b0a 8c013e0e 8c013e7c 8c014142
+          8c0141f6 8c014dd8 8c014edc 8c014f00 8c015002 8c015054 8c015142 8c01541e 8c015444 8c01678a
+          8c01679e 8c0178b6 8c0178e6 8c017b92 8c017bb4 8c01a1a6 8c01b05e 8c01b996 8c01b9cc 8c01ba86
+          8c01bac4 8c01f56a 8c01f9e2 8c01fa04 8c020944 8c020d90 8c020dbe 8c020e30 8c020e4c 8c021052
+          8c021096 8c0210ee 8c021728 8c02177a 8c0217f8 8c021810 8c021cf6 8c021e1a 8c02241e 8c02243e
+          8c0228b2 8c02296c 8c022db8 8c022f0c 8c023118 8c0235ee 8c023876 8c023d48 8c023dda
+      r4 = 1: 5
+          8c01a2f6 8c01a3ba 8c01a68c 8c01a6c6 8c020620
+      r4 = 2: 1
+          8c01a3dc
+      r4 = 7: 1
+          8c01b2c2
+      r4 = 7 | word(byte(x@8c024822)): 1
+          8c024842
+      r4 = x@8c01a55e: 1
+          8c01a55c
+    status 8c020062: 7 calls (jsr 7); the one-pass sweep sees 7 of them
+      its address is in the program 6 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c01a2dc 8c01a3a0 8c01a672 8c020608
+      r4 = 2: 1
+          8c01a3c2
+      r4 = 7: 1
+          8c01b2aa
+      r4 = 3 | 4 | 5 | 6 | 7 | 8 | 9 | loop@8c01a576: 1
+          8c01a51c
+    stop 8c020084: 4 calls (jsr 4); the one-pass sweep sees 4 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 0: 1
+          8c01506c
+      r4 = 1: 1
+          8c01bbc6
+      r4 = 2: 1
+          8c01a6b0
+      r4 = 7: 1
+          8c01b2e2
+    stop-all 8c020098: 13 calls (jsr 13); the one-pass sweep sees 13 of them
+      its address is in the program 12 times, each the literal of a load: yes
+    volume 8c0200c2: 6 calls (jsr 6); the one-pass sweep sees 6 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c010596 8c01a308 8c01a3f8 8c01a69e
+      r4 = 2: 2
+          8c0105a2 8c01a40e
+    pitch 8c0200f4: 3 calls (jsr 3); the one-pass sweep sees 3 of them
+      its address is in the program 2 times, each the literal of a load: yes
+      r4 = 1: 1
+          8c01a424
+      r4 = 2: 1
+          8c01a42c
+      r4 = x@8c02485e: 1
+          8c02485c
+  highest port where it is a constant on every path: 7
+  calls where it is not: 8c01a51c 8c01a55c 8c024842 8c02485c
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  routines that load the handle table 8c3bd844: 8c026836 8c0268c4 8c02692e 8c026950 8c026964 8c02698e 8c0269c0
+    they are the seven programs.py names: yes
+    sound-init 8c026836: 1 calls (jsr 1); the one-pass sweep sees 1 of them
+      its address is in the program 1 times, each the literal of a load: yes
+    play 8c0268c4: 135 calls (jsr 135); the one-pass sweep sees 129 of them
+      its address is in the program 58 times, each the literal of a load: yes
+      r4 = 0: 123
+          8c010e22 8c01205e 8c01208a 8c0121e2 8c012340 8c012370 8c01349e 8c013676 8c01372e 8c013856
+          8c013884 8c013ac0 8c013da8 8c013e7c 8c013e92 8c0140f0 8c014116 8c014224 8c014256 8c014296
+          8c01439c 8c01478e 8c0147b4 8c0157ee 8c015808 8c01582e 8c0171ac 8c0171f2 8c017290 8c0172f8
+          8c017574 8c0175fc 8c01769e 8c017a08 8c017a66 8c018386 8c018444 8c01845c 8c018480 8c01849c
+          8c0184e4 8c01850a 8c0185ae 8c018694 8c0186ce 8c0186e8 8c01871a 8c018742 8c01876a 8c019102
+          8c019148 8c0191d4 8c01920a 8c0192fc 8c019364 8c01a0fc 8c01a146 8c01a190 8c01a22a 8c01a4fc
+          8c01ad46 8c01cab2 8c01cade 8c01cb04 8c01cb64 8c01ed80 8c0200e8 8c020730 8c02075e 8c022fda
+          8c023010 8c023aa8 8c023af8 8c023b22 8c023b3e 8c025e16 8c025ee0 8c025f08 8c025f36 8c025f80
+          8c025f9a 8c025fce 8c026018 8c02604a 8c0263ca 8c026f84 8c0271aa 8c027250 8c027286 8c027300
+          8c027356 8c0277bc 8c0277f2 8c027dda 8c027e2e 8c027eda 8c0280d2 8c02815a 8c028754 8c0288dc
+          8c028bf6 8c029304 8c029328 8c02983e 8c029866 8c0298de 8c029a20 8c029a38 8c029a50 8c029a68
+          8c029a90 8c029ab0 8c02af20 8c02af5e 8c02afe2 8c02b018 8c02b056 8c02b7c8 8c02ba0a 8c02ba76
+          8c02c522 8c02c560 8c02d4ec
+      r4 = 1: 5
+          8c01f85e 8c01f91c 8c01fda0 8c01fef6 8c01ff32
+      r4 = 2: 1
+          8c01fdc4
+      r4 = 3: 1
+          8c024dc6
+      r4 = 5: 1
+          8c017170
+      r4 = 7: 1
+          8c02488e
+      r4 = 7 | word(byte(x@8c02db96)): 1
+          8c02dbb6
+      r4 = a | b | c | d | e | f | 10 | loop@8c01fd40: 1
+          8c01fd34
+      r4 = x@8c023ee0+50: 1
+          8c023eea
+    status 8c02692e: 7 calls (jsr 7); the one-pass sweep sees 7 of them
+      its address is in the program 5 times, each the literal of a load: yes
+      r4 = 1: 3
+          8c01f8fe 8c01fd84 8c01feda
+      r4 = 2: 1
+          8c01fda8
+      r4 = 5: 1
+          8c01715a
+      r4 = 7: 1
+          8c024876
+      r4 = a | b | c | d | e | f | 10 | loop@8c01fd42: 1
+          8c01fcea
+    stop 8c026950: 3 calls (jsr 3); the one-pass sweep sees 3 of them
+      its address is in the program 3 times, each the literal of a load: yes
+      r4 = 1: 1
+          8c0207ec
+      r4 = 2: 1
+          8c01ff1a
+      r4 = 7: 1
+          8c0248be
+    stop-all 8c026964: 25 calls (jsr 25); the one-pass sweep sees 24 of them
+      its address is in the program 16 times, each the literal of a load: yes
+    volume 8c02698e: 6 calls (jsr 6); the one-pass sweep sees 6 of them
+      its address is in the program 4 times, each the literal of a load: yes
+      r4 = 1: 4
+          8c010566 8c01f930 8c01fddc 8c01ff08
+      r4 = 2: 2
+          8c010572 8c01fdee
+    pitch 8c0269c0: 3 calls (jmp 1, jsr 2); the one-pass sweep sees 3 of them
+      its address is in the program 2 times, each the literal of a load: yes
+      r4 = 1: 1
+          8c01fe06
+      r4 = 2: 1
+          8c01fe1a
+      r4 = x@8c02dbd2: 1
+          8c02dbd0
+  highest port where it is a constant on every path: 7
+  calls where it is not: 8c01fcea 8c01fd34 8c023eea 8c02dbb6 8c02dbd0
+8 of 8 scanned as expected

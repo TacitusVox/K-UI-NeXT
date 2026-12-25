@@ -1,0 +1,9 @@
+/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/ports-console/STREAM.TXT: ID D16B471AA63775C55D62B05EF572E16B, 8 of 100 slots used
+slot 000: report saved: T15128N COASTER WORKS (build 87b0cf7e4123; source 1; tracks 17, CD music tracks 13); cleared 8C10B240-8CE00000 in 11 VB
+slot 001: report saved: T41201M JETCOASTER DREAM2 (build 87b0cf7e4123; source 1; tracks 46, CD music tracks 42); cleared 8C21FEE0-8CE00000 in 10 VB
+slot 002: report saved: T41202M BOKU NO TENNIS JINSEI (build 87b0cf7e4123; source 1; tracks 26, CD music tracks 22); cleared 8C17C7C0-8CE00000 in 10 VB
+slot 003: report saved: T40217N BANGAI-O (build 87b0cf7e4123; source 1; tracks 37, CD music tracks 33); cleared 8C099BC0-8CE00000 in 11 VB
+slot 004: report saved: T7011D  50 BANGAI-O (build 87b0cf7e4123; source 1; tracks 37, CD music tracks 33); cleared 8C099BC0-8CE00000 in 11 VB
+slot 005: report saved: MK-5102050 TOY COMMANDER (build 87b0cf7e4123; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB
+slot 006: report saved: T-17713N POD SPEEDZONE (build 87b0cf7e4123; source 1; tracks 11, CD music tracks 7); cleared 8C1BD484-8CE00000 in 10 VB
+slot 007: report saved: MK-51049 CHUCHU ROCKET (build 87b0cf7e4123; source 1; tracks 19, CD music tracks 15); cleared 8C186160-8CE00000 in 10 VB

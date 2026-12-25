@@ -1,0 +1,22 @@
+== today's source
+183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM size 1633612 whole-file yes | layout yes rule 2 | SDK heap answer 1 | row yes
+  NO RECORD
+239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM size 2346028 whole-file yes | layout yes rule 2 | SDK heap answer 1 | row yes
+  arena 8CF77000-8CFBE000 | call 8C21E0CE literal 8C21E144 target 8C06B628 return 8C21E0D2
+  driver family 1 submit 8C06BC7C | exits by the rule pass, family 18, count 3, entries 8C040A7C 8C040AAC 8C040ADC | deferred start-up no
+  layout rx form 1 inputs 12 | raw buffers tx AC23ECE0 rx AC21F6C0 inputs from 0C238B48 to 0C23E4A8 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C074AF8 outside the arena
+== with the two-pool proof of island-half.patch
+183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM size 1633612 whole-file yes | layout yes rule 2 | SDK heap answer 1 | row yes
+  arena 8C1D9000-8C220000 | call 8C1701AE literal 8C170224 target 8C04C1E8 return 8C1701B2
+  driver family 1 submit 8C04C83C | exits by the rule pass with the two-pool proof, family 18, count 3, entries 8C02163C 8C02166C 8C02169C | deferred start-up no
+  layout rx form 1 inputs 12 | raw buffers tx AC190E00 rx AC1717E0 inputs from 0C18AC68 to 0C1905C8 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C0556B8 outside the arena
+239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM size 2346028 whole-file yes | layout yes rule 2 | SDK heap answer 1 | row yes
+  arena 8CF77000-8CFBE000 | call 8C21E0CE literal 8C21E144 target 8C06B628 return 8C21E0D2
+  driver family 1 submit 8C06BC7C | exits by the rule pass, family 18, count 3, entries 8C040A7C 8C040AAC 8C040ADC | deferred start-up no
+  layout rx form 1 inputs 12 | raw buffers tx AC23ECE0 rx AC21F6C0 inputs from 0C238B48 to 0C23E4A8 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C074AF8 outside the arena

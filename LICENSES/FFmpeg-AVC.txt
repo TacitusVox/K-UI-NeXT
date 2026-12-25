@@ -1,0 +1,31 @@
+K-UI preview decoder
+====================
+
+The optional preview decoder uses FFmpeg 7.1.4, copyright the FFmpeg
+developers. Its libavcodec and libavutil components use the GNU Lesser
+General Public License, version 2.1 or later. See FFmpeg-LGPL-2.1.txt,
+the upstream LICENSE.md and the copyright notices in the individual
+source files. K-UI's own code is licensed under GPL-3.0-only.
+
+Original FFmpeg source
+https://ffmpeg.org/releases/ffmpeg-7.1.4.tar.xz
+SHA-256 71f4aac3573ed9060489cb62526a6c7dda815ae10993789611acd7be9fa9fbf4
+
+The accompanying source package includes that release archive. The
+K-UI changes to FFmpeg are in config/media-avc/ffmpeg-7.1.4.patch,
+under the same LGPL-2.1-or-later terms. The changes were made on
+16 December 2026. They constrain decoding to 8-bit YUV 4:2:0 H.264 and
+floating-point AAC and MP3, reclaim unused picture motion data,
+remove film grain synthesis, reduce transform and
+dequantization tables, bound stack usage and remove unused option
+parsing and terminal logging. A fixed-width pointer type matches the
+Dreamcast C library.
+
+For rebuilding or relinking, apply the accompanying K-UI source changes
+and use tools/build_avc_libs.sh to prepare the two static libraries,
+then tools/link_avc_module.py to link the K-UI decoder. Rebuild the GUI
+with its matching generated avc_verified.h. The GUI checks that the
+loaded module is the one selected when the GUI was built.
+
+The software is distributed without warranty. See the accompanying
+licenses for details.

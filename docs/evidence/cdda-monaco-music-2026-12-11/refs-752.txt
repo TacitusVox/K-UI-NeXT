@@ -1,0 +1,32 @@
+8c0cb8a0 initial word 2fd62fe6
+  literal words at: 8c078418 8c09ef80 8c09f35c 8c0c0204 8c0c55f4 8c0c56e8 8c0e4d60
+  loaded by mov.l at: 8c078316 8c09ee46 8c09f24e 8c0c017a 8c0c555e 8c0c56a6 8c0e4d22
+  branched to by: none
+8c0cd730 initial word 2fd62fe6
+  literal words at: 8c0cb864 8c0cba0c
+  loaded by mov.l at: 8c0cb798 8c0cb936
+  branched to by: none
+8c12825c initial word b04d4f22
+  literal words at: 8c0cd7e0
+  loaded by mov.l at: 8c0cd77a
+  branched to by: none
+8c13cb94 initial word 7ffc2fe6
+  literal words at: 8c128330
+  loaded by mov.l at: 8c128264
+  branched to by: none
+8c10ae48 initial word 00000001
+  literal words at: 8c0cb884 8c0cb9d0 8c0cbae0 8c0cd7c8
+  loaded by mov.l at: 8c0cb802 8c0cb8ca 8c0cbaa2 8c0cd742
+  branched to by: none
+8c0cd180 initial word e301d220
+  literal words at: 8c0cb878 8c0cb9fc
+  loaded by mov.l at: 8c0cb7e4 8c0cb914
+  branched to by: none
+8c1150a4 initial word d353741f
+  literal words at: 8c0cd7e4
+  loaded by mov.l at: 8c0cd79a
+  branched to by: none
+8c127cec initial word 2fd62fe6
+  literal words at: 8c0d8238 8c0fb55c 8c1172d4 8c124e14 8c125fd0 8c12fadc 8c139860
+  loaded by mov.l at: 8c0d8194 8c0fb49c 8c1171b0 8c124d52 8c125f16 8c12fa74 8c1397bc
+  branched to by: none

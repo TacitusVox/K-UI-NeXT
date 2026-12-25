@@ -1,0 +1,10 @@
+The owner's message with STREAM.TXT, 11 December 2026 (CST), verbatim:
+
+"So, gameplay was a lot better in the Monaco games, unchanged in KOF
+(which was fine). In US Monaco, audio cut out once or twice. In PAL
+Monaco, it was somewhat infrequent - usually when a lot of cars had
+bunched together on the track."
+
+Note: the report's slot 002 names T-45006D50, Monaco Grand Prix Racing
+Simulation 2 On-line (PAL), not the plain 17701D disc the README asked
+for. Slot 003, Boku Doraemon, was run; the owner did not comment on it.

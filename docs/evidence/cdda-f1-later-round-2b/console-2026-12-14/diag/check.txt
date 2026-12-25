@@ -1,0 +1,33 @@
+module sha256 ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c
+resident sha256 68c11f868f6b0396c3929b55578d8e6861518d02189352e5c75cdef316101a5d, 15868 bytes, at module offset 0x48EB4
+local build resident is held whole in the delivered module                 PASS
+8C006EA4 loads 8C005AD0 (kui_vmu_observe_low_failure); literal at 8C006F00 PASS
+8C006EA6 is jsr @r1, so its return address is 8C006EAA                     PASS
+8C007064 (checks B and C) branches back to the same jsr (8C006EA4)         PASS
+8C006D86 is bsr kui_retail_gd_dispatch (8C006160), return 8C006D8A         PASS
+8C006E86 is bsr kui_retail_async_trace (8C006CBC), return 8C006E8A         PASS
+the GD hook sets r15 = 8C007FD0 before the dispatch                        PASS
+dispatch frame (8 pushes, -12) then low failure (8 pushes, -8): SP 8C007F7C PASS
+r13 writes: GD hook [], dispatch to the stop []
+neither the GD hook nor the dispatch writes r13 (callees keep it): R13 is the game's PASS
+US: R9 - lease payload = 0x11880
+PAL: R9 - lease payload = 0x11880
+R9 is the region base in both (lease payload + 0x11880)                    PASS
+US R12 8CBDA1E0 = R9 + 0x320 (the dispatch sets r12 = region + 0x320)      PASS
+US 1ST_READ.BIN sha256 6534c7c73abc65718017925d0c0af86c3b6d1c9e09407ee648f51a5fdc46da56
+US 8C0B5B06+0E: mov r6,r13 (the builder keeps the buffer in r13)           PASS
+US DMA form: command 17, buffer & 1FFFFFFF                                 PASS
+US PIO form: command 16, buffer | A0000000                                 PASS
+US 8C0B5B06+40: jsr to the REQUEST wrapper 8C078DC4 (r7 = 0, cell 8C0000BC) PASS
+US r13 is not written from +10 to the jsr                                  PASS
+PAL 1ST_READ.BIN sha256 3ef48a632796a951b68ae3d5b3499b12caa3eae0c1a3a6c114bcfd465222595d
+PAL 8C0BBE86+0E: mov r6,r13 (the builder keeps the buffer in r13)          PASS
+PAL DMA form: command 17, buffer & 1FFFFFFF                                PASS
+PAL PIO form: command 16, buffer | A0000000                                PASS
+PAL 8C0BBE86+40: jsr to the REQUEST wrapper 8C07D354 (r7 = 0, cell 8C0000BC) PASS
+PAL r13 is not written from +10 to the jsr                                 PASS
+US R13 A0830040: area A0, physical 00830040
+physical address is in sound RAM (00800000-009FFFFF)                       PASS
+guest() refuses A0830040 (only areas 0C, 8C, AC in main RAM)               PASS
+guest() refuses 00830040 (only areas 0C, 8C, AC in main RAM)               PASS
+all checks: PASS

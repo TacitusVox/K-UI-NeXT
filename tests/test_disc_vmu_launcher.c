@@ -109,6 +109,7 @@ FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE opt) {
     bool fail=mock.unmount_fail || mock.unmounts==mock.unmount_fail_at;
     mock.mounted=false;return fail?FR_DISK_ERR:FR_OK;
 }
+#include "disc_menu_storage.h"
 bool kui_vmu_emulation_settings_load_full(bool *enabled,unsigned *slot,kui_log_fn log) {
     CHECK(mock.connected && mock.mounted && enabled && slot && log==log_line);event('P');++mock.preferences;
     if(mock.preference_fail) return false;
@@ -310,9 +311,24 @@ bool kui_disc_launcher_prepare_module(const char *package,kui_disc_launcher_card
 }
 static bool prepare(const struct kui_vmu_game_selection *selection) {
     mock.expected_selection=selection;
-    return kui_disc_launcher_prepare_vmu(selection,&image,&status,log_line,cancel,progress);
+#if KUI_SCI2_STORAGE_GUI
+    unsigned before=menu_reads;
+#endif
+    bool ok=kui_disc_launcher_prepare_vmu(selection,&image,&status,log_line,cancel,progress);
+#if KUI_SCI2_STORAGE_GUI
+    CHECK(!menu_owner && menu_reads==before && !menu_writes);
+#endif
+    return ok;
 }
-static void info_run(void) {kui_disc_launcher_vmu_info(&info,&status,log_line,cancel,progress);}
+static void info_run(void) {
+#if KUI_SCI2_STORAGE_GUI
+    unsigned expected=menu_reads+(mock.stop?0u:1u);
+#endif
+    kui_disc_launcher_vmu_info(&info,&status,log_line,cancel,progress);
+#if KUI_SCI2_STORAGE_GUI
+    CHECK(!menu_owner && menu_reads==expected && !menu_writes);
+#endif
+}
 static void released(void) {
     CHECK(!mock.connected && !mock.mounted && mock.connections==mock.disconnects && mock.mounts==mock.unmounts);
 }
@@ -559,6 +575,8 @@ int main(void) {
         info_run();released();CHECK(!info.known && !mock.metadatas && !mock.identities && !mock.infos && status.complete && !status.passed);
     }
     setup();mock.stop=true;CHECK(!prepare(&selected));CHECK(!mock.connections && status.stopped && !status.errors && !image.data);
+    setup();mock.stop=true;info_run();CHECK(!mock.connections && status.stopped && !info.known);
+    setup();mock.connect_fail=true;info_run();CHECK(mock.connections==1u && !mock.disconnects && !mock.metadatas && !info.known);
     setup();mock.connect_fail=true;CHECK(!prepare(&selected));CHECK(mock.connections==1u && !mock.disconnects && !mock.modules);
     setup();mock.module_fail=true;CHECK(!prepare(&selected));released();CHECK(mock.modules==1u && !mock.cards && !image.data);
     setup();mock.region_fail=true;CHECK(!prepare((const struct kui_vmu_game_selection *)(uintptr_t)1));

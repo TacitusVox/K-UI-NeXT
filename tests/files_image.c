@@ -17,9 +17,9 @@
 static struct {
     FILE *image;
     uint64_t blocks;
-    const char *fault;
+    const char *fault, *fail_unlink;
     unsigned files, dirs, progress, cancel_after, writes, fail_after;
-    bool active, connected, cancelled;
+    bool active, connected, cancelled, other_volume;
     FIL *corrupt;
 } test;
 static FATFS fs;
@@ -30,7 +30,9 @@ static void log_line(const char *format, ...) {
 static uint64_t blocks(void *ctx) { (void)ctx; return test.blocks; }
 static int read_image(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     (void)ctx;
-    return fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count ? -1 : 0;
+    if(fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count) return -1;
+    if(test.other_volume && !block && count) data[!memcmp(data + 3, "EXFAT   ", 8) ? 100 : 67] ^= 1;
+    return 0;
 }
 static int write_image(void *ctx, uint32_t block, size_t count, const uint8_t *data) {
     (void)ctx;
@@ -51,12 +53,21 @@ void kui_sd_disconnect(void) {
     test.connected = test.active = false;
     kui_media_set(NULL);
 }
-static bool cancel(void) { return test.cancelled; }
+static unsigned polls;
+static bool cancel(void) { ++polls; return test.cancelled; }
 static void progress(const struct kui_app_status *status) {
     assert(status->message[0]);
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+FRESULT __real_f_unlink(const TCHAR *path);
+FRESULT __wrap_f_unlink(const TCHAR *path) {
+    if(test.active && test.fail_unlink && !strcmp(path, test.fail_unlink)) {
+        test.fail_unlink = NULL; /* A silent retry would succeed. */
+        return FR_DISK_ERR;
+    }
+    return __real_f_unlink(path);
+}
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
     FRESULT result = __real_f_open(file, path, flags);
@@ -235,7 +246,9 @@ static void case_list(void) {
     static const char *const first[] = {"alpha", "Beta", "Delta", "EPSILON", "gamma", "zeta", "f00.txt", "F01.TXT"};
     static const char *const second[] = {"f02.txt", "F03.TXT", "f04.txt", "F05.TXT", "f06.txt", "F07.TXT", "f08.txt", "F09.TXT"};
     static const char *const third[] = {"f10.txt", "F11.TXT", "f12.txt", "F13.TXT", "f14.txt", "[Name too long]"};
+    polls = 0;
     page("/List", KUI_FILES_SEEK_FIRST, NULL, false, false, &p);
+    unsigned one_pass = polls;
     rows(&p, 0, 22, first, 8);
     assert(p.entries[0].directory && !p.entries[6].directory && p.entries[6].bytes == 100u && !p.entries[0].disabled);
     assert(!strcmp(p.first, "alpha") && p.first_directory && !strcmp(p.last, "F01.TXT") && !p.last_directory);
@@ -252,8 +265,17 @@ static void case_list(void) {
     page("/List", KUI_FILES_SEEK_PREVIOUS, p.first, p.first_directory, false, &p);
     rows(&p, 0, 22, first, 8);
     /* Too little before the anchor for a page: the first page. */
+    polls = 0;
     page("/List", KUI_FILES_SEEK_PREVIOUS, "Delta", true, false, &p);
+    printf("MEASURE Files short backwards seek %u polls vs first page %u polls\n", polls, one_pass);
     rows(&p, 0, 22, first, 8);
+    assert(polls == one_pass);
+    /* The eighth and ninth predecessors turn up near the end. */
+    static const char *const shifted[] = {"Beta", "Delta", "EPSILON", "gamma", "zeta", "f00.txt", "F01.TXT", "f02.txt"};
+    page("/List", KUI_FILES_SEEK_PREVIOUS, "F03.TXT", false, false, &p);
+    rows(&p, 1, 22, shifted, 8);
+    page("/List", KUI_FILES_SEEK_PREVIOUS, "alpha", true, true, &p);
+    rows(&p, 0, 6, first, 6);
     page("/List", KUI_FILES_SEEK_AT, "gamma", true, false, &p);
     assert(p.before == 4 && !strcmp(p.entries[0].name, "gamma") && !strcmp(p.entries[2].name, "f00.txt"));
     /* An anchor that is gone: the rows after where it was. */
@@ -384,10 +406,52 @@ static void scroll_transfer(enum kui_files_op op, unsigned folder_index) {
     else assert(!present(shell.files_job.source) && same("/Scroll/Folder18/item00.bin", output));
     mounted(false);
 }
+/* Drive the same refresh requested on commit. The only row on the last
+ * page disappears, but Up and Down must still work without pressing R. */
+static void delete_last_page(void) {
+    static struct kui_shell s;
+    static const struct kui_settings settings = {0};
+    mounted(true);
+    folder("/Tail");
+    for(unsigned i = 0; i <= 2 * KUI_FILES_ROWS; ++i) {
+        char path[40];
+        snprintf(path, sizeof(path), "/Tail/%02u.bin", i);
+        put(path, 32, i);
+    }
+    mounted(false);
+    kui_shell_init(&s, &settings);
+    s.page = KUI_SHELL_FILES;
+    strcpy(s.files_path, "/Tail");
+    assert(kui_shell_input(&s, KUI_SHELL_R, false) == KUI_SHELL_FILES_LIST);
+    scroll_read(&s);
+    for(unsigned i = 0; i < 2 * KUI_FILES_ROWS; ++i)
+        if(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_FILES_LIST) scroll_read(&s);
+    assert(kui_shell_input(&s, KUI_SHELL_X, false) == KUI_SHELL_NONE);
+    for(int i = 0; i < 4; ++i) assert(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_NONE);
+    assert(kui_shell_input(&s, KUI_SHELL_A, false) == KUI_SHELL_FILES_CHECK);
+    assert(s.files_job.op == KUI_FILES_OP_DELETE && !strcmp(s.files_job.source, "/Tail/16.bin"));
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    assert(check(s.files_job, &pv));
+    kui_shell_set_files_preview(&s, &pv);
+    assert(kui_shell_input(&s, KUI_SHELL_A, false) == KUI_SHELL_FILES_RUN);
+    assert(run(s.files_job, &pv, &st));
+    scroll_read(&s);
+    kui_shell_set_files_status(&s, &st);
+    const struct kui_files_page *p = kui_shell_files_page(&s, false);
+    assert(p->ok && p->count == 8 && p->before == 8 && p->total == 16);
+    assert(!strcmp(p->first, "08.bin") && !strcmp(p->last, "15.bin"));
+    assert(kui_shell_input(&s, KUI_SHELL_UP, false) == KUI_SHELL_FILES_LIST);
+    scroll_read(&s);
+    assert(!strcmp(kui_shell_files_row(&s, false, 7)->name, "07.bin"));
+    assert(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_NONE);
+    assert(!strcmp(kui_shell_files_row(&s, false, 8)->name, "08.bin"));
+}
 static void case_scroll(void) {
     scroll_seed();
     scroll_transfer(KUI_FILES_OP_COPY, 18);
     scroll_transfer(KUI_FILES_OP_MOVE, 16);
+    delete_last_page();
 }
 static void seed_tree(void) {
     folder("/Src"); folder("/Dst");
@@ -553,7 +617,121 @@ static void case_move(void) {
     assert(present("/KUI/runtime.kui") && look("/Dst/x.txt", &kept) == FR_OK && kept.fsize == 4 && present("/Src/x.txt"));
     mounted(false);
 }
+static void case_stale(void) {
+    struct kui_files_preview pv, copy;
+    struct kui_app_status st;
+    mounted(true);
+    seed_tree();
+    put("/Test", 111, 9);
+    mounted(false);
+
+    /* The menu approved one file. A subsequent mount finds a directory. */
+    assert(check(job(KUI_FILES_OP_DELETE, "/Test", NULL, NULL), &pv) && !pv.directory);
+    mounted(true);
+    assert(f_unlink("0:/Test") == FR_OK);
+    folder("/Test"); put("/Test/Other.bin", 450, 3);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    mounted(true); assert(present("/Test/Other.bin")); mounted(false);
+
+    /* The volume changed but all visible item metadata stayed identical. */
+    assert(check(job(KUI_FILES_OP_MOVE, "/Src/data.bin", "/Dst", NULL), &pv));
+    test.other_volume = true;
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    test.other_volume = false;
+    struct kui_files_job other = pv.job;
+    strcpy(other.name, "different.bin");
+    assert(!run(other, &pv, &st) && strstr(st.message, "changed"));
+    mounted(true);
+    assert(!entries("/Dst") && present("/Src/data.bin"));
+    put("/Src/data.bin", 101, 2);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    assert(checked_run(KUI_FILES_OP_MOVE, "/Src/data.bin", "/Dst", &pv, &st));
+
+    /* The same file count, bytes and root metadata can hide a new child. */
+    assert(check(job(KUI_FILES_OP_DELETE, "/Src/tree", NULL, NULL), &pv));
+    assert(check(job(KUI_FILES_OP_COPY, "/Src/tree", "/Dst", NULL), &copy));
+    mounted(true);
+    assert(f_rename("0:/Src/tree/sub/deeper/c.txt", "0:/Src/tree/sub/deeper/d.txt") == FR_OK);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    assert(!run(copy.job, &copy, &st) && strstr(st.message, "changed"));
+    assert(check(job(KUI_FILES_OP_DELETE, "/Src/tree", NULL, NULL), &pv));
+    test.cancel_after = 1;
+    assert(!run(pv.job, &pv, &st) && st.stopped);
+    test.cancelled = false; test.cancel_after = 0;
+    mounted(true);
+    assert(!parts("/Dst") && !present("/Dst/tree") && present("/Dst/data.bin"));
+    assert(present("/Src/tree/a.txt") && present("/Src/tree/empty") && present("/Src/tree/sub/b.bin"));
+    assert(present("/Src/tree/sub/deeper/d.txt"));
+    mounted(false);
+    assert(run(pv.job, &pv, &st));
+    mounted(true); assert(!present("/Src/tree")); mounted(false);
+}
+static void delete_failures(void) {
+    static struct kui_shell shell;
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    mounted(true);
+    folder("/Fruit"); put("/Fruit/a.txt", 1, 3); put("/Fruit/b.txt", 1, 4); folder("/Fruit/empty");
+    mounted(false);
+    const char *const failed[] = {"0:/Fruit/a.txt", "0:/Fruit/b.txt", "0:/Fruit"};
+    for(unsigned i = 0; i < 3; ++i) {
+        assert(check(job(KUI_FILES_OP_DELETE, "/Fruit", NULL, NULL), &pv));
+        test.fail_unlink = failed[i];
+        assert(!run(pv.job, &pv, &st) && !test.fail_unlink && st.errors && !st.stopped);
+        assert(st.done == (i == 2 ? 2u : i) && st.total == (i == 2 ? 3u : 4u));
+        kui_shell_init(&shell, NULL);
+        kui_shell_set_files_status(&shell, &st);
+        assert(shell.files_notice_error);
+        assert(strstr(shell.files_notice, i == 0 ? "0 files and 0 folders deleted. Failed at a.txt" :
+            i == 1 ? "1 file and 0 folders deleted. Failed at b.txt" :
+                     "1 file and 1 folder deleted. Failed at Fruit"));
+        assert(strstr(shell.files_notice_detail, i == 2 ? "Cannot delete folder" : "Cannot delete file"));
+        assert(strstr(shell.files_notice_detail, "FatFs 1"));
+        mounted(true);
+        assert(present("/Fruit") && entries("/Fruit") == (i == 0 ? 3u : i == 1 ? 2u : 0u));
+        assert(present("/Fruit/a.txt") == (i == 0));
+        assert(present("/Fruit/b.txt") == (i != 2));
+        assert(present("/Fruit/empty") == (i != 2));
+        mounted(false);
+    }
+}
+static void delete_read_only(void) {
+    static struct kui_shell shell;
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    struct kui_files_job del = job(KUI_FILES_OP_DELETE, "/ReadOnly", NULL, NULL);
+    mounted(true);
+    folder("/ReadOnly");
+    assert(f_chmod("0:/ReadOnly", AM_RDO, AM_RDO) == FR_OK);
+    mounted(false);
+    assert(check(del, &pv) && pv.read_only == 1 && !pv.files && !pv.folders);
+    mounted(true);
+    put("/ReadOnly/child.bin", 4, 8);
+    assert(f_chmod("0:/ReadOnly/child.bin", AM_RDO, AM_RDO) == FR_OK);
+    mounted(false);
+    assert(check(job(KUI_FILES_OP_DETAILS, "/ReadOnly", NULL, NULL), &pv));
+    assert((pv.attributes & AM_RDO) && pv.read_only == 1);
+    assert(check(del, &pv) && pv.read_only == 2);
+    kui_shell_init(&shell, NULL);
+    shell.page = KUI_SHELL_FILES_CONFIRM;
+    shell.files_job = del;
+    kui_shell_set_files_preview(&shell, &pv);
+    assert(kui_shell_files_ready(&shell));
+    assert(kui_shell_input(&shell, KUI_SHELL_B, false) == KUI_SHELL_NONE);
+    FILINFO info;
+    mounted(true);
+    assert(look("/ReadOnly", &info) == FR_OK && (info.fattrib & AM_RDO));
+    assert(look("/ReadOnly/child.bin", &info) == FR_OK && (info.fattrib & AM_RDO));
+    mounted(false);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/ReadOnly", NULL, &pv, &st));
+    mounted(true); assert(!present("/ReadOnly")); mounted(false);
+}
 static void case_delete(void) {
+    delete_failures();
+    delete_read_only();
     struct kui_files_preview pv; struct kui_app_status st;
     mounted(true);
     seed_tree(); folder("/KUI"); folder("/KUI/apps"); folder("/KUI/apps/games");
@@ -702,6 +880,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "verify-fail")) case_verify_fail();
     else if(!strcmp(name, "full")) case_full();
     else if(!strcmp(name, "move")) case_move();
+    else if(!strcmp(name, "stale")) case_stale();
     else if(!strcmp(name, "delete")) case_delete();
     else if(!strcmp(name, "rename")) case_rename();
     else if(!strcmp(name, "mkdir")) case_mkdir();

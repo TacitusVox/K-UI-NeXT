@@ -1,0 +1,15 @@
+standard: check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+B1: check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+standard: stage ends at 8CED7E48, limit 8CFE0000, spare 1081784 bytes
+B1: stage ends at 8CED7F68, limit 8CFE0000, spare 1081496 bytes
+functions: 511 standard, 510 B1
+  _arena_plan_from: (own frame bytes, register-sized steps) absent -> [(44, 0)]
+  _kui_native_preclear_stage_install: (own frame bytes, register-sized steps) [(128, 0)] -> [(4, 0)]
+  _kui_retail_stage_main: (own frame bytes, register-sized steps) [(134, 1)] -> [(34, 1)]
+  _kui_retail_stage_relay: (own frame bytes, register-sized steps) [(32, 0)] -> [(28, 0)]
+  _kui_vmu_native_heap_arena_plan: (own frame bytes, register-sized steps) [(40, 0)] -> absent
+  _kui_vmu_native_heap_b1_arena_plan: (own frame bytes, register-sized steps) absent -> [(24, 0)]
+  _native_arena_install: (own frame bytes, register-sized steps) [(136, 0)] -> [(144, 0)]
+  _native_passive_capture_windows: (own frame bytes, register-sized steps) [(24, 0)] -> absent
+  _native_passive_prepare_finish: (own frame bytes, register-sized steps) [(4, 0)] -> absent
+  _native_resolution_replay: (own frame bytes, register-sized steps) [(32, 0)] -> [(48, 0)]

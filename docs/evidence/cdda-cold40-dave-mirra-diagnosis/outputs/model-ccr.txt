@@ -1,0 +1,36 @@
+Start-up model (cdda-f1-later-round-3-spec make_emu_late.py), break at the heap-initializer call the
+stage hooks. The model answers every CCR read with 0x909 (cdda-f1-study-2026-12-11/emu.c:86), so a
+read-modify-write shows 0x909 here; on the console the same instruction leaves the caches off when
+the CCR read is 0. "after" = 1 means after the heap call.
+
+206 heap call at 8c045f40, step 2737404
+  CCR write step       12 pc 8c010018 value 00000909 before
+  CCR write step  2751987 pc 8c0459b6 value 00000909 after
+  CCR write step  2756211 pc ac044ade value 00000105 after
+  CCR write step  2756217 pc ac044aea value 00000909 after
+  CCR write step  2756223 pc ac044af6 value 00000909 after
+
+1399 heap call at 8c05baca, step 2649121
+  CCR write step       12 pc 8c010018 value 00000909 before
+  CCR write step  2636708 pc 8c033552 value 00000909 before
+  CCR write step  2640932 pc ac03267a value 00000105 before
+  CCR write step  2640938 pc ac032686 value 00000909 before
+  CCR write step  2640944 pc ac032692 value 00000909 before
+  CCR write step  2649080 pc ac03267a value 00000121 before
+  CCR write step  2649086 pc ac032686 value 00000909 before
+  CCR write step  2649092 pc ac032692 value 00000909 before
+  CCR write step  2649106 pc 8c05baac value 00000929 before
+
+1232 heap call at 8c0c088c, step 4391475
+  CCR write step       12 pc 8c010018 value 00000909 before
+  CCR write step  4378858 pc 8c02e5be value 00000909 before
+  CCR write step  4383286 pc ac02d55a value 00000105 before
+  CCR write step  4383292 pc ac02d566 value 00000909 before
+  CCR write step  4383298 pc ac02d572 value 00000909 before
+  CCR write step  4391434 pc ac02d55a value 00000125 before
+  CCR write step  4391440 pc ac02d566 value 00000909 before
+  CCR write step  4391446 pc ac02d572 value 00000909 before
+  CCR write step  4391460 pc 8c0c086e value 00000929 before
+  CCR write step  4474107 pc ac02e3f6 value 00000000 after
+  CCR write step  4476159 pc ac02e406 value 00000800 after
+  CCR write step  4476160 pc ac02e408 value 00000000 after

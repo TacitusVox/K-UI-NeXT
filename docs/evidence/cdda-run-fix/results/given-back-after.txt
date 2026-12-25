@@ -1,0 +1,34 @@
+  A window in error under a read of 150 sectors after 54, wire 100000 bytes a look: runs armed 3, blocks from runs 371; the game's CHECK looked 12 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 150 sectors after 54, wire 6000 bytes a look: runs armed 4, blocks from runs 427; the game's CHECK looked 204 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 150 sectors after 54, wire 1500 bytes a look: runs armed 4, blocks from runs 427; the game's CHECK looked 328 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 80 sectors after 54, wire 6000 bytes a look: runs armed 2, blocks from runs 111; the game's CHECK looked 178 times: every sector it was told of was right each time
+     end: status 2, 163840 bytes; the finished read is exact
+  B read of 150 sectors whose sector 90 has a stale EDC in the image, wire 6000 bytes a look: runs armed 0, blocks from runs 0; the game's CHECK looked 9 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, request returned 0 times
+  B read of 120 sectors whose sector 40 has a stale EDC in the image, wire 6000 bytes a look: runs armed 0, blocks from runs 0; the game's CHECK looked 6 times: every sector it was told of was right each time
+     end: status 2, 245760 bytes; the finished read is exact
+     window given up in error 0 times, request returned 0 times
+  B2 read of 150 sectors, image with a stale EDC at sector 70 of it (40 long), wire 6000 bytes a look: runs armed 3, blocks from runs 328; the game's CHECK looked 277 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 150 sectors, image with another header address at sector 70 of it (1 long), wire 6000 bytes a look: runs armed 3, blocks from runs 348; the game's CHECK looked 261 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 150 sectors, image with another header address at sector 110 of it (1 long), wire 1500 bytes a look: runs armed 2, blocks from runs 173; the game's CHECK looked 438 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 250 sectors, image with another header address at sector 200 of it (1 long), wire 6000 bytes a look: runs armed 2, blocks from runs 212; the game's CHECK looked 691 times: every sector it was told of was right each time
+     end: status 2, 512000 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  C a read of 150 sectors, told of 74, then a quarter second without a sector, wire 6000 bytes a look: runs armed 4, blocks from runs 340; the game's CHECK looked 264 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up waiting 1 times, request returned 1 times
+  C a read of 250 sectors, told of 74, then a quarter second without a sector, wire 1500 bytes a look: runs armed 7, blocks from runs 794; the game's CHECK looked 522 times: every sector it was told of was right each time
+     end: status 2, 512000 bytes; the finished read is exact
+     window given up waiting 1 times, request returned 1 times
+run bytes stored in all: 1825024
+rc 0

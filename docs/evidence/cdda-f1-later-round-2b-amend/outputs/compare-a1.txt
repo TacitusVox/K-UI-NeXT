@@ -1,0 +1,4 @@
+$ compare426.py check4-route-E-a1.jsonl route426-A.jsonl
+READY before 195 after 195
+module words [('0xff8003ff', '0xff8003ff')]
+rows changed: 0 of 426

@@ -1,0 +1,7 @@
+== 1398-T36501M-VIGILANTE8-SECOND-BATTLE, head 8c05b720
+halfword at 8c05b564 decodes as BSR to 8c05b7a0 (head+80); it is half of the word at 8c05b564, 8c05b11c, a RAM address; loaded by MOV.L at 8c05b54c
+entries 1
+== 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE, head 8c05ba60
+entries 0
+== 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE, head 8c05ba60
+entries 0

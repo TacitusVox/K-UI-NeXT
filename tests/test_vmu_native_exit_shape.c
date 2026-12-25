@@ -6,6 +6,17 @@
 #include <stdlib.h>
 #include <string.h>
 static unsigned checks;
+#if KUI_NATIVE_PD107
+#if KUI_NATIVE_PD202
+#define TEST_RULE_LAST 26u
+#else
+#define TEST_RULE_LAST 21u
+#endif
+_Static_assert(KUI_VMU_NATIVE_EXIT_PD107_PAIR==21u && KUI_VMU_NATIVE_EXIT_RULE_BIT(21u)==512u,
+    "docs/cdda-early-sdk-pd107-spec.md 3.5: family 21, rule bit 9");
+#else
+#define TEST_RULE_LAST 20u
+#endif
 #define CHECK(x) do {++checks;if(!(x)){fprintf(stderr,"exit shape reference failed at %u\n",__LINE__);exit(1);}}while(0)
 static bool reference(const struct kui_vmu_native_exit *e) {
     if(!e || e->version!=2u || e->bytes!=52u)return false;
@@ -46,6 +57,16 @@ static bool reference(const struct kui_vmu_native_exit *e) {
         e->entries[2] && !e->entries[3] && !e->exec_thunk;
     case 20:return e->count==4u && e->entries[0] && e->entries[1]==e->entries[0]+48u &&
         e->entries[2] && e->entries[3] && !e->exec_thunk;
+#if KUI_NATIVE_PD107
+    /* docs/cdda-early-sdk-pd107-spec.md 3.5: syBt 1.01's pair, 18 apart. */
+    case 21:return e->count==2u && e->entries[0] && e->entries[1]==e->entries[0]+18u &&
+        !e->entries[2] && !e->entries[3] && !e->exec_thunk;
+#endif
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 1.4: the pd 2.02 pair, 58 apart. */
+    case 26:return e->count==2u && e->entries[0] && e->entries[1]==e->entries[0]+58u &&
+        !e->entries[2] && !e->entries[3] && !e->exec_thunk;
+#endif
 #endif
     default:return false;
     }
@@ -80,12 +101,21 @@ int main(void) {
         KUI_VMU_NATIVE_EXIT_FAMILY_FILL==16u && KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL==17u &&
         KUI_VMU_NATIVE_EXIT_PAIR_COMPACT==18u && KUI_VMU_NATIVE_EXIT_PAIR_RESTART==19u &&
         KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART==20u &&
-        KUI_VMU_NATIVE_EXIT_RULE_FIRST==12u && KUI_VMU_NATIVE_EXIT_RULE_LAST==20u &&
+        KUI_VMU_NATIVE_EXIT_RULE_FIRST==12u && KUI_VMU_NATIVE_EXIT_RULE_LAST==TEST_RULE_LAST &&
         KUI_VMU_NATIVE_EXIT_RULE_BIT(12u)==1u && KUI_VMU_NATIVE_EXIT_RULE_BIT(17u)==32u &&
         KUI_VMU_NATIVE_EXIT_RULE_BIT(18u)==64u && KUI_VMU_NATIVE_EXIT_RULE_BIT(20u)==256u);
+#if KUI_NATIVE_PD107
+    const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,
+#if KUI_NATIVE_PD202
+        23,24,25,26,27,
+#endif
+        UINT32_MAX};
+    const uint32_t starts[]={0,1,UINT32_C(0x8c020000),UINT32_MAX-7u,UINT32_MAX-17u,UINT32_MAX-47u,UINT32_MAX-53u,UINT32_MAX-75u,UINT32_MAX};
+#else
     const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,UINT32_MAX};
-    const uint32_t counts[]={0,1,2,3,4,5,UINT32_MAX};
     const uint32_t starts[]={0,1,UINT32_C(0x8c020000),UINT32_MAX-7u,UINT32_MAX-47u,UINT32_MAX-53u,UINT32_MAX-75u,UINT32_MAX};
+#endif
+    const uint32_t counts[]={0,1,2,3,4,5,UINT32_MAX};
     const uint32_t thirds[]={0,1,UINT32_C(0x8c030000),UINT32_MAX-75u,UINT32_MAX-105u,UINT32_MAX-111u,UINT32_MAX};
 #else
     const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,UINT32_MAX};
@@ -101,7 +131,14 @@ int main(void) {
         e.family=families[f];e.count=counts[c];e.entries[0]=starts[a];
 #if KUI_NATIVE_EXIT_RULE_FORMS
         const uint32_t seconds[]={0,e.entries[0]+6u,e.entries[0]+8u,e.entries[0]+10u,
-            e.entries[0]+46u,e.entries[0]+48u,e.entries[0]+52u,e.entries[0]+54u,e.entries[0]+56u,UINT32_MAX};
+#if KUI_NATIVE_PD107
+            e.entries[0]+16u,e.entries[0]+18u,e.entries[0]+20u,
+#endif
+            e.entries[0]+46u,e.entries[0]+48u,e.entries[0]+52u,e.entries[0]+54u,e.entries[0]+56u,
+#if KUI_NATIVE_PD202
+            e.entries[0]+58u,e.entries[0]+60u,
+#endif
+            UINT32_MAX};
 #else
         const uint32_t seconds[]={0,e.entries[0]+6u,e.entries[0]+8u,e.entries[0]+10u,UINT32_MAX};
 #endif
@@ -122,7 +159,7 @@ int main(void) {
     for(unsigned i=0;i<200000u;i++) {
         uint32_t words[13];for(unsigned j=0;j<13u;j++)words[j]=random_word(&state);
 #if KUI_NATIVE_EXIT_RULE_FORMS
-        memcpy(&e,words,sizeof(e));e.family=random_word(&state)%23u;
+        memcpy(&e,words,sizeof(e));e.family=random_word(&state)%28u;
 #else
         memcpy(&e,words,sizeof(e));e.family=random_word(&state)%14u;
 #endif
@@ -184,6 +221,54 @@ int main(void) {
             words[word]^=UINT32_C(1)<<bit;
         }
     }
+#if KUI_NATIVE_PD107
+    /* Family 21 (docs/cdda-early-sdk-pd107-spec.md 3.5), named cases: the
+     * pair 18 apart, two entries, no third, fourth or thunk; 12 bytes for
+     * both windows. */
+    e=(struct kui_vmu_native_exit){.version=2u,.bytes=52u,.family=21u,.count=2u,
+        .entries={UINT32_C(0x8c0a0000),UINT32_C(0x8c0a0012),0u,0u}};
+    CHECK(reference(&e) && kui_vmu_native_exit_shape_valid(&e));compare(&e);
+    CHECK(kui_vmu_native_exit_window(&e,0u)==12u && kui_vmu_native_exit_window(&e,1u)==12u);
+    {
+        struct kui_vmu_native_exit wrong=e;
+        const uint32_t distances[]={8u,16u,20u,48u,54u};
+        for(unsigned i=0;i<sizeof(distances)/sizeof(distances[0]);i++) {
+            wrong.entries[1]=wrong.entries[0]+distances[i];CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        }
+        wrong.entries[0]=0u;wrong.entries[1]=18u;CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        wrong.count=3u;CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        wrong.entries[2]=UINT32_C(0x8c0b0000);CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        wrong.entries[3]=UINT32_C(0x8c0b0000);CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        wrong.exec_thunk=UINT32_C(0x8c0b0000);CHECK(!kui_vmu_native_exit_shape_valid(&wrong));wrong=e;
+        wrong.family=22u;CHECK(!kui_vmu_native_exit_shape_valid(&wrong));
+    }
+#endif
+#if KUI_NATIVE_DISC_CHECK_PASS
+    /* docs/cdda-disc-check-a1-spec.md 3.2 and 5 (fix A1): for one
+     * shape-valid record of each family, entries[1] (the disc check) is
+     * never hooked; entries[0] is not hooked exactly for the early pair
+     * (families 7, 8, 10, 11, 14), whose eight-byte head borrows the second
+     * entry's veneer; entries[2] and entries[3] are hooked. */
+    for(unsigned family=1;family<=TEST_RULE_LAST;family++) {
+        if(family>21u && family<26u)continue; /* not offered in this build */
+        const bool early=family==7u || family==8u || family==10u || family==11u || family==14u;
+        const uint32_t pair=early?8u:family==12u||family==13u||family==15u||family==17u?54u:
+            family==16u||(family>=18u&&family<=20u)?48u:family==21u?18u:family==26u?58u:0x100u;
+        const unsigned count=family==4u||family==7u||family==12u||family==21u||family==26u?2u:
+            family==6u||family==15u||family==20u?4u:3u;
+        const uint32_t thunk=family==5u?64u:family==8u||family==15u||family==18u?76u:
+            family==13u||family==14u||family==16u?106u:family==17u?112u:0u;
+        e=(struct kui_vmu_native_exit){.version=2u,.bytes=52u,.family=family,.count=count,
+            .entries={UINT32_C(0x8c020000),UINT32_C(0x8c020000)+pair,count>2u?UINT32_C(0x8c030000):0u,
+                count>3u?UINT32_C(0x8c040000):0u}};
+        e.exec_thunk=thunk?e.entries[2]+thunk:0u;
+        CHECK(reference(&e) && kui_vmu_native_exit_shape_valid(&e));
+        CHECK(!kui_vmu_native_exit_hooked(&e,1u));
+        CHECK(kui_vmu_native_exit_hooked(&e,0u)==!early);
+        CHECK(kui_vmu_native_exit_hooked(&e,2u) && kui_vmu_native_exit_hooked(&e,3u));
+    }
+    printf("Disc check pass (A1): entries[1] dropped in families 1 to %u, entries[0] in 7, 8, 10, 11, 14 only\n",TEST_RULE_LAST);
+#endif
     printf("Exit descriptor reference: %u checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants\n",checks);
 #else
     printf("Exit descriptor reference: %u checks across eleven families, null roles, aliases, wrap, invalid tags and bit mutants\n",checks);

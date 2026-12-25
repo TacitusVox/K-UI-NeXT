@@ -1,0 +1,177 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 86bd8a8b..4fe9ed9f 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -352,6 +352,16 @@ GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
+ $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+ $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
++# S3 (docs/cdda-s3-zero-tail-store-spec.md 3.4): a zero-tail row record is
++# stored under a key of its own, which the next launch asks for.
++# GUI_ZERO_TAIL_STORE=0 builds the K-UI without it (the switch-off check).
++GUI_ZERO_TAIL_STORE ?= 1
++ifeq ($(GUI_ZERO_TAIL_STORE),1)
++GUI_ZERO_TAIL_STORE_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
++$(GUI_ZERO_TAIL_STORE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_STORE=1
++else ifneq ($(GUI_ZERO_TAIL_STORE),0)
++$(error GUI_ZERO_TAIL_STORE is 0 or 1)
++endif
+ # The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
+ # for a second heap call and its launch check; admitted only for a reader
+ # that publishes bit 24. K-UI withdraws them by
+diff --git a/include/kui/vmu_native_heap.h b/include/kui/vmu_native_heap.h
+index 7b8ace32..fe9b3101 100644
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -184,6 +184,11 @@ bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
+ /* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
+  * executable K-UI proves for a listed file, in place of the whole file. */
+ bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++/* docs/cdda-s3-zero-tail-store-spec.md 3.3: whether a zero-tail row names
++ * this whole-file size (K-UI's stored-record lookup asks its keys only then). */
++bool kui_vmu_native_heap_start_row_whole(size_t n);
++#endif
+ #endif
+ #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+ /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index 99b3e308..57c931e1 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -375,6 +375,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+     const bool zero_tail=rows_allowed &&
+         kui_native_zero_tail_allowed(package->data,package->info.payload_bytes,dual);
+     bool tail_row=false;
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++    uint8_t tail_key[32];
++#endif
+ #endif
+ #endif
+ #if KUI_NATIVE_LAYOUT_RULES
+@@ -497,7 +500,28 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+                 }
+ #endif
+             }
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++            /* docs/cdda-s3-zero-tail-store-spec.md 3.3: a file the size of
++             * a zero-tail row's whole file asks first for its zero-tail row
++             * keys, with each layout rule this reader may use. A record
++             * read there names a listed row's prefix, or it is not used. */
++            const bool tail_image=zero_tail && !row_image && kui_vmu_native_heap_start_row_whole(map->boot_bytes);
++            static const uint32_t tail_rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
++                KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
++            for(unsigned r=0;tail_image && !hit && r<(layout_unaligned?5u:3u);r++) {
++                native_repeat_key(row_key,image_hash,map,package,dual,true,true,tail_rules[r],false);
++                native_repeat_tail_key(tail_key,row_key);
++                if(native_repeat_read(repeat,tail_key,boot,map,package,dual,&image_marks,image_hash,work) &&
++                   work->resolution.driver.image_bytes<map->boot_bytes &&
++                   kui_vmu_native_heap_start_row_image(work->resolution.driver.image_sha256,
++                       work->resolution.driver.image_bytes)) {
++                    proof=hit=tail_row=true;layout_rule=tail_rules[r];
++                }
++            }
++            if(!row_image && !hit)
++#else
+             if(!row_image)
++#endif
+ #endif
+             hit=native_repeat_read(repeat,repeat_key,boot,map,package,dual,&image_marks,image_hash,work);
+ #if KUI_NATIVE_EXIT_RULES
+@@ -578,6 +602,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+             if(hit) {
+                 kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,work->resolution.driver.image_bytes);
+                 kui_smash_launch_timing_metric(KUI_SMASH_UI_CACHE_HIT,1u);
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++                /* The fresh launch's line, for a stored zero-tail record. */
++                if(log && tail_row)log("Native reader: reviewed zero tail; executable %u of %u bytes",
++                    (unsigned)work->resolution.driver.image_bytes,(unsigned)map->boot_bytes);
++#endif
+                 if(log)log("Native reader mapping: reused proof for the verified executable and reader");
+                 goto admit;
+             }
+@@ -907,10 +936,16 @@ admit:
+            !(controller && (start_row || allocator || layout_rule)) &&
+            !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++           /* A zero-tail row's goes under its own key (3.2 of
++            * docs/cdda-s3-zero-tail-store-spec.md), as a row record only. */
++           && !(tail_row && !start_row)
++#else
+            /* Nor a zero-tail row's (round 1 spec 3.5): the row keys are
+             * asked by the whole file's SHA-256, and its row lists the
+             * prefix's. */
+            && !tail_row
++#endif
+ #endif
+            ) {
+ #else
+@@ -948,6 +983,11 @@ admit:
+ #else
+             memcpy(repeat->key,repeat_key,sizeof(repeat->key));
+ #endif
++#endif
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++            /* docs/cdda-s3-zero-tail-store-spec.md 3.2: the row key above,
++             * under the zero-tail domain. */
++            if(tail_row) {native_repeat_tail_key(tail_key,row_key);memcpy(repeat->key,tail_key,sizeof(repeat->key));}
+ #endif
+             memcpy(repeat->wire,work->wire,sizeof(repeat->wire));
+             native_repeat_seal(repeat,repeat->seal);
+diff --git a/src/apps/games_native_repeat.inc b/src/apps/games_native_repeat.inc
+index 01dd35f3..e967a670 100644
+--- a/src/apps/games_native_repeat.inc
++++ b/src/apps/games_native_repeat.inc
+@@ -142,6 +142,23 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
+         NATIVE_REPEAT_PD107_ARG(false));
+ }
+ #endif
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++#if !NATIVE_REPEAT_HEAP_V201 || !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
++#error "S3's key is a zero-tail row record's (docs/cdda-s3-zero-tail-store-spec.md 3.2)"
++#endif
++/* docs/cdda-s3-zero-tail-store-spec.md 3.2: a zero-tail row record's key.
++ * The row key the record would have (whole file, data-word proof, start-up
++ * pool row, its layout rule) under a domain of its own: every key above
++ * begins with "K-UI complete native reader proof v1", so no K-UI without
++ * this key ever names the file. */
++static void native_repeat_tail_key(uint8_t key[32],const uint8_t row_key[32]) {
++    static const char domain[]="K-UI zero-tail row record 1";
++    struct kui_sha256 hash;kui_sha256_init(&hash);
++    kui_sha256_update(&hash,domain,sizeof(domain));
++    kui_sha256_update(&hash,row_key,32u);
++    kui_sha256_digest(&hash,key);
++}
++#endif
+ static void native_repeat_seal(const struct native_repeat_record *record,uint8_t digest[32]) {
+     struct kui_sha256 hash;kui_sha256_init(&hash);
+     kui_sha256_update(&hash,record->key,sizeof(record->key));
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 572e8683..1339b02b 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -5,6 +5,9 @@
+ #include "kui/hash.h"
+ #include "kui/vmu_native_program.h"
+ #endif
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE && !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
++#error "S3 asks the zero-tail rows' whole sizes (docs/cdda-s3-zero-tail-store-spec.md 3.3)"
++#endif
+ 
+ struct heap_word {uint16_t offset,value;};
+ /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
+@@ -1447,6 +1450,13 @@ bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t lo
+         if(start_row_extent(&start_rows[i],image,n,load)) {*out=start_rows[i].bytes;return true;}
+     return false;
+ }
++#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
++bool kui_vmu_native_heap_start_row_whole(size_t n) {
++    for(size_t i=0;n && i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
++        if(start_rows[i].whole==n) return true;
++    return false;
++}
++#endif
+ #endif
+ bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
+     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {

@@ -1,0 +1,29 @@
+sh-elf-gcc (GCC) 15.2.0
+stage: -std=c11 -Os -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul + stage_defs_host.txt
+kui: -std=c11 -Os -ffunction-sections -fdata-sections -ml -m4-single-only -fno-builtin -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_GUI_DIGEST_REUSE=1 -DKUI_NATIVE_DATA_WORD_PROOF=1 -DKUI_NATIVE_START_ROWS=1
+stage-off-vmu_native_discovery.o -> stage-on-vmu_native_discovery.o: total 5868 -> 7943, change +2075
+  .rodata.code.6                                                  - ->      9
+  .rodata.form2_prologue                                          - ->     18
+  .rodata.w.7                                                     - ->    212
+  .text.early_p2_call_sites                                     168 ->    208
+  .text.kui_vmu_native_early_p2_form2_call                        - ->    604
+  .text.pc_word.isra.0                                          112 ->    104
+  .text.startup_p2.constprop.0                                 2364 ->   3564
+stage-off-vmu_native_resolution_cache.o -> stage-on-vmu_native_resolution_cache.o: total 4706 -> 4938, change +232
+  .text.discover                                                640 ->    676
+  .text.early_p2_form2_call_valid                                 - ->     96
+  .text.kui_vmu_native_resolution_cache_replay                  512 ->    552
+  .text.schema                                                  720 ->    780
+kui-off-vmu_native_discovery.o -> kui-on-vmu_native_discovery.o: total 6032 -> 8107, change +2075
+  .rodata.code.6                                                  - ->      9
+  .rodata.form2_prologue                                          - ->     18
+  .rodata.w.7                                                     - ->    212
+  .text.early_p2_call_sites                                     168 ->    208
+  .text.kui_vmu_native_early_p2_form2_call                        - ->    604
+  .text.pc_word.isra.0                                          112 ->    104
+  .text.startup_p2.constprop.0                                 2364 ->   3564
+kui-off-vmu_native_resolution_cache.o -> kui-on-vmu_native_resolution_cache.o: total 6646 -> 6910, change +264
+  .text.discover                                               1384 ->   1452
+  .text.early_p2_form2_call_valid                                 - ->     96
+  .text.replay_sdk_roles                                        288 ->    328
+  .text.schema                                                  732 ->    792

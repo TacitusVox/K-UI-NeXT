@@ -173,6 +173,7 @@ static enum kui_capture_result capture_run(void *p, uint32_t fad, unsigned secto
     /* The console adapter no longer opens or closes the card around each run: the bench owns
      * the link for the whole section, so it must already be open. */
     assert(t.linked);
+    assert(opt->retry_limit == 5);
     struct kui_capture_ops cops = {NULL, read_valid, cancelled, now_ms, NULL, quiet_log, "0123456789ab",
                                    now_us, NULL, read_begin, read_end, opt, st, NULL};
     return kui_capture_bench(&cops, fad, sectors, audio, mode);
@@ -256,6 +257,7 @@ int main(int argc, char **argv) {
     } else if(!strcmp(scenario, "capture") || !strcmp(scenario, "capture-noop") || !strcmp(scenario, "capture-nolink")) {
         /* Every combination: 2 hashes x 2 end read-backs x 2 sample rates, and both resume checks. */
         o.sections = KUI_SEC_CAPTURE; o.capture_sectors = 256;
+        o.capture_retry_limit = 5;
         o.capture_crc_only[0] = false; o.capture_crc_only[1] = true; o.capture_hash_count = 2;
         o.end_readback[0] = true; o.end_readback[1] = false; o.end_readback_count = 2;
         o.sample_readback[0] = 0; o.sample_readback[1] = 3; o.sample_readback_count = 2;

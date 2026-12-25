@@ -1,0 +1,426 @@
+{"id": "002-T36813D-05-102-DALMATIANS", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "007-T-9706D-50-4WHEELTHUNDER", "log": ["Native reader: executable extent not proved; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "008-T-9708N-4WHEELTHUNDER", "log": ["Native reader: executable extent not proved; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "022-T6807M-AERO-DANCING-I", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "032-T9502M-AIRFORCE-DELTA", "log": ["Native reader: reviewed start-up pool", "Native reader: controller pd 1.09"], "reader": "kitJ", "result": "READY"}
+{"id": "033-T9501N-AIRFORCE-DELTA", "log": ["Native reader: reviewed start-up pool", "Native reader: controller pd 1.09"], "reader": "kitJ", "result": "READY"}
+{"id": "039-MK-51171-ALIENFRONT-ONLINE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "052-T40509D-50-AQUA-GT", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "054-T9708D-50-ARMY-MEN-SARGES-HEROES", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "055-T-9715N-ARMY-MEN-SARGES-HEROES", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "056-T-9715N-ARMY-MEN-SARGES-HEROES", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "063-T38702M-BAKURETSUMUTEKI-BANGAIOH", "log": [], "reader": "std", "result": "READY"}
+{"id": "066-T7011D-50-BANGAI-O", "log": [], "reader": "std", "result": "READY"}
+{"id": "067-T40217N-BANGAI-O", "log": [], "reader": "std", "result": "READY"}
+{"id": "094-T41802M-BOKU-DORAEMON", "log": ["Native reader: exit rule family 17"], "reader": "std", "result": "READY"}
+{"id": "095-T41202M-BOKU-NO-TENNIS-JINSEI", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "1017-MK-51010-RIPPIN-RIDERS", "log": ["Native reader: reviewed second heap start", "Native reader: second heap call"], "reader": "std", "result": "READY"}
+{"id": "1018-T22901D-50-ROADSTERS", "log": ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1019-T22901N-ROADSTERS-RC7", "log": ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1022-T19502M-ROOMMATENOVEL-YUKA-SATO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1024-T40001M-RUNE-CASTER", "log": [], "reader": "std", "result": "READY"}
+{"id": "1026-9D-0800-50-RUSH-2049", "log": ["Native reader: exit rule family 22", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1033-HDR-0126-SAKATUKUTOKUDAIGO", "log": ["Native reader: data-word proof", "Native reader: SDK pool at 8CE80000 meets the reader's memory (8CE00000-8CF00000)"], "reader": "std", "result": "POOL_STAGE"}
+{"id": "1035-HDR-0183-SAKATUKUTOKUDAIGO2", "log": ["Native reader: data-word proof", "Native reader: SDK pool at 8CE80000 meets the reader's memory (8CE00000-8CF00000)"], "reader": "std", "result": "POOL_STAGE"}
+{"id": "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1068-T-9707N-RUSH-2049", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "107-T45801M-PACHITTECHONMAGE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1077-MK-5108150-SEGA-EXTREME-SPORTS", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1078-HDR-0146-SEGA-EXTREME-SPORTS", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1079-MK-5105350-SEGAGT", "log": ["Native reader: exit rule family 18", "Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "1080-MK-51053-SEGAGT", "log": [], "reader": "std", "result": "READY"}
+{"id": "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN", "log": [], "reader": "std", "result": "READY"}
+{"id": "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL", "log": [], "reader": "std", "result": "READY"}
+{"id": "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1", "log": [], "reader": "std", "result": "READY"}
+{"id": "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1094-MK51083-50-SWWS-2000-EE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1096-6107747-RAYBLADE-TRIAL1", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "1097-T42201M-RAYBLADE", "log": [], "reader": "std", "result": "READY"}
+{"id": "1098-T15003M-EXPENDABLE", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1102-T38805M-SENGOKUTURB-FID", "log": [], "reader": "std", "result": "READY"}
+{"id": "1107-T38802M-SEVENTH-CROSS", "log": ["Native reader: exit rule family 21", "Native reader: data-word proof", "Native reader: controller pd 1.07", "Native reader: SDK pool 8C7C77E0+8620096 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "1108-T41301N-SEVENTH-CROSS-EVOLUTION", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1109-T8104D-58-SHADOWMAN", "log": [], "reader": "std", "result": "READY"}
+{"id": "1110-T8104D-18-SHADOWMAN", "log": [], "reader": "std", "result": "READY"}
+{"id": "1111-T-8106N-SHADOWMAN", "log": [], "reader": "std", "result": "READY"}
+{"id": "1112-T-8106N-SHADOWMAN", "log": [], "reader": "std", "result": "READY"}
+{"id": "1114-MK-5105950-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1117-MK-5105950-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1118-MK-51059-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1121-MK-51059-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1122-HDR-0016-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1125-HDR-0016-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1126-HDR-0016-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1127-MK-5118450-SHENMUE2-EU", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1131-HDR-0164-SHENMUE2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1136-T16601M-SHIN-HONKAKU-HANAFUDA", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "1146-6107134-SHUTOKOU-BATTLE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1147-T30801M-SHUTOKOU-BATTLE", "log": ["Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "1167-T15104D-50-SLAVE-ZERO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1168-T15106N-SLAVE-ZERO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1169-T15106N-SLAVE-ZERO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1173-MK-5101050-SNOW-SURFERS", "log": ["Native reader: reviewed second heap start", "Native reader: second heap call"], "reader": "std", "result": "READY"}
+{"id": "1174-T17726D-50-SOLDIER-OF-FORTUNE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1195-T41401D-50-SOUL-FIGHTER", "log": ["Native reader: layout rule D3"], "reader": "std", "result": "READY"}
+{"id": "1196-T41401N-SOUL-FIGHTER", "log": ["Native reader: layout rule D3"], "reader": "std", "result": "READY"}
+{"id": "1204-T-8112D-50-SOUTH-PARK-RALLY", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1205-T-8116N-SOUTH-PARK-RALLY", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1208-6107368-SPACECHANNEL5", "log": ["Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "1209-HDR-0029-SPACECHANNEL5", "log": ["Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD", "log": ["Native reader: reviewed second heap start", "Native reader: second heap call"], "reader": "std", "result": "READY"}
+{"id": "1217-T41704N-SPECOPS-OMEGA-SQUAD", "log": [], "reader": "std", "result": "READY"}
+{"id": "1218-T17702D-50-SPEED-DEVILS", "log": ["Native reader: layout rule D2"], "reader": "std", "result": "READY"}
+{"id": "1219-T17702M-SPEED-DEVILS", "log": ["Native reader: layout rule D2"], "reader": "std", "result": "READY"}
+{"id": "1220-T17702N-SPEED-DEVILS", "log": ["Native reader: layout rule D2"], "reader": "std", "result": "READY"}
+{"id": "1221-T17713D-50-SPEED-DEVILS-ONLINE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1223-T13008N-SPIDER-MAN", "log": ["Native reader: data-word proof", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1224-T13008N-SPIDER-MAN", "log": ["Native reader: data-word proof", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1230-6107181-STAR-GLADIATOR-2", "log": ["Native reader: controller pd 1.09", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1231-T1204M-STAR-GLADIATOR-2", "log": ["Native reader: controller pd 1.09", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1232-T13010D-05-STAR-WARS-DEMOLITION", "log": ["Native reader: reviewed zero tail; executable 3681216 of 3812260 bytes", "Native reader: reviewed start-up pool", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1233-T23003N-STAR-WARS-DEMOLITION", "log": ["Native reader: reviewed zero tail; executable 3682176 of 3813220 bytes", "Native reader: reviewed start-up pool", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1237-T23001N-STAR-WARS-EPISODE-1-RACER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "125-T44406M-CARDOFDESTINY", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1251-T15111N-STRIKER-PRO-2000", "log": [], "reader": "std", "result": "READY"}
+{"id": "1252-T22904D-50-STUNT-GP", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1264-T15006M-SUPER-EURO-SOCCER-2000", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1280-HDR-0013-SUPER-SPEED-RACING", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "1282-T17721D-50-SURF-ROCKET-RACERS", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1283-T40216N-SURF-ROCKET-RACERS", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING", "log": ["Native reader: reviewed start-up pool", "Native reader: late serial route"], "reader": "std", "result": "READY"}
+{"id": "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING", "log": ["Native reader: reviewed start-up pool", "Native reader: late serial route"], "reader": "std", "result": "READY"}
+{"id": "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1294-T1237M-SYDNEY2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1296-T36808N-SYDNEY-2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "130-T46901M-SEIMATAISEN", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "1302-T44401M-TANTEISHINSHIDASH", "log": [], "reader": "std", "result": "READY"}
+{"id": "1303-T44401M-TANTEISHINSHIDASH", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "131-T40602N-CENTIPEDE", "log": ["Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes", "Native reader: separate heap and controller startup calls"], "reader": "kitI", "result": "READY"}
+{"id": "1312-T15102N-TEST-DRIVE-6", "log": [], "reader": "std", "result": "READY"}
+{"id": "1313-T15123N-TEST-DRIVE-LE-MANS", "log": ["Native reader: data-word proof", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1314-T15110N-TEST-DRIVE-V-RALLY", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1315-T20801M-TETRIS-4D", "log": ["Native reader: exit rule family 21", "Native reader: data-word proof", "Native reader: controller pd 1.07", "Native reader: SDK pool 8C1E2DE0+14799424 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE", "log": ["Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "1324-T40202N-TOKYO-XTREME-RACER", "log": ["Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "1326-T45002D-05-ROGUE-SPEAR", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "kitD", "result": "READY"}
+{"id": "1347-T40205N-TONY-HAWK-S-PRO-SKATER", "log": ["Native reader: data-word proof", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1350-T13006N-TONY-HAWKS-PRO-SKATER-2", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING", "log": ["Native reader: data-word proof", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "1352-HDR-0052-TOY-RANGER", "log": [], "reader": "std", "result": "READY"}
+{"id": "1354-MK-5102050-TOY-COMMANDER", "log": [], "reader": "std", "result": "READY"}
+{"id": "1355-MK-57020-TOY-COMMANDER", "log": [], "reader": "std", "result": "READY"}
+{"id": "1356-MK-5114950-TOY-RACER", "log": ["Native reader: exit rule family 15"], "reader": "std", "result": "READY"}
+{"id": "1358-T-8101D-50-TRICKSTYLE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1359-T-8102N-TRICKSTYLE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1368-HDR-0067-THE-TYPING-OF-THE-DEAD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1369-MK-51144-THE-TYPING-OF-THE-DEAD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1370-MK-5109505-UEFA-DREAM-SOCCER", "log": ["Native reader: exit rule family 22", "Native reader: data-word proof", "Native reader: late serial route", "Native reader: layout rule R14", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1376-HDR-0156-US-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1379-HDR-0156-US-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP", "log": ["Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP", "log": ["Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP", "log": ["Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "1388-T15113D-50-UNREAL-TOURNAMENT", "log": ["Native reader: reviewed second heap start"], "reader": "std", "result": "READY"}
+{"id": "1389-T15125N-UNREAL-TOURNAMENT", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1395-T-8110D-50-VANISHING-POINT", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D10", "Native reader: allocator syMalloc 2.01"], "reader": "kitF", "result": "READY"}
+{"id": "1396-T-8110N-VANISHING-POINT", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D10", "Native reader: allocator syMalloc 2.01"], "reader": "kitF", "result": "READY"}
+{"id": "1398-T36501M-VIGILANTE8-SECOND-BATTLE", "log": ["Native reader: reviewed zero tail; executable 3425280 of 3556324 bytes", "Native reader: exit rule family 25", "Native reader: reviewed start-up pool", "Native reader: controller start-up, second form"], "reader": "kitH", "result": "READY"}
+{"id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "log": ["Native reader: reviewed zero tail; executable 3400128 of 3531172 bytes", "Native reader: reviewed start-up pool", "Native reader: controller start-up, second form"], "reader": "std", "result": "READY"}
+{"id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "log": ["Native reader: reviewed zero tail; executable 3399328 of 3530372 bytes", "Native reader: reviewed start-up pool", "Native reader: controller start-up, second form"], "reader": "std", "result": "READY"}
+{"id": "142-T36814D-87-CHICKEN-RUN", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1421-6107801-VISUALPARK", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1424-T-8103N-50-WWF-ATTITUDE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1426-T-8103N-WWF-ATTITUDE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "143-T36814D-05-CHICKEN-RUN", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR", "log": ["Native reader: reviewed F3 stack; executable 2379424 of 2510468 bytes", "Native reader: separate heap and controller startup calls"], "reader": "kitI", "result": "READY"}
+{"id": "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR", "log": ["Native reader: reviewed F3 stack; executable 2379296 of 2510340 bytes", "Native reader: separate heap and controller startup calls"], "reader": "kitI", "result": "READY"}
+{"id": "1436-MK-51027A-SEGA-DREAMCAST-BROWSER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1437-MK-51027-SEGA-DREAMCAST-BROWSER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "144-T36811N-CHICKEN-RUN", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1443-T40504D-50-WETRIXPLUS", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "1444-T8111N-WETRIXPLUS", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "1445-6107179-WHATS-SHENMUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1446-T36811D-05-WWTBAM", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST", "log": [], "reader": "std", "result": "READY"}
+{"id": "1467-T15126N-XTREME-SPORTS", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "1469-6108099-YS-GAME-WORKS-VOL-1", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1473-T19706M-YUME-NO-TSUBASA", "log": ["Native reader: exit rule family 13", "Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "1474-T27801M-PERPETUAL-BLUE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "1481-T43301M-ZUSAR-VASAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "1482-6107846-ZUSAR-VASAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "152-6107384-CHUCHUTENTOU", "log": [], "reader": "std", "result": "READY"}
+{"id": "153-HDR-0039-CHUCHUROCKET", "log": [], "reader": "std", "result": "READY"}
+{"id": "154-MK-5104950-CHUCHU-ROCKET", "log": [], "reader": "std", "result": "READY"}
+{"id": "155-MK-51049-CHUCHU-ROCKET", "log": [], "reader": "std", "result": "READY"}
+{"id": "156-T16603M-CLEOPATRA-FORTUNE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "159-T19704M-CLOSE-TO", "log": ["Native reader: exit rule family 13"], "reader": "std", "result": "READY"}
+{"id": "160-T44903D-50-COASTER-WORKS", "log": [], "reader": "std", "result": "READY"}
+{"id": "161-T15128N-COASTER-WORKS", "log": [], "reader": "std", "result": "READY"}
+{"id": "167-T46604D-CONFLICT-ZONE", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "168-T17721N-CONFLICT-ZONE", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "169-6107174-COOL-BOARDERS-BURRRN", "log": ["Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "170-T36901M-COOL-BOARDERS-BURRRN", "log": ["Native reader: exit rule family 24", "Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: second heap start, DIRECT32"], "reader": "kitG", "result": "READY"}
+{"id": "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX", "log": ["Native reader: reviewed zero tail; executable 3712448 of 3843492 bytes", "Native reader: reviewed start-up pool", "Native reader: late serial route"], "reader": "std", "result": "READY"}
+{"id": "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX", "log": ["Native reader: reviewed zero tail; executable 3755200 of 3886244 bytes", "Native reader: reviewed start-up pool", "Native reader: late serial route"], "reader": "std", "result": "READY"}
+{"id": "220-T9501N-50-DEADLY-SKIES", "log": ["Native reader: reviewed start-up pool", "Native reader: controller pd 1.09"], "reader": "kitJ", "result": "READY"}
+{"id": "226-T17704D-05-DEEP-FIGHTER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "228-T17704D-09-DEEP-FIGHTER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "230-T17704D-18-DEEP-FIGHTER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "232-T17705N-DEEP-FIGHTER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC", "log": [], "reader": "std", "result": "READY"}
+{"id": "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM", "log": ["Native reader: exit rule family 18", "Native reader: layout rule D1", "Native reader: SDK pool 63 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "240-T14305M-NASUBI-NO-HEYA", "log": [], "reader": "std", "result": "READY"}
+{"id": "243-T37001M-MY-TRACKMAN", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "251-T36813D-50-102-DALMATIANS", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "252-T36803N-102-DALMATIANS", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "257-T13005D-05-BUZZ-2000", "log": ["Native reader: SDK pool 200 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "258-T13007N-BUZZ-2000", "log": ["Native reader: SDK pool 207 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "259-T13005D-18-BUZZ-2000", "log": ["Native reader: SDK pool 201 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "260-T13005D-09-BUZZ-2000", "log": ["Native reader: SDK pool 199 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "265-T9101M-DOGU-SENKI-HAOH", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1", "log": [], "reader": "std", "result": "READY"}
+{"id": "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "282-T40203N-DRACONUS-CULT-OF-THE-WYRM", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "285-T12503D-50-DRAGONS-BLOOD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "292-6107055-Dream-Passport", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "302-6107709-DREAMCAST-EXPRESS-EXTRA", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "305-610711003-DREAMCAST-EXPRESS-VOL3", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "308-6107110-05-DREAMCAST-EXPRESS-VOL5", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "325-832006946-DREAMKEY31PORTUGAL", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "327-832004646-DREAMKEY2-C", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "333-8320021-50-DREAMON-HW2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "336-8320002-50-DREAMON-1", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "337-8320028-50-DREAMON10", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "340-8320032-50-DREAMON-11", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "343-8320043-50-DREAMON-14", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "349-8320001-50-DREAMON-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "354-8320011-50-DREAMON-4", "log": [], "reader": "std", "result": "READY"}
+{"id": "355-8320012-50-DREAMON-5", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "372-T8119D-50-ECW-ANARCHY-RULZ", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "373-T-8114N-ECW-ANARCHY-RULZ", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "374-T-8111D-50-ECW-HARDCORE-REVOLUTION", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "375-T-8111D-58-ECW-HARDCORE-REVOLUTION", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "376-T-8112N-ECW-HARDCORE-REVOLUTION", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "379-T9505N-ESPN-NBA2NIGHT", "log": [], "reader": "std", "result": "READY"}
+{"id": "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "416-T46605D-71-EVILTWIN", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "417-T46605D-80-EVILTWIN", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "422-T22903D-50-EOS", "log": ["Native reader: exit rule family 18", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "423-T44404M-EXODUSGUILTYNEOS", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "424-T15104N-EXPENDABLE", "log": ["Native reader: data-word proof", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "425-17706D-50-F1-RACING-CHAMPIONSHIP", "log": ["Native reader: late serial route", "Native reader: layout rule D4"], "reader": "std", "result": "READY"}
+{"id": "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST", "log": [], "reader": "std", "result": "READY"}
+{"id": "427-T3001N-F1-WORLD-GRAND-PRIX", "log": [], "reader": "std", "result": "READY"}
+{"id": "428-T3002M-50-F1-WORLD-GRAND-PRIX-II", "log": [], "reader": "std", "result": "READY"}
+{"id": "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST", "log": [], "reader": "std", "result": "READY"}
+{"id": "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST", "log": [], "reader": "std", "result": "READY"}
+{"id": "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST", "log": ["Native reader: exit rule family 16"], "reader": "std", "result": "READY"}
+{"id": "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST", "log": ["Native reader: exit rule family 16", "Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "441-36802D-80-FIGHTING-FORCE-2", "log": [], "reader": "std", "result": "READY"}
+{"id": "442-36802D-18-FIGHTING-FORCE-2", "log": [], "reader": "std", "result": "READY"}
+{"id": "443-36801N-FIGHTING-FORCE-2", "log": [], "reader": "std", "result": "READY"}
+{"id": "444-36801N-FIGHTING-FORCE-2", "log": [], "reader": "std", "result": "READY"}
+{"id": "449-T18805M-FIRE-PROWRESTLING-D", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "454-T9105M-FISHEYESWILD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "455-MK-51007-CART-RACING", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "457-T-45003D50-VIVA-ROCK-VEGAS", "log": [], "reader": "std", "result": "READER_TOO_OLD"}
+{"id": "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "464-T40214D-50-FREESTYLE-SCOOTER", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "465-T40604N-FROGGER-2", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK", "log": [], "reader": "std", "result": "READY"}
+{"id": "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "473-HDR-0050-YAMAZAKI", "log": ["Native reader: data-word proof"], "reader": "kitD", "result": "READY"}
+{"id": "480-T3108M-GAROU-MARK-OF-THE-WOLVES", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "481-T9707D-50-GAUNTLET-LEGENDS", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "482-T9710N-GAUNTLET-LEGENDS", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "483-51034-DREAMCAST-GENERATOR", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "484-51034-DREAMCAST-GENERATOR", "log": [], "reader": "std", "result": "READY"}
+{"id": "495-T7008D-50-GIGA-WING", "log": ["Native reader: exit rule family 14"], "reader": "std", "result": "READY"}
+{"id": "496-6107358-GIGAWING", "log": ["Native reader: exit rule family 14", "Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "497-T1208M-GIGAWING", "log": ["Native reader: exit rule family 14"], "reader": "std", "result": "READY"}
+{"id": "498-T1209N-GIGAWING", "log": ["Native reader: exit rule family 14"], "reader": "std", "result": "READY"}
+{"id": "502-HDR-0004-GODZILLA-GENERATIONS", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07", "Native reader: start-up call through a wrapper", "Native reader: SDK pool 8C3BE080+12853152 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "509-T40502D-93-GRAND-THEFT-AUTO-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "511-T42102N-GRAND-THEFT-AUTO-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "512-T17715D-GRANDIA2", "log": [], "reader": "std", "result": "READY"}
+{"id": "515-T17716N-GRANDIA2", "log": [], "reader": "std", "result": "READY"}
+{"id": "522-T9503D-THE-GRINCH", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "523-T9512N-THE-GRINCH", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "524-T-2402M-GUILTY-GEAR-X", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "525-6107937-GUILTY-GEAR-X-SAMPLE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "529-T13304M-GUNDAM-BATTLE-ONLINE", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "550-T2202M-HEISEI-MAJANSOU", "log": ["Native reader: exit rule family 13", "Native reader: layout rule D1"], "reader": "std", "result": "READY"}
+{"id": "571-T-9702D-50-HYDRO-THUNDER", "log": ["Native reader: reviewed start-up pool"], "reader": "std", "result": "READY"}
+{"id": "573-T-9702N-HYDRO-THUNDER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "581-T40701D-50-INCOMING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "582-T12503N-INCOMING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "583-T15001M-INCOMING", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07", "Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "587-T19505M-RYOKO-INOUE-ROOMMATE", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "597-6107383-SAKATSUKU-FILE-DOWNLOAD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "599-T42501M-JRAPAT-FOR-DREAMCAST", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "603-T-43401M-JAH-MONG", "log": [], "reader": "std", "result": "READY"}
+{"id": "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000", "log": ["Native reader: allocator syMalloc 2.01", "Native reader: SDK pool 10 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000", "log": ["Native reader: allocator syMalloc 2.01", "Native reader: SDK pool 10 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "606-T40902M-JETCOASTER-DREAM", "log": [], "reader": "std", "result": "READY"}
+{"id": "607-T41201M-JETCOASTER-DREAM2", "log": [], "reader": "std", "result": "READY"}
+{"id": "627-T20105M-KANON", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "629-T22902D-50-KAO-THE-KANGAROO", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "630-T22903N-KAO-THE-KANGAROO", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "647-T47303M-THE-KING-OF-FIGHTERS-2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "648-T47304M-THE-KING-OF-FIGHTERS-2001", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "649-T47305M-THE-KING-OF-FIGHTERS-2002", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999", "log": [], "reader": "std", "result": "READY"}
+{"id": "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999", "log": [], "reader": "std", "result": "READY"}
+{"id": "653-T14306M-KITAHE-PHOTO-MEMORIES", "log": [], "reader": "std", "result": "READY"}
+{"id": "658-T9905M-KONOHANA-TRUEREPORT", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "659-T9906M-KONOHANA2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "662-T2106M-L-O-L", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D1"], "reader": "kitC", "result": "READY"}
+{"id": "665-T44305N-THE-LAST-BLADE-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "668-T15111D-50-LE-MANS-24-HOURS", "log": ["Native reader: data-word proof", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "670-T36802N-SOUL-REAVER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "671-T36802N-SOUL-REAVER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "672-T36802N-SOUL-REAVER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "673-T36802N-SOUL-REAVER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "674-T36802N-SOUL-REAVER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "677-T15108D-LOONEY-TUNES-SPACE-RACE", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "681-T12501D-50-MDK2", "log": [], "reader": "std", "result": "READY"}
+{"id": "682-T12502N-MDK2", "log": [], "reader": "std", "result": "READY"}
+{"id": "691-T10001D-50-MTV-SPORTS-SKATEBOARDING", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "692-T10004N-MTV-SPORTS-SKATEBOARDING", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "697-T40207D-50-MAGFORCE-RACING", "log": ["Native reader: exit rule family 20"], "reader": "std", "result": "READY"}
+{"id": "698-T40208N-MAGFORCE-RACING", "log": ["Native reader: exit rule family 20", "Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "699-HDR-0116-MAGIC-THE-GATHERING", "log": ["Native reader: layout rule D3"], "reader": "std", "result": "READY"}
+{"id": "703-MK-5105050-MAKEN-X", "log": [], "reader": "std", "result": "READY"}
+{"id": "704-T14401M-MAKEN-X", "log": [], "reader": "std", "result": "READY"}
+{"id": "705-MK-51050-MAKEN-X", "log": [], "reader": "std", "result": "READY"}
+{"id": "714-T2201M-MARIONETTE-HANDLER", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "715-T2204M-MARIONETTE-HANDLER2", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D11"], "reader": "std", "result": "READY"}
+{"id": "726-T13005N-MAT-HOFFMANS-PRO-BMX", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "727-T41402N-MAX-STEEL-COV", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC", "log": ["Native reader: executable extent not proved; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "733-T19702M-MEMORIES-OFF-COMPLETE", "log": [], "reader": "std", "result": "READY"}
+{"id": "742-T15101D-50-MILLENNIUM-SOLDIER", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "748-T40508D-50-MOHO", "log": ["Native reader: exit rule family 19", "Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "752-17701N-MONACO-GRAND-PRIX", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D2"], "reader": "std", "result": "READY"}
+{"id": "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2", "log": ["Native reader: exit rule family 21", "Native reader: reviewed start-up pool", "Native reader: layout rule D2", "Native reader: controller pd 1.07", "Native reader: SDK pool 8C4A2880+11917216 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "757-T9701D-MORTAL-KOMBAT-GOLD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "758-T-9701N-MORTAL-KOMBAT-GOLD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "759-T-9701N-MORTAL-KOMBAT-GOLD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU", "log": ["Native reader: exit rule family 12", "Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "762-T7020D-MR-DRILLER", "log": [], "reader": "std", "result": "READY"}
+{"id": "763-T1402M-MR-DRILLER", "log": [], "reader": "std", "result": "READY"}
+{"id": "764-T1402N-MR-DRILLER", "log": [], "reader": "std", "result": "READY"}
+{"id": "765-T1404N-MS-PAC-MAN-MAZE-MADNESS", "log": ["Native reader: allocator syMalloc 2.01"], "reader": "std", "result": "READY"}
+{"id": "770-MK-5100450-NBA-2K", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "771-HDR-0069-NBA-2K", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "775-MK-51178-NBA2K2", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "778-T9713D-NBA-HOOPZ", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "779-T9709N-NBA-HOOPZ", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC", "log": [], "reader": "std", "result": "READY"}
+{"id": "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "783-HDR-0058-NFL-2K", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "784-MK-51003-NFL-2K", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "789-T-9703D-50-NFL-BLITZ-2000", "log": [], "reader": "std", "result": "READY"}
+{"id": "790-T-9703N-NFL-BLITZ-2000", "log": [], "reader": "std", "result": "READY"}
+{"id": "791-T-9703N-NFL-BLITZ-2000", "log": [], "reader": "std", "result": "READY"}
+{"id": "792-T9712N-NFL-BLITZ-2001", "log": ["Native reader: reviewed start-up pool"], "reader": "std", "result": "READY"}
+{"id": "796-MK-5102550-NHL-2K", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "797-MK-51025-NHL-2K", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "798-MK-51182-NHL2K2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "799-MK-51182-NHL2K2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "801-T1403N-NAMCO-MUSEUM", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "828-T18701M-TETSUMAN-MENKYOKAIDEN", "log": [], "reader": "std", "result": "READY"}
+{"id": "833-T36805D-61-THE-NOMAD-SOUL", "log": [], "reader": "std", "result": "READY"}
+{"id": "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "850-MK-51140-OOGA-BOOGA", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "859-T-17713N-POD-SPEEDZONE", "log": [], "reader": "std", "result": "READY"}
+{"id": "860-T-17710D50-POD-2", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "865-T2102M-PANZER-FRONT", "log": [], "reader": "std", "result": "READY"}
+{"id": "867-T15103D-50-PENPEN", "log": ["Native reader: reviewed start-up pool"], "reader": "std", "result": "READY"}
+{"id": "868-T17001M-PENPEN-TRIICELON", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07"], "reader": "std", "result": "READY"}
+{"id": "869-6107102-PENPEN-TRIAL-VERSION", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07"], "reader": "std", "result": "READY"}
+{"id": "870-T17001M-PENPEN-TRIICELON", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07"], "reader": "std", "result": "READY"}
+{"id": "871-T15105N-PENPEN-TRIICELON", "log": ["Native reader: reviewed start-up pool"], "reader": "std", "result": "READY"}
+{"id": "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "881-T20109M-WELCOME-TO-PIACARROT2-5", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "890-T7005D-50-PLASMA-SWORD", "log": ["Native reader: controller pd 1.09", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "891-T1207N-PLASMA-SWORD", "log": ["Native reader: controller pd 1.09", "Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "898-T6806M-POWER-JET-RACING-2001", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA", "log": [], "reader": "std", "result": "READY"}
+{"id": "918-T22002M-PRISMATICALLIZATION", "log": [], "reader": "std", "result": "READY"}
+{"id": "919-T16801M-PRO-MAHJONG-KIWAME-D", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET", "log": ["Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN", "log": ["Native reader: data-word proof", "Native reader: controller pd 1.09", "Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN", "log": ["Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU", "log": ["Native reader: controller pd 1.09", "Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU", "log": ["Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease"], "reader": "std", "result": "POOL_SMALL"}
+{"id": "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU", "log": ["Native reader: data-word proof", "Native reader: controller pd 1.09"], "reader": "std", "result": "READY"}
+{"id": "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "940-6107109-PUYO4", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07", "Native reader: SDK pool 8C3041C0+13614688 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "941-HDR-0014-PUYOPUYO4", "log": ["Native reader: exit rule family 21", "Native reader: controller pd 1.07", "Native reader: SDK pool 8C397EE0+13009216 ends 32 bytes past main RAM (1.01's last unit)"], "reader": "std", "result": "READY"}
+{"id": "944-MK-5106150-QUAKE-3-ARENA", "log": [], "reader": "std", "result": "READY"}
+{"id": "945-MK-51061-QUAKE-III-ARENA", "log": [], "reader": "std", "result": "READY"}
+{"id": "946-T36811D-05-WWTBAM", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2", "log": ["Native reader: reviewed start-up pool", "Native reader: layout rule D2"], "reader": "std", "result": "READY"}
+{"id": "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE", "log": ["Native reader: exit rule family 12"], "reader": "std", "result": "READY"}
+{"id": "961-6100003-50-RE-VOLT-DEMO", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "962-T8107D-50-REVOLT", "log": ["Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes", "Native reader: reviewed start-up pool", "Native reader: separate heap and controller startup calls", "Native reader: layout rule D9"], "reader": "std", "result": "READY"}
+{"id": "963-T-8101M-RE-VOLT", "log": ["Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes", "Native reader: reviewed start-up pool", "Native reader: separate heap and controller startup calls", "Native reader: layout rule D9"], "reader": "std", "result": "READY"}
+{"id": "964-T-8109N-RE-VOLT", "log": ["Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes", "Native reader: reviewed start-up pool", "Native reader: separate heap and controller startup calls", "Native reader: layout rule D9"], "reader": "std", "result": "READY"}
+{"id": "965-T9704D-50-READY-2-RUMBLE-BOXING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "966-T9704D-05-READY-2-RUMBLE-BOXING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "968-T9704N-READY-2-RUMBLE-BOXING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "969-T9704N-READY-2-RUMBLE-BOXING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "973-HDR-0051-READY-2-RUMBLE-BOXING", "log": ["Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease"], "reader": "std", "result": "POOL_OVERLAP"}
+{"id": "978-T7012D-05-RECORD-OF-LODOSS-WAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "979-T7012D-09-RECORD-OF-LODOSS-WAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "980-T7012D-18-RECODE-OF-LODOSS-WAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "981-T40218N-RECORD-OF-LODOSS-WAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "982-T27903M-RECODE-OF-LODOSS-WAR", "log": ["Native reader: data-word proof"], "reader": "std", "result": "READY"}
+{"id": "983-6107816-RECODE-OF-LODOSS-WAR", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}
+{"id": "984-T27903M-RECODE-OF-LODOSS-WAR", "log": [], "reader": "std", "result": "READY"}
+{"id": "987-T15002M-REDLINE-RACER", "log": ["Native reader: reviewed start-up pool", "Native reader: late serial route", "Native reader: controller pd 1.09"], "reader": "kitL", "result": "READY"}
+{"id": "989-T44303N-REELFISHINGWILD", "log": ["Native reader: SDK not recognized; the stage would stop"], "reader": "std", "result": "UNSUPPORTED"}

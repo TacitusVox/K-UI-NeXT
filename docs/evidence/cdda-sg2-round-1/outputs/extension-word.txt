@@ -1,0 +1,16 @@
+M build/r-M/retail-toy-test-105.kui: (1, 4)
+J build/r-J/retail-toy-test-105.kui: (1, 1)
+J word bytes equal the delivered file's: True
+none build/r-std/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-exp/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-cart/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-C/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-D/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-F/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-G/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-H/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-I/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-L/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+none build/r-V/retail-toy-test-105.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+PASS extension word: M bits 0x4, J bits 0x1, 11 modules without a word
+exit 0

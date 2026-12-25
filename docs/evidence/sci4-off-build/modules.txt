@@ -1,0 +1,49 @@
+# The Virtual VMU Off module, built four ways from one tree (HEAD ed076f3b)
+
+## make -f Makefile.dc retail-physical (the ordinary build, before the test builds)
+module sha256 cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1
+
+## make -f Makefile.retail-physical-sci4-test KUI_SCI3=0
+compiler and linker commands run: 14
+PASS retail linked instruction audit: 28554 instructions; one bootstrap FPSCR setup, no relay/resident FPU use
+layout gate (tools/check_retail_loader_layout.py build/retail-physical-control-test):
+{"entry": {"memory_end": "0x8c029110", "payload_bytes": 102672, "unresolved_symbols": 0}, "resident-ide": {"memory_end": "0x8c007500", "payload_bytes": 10432, "unresolved_symbols": 0}, "resident-sci": {"memory_end": "0x8c0077f4", "payload_bytes": 11144, "unresolved_symbols": 0}, "resident-scia": {"memory_end": "0x8c007b80", "payload_bytes": 12272, "unresolved_symbols": 0}, "resident-scif": {"memory_end": "0x8c007610", "payload_bytes": 10672, "unresolved_symbols": 0}, "resident_stacks": {"ide": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1072, "retained_c_frames": 50}, "sci": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1108, "retained_c_frames": 42}, "scia": {"available_bytes": 304, "call_graph": true, "margin": 64, "worst_bytes": 220}, "scif": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1068, "retained_c_frames": 49}}, "stage": {"memory_end": "0x8ce442c8", "payload_bytes": 94480, "unresolved_symbols": 0}}
+package: {"format":1,"build":"ed076f3bb0fb","payload_bytes":102672,"memory_bytes":102672,"crc32":"3f8f56db"}
+module sha256 cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1 (102736 bytes)
+resident-sci.bin sha256 ee3ccab405997209ece5ae389cffa71b1ec3336bd90a3f19530a8616abc4702c (11144 bytes)
+resident-sci.elf sha256 2dcc64ab7fc7fcd7690486f2cc0cd0091bb65597203b14c443ee3ba4511e459a
+driver symbols: _kui_loader_sd_stream_next _kui_sci_sd_acquire 
+
+## make -f Makefile.retail-physical-sci4-test KUI_SCI4=0
+compiler and linker commands run: 15
+PASS retail linked instruction audit: 28120 instructions; one bootstrap FPSCR setup, no relay/resident FPU use
+layout gate (tools/check_retail_loader_layout.py build/retail-physical-sci3-test):
+{"entry": {"memory_end": "0x8c028d0c", "payload_bytes": 101644, "unresolved_symbols": 0}, "resident-ide": {"memory_end": "0x8c007500", "payload_bytes": 10432, "unresolved_symbols": 0}, "resident-sci": {"memory_end": "0x8c007408", "payload_bytes": 10116, "unresolved_symbols": 0}, "resident-scia": {"memory_end": "0x8c007b80", "payload_bytes": 12272, "unresolved_symbols": 0}, "resident-scif": {"memory_end": "0x8c007610", "payload_bytes": 10672, "unresolved_symbols": 0}, "resident_stacks": {"ide": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1072, "retained_c_frames": 50}, "sci": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 944, "retained_c_frames": 31}, "scia": {"available_bytes": 304, "call_graph": true, "margin": 64, "worst_bytes": 220}, "scif": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1068, "retained_c_frames": 49}}, "sci3": {"sci": {}}, "stage": {"memory_end": "0x8ce43ec8", "payload_bytes": 93452, "unresolved_symbols": 0}}
+package: {"format":1,"build":"ed076f3bb0fb","payload_bytes":101644,"memory_bytes":101644,"crc32":"1fa97415"}
+module sha256 c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e (101708 bytes)
+resident-sci.bin sha256 c626456b7ca50c8f074984f487f103cdceb4d134ec973efee384fcae0050ab31 (10116 bytes)
+resident-sci.elf sha256 4a641c75742530cb622a22aa048e951e5a5ff4d0087707158462ed05a553b803
+driver symbols: __kui_sci3_resident _kui_sci_sd_acquire 
+
+## make -f Makefile.retail-physical-sci4-test 
+compiler and linker commands run: 14
+PASS retail linked instruction audit: 28229 instructions; one bootstrap FPSCR setup, no relay/resident FPU use
+layout gate (tools/check_retail_loader_layout.py build/retail-physical-sci4-test):
+{"entry": {"memory_end": "0x8c028dfc", "payload_bytes": 101884, "unresolved_symbols": 0}, "resident-ide": {"memory_end": "0x8c007500", "payload_bytes": 10432, "unresolved_symbols": 0}, "resident-sci": {"memory_end": "0x8c0074e8", "payload_bytes": 10356, "unresolved_symbols": 0}, "resident-scia": {"memory_end": "0x8c007b80", "payload_bytes": 12272, "unresolved_symbols": 0}, "resident-scif": {"memory_end": "0x8c007610", "payload_bytes": 10672, "unresolved_symbols": 0}, "resident_stacks": {"ide": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1072, "retained_c_frames": 50}, "sci": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 976, "retained_c_frames": 33}, "scia": {"available_bytes": 304, "call_graph": true, "margin": 64, "worst_bytes": 220}, "scif": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1068, "retained_c_frames": 49}}, "sci3": {"sci": {"sci4_capture": {"bytes": 552, "function": "_capture", "leaf": true}}}, "stage": {"memory_end": "0x8ce43fa8", "payload_bytes": 93692, "unresolved_symbols": 0}}
+package: {"format":1,"build":"ed076f3bb0fb","payload_bytes":101884,"memory_bytes":101884,"crc32":"c5d903da"}
+module sha256 906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3 (101948 bytes)
+resident-sci.bin sha256 febd104c821619e5c6f50b0898fce2eaacf43856d8e0ad6a8f481426035cfd07 (10356 bytes)
+resident-sci.elf sha256 391b85a473492f2f43f9533b45855f9b4dbd1814709ecdc83dbac0a4d95bdde8
+driver symbols: __kui_sci3_resident __kui_sci4_resident _ask _capture _kui_sci_sd_acquire 
+
+## make -f Makefile.dc retail-physical (the ordinary build, right after the three test builds)
+module sha256 cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1
+
+## Byte comparisons (cmp)
+identical: build/retail-physical/retail-physical.kui = build/retail-physical-control-test/retail-physical.kui
+identical: build/retail-physical/resident-sci.elf = build/retail-physical-control-test/resident-sci.elf
+identical: build/retail-physical/stage.bin = build/retail-physical-control-test/stage.bin
+identical: the ordinary module before and after the test builds
+identical in the three test modules: resident-scif.bin
+identical in the three test modules: resident-ide.bin
+identical in the three test modules: resident-scia.bin

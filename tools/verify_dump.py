@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import zlib
 
@@ -96,10 +97,34 @@ def load_json(path):
     return json.loads(path.read_text())
 
 
+def check_container(stream, manifest):
+    """Bind the recorded geometry to the file, independently of its hashes."""
+    kind, logical = manifest["output_format"], manifest["output_logical_bytes"]
+    size = manifest["output_bytes"]
+    if kind in ("cso", "zso"):
+        magic = b"CISO" if kind == "cso" else b"ZISO"
+        require(stream.read(24) == struct.pack("<4sIQIBB2x", magic, 24, logical, 2048, 1, 0),
+                "Compressed output header differs from manifest")
+        blocks = logical // 2048
+        stream.seek(24 + 4 * blocks)
+        require(24 + 4 * (blocks + 1) < size < 0x80000000
+                and stream.read(4) == struct.pack("<I", size),
+                "Compressed output index has incorrect final offset")
+    else:
+        hunks = (logical + 8 * 2448 - 1) // (8 * 2448)
+        header = stream.read(108)
+        require(len(header) == 108 and header[:36] == struct.pack(">8s5IQ", b"MComprHD",
+                108, 4, 0, 1, hunks, logical) and int.from_bytes(header[44:48], "big") == 8 * 2448
+                and 108 + (hunks + 1) * 16 < int.from_bytes(header[36:44], "big") < size,
+                "CHD header differs from manifest")
+    stream.seek(0)
+
+
 def verify(directory):
     directory = Path(directory)
     m = load_json(directory / "manifest.json")
-    require(isinstance(m, dict) and m.get("schema") in (1, 2, 3), "Unsupported manifest schema")
+    require(isinstance(m, dict) and type(m.get("schema")) is int and m["schema"] in (1, 2, 3),
+            "Unsupported manifest schema")
     schema = m["schema"]
     direct = schema == 3
     output_format = m.get("output_format")
@@ -137,7 +162,6 @@ def verify(directory):
     lines = [str(len(tracks))]
     results = []
     for i, t in enumerate(tracks, 1):
-        require(isinstance(t, dict), "Invalid track record")
         for key in ("number", "session", "control", "start_fad", "end_fad", "toc_end_fad", "excluded_tail_sectors", "bytes"):
             require(type(t.get(key)) is int, f"Track {i}: invalid {key}")
         require(t["number"] == i and t["control"] in (0, 4) and t["session"] in (0, 1), "Invalid track numbering/type/session")
@@ -234,13 +258,21 @@ def verify(directory):
                     sum((t["end_fad"] - t["start_fad"]) * 2048 for t in tracks if t["control"] == 4),
                     "Cooked data track geometry differs from manifest")
         else:
-            require(m["output_data_track"] == 0 and m["output_logical_bytes"] % 2448 == 0,
+            # CHGD pads through the next track start, including the density gap.
+            # Each stored track is then aligned to four 2448-byte frames.
+            frames = 0
+            for i, track in enumerate(tracks):
+                end = tracks[i + 1]["start_fad"] if i + 1 < len(tracks) else track["end_fad"]
+                frames += (end - track["start_fad"] + 3) & ~3
+            require(m["output_data_track"] == 0 and m["output_logical_bytes"] == frames * 2448,
                     "Invalid CHD logical geometry")
         output = directory / output_name
         require(output.is_file() and not output.is_symlink() and output.stat().st_size == m["output_bytes"],
                 "Missing/unsafe compressed output or wrong size")
         crc, sha = 0, hashlib.sha256()
         with output.open("rb") as stream:
+            if compressed_output:
+                check_container(stream, m)
             while block := stream.read(1024 * 1024):
                 crc = zlib.crc32(block, crc)
                 sha.update(block)
@@ -281,6 +313,8 @@ def compare_reference(results, reference, profile=PROFILE):
             "Reference uses a different/unspecified layout profile")
     entries = reference.get("tracks")
     require(isinstance(entries, list), "Invalid reference track list")
+    direct_crc_only = (profile == DIRECT_PROFILE and reference.get("schema") == 3
+                       and reference.get("crc_only") is True)
     seen, matched = set(), 0
     actual = {t["file"]: t for t in results}
     for r in entries:
@@ -290,8 +324,15 @@ def compare_reference(results, reference, profile=PROFILE):
         seen.add(name)
         t = actual[name]
         require(type(r.get("bytes")) is int and r["bytes"] == t["bytes"], f"Reference size mismatch: {name}")
-        hashes = [key for key in ("crc32", "sha256") if key in r]
-        require(hashes, f"Reference has no hash for {name}")
+        if direct_crc_only:
+            # A direct CRC-only manifest serializes its empty SHA field as
+            # zeroes. It is not an independent digest of the saved payload.
+            require("crc32" in r and r.get("sha256") == "0" * 64,
+                    f"Invalid CRC-only direct reference for {name}")
+            hashes = ["crc32"]
+        else:
+            hashes = [key for key in ("crc32", "sha256") if key in r]
+            require(hashes, f"Reference has no hash for {name}")
         for key in hashes:
             require(isinstance(r[key], str) and r[key].lower() == t[key], f"Reference {key} mismatch: {name}")
         matched += 1

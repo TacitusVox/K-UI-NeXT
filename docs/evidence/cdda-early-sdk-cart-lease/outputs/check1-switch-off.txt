@@ -1,0 +1,8 @@
+Switch off (TOY_CART_LEASE unset): the reader commit's tree against its parent 43c53afc, same recipes.
+  stop-page off  (label 8f3c7caca525): 8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d  recorded 8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d
+  stop-page stop (label 990176ee5645): 9b3b42a8ddfaddd99f305e79621327b7d175014a6ee3c0080dfbbc337b06274c  recorded 9b3b42a8ddfaddd99f305e79621327b7d175014a6ee3c0080dfbbc337b06274c
+  early-SDK off  (label 87b0cf7e4123): 971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701  recorded 971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701
+  early-SDK new  (label 2e92c839c1aa): c064d9a6b430aae7a3808716238c91756a56b84402d79c68a1f028054ede8252  with the commit
+                                      c064d9a6b430aae7a3808716238c91756a56b84402d79c68a1f028054ede8252  at 43c53afc
+  (The 2e92c839c1aa recipe no longer reproduces its delivered bytes 2fa4d805... at 43c53afc: 8f3c7cac changed
+   the early-SDK stage. The comparison is the same recipe at the parent and with the commit.)

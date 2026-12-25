@@ -113,9 +113,9 @@ static unsigned be16(const uint8_t *p) {
     return (unsigned)p[0] << 8 | p[1];
 }
 
-static bool jpeg_page(FIL *file, uint32_t begin, uint32_t end, bool (*cancel)(void)) {
+bool kui_manual_check_page(FIL *file, uint32_t begin, uint32_t end, bool (*cancel)(void)) {
     uint8_t buf[6];
-    if(end-begin<16u || f_lseek(file,begin)!=FR_OK ||
+    if(!file || begin>=end || end>f_size(file) || end-begin<16u || f_lseek(file,begin)!=FR_OK ||
        !read_exact(file,buf,2) || buf[0]!=0xff || buf[1]!=0xd8)
         return false;
     /* Follow header marker lengths without reading the compressed scan. The
@@ -138,7 +138,7 @@ static bool jpeg_page(FIL *file, uint32_t begin, uint32_t end, bool (*cancel)(vo
             if(frame_components || len<8u || !read_exact(file,buf,6) || buf[0]!=8) return false;
             unsigned w=be16(buf+3), h=be16(buf+1);
             frame_components=buf[5];
-            if(!w || w>KUI_MANUAL_EDGE_MAX || !h || h>KUI_MANUAL_EDGE_MAX ||
+            if(!kui_manual_dimensions(w,h) ||
                (frame_components!=1 && frame_components!=3 && frame_components!=4) ||
                len!=8u+frame_components*3u) return false;
         } else if(marker==0xda) {
@@ -155,6 +155,6 @@ bool kui_manual_check_pages(FIL *file, bool (*cancel)(void)) {
     struct kui_media_index index;
     if(!kui_media_container_index(file,true,&index)) return false;
     for(unsigned i=0; i<index.count; ++i)
-        if(!jpeg_page(file,index.offsets[i],index.offsets[i+1],cancel)) return false;
+        if(!kui_manual_check_page(file,index.offsets[i],index.offsets[i+1],cancel)) return false;
     return true;
 }

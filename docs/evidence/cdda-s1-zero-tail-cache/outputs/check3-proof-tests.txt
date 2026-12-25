@@ -1,0 +1,24 @@
+# tree 7da1cf887f0d (worktree changes 0)
+== zerotail test_vmu_native_program.c
+  Zero tail: the authored image passes; each condition broken alone refuses
+Native program extent: 69697 checks passed
+rc 0
+== zerotail test_vmu_native_heap_start_row.c
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: a zero-tail row passed lines 1 to 8 on a syMalloc 2.01 heap
+Start-up pool row: a syMalloc 1.01 heap passed lines 1 to 8 with the authored row's record
+Start-up pool row: the zero-tail extent takes the authored file and refuses each named change
+Start-up pool row: 299 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+rc 0
+== disccheck test_vmu_native_program.c
+  Zero tail: the authored image passes; each condition broken alone refuses
+Native program extent: 69697 checks passed
+rc 0
+== disccheck test_vmu_native_heap_start_row.c
+Start-up pool row: line 2 refused a syMalloc 2.01 heap
+Start-up pool row: a zero-tail row passed lines 1 to 8 on a syMalloc 2.01 heap
+Start-up pool row: a syMalloc 1.01 heap passed lines 1 to 8 with the authored row's record
+Start-up pool row: the zero-tail extent takes the authored file and refuses each named change
+Start-up pool row: the late table's 4 start rows hold the spec's values; F1 Racing Championship has none; 0 originals
+Start-up pool row: 330 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+rc 0
