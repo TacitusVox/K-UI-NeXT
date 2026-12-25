@@ -780,6 +780,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * rule bit, the second pass. A program whose controller start-up is the
      * deferred form gets none: a stage replays its record by running today's
      * check again, and would stop the launch after the bootstrap. */
+#if KUI_NATIVE_PD202_DISCOVERY
+    /* The pd 2.02 driver's own exit pair (rule 26), beside another rule bit
+     * and for that driver alone: no reader's capability names it. */
+    if(kui_vmu_native_pd202(r->driver.family) && (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF))
+        rules|=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR);
+#endif
     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
 #if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
     if(routine && proof) *proof=true;

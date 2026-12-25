@@ -860,7 +860,8 @@ int main(void) {
             /* The pair and the driver come together or not at all. */
             CHECK(built==(found && rules && ours==pair));
             CHECK(io.first_calls==(found?1u:0u) && io.second_calls==(found && rules?1u:0u));
-            if(io.second_calls)CHECK(io.second_rules==5u);
+            /* Rule 26's bit goes with that driver alone, beside the caller's. */
+            if(io.second_calls)CHECK(io.second_rules==(ours?5u|KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR):5u));
             if(built)CHECK((out.driver.family==KUI_VMU_NATIVE_FAMILY_PD202_V1)==ours && out.exits.family==(ours?26u:12u));
         }
         layout_finds_none=pd109_finds=pd107_finds=pd202_finds=false;pd202_calls=0u;memset(&io,0,sizeof(io));
