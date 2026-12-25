@@ -122,7 +122,7 @@ static bool stretch(struct bus *b, uint32_t *sr) {
         return false;
     }
     for(uint32_t at = G2_DMA; at < G2_DMA + 0x80u; at += 0x20u)
-        if((read32(at + 0x14u) | read32(at + 0x18u)) & 1u) {
+        if(((M.over ? 0u : read32(at + 0x14u)) | read32(at + 0x18u)) & 1u) {
             ++M.skipped;
             mask_end(*sr);
             return false;
@@ -658,6 +658,10 @@ bool kui_ce_manatee_stop(void) {
     }
     M.phase = KUI_CE_MANATEE_OFF;
     return true;
+}
+void kui_ce_manatee_end(void) {
+    M.over = 1u;
+    for(unsigned tries = 0; tries < 64u && !kui_ce_manatee_stop(); ++tries) {}
 }
 void kui_ce_manatee_pump(uint64_t produced, uint32_t now) {
     struct bus b;

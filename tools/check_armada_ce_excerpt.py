@@ -131,7 +131,7 @@ MANATEE_UNIT = 'armada_ce_stream_manatee.c'
 STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
                                  ("native_call", "armada_ce_stream_native.c"): 1}
 MANATEE_PLAYER_CALLS = {'kui_ce_manatee_start': 1, 'kui_ce_manatee_stop': 2, 'kui_ce_manatee_pump': 1,
-                        'kui_ce_manatee_play_cursor': 1, 'kui_ce_manatee_take_cursor': 1}
+                        'kui_ce_manatee_play_cursor': 1, 'kui_ce_manatee_take_cursor': 1, 'kui_ce_manatee_end': 1}
 SOUND_CHIP_LITERAL = re.compile(r'^\s*([0-9a-f]+):.*!\s*(?:0x)?(a0[7-9a-f][0-9a-f]{5})\b')
 
 # A read-only cache-array MOV must execute through P2. This zero-stack leaf
@@ -1334,7 +1334,7 @@ def audit_manatee_output(locals_, sizes, controller_calls, disassembly):
             if unit == MANATEE_UNIT and (target == '__indirect_call' or base(target) == CALL[1:]):
                 raise ValueError("The MANATEE output leaves its unit through a pointer or the native bridge")
     if observed != MANATEE_PLAYER_CALLS:
-        raise ValueError("The MANATEE output's calls differ from the player's five uses")
+        raise ValueError("The MANATEE output's calls differ from the player's six uses")
     spans = [span for (unit, _), span in locals_.items() if unit == MANATEE_UNIT]
     spans += [sizes['_' + name] for name in MANATEE_PLAYER_CALLS if '_' + name in sizes]
     literals = 0

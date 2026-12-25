@@ -40,6 +40,7 @@ struct kui_ce_manatee {
     struct kui_ce_manatee_coder coder[2];
     uint32_t level[2], level_set[2], mixer_zero;
     uint32_t rearms, resting, rest_ms, pump_ms, pumped;
+    uint32_t over;
     uint32_t look_ms, pressed, waiting, waits; /* the ring can wait no longer; this visit left the card alone; how many in a row */
     uint32_t padded, hungry; /* silence stands up to this frame; the ring ran dry (2: for want of audio) */
     /* For the report. */
@@ -53,6 +54,10 @@ void kui_ce_manatee_start(const uint8_t *pcm, uint32_t bytes);
 /* The play is over: both channels keyed off. False: the bus did not allow it
  * now; call again. */
 bool kui_ce_manatee_stop(void);
+/* The game is over and its report is about to be drawn: no visit comes any
+ * more, and the ring would repeat its last 184 ms until the power goes off.
+ * A sound DMA that was set up and never started no longer counts. */
+void kui_ce_manatee_end(void);
 /* One visit of the worker's: looks at the driver and the ring, puts right what
  * is not as it was left, and fills the ring from the PCM ring as far as it is
  * filled. produced: bytes of the play put into the PCM ring so far. It sleeps

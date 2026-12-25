@@ -13,6 +13,7 @@
 #define REGS 0xa0700000u
 
 static uint32_t ram[0x200000 / 4], regs[0x2800 / 4], arm_reset, dma_on, fifo_stuck;
+static bool dma_set_only;
 static uint64_t now;                    /* in tenths of a microsecond */
 /* The card's reception by DMA channel 1: its end, the time of a byte in
  * tenths of a microsecond (6 for the 0.64 of full speed), whether the reader
@@ -115,7 +116,7 @@ uint32_t kui_ce_manatee_test_read(uint32_t address) {
     if(address >= REGS && address < REGS + sizeof(regs))return regs[(address - REGS) / 4u];
     if(address == 0xa05f688cu)return fifo_stuck ? 0x20u : 0u;
     if(address >= 0xa05f7800u && address < 0xa05f7880u)
-        return dma_on && address == 0xa05f7818u;
+        return dma_on && address == (dma_set_only ? 0xa05f7814u : 0xa05f7818u);
     abort();
 }
 void kui_ce_manatee_test_write(uint32_t address, uint32_t value) {
@@ -123,7 +124,7 @@ void kui_ce_manatee_test_write(uint32_t address, uint32_t value) {
     chip();
     pass(3u);
     ++stores;
-    if(dma_on)++dma_stores;
+    if(dma_on && !(dma_set_only && M.over))++dma_stores;
     if(!family || arm_reset)++foreign_stores;
     const uint32_t low = family == 2u ? 0x16000u : 0x15000u;
     if(address >= SOUND + low && address < SOUND + 0x18000u) {
@@ -243,9 +244,11 @@ static void reset(unsigned which, uint32_t version) {
 }
 static const struct {unsigned family;uint32_t version;unsigned ring_ms;} build[] = {
     {2u, 0x00020102u, 184u}, {2u, 0x000b0002u, 184u}, {2u, 0x00020202u, 184u}, {1u, 0x00400101u, 277u}};
+static void sane_end(void) {assert(!stray && !M.faults && !dma_stores);}
 static void sane(void) {assert(!stray && !M.faults && !dma_stores && !foreign_stores);}
 
 int main(void) {
+    (void)sane_end;
     for(unsigned b = 0; b < 4u; ++b) {
         const uint32_t version = build[b].version;
         const unsigned gen = build[b].family, most = build[b].ring_ms - 24u;

@@ -445,6 +445,7 @@ void kui_armada_ce_excerpt_snapshot(struct kui_armada_ce_excerpt_snapshot *out) 
         (most(m->takes,255u)<<8)|most(m->drops,255u);
     out->pcm_crc32=(most(m->skipped,0xffffu)<<16)|(most(m->timeouts+m->faults,255u)<<8)|
         most(m->clock,255u);
+    kui_ce_manatee_end(); /* This is the game's report: the worker comes no more. */
 #elif KUI_ARMADA_CE_STREAM_RESTART
     if(!out) return;
     copy_bytes(out,&player.stats,sizeof(*out));

@@ -250,6 +250,18 @@ int main(void) {
         /* A fault ends the worker, and never leaves the ring sounding. */
         command(20u,2u,2u,15u);play(2000u);CHECK(sounds());
         frames+=heard;
+        /* The game's end while its music plays: the report shows what was, and
+         * nothing sounds under it. A sound DMA in its way ends first; one that
+         * was only set up is none. */
+        if(round&2u) {
+            struct kui_armada_ce_excerpt_snapshot shown;
+            dma_on=1u;dma_set_only=(round&1u)!=0u;
+            kui_armada_ce_excerpt_snapshot(&shown);
+            CHECK(shown.caps_flags>>28==KUI_CE_MANATEE_RUN && quiet_voices()==dma_set_only);
+            dma_on=0u;dma_set_only=false;
+            kui_armada_ce_excerpt_snapshot(&shown);CHECK(quiet_voices());sane_end();
+            kui_armada_ce_excerpt_snapshot(NULL);++scenes;continue;
+        }
         dma_on=1u;
         if(round&1u) bus.wrong_ticks=true; else bus.wrong_process=true;
         play(100u);CHECK(player.disabled && player.sounding);
