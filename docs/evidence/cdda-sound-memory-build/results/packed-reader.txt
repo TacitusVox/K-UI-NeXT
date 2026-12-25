@@ -1,0 +1,32 @@
+-- exit_page.py
+function 2: answers 0, stack kept
+function 1: the worker's report, SP AC007FB8, interrupts masked
+  GAME PR R14 R13 R12 R11  8C02CC20 EEEEEEEE DDDDDDDD CCCCCCCC BBBBBBBB
+  R10 R9 R8 SP             AAAAAAAA 99999999 88888888 AC007FB8
+  the game's own registers and caller: yes
+-- linked_rows.py
+T-9702D-50 V1.009: K-UI names 1888290 of 1888290 bytes; after the hand-over: the wanted program
+T-9702N V1.020: K-UI names 1888290 of 1888290 bytes; after the hand-over: the wanted program
+T40602N V1.004: K-UI names 3201376 of 3332420 bytes; after the hand-over: the wanted program
+T22901N V1.007: K-UI names 815104 of 815104 bytes; after the hand-over: the wanted program
+T22901D 50 V1.010: K-UI names 840576 of 840576 bytes; after the hand-over: the wanted program
+T-9702N V1.002: K-UI names 1922582 of 1922582 bytes; after the hand-over: the wanted program
+-- page_offsets.py
+33 offsets, 0 wrong
+-- tests/test_stage_memory_fit.py --sound-rows
+PASS memory-fit catalog linked: 9 entries, 203 edits, both line texts, handoff order, identify loads, stage end 8CED8868, the sound-memory games' rows, each row applied with its own size
+-- tests/test_stage_memory_fit.py without the option: must fail
+AssertionError: TOY_SOUND_ROWS=1 build without --sound-rows, or --sound-rows without it
+-- tests/test_stage_tv60.py
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8868
+-- tools/check_native_test_vga.py, in the build
+PASS native test reader VGA handoff, catalog and packaged boot stage
+-- low part, kit I then sm
+8c007fe0 A __retail_hook_stack
+8c007e80 A __retail_hook_stack_bottom
+8c0077e0 B __retail_resident_binary_end
+8c007860 B __retail_resident_bss_end
+8c007fe0 A __retail_hook_stack
+8c007e80 A __retail_hook_stack_bottom
+8c0077cc B __retail_resident_binary_end
+8c007860 B __retail_resident_bss_end

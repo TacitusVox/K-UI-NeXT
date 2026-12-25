@@ -34,7 +34,8 @@ OPTIONS = {
     # reader Y, docs/cdda-yamazaki-study.md 7.2
     "--yamazaki": "KUI_NATIVE_YAMAZAKI_FIT",
     # --plasma-e
-    # --sound-rows
+    # reader sm, docs/cdda-sound-memory-games-study.md 8.3
+    "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
     # --rogue-spear
     # --v-rally
     # --seventh-cross

@@ -57,6 +57,11 @@ enum {PD202_ROWS=1u};
 #else
 enum {PD202_ROWS=0u};
 #endif
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+enum {HYDRO_US_ROWS=1u};
+#else
+enum {HYDRO_US_ROWS=0u};
+#endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
 enum {BYTES=0x3001};
@@ -573,9 +578,9 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+ENTRY_ROWS+PD202_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+ENTRY_ROWS+PD202_ROWS+HYDRO_US_ROWS);
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS+PD202_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS+PD202_ROWS+HYDRO_US_ROWS);
 #endif
     {
         static const uint8_t monaco_j[32]={
@@ -586,7 +591,7 @@ int main(void) {
             row->pool_bytes==0x00b5d7a0u && row->begin+row->pool_bytes==0x8d000000u);
     }
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS+HYDRO_US_ROWS);
 #endif
 #if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
     /* Cleopatra Fortune (Japan): the pool ends at the end of RAM. */
@@ -597,6 +602,18 @@ int main(void) {
         const struct start_row *row=start_row_for(cleopatra,558756u);
         CHECK(row && row->load==0x8c03b4ceu && row->call==0x8c03b4dau && row->begin==0x8c18c940u &&
             row->pool_bytes==0x00e736c0u && row->begin+row->pool_bytes==0x8d000000u);
+    }
+#endif
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+    /* Hydro Thunder (US): the pool ends at the end of RAM, like the European
+     * disc's. */
+    {
+        static const uint8_t hydro_us[32]={
+            0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,
+            0x8f,0xb5,0xb4,0xc1,0xb1,0x45,0x07,0x62,0xf7,0x2a,0x58,0xef,0x33,0x7f,0xb1,0xdc};
+        const struct start_row *row=start_row_for(hydro_us,1922582u);
+        CHECK(row && row->load==0x8c0a8970u && row->call==0x8c0a897cu && row->begin==0x8c3f1d00u &&
+            row->pool_bytes==0x00c0e300u && row->begin+row->pool_bytes==0x8d000000u);
     }
 #endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
