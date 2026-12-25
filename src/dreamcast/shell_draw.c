@@ -578,7 +578,8 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_FILES ? (s->files_screenshots?"B Back   START Home   D-pad Rows and pages":
             "B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page") :
         s->page==KUI_SHELL_FILES_ACTIONS ? "D-pad Select   A Choose   B Files" :
-        s->page==KUI_SHELL_FILES_SPACE ? "B Back   UP/DOWN Row   LEFT/RIGHT Page" :
+        s->page==KUI_SHELL_FILES_SPACE ? (s->space_review?"A Delete   B Cancel   UP/DOWN Row   LEFT/RIGHT Page":
+            "B Back   UP/DOWN Row   LEFT/RIGHT Page") :
         s->page==KUI_SHELL_FILES_PICK ? "B Up   START Cancel   UP/DOWN Scroll" :
         s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_game_done?"A or B: back to Games":s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
@@ -4283,9 +4284,10 @@ static void files_tag(char out[8],const struct kui_files_entry *e) {
 static void files_progress(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v,unsigned top) {
     const struct kui_app_status *st=v->app_status;
     enum kui_files_op op=s->files_job.op;
+    bool deleting=op==KUI_FILES_OP_DELETE || op==KUI_FILES_OP_DELETE_MARKED;
     panel(p,32,top,576,392-top,PANEL);
     label(p,48,top+12,CYAN,op==KUI_FILES_OP_COPY?"Copying":op==KUI_FILES_OP_MOVE?"Moving":
-        op==KUI_FILES_OP_DELETE?"Deleting":op==KUI_FILES_OP_RENAME?"Renaming":op==KUI_FILES_OP_MKDIR?
+        deleting?"Deleting":op==KUI_FILES_OP_RENAME?"Renaming":op==KUI_FILES_OP_MKDIR?
         "Creating folder":"Checking");
     words(p,48,top+36,592,WHITE,st && st->message[0]?st->message:s->files_notice,false);
     box(p,48,top+62,544,10,EDGE);
@@ -4303,7 +4305,7 @@ static void files_progress(struct paint *p,const struct kui_shell *s,const struc
         label(p,48,top+82,MUTED,line);
     }
     label(p,48,368,MUTED,op==KUI_FILES_OP_COPY?"B stops safely; the partial copy is removed.":
-        op==KUI_FILES_OP_DELETE?"B stops; items already deleted stay deleted.":"B stops safely.");
+        deleting?"B stops; items already deleted stay deleted.":"B stops safely.");
 }
 static void files(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     const struct kui_files_page *l=kui_shell_files_page(s,false);
@@ -4395,9 +4397,17 @@ static void files_space(struct paint *p,const struct kui_shell *s,const struct k
         words(p,608-kui_shell_font_width(line,false),112,608,MUTED,line,false);
     }
     path_words(p,40,136,608,CYAN,s->files_path);
-    label(p,40,160,v->busy?MUTED:WHITE,"R Measure again");
-    panel(p,32,190,576,l->count?178:206,PANEL);
-    if(!l->count && !s->files_preview.status.complete) {
+    if(v->busy && s->files_running) {files_progress(p,s,v,190);return;}
+    char size[16];
+    kui_files_size_text(size,s->space_marked_bytes);
+    if(s->space_review) {
+        if(s->space_marked==1u) snprintf(line,sizeof(line),"DELETE THIS ITEM? %s",size);
+        else snprintf(line,sizeof(line),"DELETE THESE %u ITEMS? %s",s->space_marked,size);
+        label(p,40,160,AMBER,line);
+    } else label(p,40,160,v->busy?MUTED:WHITE,"A Mark   X Delete marked   R Measure again");
+    bool measuring=!l->count && !s->files_preview.status.complete;
+    panel(p,32,190,576,measuring?206:178,PANEL);
+    if(measuring) {
         words(p,48,206,592,WHITE,st && st->message[0]?st->message:"Measuring...",false);
         label(p,48,368,MUTED,"B stops the measuring.");
         return;
@@ -4411,15 +4421,24 @@ static void files_space(struct paint *p,const struct kui_shell *s,const struct k
         unsigned y=196+i*21;
         bool chosen=l->first+i==s->space_selected;
         if(chosen) panel(p,40,y,548,21,SELECTED);
-        label(p,50,y+1,e->keep?PINK:e->directory?CYAN:MUTED,e->keep?"KEEP":e->directory?"DIR":"FILE");
+        unsigned at=l->first+i;
+        bool marked=s->space_review || (at<KUI_FILES_SIZES_MAX && (s->space_marks[at/32u]>>(at%32u)&1u));
+        label(p,50,y+1,marked?AMBER:e->keep?PINK:e->directory?CYAN:MUTED,
+            marked?"DEL":e->keep?"KEEP":e->directory?"DIR":"FILE");
         words(p,100,y+1,500,chosen?WHITE:MUTED,e->name,false);
-        char size[16];kui_files_size_text(size,e->bytes);
+        kui_files_size_text(size,e->bytes);
         words(p,584-kui_shell_font_width(size,false),y+1,584,chosen?WHITE:MUTED,size,false);
     }
-    if(!l->count) return;
     list_scrollbar(p,592,196,168,l->first,l->count,l->total);
-    if(s->files_notice[0]) words(p,40,378,608,s->files_notice_error?AMBER:CYAN,s->files_notice,false);
+    if(s->space_review) label(p,40,378,AMBER,"This cannot be undone.   A Delete   B Cancel");
+    else if(!s->files_notice[0] && s->space_marked) {
+        kui_files_size_text(size,s->space_marked_bytes);
+        snprintf(line,sizeof(line),"%u marked, %s",s->space_marked,size);
+        label(p,40,378,CYAN,line);
+    }
+    else if(s->files_notice[0]) words(p,40,378,608,s->files_notice_error?AMBER:CYAN,s->files_notice,false);
     if(s->files_notice_detail[0]) snprintf(line,sizeof(line),"%s",s->files_notice_detail);
+    else if(!l->count) line[0]=0;
     else {
         unsigned n=(unsigned)snprintf(line,sizeof(line),"Items %u-%u of %u",l->first+1u,l->first+l->count,l->total);
         if(l->items>l->listed) n+=(unsigned)snprintf(line+n,sizeof(line)-n,"   Largest %u of %u",l->listed,l->items);

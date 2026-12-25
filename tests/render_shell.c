@@ -19,6 +19,7 @@
  * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-detail-art, home-files, home-ripper,
  * games-delete, games-deleted, files-space,
+ * files-space-marked, files-space-review,
  * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
@@ -435,8 +436,19 @@ int main(int argc,char **argv) {
         files_folder(&shell,true);shell.page=KUI_SHELL_FILES_ACTIONS;shell.files_action_selected=1;
         if(!strcmp(argv[1],"files-actions-locked")) {shell.files_selected=1;shell.files_action_selected=4;}
         else shell.files_selected=0;
-    } else if(!strcmp(argv[1],"files-space")) {
+    } else if(!strcmp(argv[1],"files-space") || !strcmp(argv[1],"files-space-marked") || !strcmp(argv[1],"files-space-review")) {
         files_space(&shell);
+        if(strcmp(argv[1],"files-space")) {
+            shell.space_marks[0]=0x0bu;shell.space_marked=3;shell.space_marked_bytes=UINT64_C(4617717759);
+            shell.space_selected=4;
+        }
+        if(!strcmp(argv[1],"files-space-review")) {
+            static struct kui_files_sizes marked;
+            snprintf(marked.path,sizeof(marked.path),"/Games");
+            for(unsigned i=0;i<4;i++) if(i!=2) marked.rows[marked.count++]=shell.space.rows[i];
+            marked.items=71;marked.unknown=1;
+            kui_files_sizes_view(&marked,NULL,0,&shell.space);shell.space.listed=9;shell.space_review=true;shell.space_selected=0;
+        }
     } else if(!strcmp(argv[1],"games-delete") || !strcmp(argv[1],"games-deleted")) {
         files_preview(&shell,KUI_FILES_OP_DELETE,true);shell.files_from_games=true;
         if(!strcmp(argv[1],"games-deleted")) {

@@ -6036,6 +6036,91 @@ static void space_rows(void) {
     memset(&s.space,0,sizeof(s.space));space_fill(4);kui_shell_set_space(&s,&space_table,6);assert(!s.space.count);
     puts("PASS Card space: door, measuring, rows, pages, empty, stopped and gone");
 }
+static void space_mark(void) {
+    struct kui_shell_view v={0};
+    /* Nothing in the top folder of the card. */
+    space_open();space_measured(true,"Measured 12 items");space_fill(12);kui_shell_set_space(&s,&space_table,20);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.space_marked && s.files_notice_error);
+    render(&v);assert(strstr(drawn,"Top of the card: open a folder to mark items.\n"));
+    space_open();snprintf(s.files_path,sizeof(s.files_path),"/Games");press(KUI_SHELL_R,false);
+    space_measured(true,"Measured 20 items");space_fill(20);
+    space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;space_table.rows[2].keep=KUI_FILES_KEEP_SAVES;space_table.rows[3].keep=KUI_FILES_KEEP_NAME;
+    kui_shell_set_space(&s,&space_table,21);
+    render(&v);assert(strstr(drawn,"A Mark   X Delete marked   R Measure again") && !strstr(drawn,"DEL\n"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && !s.space_review && !strcmp(s.files_notice,"Mark items with A first."));
+    static const char *const kept[]={"K-UI needs this to start; it cannot be deleted.",
+        "This holds saves. Delete it in File Manager, which asks twice.","K-UI cannot use this name; rename it on a computer."};
+    for(unsigned i=0;i<3;i++) {
+        press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+        char line[96];snprintf(line,sizeof(line),"%s\n",kept[i]);render(&v);assert(strstr(drawn,line) && !s.space_marked);
+    }
+    /* Mark, unmark, and marks on two pages. */
+    press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+    assert(s.space_marked==1 && s.space_marks[0]==1u<<4 && s.space_marked_bytes==UINT64_C(96)<<20 && !s.files_notice[0]);
+    render(&v);assert(strstr(drawn,"1 marked, 96.0 MB") && strstr(drawn,"DEL\n"));
+    press(KUI_SHELL_A,false);assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_RIGHT,false);
+    press(KUI_SHELL_A,false);assert(s.space_marked==1); /* The row is not here yet. */
+    kui_shell_set_space(&s,&space_table,21);press(KUI_SHELL_A,false);
+    assert(s.space_marked==2 && s.space_marks[0]==(1u<<4|1u<<12) && s.space_marked_bytes==UINT64_C(184)<<20);
+    /* The question: only the marked rows; X does not answer it; B keeps the marks. */
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.space_review && s.space_want && !s.space_selected);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.count==2 && s.space.total==2);
+    render(&v);assert(strstr(drawn,"DELETE THESE 2 ITEMS? 184 MB") && strstr(drawn,"This cannot be undone.   A Delete   B Cancel"));
+    assert(strstr(drawn,"Item 04") && strstr(drawn,"Item 12") && !strstr(drawn,"Item 05") && strstr(drawn,"A Delete   B Cancel   UP/DOWN Row"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_R,false)==KUI_SHELL_NONE && press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.space_review);
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.space_review && s.space_marked==2 && s.page==KUI_SHELL_FILES_SPACE && s.space_want);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.total==20 && s.space_marks[0]==(1u<<4|1u<<12));
+    /* A deletes: the marks, the table's number, and the folder go with the job. */
+    press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,21);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES_SPACE && s.files_running);
+    assert(s.files_job.op==KUI_FILES_OP_DELETE_MARKED && !strcmp(s.files_job.source,"/Games") && s.files_request.measure);
+    assert(s.space_marks[0]==(1u<<4|1u<<12) && s.space_generation==21);
+    struct kui_app_status live={.done=3,.total=40};snprintf(live.message,sizeof(live.message),"Deleting: 3 of 40 items");
+    v.busy=true;v.app_status=&live;render(&v);v.busy=false;v.app_status=NULL;
+    assert(strstr(drawn,"Deleting\n") && strstr(drawn,"Deleting: 3 of 40 items") && strstr(drawn,"B stops; items already deleted stay deleted."));
+    struct kui_app_status status={.complete=true,.errors=1,.line_count=1};
+    snprintf(status.message,sizeof(status.message),"Deleted 1 item, 96.0 MB");
+    snprintf(status.lines[0],sizeof(status.lines[0]),"1 changed or protected item kept; measure again.");
+    s.space_want=false;kui_shell_set_files_status(&s,&status);assert(s.space_want && !s.files_running);
+    uint32_t gone[2]={1u<<4,0};kui_files_sizes_drop(&space_table,gone);
+    /* The worker puts the free space of the listing after the delete into the table, or that it is unknown. */
+    space_table.free_known=false;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(!strstr(drawn,"free of"));
+    space_table.free_known=true;space_table.free_bytes+=UINT64_C(10)<<30;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(strstr(drawn,"30.0 GB free of 59.5 GB") && !strstr(drawn,"20.0 GB"));
+    assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes && !s.space_review && s.space.total==19);
+    render(&v);assert(strstr(drawn,"Deleted 1 item, 96.0 MB") && strstr(drawn,"1 changed or protected item kept; measure again.") && !strstr(drawn,"Item 04"));
+    press(KUI_SHELL_DOWN,false);render(&v);assert(strstr(drawn,"Items 1-8 of 19\n"));press(KUI_SHELL_UP,false);
+    kui_shell_set_files_status(&s,&status);
+    /* The last item of the folder is gone; the result still shows. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,23);render(&v);
+    assert(strstr(drawn,"This folder is empty.") && strstr(drawn,"Deleted 1 item, 96.0 MB"));
+    /* One item, and measuring again drops the marks. */
+    space_fill(2);kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,&space_table,24);render(&v);assert(strstr(drawn,"DELETE THIS ITEM? 100 MB"));
+    press(KUI_SHELL_B,false);assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && !s.space_marked && !s.space_marks[0]);
+    /* A review whose table went away ends. */
+    space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,NULL,24);assert(!s.space_review && !s.space.present);
+    /* Stop before the worker began: nothing changed, and File Manager says that its rows were not read. */
+    press(KUI_SHELL_R,false);space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,25);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,25);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN);
+    struct kui_files_page unread={0};
+    snprintf(unread.path,sizeof(unread.path),"%s",s.files_request.path);
+    snprintf(unread.message,sizeof(unread.message),"Stopped before listing; press R to list this folder again.");
+    kui_shell_set_files_listing(&s,&unread);
+    struct kui_app_status early={.complete=true,.stopped=true};
+    snprintf(early.message,sizeof(early.message),"Stopped before starting; nothing changed.");
+    kui_shell_set_files_status(&s,&early);kui_shell_set_space(&s,&space_table,25);
+    render(&v);assert(strstr(drawn,"Stopped before starting; nothing changed.") && s.space.total==2 && s.space_marked==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES);
+    render(&v);assert(strstr(drawn,"Stopped before listing; press R to list this folder again.") && !strstr(drawn,"Reading folder..."));
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.path,"/Games"));
+    puts("PASS Card space: marks, refusals, the question, the delete and its result");
+}
 /* Library options, "Delete this game": the game's one folder, on File
  * Manager's own page, and back to Games afterwards. */
 static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
@@ -9434,7 +9519,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_page_keys();games_delete_controls();space_rows();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();space_rows();space_mark();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9500,7 +9585,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); space_mark(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

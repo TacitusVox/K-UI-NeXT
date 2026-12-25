@@ -25,6 +25,7 @@ def function(signature):
 
 
 setter = function("static void space_table_set(")
+view = function("static void space_view_locked(void) {")
 worker = function("static void *worker(void *unused) {")
 loop = main[main.index("\nint main(void) {"):]
 
@@ -46,6 +47,7 @@ class CardSpace(unittest.TestCase):
         drop = worker.index("space_table_set(NULL);")
         rule = worker[worker.rindex("if(action && space_table", 0, drop):drop]
         self.assertIn("!(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES)", rule)
+        self.assertIn("!(action==62 && files_job_pending.op==KUI_FILES_OP_DELETE_MARKED)", rule)
         self.assertLess(drop, worker.index("if(games_action_changes_content(action)"))
         self.assertFalse(locked(worker, drop))
 
@@ -58,12 +60,51 @@ class CardSpace(unittest.TestCase):
         self.assertEqual(main.count("kui_files_sizes(files_job_pending"), 1)
 
     def test_the_main_loop_reads_it_only_while_it_holds_the_lock(self):
-        self.assertEqual(loop.count("space_table"), 3)
-        for use in re.finditer("space_table", loop):
+        # Outside the worker only these two functions name the table.
+        named = sum(text.count("space_table") for text in (setter, view, worker, "static struct kui_files_sizes *space_table;"))
+        self.assertEqual(main.count("space_table"), named)
+        self.assertIn("space_table && !strcmp(space_table->path,shell.files_path)?space_table:NULL", view)
+        self.assertEqual(main.count("space_view_locked();"), 2)
+        for use in re.finditer(r"if\(shell\.space_want\) space_view_locked\(\);", loop):
             self.assertTrue(locked(loop, use.start()))
-        shown = loop.index("if(shell.space_want) kui_shell_set_space(&shell,")
-        self.assertRegex(loop[shown:], r"^[^;]*space_table && !strcmp\(space_table->path,shell\.files_path\)\?space_table:NULL,\s*space_generation\);")
-        self.assertLess(loop.index("kui_shell_set_files_preview(&shell,&files_preview_result)"), shown)
+
+    def test_the_rows_come_with_the_key_that_asks_for_them(self):
+        """X turns the list into the question: it is not painted over other rows."""
+        first = loop.index("if(shell.space_want) space_view_locked();")
+        self.assertLess(loop.index("kui_shell_set_files_preview(&shell,&files_preview_result)"), first)
+        self.assertLess(loop.index("kui_shell_set_files_status(&shell,&files_result)"), first)
+        key = loop.index("kui_shell_input(&shell,shell_buttons(pressed),busy);")
+        second = loop.index("if(shell.space_want) space_view_locked();", first + 1)
+        between = re.sub(r"/\*.*?\*/", "", loop[key:second], flags=re.S)
+        self.assertEqual(between.split(";", 1)[1].strip(), "")
+        self.assertLess(second, loop.index("draw_shell_frame("))
+
+    def test_the_marks_are_of_the_table_they_were_made_in(self):
+        pick = loop[loop.index("files_job_pending=shell.files_job;"):]
+        self.assertIn("memcpy(space_marks_pending,shell.space_marks,sizeof(space_marks_pending));\n"
+                      "                space_generation_pending=shell.space_generation;", pick[:pick.index("files_status=")])
+        run = function("if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED) {")
+        self.assertRegex(run, r"if\(space_table && space_generation==space_generation_pending &&\s*"
+                         r"!strcmp\(space_table->path,files_job_pending\.source\)\)\s*"
+                         r"kui_files_sizes_delete\(space_table,space_marks_pending,gone,&status,")
+        self.assertIn("The item or card changed. Review it again.", run)
+        self.assertEqual(main.count("kui_files_sizes_delete("), 1)
+        steps = [run.index(step) for step in ("uint32_t gone[2]={0};", "kui_files_sizes_delete(", "mutex_lock(&lock);",
+                 "if(space_table) kui_files_sizes_drop(space_table,gone);", "++space_generation;", "mutex_unlock(&lock);")]
+        self.assertEqual(steps, sorted(steps))
+
+    def test_the_free_space_after_a_delete_is_the_new_one(self):
+        run = function("if(action==62) {\n                kui_sd_set_params")
+        steps = [run.index(step) for step in ("kui_files_list(&files_request_pending,&page,kui_log,NULL);",
+                 "if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED && space_table) {", "space_table->free_known=page.ok && page.free_known;",
+                 "space_table->free_bytes=page.free_bytes;space_table->total_bytes=page.total_bytes;", "files_result=status;++files_result_generation;")]
+        self.assertEqual(steps, sorted(steps))
+        self.assertNotIn("mutex_unlock", run[steps[1]:steps[-1]])
+        self.assertTrue(locked(run, steps[1]))
+
+    def test_games_hears_of_a_delete(self):
+        self.assertRegex(function("static bool files_job_changes_games("), r"case KUI_FILES_OP_DELETE:[^\n]*case KUI_FILES_OP_DELETE_MARKED: return false;")
+
 
 if __name__ == "__main__":
     unittest.main()

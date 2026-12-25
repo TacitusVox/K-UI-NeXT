@@ -513,6 +513,9 @@ static char files_picture_pending[KUI_FILES_PATH_CAP];
  * pointer. It lasts until the worker takes any other job. */
 static struct kui_files_sizes *space_table;
 static unsigned space_generation;
+/* What the person marked, and in which table: positions, never names. */
+static uint32_t space_marks_pending[2];
+static unsigned space_generation_pending;
 /* "Delete this game": the image Games listed, whose own folder the job
  * deletes. Empty for every other File Manager job. */
 static char files_game_pending[KUI_FILES_PATH_CAP];
@@ -3814,13 +3817,19 @@ static bool files_item_reaches(const char *item,const char *folder,bool empty) {
     return kui_files_within(item,folder) || (!empty && kui_files_within(folder,item));
 }
 /* Worker: Card space's table is replaced (NULL: there is none now). The new
- * generation makes the next view start at the top of the new table. */
+ * generation makes the next view drop the marks, which were for the old table. */
 static void space_table_set(struct kui_files_sizes *table) {
     mutex_lock(&lock);
     struct kui_files_sizes *old=space_table;
     space_table=table;++space_generation;
     mutex_unlock(&lock);
     free(old);
+}
+/* UI loop, lock held: the rows Card space asked for, from the table of its
+ * folder if there is one. */
+static void space_view_locked(void) {
+    kui_shell_set_space(&shell,space_table && !strcmp(space_table->path,shell.files_path)?space_table:NULL,
+        space_generation);
 }
 /* Whether a File Manager job can change what Games lists: the item it takes,
  * or the place and name the item gets, lies in the folder Games watches.
@@ -3840,7 +3849,7 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     bool empty=job->op==KUI_FILES_OP_MKDIR;
     if(!root[1] || files_item_reaches(job->source,root,empty) || files_item_reaches(job->source,saved,empty)) return true;
     switch(job->op) {
-    case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: return false;
+    case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: case KUI_FILES_OP_DELETE_MARKED: return false;
     case KUI_FILES_OP_MKDIR: memcpy(folder,job->source,sizeof(folder));break;
     case KUI_FILES_OP_RENAME: if(!kui_files_parent(folder,job->source)) return true;break;
     case KUI_FILES_OP_COPY: case KUI_FILES_OP_MOVE:
@@ -4920,7 +4929,8 @@ static void *worker(void *unused) {
             }
             mutex_unlock(&lock);action=0;
         } else if(action && needs_cd_handoff(action)) publish_cd_audio();
-        if(action && space_table && !(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES)) space_table_set(NULL);
+        if(action && space_table && !(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES) &&
+           !(action==62 && files_job_pending.op==KUI_FILES_OP_DELETE_MARKED)) space_table_set(NULL);
         if(games_action_changes_content(action) && !kui_cancelled()) {
             kui_sd_set_params(KUI_STORAGE_AUTO,true);
             /* A File Manager job elsewhere on the card leaves the saved list
@@ -5479,7 +5489,20 @@ static void *worker(void *unused) {
             if(action==62) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status status;
-                if(files_game_problem()) {
+                if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED) {
+                    uint32_t gone[2]={0};
+                    if(space_table && space_generation==space_generation_pending &&
+                       !strcmp(space_table->path,files_job_pending.source))
+                        kui_files_sizes_delete(space_table,space_marks_pending,gone,&status,kui_log,kui_cancelled,files_progress);
+                    else {
+                        status=(struct kui_app_status){.complete=true,.errors=1};
+                        snprintf(status.message,sizeof(status.message),"The item or card changed. Review it again.");
+                    }
+                    mutex_lock(&lock);
+                    if(space_table) kui_files_sizes_drop(space_table,gone);
+                    ++space_generation;
+                    mutex_unlock(&lock);
+                } else if(files_game_problem()) {
                     status=(struct kui_app_status){.complete=true,.errors=1};
                     snprintf(status.message,sizeof(status.message),"The item or card changed. Review it again.");
                 } else kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
@@ -5487,6 +5510,12 @@ static void *worker(void *unused) {
                 struct kui_files_page page;
                 kui_files_list(&files_request_pending,&page,kui_log,NULL);
                 mutex_lock(&lock);
+                /* The table's free space was read before this job took items
+                 * away; the listing above read it again, or it is unknown. */
+                if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED && space_table) {
+                    space_table->free_known=page.ok && page.free_known;
+                    space_table->free_bytes=page.free_bytes;space_table->total_bytes=page.total_bytes;
+                }
                 files_result=status;++files_result_generation;
                 files_listing_result=page;++files_listing_generation;
                 mutex_unlock(&lock);
@@ -7257,8 +7286,7 @@ int main(void) {
         if(seen_files_preview!=files_preview_generation) {
             kui_shell_set_files_preview(&shell,&files_preview_result);seen_files_preview=files_preview_generation;
         }
-        if(shell.space_want) kui_shell_set_space(&shell,
-            space_table && !strcmp(space_table->path,shell.files_path)?space_table:NULL,space_generation);
+        if(shell.space_want) space_view_locked();
         if(seen_files_picture!=files_picture_generation) {
             kui_shell_set_files_picture(&shell,&files_picture_result);seen_files_picture=files_picture_generation;
         }
@@ -7432,6 +7460,9 @@ int main(void) {
         else if(requested==KUI_SHELL_NONE) {
             requested=vmu_virtual_refresh!=KUI_SHELL_NONE?vmu_virtual_refresh:
                 kui_shell_input(&shell,shell_buttons(pressed),busy);
+            /* A key that changes which rows Card space shows gets them
+             * before this pass paints and before the next key. */
+            if(shell.space_want) space_view_locked();
             if(pressed && !busy && startup_finished)
                 kui_menu_sound_play(pressed&CONT_A?KUI_MENU_SOUND_CONFIRM:KUI_MENU_SOUND_MOVE);
         }
@@ -7791,6 +7822,8 @@ int main(void) {
                 if(shell.files_from_games && files_job_pending.op==KUI_FILES_OP_DELETE)
                     snprintf(files_game_pending,sizeof(files_game_pending),"%s",shell.games_edit_path);
                 if(action==62) files_totals_pending=shell.files_preview;
+                memcpy(space_marks_pending,shell.space_marks,sizeof(space_marks_pending));
+                space_generation_pending=shell.space_generation;
                 if(action==63) memcpy(files_picture_pending,shell.files_picture.path,sizeof(files_picture_pending));
                 files_status=(struct kui_app_status){0};
             }

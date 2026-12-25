@@ -2442,6 +2442,9 @@ static enum kui_shell_action files_check(struct kui_shell *s) {
     s->page=s->files_job.op==KUI_FILES_OP_DETAILS?KUI_SHELL_FILES_INFO:KUI_SHELL_FILES_CONFIRM;
     return KUI_SHELL_FILES_CHECK;
 }
+static void files_space_unmark(struct kui_shell *s) {
+    s->space_marks[0]=s->space_marks[1]=0;s->space_marked=0;s->space_marked_bytes=0;s->space_review=false;
+}
 /* Card space: measures files_path again, whatever was shown before. */
 static enum kui_shell_action files_space_open(struct kui_shell *s) {
     char path[KUI_FILES_PATH_CAP];
@@ -2450,12 +2453,38 @@ static enum kui_shell_action files_space_open(struct kui_shell *s) {
     memset(&s->files_preview,0,sizeof(s->files_preview));
     memset(&s->space,0,sizeof(s->space));
     s->space_selected=0;s->space_ready=s->space_want=false;
+    files_space_unmark(s);
     files_quiet(s);
     s->page=KUI_SHELL_FILES_SPACE;
     return KUI_SHELL_FILES_CHECK;
 }
+static void files_space_mark(struct kui_shell *s) {
+    unsigned at=s->space_selected;
+    if(at<s->space.first || at-s->space.first>=s->space.count || at>=KUI_FILES_SIZES_MAX) return;
+    const struct kui_files_sized *e=&s->space.rows[at-s->space.first];
+    const char *problem=!s->files_path[1]?"Top of the card: open a folder to mark items.":
+        e->keep==KUI_FILES_KEEP_NEEDED?"K-UI needs this to start; it cannot be deleted.":
+        e->keep==KUI_FILES_KEEP_SAVES?"This holds saves. Delete it in File Manager, which asks twice.":
+        e->keep?"K-UI cannot use this name; rename it on a computer.":NULL;
+    if(problem) {files_say(s,true,problem);return;}
+    uint32_t bit=UINT32_C(1)<<(at%32u);
+    s->space_marks[at/32u]^=bit;
+    if(s->space_marks[at/32u]&bit) {++s->space_marked;s->space_marked_bytes+=e->bytes;}
+    else {--s->space_marked;s->space_marked_bytes-=e->bytes;}
+    files_quiet(s);
+}
+static enum kui_shell_action files_space_delete(struct kui_shell *s) {
+    char path[KUI_FILES_PATH_CAP];
+    snprintf(path,sizeof(path),"%s",s->files_path);
+    files_begin(s,KUI_FILES_OP_DELETE_MARKED,path);
+    s->space_review=false;s->files_free_known=false;
+    files_refresh(s);
+    files_say(s,false,"Deleting...");
+    s->files_running=true;
+    return KUI_SHELL_FILES_RUN;
+}
 static enum kui_shell_action files_space_input(struct kui_shell *s,unsigned buttons) {
-    if(buttons==KUI_SHELL_R) return files_space_open(s);
+    if(buttons==KUI_SHELL_R && !s->space_review) return files_space_open(s);
     if(buttons==KUI_SHELL_UP || buttons==KUI_SHELL_DOWN || buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT) {
         unsigned step=buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT?KUI_FILES_ROWS:1u,was=s->space_selected,to;
         if(!s->space.total) return KUI_SHELL_NONE;
@@ -2465,6 +2494,13 @@ static enum kui_shell_action files_space_input(struct kui_shell *s,unsigned butt
         s->space_selected=to;files_quiet(s);
         if(to/KUI_FILES_ROWS!=was/KUI_FILES_ROWS) s->space_want=true;
         return KUI_SHELL_NONE;
+    }
+    /* X opened the question, so only A answers it. */
+    if(s->space_review) return buttons==KUI_SHELL_A?files_space_delete(s):KUI_SHELL_NONE;
+    if(buttons==KUI_SHELL_A) files_space_mark(s);
+    else if(buttons==KUI_SHELL_X && s->space.total) {
+        if(!s->space_marked) files_say(s,false,"Mark items with A first.");
+        else {s->space_review=s->space_want=true;s->space_selected=0;files_quiet(s);}
     }
     return KUI_SHELL_NONE;
 }
@@ -2821,11 +2857,17 @@ void kui_shell_set_space(struct kui_shell *s,const struct kui_files_sizes *table
     if(!s) return;
     s->space_want=false;
     if(s->page!=KUI_SHELL_FILES_SPACE) return;
-    if(s->space_generation!=generation) {s->space_generation=generation;s->space_selected=0;}
-    kui_files_sizes_view(table,NULL,s->space_selected,&s->space);
+    if(s->space_generation!=generation) {
+        s->space_generation=generation;s->space_selected=0;files_space_unmark(s);
+    }
+    kui_files_sizes_view(table,s->space_review?s->space_marks:NULL,s->space_selected,&s->space);
+    if(s->space_review && !s->space.total) {
+        s->space_review=false;
+        kui_files_sizes_view(table,NULL,s->space_selected,&s->space);
+    }
     if(s->space_selected>=s->space.total) {
         s->space_selected=s->space.total?s->space.total-1u:0;
-        kui_files_sizes_view(table,NULL,s->space_selected,&s->space);
+        kui_files_sizes_view(table,s->space_review?s->space_marks:NULL,s->space_selected,&s->space);
     }
     if(s->space.free_known) {
         s->files_free_known=true;
@@ -2839,6 +2881,7 @@ void kui_shell_set_files_status(struct kui_shell *s,const struct kui_app_status 
     files_say(s,!status->passed && !status->stopped,message);
     s->files_running=false;
     if(s->files_from_games && s->page==KUI_SHELL_FILES_CONFIRM)s->files_game_done=true;
+    if(s->page==KUI_SHELL_FILES_SPACE) s->space_want=true;
     if(status->line_count && status->line_count<=KUI_APP_LINES) {
         memcpy(s->files_notice_detail,status->lines[0],sizeof(s->files_notice_detail));
         s->files_notice_detail[sizeof(s->files_notice_detail)-1]=0;
@@ -3945,6 +3988,10 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             s->page=s->files_pick_compare?KUI_SHELL_SYSTEM_TOOLS:
                 s->files_pick_import?KUI_SHELL_VMU_RESTORE:KUI_SHELL_FILES_ACTIONS;
             s->files_pick_compare=s->files_pick_import=false;return KUI_SHELL_NONE;
+        }
+        if(s->page==KUI_SHELL_FILES_SPACE && s->space_review) {
+            /* Back to the full list with the marks kept. */
+            s->space_review=false;s->space_selected=0;s->space_want=true;files_quiet(s);return KUI_SHELL_NONE;
         }
         if(s->page==KUI_SHELL_FILES_SPACE) {files_quiet(s);s->page=KUI_SHELL_FILES;return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_FILES) {

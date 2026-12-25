@@ -605,6 +605,12 @@ struct kui_shell {
     struct kui_files_sizes_view space;
     unsigned space_selected, space_generation;
     bool space_want, space_ready;
+    /* Marks are positions in one generation of the table and end with it.
+     * space_review: the question, which shows only the marked rows. */
+    uint32_t space_marks[2];
+    unsigned space_marked;
+    uint64_t space_marked_bytes;
+    bool space_review;
     /* Diagnostics' storage tests use worker-published copies only. The last
      * request stays independent of whichever historical result is displayed. */
     struct kui_storage_test_request storage_test_request, storage_test_last_request;
