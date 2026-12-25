@@ -1163,6 +1163,19 @@ static bool pd109_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+    /* Hydro Thunder (US; docs/cdda-sound-memory-games-study.md 8.5): only
+     * where no call has the first form, the reviewed root after a JSR whose
+     * delay slot sets R5, as layout_from_bound's last fallback takes it.
+     * Again exactly one call. K-UI's builder alone. */
+    if(!found) KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu ||
+           !uniform_r5_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+    }
+#endif
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
     const bool computed=!found && pd109_computed(p,n,d,base+(uint32_t)api_site,&r,&rx,&tx);
     if(computed)found=1u;

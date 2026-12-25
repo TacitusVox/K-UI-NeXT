@@ -329,6 +329,16 @@ def main():
     assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
     assert at > builder.index("kui_vmu_native_discover_layout_pd107(")
     assert switch_sites("KUI_NATIVE_PD202_DISCOVERY") == {"Makefile.dc": ["$(GUI_PD202_OBJECTS): CPPFLAGS += "]}
+    # Hydro Thunder (US) (docs/cdda-sound-memory-games-study.md 8.5): the row
+    # and pd 1.09's second root form are K-UI's record builder alone; no
+    # loader's makefile sets the switch.
+    assert switch_sites("KUI_NATIVE_HYDRO_US") == {"Makefile.dc": ["$(GUI_HYDRO_US_OBJECTS): CPPFLAGS += "]}
+    root = "uniform_r5_root("
+    bound = layout[layout.index("static bool pd109_from_bound("):]
+    bound = bound[:bound.index("\n}\n") + 3]
+    assert bound.count(root) == 1
+    guard = bound.rindex("#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US", 0, bound.index(root))
+    assert "#endif" not in bound[guard:bound.index(root)] and "if(!found)" in bound[guard:bound.index(root)]
     # F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md 3.5): K-UI's
     # withdraw value for the zero-tail rows is set on games_retail.o only; the
     # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,
