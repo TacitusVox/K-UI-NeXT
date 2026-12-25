@@ -3,7 +3,7 @@
 """docs/cdda-speed-devils-5b-spec.md, check 3: the memory-fit catalog in a
 linked build.
 
-usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva | --space-race]
+usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva | --space-race | --yamazaki]
 
 DIR is a TOY_MEMORY_FIT=1 build. Checks: the table and the three edit lists
 are in the stage with the spec's values and reach the packaged module; the
@@ -25,6 +25,10 @@ stage holds neither text.
 docs/cdda-looney-tunes-l1-spec.md 3.2): the table holds Looney Tunes Space
 Race (E)'s row after the three above, with its two halfwords. It adds no
 line text. Without it the build must not be TOY_SPACE_RACE_FIT=1.
+--yamazaki: DIR is reader Y's build (TOY_YAMAZAKI_FIT=1,
+docs/cdda-yamazaki-study.md 7.2): the table holds Yamazaki (J)'s row after
+the three above, with its one halfword. It adds no line text. Without it the
+build must not be TOY_YAMAZAKI_FIT=1.
 (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
 run separately.)"""
 import argparse
@@ -65,6 +69,10 @@ SPACE_RACE = [
     ('T15108D', 'V1.001', 'E', 2217196, 0xBDDED551, '_kui_memory_fit_space_race_eu',
      [(0x068954, 0x8800, 0x17C0), (0x068956, 0xFFFF, 0xFFFB)]),
 ]
+YAMAZAKI = [
+    ('HDR-0050', 'V1.005', 'J', 911140, 0xD6A1CBD6, '_kui_memory_fit_yamazaki_jp',
+     [(0x002182, 0x0040, 0x003C)]),
+]
 VIVA_LINES = (b'VIVA STACK AT RAM TOP\0', b'VIVA STACK WITHOUT ITS RECORD\0')
 LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
 EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
@@ -77,8 +85,10 @@ def main():
     parser.add_argument('--sg2', action='store_true')
     parser.add_argument('--viva', action='store_true')
     parser.add_argument('--space-race', action='store_true')
+    parser.add_argument('--yamazaki', action='store_true')
     args = parser.parse_args()
-    require(args.sg2 + args.viva + args.space_race <= 1, '--sg2, --viva and --space-race are three readers')
+    require(args.sg2 + args.viva + args.space_race + args.yamazaki <= 1,
+            '--sg2, --viva, --space-race and --yamazaki are four readers')
     build = args.build
     config = (build / 'toy-suite-config').read_text().split()
     require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
@@ -86,7 +96,10 @@ def main():
     require(('TOY_VIVA_STACK=1' in config) == args.viva, 'TOY_VIVA_STACK=1 build without --viva, or --viva without it')
     require(('TOY_SPACE_RACE_FIT=1' in config) == args.space_race,
             'TOY_SPACE_RACE_FIT=1 build without --space-race, or --space-race without it')
-    spec = SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else []) + (SPACE_RACE if args.space_race else [])
+    require(('TOY_YAMAZAKI_FIT=1' in config) == args.yamazaki,
+            'TOY_YAMAZAKI_FIT=1 build without --yamazaki, or --yamazaki without it')
+    spec = (SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else []) + (SPACE_RACE if args.space_race else [])
+            + (YAMAZAKI if args.yamazaki else []))
     module = (build / 'retail-toy-test-105.kui').read_bytes()
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
@@ -150,7 +163,8 @@ def main():
           f'both line texts, handoff order, identify loads, stage end {end:08X}'
           + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else '')
           + (", Viva's two line texts" if args.viva else '')
-          + (", Space Race's row" if args.space_race else ''))
+          + (", Space Race's row" if args.space_race else '')
+          + (", Yamazaki's row" if args.yamazaki else ''))
 
 
 if __name__ == '__main__':
