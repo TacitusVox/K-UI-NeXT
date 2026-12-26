@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Fire Pro Wrestling D (Japan): silent CD music
 
-26 December 2026. The cause and the fix as built; the fix has not run on a console. Game: T18805M V1.002, `1ST_READ.BIN`
+26 December 2026. The cause, the fix as built, and [its first console run](#console-result-26-december-2026). Game: T18805M V1.002, `1ST_READ.BIN`
 1,653,248 bytes, CRC-32 `BA71A856`. The program was read in place; none of it is in the repository.
 
 ## In short
@@ -39,3 +39,8 @@
 
 A+B+X+Y+Start restarts the game's memory pool, which this reader cannot follow; it stops. That is not new
 ([spec](cdda-b1-build-spec.md)).
+
+## Console result, 26 December 2026
+
+The owner, on the fix: "Firepro works now but audio clips occasionally". So the music plays. What clips, and why, is open; the
+report files are to come.

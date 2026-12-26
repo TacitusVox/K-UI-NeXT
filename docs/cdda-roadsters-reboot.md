@@ -8,8 +8,8 @@
 
 - Both still reboot after the loading screen on reader `1b8a1fb3dd39`, with no page.
 - Reading did not find the cause. It made two explanations unlikely and added one that the study did not name.
-- **It is not known whether the game also reboots with CD music Off.** No record says. That is one launch with nothing to
-  build, and it decides where to look. It is game 2 of the Fire Pro ZIP.
+- **CD music Off cannot answer it today.** The European disc was launched that way on 26 December (Background loading Off
+  too). It stops earlier, at its first sound file ([below](#console-result-26-december-2026)).
 
 ## What the reboot is probably not
 
@@ -30,11 +30,23 @@
 
 New at that place are the first CD track and file loads beside it [program].
 
+## Console result, 26 December 2026
+
+Roadsters (Europe), CD music Off and Background loading Off, on the Standard reader `9209cc9e1e42`: GD REQUEST REJECTED, command
+`11`, reject `7`, PR `8C0BBECA`.
+
+- Command `11` (hex) is a DMA read, and reject 7 is a destination that the reader does not take [code:
+  `include/kui/retail_gd.h`]. It fits the game's first sound file, read straight into sound memory [inference: the page does
+  not print the address].
+- **This run should not have been asked for.** [The study](cdda-sound-memory-games-study.md) (2.1) already said that every
+  reader refuses that read and that CD music Off does not help. Only reader `1b8a1fb3dd39` has the way round it.
+- So it says nothing about the reboot. Nor is there a way to play Roadsters without CD music today.
+
 ## Next
 
-| CD music Off, Background loading Off | Then |
-|---|---|
-| It reboots too | Not the CD music reader. The disc copy or K-UI's plain reader is next |
-| It reaches the menu | A test build that leaves marks in memory for K-UI to read after the restart. Whether such marks survive the start-up ROM must be tested first. High effort |
+Either needs a build and the owner's go-ahead.
 
-If a race also runs, the plain route is a way to play the game today, without CD music.
+1. **Marks in memory** that K-UI reads after the restart, on reader `1b8a1fb3dd39`. Whether such marks survive the start-up ROM
+   must be tested first. It points at the place of the reboot.
+2. **The way round for sound files in the Standard reader**, to see whether the game reboots without the CD music reader. If
+   it does not, the game is also playable without CD music.
