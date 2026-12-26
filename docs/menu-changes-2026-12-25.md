@@ -137,6 +137,64 @@ others were left out to save effort, some also for the reason given.
 | The full-screen preview uploads only the picture | ART-H13 | Lower gain |
 | "Games using this card" without a full scan | TOOLS-B2 | Lower gain |
 
+## On the console, 26 December 2026
+
+The owner copied `KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip` and went through
+the nine points of "What to look at on the console" [console, the owner's report; no log file]:
+
+- "The menus are MUCH more responsive." "It's a LOT smoother now!" "One through nine look great!
+  ... No noticed issues and everything is as described."
+- "It took less than 3 seconds to scan ~35 games for me."
+- Sega Rally started as before. Virtua Cop 2 has not been run on this K-UI yet; the owner will run
+  it with the 36 discs of the CD music round.
+
+Not timed: the card held about 35 games, not the full card the first point asked for.
+
+**The owner's answers to the questions above.** The owner numbered seven answers for eight
+questions; they are matched here by what each says, and the fourth question has no answer.
+
+| Question | Answer (owner) | What follows |
+|---|---|---|
+| "Scan for" starts at "New or unfinished"? | "Scan should start at New or Unfinished" | to build |
+| A on Home says when the last game is gone? | "It'd be a nice addition, yeah" | to build |
+| FTP asks before it deletes the save folders? | "I don't need FTP to do that." | stays |
+| A clip that failed for lack of memory is tried again? | no answer | stays: it counts as finished |
+| An empty "New or unfinished" scan keeps the last report? | "Do not keep the last report in this instance. Only completed scans" | read as: stays, the new report replaces the old one |
+| Hidden files in a game's folder | "Fine with the default behavior" | stays |
+| The next boot disc gets the one-direction stick? | "Yeah do that for the boot disc" | to build, with the disc |
+| After four failed song reads, try again later? | "K-UI should not try again" | stays |
+
+On "Recommended, not built" below: "I like all those recommended features but let's put a pin in
+it until next reset."
+
+## Asked for on 26 December, not built
+
+| What | The owner's words |
+|---|---|
+| Games, START: "Refresh library" above the scan row | "I'd prefer \"Refresh Library\" be above \"Scan Games\"" |
+| A better name for "Scan games" | "\"Scan the internet or locally for game content\" perhaps? Might be too wordy" |
+| "Developer tests" last, "Delete this game" right above it | "I don't want it to be one of the first choices you see"; not last, because Up from the first row lands on the last |
+| Six more menu songs | [the files](../resources/incoming/2026-12-26/README.md) |
+| The first song after a start is picked at random | "Having the same first song every boot is boring." |
+| Four more pictures for boot disc 5, one picked at random | asked first what it costs in speed; see below |
+| A scan that starts by itself | an idea, not a request: "I'd consider making the games scan automatic when you open \"games\", or even start the scan on boot before the screen is drawn" |
+
+**What more pictures cost on the disc.** The disc program already picks one picture by the clock
+and unpacks only that one (115 ms [console, 25 Dec]), so the number of pictures does not change
+that. Each picture makes the program longer, and the CD reads it at about 620 KiB/s [console].
+The plan's figures (5.1 s with three pictures, 4.3 s with one) give about 1.9 s for each MB
+[estimate].
+
+| Choice | Program | From the disc's first read to K-UI [estimate] |
+|---|---:|---|
+| today's three | 912 KB | about 5.1 s |
+| the four new ones in place of the three | about 965 KB | about 5.2 s |
+| all seven | about 1,616 KB | about 6.4 s |
+
+**The songs.** They are card files in `/KUI/apps/music/`, so K-UI's own file grows only by their
+names. The card's music folder grows by 9.0 MB, and so does the K-UI folder on the disc. A song
+is read whole into memory before it plays; the largest goes from 1,488,434 to 1,664,834 bytes.
+
 ## Before the next K-UI is built
 
 Main has moved to `5bd21d3b` (the CD music line with the run readers), and the K-UI the owner
