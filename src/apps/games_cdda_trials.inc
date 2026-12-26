@@ -91,9 +91,11 @@ static const struct cdda_trial_reader trial_pd202={
  * runs and their fixes, and every one of those lists. The reader finds a list
  * by its program's identity. Incoming and Stunt GP also need their reviewed
  * launch records (games_native_large_rows.inc). L.O.L. has no row here: with
- * its record it stays on the everyday CD music reader. */
+ * its record it stays on the everyday CD music reader. It took the place of
+ * build 4f931ddd3515, which stopped on Speed Devils (Europe) at a mode change
+ * (docs/cdda-speed-devils-pal-stop.md). */
 static const struct cdda_trial_reader trial_rows={
-    "0:/KUI/apps/games/retail-native-cdda-rows.kui","4f931ddd3515",376828u,0xb479612eu};
+    "0:/KUI/apps/games/retail-native-cdda-rows.kui","1d2c1d1df3ee",376860u,0x493bcb92u};
 /* The games that load their sounds straight into sound memory
  * (docs/cdda-sound-memory-games-study.md 8): kit I's reader with SCI3, runs
  * and their fixes, the rows for their read routines, and pages where the
