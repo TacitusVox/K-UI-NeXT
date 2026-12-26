@@ -6,6 +6,7 @@
 #include "exec.h"
 #include "platform.h"
 #include "boot_storage.h"
+#include "kui/target.h"
 #include <kos/thread.h>
 #include <kos/timer.h>
 #include <inttypes.h>
@@ -210,7 +211,7 @@ done:
     return verdict;
 }
 
-#if defined(__sh__)
+#ifdef KUI_SH_COMPILER
 enum kui_boot_fault kui_boot_hand_over(struct kui_boot_loaded *image, kui_log_fn log) {
     /* The copy runs forward from a word-aligned buffer above the place the
      * program goes to; both, and the place itself, must end 64 KiB below the
