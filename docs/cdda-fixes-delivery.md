@@ -123,23 +123,44 @@ helps, and the README asks for one before each launch. K-UI's file has 81,668 by
 How to read a result is on each disc's study page. Two reports look wrong and are right: 4 Wheel Thunder shows its
 shortened program (U 3,629,088 bytes, `7375AAB7`; E 3,629,280, `3AD7C449`).
 
-## On the console (running notes, 26 December 2026 UTC)
+## On the console, round 1 (25 to 26 December 2026)
 
-The owner runs the list in order and reports as they go. K-UI `e842d183f6c4` was asked for; the logs are not back yet.
+The owner ran round 1 on K-UI `e842d183f6c4`; the K-UI and the reader file of each launch are in the timing file.
+[Files](evidence/cdda-fixes-delivery/console-2026-12-26-round-1/). **15 of the 18 discs play with CD music**, and each
+saved its report. The rings never ran dry (UND 0), and no report shows a lost or refused read. Seconds are stream blocks
+times 512 bytes at 176,400 bytes a second.
 
-- **Discs 1 to 3 and on to 5** (Tokyo Xtreme Racer U, TrickStyle U, Hydro Thunder E, Marionette Handler J): "no other
-  issues up to item 5". Not clear yet whether that includes 5 itself. Hydro Thunder: "brief flashes of white during
-  loading screens but was otherwise okay". Cause not looked for.
-- **"Speed Devils" stopped** on `FAULT CODE 00000100`. The page belongs to **Speed Devils Online (US)**, the disc whose
-  launch was to wait, not to disc 4 [inference, from three matches]:
-  - BUILD `1897440C59F4`, the everyday reader. Speed Devils (U, E, J) goes to `4f931ddd3515`; Online stays on this one.
-  - EXPECT `8C30A1C0`: where Online's reader block starts in the study's PC run. Speed Devils' pool starts at `8C3763E0`.
-  - GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8, R12 `8C2B0D70`, R11 `8C269080`, R10 `8C006C3E`, R9 `8C31BA40`, R8 2,
-    SP `8C007F7C`; HEAP RESTARTS 0; page 1 FROM `8C2B1180`, all zeros; page 2 LINE NOT IN RAM `00000000`.
+| # | Disc | Reader | Music streamed |
+|---:|---|---|---:|
+| 1 | Tokyo Xtreme Racer (U) | `9b45e89e94cc` | 9 s |
+| 2 | TrickStyle (U) | `9b45e89e94cc` | 133 s |
+| 3 | Hydro Thunder (E) | `1b8a1fb3dd39` | 124 s |
+| 5 | Marionette Handler (J) | `f82e93563063` | 52 s, 5 plays |
+| 6 | Cleopatra Fortune (J) | `2109d2a0ef78` | 93 s |
+| 7 | 4 Wheel Thunder (U) | `1897440c59f4` | 111 s |
+| 8 | Incoming (U) | `4f931ddd3515` | 183 s |
+| 9 | Yamazaki (J) | `091554d03891` | 76 s, 12 plays |
+| 10 | Jet Coaster Dream 2 (J) | `4f931ddd3515` | 37 s |
+| 11 | Freestyle Scooter (E) | `4f931ddd3515` | 74 s |
+| 12 | Stunt GP (E) | `4f931ddd3515` | 67 s |
+| 13 | Expendable (J) | `4f931ddd3515` | 142 s |
+| 14 | L.O.L. (J) | `1897440c59f4` | 133 s |
+| 15 | Seventh Cross Evolution (U) | `f82e93563063` | 6 s, one play |
+| 16 | Looney Tunes Space Race (E) | `5708ddc599b8` | 99 s |
+
+- **The owner:** no other issues. Hydro Thunder had "brief flashes of white during loading screens but was otherwise
+  okay"; the cause was not looked for.
+- **17 Star Gladiator 2 (J) and 18 Plasma Sword (U)**, both on `9279b5b7d51b`: "both crashed at the Capcom logo". Neither
+  saved a report. Star Gladiator 2 "no longer hangs in the warning screen for 5 minutes". Plasma Sword's new copy of
+  track 3 was accepted. Whether the report gesture was tried, and what the stop looked like, is not known yet.
+- **4 Speed Devils (U)** has not run. The owner ran **Speed Devils Online (U)**, T17718N, in its place, which was to
+  wait. It stopped on `FAULT CODE 00000100` with no saved report:
+  - EXPECT `8C30A1C0` is where its reader block starts in the study's PC run. GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8,
+    R12 `8C2B0D70`, R11 `8C269080`, R10 `8C006C3E`, R9 `8C31BA40`, R8 2, SP `8C007F7C`; HEAP RESTARTS 0; page 1 FROM
+    `8C2B1180`, all zeros; page 2 LINE NOT IN RAM `00000000`.
   - An SP that starts with `8C007F` is a refused disc read. The [study](cdda-speed-devils-online-study.md) (6, 9.8)
     expects just this when a picture or a sound table gets no room. The page does not say which, and a failed card read
     ends on the same page. The disc's files (9.5) tell. The known fix is option E; it is not built.
-- **Speed Devils (US, T17702N)** has therefore probably not run yet.
 
 ## Delivery
 
@@ -148,7 +169,7 @@ The owner runs the list in order and reports as they go. K-UI `e842d183f6c4` was
   inventory and hashes are [here](evidence/cdda-fixes-delivery/).
 - **Inside:** `1-NEW/` with the K-UI and twelve reader files; `2-BACK/` with K-UI `9697e21d4a05`, the last one the
   owner's console has run, and the older file `m` that belongs to it.
-- **Status:** sent to the owner on 25 December 2026. Not run yet.
+- **Status:** sent to the owner on 25 December 2026. Round 1 has run; round 2 has not.
 
 ## Not established
 
