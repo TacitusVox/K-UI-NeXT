@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
 
-usage: test_native_b1_arena_route.py [--rogue-spear | --vrally] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
   --rogue-spear: the stage's switches with Rogue Spear's reader's own too (docs/cdda-rogue-spear-study.md 6)
   --vrally: the stage's switches with TOY_VRALLY=1 too (docs/cdda-v-rally-study.md 7)
+  --b2: the stage's switches with TOY_B2_ARENA=1 too (docs/cdda-b2-build.md)
 
 tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
 its own make line gives it: K-UI's (Makefile.dc, default GUI) and the B1 reader stage's. K-UI's builds each
@@ -60,6 +61,8 @@ def main():
         args, extra = args[1:], ['TOY_LONG_MAP=1', 'TOY_ROGUE_SPEAR=1']
     elif args[:1] == ['--vrally']:
         args, extra = args[1:], ['TOY_VRALLY=1']
+    elif args[:1] == ['--b2']:
+        args, extra = args[1:], ['TOY_B2_ARENA=1']
     work, programs = Path(args[0]).resolve(), Path(args[1])
     gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
                           *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)

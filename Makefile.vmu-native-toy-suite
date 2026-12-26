@@ -188,6 +188,9 @@ TOY_ROGUE_SPEAR ?= 0
 # docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
 # V-Rally 2 Expert Edition (E): their two places and the rows that free them.
 TOY_VRALLY ?= 0
+# docs/cdda-b2-build.md: the B1 reader for Reel Fishing Wild (US), South Park
+# Rally (US) and Virtual-On (Japan, US): their four places; stage only.
+TOY_B2_ARENA ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2090,6 +2093,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_VRALLY),0)
 $(error TOY_VRALLY must be 0 or 1)
 endif
+ifeq ($(TOY_B2_ARENA),1)
+# docs/cdda-b2-build.md: four more rows of round B1's table, the stage alone.
+ifneq ($(TOY_B1_ARENA),1)
+$(error TOY_B2_ARENA adds rows to the B1 table: it needs TOY_B1_ARENA=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_B2_ARENA=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_B2_ARENA),0)
+$(error TOY_B2_ARENA must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2259,6 +2272,9 @@ ifeq ($(TOY_ROGUE_SPEAR),1)
 endif
 ifeq ($(TOY_VRALLY),1)
 	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp
+endif
+ifeq ($(TOY_B2_ARENA),1)
+	@printf '%s\n' 'TOY_B2_ARENA=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

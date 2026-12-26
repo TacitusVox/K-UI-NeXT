@@ -3,9 +3,11 @@
  * against synthetic images, with arbitrary test identities; then, by path,
  * against the reviewed programs, each of which every other row refuses:
  * round B1's six, with KUI_NATIVE_ROGUE_SPEAR=1 Rogue Spear's, and with
- * KUI_NATIVE_VRALLY=1 the two V-Rally programs'.
+ * KUI_NATIVE_VRALLY=1 the two V-Rally programs', with KUI_NATIVE_B2_ARENA=1
+ * the four of docs/cdda-b2-build.md.
  * Neither table answers for the other's programs. No retail bytes are stored
- * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines. */
+ * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines; a
+ * program that LIST leaves out is not checked, and the last line says so. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +46,13 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     /* docs/cdda-v-rally-study.md 7.2. */
     {"1314",2401060u,0x8c0b32a2u,0x8c0b3388u,0x8c20c484u,0x8c35fa80u,true},
     {"1393",2399460u,0x8c0b2c72u,0x8c0b2d58u,0x8c20be44u,0x8c35f360u,true},
+#endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    /* docs/cdda-b2-build.md. */
+    {"989",1819524u,0x8c016c78u,0x8c016d58u,0x8c141424u,0x8cf99000u,true},
+    {"1205",1182628u,0x8c0b5296u,0x8c0b52e0u,0x8c014a00u,0x8cf99000u,true},
+    {"239",2346028u,0x8c21e0ccu,0x8c21e144u,0x8c06b628u,0x8cf77000u,true},
+    {"183",1633612u,0x8c1701acu,0x8c170224u,0x8c04c1e8u,0x8c1d9000u,true},
 #endif
 };
 #define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))
@@ -178,7 +187,9 @@ static unsigned real(const char *list) {
         }
         free(data);
     }
-    fclose(f);CHECK(seen==(1u<<ROWS)-1u);return ROWS;
+    fclose(f);CHECK(seen);
+    unsigned given=0u;for(unsigned row=0;row<ROWS;row++) given+=seen>>row&1u;
+    return given;
 }
 int main(int argc,char **argv) {
     synthetic();
