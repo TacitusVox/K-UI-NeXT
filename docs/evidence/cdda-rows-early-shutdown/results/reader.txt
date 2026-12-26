@@ -1,0 +1,12 @@
+reader 1d2c1d1df3ee: 376924 bytes, CRC-32 493BCB92, SHA-256 1034bcfe673f7c65ab953d2374cc95dedb18464f85712050e608e1ef34173112
+against the recipe of 4f931ddd3515 built with the label 1d2c1d1df3ee:
+  stage.bin differs, 368636 -> 368668 bytes
+  native-worker.bin differs, 54528 -> 54560 bytes
+  native-ra-aux.bin same bytes
+  resident-sci.bin same bytes
+  resident-legacy.bin same bytes
+  vmu-sd-profile.bin same bytes
+  worker.bin same bytes
+native-worker.elf: _controller_shutdown_source 0x230 -> 0x234; every other function keeps its size
+make test-game-vga: PASS; tools/check_native_test_vga.py on the reader: PASS
+../cdda-yamazaki-build/wince_inputs.py 2840b078: 0 of 24 recipes read a changed file

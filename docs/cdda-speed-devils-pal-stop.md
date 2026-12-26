@@ -1,6 +1,6 @@
 # Speed Devils (Europe): the stop with code 46
 
-26 December 2026. A diagnosis only: nothing is built or changed. Game: T17702D 50, `1ST_READ.BIN` CRC-32 `18EB83DA`, reader
+26 December 2026. The diagnosis, and [the fix as built](#the-fix-as-built) the same day; not run on a console. Game: T17702D 50, `1ST_READ.BIN` CRC-32 `18EB83DA`, reader
 `4f931ddd3515`, from [round 2](cdda-fixes-delivery.md). The program was read in place; none of it is in the repository.
 
 ## In short
@@ -10,7 +10,7 @@
   has a rule for that, but only for another version of Sega's controller driver, so it stops.
 - **It is a matter of timing, not of the PAL disc.** The US and Japanese discs have the same driver code
   ([compared in December](cdda-d1-s-delivery.md)), so they can stop the same way. They did not in round 2.
-- **A fix is proposed below.** A throwaway trial of it got past the stop in the model.
+- **The fix is built:** reader `1d2c1d1df3ee` with K-UI `8a5fbcc53b51`. In the model it passes where the old reader stops.
 - **The slow loading** is not explained by this. It still has only a lead.
 
 ## The page
@@ -56,16 +56,23 @@ Fix S on or off makes no difference to any row.
 can give code 46 with RESULT 0, and none was reproduced);
 how often it does; and the delivered reader's exact build, since the model uses the test's build of the same code.
 
-## Proposed fix
+## The fix as built
 
-Teach `controller_shutdown_source` this driver's exit routine, so the rule that already exists applies to it.
+**Correction:** the first version of this page said the game's exit routine differs from the known one in its instructions.
+It does not. All 82 instructions, the 13 constants and both timer helpers are the same [program: `8C109D40`]. Only the
+driver's family number was refused.
 
-- The exit starts at the same distance from the consumer (`0xA2`) and uses the same constants. Only its instructions differ.
-  The reader must check them all, as it does for family 1. The trial skipped that check.
-- It changes only requests and completions that stop with a page today.
-- It goes behind a switch, in the reader file for Speed Devils (`4f931ddd3515`'s recipe). The other readers keep their bytes.
-- **Open: room.** The check needs a table of about 165 bytes and a little code. This reader's free room was not measured.
-- One console run of the European disc. No control: a rebuilt file for these rows can be compared on the PC.
+- **One condition:** with `TOY_EARLY_SHUTDOWN=1`, `controller_shutdown_source` takes driver family 2 beside family 1. Every
+  check of the routine itself still runs. Off by default; the reader's worker only.
+- **Where:** the shared reader of nine discs, `4f931ddd3515` before and `1d2c1d1df3ee` now. Only the worker and the stage that
+  carries it change; the one function that changed grew by 4 bytes, the worker by 32. It had 1,856 bytes free.
+- **What changes for a game:** only a request or a completion that stopped with a page.
+- **On the disc's own program** (`tests/test_native_driver_restart.py`, `Between`): without the switch codes 46 and 47 as
+  before; with it five mode changes in a row with frames between them, a transfer open or not, every request completed.
+  Ordinary frames are the same with and without. One changed bit in any of the 82 instructions is refused.
+- **The build, its checks and the ZIP:** [evidence](evidence/cdda-rows-early-shutdown/README.md).
+- **Console:** one launch of the European disc. The stop depends on timing, so one good run makes the fix likely, not
+  certain. No control: Incoming (Europe), which has not run yet, runs on the same file.
 
 ## The slow loading (US and Japan)
 

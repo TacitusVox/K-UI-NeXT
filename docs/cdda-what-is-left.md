@@ -9,6 +9,35 @@ painfully one by one, when they're all built?"
 built, read by a second reader and sent in one ZIP ([record](cdda-fixes-delivery.md)). It is all computer work. Nothing
 new has run on a console.
 
+## Where it stands on 26 December 2026, after both console rounds
+
+This section replaces the counts below, which are those of 25 December. It counts the same 183 discs.
+
+| | Discs |
+|---|---:|
+| Done on 24 December: 95 by the owner's own runs, 17 copies of heard games (not run) | 112 |
+| Played since, with music: 8 of the batch's 22 (Looney Tunes, Tokyo Xtreme Racer, TrickStyle ×2, Shutokou Battle, Tokyo Highway Challenge, Yamazaki, Cleopatra Fortune) | 8 |
+| Played since: 23 of the 27 built on 25 December (the Star Gladiator 2 trial counts by its run of 19 December) | 23 |
+| **Done** | **143** |
+| **Left** | **40** |
+
+| Left | Discs | What it needs |
+|---|---:|---|
+| Speed Devils (E) | 1 | Fix [built](cdda-speed-devils-pal-stop.md); one launch |
+| Incoming (E) | 1 | One launch, nothing to build |
+| Fire Pro Wrestling D (J) | 1 | Plays silent: the accepted port split does not name it. A small reader change |
+| Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
+| Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
+| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). Its condition is met: B1's form plays. RAM maps first, then one build |
+| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md); one RAM map, then a build |
+| Roadsters (E, U) | 2 | Reboot with no page; a diagnosis |
+| Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
+| What's Shenmue, Idol Janshi | 2 | Not worth a build |
+| Not a CD music fault (section C) | 17 | Nothing |
+
+So **21 discs are worth more work** and 19 are not. Beside them, faults in games that play: Hydro Thunder's flashing while
+it loads, the slow loading of Speed Devils, and the 50 Hz picture of TrickStyle (E) and Rogue Spear (E).
+
 Sources: the study pages linked in the rows, [the per-game triage](cdda-per-game-triage.md) and its
 [table](evidence/cdda-per-game-triage/outputs/triage.tsv), [accepted-progress.md](accepted-progress.md) and
 [shelved.md](shelved.md). Discs are counted by version: 183 have four or more CD audio tracks. In 14 of those the
