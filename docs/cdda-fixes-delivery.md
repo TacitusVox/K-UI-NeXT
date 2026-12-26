@@ -126,7 +126,7 @@ shortened program (U 3,629,088 bytes, `7375AAB7`; E 3,629,280, `3AD7C449`).
 ## On the console, round 1 (25 to 26 December 2026)
 
 The owner ran round 1 on K-UI `e842d183f6c4`; the K-UI and the reader file of each launch are in the timing file.
-[Files](evidence/cdda-fixes-delivery/console-2026-12-26-round-1/). **15 of the 18 discs play with CD music**, and each
+[Files](evidence/cdda-fixes-delivery/console-2026-12-26-round-1/). **16 of the 18 discs play with CD music**, and each
 saved its report. The rings never ran dry (UND 0), and no report shows a lost or refused read. Seconds are stream blocks
 times 512 bytes at 176,400 bytes a second.
 
@@ -135,6 +135,7 @@ times 512 bytes at 176,400 bytes a second.
 | 1 | Tokyo Xtreme Racer (U) | `9b45e89e94cc` | 9 s |
 | 2 | TrickStyle (U) | `9b45e89e94cc` | 133 s |
 | 3 | Hydro Thunder (E) | `1b8a1fb3dd39` | 124 s |
+| 4 | Speed Devils (U) | `4f931ddd3515` | 169 s, 2 plays |
 | 5 | Marionette Handler (J) | `f82e93563063` | 52 s, 5 plays |
 | 6 | Cleopatra Fortune (J) | `2109d2a0ef78` | 93 s |
 | 7 | 4 Wheel Thunder (U) | `1897440c59f4` | 111 s |
@@ -150,10 +151,23 @@ times 512 bytes at 176,400 bytes a second.
 
 - **The owner:** no other issues. Hydro Thunder had "brief flashes of white during loading screens but was otherwise
   okay"; the cause was not looked for.
-- **17 Star Gladiator 2 (J) and 18 Plasma Sword (U)**, both on `9279b5b7d51b`: "both crashed at the Capcom logo". Neither
-  saved a report. Star Gladiator 2 "no longer hangs in the warning screen for 5 minutes". Plasma Sword's new copy of
-  track 3 was accepted. Whether the report gesture was tried, and what the stop looked like, is not known yet.
-- **4 Speed Devils (U)** has not run. The owner ran **Speed Devils Online (U)**, T17718N, in its place, which was to
+- **17 Star Gladiator 2 (J) and 18 Plasma Sword (U)**, both on `9279b5b7d51b`: stop at the Capcom logo. Star Gladiator 2
+  "no longer hangs in the warning screen for 5 minutes". Plasma Sword's new copy of track 3 was accepted.
+- **Plasma Sword (U), second launch, report saved** (slot 40). The owner: it "gets into and gets past bootstrap 2 veeeery
+  slowly. It freezes right at the end of the Capcom logo screen."
+  - A and B are equal: PC `8C8B65B4`, PR 0, SR `600000F1`, SP `8C00F1B4`, N 7E, LBA 7FA39. The game stands.
+  - That PC is in the controller server, so it is not the main program's place. The reader looks for an interrupted
+    program with no interrupt level masked, and found none [code]. So the main program probably stands with a level masked
+    [inference].
+  - S: `8C8D2BBE 8C8D2C9A 8C8E48FA 8C8D0240 8C8D0290 8C0210E2`. The third is in the SDK's interrupt entry (`8C8E4848`), and
+    the first two follow from it [inference]. What it interrupted is then `8C8D0240`, called from `8C8D0290`, called from
+    `8C0210E2`, which is in the logo's own program `CAP_LOGO.BIN`.
+  - LBA 522809 with 3 sectors is the last piece of the logo's tune, `CAPCOM.ADX` (522671, 286,938 bytes). It ended without
+    an error, and no sector failed twice (`CD E` ST 0). So it is not a disc read that hangs, and it is before the 5.5 MB
+    load after the logo.
+  - Next: read `8C0210E2` and `8C8D0240`. `CAP_LOGO.BIN` is not on hand and was asked for. By the study's section 9, Star
+    Gladiator 2's own launch is not spent; the trial's is (8.2).
+- **4 Speed Devils (U)** "worked just fine". **Speed Devils Online (U)**, T17718N, was run first by mistake; it was to
   wait. It stopped on `FAULT CODE 00000100` with no saved report:
   - EXPECT `8C30A1C0` is where its reader block starts in the study's PC run. GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8,
     R12 `8C2B0D70`, R11 `8C269080`, R10 `8C006C3E`, R9 `8C31BA40`, R8 2, SP `8C007F7C`; HEAP RESTARTS 0; page 1 FROM

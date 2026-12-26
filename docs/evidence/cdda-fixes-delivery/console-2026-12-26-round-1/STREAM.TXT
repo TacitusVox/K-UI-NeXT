@@ -1728,18 +1728,106 @@ CLEAR 8C922C78 8CE00000 VB 04
                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 ==== SLOT 038 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
                                                                                                                                                                                                                                                                                                                                                                                                                                                  
-==== SLOT 039 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-==== SLOT 039 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-==== SLOT 039 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-==== SLOT 040 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-==== SLOT 040 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-==== SLOT 040 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
-                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== LAUNCH ====
+SURVEY 83 BUILD 4f931ddd3515
+PRODUCT T17702N
+TITLE SPEED DEVILS
+BOOT 1ST_READ.BIN REGION U
+IPCRC F0B25F88 GDICRC 32D31A62 BOOTCRC 5CC79176 BOOTBYTES 003663C6
+EXECCRC 5CC79176 EXECBYTES 003663C6
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 11
+SESSION 0000AFC8 BOOTLBA 000859BB
+CLEAR 8C3763C6 8CE00000 VB 08
+                                                          
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 4f931ddd3515
+HEX / 781250 HZ
+CD W BL AH CU
+1 800000 107B0B27
+CD P P2 PA RE END LAP
+2 0 0 0 0 33
+CD ST RD KEEP REF LOST PJ
+6FF0301 0 0 0 0 2
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+27A8 722A 0
+CD O MX LOST
+E00 0
+CD C BLK RB RR PIO WAIT YLD
+E3D2 12A1 81 84 84 0
+CD C HD HO HX REF DCL ERR
+1 82 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+7E45 7092E9 27A4 851 177 147DB
+CD T ON OFF ST LS COR CNT
+0 86 6 400000 0 0
+CD TF A B
+80000003 200000
+CD E OW ER WT BAD ST SRC
+2 0 0 0 0 1
+RUN ARM SHORT BLK BAD
+AB6 15A 1F2D3 1
+                                                                                                                                                                                                                                                                                                                                                                                                                 
+END REPORT
+==== SLOT 040 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== LAUNCH ====
+SURVEY 83 BUILD 9279b5b7d51b
+PRODUCT T1207N
+TITLE PLASMA SWORD
+BOOT 1ST_READ.BIN REGION U
+IPCRC BB964C80 GDICRC ED6DFEC2 BOOTCRC 0B9BD71C BOOTBYTES 00912C78
+EXECCRC 0B9BD71C EXECBYTES 00912C78
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 66 RAW 3 COOKED 0 AUDIO 63 HDAUDIO 62 MAPPED 63 OTHER 0 EXTENTS 66
+SESSION 0000AFC8 BOOTLBA 00084E62
+CLEAR 8C922C78 8CE00000 VB 04
+                                                        
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 9279b5b7d51b
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+20 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+12 0 0 1 0 1
+A PC PR SR SP N LBA
+8C8B65B4 0 600000F1 8C00F1B4 7E 7FA39
+B PC PR SR SP N LBA
+8C8B65B4 0 600000F1 8C00F1B4 7E 7FA39
+S C C C C C C
+8C8D2BBE 8C8D2C9A 8C8E48FA 8C8D0240 8C8D0290 8C0210E2
+Q F CMD CNT RES ERR HB
+10002 11 3 0 0 3B8
+RUN ARM SHORT BLK BAD
+54 2 DEE 0
+                                                                                                                                                                                                                                                             
+END REPORT
 ==== SLOT 041 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 ==== SLOT 041 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====

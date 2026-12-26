@@ -1,4 +1,4 @@
-docs/evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT: ID 985EA4B7A8D8743C13F08928258C8EDD, 39 of 100 slots used
+docs/evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT: ID 985EA4B7A8D8743C13F08928258C8EDD, 41 of 100 slots used
 slot 000: report saved: MK-57020 TOY COMMANDER (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB
 slot 001: report saved: T40902M JETCOASTER DREAM (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C10CB80-8CE00000 in 10 VB
 slot 002: report saved: T40207D 50 MAGFORCE RACING (build 5feb45896865; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 11 VB
@@ -38,3 +38,5 @@ slot 035: report saved: T41301N SEVENTH CROSS EVOLUTION (build f82e93563063; sou
 slot 036: report saved: T15108D LOONEY TUNES SPACE RACE (build 5708ddc599b8; source 1; tracks 17, CD music tracks 13); cleared 8C22D4EC-8CE00000 in 9 VB
 slot 037: launched, no report saved: T1204M STAR GLADIATOR 2 (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C58-8CE00000 in 3 VB
 slot 038: launched, no report saved: T1207N PLASMA SWORD (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C78-8CE00000 in 4 VB
+slot 039: report saved: T17702N SPEED DEVILS (build 4f931ddd3515; source 1; tracks 11, CD music tracks 7); cleared 8C3763C6-8CE00000 in 8 VB
+slot 040: report saved: T1207N PLASMA SWORD (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C78-8CE00000 in 4 VB
