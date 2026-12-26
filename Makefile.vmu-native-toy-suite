@@ -122,6 +122,10 @@ TOY_GD_STOP_PAGE ?= 0
 # docs/cdda-sound-memory-games-study.md 8.4: a game that quits to the
 # console's menu gets the 0x100 page, not a silent restart (low part only).
 TOY_EXIT_PAGE ?= 0
+# Diagnostic (docs/cdda-roadsters-reboot.md): a page in the low part where
+# the game's default exception handler, or a jump into the start-up ROM,
+# would restart the console without a word.
+TOY_TRAP_PAGE ?= 0
 TOY_CART_LEASE ?= 0
 TOY_EXP_LEASE ?= 0
 TOY_LEFTOVER_CLEAR ?= 0
@@ -1892,6 +1896,12 @@ $(RESIDENT_OBJ) $(BUILD)/resident-sci.elf: private FLAGS += -DKUI_NATIVE_EXIT_PA
 else ifneq ($(TOY_EXIT_PAGE),0)
 $(error TOY_EXIT_PAGE must be 0 or 1)
 endif
+ifeq ($(TOY_TRAP_PAGE),1)
+$(RESIDENT_OBJ) $(BUILD)/resident-sci.elf: private FLAGS += -DKUI_NATIVE_TRAP_PAGE=1
+$(RESIDENT_OBJ): src/loader/native_trap_page.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_TRAP_PAGE),0)
+$(error TOY_TRAP_PAGE must be 0 or 1)
+endif
 ifeq ($(TOY_SG2),1)
 # docs/cdda-sg2-plasma-study.md 7.1: the three rows of design M in the
 # memory-fit catalog, and the extension word with bit 2 (kit J's word keeps
@@ -2173,6 +2183,9 @@ ifeq ($(TOY_SOUND_ROWS),1)
 endif
 ifeq ($(TOY_EXIT_PAGE),1)
 	@printf '%s\n' 'TOY_EXIT_PAGE=1' >> $@.tmp
+endif
+ifeq ($(TOY_TRAP_PAGE),1)
+	@printf '%s\n' 'TOY_TRAP_PAGE=1' >> $@.tmp
 endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
