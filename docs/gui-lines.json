@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "8a5fbcc53b51",
-    "source": "8a5fbcc53b51f6d209a7055573dc2713151dec99",
+    "build": "a4a604100142",
+    "source": "a4a604100142cbcbbfb54a808079819ad764e7dd",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "26 December 2026 (CST). KUI-Speed-Devils-Fix-26DEC2026-1430-CST-8a5fbcc53b51.zip: K-UI 91586fca9239 with the shared CD music reader 1d2c1d1df3ee in place of 4f931ddd3515 (docs/cdda-speed-devils-pal-stop.md, docs/evidence/cdda-rows-early-shutdown). One reader is in the ZIP; no other changed. Host verified. Console: not run yet.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 8a5fbcc5 with build ID 8a5fbcc53b51 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "26 December 2026 (CST). KUI-Fire-Pro-Music-26DEC2026-1457-CST-a4a604100142.zip: K-UI 8a5fbcc53b51 with the B1 CD music reader f4515fbd0d9d in place of 9b45e89e94cc (docs/cdda-fire-pro-wrestling-d.md, docs/evidence/cdda-b1-fire-pro). One reader is in the ZIP; no other changed. Host verified. Console: not run yet. The K-UI before it, 8a5fbcc53b51, was console-run on 26 December (Speed Devils, Europe).",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at a4a60410 with build ID a4a604100142 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",

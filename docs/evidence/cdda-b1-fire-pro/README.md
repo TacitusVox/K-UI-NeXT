@@ -6,7 +6,7 @@ run on a console.
 
 | | |
 |---|---|
-| ZIP | @ZIP@ |
+| ZIP | `KUI-Fire-Pro-Music-26DEC2026-1457-CST-a4a604100142.zip`, 12,515,547 bytes, SHA-256 `8b84d70fafc46947b883531804dd1968d411d649b091396802346fcefb7ccc40` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,113,552 bytes (no change against `8a5fbcc53b51`), SHA-256 `1f424664515f89975c5963a25087b7e025cb54ba0aba34448512c0a3b3b11a82` |
 | `retail-native-cdda-b1.kui` | build `f4515fbd0d9d`, 375,760 bytes, CRC-32 `CA20CCE7`; replaces `9b45e89e94cc` |
 | Its discs | Fire Pro Wrestling D (Japan), Shutokou Battle (Japan), Tokyo Xtreme Racer (US), Tokyo Highway Challenge (Europe), TrickStyle (US, Europe) |

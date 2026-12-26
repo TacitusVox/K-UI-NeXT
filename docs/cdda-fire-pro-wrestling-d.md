@@ -24,7 +24,7 @@
 - The effect channels stay at 24; the game opens 20 and 4 of them [program].
 - **The price:** two fewer voices for the game's own sequenced music. If a tune needs more than 38 at once, notes drop out
   early. Whether any does is not established.
-- It uses the port-split list that already serves eleven other programs (`include/kui/game_port_split_catalog.inc`),
+- It uses the port-split list that already serves ten other programs (`include/kui/game_port_split_catalog.inc`),
   behind `TOY_FIRE_PRO=1`. The edit is made at the last step before the game starts, after the reader has recognised the
   program by its hash.
 
