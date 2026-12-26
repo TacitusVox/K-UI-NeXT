@@ -3175,5 +3175,6 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   `4f931ddd3515`, for Speed Devils (Europe). **Console-run the same day:** the owner, "Speed Devils Europe is fixed"; the saved
   report has 43 seconds of music and no dropouts ([record](evidence/cdda-rows-early-shutdown/README.md)). Keep this file.
 - **The B1 file, `f4515fbd0d9d` with K-UI `a4a604100142`:** delivered on 26 December in place of `9b45e89e94cc`, for Fire Pro
-  Wrestling D (Japan)'s silent music. Not run on a console ([record](evidence/cdda-b1-fire-pro/README.md)). Until it has,
-  `9b45e89e94cc` is the accepted build for the other five discs.
+  Wrestling D (Japan)'s silent music. **Console-run the same day:** the music plays, with gaps: its buffer ran dry 61 times in
+  69 s ([result](cdda-fire-pro-wrestling-d.md#console-result-26-december-2026)). The other five discs have not run on it;
+  `9b45e89e94cc` stays their accepted build.

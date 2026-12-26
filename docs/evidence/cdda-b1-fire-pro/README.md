@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Reader `f4515fbd0d9d` and K-UI `a4a604100142`: Fire Pro Wrestling D's sound channels
 
-Why, and what the change is: [the page](../../cdda-fire-pro-wrestling-d.md). Everything here is host-checked; nothing has
-run on a console.
+Why, and what the change is: [the page](../../cdda-fire-pro-wrestling-d.md). The checks here are host checks.
+**Run on the console on 26 December 2026:** the music plays, with gaps ([result](../../cdda-fire-pro-wrestling-d.md#console-result-26-december-2026);
+[report, launch times and model fit](console-2026-12-26)).
 
 | | |
 |---|---|

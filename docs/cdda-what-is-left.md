@@ -26,7 +26,7 @@ later the same day.
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Fire Pro Wrestling D (J) | 1 | [Plays with music](cdda-fire-pro-wrestling-d.md) since 26 December; the sound clips now and then, to be read from its report |
+| Fire Pro Wrestling D (J) | 1 | [Plays with music](cdda-fire-pro-wrestling-d.md) since 26 December; the music [runs out of data for a moment](cdda-fire-pro-wrestling-d.md#console-result-26-december-2026) 61 times in 69 s. The change to make is known, not built |
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
 | Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). Its condition is met: B1's form plays. [Map ZIP sent](cdda-b2-map-round.md) on 26 December; then one build |

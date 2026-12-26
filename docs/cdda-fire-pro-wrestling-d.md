@@ -42,5 +42,52 @@ A+B+X+Y+Start restarts the game's memory pool, which this reader cannot follow; 
 
 ## Console result, 26 December 2026
 
-The owner, on the fix: "Firepro works now but audio clips occasionally". So the music plays. What clips, and why, is open; the
-report files are to come.
+The owner, on the fix: "Firepro works now but audio clips occasionally", then: "It drops out for like a second". So the music
+plays, with gaps. K-UI `a4a604100142`, reader `f4515fbd0d9d`
+([report](evidence/cdda-b1-fire-pro/console-2026-12-26/STREAM-slot-61.txt)).
+
+**The gaps are the music running out of data.** They are not loudness, and not the two channels the fix set aside: no channel
+was taken back and no key was dropped. [console]
+
+| In the report | Fire Pro | Heisei Mahjong (8 December) | The other games' launches in the same file |
+|---|---|---|---|
+| Music | 69 s | 71 s | |
+| Times the music buffer ran dry | **61** | 37 | 0, but for the two named below |
+| Card blocks read again a second of music | **13.9** | 10.1 | under 5; 18 in Disney's |
+| Bytes lost while receiving, a second | 118 | 57 | |
+| Blocks rebuilt from their checksum | 17.4% | 8.5% | 6 to 14%; 3% in Disney's |
+
+- Two others in that file ran dry as well: Disney's Magical Racing Tour (156, no spare timer) and Star Wars Demolition (11).
+- Each gap is about 0.14 s on average (heartbeats at 60 a second against the music given). Several close together would sound
+  like one of about a second. The report does not say when each fell. [inference]
+- No block was lost for good, no stream was ended for a read of the game's, and the timer was there for every stream. [console]
+
+**Why.** This is Heisei Mahjong's fault ([H1 result, section 3](cdda-h1-result.md)), heavier, on the same sound driver family
+(MANATEE 2) and the same small buffer (8,128 frames, 177 ms ahead).
+- A read of the sound chip holds the bus. If the card is sending at that moment, a byte is lost. [record]
+- One lost byte in a block is rebuilt. With two, the block is read again, and the reader also throws away every good block it
+  had already received behind it. [code]
+- Several such re-reads in a row outlast the 177 ms. [model]
+- Fire Pro's sound library reads sound memory one word at a time, each read behind a wait for the bus (`8C1680E0`,
+  `8C169D1C`). [program] How often it does so in play was not measured. The fit below points to several hundred reads
+  a second, spread out, not one burst a frame. [model]
+
+**What would mend it** ([fit](evidence/cdda-b1-fire-pro/console-2026-12-26/fit2.txt)). The dry-ring model was fitted to Fire
+Pro's counts (682 loads tried; the five nearest are within about 20% of most counts, and lose 17 to 23% more bytes than the console did). Gaps a minute, over those five:
+
+| Reader's rule | Gaps a minute |
+|---|---|
+| As delivered (the console: 53) | 48 to 63 |
+| **Keep the good blocks behind a bad one, read only the bad one again** | **2 to 4** |
+| Wait 5.2 ms after a lost byte instead of 2.6 | 76 to 122, worse |
+| Wait less (0.65 or 1.3 ms) | 58 to 309, worse |
+| A larger buffer (270 ms) | 25 to 37 |
+
+Keeping the good blocks is the one to build. Its limits:
+- The model hands kept blocks on too freely (H1 result), so it is optimistic, and it does not reach zero.
+- The change is in the path every game's CD music uses. It belongs behind a switch, in the B1 file or a file for Fire Pro
+  alone, so that no other reader changes.
+- Whether it fits in the room the B1 file has left is not measured. A spec has to answer that first.
+- If it holds, it is the candidate for Heisei Mahjong too (0 gaps in its model) and for Disney's.
+
+Not built. It waits for the owner's word.
