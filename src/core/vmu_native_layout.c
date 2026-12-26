@@ -98,6 +98,28 @@ static bool early_row_image(const struct kui_vmu_native_discovery *d,uint32_t ru
     return false;
 }
 #endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA && KUI_NATIVE_LAYOUT_RULES
+#define KUI_NATIVE_B2_LAYOUT 1 /* K-UI's builder; the reader's stage has the switch for its places alone */
+#if !(defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT)
+#error "Round B2's layout rules need KUI_NATIVE_HOOK_ENTRY_ROOT"
+#endif
+/* Round B2's programs with a layout rule of their own (docs/cdda-b2-build.md),
+ * by size, load address, driver family and SHA-256. The pin permits the
+ * attempt; the rule still proves the code. */
+static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t rule) {
+    static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} rows[]={
+        /* 989-T44303N-REELFISHINGWILD */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,1819524u,{
+            0x0c,0x42,0x4d,0x3c,0x10,0x9a,0xd1,0xda,0x6f,0xf3,0xc4,0xf8,0xd0,0x78,0xa6,0xce,
+            0xa0,0x5e,0x97,0xb3,0x63,0x87,0x81,0xdd,0x2c,0x82,0xbe,0x70,0x33,0x53,0xa0,0x52}}};
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) if(rows[i].rule==rule)
+        return d->family==rows[i].family && d->load_address==0x8c010000u &&
+            d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u);
+    return false;
+}
+#else
+#define KUI_NATIVE_B2_LAYOUT 0
+#endif
 struct witness {uint16_t at,word;};
 static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
 static uint32_t u32(const uint8_t *p) {return (uint32_t)u16(p)|(uint32_t)u16(p+2)<<16;}
@@ -716,6 +738,33 @@ static unsigned uniform_hook_roots(const uint8_t *p,size_t n,uint32_t base,uint3
     return found;
 }
 #endif
+#if KUI_NATIVE_B2_LAYOUT
+/* Rule D14 (docs/cdda-b2-build.md): D13's function entry in another order:
+ * STS.L PR,@-R15; MOV.L @(d,PC),Rt (the upper wrapper); MOV.L @(d,PC),R5;
+ * MOV.L @(d,PC),R6; JSR @Rt; MOV #0,R4. Rt is R0 to R3. */
+static bool uniform_push_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
+    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+    if(call<8u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
+    const unsigned t=(u16(p+call)>>8)&15u;
+    if(t>3u || u16(p+call-8u)!=0x4f22u || u16(p+call+2u)!=0xe400u ||
+       !target(p,n,base,call-6u,t,upper) || !literal(p,n,base,call-4u,5u,rx) ||
+       !literal(p,n,base,call-2u,6u,tx) || !entered_at_entry(p,n,base,call-8u,call+4u)) return false;
+    *rx_slot=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
+    *tx_slot=((base+(uint32_t)call+2u)&~3u)+4u*(u16(p+call-2u)&255u);
+    return true;
+}
+static unsigned uniform_push_roots(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    unsigned found=0;
+    KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_push_root(p,n,base,s,upper,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r->input_array=rx_at;*rx=raw_rx;r->index_array=tx_at;*tx=raw_tx;
+        r->initializer_call=base+(uint32_t)s;if(++found>1u) return found;
+    }
+    return found;
+}
+#endif
 /* Rule D9's pass: every entry root from offset 12, counted as the other
  * passes count theirs. Returns 0, 1 or 2 (more than one: refused). */
 static unsigned uniform_entry_roots(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
@@ -934,6 +983,10 @@ static bool uniform_from_bound(const void *image,size_t n,
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
        (found=uniform_hook_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
+#endif
+#if KUI_NATIVE_B2_LAYOUT
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D14 &&
+       (found=uniform_push_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
@@ -1156,6 +1209,14 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D19)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D19;
+#endif
+#if KUI_NATIVE_B2_LAYOUT
+    /* Round B2's exact programs, only for a launch with the round's reader. */
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_B2) && !variable_found && !uniform_found &&
+       b2_layout_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D14) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D14)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D14;
 #endif
 #endif
     if(variable_found==uniform_found) return false;

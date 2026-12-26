@@ -477,6 +477,9 @@ static void d13_tests(void) {
 #if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D19
 #endif
+#if KUI_NATIVE_B2_LAYOUT
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D14
+#endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
     /* Nor do two of the named rules share a number. */
@@ -545,6 +548,98 @@ static void d13_tests(void) {
     puts("Layout rules: D13's hook entry root through R0 to R3 only, found by its own pass alone, named by one or "
         "three words; refused for an interior word or branch, no naming word, R5 before R6, no PR push, another "
         "delay slot, R4 or above, another target, two roots; buffers 4-aligned");
+}
+#endif
+#if KUI_NATIVE_B2_LAYOUT
+/* Round B2's rules (docs/cdda-b2-build.md). D14's root: D13's authored
+ * function with its instructions in another order: push PR, the target
+ * register from the upper wrapper's literal, R5 from RX's, R6 from TX's,
+ * JSR, MOV #0,R4. */
+static void r_function(size_t at,size_t pool,unsigned t,uint32_t rx,uint32_t tx) {
+    e_op(at,0x4f22u);e_load(at+2u,t,pool+4u);e_load(at+4u,5u,pool);e_load(at+6u,6u,pool+8u);
+    e_op(at+8u,(uint16_t)(0x400bu|t<<8));e_op(at+10u,0xe400u);
+    e_op(at+12u,0x4f26u);e_op(at+14u,0x000bu);e_op(at+16u,0x0009u); /* its tail, not checked */
+    e_word(pool,rx);e_word(pool+4u,UPPER);e_word(pool+8u,tx);
+}
+static void r_image(unsigned t) {
+    memset(entry_code,0,sizeof(entry_code));
+    r_function(HOOK,HOOK_POOL,t,RX,TX);e_word(NAME_SLOT,BASE+HOOK);
+}
+static bool r_root(size_t call,uint32_t *rx,uint32_t *tx) {
+    uint32_t rx_slot=0,tx_slot=0;
+    return uniform_push_root(entry_code,sizeof(entry_code),BASE,call,UPPER,&rx_slot,rx,&tx_slot,tx);
+}
+static unsigned r_roots(struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    memset(r,0,sizeof(*r));*rx=*tx=0;
+    return uniform_push_roots(entry_code,sizeof(entry_code),BASE,UPPER,r,rx,tx);
+}
+static bool r_refused(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    return !r_root(HOOK_CALL,&rx,&tx) && r_roots(&r,&rx,&tx)==0u;
+}
+static void d14_tests(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D14==10u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D14)==4u);
+    /* Found through R0 to R3 by D14 alone; no other pass takes it, and it
+     * takes no root of D13's or D9's. */
+    for(unsigned t=0;t<4u;t++) {
+        r_image(t);uint32_t rx_slot=0,tx_slot=0;
+        CHECK(uniform_push_root(entry_code,sizeof(entry_code),BASE,HOOK_CALL,UPPER,&rx_slot,&rx,&tx_slot,&tx));
+        CHECK(rx==RX && tx==TX && rx_slot==BASE+HOOK_POOL && tx_slot==BASE+HOOK_POOL+8u);
+        CHECK(r_roots(&r,&rx,&tx)==1u && r.initializer_call==BASE+HOOK_CALL && rx==RX && tx==TX &&
+            r.input_array==BASE+HOOK_POOL && r.index_array==BASE+HOOK_POOL+8u);
+        CHECK(!e_other_passes(HOOK_CALL) && e_roots(&r,&rx,&tx)==0u && h_roots(&r,&rx,&tx)==0u);
+        h_image(t);CHECK(r_refused());
+        e_image(t);CHECK(!r_root(ENTRY_CALL,&rx,&tx) && r_roots(&r,&rx,&tx)==0u);
+    }
+    /* Refused: a word or a branch into the function, no word naming it. */
+    for(size_t in=HOOK+2u;in<HOOK_CALL+4u;in+=2u) {
+        r_image(3u);e_word(NAME_SLOT+4u,BASE+(uint32_t)in);CHECK(r_refused());
+        r_image(3u);h_branch(0xa000u,true,in);CHECK(r_refused());
+        r_image(3u);h_branch(0x8b00u,false,in);CHECK(r_refused());
+    }
+    r_image(3u);e_word(NAME_SLOT,0u);CHECK(r_refused());
+    /* Refused: each instruction of the entry changed alone. */
+    const struct {size_t at;uint16_t value;} words[]={{HOOK,0x0009u},{HOOK,0x2fe6u},{HOOK+2u,0x0009u},{HOOK+4u,0x0009u},
+        {HOOK+6u,0x0009u},{HOOK_CALL,0x432bu},{HOOK_CALL,0x420bu},{HOOK_CALL+2u,0x0009u},{HOOK_CALL+2u,0xe401u},
+        {HOOK_CALL+2u,0xe500u}};
+    for(unsigned i=0;i<sizeof(words)/sizeof(words[0]);i++) {r_image(3u);e_op(words[i].at,words[i].value);CHECK(r_refused());}
+    /* Refused: the loads in another order or register, another target, the
+     * target register R4 or above. */
+    r_image(3u);e_load(HOOK+4u,6u,HOOK_POOL+8u);e_load(HOOK+6u,5u,HOOK_POOL);CHECK(r_refused());
+    r_image(3u);e_load(HOOK+4u,4u,HOOK_POOL);CHECK(r_refused());
+    r_image(3u);e_load(HOOK+6u,7u,HOOK_POOL+8u);CHECK(r_refused());
+    r_image(3u);e_word(HOOK_POOL+4u,UPPER+4u);CHECK(r_refused());
+    for(unsigned t=4u;t<16u;t++) {r_image(t);CHECK(r_refused());}
+    /* Two such roots; the window at the image's start and end. */
+    r_image(3u);r_function(0x100u,0x120u,2u,RX+0x20000u,TX+0x20000u);e_word(NAME_SLOT+8u,BASE+0x100u);
+    CHECK(r_root(HOOK_CALL,&rx,&tx) && r_root(0x108u,&rx,&tx) && r_roots(&r,&rx,&tx)==2u);
+    r_image(3u);CHECK(!r_root(6u,&rx,&tx) && !r_root(sizeof(entry_code)-2u,&rx,&tx) && r_roots(&r,&rx,&tx)==1u);
+    puts("Layout rules: D14's function entry, D13's in another order, through R0 to R3 only, found by its own pass "
+        "alone; refused for each instruction changed, another load order, an interior word or branch, two roots");
+}
+/* The pin: a rule asks for its own program's size, load address, driver
+ * family and every byte of the SHA-256. */
+static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,1819524u,{
+        0x0c,0x42,0x4d,0x3c,0x10,0x9a,0xd1,0xda,0x6f,0xf3,0xc4,0xf8,0xd0,0x78,0xa6,0xce,
+        0xa0,0x5e,0x97,0xb3,0x63,0x87,0x81,0xdd,0x2c,0x82,0xbe,0x70,0x33,0x53,0xa0,0x52}},
+};
+static void b2_pin_tests(void) {
+    for(unsigned i=0;i<sizeof(b2_rows)/sizeof(b2_rows[0]);i++) {
+        const uint32_t rule=b2_rows[i].rule;
+        struct kui_vmu_native_discovery good={0},d;
+        good.family=b2_rows[i].family;good.load_address=BASE;good.image_bytes=b2_rows[i].bytes;
+        memcpy(good.image_sha256,b2_rows[i].sha256,32u);
+        for(uint32_t other=0u;other<32u;other++) CHECK(b2_layout_image(&good,other)==(other==rule));
+        d=good;d.image_bytes-=4u;CHECK(!b2_layout_image(&d,rule));
+        d=good;d.load_address+=0x20000000u;CHECK(!b2_layout_image(&d,rule));
+        for(uint32_t family=0u;family<8u;family++) {
+            d=good;d.family=family;CHECK(b2_layout_image(&d,rule)==(family==b2_rows[i].family));
+        }
+        for(unsigned at=0;at<32u;at++) {d=good;d.image_sha256[at]^=1u;CHECK(!b2_layout_image(&d,rule));}
+    }
+    puts("Layout rules: each of round B2's rules asks for its own program");
 }
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
@@ -820,6 +915,10 @@ int main(int argc,char **argv) {
     d9_tests();
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     d13_tests();
+#endif
+#if KUI_NATIVE_B2_LAYOUT
+    d14_tests();
+    b2_pin_tests();
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
     d16_tests();

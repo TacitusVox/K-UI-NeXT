@@ -614,7 +614,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     const bool layout_rules=layout_rule && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
     if(!kui_vmu_native_discover_layout_rules(image,n,load,&r->driver,&r->layout,source,
-        layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12|(unaligned?KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u):0u,
+        layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12|(unaligned?KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u)
+#if KUI_NATIVE_B1_BUILDER
+            |(b1_arena?KUI_VMU_NATIVE_LAYOUT_RULES_B2:0u)
+#endif
+            :0u,
         layout_rule)
 #if KUI_NATIVE_EARLY_SDK_DISCOVERY
        /* Only where the layout proof finds nothing, and only when asked:

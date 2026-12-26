@@ -678,6 +678,29 @@ build/dc/vrally.config: force-vrally-config
 	@printf 'vrally=%s\n' '$(GUI_VRALLY)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Round B2 (docs/cdda-b2-build.md): the places of Reel Fishing Wild (US), South
+# Park Rally (US) and Virtual-On (US, Japan) in round B1's table, and the
+# launch rules those programs need, on B1's record and with it. K-UI withdraws
+# them by 0.
+GUI_B2_ARENA ?= $(GUI_B1_ARENA)
+GUI_B2_ARENA_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_B2_ARENA),1)
+ifneq ($(GUI_B1_ARENA)$(GUI_HOOK_ENTRY_ROOT),11)
+$(error GUI_B2_ARENA=1 needs GUI_B1_ARENA=1 and GUI_HOOK_ENTRY_ROOT=1)
+endif
+$(GUI_B2_ARENA_OBJECTS): CPPFLAGS += -DKUI_NATIVE_B2_ARENA=1
+else ifneq ($(GUI_B2_ARENA),0)
+$(error GUI_B2_ARENA is 0 or 1)
+endif
+$(GUI_B2_ARENA_OBJECTS): Makefile.dc build/dc/b2-arena.config
+.PHONY: force-b2-arena-config
+force-b2-arena-config:
+build/dc/b2-arena.config: force-b2-arena-config
+	@mkdir -p $(@D)
+	@printf 'b2-arena=%s\n' '$(GUI_B2_ARENA)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.
