@@ -3,7 +3,7 @@
 #define KUI_MUSIC_H
 #include "kui/probe.h"
 #define KUI_MUSIC_CLASSIC 6u
-#define KUI_MUSIC_TRACKS 14u
+#define KUI_MUSIC_TRACKS 20u
 enum kui_music_collection { KUI_MUSIC_NEXT, KUI_MUSIC_ORIGINAL, KUI_MUSIC_ALL };
 enum kui_music_mode { KUI_MUSIC_SEQUENCE, KUI_MUSIC_SHUFFLE, KUI_MUSIC_REPEAT };
 #define KUI_MUSIC_CUSTOM_INDEX KUI_MUSIC_TRACKS

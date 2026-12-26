@@ -119,7 +119,7 @@ class Distribution(unittest.TestCase):
         manifest = json.loads((music / "manifest.json").read_text())
         tracks = manifest["tracks"]
         classic = [track for track in tracks if "ogg" in track]
-        self.assertEqual((len(classic), len(tracks)), (6, 14))
+        self.assertEqual((len(classic), len(tracks)), (6, 20))
         for track in classic:
             name = track["ogg"]["file"]
             self.write("resources/music/" + name, (music / name).read_bytes())

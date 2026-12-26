@@ -42,14 +42,17 @@
 static const char *const titles[KUI_MUSIC_TRACKS]={
     "After Hours","Neon Circuit","Orbital Drift","Midnight Vector","Chrome Horizon","Harbor Lights",
     "Midnight Express","Shibuya Rain","Electric Summer","Last Train Home",
-    "Satellite Dreams","Neon Coast","Circuit Breaker","Blue Hour"};
+    "Satellite Dreams","Neon Coast","Circuit Breaker","Blue Hour",
+    "Breakwater","Player Two","Rain Check","Afterimage","Daybreak Run","Glass Elevator"};
 /* Keep the new files distinct from each older installation. An absent
  * ADPCM file falls back to Ogg, then to the original 1.5 PCM recording. */
 static const char *const adpcm_files[KUI_MUSIC_TRACKS]={
     "menu-aica.wav","neon-circuit-aica.wav","orbital-drift-aica.wav",
     "midnight-vector-aica.wav","chrome-horizon-aica.wav","harbor-lights-aica.wav",
     "midnight-express-aica.wav","shibuya-rain-aica.wav","electric-summer-aica.wav","last-train-home-aica.wav",
-    "satellite-dreams-aica.wav","neon-coast-aica.wav","circuit-breaker-aica.wav","blue-hour-aica.wav"};
+    "satellite-dreams-aica.wav","neon-coast-aica.wav","circuit-breaker-aica.wav","blue-hour-aica.wav",
+    "breakwater-aica.wav","player-two-aica.wav","rain-check-aica.wav","afterimage-aica.wav",
+    "daybreak-run-aica.wav","glass-elevator-aica.wav"};
 static const char *const files[KUI_MUSIC_CLASSIC]={
     "menu.ogg","neon-circuit.ogg","orbital-drift.ogg","midnight-vector.ogg","chrome-horizon.ogg",
     "harbor-lights.ogg"};

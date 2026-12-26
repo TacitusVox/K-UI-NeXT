@@ -260,6 +260,14 @@ static void queue_lock(void) {assert(!fake.queue_lock);fake.queue_lock=true;}
 static void queue_unlock(void) {assert(fake.queue_lock);fake.queue_lock=false;}
 void snd_stream_queue_go(snd_stream_hnd_t hnd) {queue_unlock();if(hnd==1){assert(fake.preview.queued);fake.preview.active=true;return;}assert(hnd==0 && fake.queued);assert(fake.volume<=255);fake.active=true;}
 static void check_adpcm(const uint8_t *data,size_t count);
+/* The samples of a song: its data chunk. A pad byte after an odd chunk is
+ * in the file and must never reach the sound chip. */
+static uint32_t adpcm_frames(unsigned index) {
+    const uint8_t *f=tracks[index].file;
+    uint32_t bytes=(uint32_t)f[54]|(uint32_t)f[55]<<8|(uint32_t)f[56]<<16|(uint32_t)f[57]<<24;
+    assert(bytes==tracks[index].size-ADPCM_HEADER-(bytes&1u));
+    return bytes*2u;
+}
 static void fill(unsigned requested) {
     int got=0;void *data=fake.callback(0,(int)requested,&got);
     assert(data && got==(int)requested && !((uintptr_t)data&31));
@@ -304,7 +312,7 @@ void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     oracle.halves=0;
     oracle.follow=oracle.next;
     oracle.payload=tracks[oracle.next].file+ADPCM_HEADER;
-    oracle.frames=(tracks[oracle.next].size-ADPCM_HEADER)*2u;
+    oracle.frames=adpcm_frames(oracle.next);
     oracle.position=oracle.wraps=0;
     oracle.step=127;oracle.sample=0;
     ++fake.starts;fake.volume=255;fill(14336);fill(14336);
@@ -849,7 +857,7 @@ static void check_adpcm(const uint8_t *data,size_t count) {
             oracle.position=0;++oracle.wraps;
             assert(oracle.follow<KUI_MUSIC_TRACKS);
             oracle.payload=tracks[oracle.follow].file+ADPCM_HEADER;
-            oracle.frames=(tracks[oracle.follow].size-ADPCM_HEADER)*2u;
+            oracle.frames=adpcm_frames(oracle.follow);
         }
     }
 }

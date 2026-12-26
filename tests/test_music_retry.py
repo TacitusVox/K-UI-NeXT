@@ -154,8 +154,8 @@ static void check(bool ok,const char *what) {
 }
 #define SONGS(from,count) (((1u<<(count))-1u)<<(from))
 static const struct {unsigned collection,first,songs;const char *name;} sets[]={
-    {KUI_MUSIC_NEXT,KUI_MUSIC_CLASSIC,SONGS(6,8),"NeXT"},{KUI_MUSIC_ORIGINAL,0,SONGS(0,6),"Classic"},
-    {KUI_MUSIC_ALL,0,SONGS(0,14),"All"}};
+    {KUI_MUSIC_NEXT,KUI_MUSIC_CLASSIC,SONGS(6,14),"NeXT"},{KUI_MUSIC_ORIGINAL,0,SONGS(0,6),"Classic"},
+    {KUI_MUSIC_ALL,0,SONGS(0,20),"All"}};
 int main(void) {
     for(unsigned c=0;c<3;c++) {
         char what[96];
@@ -194,7 +194,7 @@ int main(void) {
     card.card_fails=EVER;unsigned before=card.sessions;heard=0;run(60u*60u);
     check(heard==1u<<6 && state().playing && card.sessions==before+4u,"card pulled during the first song");
     card.card_fails=0;heard=0;music_step(1);run(60u*60u);
-    check((heard|1u<<7)==SONGS(6,8) && heard!=(1u<<6),"the rotation returns with the next request");
+    check((heard|1u<<7)==SONGS(6,14) && heard!=(1u<<6),"the rotation returns with the next request");
     /* A press during the pause does not wait for it. */
     boot(KUI_MUSIC_NEXT);card.track=6;card.track_fails=EVER;run(1);music_step(1);run(1);
     check(heard==1u<<7,"a new request does not wait out the old pause");
@@ -212,7 +212,7 @@ int main(void) {
     check(!heard && card.sessions==4 && warmed==1,"RAM short for ever");
     /* A song this card never had is passed over at once, without a pause. */
     boot(KUI_MUSIC_NEXT);card.absent=true;run(30u*60u);
-    check(heard==(SONGS(6,8)&~(1u<<7)) && state().missing_mask==1u<<7,"a missing song");
+    check(heard==(SONGS(6,14)&~(1u<<7)) && state().missing_mask==1u<<7,"a missing song");
     kui_music_shutdown();assert(!card.open);
     if(failures) {printf("%u checks failed\n",failures);return 1;}
     puts("PASS song read failures: NeXT, Classic and All recover from one or two, pass over an unreadable song after three tries, stop after four in a row, warm-up not held back, L/R starts afresh, RAM shortage");
