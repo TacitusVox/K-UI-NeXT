@@ -1,0 +1,103 @@
+K-UI 2caa104d983b, built from 2caa104d983b in a clean worktree and an empty build folder:
+SCRATCH=<dir> bash docs/evidence/cdda-group-e-round-1/kui_build.sh WT 2caa104d983b OUT NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+{
+  "format": 1,
+  "build": "2caa104d983b",
+  "payload_bytes": 4113488,
+  "memory_bytes": 8132932,
+  "crc32": "8bc259a4"
+}
+6b7316e072241514bc4b2565229519f290d25af575ac1ba8ccde8c29f64cbc2a  runtime.kui
+6b7316e072241514bc4b2565229519f290d25af575ac1ba8ccde8c29f64cbc2a  boot.kui
+4113552 bytes runtime.kui
+4113552 bytes boot.kui
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+
+Switches on K-UI's compile lines (how many source files got each):
+      4 -DKUI_NATIVE_AIRFORCE=1
+      1 -DKUI_NATIVE_AIRFORCE_ALLOWED=1
+      3 -DKUI_NATIVE_B1_ARENA=1
+      5 -DKUI_NATIVE_BURRRN=1
+      1 -DKUI_NATIVE_BURRRN_ALLOWED=1
+      5 -DKUI_NATIVE_CRT_ZERO_BSS=1
+      1 -DKUI_NATIVE_DATA_WORD_PROOF=1
+      1 -DKUI_NATIVE_DIRECT_START=1
+      2 -DKUI_NATIVE_DIRECT_TAIL=1
+      1 -DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1
+      3 -DKUI_NATIVE_EARLY_P2_FORM2=1
+      1 -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+      3 -DKUI_NATIVE_EARLY_P2_FORM3=1
+      1 -DKUI_NATIVE_EARLY_P2_FORM3_ALLOWED=1
+      3 -DKUI_NATIVE_EARLY_ROWS=1
+    274 -DKUI_NATIVE_EARLY_SDK=1
+      1 -DKUI_NATIVE_EARLY_SDK_ALLOWED=1
+      4 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1
+      4 -DKUI_NATIVE_ENTRY_ROOT=1
+      6 -DKUI_NATIVE_EXIT_J=1
+      1 -DKUI_NATIVE_EXIT_J_ALLOWED=1
+      8 -DKUI_NATIVE_EXIT_RULES=1
+    274 -DKUI_NATIVE_EXIT_RULE_FORMS=1
+      1 -DKUI_NATIVE_F3_ALLOWED=1
+      3 -DKUI_NATIVE_F3_TAILS=1
+      1 -DKUI_NATIVE_GMCACHE_LIST=1
+      2 -DKUI_NATIVE_HEAP_RESTART_CALL=1
+      1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1
+      3 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+      1 -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+    274 -DKUI_NATIVE_HEAP_V201=1
+      1 -DKUI_NATIVE_HEAP_V201_ALLOWED=1
+      4 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1
+      2 -DKUI_NATIVE_HYDRO_US=1
+      5 -DKUI_NATIVE_ISLAND_PAIR=1
+      4 -DKUI_NATIVE_LAKE13=1
+      1 -DKUI_NATIVE_LAKE13_ALLOWED=1
+      2 -DKUI_NATIVE_LARGE_FIT=1
+      1 -DKUI_NATIVE_LARGE_ROWS=1
+      2 -DKUI_NATIVE_LATE_ROUTE=1
+      1 -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1
+      3 -DKUI_NATIVE_LAYOUT_RULES=1
+      1 -DKUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED=1
+      4 -DKUI_NATIVE_MH2_LAYOUT=1
+      4 -DKUI_NATIVE_MH2_WRAPPER=1
+    274 -DKUI_NATIVE_PD107=1
+      1 -DKUI_NATIVE_PD107_ALLOWED=1
+      5 -DKUI_NATIVE_PD107_DISCOVERY=1
+      1 -DKUI_NATIVE_PD107_RAM_END_ALLOWED=1
+    274 -DKUI_NATIVE_PD202=1
+      9 -DKUI_NATIVE_PD202_DISCOVERY=1
+      4 -DKUI_NATIVE_POOL_BUFFERS=1
+      2 -DKUI_NATIVE_REDLINE=1
+      1 -DKUI_NATIVE_REDLINE_ALLOWED=1
+      3 -DKUI_NATIVE_ROGUE_SPEAR=1
+     12 -DKUI_NATIVE_SCAN_INDEX=1
+      1 -DKUI_NATIVE_SHORT_START=1
+      3 -DKUI_NATIVE_STAGE_FAST_SCAN=1
+      1 -DKUI_NATIVE_START_ROWS=1
+      4 -DKUI_NATIVE_SWAP_ROOT=1
+      4 -DKUI_NATIVE_TWIN_START=1
+      6 -DKUI_NATIVE_V8J=1
+      1 -DKUI_NATIVE_V8J_ALLOWED=1
+      4 -DKUI_NATIVE_VIVA_STACK=1
+      4 -DKUI_NATIVE_VIVA_START=1
+      1 -DKUI_NATIVE_VIVA_START_ALLOWED=1
+      4 -DKUI_NATIVE_VPOINT=1
+      1 -DKUI_NATIVE_VPOINT_ALLOWED=1
+      2 -DKUI_NATIVE_VRALLY=1
+      3 -DKUI_NATIVE_ZERO_TAIL=1
+      1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
+      2 -DKUI_NATIVE_ZERO_TAIL_MARKS=1
+      2 -DKUI_NATIVE_ZERO_TAIL_STORE=1
+
+python3 tools/stage_distribution.py --output STAGE; python3 tools/stage_distribution.py --verify-gui runtime.kui --stage STAGE
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+
+python3 tools/check_gui_lines.py (at 2caa104d983b, clean tree)
+ok    claude/hopeful-franklin-iw92h9       70b08086fb9b contained
+ok    claude/great-darwin-yjmgfi           de68873742a0 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build 2caa104d983b contains every active line of docs/gui-lines.json

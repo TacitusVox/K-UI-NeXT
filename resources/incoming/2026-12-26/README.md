@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # The owner's files of 26 December 2026: not used by any build yet
 
-Sent by the owner on 26 December 2026 for K-UI and for boot disc version 5. Stored here unchanged
+Sent by the owner on 26 December 2026 UTC (the evening of 25 December in Chicago) for K-UI and for boot disc version 5. Stored here unchanged
 so that they are not lost. The songs have moved to `resources/music/`; nothing builds from
 the pictures yet. What was asked for them is in
-[the menu record](../../../docs/menu-changes-2026-12-25.md#asked-for-on-26-december-not-built).
+[the menu record](../../../docs/menu-changes-2026-12-25.md#asked-for-on-25-december).
 
 ## Six songs for the menu music
 

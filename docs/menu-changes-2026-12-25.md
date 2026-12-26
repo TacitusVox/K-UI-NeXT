@@ -137,7 +137,10 @@ others were left out to save effort, some also for the reason given.
 | The full-screen preview uploads only the picture | ART-H13 | Lower gain |
 | "Games using this card" without a full scan | TOOLS-B2 | Lower gain |
 
-## On the console, 26 December 2026
+## On the console, 25 December 2026
+
+The owner wrote on the evening of 25 December in Chicago (26 December UTC, the date the code
+comments, the commits and the folder `resources/incoming/2026-12-26` carry).
 
 The owner copied `KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip` and went through
 the nine points of "What to look at on the console" [console, the owner's report; no log file]:
@@ -167,17 +170,30 @@ questions; they are matched here by what each says, and the fourth question has 
 On "Recommended, not built" below: "I like all those recommended features but let's put a pin in
 it until next reset."
 
-## Asked for on 26 December, not built
+## Asked for on 25 December
 
-| What | The owner's words |
-|---|---|
-| Games, START: "Refresh library" above the scan row | "I'd prefer \"Refresh Library\" be above \"Scan Games\"" |
-| A better name for "Scan games" | "\"Scan the internet or locally for game content\" perhaps? Might be too wordy" |
-| "Developer tests" last, "Delete this game" right above it | "I don't want it to be one of the first choices you see"; not last, because Up from the first row lands on the last |
-| Six more menu songs | [the files](../resources/incoming/2026-12-26/README.md) |
-| The first song after a start is picked at random | "Having the same first song every boot is boring." |
-| Four more pictures for boot disc 5, one picked at random | asked first what it costs in speed; see below |
-| A scan that starts by itself | an idea, not a request: "I'd consider making the games scan automatic when you open \"games\", or even start the scan on boot before the screen is drawn" |
+| What | The owner's words | State |
+|---|---|---|
+| Games, START: "Refresh library" above the scan row | "I'd prefer \"Refresh Library\" be above \"Scan Games\"" | built, `3fd6fdf8` |
+| A better name for "Scan games" | "\"Scan the internet or locally for game content\" perhaps? Might be too wordy" | built, `dabe1778`: the row is "Get game art and info", its hint "Scans the discs, then the internet, for game content." |
+| "Developer tests" last, "Delete this game" right above it | "I don't want it to be one of the first choices you see"; not last, because Up from the first row lands on the last | built, `3fd6fdf8` |
+| "Scan for" starts at "New or unfinished" | "Scan should start at New or Unfinished" | built, `1ee95e26` |
+| A on Home says when the last game is gone | "It'd be a nice addition, yeah" | built, `f1061ecb`; silent with a tab or search left from earlier, or with no game on the card |
+| Six more menu songs | [the record](../resources/music/README.md) | built, `d4fd1f85`: in the NeXT soundtrack |
+| The first song after a start is picked at random | "Having the same first song every boot is boring." | built, `2caa104d`: drawn from the chosen soundtrack with the clock and the timer; the rest follows in order |
+| The one-direction stick on the boot disc | "Yeah do that for the boot disc" | not built; goes with step 2 of the disc |
+| Four more pictures for boot disc 5, one picked at random | asked first what it costs in speed; see below | not built; the owner has not said which pictures |
+| A scan that starts by itself | an idea, not a request: "I'd consider making the games scan automatic when you open \"games\", or even start the scan on boot before the screen is drawn" | not built; pinned with "Recommended, not built" |
+
+The clip that failed for lack of memory: "I'm fine with that \"counts as finished\" answer." (owner, 25 December).
+
+### K-UI `2caa104d983b`
+
+Packaged as `KUI-Menu-Songs-25DEC2026-2137-CST-2caa104d983b.zip` (18,778,915 bytes, SHA-256
+`619a7352c1b2cd735df3a4fb9e3785ce08839d2f2432dbaf2f523891375235f0`),
+[the record](evidence/kui-menu-songs/README.md). `boot.kui` and `runtime.kui` are 4,113,552 bytes each, 916 more
+than `e842d183f6c4` (4,112,636) and 80,752 below 4 MiB. Launch code, readers and routes are the ones of
+`e842d183f6c4`. Not run on a console yet.
 
 **What more pictures cost on the disc.** The disc program already picks one picture by the clock
 and unpacks only that one (115 ms [console, 25 Dec]), so the number of pictures does not change
