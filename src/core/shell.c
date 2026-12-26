@@ -83,7 +83,9 @@ void kui_shell_init(struct kui_shell *s, const struct kui_settings *p) {
     kui_games_selection_default(&s->games_last);
     s->games_view=KUI_GAMES_VIEW_SAVED;
     s->games_media_kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL;
-    s->games_media_all=true;
+    /* "Scan for" starts at New or unfinished (the owner, 26 December 2026):
+     * the scan that touches only what is not finished is the usual one. */
+    s->games_media_all=s->games_media_new=true;
     snprintf(s->files_path,sizeof(s->files_path),"/");
     kui_destination_default(s->destination);
     memcpy(s->browse_path,s->destination,sizeof(s->browse_path));

@@ -4349,10 +4349,16 @@ static void games_media_controls(void) {
     s.games_advanced_selected=KUI_GAMES_OPTION_MEDIA;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     assert(s.page==KUI_SHELL_GAMES_MEDIA && s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL));
-    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && s.games_media_all);
+    /* "Scan for" starts at New or unfinished. */
+    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && s.games_media_all && s.games_media_new);
     struct kui_shell_view view={0};
     render(&view);
-    assert(strstr(drawn,"Games / Get game art and info") && strstr(drawn,"All of /Games") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
+    assert(strstr(drawn,"Games / Get game art and info") && strstr(drawn,"New or unfinished") && !strstr(drawn,"All of /Games"));
+    assert(strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
+    /* One press of Left reaches All of /Games, which the checks below use. */
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.games_media_all && !s.games_media_new);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_START;render(&view);assert(strstr(drawn,"All of /Games"));
     assert(strstr(drawn,"Artwork mode") && strstr(drawn,"Missing only") && s.games_media_artwork_mode==KUI_ART_MISSING);
     /* Covers and the readable manual are included on the first button press. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
