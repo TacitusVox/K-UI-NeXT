@@ -1101,15 +1101,18 @@ static void games_controls(void) {
 
     /* The accepted synthetic probe remains available independently of a game. */
     reset(KUI_SHELL_GAMES_ADVANCED);
-    press(KUI_SHELL_UP,false);assert(s.games_advanced_selected==KUI_GAMES_OPTION_ART_SOURCE);
-    for(unsigned selected=KUI_GAMES_OPTION_ART_SOURCE-1;selected>=3;selected--) {press(KUI_SHELL_UP,false);assert(s.games_advanced_selected==selected);}
+    /* Up from the first row lands on Developer tests, the last row; the
+     * delete row is the one above it. */
+    assert(KUI_GAMES_OPTION_TESTS==KUI_GAMES_OPTION_COUNT-1u && KUI_GAMES_OPTION_DELETE==KUI_GAMES_OPTION_TESTS-1u);
+    assert(KUI_GAMES_OPTION_REFRESH==2u && KUI_GAMES_OPTION_MEDIA==3u);
+    press(KUI_SHELL_UP,false);assert(s.games_advanced_selected==KUI_GAMES_OPTION_TESTS);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_TESTS);
     assert(s.game_tests_selected==1 && !s.games_tests_from_options);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_PROBE_CONFIRM);
     assert(press(KUI_SHELL_X|KUI_SHELL_Y|KUI_SHELL_L|KUI_SHELL_R|KUI_SHELL_START,false)==KUI_SHELL_NONE);
     assert(press(KUI_SHELL_A|KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_TESTS);
-    assert(s.games_advanced_selected==3);
+    assert(s.games_advanced_selected==KUI_GAMES_OPTION_TESTS);
     press(KUI_SHELL_A,false);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_PROBE_CONFIRM);
     assert(press(KUI_SHELL_A|KUI_SHELL_B,true)==KUI_SHELL_STOP);
@@ -1117,10 +1120,12 @@ static void games_controls(void) {
     assert(s.page==KUI_SHELL_GAMES_PROBE_CONFIRM);
     press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_TESTS);
     press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_ADVANCED);
-    press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==4);
-    press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==5);
-    press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==6);
-    for(unsigned selected=7;selected<KUI_GAMES_OPTION_COUNT;selected++) {press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==selected);}
+    press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==0);
+    for(unsigned selected=1;selected<KUI_GAMES_OPTION_COUNT;selected++) {
+        enum kui_shell_action moved=press(KUI_SHELL_DOWN,false);
+        assert(s.games_advanced_selected==selected);
+        assert(moved==(selected==KUI_GAMES_OPTION_ART_SOURCE?KUI_SHELL_GAMES_ART_SOURCE_READ:KUI_SHELL_NONE));
+    }
     press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==0);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && !strcmp(s.games_path,"/Games"));
 
@@ -4296,13 +4301,14 @@ static void games_views(void) {
     kui_shell_set_games_listing(&s,&page);
     assert(strlen(s.games_listing.entries[0].title)==KUI_COVER_TITLE_CAP-1 && s.games_listing.entries[0].cover);
     assert(s.games_listing.entries[1].disabled && !s.games_listing.entries[1].cover);
-    /* Scan games opens the scan page. The third row starts nothing itself. */
+    /* The scan row opens the scan page. The row starts nothing itself. */
     s.games_selected=0;s.games_page=3;s.games_filter=KUI_GAMES_FILTER_FAVORITES;
     strcpy(s.games_path,"/Games/Fighting");strcpy(s.games_listing.root,s.games_path);
     strcpy(s.games_group,"group-one");strcpy(s.games_listing.group,s.games_group);
     strcpy(s.games_query.text,"One");
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
-    press(KUI_SHELL_DOWN,false);press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==2);
+    press(KUI_SHELL_DOWN,false);press(KUI_SHELL_DOWN,false);press(KUI_SHELL_DOWN,false);
+    assert(s.games_advanced_selected==KUI_GAMES_OPTION_MEDIA);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_MEDIA);
     assert(s.games_media_row==KUI_GAMES_MEDIA_ROW_START && s.games_media_all && !s.games_media_report);
@@ -4315,6 +4321,7 @@ static void games_art_source_controls(void) {
     struct kui_shell_games_art_key old,new_key;
     assert(kui_shell_games_art_key(&s,&old));
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
+    press(KUI_SHELL_UP,false);press(KUI_SHELL_UP,false);
     assert(press(KUI_SHELL_UP,false)==KUI_SHELL_GAMES_ART_SOURCE_READ && s.games_advanced_selected==KUI_GAMES_OPTION_ART_SOURCE);
     kui_shell_set_games_art_source(&s,KUI_GAMES_ART_DOWNLOADED_FIRST,false);
     assert(!s.games_art_preference_known && press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_ART_SOURCE_READ);
@@ -5029,7 +5036,13 @@ static void games_rendering(void) {
     assert(strstr(drawn,"Could not inspect image") && strstr(drawn,"Track file missing") && !strstr(drawn,"A Launch"));
     s.games_detail.stopped=true;render(&view);assert(strstr(drawn,"Inspection stopped"));
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
-    assert(strstr(drawn,"Game library") && strstr(drawn,"Browse SD folders") && strstr(drawn,"Developer tests"));
+    /* The first seven rows: the refresh row comes before the scan row, and
+     * neither the delete row nor the tests are among them. */
+    assert(strstr(drawn,"Game library") && strstr(drawn,"Browse SD folders") && !strstr(drawn,"Developer tests") && !strstr(drawn,"Delete this game"));
+    assert(strstr(drawn,"Refresh library") && strstr(drawn,"Refresh library")<strstr(drawn,"Scan games"));
+    s.games_advanced_selected=KUI_GAMES_OPTION_TESTS;render(&view);
+    assert(strstr(drawn,"Delete this game") && strstr(drawn,"Developer tests") && strstr(drawn,"Delete this game")<strstr(drawn,"Developer tests"));
+    s.games_advanced_selected=0;render(&view);
     assert(strstr(drawn,"Scan games") && !strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
     reset(KUI_SHELL_GAMES_TESTS);render(&view);
     assert(strstr(drawn,"Image read test") && strstr(drawn,"Loader read test") && !strstr(drawn,"A Launch"));
@@ -6191,7 +6204,7 @@ static void games_delete_controls(void) {
     struct kui_shell_view v={0};
     char path[KUI_GAMES_FILE_CAP];
     /* Rows: the new one is the last that acts on the highlighted game. */
-    assert(KUI_GAMES_OPTION_DELETE==KUI_GAMES_OPTION_IDENTITY+1 && KUI_GAMES_OPTION_ART_SOURCE==KUI_GAMES_OPTION_DELETE+1);
+    assert(KUI_GAMES_OPTION_DELETE>KUI_GAMES_OPTION_IDENTITY && KUI_GAMES_OPTION_TESTS==KUI_GAMES_OPTION_DELETE+1);
     /* A folder row or a disabled row is no game. */
     game_delete_press("/Games",NULL,NULL,NULL);press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_ADVANCED);
     s.games_selected=2;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.games_activity_notice,"Select a game first."));

@@ -3810,18 +3810,19 @@ static void games_advanced(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"12 options");
     const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?&s->games_listing.entries[s->games_selected]:NULL;
     words(p,40,138,608,CYAN,entry?entry_text(entry):"Source: SD card",false);
-    const char *names[]={"Game library","Browse SD folders","Scan games","Developer tests",
-        "Refresh library","Change layout","Search and filters","Card space","Edit display choices","Verify stable identity","Delete this game","Artwork source"};
+    const char *names[]={"Game library","Browse SD folders","Refresh library","Scan games",
+        "Change layout","Search and filters","Card space","Edit display choices","Verify stable identity","Artwork source","Delete this game","Developer tests"};
     const char *details[]={"Open every game in /Games","Find a disc image elsewhere on the card",
-        "Box art, titles, manuals and previews for your games","Image and loader read tests",
         "Rebuild the saved list and keep your game settings",
+        "Box art, titles, manuals and previews for your games",
         "LEFT/RIGHT changes layout here; keeps this tab and selection",
         "Search titles, filter region/disc, or jump to a letter",
         "The largest folders here; mark several and delete them",
         "Set a display name and cover without renaming files",
         "Read the complete image to verify its content identity",
+        "Uses the other source when the first has no cover.",
         "Remove this game's folder from the card; saves and box art stay",
-        "Uses the other source when the first has no cover."};
+        "Image and loader read tests"};
     _Static_assert(sizeof(names)/sizeof(*names)==KUI_GAMES_OPTION_COUNT,"Library options");
     _Static_assert(sizeof(details)/sizeof(*details)==KUI_GAMES_OPTION_COUNT,"Library hints");
     unsigned first=s->games_advanced_selected>=7u?s->games_advanced_selected-6u:0u;

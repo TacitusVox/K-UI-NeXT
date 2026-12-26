@@ -4494,6 +4494,10 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 s->files_screenshots=s->files_free_known=s->files_game_done=false;s->files_from_games=true;
                 return files_space_open(s);
             }
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_TESTS) {
+                s->games_tests_from_options=false;s->game_tests_selected=1;
+                s->page=KUI_SHELL_GAMES_TESTS;break;
+            }
             if(s->games_advanced_selected>=KUI_GAMES_OPTION_EDIT) {
                 if(!games_edit_target(s)) {snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"Select a game first.");break;}
                 if(s->games_advanced_selected==KUI_GAMES_OPTION_IDENTITY) {s->confirm_games_identity=true;return KUI_SHELL_NONE;}
@@ -4523,10 +4527,6 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 s->games_refresh=true;
                 snprintf(s->games_listing.message,sizeof(s->games_listing.message),"Refreshing game library...");
                 return action;
-            }
-            if(s->games_advanced_selected==KUI_GAMES_OPTION_TESTS) {
-                s->games_tests_from_options=false;s->game_tests_selected=1;
-                s->page=KUI_SHELL_GAMES_TESTS;break;
             }
             s->games_filter=KUI_GAMES_FILTER_ALL;
             if(!s->games_advanced_selected)memset(&s->games_query,0,sizeof(s->games_query));
