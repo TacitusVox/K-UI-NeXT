@@ -7107,6 +7107,34 @@ static void home_continues_last_game(void) {
     continue_from_home(&last,last.root);
     strcpy(continue_page.entries[1].path,"/Games/Arcade/Game1");continue_page.entries[1].directory=true;continue_reply(1);
     assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_LIST && !strcmp(s.games_path,"/Games/Arcade/Game1") && !s.games_continue);
+    /* A on Home opens Games on the last game and opens nothing. When the game
+     * is gone it says so, as X does; with a tab or a search left from earlier,
+     * or with no game on the card, it says nothing. */
+    for(unsigned kind=0;kind<5u;kind++) {
+        reset(KUI_SHELL_HOME);s.games_view=KUI_GAMES_VIEW_LIST;kui_shell_set_games_selection(&s,&last);
+        memset(&continue_page,0,sizeof(continue_page));continue_page.count=continue_page.total=kind==4u?0u:3u;
+        snprintf(continue_page.root,sizeof(continue_page.root),"%s",kind==1u?"/Games":last.root);
+        for(unsigned i=0;i<continue_page.count;i++) {
+            snprintf(continue_page.entries[i].name,sizeof(continue_page.entries[i].name),"Game%u",i);
+            snprintf(continue_page.entries[i].path,sizeof(continue_page.entries[i].path),"%.60s/Game%u/disc.gdi",continue_page.root,i);
+        }
+        if(kind==2u)strcpy(continue_page.entries[1].name,"Renamed");
+        if(kind==3u) {s.games_filter=KUI_GAMES_FILTER_FAVORITES;strcpy(continue_page.entries[1].name,"Renamed");}
+        s.home_selected=0;while(kui_shell_home_pages[s.home_selected]!=KUI_SHELL_GAMES)s.home_selected++;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES && s.games_loading);
+        assert(!s.games_continue && s.games_home_seek==(kind!=3u));
+        continue_reply(kind==0u?1u:0u);
+        bool said=kind==1u || kind==2u;
+        assert(!s.games_home_seek && !s.games_continue && !s.games_unfound && s.page==KUI_SHELL_GAMES);
+        assert(said==!strcmp(s.games_listing.message,"The last game was not found. Choose another game."));
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+        if(kind==0u)assert(s.games_selected==1);
+    }
+    /* B before the rows arrive: a later list says nothing. */
+    reset(KUI_SHELL_HOME);s.games_view=KUI_GAMES_VIEW_LIST;kui_shell_set_games_selection(&s,&last);
+    s.home_selected=0;while(kui_shell_home_pages[s.home_selected]!=KUI_SHELL_GAMES)s.home_selected++;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.games_home_seek);
+    press(KUI_SHELL_B,true);assert(!s.games_home_seek);
     /* Gone. The search answers with the first row; a missing folder answers
      * with /Games, even when that holds a row of the same name. */
     for(unsigned folder=0;folder<2u;folder++) {
@@ -7117,6 +7145,7 @@ static void home_continues_last_game(void) {
         assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && !s.games_loading);
         assert(s.games_listing.count==3 && !strcmp(s.games_listing.message,"The last game was not found. Choose another game."));
         render(&v);assert(strstr(drawn,"The last game was not found. Choose another game."));
+        assert(!s.games_home_seek);
         /* The row shown instead was not chosen, so X does not open it later. */
         press(0,false);assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
         while(s.page!=KUI_SHELL_HOME) {

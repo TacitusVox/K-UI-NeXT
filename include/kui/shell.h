@@ -435,7 +435,9 @@ struct kui_shell {
     struct kui_games_selection games_last;
     /* X on Home asked for games_last, and its list has not answered yet.
      * Unfound: it is gone, and nobody has chosen another row since. */
-    bool games_continue,games_unfound;
+    /* games_home_seek: A on Home asked for the last game's row, to say so
+     * when the game is gone. Unlike games_continue it opens nothing. */
+    bool games_continue,games_unfound,games_home_seek;
     /* Session-only physical selections. Restore through the live query
      * by exact name, never through a pointer or a cached launch path. */
     struct kui_games_selection games_recent[2];

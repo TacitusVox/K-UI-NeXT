@@ -1556,9 +1556,13 @@ bool kui_shell_set_games_found_rows(struct kui_shell *s,const struct kui_games_p
     if(games_keep_stopped(s,page))return true;
     /* A search that finds nothing answers with the first row, and a folder
      * that is gone with /Games. Continue only with the very row asked for. */
-    bool missed=s->games_continue && (!page->count || strcmp(root,s->games_path) || strcmp(page->group,s->games_group) ||
+    bool missed=(s->games_continue || (s->games_home_seek && page->count)) &&
+        (!page->count || strcmp(root,s->games_path) || strcmp(page->group,s->games_group) ||
         strncmp(page->entries[selected].name,s->games_seek_name,sizeof(s->games_seek_name)));
-    if(missed) {s->games_continue=false;s->games_unfound=true;}
+    /* After A the row shown becomes the remembered one, as it always did;
+     * after X the game asked for stays remembered until a row is chosen. */
+    if(missed) {s->games_unfound=s->games_continue;s->games_continue=false;}
+    s->games_home_seek=false;
     if(strcmp(root,s->games_path) || strcmp(page->group,s->games_group)) {
         if(!++s->games_flow_epoch)++s->games_flow_epoch;
         s->games_flow_ready=s->games_flow_motion=s->games_flow_edge_pending=false;
@@ -1968,7 +1972,7 @@ static enum kui_shell_action list_games(struct kui_shell *s,bool first) {
     s->games_refresh=false;
     if(!s->games_turning) {s->games_shown_page=s->games_page;s->games_shown_selected=s->games_selected;}
     s->games_shown_known=!s->games_rows_stale;s->games_stopping=false;
-    s->games_continue=s->games_unfound=false;
+    s->games_continue=s->games_unfound=s->games_home_seek=false;
     ++s->games_generation;s->games_loading=true;s->games_art_loading=false;s->games_folder_turn=false;
     if(first) s->games_page=0;
     if(!s->games_turning || first) {
@@ -3715,7 +3719,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             ++s->disc_cards_generation;s->page=KUI_SHELL_GD_PLAY;return KUI_SHELL_NONE;
         }
         if(busy) {
-            s->games_continue=false;
+            s->games_continue=s->games_home_seek=false;
             if(s->page==KUI_SHELL_GAMES && s->games_folder_turn)games_cancel_folder(s);
             else if(s->page==KUI_SHELL_GAMES && s->games_loading)s->games_stopping=true;
             if(s->vmu_virtual_delete_loading && !s->vmu_virtual_delete_committing) {
@@ -4332,7 +4336,15 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 kui_shell_vmu_tools_enter(s);return KUI_SHELL_NONE;
             }
             if(s->page==KUI_SHELL_MUSIC) return list_music(s,MUSIC_FOLDER);
-            if(s->page==KUI_SHELL_GAMES) return games_return(s);
+            if(s->page==KUI_SHELL_GAMES) {
+                enum kui_shell_action action=games_return(s);
+                /* With a tab or a search left from earlier the row can be
+                 * hidden without being gone: say nothing then. */
+                static const struct kui_games_query none;
+                s->games_home_seek=s->games_last.name[0] && s->games_filter==KUI_GAMES_FILTER_ALL &&
+                    !memcmp(&s->games_query,&none,sizeof(none));
+                return action;
+            }
             if(s->page==KUI_SHELL_FILES) {
                 files_quiet(s);s->files_free_known=false;
                 return list_files(s,false,KUI_FILES_SEEK_FIRST,NULL,false);
