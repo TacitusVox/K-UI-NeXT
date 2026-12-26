@@ -3624,7 +3624,7 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
     label(p,40,398,v->busy?CYAN:AMBER,l->activity_notice?l->message:!v->busy && count && l->entries[chosen].group[0]?
         set_controls:!v->busy && count && l->entries[chosen].variant_2048_path[0]?
         "A chooses Original or 2048-byte copy.":!v->busy && count && !l->artwork?
-        "No box art yet: press START, then Scan games.":l->message);
+        "No box art yet: press START, then Get game art and info.":l->message);
 }
 static void games_variants(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Choose version");
@@ -3810,11 +3810,11 @@ static void games_advanced(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"12 options");
     const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?&s->games_listing.entries[s->games_selected]:NULL;
     words(p,40,138,608,CYAN,entry?entry_text(entry):"Source: SD card",false);
-    const char *names[]={"Game library","Browse SD folders","Refresh library","Scan games",
+    const char *names[]={"Game library","Browse SD folders","Refresh library","Get game art and info",
         "Change layout","Search and filters","Card space","Edit display choices","Verify stable identity","Artwork source","Delete this game","Developer tests"};
     const char *details[]={"Open every game in /Games","Find a disc image elsewhere on the card",
         "Rebuild the saved list and keep your game settings",
-        "Box art, titles, manuals and previews for your games",
+        "Scans the discs, then the internet, for game content.",
         "LEFT/RIGHT changes layout here; keeps this tab and selection",
         "Search titles, filter region/disc, or jump to a letter",
         "The largest folders here; mark several and delete them",
@@ -3891,7 +3891,7 @@ static void media_report_details(struct paint *p,const struct kui_shell_media_de
 }
 static void games_media(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(s->games_media_details.open) {media_report_details(p,&s->games_media_details);return;}
-    title(p,40,108,"Games / Scan games");
+    title(p,40,108,"Games / Get game art and info");
     const struct kui_app_status *st=v->app_status;
     if(s->games_media_report) {
         panel(p,32,152,576,236,PANEL);

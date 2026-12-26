@@ -4352,7 +4352,7 @@ static void games_media_controls(void) {
     assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && s.games_media_all);
     struct kui_shell_view view={0};
     render(&view);
-    assert(strstr(drawn,"Games / Scan games") && strstr(drawn,"All of /Games") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
+    assert(strstr(drawn,"Games / Get game art and info") && strstr(drawn,"All of /Games") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
     assert(strstr(drawn,"Artwork mode") && strstr(drawn,"Missing only") && s.games_media_artwork_mode==KUI_ART_MISSING);
     /* Covers and the readable manual are included on the first button press. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
@@ -5039,11 +5039,11 @@ static void games_rendering(void) {
     /* The first seven rows: the refresh row comes before the scan row, and
      * neither the delete row nor the tests are among them. */
     assert(strstr(drawn,"Game library") && strstr(drawn,"Browse SD folders") && !strstr(drawn,"Developer tests") && !strstr(drawn,"Delete this game"));
-    assert(strstr(drawn,"Refresh library") && strstr(drawn,"Refresh library")<strstr(drawn,"Scan games"));
+    assert(strstr(drawn,"Refresh library") && strstr(drawn,"Refresh library")<strstr(drawn,"Get game art and info"));
     s.games_advanced_selected=KUI_GAMES_OPTION_TESTS;render(&view);
     assert(strstr(drawn,"Delete this game") && strstr(drawn,"Developer tests") && strstr(drawn,"Delete this game")<strstr(drawn,"Developer tests"));
     s.games_advanced_selected=0;render(&view);
-    assert(strstr(drawn,"Scan games") && !strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
+    assert(strstr(drawn,"Get game art and info") && !strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
     reset(KUI_SHELL_GAMES_TESTS);render(&view);
     assert(strstr(drawn,"Image read test") && strstr(drawn,"Loader read test") && !strstr(drawn,"A Launch"));
     assert(image_test_row_color==0xadd9);
@@ -8272,7 +8272,7 @@ static void game_vmu_card_info_controls(void) {
 /* X on the launch page opens the manual of the game shown there, and every
  * way out of the manual is the unchanged launch page. */
 static void launch_manual(void) {
-    static const char *const hint="Y opens saved game options.",*const missing="No manual on the card.";
+    static const char *const hint="Y opens saved game options.",*const missing="No manual yet.";
     struct kui_shell_view view={0};struct kui_app_status old={.complete=true,.message="Reading executable..."};
     for(unsigned kind=0;kind<3u;kind++) {
         struct kui_games_detail detail=launch_detail(kind==1u,kind==2u);
@@ -8307,7 +8307,7 @@ static void launch_manual(void) {
         /* No manual: what to do, until the next press. */
         assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && !s.games_media_notice[0]);
         strcpy(s.games_media_notice,"Download this manual first");render(&view);
-        assert(strstr(drawn,missing) && strstr(drawn,"Games > START > Scan games.") && !strstr(drawn,hint));
+        assert(strstr(drawn,missing) && strstr(drawn,"Games > START > Get game art and info.") && !strstr(drawn,hint));
         strcpy(s.games_media_notice,"Original PDF saved in KUI/media. Page images unavailable.");
         render(&view);assert(strstr(drawn,s.games_media_notice) && !strstr(drawn,missing));
         assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !kui_shell_media_page(&s));

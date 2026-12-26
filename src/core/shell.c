@@ -1871,7 +1871,7 @@ const char *kui_shell_launch_manual_notice(const struct kui_shell *s) {
     if(!s || !s->games_launch_manual || !s->games_media_notice[0] || !strcmp(s->games_media_notice,"Manual closed"))return NULL;
     /* The media page has the download beside this message; here it is elsewhere. */
     return strcmp(s->games_media_notice,"Download this manual first")?s->games_media_notice:
-        "No manual on the card. Games > START > Scan games.";
+        "No manual yet. Games > START > Get game art and info.";
 }
 static enum kui_shell_action games_launch_manual_open(struct kui_shell *s) {
     if(!kui_shell_games_launch_ready(s) || s->games_vmu_loading)return KUI_SHELL_NONE;
