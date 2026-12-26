@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Reader `1d2c1d1df3ee` and K-UI `8a5fbcc53b51`: Speed Devils' controller shutdown
 
-Why, and what the change is: [the page](../../cdda-speed-devils-pal-stop.md). Everything here is host-checked; nothing has
-run on a console.
+Why, and what the change is: [the page](../../cdda-speed-devils-pal-stop.md). **Console-run on 26 December 2026** on Speed
+Devils (Europe): the owner, "Speed Devils Europe is fixed" ([files](console-2026-12-26/)). The checks below are the PC's.
 
 | | |
 |---|---|
@@ -38,6 +38,5 @@ reader-inputs record `8a5fbcc5`.
 
 ## Not established
 
-- That the console's stop is this one. The page fits and the model gives the same code.
 - How often a frame falls there. One good launch does not prove the stop gone.
 - Why Speed Devils loads slowly. This does not change it.

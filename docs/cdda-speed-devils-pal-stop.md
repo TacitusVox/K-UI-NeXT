@@ -1,6 +1,6 @@
 # Speed Devils (Europe): the stop with code 46
 
-26 December 2026. The diagnosis, and [the fix as built](#the-fix-as-built) the same day; not run on a console. Game: T17702D 50, `1ST_READ.BIN` CRC-32 `18EB83DA`, reader
+26 December 2026. The diagnosis, and [the fix as built](#the-fix-as-built) the same day. [It worked on the console](#console-result-26-december-2026). Game: T17702D 50, `1ST_READ.BIN` CRC-32 `18EB83DA`, reader
 `4f931ddd3515`, from [round 2](cdda-fixes-delivery.md). The program was read in place; none of it is in the repository.
 
 ## In short
@@ -80,3 +80,12 @@ driver's family number was refused.
   timers itself, and the reader leaves a timer the game uses alone.
 - That this makes the loading slow is an [inference]: nothing times a load, and it is not known whether loading is as slow with
   CD music Off. That one answer decides whether the music is the cause.
+
+## Console result, 26 December 2026
+
+The owner, on K-UI `8a5fbcc53b51` with reader `1d2c1d1df3ee`: "Speed Devils Europe is fixed". The two files are in
+[the record](evidence/cdda-rows-early-shutdown/console-2026-12-26/).
+
+- The saved report (slot 60): 1 play, about 43 seconds of music, 0 dropouts, 0 lost blocks, 0 bad blocks.
+- 10.3 seconds from the launch to ready.
+- The stop depended on timing, so one good session does not prove that it can never come back. The slow loading is not changed.

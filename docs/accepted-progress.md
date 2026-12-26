@@ -3172,4 +3172,8 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   and Plasma Sword (US `0B9BD71C`, Europe `F28415D1`) run past the Capcom logo with CD music; the owner: "The Star
   Gladiator fix worked" ([result](cdda-sg2-logo-memory.md#console-result-26-december-2026)). Keep this file for them; `9279b5b7d51b` freezes there.
 - **The shared file of nine discs, `1d2c1d1df3ee` with K-UI `8a5fbcc53b51`:** delivered on 26 December in place of
-  `4f931ddd3515`, for Speed Devils (Europe). Not run on a console ([record](evidence/cdda-rows-early-shutdown/README.md)).
+  `4f931ddd3515`, for Speed Devils (Europe). **Console-run the same day:** the owner, "Speed Devils Europe is fixed"; the saved
+  report has 43 seconds of music and no dropouts ([record](evidence/cdda-rows-early-shutdown/README.md)). Keep this file.
+- **The B1 file, `f4515fbd0d9d` with K-UI `a4a604100142`:** delivered on 26 December in place of `9b45e89e94cc`, for Fire Pro
+  Wrestling D (Japan)'s silent music. Not run on a console ([record](evidence/cdda-b1-fire-pro/README.md)). Until it has,
+  `9b45e89e94cc` is the accepted build for the other five discs.
