@@ -199,8 +199,11 @@ times 512 bytes at 176,400 bytes a second.
     as in Spec Ops. `STREAM.TXT` can tell that from a music stream that began late.
   - Seen: a bar over the full width of the picture's top edge. Solid white on "Game mode", light with fine stripes on
     "Time trial", faint on "Cars". It stays, alone, while the menu fades to black. Not seen on the loading pictures or in the race.
-  - Not established: whether the disc does this without K-UI (a TV often hides those lines), or the changed memory
-    causes it. The same menus with CD music Off would tell: the reader's changes are not made then.
+  - **CD music Off:** "Turning CD music off does not fix this issue." The six numbers of the memory change are then not
+    written, so they are not the cause. Most likely the game leaves those lines undrawn and a TV was meant to hide
+    them [inference]; the real disc was not compared.
+- **24 V-Rally 2 Expert Edition (Europe):** "has the same issue during the menu screen at both tops and bottom." No other
+  fault was reported.
 - **22 TrickStyle (Europe) and 25 Rogue Spear (Europe):** both "have the Pal screen issue (shifted 1/3 down)". No other
   fault was reported. It is [the known 50 Hz picture on a TV cable](pal-50hz-on-tv.md), and neither disc is in
   [the 60 Hz table](pal-60hz-tv-catalog.md).
