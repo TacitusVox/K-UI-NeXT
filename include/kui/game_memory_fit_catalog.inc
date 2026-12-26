@@ -317,7 +317,13 @@ static const struct kui_game_vga_edit kui_memory_fit_centipede_us[] = {
     {0x09ce64, 0x8d38, 0x2328},
 };
 
-/* Roadsters (US) */
+/* Roadsters (US)
+ * With KUI_NATIVE_ROADSTERS_ROOM (docs/cdda-roadsters-reboot.md) the last
+ * halfwords of this row and the next move the start of the game's drawing
+ * buffer. It lies at a fixed address, 8CC00000, which the reader's lease
+ * covers. Here it starts above the lease, at 8CC10000 (US) or 8CC18000
+ * (Europe), and ends where it did, at 8CF80000: 1.8% or 2.7% smaller. The
+ * size literal counts 4-byte words. */
 static const struct kui_game_vga_edit kui_memory_fit_roadsters_us[] = {
     {0x0537ca, 0xd310, 0xa021},
     {0x0537cc, 0x6163, 0x6e63},
@@ -353,6 +359,11 @@ static const struct kui_game_vga_edit kui_memory_fit_roadsters_us[] = {
     {0x05384a, 0x64f2, 0xa022},
     {0x05384c, 0x79ff, 0x0009},
     {0x0538c4, 0x83b8, 0xaf86},
+#if defined(KUI_NATIVE_ROADSTERS_ROOM) && KUI_NATIVE_ROADSTERS_ROOM
+    {0x005c0c, 0x0000, 0xc000},
+    {0x005c0e, 0x000e, 0x000d},
+    {0x07fa12, 0x0cc0, 0x0cc1},
+#endif
 };
 
 /* Roadsters (Europe) */
@@ -391,6 +402,12 @@ static const struct kui_game_vga_edit kui_memory_fit_roadsters_pal[] = {
     {0x05706a, 0x64f2, 0xa022},
     {0x05706c, 0x79ff, 0x0009},
     {0x0570e4, 0xc8f8, 0xf516},
+#if defined(KUI_NATIVE_ROADSTERS_ROOM) && KUI_NATIVE_ROADSTERS_ROOM
+    {0x005dcc, 0x0000, 0xa000},
+    {0x005dce, 0x000e, 0x000d},
+    {0x084d68, 0x0000, 0x8000},
+    {0x084d6a, 0x0cc0, 0x0cc1},
+#endif
 };
 
 /* Hydro Thunder (US) */

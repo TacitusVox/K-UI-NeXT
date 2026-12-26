@@ -29,6 +29,18 @@ struct spec_entry {
 #else
 #define SG2_LIST 0x00165000u
 #endif
+/* --roadsters-room, docs/cdda-roadsters-reboot.md: the drawing buffer's start
+ * and its size in 4-byte words, more halfwords of two --sound-rows rows. */
+#if defined(KUI_NATIVE_ROADSTERS_ROOM) && KUI_NATIVE_ROADSTERS_ROOM
+#define ROOM(...) , __VA_ARGS__
+#else
+#define ROOM(...)
+#endif
+#if defined(KUI_NATIVE_SOUND_ROWS) && defined(KUI_NATIVE_ROADSTERS_ROOM)
+#define ROADSTERS_ROOM 1
+#else
+#define ROADSTERS_ROOM 0
+#endif
 #define EDITS(...) .edits = (const struct spec_edit[]){__VA_ARGS__}, \
     .count = sizeof((const struct spec_edit[]){__VA_ARGS__}) / sizeof(struct spec_edit)
 #define LITERALS(...) .literals = (const struct spec_literal[]){__VA_ARGS__}, \
@@ -227,8 +239,10 @@ static const struct spec_entry spec[] = {
             {0x05383C, 0x8929, 0x65D3}, {0x05383E, 0xA01D, 0x430B}, {0x053840, 0x0009, 0x6693},
             {0x053842, 0xD322, 0x3C9C}, {0x053844, 0xE500, 0x3E98}, {0x053846, 0x66E3, 0x2EE8},
             {0x053848, 0x430B, 0x8BE6}, {0x05384A, 0x64F2, 0xA022}, {0x05384C, 0x79FF, 0x0009},
-            {0x0538C4, 0x83B8, 0xAF86}),
-        LITERALS({0x0538C4, 0x8c0783b8u, 0x8c07af86u})},
+            {0x0538C4, 0x83B8, 0xAF86}
+            ROOM({0x005C0C, 0x0000, 0xC000}, {0x005C0E, 0x000E, 0x000D}, {0x07FA12, 0x0CC0, 0x0CC1})),
+        LITERALS({0x0538C4, 0x8c0783b8u, 0x8c07af86u}
+            ROOM({0x005C0C, 0x000e0000u, 0x000dc000u}, {0x07FA10, 0x0cc00000u, 0x0cc10000u}))},
     {"T22901D 50", "V1.010", 'E', 840576u, 0x702d56a6u,
         "3ef48a632796a951b68ae3d5b3499b12caa3eae0c1a3a6c114bcfd465222595d",
         EDITS(
@@ -243,8 +257,11 @@ static const struct spec_entry spec[] = {
             {0x05705C, 0x8929, 0x65D3}, {0x05705E, 0xA01D, 0x430B}, {0x057060, 0x0009, 0x6693},
             {0x057062, 0xD322, 0x3C9C}, {0x057064, 0xE500, 0x3E98}, {0x057066, 0x66E3, 0x2EE8},
             {0x057068, 0x430B, 0x8BE6}, {0x05706A, 0x64F2, 0xA022}, {0x05706C, 0x79FF, 0x0009},
-            {0x0570E4, 0xC8F8, 0xF516}),
-        LITERALS({0x0570E4, 0x8c07c8f8u, 0x8c07f516u})},
+            {0x0570E4, 0xC8F8, 0xF516}
+            ROOM({0x005DCC, 0x0000, 0xA000}, {0x005DCE, 0x000E, 0x000D}, {0x084D68, 0x0000, 0x8000},
+                 {0x084D6A, 0x0CC0, 0x0CC1})),
+        LITERALS({0x0570E4, 0x8c07c8f8u, 0x8c07f516u}
+            ROOM({0x005DCC, 0x000e0000u, 0x000da000u}, {0x084D68, 0x0cc00000u, 0x0cc18000u}))},
     {"T-9702N   ", "V1.002", 'U', 1922582u, 0x0bd36dcbu,
         "5749211daa4bb371e4d9da4f600bcda38fb5b4c1b1450762f72a58ef337fb1dc",
         EDITS(
@@ -438,6 +455,30 @@ static void check_catalog(void) {
     }
 }
 
+#if ROADSTERS_ROOM
+/* Roadsters: the drawing buffer ends where the game's own does, starts on a
+ * cache line, and lies above the reader's lease at the pool's bottom (0x47000
+ * bytes, a 32-byte header of the pool's before and behind it). The game's own
+ * start lies inside the lease. */
+static void check_roadsters_room(void) {
+    static const struct { uint32_t bytes, pool, start_at, size_at; } game[2] = {
+        {815104u, 0x0cbc8620u, 0x07FA10, 0x005C0C}, {840576u, 0x0cbd0020u, 0x084D68, 0x005DCC}};
+    for (size_t i = 0; i < 2u; ++i) {
+        const uint32_t behind = game[i].pool + 32u + 0x47000u + 32u;
+        uint32_t start[2] = {0, 0}, size[2] = {0, 0};
+        for (size_t k = 0; k < SPEC_COUNT; ++k)
+            for (size_t m = 0; spec[k].bytes == game[i].bytes && m < spec[k].literal_count; ++m) {
+                const struct spec_literal *l = &spec[k].literals[m];
+                if (l->at == game[i].start_at) { start[0] = l->before; start[1] = l->after; }
+                if (l->at == game[i].size_at) { size[0] = l->before; size[1] = l->after; }
+            }
+        assert(start[0] + 4u * size[0] == 0x0cf80000u && start[1] + 4u * size[1] == 0x0cf80000u);
+        assert(start[0] > game[i].pool && start[0] < behind);
+        assert(!(start[1] & 31u) && start[1] >= behind && start[1] - behind < 0x1000u);
+    }
+}
+#endif
+
 /* One executable (synthetic or original) against its spec entry. */
 static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original, uint32_t crc,
         bool real) {
@@ -596,6 +637,9 @@ int main(int argc, char **argv) {
         return 2;
     }
     check_catalog();
+#if ROADSTERS_ROOM
+    check_roadsters_room();
+#endif
     synthetic();
     if (argc > 1) originals(argv + 1);
     else printf("originals not supplied: synthetic cases only\n");

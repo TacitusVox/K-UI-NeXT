@@ -40,6 +40,8 @@ OPTIONS = {
     "--plasma-e": "KUI_NATIVE_PLASMA_E",
     # reader sm, docs/cdda-sound-memory-games-study.md 8.3
     "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
+    # more halfwords in two of those rows, docs/cdda-roadsters-reboot.md
+    "--roadsters-room": "KUI_NATIVE_ROADSTERS_ROOM",
     # --rogue-spear
     # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3, R4)
     "--rogue-spear": "KUI_NATIVE_ROGUE_SPEAR",

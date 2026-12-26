@@ -290,6 +290,22 @@ OPTIONS = [
 ]
 
 
+def with_more(option, product, edits):
+    """A row of another option with further halfwords behind its own."""
+    row, = [r for o in OPTIONS if o.option == option for r in o.rows if r[0] == product]
+    return row[:6] + (row[6] + edits,)
+
+
+# docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
+# drawing buffer above the reader's lease. Its switch needs TOY_SOUND_ROWS=1.
+OPTIONS.append(Option('--roadsters-room', 'TOY_ROADSTERS_ROOM', [
+    with_more('--sound-rows', 'T22901N', [(0x005C0C, 0x0000, 0xC000), (0x005C0E, 0x000E, 0x000D),
+                                          (0x07FA12, 0x0CC0, 0x0CC1)]),
+    with_more('--sound-rows', 'T22901D 50', [(0x005DCC, 0x0000, 0xA000), (0x005DCE, 0x000E, 0x000D),
+                                             (0x084D68, 0x0000, 0x8000), (0x084D6A, 0x0CC0, 0x0CC1)]),
+], says="Roadsters' drawing buffer above the lease", instead=('--sound-rows',)))
+
+
 def apply_size(funcs, handoff, fit, exec_bytes, own):
     """The size the memory-fit apply gets: the row's own (bytes, offset 12 of
     the profile in r4), or the stage's exec_bytes."""
