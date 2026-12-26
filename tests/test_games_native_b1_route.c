@@ -21,7 +21,7 @@ static const struct cdda_trial *find(const char *product,const char *version,con
 static void selector(void) {
     for(unsigned i=0;i<6u;i++) {
         const struct cdda_trial *t=find(six[i][0],six[i][1],six[i][2]);
-        CHECK(t && t->reader==&trial_b1 && !cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="1897440c59f4"}));
+        CHECK(t && t->reader==(i==5u?&trial_fp:&trial_b1) && !cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="1897440c59f4"}));
         CHECK(!find(six[i][0],"V9.999",six[i][2]) && !find(six[i][0],six[i][1],"X") && !find("T-0",six[i][1],six[i][2]));
         for(unsigned k=0;k<i;k++)CHECK(find(six[k][0],six[k][1],six[k][2])->bytes!=t->bytes);
     }

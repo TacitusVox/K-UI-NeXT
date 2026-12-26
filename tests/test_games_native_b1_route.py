@@ -2,18 +2,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 4 (commit 6): K-UI's route to the B1 reader.
 
-usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [--module-r retail-native-cdda-r.kui]
+usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [--module-fp retail-native-cdda-fp.kui]
+                                      [--module-r retail-native-cdda-r.kui]
                                       [--module-vr retail-native-cdda-vr.kui] [PROGRAMS]
   PROGRAMS: lines of ID<TAB>PATH, the owner's files, read in place and never committed
 
 - the six trial rows are exactly the programs of the B1 arena table outside a further switch (size and SHA-256, src/core/vmu_native_heap.c);
-  the route's flag is cleared wherever the CART and Expendable flags are, and set for trial_b1, trial_r and trial_vr alone;
+  the route's flag is cleared wherever the CART and Expendable flags are, and set for trial_b1, trial_fp, trial_r and trial_vr alone;
+- Fire Pro Wrestling D is trial_fp's one row, the five others trial_b1's;
 - Rogue Spear (docs/cdda-rogue-spear-study.md 6.3): its place is the table's one row under KUI_NATIVE_ROGUE_SPEAR;
   its trial row has that program's checksums and its launcher's size, as K-UI's direct start row has both;
 - the two V-Rally discs (docs/cdda-v-rally-study.md 7.3): their trial rows are exactly the table's rows under
   KUI_NATIVE_VRALLY;
-- with --module, trial_b1's build, payload size and CRC-32 are that file's; --module-r and --module-vr do the same
-  for trial_r and trial_vr;
+- with --module, trial_b1's build, payload size and CRC-32 are that file's; --module-fp, --module-r and --module-vr do the same
+  for trial_fp, trial_r and trial_vr;
 - tests/test_games_native_b1_route.c with K-UI's switches: the selector, the repeat key and, with PROGRAMS, each
   program's launch check with the route (ready with its arena, replayed on the next launch) and without it
   (refused as before). With PROGRAMS each row's CRC-32 is checked too."""
@@ -47,11 +49,11 @@ def sha(text):
     return bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})\b', text))
 
 
-def tables(module, module_r, module_vr, programs):
+def tables(module, module_fp, module_r, module_vr, programs):
     trials = (ROOT / 'src/apps/games_cdda_trials.inc').read_text()
     rows, rally = ({(int(m[1]), sha(m[3])): int(m[2], 16) for m in re.finditer(
         r'\{"[^"]+","[^"]+","[A-Z]+",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&' + x + r'\}', trials)}
-        for x in ('trial_b1', 'trial_vr'))
+        for x in ('trial_(?:b1|fp)', 'trial_vr'))
     heap = (ROOT / 'src/core/vmu_native_heap.c').read_text()
     table = heap[heap.index('b1_arena_plans[]'):]
     table = table[:table.index('\n};')]
@@ -74,8 +76,9 @@ def tables(module, module_r, module_vr, programs):
             f'RS_EU_LAUNCHER_BYTES {row[1]}u' in direct and 'RS_EU_TARGET_BYTES 3215524u' in direct and
             'RS_EU_TARGET "RELEASE.BIN"' in direct and {(3215524, sha(row[3]))} == of(spear[0]) and
             sha(start[2]) == sha(row[3]), 'Rogue Spear\'s two rows')
-    require(len(rows) == 6 and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
-    for name, file, given in (('trial_b1', 'b1', module), ('trial_r', 'r', module_r),
+    require(len(rows) == 6 and trials.count('&trial_fp}') == 1 and (1653248, 0xba71a856) in
+            {(k[0], v) for k, v in rows.items()} and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
+    for name, file, given in (('trial_b1', 'b1', module), ('trial_fp', 'fp', module_fp), ('trial_r', 'r', module_r),
                              ('trial_vr', 'vr', module_vr)):
         reader = re.search(name + r'=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials)
         require(reader and reader[1] == f'0:/KUI/apps/games/retail-native-cdda-{file}.kui', name)
@@ -95,7 +98,7 @@ def tables(module, module_r, module_vr, programs):
                          r'KUI_NATIVE_B1_ARENA\n    native_cache_b1_route=false;\n#endif\n', retail)
     require(len(cleared) == 2 and retail.count('native_cache_exp_route=false') == 2 and
             retail.count('native_cache_b1_route=true') == 3 and
-            'if(trial && trial->reader==&trial_b1) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && (trial->reader==&trial_b1 || trial->reader==&trial_fp)) {\n                native_cache_b1_route=true;' in retail and
             'if(trial && trial->reader==&trial_r) {\n                native_cache_b1_route=true;' in retail and
             'if(trial && trial->reader==&trial_vr) {\n                native_cache_b1_route=true;' in retail,
             'the route flag')
@@ -123,12 +126,13 @@ def plan():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--module')
+    p.add_argument('--module-fp')
     p.add_argument('--module-r')
     p.add_argument('--module-vr')
     p.add_argument('programs', nargs='?')
     a = p.parse_args()
     programs = [x.split('\t')[1] for x in Path(a.programs).read_text().splitlines() if x] if a.programs else []
-    tables(a.module, a.module_r, a.module_vr, programs)
+    tables(a.module, a.module_fp, a.module_r, a.module_vr, programs)
     found = plan()
     with tempfile.TemporaryDirectory() as tmp:
         objects = []

@@ -1353,7 +1353,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 }
             }
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
-            if(trial && trial->reader==&trial_b1) {
+            if(trial && (trial->reader==&trial_b1 || trial->reader==&trial_fp)) {
                 native_cache_b1_route=true;
                 log("CD music: this program takes the B1 arena reader");
             }

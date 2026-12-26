@@ -65,6 +65,11 @@ static const struct cdda_trial_reader trial_s={
  * (docs/cdda-fire-pro-wrestling-d.md). */
 static const struct cdda_trial_reader trial_b1={
     "0:/KUI/apps/games/retail-native-cdda-b1.kui","f4515fbd0d9d",375696u,0xca20cce7u};
+/* Fire Pro Wrestling D (Japan) (docs/cdda-fire-pro-wrestling-d.md): the
+ * B1 reader, and a block of the music that the card must send again is read
+ * at once. It runs no other program. */
+static const struct cdda_trial_reader trial_fp={
+    "0:/KUI/apps/games/retail-native-cdda-fp.kui","9f98ffd68fd3",375760u,0x84a093b3u};
 #endif
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
 /* Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6): the standard
@@ -104,6 +109,11 @@ static const struct cdda_trial_reader trial_rows={
  * others stop or restart without one. */
 static const struct cdda_trial_reader trial_sm={
     "0:/KUI/apps/games/retail-native-cdda-sm.kui","1b8a1fb3dd39",377924u,0xa3f7a91du};
+/* Roadsters (Europe, US), diagnostic (docs/cdda-roadsters-reboot.md): the
+ * reader above, and a page where the game restarts the console without a
+ * word. It runs no other program. */
+static const struct cdda_trial_reader trial_rd={
+    "0:/KUI/apps/games/retail-native-cdda-rd.kui","98637a05d912",381428u,0x069e13d6u};
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* Marionette Handler (Japan) and Seventh Cross Evolution (US)
  * (docs/cdda-hidden-start-study.md): the standard reader with one heap
@@ -280,11 +290,11 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         /* Roadsters, Europe */
         {"T22901D 50","V1.010","E",840576u,0x702d56a6u,
             {0x3e,0xf4,0x8a,0x63,0x27,0x96,0xa9,0x51,0xb6,0x8a,0xe3,0xd5,0xb3,0x49,0x9b,0x12,
-             0xca,0xa3,0xea,0xe0,0xc1,0xa3,0xa6,0xc1,0x14,0xbc,0xfd,0x46,0x52,0x22,0x59,0x5d},&trial_sm},
+             0xca,0xa3,0xea,0xe0,0xc1,0xa3,0xa6,0xc1,0x14,0xbc,0xfd,0x46,0x52,0x22,0x59,0x5d},&trial_rd},
         /* Roadsters, US */
         {"T22901N","V1.007","U",815104u,0xf918aae8u,
             {0x65,0x34,0xc7,0xc7,0x3a,0xbc,0x65,0x71,0x80,0x17,0x92,0x5d,0x0c,0x0a,0xf8,0x6c,
-             0x3b,0x6d,0x1c,0x9e,0x09,0x40,0x7e,0xe6,0x48,0xf5,0x1a,0x5f,0xdc,0x46,0xda,0x56},&trial_sm},
+             0x3b,0x6d,0x1c,0x9e,0x09,0x40,0x7e,0xe6,0x48,0xf5,0x1a,0x5f,0xdc,0x46,0xda,0x56},&trial_rd},
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
         /* Round B1's six (docs/cdda-b1-build-spec.md 2) */
         /* Shutokou Battle, Japan */
@@ -310,7 +320,7 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         /* Fire Pro Wrestling D, Japan */
         {"T18805M","V1.002","J",1653248u,0xba71a856u,
             {0xd5,0x5f,0xa6,0x57,0x4c,0xef,0x56,0xce,0xa4,0xc3,0x11,0xab,0x23,0x4c,0x3a,0xbb,
-             0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},&trial_b1},
+             0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},&trial_fp},
 #endif
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
         /* Rogue Spear, Europe (docs/cdda-rogue-spear-study.md 6.3). As Looney
