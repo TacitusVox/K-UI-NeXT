@@ -60,9 +60,11 @@ static const struct cdda_trial_reader trial_s={
 /* Round B1 (docs/cdda-b1-build-spec.md): the standard reader with SCI3, runs
  * and their fixes, for six programs whose own pool is too small for the
  * lease. It runs no other program. GUI_B1_ARENA=0 withdraws it: the six are
- * then refused for memory, as before. */
+ * then refused for memory, as before. This build also gives Fire Pro
+ * Wrestling D (Japan) its two sound channels for the music
+ * (docs/cdda-fire-pro-wrestling-d.md). */
 static const struct cdda_trial_reader trial_b1={
-    "0:/KUI/apps/games/retail-native-cdda-b1.kui","9b45e89e94cc",375628u,0x75b6a64fu};
+    "0:/KUI/apps/games/retail-native-cdda-b1.kui","f4515fbd0d9d",375696u,0xca20cce7u};
 #endif
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
 /* Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6): the standard
