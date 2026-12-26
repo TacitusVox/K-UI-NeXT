@@ -191,17 +191,28 @@ times 512 bytes at 176,400 bytes a second.
     In several, a strip at the top still shows the right picture and everything below it is black or white.
   - So the video output changes to another picture partway down the screen and back a frame later [inference]. The
     text and the picture themselves are never damaged. That is not what a wrong disc read looks like [inference].
-  - Not established: whether the game does this from its own disc as well, or the reader causes it by holding the
-    game up while it loads. No cause was looked for.
-- **26 Shutokou Battle trial (J):** "music was fine but then started glitching." No report has come yet. The study had
+  - Asked whether the game did this from its own disc: "It did not do that, no." So it most likely comes with K-UI's
+    reader [inference]. How is not known.
+- **23 Test Drive V-Rally (US), with a 20 s video:** "music didn't seem to start until i changed the volume. It also had
+  some weird visual glitches at the top of the screen in the menus."
+  - The music: [the study](cdda-v-rally-study.md) (7.7) had expected this of a game whose own music volume starts low,
+    as in Spec Ops. `STREAM.TXT` can tell that from a music stream that began late.
+  - Seen: a bar over the full width of the picture's top edge. Solid white on "Game mode", light with fine stripes on
+    "Time trial", faint on "Cars". It stays, alone, while the menu fades to black. Not seen on the loading pictures or in the race.
+  - Not established: whether the disc does this without K-UI (a TV often hides those lines), or the changed memory
+    causes it. The same menus with CD music Off would tell: the reader's changes are not made then.
+- **26 Shutokou Battle trial (J):** "music was fine but then started glitching." When: "About 30 seconds when I
+  started pressing the buttons to trigger the report page." So it may belong to the report itself; `STREAM.TXT` counts
+  whether the music ran dry before. It has not come yet. The study had
   named the sound driver (1.01.1d) as one that had never played with music here.
 - **31 Speed Devils (Europe):** stopped on a reader page. Reader `4f931ddd3515`: FAULT CODE `00000046`, AT and VALUE
   `8CF71160`, EXPECT `8C376620`, RESULT 0; HEAP RESTARTS 0; FRAME `8C2FC490`, PR `8C0F81C6`, SR `600001F1`, COPY PR and
-  SR 0. The owner did not say yet where in the game it came.
+  SR 0. It came "right after bootstrap 2".
   - Code `46` comes only from the reader's checks as the game hands a controller request to the hardware [code]. The
     page does not say which of the four places. EXPECT is the reader's own block and right for this disc.
   - The game starts its controllers again at every change of the picture mode, and the European disc asks for its mode in
-    its own way ([study](cdda-speed-devils-music-study.md)). So that restart is the first place to look [inference].
+    its own way ([study](cdda-speed-devils-music-study.md)). A stop right after the bootstrap
+    fits the first of these [inference]. That restart is the first place to look.
 - **Speed Devils (J)** "works fine though (though the loading screens of both working copies takes forever)": the US one
   too. No times yet; `launch-timing.txt` does not cover loading inside a game.
 
