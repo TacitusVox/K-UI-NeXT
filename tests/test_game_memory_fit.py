@@ -27,6 +27,8 @@ CC = os.environ.get("CC", "cc")
 OPTIONS = {
     # trial reader M, docs/cdda-sg2-plasma-study.md 7.1
     "--sg2": "KUI_NATIVE_SG2",
+    # another value in reader M's rows, docs/cdda-sg2-logo-memory.md
+    "--sg2-room": "KUI_NATIVE_SG2_ROOM",
     # trial reader V′, docs/cdda-viva-stack-spec.md 2
     "--viva": "KUI_NATIVE_VIVA_STACK",
     # trial reader S, docs/cdda-looney-tunes-l1-spec.md 3.2

@@ -82,6 +82,13 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
 };
 #endif
 
+/* Reader M's drawing list, its size's low halfword (the rows below). */
+#if defined(KUI_NATIVE_SG2_ROOM) && KUI_NATIVE_SG2_ROOM
+#define KUI_SG2_LIST_LOW 0x3000
+#else
+#define KUI_SG2_LIST_LOW 0x5000
+#endif
+
 #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
 /* Star Gladiator 2 (J, trial and retail) and Plasma Sword (U) with CD music
  * On: design M of docs/cdda-sg2-plasma-study.md (6.1 to 6.3), in trial
@@ -94,9 +101,12 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
  *   or branch reaches;
  * - the last two point the start-up's end-word literal (only that one;
  *   crt0 keeps its own) at the new word, so the SDK pool starts 8 bytes
- *   past the program instead of 32 bytes into its code. */
+ *   past the program instead of 32 bytes into its code.
+ * With KUI_NATIVE_SG2_ROOM the size is 0x00163000 instead (5.3% of the
+ * list), which leaves the pool 32,768 bytes more: with 0x00165000 the
+ * Capcom logo's last model found no room (docs/cdda-sg2-logo-memory.md). */
 static const struct kui_game_vga_edit kui_memory_fit_sg2_trial_jp[] = {
-    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68dc, 0x7000, KUI_SG2_LIST_LOW},
     {0x7f68de, 0x0017, 0x0016},
     {0x852dac, 0x0900, 0x2b40},
     {0x852dae, 0x0900, 0x8c92},
@@ -105,7 +115,7 @@ static const struct kui_game_vga_edit kui_memory_fit_sg2_trial_jp[] = {
 };
 
 static const struct kui_game_vga_edit kui_memory_fit_sg2_jp[] = {
-    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68dc, 0x7000, KUI_SG2_LIST_LOW},
     {0x7f68de, 0x0017, 0x0016},
     {0x852d8c, 0x0900, 0x2c40},
     {0x852d8e, 0x0900, 0x8c92},
@@ -114,7 +124,7 @@ static const struct kui_game_vga_edit kui_memory_fit_sg2_jp[] = {
 };
 
 static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
-    {0x7f68bc, 0x7000, 0x5000},
+    {0x7f68bc, 0x7000, KUI_SG2_LIST_LOW},
     {0x7f68be, 0x0017, 0x0016},
     {0x852d6c, 0x0900, 0x2c60},
     {0x852d6e, 0x0900, 0x8c92},
@@ -127,7 +137,7 @@ static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
 /* Plasma Sword (Europe) with CD music On: the same six halfwords as design
  * M's, at this program's places (docs/cdda-nine-mb-programs-study.md). */
 static const struct kui_game_vga_edit kui_memory_fit_plasma_pal[] = {
-    {0x7f6fa0, 0x7000, 0x5000},
+    {0x7f6fa0, 0x7000, KUI_SG2_LIST_LOW},
     {0x7f6fa2, 0x0017, 0x0016},
     {0x85368c, 0x0900, 0x3f40},
     {0x85368e, 0x0900, 0x8c92},

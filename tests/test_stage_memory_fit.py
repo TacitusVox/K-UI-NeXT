@@ -55,6 +55,7 @@ class Option(NamedTuple):
     extension: int = 0      # bits in the entry's extension word (KUIXRL02, version 1)
     says: str = ''          # for the PASS line
     asks: tuple = ()        # stage functions that also read which row was found
+    instead: tuple = ()     # options whose rows its own rows stand in for
 
 
 # A new disc needs its entry here and nothing else in this file. The order need
@@ -99,6 +100,22 @@ OPTIONS = [
          [(0x7F6FA0, 0x7000, 0x5000), (0x7F6FA2, 0x0017, 0x0016), (0x85368C, 0x0900, 0x3F40),
           (0x85368E, 0x0900, 0x8C92), (0x8536AC, 0x06B4, 0x368C), (0x8536AE, 0x8C0A, 0x8C86)]),
     ], says="Plasma Sword (E)'s row"),
+    # docs/cdda-sg2-logo-memory.md: the same four rows with a smaller drawing
+    # list. Its switch needs the other two.
+    Option('--sg2-room', 'TOY_SG2_ROOM', [
+        ('6107181', 'V1.000', 'J', 9513816, 0x780DCABA, '_kui_memory_fit_sg2_trial_jp',
+         [(0x7F68DC, 0x7000, 0x3000), (0x7F68DE, 0x0017, 0x0016), (0x852DAC, 0x0900, 0x2B40),
+          (0x852DAE, 0x0900, 0x8C92), (0x852DCC, 0x0594, 0x2DAC), (0x852DCE, 0x8C0A, 0x8C86)]),
+        ('T1204M', 'V1.002', 'J', 9514072, 0x3235BBF6, '_kui_memory_fit_sg2_jp',
+         [(0x7F68DC, 0x7000, 0x3000), (0x7F68DE, 0x0017, 0x0016), (0x852D8C, 0x0900, 0x2C40),
+          (0x852D8E, 0x0900, 0x8C92), (0x852DAC, 0x05D4, 0x2D8C), (0x852DAE, 0x8C0A, 0x8C86)]),
+        ('T1207N', 'V1.001', 'U', 9514104, 0x0B9BD71C, '_kui_memory_fit_plasma_us',
+         [(0x7F68BC, 0x7000, 0x3000), (0x7F68BE, 0x0017, 0x0016), (0x852D6C, 0x0900, 0x2C60),
+          (0x852D6E, 0x0900, 0x8C92), (0x852D8C, 0x06B4, 0x2D6C), (0x852D8E, 0x8C0A, 0x8C86)]),
+        ('T7005D  50', 'V1.001', 'E', 9518936, 0xF28415D1, '_kui_memory_fit_plasma_pal',
+         [(0x7F6FA0, 0x7000, 0x3000), (0x7F6FA2, 0x0017, 0x0016), (0x85368C, 0x0900, 0x3F40),
+          (0x85368E, 0x0900, 0x8C92), (0x8536AC, 0x06B4, 0x368C), (0x8536AE, 0x8C0A, 0x8C86)]),
+    ], says="the drawing list two steps smaller", instead=('--sg2', '--plasma-e')),
     # Reader sm, docs/cdda-sound-memory-games-study.md 8.3: the read routine
     # of five programs (one of them on two discs).
     Option('--sound-rows', 'TOY_SOUND_ROWS', [
@@ -290,8 +307,9 @@ def chosen_rows(chosen):
     with the same identity."""
     rows = {r[:5]: r for r in SPEC}
     for option in chosen:
+        theirs = [r for o in OPTIONS if o.option in option.instead and o in chosen for r in o.rows]
         for row in option.rows:
-            require(row[:5] not in rows or rows[row[:5]] in SPEC,
+            require(row[:5] not in rows or rows[row[:5]] in SPEC or rows[row[:5]] in theirs,
                     f'{row[0]} {row[1]} is in two of the chosen options')
             rows[row[:5]] = row
     return rows

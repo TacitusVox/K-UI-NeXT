@@ -23,6 +23,12 @@ struct spec_entry {
     /* Design M and Stunt GP: the word that takes the pool's new end word. */
     uint32_t pad;
 };
+/* --sg2-room, docs/cdda-sg2-logo-memory.md: reader M's drawing list. */
+#if defined(KUI_NATIVE_SG2_ROOM) && KUI_NATIVE_SG2_ROOM
+#define SG2_LIST 0x00163000u
+#else
+#define SG2_LIST 0x00165000u
+#endif
 #define EDITS(...) .edits = (const struct spec_edit[]){__VA_ARGS__}, \
     .count = sizeof((const struct spec_edit[]){__VA_ARGS__}) / sizeof(struct spec_edit)
 #define LITERALS(...) .literals = (const struct spec_literal[]){__VA_ARGS__}, \
@@ -102,21 +108,21 @@ static const struct spec_entry spec[] = {
      * named crt0's end word, names the new word (load 8C010000). */
     {"6107181   ", "V1.000", 'J', 9513816u, 0x780dcabau,
         "21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f",
-        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
+        EDITS({0x7F68DC, 0x7000, SG2_LIST & 0xFFFFu}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
               {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}),
-        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852DAC, 0x09000900u, 0x8c922b40u},
+        LITERALS({0x7F68DC, 0x00177000u, SG2_LIST}, {0x852DAC, 0x09000900u, 0x8c922b40u},
                  {0x852DCC, 0x8c0a0594u, 0x8c862dacu}), .pad = 0x852DAC},
     {"T1204M    ", "V1.002", 'J', 9514072u, 0x3235bbf6u,
         "7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037",
-        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
+        EDITS({0x7F68DC, 0x7000, SG2_LIST & 0xFFFFu}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
               {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}),
-        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852D8C, 0x09000900u, 0x8c922c40u},
+        LITERALS({0x7F68DC, 0x00177000u, SG2_LIST}, {0x852D8C, 0x09000900u, 0x8c922c40u},
                  {0x852DAC, 0x8c0a05d4u, 0x8c862d8cu}), .pad = 0x852D8C},
     {"T1207N    ", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d",
-        EDITS({0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
+        EDITS({0x7F68BC, 0x7000, SG2_LIST & 0xFFFFu}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
               {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}),
-        LITERALS({0x7F68BC, 0x00177000u, 0x00165000u}, {0x852D6C, 0x09000900u, 0x8c922c60u},
+        LITERALS({0x7F68BC, 0x00177000u, SG2_LIST}, {0x852D6C, 0x09000900u, 0x8c922c60u},
                  {0x852D8C, 0x8c0a06b4u, 0x8c862d6cu}), .pad = 0x852D6C},
 #endif
     /* --viva */
@@ -148,9 +154,9 @@ static const struct spec_entry spec[] = {
      * Plasma Sword (Europe)'s places. */
     {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
         "ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11",
-        EDITS({0x7F6FA0, 0x7000, 0x5000}, {0x7F6FA2, 0x0017, 0x0016}, {0x85368C, 0x0900, 0x3F40},
+        EDITS({0x7F6FA0, 0x7000, SG2_LIST & 0xFFFFu}, {0x7F6FA2, 0x0017, 0x0016}, {0x85368C, 0x0900, 0x3F40},
               {0x85368E, 0x0900, 0x8C92}, {0x8536AC, 0x06B4, 0x368C}, {0x8536AE, 0x8C0A, 0x8C86}),
-        LITERALS({0x7F6FA0, 0x00177000u, 0x00165000u}, {0x85368C, 0x09000900u, 0x8c923f40u},
+        LITERALS({0x7F6FA0, 0x00177000u, SG2_LIST}, {0x85368C, 0x09000900u, 0x8c923f40u},
                  {0x8536AC, 0x8c0a06b4u, 0x8c86368cu}), .pad = 0x85368C},
 #endif
     /* --sound-rows */

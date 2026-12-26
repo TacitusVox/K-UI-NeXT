@@ -195,6 +195,9 @@ TOY_REDLINE ?= 0
 # pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
 # stage and entry only.
 TOY_SG2 ?= 0
+# docs/cdda-sg2-logo-memory.md: reader M's four rows cut the drawing list by two
+# more 4 KiB steps, so that the Capcom logo's last model finds room; stage only.
+TOY_SG2_ROOM ?= 0
 # docs/cdda-stunt-gp-study.md 6.2: Stunt GP (Europe): its memory-fit and
 # port-split rows, and extension bit 2 for its reviewed record; stage and
 # entry only.
@@ -1898,6 +1901,16 @@ NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_PLASMA_E),0)
 $(error TOY_PLASMA_E must be 0 or 1)
 endif
+ifeq ($(TOY_SG2_ROOM),1)
+# docs/cdda-sg2-logo-memory.md: another value in reader M's four memory-fit rows.
+ifneq ($(TOY_SG2)$(TOY_PLASMA_E),11)
+$(error TOY_SG2_ROOM is reader M's: it needs TOY_SG2=1 and TOY_PLASMA_E=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SG2_ROOM=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SG2_ROOM),0)
+$(error TOY_SG2_ROOM must be 0 or 1)
+endif
 ifeq ($(TOY_FREEZE_ROWS),1)
 ifneq ($(TOY_WIRE_SHUT)$(TOY_SUITE_MODE),166)
 $(error TOY_FREEZE_ROWS is built on the CD music reader's saved report: it needs TOY_WIRE_SHUT=1 and TOY_SUITE_MODE=66)
@@ -2127,6 +2140,9 @@ ifeq ($(TOY_STUNT_GP),1)
 endif
 ifeq ($(TOY_PLASMA_E),1)
 	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
+endif
+ifeq ($(TOY_SG2_ROOM),1)
+	@printf '%s\n' 'TOY_SG2_ROOM=1' >> $@.tmp
 endif
 ifeq ($(TOY_FREEZE_ROWS),1)
 	@printf '%s\n' 'TOY_FREEZE_ROWS=1' >> $@.tmp
