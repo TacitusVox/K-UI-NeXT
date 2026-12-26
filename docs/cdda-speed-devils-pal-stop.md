@@ -5,7 +5,7 @@
 
 ## In short
 
-- **Cause:** at a mode change the game switches its controller driver off and then on again. Its once-a-frame controller
+- **The likely cause, reproduced on the PC:** at a mode change the game switches its controller driver off and then on again. Its once-a-frame controller
   routine stays registered in between. If a frame lands there, the game asks for the controllers with the bus off. The reader
   has a rule for that, but only for another version of Sega's controller driver, so it stops.
 - **It is a matter of timing, not of the PAL disc.** The US and Japanese discs have the same driver code
