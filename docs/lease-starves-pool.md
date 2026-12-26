@@ -49,7 +49,7 @@ address, so the game and the reader write over each other ([Roadsters](cdda-road
 - **What it looks like:** quiet screens work, perhaps slowly. The first busy screen reboots the console with no page.
 - **How to find it:** look in the program for a word that points into the pool, above all the vertex buffer that the game hands to
   its graphics library. The pool watch does not see it, because no request fails.
-- **The cure:** start the buffer above the lease and make it that much smaller. Proposed for Roadsters, not built.
+- **The cure:** start the buffer above the lease and make it that much smaller. Built for Roadsters on 26 December, not run yet.
 
 ## Two ways a pool runs out
 

@@ -16,6 +16,26 @@ The model is [the one of 11 December](../cdda-looney-tunes-l1-build/h8-rerun/mod
 (`make_emu_rd.py`) and a small console around it (`rd_hw.inc`): screen interrupts, list transfers, the end of drawing, a clock,
 controllers that do not answer, blank settings, and a disc.
 
+## The fix, built
+
+Reader `e3ad7bb55cfe` ([recipe](recipes/rd3), `build.sh rd3 OUT`), 381,612 bytes, SHA-256 `d751a0bd529144e2def4c3dcaa1a38ba18055627b3fb6194b71cb7f285520013`,
+and K-UI `8e4523f98fcf`, 4,113,720 bytes, the same as before. Delivered as @ZIP@.
+**Not run on a console.** Checks, all on a PC:
+
+- **The reader:** in its start-up part only the two Roadsters tables grew, by three and four halfwords. The parts that stay
+  beside the game are byte for byte those of `1f7932f2ca10` when both carry one label ([linked checks](results/linked.txt)).
+- **Both games' own files,** changed by the table read out of the finished reader (`rows_of_reader.py`, `run_fix.sh`): nothing
+  writes into the reader's memory in the first ten seconds ([run](results/with-the-reader.txt)). The run stops before the menu.
+- **Every other reader:** the 44 CD music readers from this recipe file rebuild to their bytes ([list](results/other-readers.txt)).
+- **K-UI:** ready on both real programs, first and repeat launch ([answers](results/launch-answers.txt)). It gives all 46 discs
+  with a reader of their own the right file and refuses a wrong one, the last Roadsters file among them
+  ([routes](results/trial-routes.txt)). It contains every active line ([K-UI](results/kui.txt)).
+- **The Python tests:** 1,842 ran, none failed, 142 were skipped. `make test-game-vga` passes.
+- No independent read was made of this change, and no scene was measured that fills the smaller buffer.
+
+`package.py OUT KUI_RUNTIME` makes the ZIP; [its README](package-README.txt), [inventory](package-INVENTORY.json) and
+[sums](package-SHA256SUMS.txt).
+
 ## Limits
 
 - Files that are not on hand read as zeros, `ROADSTER.PAK` among them. So the run shows the first screens only, not the menu.

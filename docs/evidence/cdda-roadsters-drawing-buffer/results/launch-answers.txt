@@ -1,0 +1,2 @@
+rd 1018-T22901D-50-ROADSTERS: READY, again READY; record 8aed6e060393f5ed, the same as with 1f7932f2ca10; Native reader: data-word proof; Native reader: second heap start, DIRECT32
+rd 1019-T22901N-ROADSTERS-RC7: READY, again READY; record 4a8c7aa6b8f1323d, the same as with 1f7932f2ca10; Native reader: data-word proof; Native reader: second heap start, DIRECT32

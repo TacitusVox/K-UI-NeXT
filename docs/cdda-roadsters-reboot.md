@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Roadsters (Europe, US): the reboot after LOADING
 
-26 December 2026. **The cause is found on the PC. A fix is proposed, not built.** The US disc is T22901N (`F918AAE8`), the
-European one T22901D 50 (`702D56A6`). This page answers section 4 of
+26 December 2026. **The cause is found on the PC. The fix is [built](#the-fix-built), not run on a console yet.** The US disc is
+T22901N (`F918AAE8`), the European one T22901D 50 (`702D56A6`). This page answers section 4 of
 [the study](cdda-sound-memory-games-study.md#4-what-rebooted-roadsters). Checks and scripts:
 [the record](evidence/cdda-roadsters-drawing-buffer/README.md).
 
@@ -16,7 +16,7 @@ European one T22901D 50 (`702D56A6`). This page answers section 4 of
 - **The fix:** the drawing buffer starts just above the reader's memory and is that much smaller: 64 KiB in the US version,
   96 KiB in the European one, of 3,584 KiB. It is two numbers in each program, changed in memory before the game starts. The
   reader keeps its size. Star Gladiator 2, Plasma Sword and Speed Devils got room the same way and play.
-- It has not run on a console.
+- It has not run on a console yet.
 
 ## Where the two meet
 
@@ -59,7 +59,11 @@ starts to draw in the reader's memory. A corner point takes 32 bytes.
 PC run that gives about 4 frames a second instead of 21 to 24. The owner saw about 5. Why the European logos were not slow is
 not known.
 
-## The fix, proposed
+## The fix, built
+
+Reader `e3ad7bb55cfe`, for these two discs alone, and K-UI `8e4523f98fcf`, which takes it. The reader is the diagnostic one below
+with more numbers in each row (`TOY_ROADSTERS_ROOM=1`), so its crash page is still there. The ZIP, the checks and what to
+look for: [the record](evidence/cdda-roadsters-drawing-buffer/README.md#the-fix-built).
 
 | | US | Europe |
 |---|---|---|
@@ -70,15 +74,16 @@ not known.
 
 - **Where:** both programs already have a row of number changes that the reader makes before the game starts
   (`include/kui/game_memory_fit_catalog.inc`). The row gets three more halfwords (US) or four (Europe).
-- **On the PC** both programs run through the same screens, lists and frames as before, and nothing writes into the reader's
-  memory any more.
+- **On the PC,** with these numbers alone, both programs run through the same screens, lists and frames as before, and nothing
+  writes into the reader's memory any more. With all of the finished reader's numbers, the sound routine's among them, nothing
+  does either.
 - The buffer's end stays at `8CF80000`, so the rest of the pool is as it was.
 - **The risk:** a scene that fills the whole buffer. Each frame keeps room for about 56,000 points. How many the game's busiest
   scene draws is not measured. The cut in Star Gladiator 2's list was larger, 4.8%.
 - **Not chosen: less memory for the reader.** The European version would need 192,512 bytes. No reader has that size, and it
   would hold 20 sectors read ahead instead of 62.
-- **The build:** high effort. One launch for each version. No control: only these two programs change, which PC checks can show.
-  The crash page stays in for that run.
+- **The run:** one launch for each version. No control: only these two programs change. The other 44 CD music readers rebuild to
+  their bytes, and K-UI gives every other disc the file it had [PC].
 
 ## What this page said before
 
@@ -89,7 +94,8 @@ not known.
 
 ## The diagnostic reader `1f7932f2ca10`
 
-`retail-native-cdda-rd.kui`, for Roadsters alone: the reader it had, `1b8a1fb3dd39`, with `TOY_TRAP_PAGE=1`. It fixes nothing. A
+`retail-native-cdda-rd.kui`, for Roadsters alone, until the fix took its place: the reader it had, `1b8a1fb3dd39`, with
+`TOY_TRAP_PAGE=1`. It fixes nothing. A
 jump to `AC000010` lands on its page, and the CPU's two user breaks catch a jump into the start-up ROM. Both versions rebooted on
 it with no page on 26 December ([reports](evidence/cdda-fire-pro-at-once/console-2026-12-26)).
 
