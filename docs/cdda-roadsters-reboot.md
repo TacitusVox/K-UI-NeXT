@@ -60,7 +60,8 @@ Roadsters (Europe), CD music Off and Background loading Off, on the Standard rea
 ## The diagnostic reader `1f7932f2ca10`
 
 `retail-native-cdda-rd.kui`, for Roadsters alone: the reader it had, `1b8a1fb3dd39`, with `TOY_TRAP_PAGE=1`. **It fixes nothing,
-and it has not run on a console.** It puts a page in the place of the restart for answers 1 and 2: a jump to `AC000010` lands on
+and it is not known yet whether its page came.** On 26 December both versions were launched on it
+([US and Europe](evidence/cdda-fire-pro-at-once/console-2026-12-26)). The owner: "Roadsters is still broken." The card holds no report from either run.  It puts a page in the place of the restart for answers 1 and 2: a jump to `AC000010` lands on
 the page, and the CPU's two user breaks catch a jump into the start-up ROM. Answer 3 still reboots with no page, so that is an
 answer too.
 
@@ -84,4 +85,9 @@ The linked reader's page was run on the PC against both programs' own handler co
 
 ## Next
 
-One run of either version, and a photo of the page. If it restarts with no page, that leaves answer 3.
+First, what the owner saw on the diagnostic reader: a page, or a restart without one.
+
+- **A page:** its rows name the place. A reading at that place.
+- **No page:** answer 3, or the traps did not work on the console. [The study](cdda-sound-memory-games-study.md) (its results
+  table) set the next step for a reboot with no page: a diagnosis at max effort, and no further launch before it. The readings
+  so far were not that.

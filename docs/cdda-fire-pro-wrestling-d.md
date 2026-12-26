@@ -74,7 +74,7 @@ was taken back and no key was dropped. [console]
 
 ## The gaps: what is built, 26 December 2026
 
-**Reader `9f98ffd68fd3`, `retail-native-cdda-fp.kui`, for this game alone. Not run on a console.**
+**Reader `9f98ffd68fd3`, `retail-native-cdda-fp.kui`, for this game alone. Run on 26 December 2026: the gaps are gone.** The owner: "That's a fix for Firepro."
 The switch is `TOY_CDDA_AT_ONCE` (`070cac7a`), on top of the B1 reader.
 
 - **Before:** a bad block ended the stream. The next heartbeat asked the card for it and looked for its start only
@@ -100,5 +100,17 @@ Limits:
 - A heartbeat that finds a bad block now works longer: up to 1.15 ms of waiting for the card, then music blocks as in any
   other heartbeat. It stays inside the 3 ms that a heartbeat already has. Whether the game shows it is for the console to say.
 - If it works, it is the candidate for Heisei Mahjong and Disney's too. Neither has it now.
+
+### Console result: fixed
+
+K-UI `51b1fc82c79d`, reader `9f98ffd68fd3` ([report](evidence/cdda-fire-pro-at-once/console-2026-12-26/STREAM-slot-063-fire-pro.txt)). [console]
+
+| | Before (`f4515fbd0d9d`) | Now |
+|---|---|---|
+| Music played | 69 s | **162 s** |
+| Times the music buffer ran dry | 61 | **0** |
+| Card blocks read again a second | 13.9 | 11.3 |
+
+The card still has to send as many blocks again; that no longer costs a gap.
 
 The checks are in [the record](evidence/cdda-fire-pro-at-once/README.md).

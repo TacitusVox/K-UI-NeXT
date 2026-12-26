@@ -2,8 +2,9 @@
 # Readers `9f98ffd68fd3` (Fire Pro) and `1f7932f2ca10` (Roadsters, diagnostic), K-UI `51b1fc82c79d`
 
 Why, and what each change is: [Fire Pro Wrestling D](../../cdda-fire-pro-wrestling-d.md#the-gaps-what-is-built-26-december-2026),
-[Roadsters](../../cdda-roadsters-reboot.md#the-diagnostic-reader-1f7932f2ca10). **Host checks only; nothing here has run on a
-console.**
+[Roadsters](../../cdda-roadsters-reboot.md#the-diagnostic-reader-1f7932f2ca10). **Run on the console on
+26 December 2026** ([reports](console-2026-12-26)): Fire Pro's gaps are gone, 0 in 162 seconds of music. Roadsters is still
+broken; whether its page came is not known yet. The checks below are host checks.
 
 | | |
 |---|---|
@@ -43,8 +44,7 @@ KUI-Fire-Pro-Music-26DEC2026-1457-CST-a4a604100142.zip`, 12,517,901 bytes, SHA-2
 
 ## Not established
 
-- That the gaps are gone on the console, and that the game runs as smoothly as before.
-- That the page appears on the console. The user breaks and the start-up ROM exist in the PC run as a model only.
+- That Roadsters' page appears on the console. The user breaks and the start-up ROM exist in the PC run as a model only.
 - `tests/test_toy_cdda_card_mutations.py` says little here. Of its 203 changes 15 were caught; the rest no longer build or
   apply with its own recipe. One of them, tried on the source before this work, does not build there either.
 - There was no independent read of the two changes.
