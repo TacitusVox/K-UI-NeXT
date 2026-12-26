@@ -135,6 +135,10 @@ TOY_GAME_STACK ?= 0
 TOY_TMU2_RESET ?= 0
 TOY_HEAP_RESTART ?= 0
 TOY_DRIVER_RESTART ?= 0
+# docs/cdda-speed-devils-pal-stop.md: the proof of a stopped controller driver
+# also takes the early driver (Speed Devils), so that a frame between its
+# shutdown and its restart passes; worker only.
+TOY_EARLY_SHUTDOWN ?= 0
 TOY_HEAP_ROUTINE ?= 0
 # docs/cdda-h2-spec.md section 5 (fix H2-A): four programs that run their
 # whole system start again; on the heap routine recipe.
@@ -1809,6 +1813,15 @@ $(BUILD)/native-worker.elf: private LINK += -Wl,--defsym=__kui_native_driver_res
 else ifneq ($(TOY_DRIVER_RESTART),0)
 $(error TOY_DRIVER_RESTART must be 0 or 1)
 endif
+ifeq ($(TOY_EARLY_SHUTDOWN),1)
+# docs/cdda-speed-devils-pal-stop.md: one more driver family in the proof.
+ifneq ($(TOY_DRIVER_RESTART),1)
+$(error TOY_EARLY_SHUTDOWN is the CD music reader's: it needs TOY_DRIVER_RESTART=1)
+endif
+NATIVE_FLAGS += -DKUI_NATIVE_EARLY_SHUTDOWN=1
+else ifneq ($(TOY_EARLY_SHUTDOWN),0)
+$(error TOY_EARLY_SHUTDOWN must be 0 or 1)
+endif
 ifeq ($(TOY_TV60),1)
 # docs/pal-60hz-tv-catalog.md: the TV catalog beside the VGA catalog,
 # identified and applied in the stage only.
@@ -2143,6 +2156,9 @@ ifeq ($(TOY_PLASMA_E),1)
 endif
 ifeq ($(TOY_SG2_ROOM),1)
 	@printf '%s\n' 'TOY_SG2_ROOM=1' >> $@.tmp
+endif
+ifeq ($(TOY_EARLY_SHUTDOWN),1)
+	@printf '%s\n' 'TOY_EARLY_SHUTDOWN=1' >> $@.tmp
 endif
 ifeq ($(TOY_FREEZE_ROWS),1)
 	@printf '%s\n' 'TOY_FREEZE_ROWS=1' >> $@.tmp
@@ -2816,6 +2832,8 @@ native-driver-restart-host-tests:
 	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-off.so
 	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
 	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-on.so
+	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_EARLY_SHUTDOWN=1 \
+	 tests/native_driver_restart/harness.c $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-shut.so
 	KUI_DRIVER_RESTART_BUILD=$(BUILD)/driver-restart python3 tests/test_native_driver_restart.py -v
 # docs/cdda-cleopatra-study.md 4.3, commit 2: the same model with a pd 2.02
 # record, and the hook's three tails in a linked worker built with

@@ -710,7 +710,7 @@ def state(lib):
 
 
 def harness(build, switch):
-    path = Path(build) / ("link-on.so" if switch else "link-off.so")
+    path = Path(build) / {False: "link-off.so", True: "link-on.so", "shut": "link-shut.so"}[switch]
     lib = ctypes.CDLL(str(path))
     lib.harness_memory.restype = ctypes.POINTER(ctypes.c_uint8)
     lib.harness_mmio.restype = ctypes.POINTER(U32 * 6)
@@ -944,6 +944,93 @@ class Linked(unittest.TestCase):
                   f"gates {g.m.gates[-1:]}")
             self.assertEqual(stop.exception.code, 0x47)
             self.assertEqual(st["restarts"], 0)
+
+
+class Between(unittest.TestCase):
+    """docs/cdda-speed-devils-pal-stop.md, on Speed Devils E: a frame between
+    the shutdown and the restart. TOY_EARLY_SHUTDOWN (link-shut.so) lets the
+    proof of a stopped driver take the early family; the exit routine's own
+    instructions, literals and timer helpers are still all checked. A start
+    with MDEN clear does nothing in this model."""
+
+    E = {"RESTART": 0x8C0F7E38, "REGISTER": 0x8C0F7D24, "FRAME_HANDLER": 0x8C0F7B58, "SHUTDOWN": 0x8C0F8324,
+         "DRIVER_LOG": 0x8C109DE4, "IRQ_DISPATCH": 0x8C0E17DE, "FRAME_TIMER": 0x8C0F463A}
+    EXIT = 0x8C109D40
+    SHA_E = "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a"
+
+    def setUp(self):
+        need(self, "KUI_SD_E_STARTUP", "KUI_DRIVER_RESTART_BUILD")
+        self.assertEqual(hashlib.sha256(Path(EU).read_bytes()).hexdigest(), self.SHA_E, "not Speed Devils E")
+        saved = {name: globals()[name] for name in self.E}
+        start = Model._dma_start
+        self.addCleanup(lambda: (globals().update(saved), setattr(Model, "_dma_start", start)))
+        globals().update(self.E)
+
+        def dma_start(m):
+            if not m.mmio[MAPLE[0x14]]:
+                m.mmio[MAPLE[0x18]] = 0
+                return
+            start(m)
+        Model._dma_start = dma_start
+
+    def game(self, switch):
+        g = Game(BUILD, EU, switch)
+        self.assertEqual((g.m.family, g.m.consumer + 0xA2), (2, self.EXIT))
+        self.assertEqual(g.restart(), 0)
+        for _ in range(3):
+            g.ordinary()
+        return g
+
+    def between(self, g, open_transfer):
+        if open_transfer:
+            g.frame()
+        g.shutdown()
+        self.assertEqual(g.m.mmio[MAPLE[0x14]], 0)
+        g.frame()
+        g.frame()
+        g.restart()
+
+    def test_1_stops_without_the_switch(self):
+        for open_transfer, code in ((False, 0x46), (True, 0x47)):
+            for switch in (False, True):
+                g = self.game(switch)
+                with self.assertRaises(Stop) as stop:
+                    self.between(g, open_transfer)
+                self.assertEqual(stop.exception.code, code)
+                print(f"between, open={int(open_transfer)} switch={int(switch)}: code {stop.exception.code:#x}, "
+                      f"result {stop.exception.state['result']:#x}")
+
+    def test_2_passes_with_it(self):
+        for open_transfer in (False, True):
+            g = self.game("shut")
+            for _ in range(5):
+                self.between(g, open_transfer)
+                consumed = g.state()["completed"]
+                for _ in range(3):
+                    g.ordinary()
+                self.assertGreaterEqual(g.state()["completed"], consumed + 2)
+            st = g.state()
+            print(f"between x5, open={int(open_transfer)}, early shutdown: {st['completed']} completed, "
+                  f"{st['submitted']} submitted, error {st['error']}")
+            self.assertEqual((st["submitted"] - st["completed"], st["pending"], st["error"]), (0, 0, 0))
+
+    def test_3_same_ordinary_cycles(self):
+        seen = [digest(self.game(switch)) for switch in (True, "shut")]
+        self.assertEqual(seen[0], seen[1])
+
+    def test_4_another_exit_is_refused(self):
+        """One changed bit in any of the exit's 82 instructions."""
+        refused = 0
+        for i in range(82):
+            g = self.game("shut")
+            g.shutdown()
+            at = (self.EXIT & 0x1FFFFFFF) - 0x0C000000 + 2 * i + 1
+            g.m.mem[at] ^= 0x10
+            with self.assertRaises(Stop) as stop:
+                g.frame()
+            self.assertEqual(stop.exception.code, 0x46)
+            refused += 1
+        print(f"a changed exit instruction: {refused} of 82 refused")
 
 
 # Speed Devils E and J against US (2.8): the driver's functions by their
