@@ -176,9 +176,42 @@ times 512 bytes at 176,400 bytes a second.
     expects just this when a picture or a sound table gets no room. The page does not say which, and a failed card read
     ends on the same page. The disc's files (9.5) tell. The known fix is option E; it is not built.
 
-## On the console, round 2 (26 December 2026, under way)
+## On the console, round 2 (26 December 2026)
 
-- **Roadsters, both versions** (the report does not say which one is "RC7"): "still crashes and reboots right after the initial
+K-UI `e842d183f6c4` in every launch. [Files](evidence/cdda-fixes-delivery/console-2026-12-26-round-2/). **11 of the 18 discs
+play with CD music,** one runs silent (Fire Pro Wrestling D), three stop (both Roadsters, Speed Devils Europe), one stops at
+the logo as expected (Plasma Sword Europe, on the old reader M), and two have no launch in the files:
+34 Incoming (Europe), and 36, the Star Gladiator 2 trial, which was to be skipped. In the 11 the rings never ran dry (UND 0) and no read was lost or refused.
+
+| Disc | Reader | Music streamed |
+|---|---|---:|
+| 4 Wheel Thunder (E) | `1897440c59f4` | 123 s |
+| Centipede (U) | `1b8a1fb3dd39` | 110 s |
+| Fire Pro Wrestling D (J) | `9b45e89e94cc` | **0 s, 2 plays asked** |
+| Hydro Thunder (U) | `1b8a1fb3dd39` | 98 s |
+| Plasma Sword (E) | `9279b5b7d51b` | none, stands at the logo |
+| Roadsters (E), Roadsters (U) | `1b8a1fb3dd39` | no report |
+| Shutokou Battle (J) | `9b45e89e94cc` | 8 s |
+| Shutokou Battle trial (J) | `2d1c156bc592` | 47 s |
+| Speed Devils (E) | `4f931ddd3515` | no report |
+| Speed Devils (J) | `4f931ddd3515` | 52 s |
+| Test Drive V-Rally (U) | `597176e37754` | 192 s |
+| Tokyo Highway Challenge (E) | `9b45e89e94cc` | 16 s |
+| Rogue Spear (E) | `1a35e65b2b25` | 6 s |
+| TrickStyle (E) | `9b45e89e94cc` | 87 s |
+| V-Rally 2 (E) | `597176e37754` | 45 s |
+
+- **Fire Pro Wrestling D (J): no CD music,** which the owner did not mention. The game asked for two tracks. The output says
+  "records prove nothing (the split leaves no two stream ports)", driver MANATEE 2. That is the silence of Coaster Works
+  and Boku no Tennis, for which [the port split](cdda-stream-ports-spec.md) was built, run and accepted on 12 December. It
+  goes by a list of discs, and this one is not in it [inference: its reader ran without a split].
+- **Speed Devils (U, J), the slow loading: a lead.** In both, all 134 and 181 streams began *without* the reader's helper
+  timer: `CD T ON 0`, "not taken again: TMU1 and TMU2". The game runs both spare timers itself. The other discs here had
+  one for every stream but Centipede (1 of 279). Speed Devils (U) also opened only 2 read-ahead windows. That the missing
+  timer makes the loading slow is an [inference]; nothing here times a load.
+- **Plasma Sword (E)** was launched on the old reader. A and B are equal: PC `8C8B77F8`, LBA 7FA37, in the same place of the
+  logo as the US disc. [The logo's memory](cdda-sg2-logo-memory.md) had expected it.
+- **Roadsters, both versions** ("RC7" is the US disc's own title in its header): "still crashes and reboots right after the initial
   loading screen. The one listed as Roadsters RC7 also looks like it's having a real hard time loading (slow frames
   looking at the initial credits)." No stop page was reported.
   - The place and the slow logos are those of 15 December. By [the study](cdda-sound-memory-games-study.md) (8.4, 4.2), a
@@ -196,7 +229,7 @@ times 512 bytes at 176,400 bytes a second.
 - **23 Test Drive V-Rally (US), with a 20 s video:** "music didn't seem to start until i changed the volume. It also had
   some weird visual glitches at the top of the screen in the menus."
   - The music: [the study](cdda-v-rally-study.md) (7.7) had expected this of a game whose own music volume starts low,
-    as in Spec Ops. `STREAM.TXT` can tell that from a music stream that began late.
+    as in Spec Ops. The report fits: one play, 192 s streamed, the ring never dry. When the volume was changed is not in it.
   - Seen: a bar over the full width of the picture's top edge. Solid white on "Game mode", light with fine stripes on
     "Time trial", faint on "Cars". It stays, alone, while the menu fades to black. Not seen on the loading pictures or in the race.
   - **CD music Off:** "Turning CD music off does not fix this issue." The six numbers of the memory change are then not
@@ -208,9 +241,10 @@ times 512 bytes at 176,400 bytes a second.
   fault was reported. It is [the known 50 Hz picture on a TV cable](pal-50hz-on-tv.md), and neither disc is in
   [the 60 Hz table](pal-60hz-tv-catalog.md).
 - **26 Shutokou Battle trial (J):** "music was fine but then started glitching." When: "About 30 seconds when I
-  started pressing the buttons to trigger the report page." So it may belong to the report itself; `STREAM.TXT` counts
-  whether the music ran dry before. It has not come yet. The study had
-  named the sound driver (1.01.1d) as one that had never played with music here.
+  started pressing the buttons to trigger the report page." The report has 47 s of music
+  from one play, the ring never dry, no dropped key and no lost read. So nothing went wrong in the reader's music before
+  the report, and the glitch most likely belongs to saving it [inference]. This also is the first time that sound
+  driver 1.01.1d played with music here.
 - **31 Speed Devils (Europe):** stopped on a reader page. Reader `4f931ddd3515`: FAULT CODE `00000046`, AT and VALUE
   `8CF71160`, EXPECT `8C376620`, RESULT 0; HEAP RESTARTS 0; FRAME `8C2FC490`, PR `8C0F81C6`, SR `600001F1`, COPY PR and
   SR 0. It came "right after bootstrap 2".
@@ -220,7 +254,7 @@ times 512 bytes at 176,400 bytes a second.
     its own way ([study](cdda-speed-devils-music-study.md)). A stop right after the bootstrap
     fits the first of these [inference]. That restart is the first place to look.
 - **Speed Devils (J)** "works fine though (though the loading screens of both working copies takes forever)": the US one
-  too. No times yet; `launch-timing.txt` does not cover loading inside a game.
+  too. `launch-timing.txt` does not cover loading inside a game.
 
 ## Delivery
 
@@ -229,7 +263,7 @@ times 512 bytes at 176,400 bytes a second.
   inventory and hashes are [here](evidence/cdda-fixes-delivery/).
 - **Inside:** `1-NEW/` with the K-UI and twelve reader files; `2-BACK/` with K-UI `9697e21d4a05`, the last one the
   owner's console has run, and the older file `m` that belongs to it.
-- **Status:** sent to the owner on 25 December 2026. Round 1 has run; round 2 is under way.
+- **Status:** sent to the owner on 25 December 2026. Both rounds have run.
 
 ## Not established
 

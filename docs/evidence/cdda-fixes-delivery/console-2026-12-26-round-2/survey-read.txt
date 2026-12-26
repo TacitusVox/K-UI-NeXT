@@ -1,0 +1,58 @@
+STREAM.TXT: ID 985EA4B7A8D8743C13F08928258C8EDD, 57 of 100 slots used
+slot 000: report saved: MK-57020 TOY COMMANDER (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB
+slot 001: report saved: T40902M JETCOASTER DREAM (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C10CB80-8CE00000 in 10 VB
+slot 002: report saved: T40207D 50 MAGFORCE RACING (build 5feb45896865; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 11 VB
+slot 003: report saved: T-8109N RE-VOLT (build 5feb45896865; source 1; tracks 18, CD music tracks 14); cleared 8C2DD144-8CE00000 in 9 VB
+slot 004: report saved: T23003N STAR WARS DEMOLITION (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C3B2F64-8CE00000 in 8 VB
+slot 005: report saved: MK-5109505 UEFA DREAM SOCCER (build 5feb45896865; source 1; tracks 8, CD music tracks 4); cleared 8C1A7F44-8CE00000 in 10 VB
+slot 006: report saved: T2204M MARIONETTE HANDLER2 (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C1A2ECE-8CE00000 in 10 VB
+slot 007: report saved: T9501N AIRFORCE DELTA (build 4c43369e3437; source 1; tracks 30, CD music tracks 26); cleared 8C1A0280-8CE00000 in 10 VB
+slot 008: report saved: T15104N EXPENDABLE (build 64aaf27f67c3; source 1; tracks 28, CD music tracks 24); cleared 8C4C5226-8CE00000 in 7 VB
+slot 009: report saved: MK-51007 CART RACING (build 3f236a39e576; source 1; tracks 24, CD music tracks 20); cleared 8C139D24-8CE00000 in 10 VB
+slot 010: report saved: T-8110N VANISHING POINT (build 5f4ca741dcf0; source 1; tracks 16, CD music tracks 12); cleared 8C181320-8CE00000 in 10 VB
+slot 011: report saved: T36501M VIGILANTE8 SECOND BATTLE (build da3eaa4922b6; source 1; tracks 20, CD music tracks 16); cleared 8C3743E4-8CE00000 in 8 VB
+slot 012: report saved: T36804N WALT DISNEY WORLD QUEST MAGICAL RACING TOUR (build e9718a3d2e29; source 1; tracks 19, CD music tracks 15); cleared 8C274E04-8CE00000 in 9 VB
+slot 013: report saved: T36901M COOL BOARDERS BURRRN (build 7fafa36ce7f1; source 1; tracks 19, CD music tracks 15); cleared 8C15C320-8CE00000 in 10 VB
+slot 014: report saved: T-45003D50 VIVA ROCK VEGAS (build 8a2a75445dff; source 1; tracks 13, CD music tracks 9); cleared 8C19212C-8CE00000 in 10 VB
+slot 015: report saved: T42401M LAKEMASTERSPRO DREAMCAST PLUS (build 41f8a3f1c956; source 1; tracks 8, CD music tracks 4); cleared 8C11FC04-8CE00000 in 10 VB
+slot 016: report saved: T15002M REDLINE RACER (build b8f5f7ae4986; source 1; tracks 11, CD music tracks 7); cleared 8C0EC0A0-8CE00000 in 10 VB
+slot 017: report saved: MK-5109505 UEFA DREAM SOCCER (build 1897440c59f4; source 1; tracks 8, CD music tracks 4); cleared 8C1A7F44-8CE00000 in 9 VB
+slot 018: report saved: T9501N AIRFORCE DELTA (build c8cc4d6aa6c2; source 1; tracks 30, CD music tracks 26); cleared 8C1A0280-8CE00000 in 10 VB
+slot 019: report saved: T15104N EXPENDABLE (build 8bcc660ce96e; source 1; tracks 28, CD music tracks 24); cleared 8C4C5226-8CE00000 in 8 VB
+slot 020: report saved: MK-51007 CART RACING (build 39128c094353; source 1; tracks 24, CD music tracks 20); cleared 8C139D24-8CE00000 in 11 VB
+slot 021: report saved: T40202N TOKYO XTREME RACER (build 9b45e89e94cc; source 1; tracks 21, CD music tracks 17); cleared 8C114780-8CE00000 in 11 VB
+slot 022: report saved: T-8102N TRICKSTYLE (build 9b45e89e94cc; source 1; tracks 15, CD music tracks 11); cleared 8C11BADC-8CE00000 in 11 VB
+slot 023: report saved: T-9702D-50 HYDRO THUNDER (build 1b8a1fb3dd39; source 1; tracks 37, CD music tracks 33); cleared 8C1DD022-8CE00000 in 10 VB
+slot 024: launched, no report saved: T17718N SPEED DEVILS ONLINE (build 1897440c59f4; source 1; tracks 13, CD music tracks 9); cleared 8C18410C-8CE00000 in 10 VB
+slot 025: report saved: T2201M MARIONETTE HANDLER (build f82e93563063; source 1; tracks 16, CD music tracks 12); cleared 8C133BC4-8CE00000 in 10 VB
+slot 026: report saved: T16603M CLEOPATRA FORTUNE (build 2109d2a0ef78; source 1; tracks 41, CD music tracks 37); cleared 8C0986A4-8CE00000 in 11 VB
+slot 027: report saved: T-9708N 4WHEELTHUNDER (build 1897440c59f4; source 1; tracks 18, CD music tracks 14); cleared 8C386020-8CE00000 in 9 VB
+slot 028: report saved: T12503N INCOMING (build 4f931ddd3515; source 1; tracks 14, CD music tracks 10); cleared 8CAFC646-8CE00000 in 2 VB
+slot 029: report saved: HDR-0050 YAMAZAKI (build 091554d03891; source 1; tracks 99, CD music tracks 95); cleared 8C0EE724-8CE00000 in 10 VB
+slot 030: report saved: T41201M JETCOASTER DREAM2 (build 4f931ddd3515; source 1; tracks 46, CD music tracks 42); cleared 8C21FEE0-8CE00000 in 9 VB
+slot 031: report saved: T40214D 50 FREESTYLE SCOOTER (build 4f931ddd3515; source 1; tracks 12, CD music tracks 8); cleared 8C0DF7A0-8CE00000 in 10 VB
+slot 032: report saved: T22904D 50 STUNT GP (build 4f931ddd3515; source 1; tracks 25, CD music tracks 21); cleared 8C23F3EC-8CE00000 in 9 VB
+slot 033: report saved: T15003M EXPENDABLE (build 4f931ddd3515; source 1; tracks 28, CD music tracks 24); cleared 8C4C43E6-8CE00000 in 8 VB
+slot 034: report saved: T2106M L.O.L. (build 1897440c59f4; source 1; tracks 9, CD music tracks 5); cleared 8C54F578-8CE00000 in 7 VB
+slot 035: report saved: T41301N SEVENTH CROSS EVOLUTION (build f82e93563063; source 1; tracks 17, CD music tracks 13); cleared 8C1B1744-8CE00000 in 10 VB
+slot 036: report saved: T15108D LOONEY TUNES SPACE RACE (build 5708ddc599b8; source 1; tracks 17, CD music tracks 13); cleared 8C22D4EC-8CE00000 in 9 VB
+slot 037: launched, no report saved: T1204M STAR GLADIATOR 2 (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C58-8CE00000 in 3 VB
+slot 038: launched, no report saved: T1207N PLASMA SWORD (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C78-8CE00000 in 4 VB
+slot 039: report saved: T17702N SPEED DEVILS (build 4f931ddd3515; source 1; tracks 11, CD music tracks 7); cleared 8C3763C6-8CE00000 in 8 VB
+slot 040: report saved: T1207N PLASMA SWORD (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C922C78-8CE00000 in 4 VB
+slot 041: report saved: T-9706D-50 4WHEELTHUNDER (build 1897440c59f4; source 1; tracks 18, CD music tracks 14); cleared 8C3860E0-8CE00000 in 8 VB
+slot 042: report saved: T40602N CENTIPEDE (build 1b8a1fb3dd39; source 1; tracks 19, CD music tracks 15); cleared 8C33D944-8CE00000 in 8 VB
+slot 043: report saved: T18805M FIRE PROWRESTLING D (build 9b45e89e94cc; source 1; tracks 50, CD music tracks 46); cleared 8C1A3A00-8CE00000 in 10 VB
+slot 044: report saved: T-9702N HYDRO THUNDER (build 1b8a1fb3dd39; source 1; tracks 37, CD music tracks 33); cleared 8C1E5616-8CE00000 in 9 VB
+slot 045: report saved: T7005D  50 PLASMA SWORD (build 9279b5b7d51b; source 1; tracks 66, CD music tracks 62); cleared 8C923F58-8CE00000 in 4 VB
+slot 046: launched, no report saved: T22901D 50 ROADSTERS (build 1b8a1fb3dd39; source 1; tracks 12, CD music tracks 8); cleared 8C0DD380-8CE00000 in 11 VB
+slot 047: launched, no report saved: T22901N ROADSTERS RC7 (build 1b8a1fb3dd39; source 1; tracks 12, CD music tracks 8); cleared 8C0D7000-8CE00000 in 10 VB
+slot 048: report saved: T30801M SHUTOKOU BATTLE (build 9b45e89e94cc; source 1; tracks 21, CD music tracks 17); cleared 8C1158A0-8CE00000 in 11 VB
+slot 049: report saved: 6107134 SHUTOKOU BATTLE (build 2d1c156bc592; source 1; tracks 17, CD music tracks 13); cleared 8C119FE0-8CE00000 in 10 VB
+slot 050: launched, no report saved: T17702D 50 SPEED DEVILS (build 4f931ddd3515; source 1; tracks 11, CD music tracks 7); cleared 8C3765E6-8CE00000 in 9 VB
+slot 051: report saved: T17702M SPEED DEVILS (build 4f931ddd3515; source 1; tracks 11, CD music tracks 7); cleared 8C376486-8CE00000 in 8 VB
+slot 052: report saved: T15110N TEST DRIVE V-RALLY (build 597176e37754; source 1; tracks 10, CD music tracks 6); cleared 8C25A324-8CE00000 in 9 VB
+slot 053: report saved: T40201D 50 TOKYO HIGHWAY CHALLENGE (build 9b45e89e94cc; source 1; tracks 21, CD music tracks 17); cleared 8C1147E0-8CE00000 in 10 VB
+slot 054: report saved: T45002D-05 ROGUE SPEAR (build 1a35e65b2b25; source 1; tracks 98, CD music tracks 94); cleared 8C3210A4-8CE00000 in 9 VB
+slot 055: report saved: T-8101D-50 TRICKSTYLE (build 9b45e89e94cc; source 1; tracks 15, CD music tracks 11); cleared 8C11CA1C-8CE00000 in 10 VB
+slot 056: report saved: T15105D 50 V-RALLY 2 EXPERT EDITION (build 597176e37754; source 1; tracks 10, CD music tracks 6); cleared 8C259CE4-8CE00000 in 10 VB
