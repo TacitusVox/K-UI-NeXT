@@ -165,8 +165,8 @@ times 512 bytes at 176,400 bytes a second.
   - LBA 522809 with 3 sectors is the last piece of the logo's tune, `CAPCOM.ADX` (522671, 286,938 bytes). It ended without
     an error, and no sector failed twice (`CD E` ST 0). So it is not a disc read that hangs, and it is before the 5.5 MB
     load after the logo.
-  - Next: read `8C0210E2` and `8C8D0240`. `CAP_LOGO.BIN` is not on hand and was asked for. By the study's section 9, Star
-    Gladiator 2's own launch is not spent; the trial's is (8.2).
+  - Read since, from the owner's files: the logo's last model most likely got no memory, a few hundred bytes short.
+    [Diagnosis and proposed fix](cdda-sg2-logo-memory.md). The trial's launch is not needed for it.
 - **4 Speed Devils (U)** "worked just fine". **Speed Devils Online (U)**, T17718N, was run first by mistake; it was to
   wait. It stopped on `FAULT CODE 00000100` with no saved report:
   - EXPECT `8C30A1C0` is where its reader block starts in the study's PC run. GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8,

@@ -1,0 +1,6 @@
+whole files: 147,904
+need = 289,432 + R - P, and 96 more with the small block
+trial   room 289,504: short if P - R < 24; with two steps more, left at worst 32,352
+J       room 289,248: short if P - R < 280; with two steps more, left at worst 32,096
+US      room 289,216: short if P - R < 312; with two steps more, left at worst 32,064
+Europe  room 284,384: short if P - R < 5144; with two steps more, left at worst 27,232

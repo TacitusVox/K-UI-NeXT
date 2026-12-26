@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# Star Gladiator 2 and Plasma Sword: the logo runs out of memory (diagnosis)
+
+26 December 2026. Host reads of Plasma Sword (US) `1ST_READ.BIN` (`0B9BD71C`) and its `CAP_LOGO.BIN` (`CE45B03B`), which
+the owner sent. Nothing was built. The seven model files were not on hand.
+Tags: [program] the game's code; [host] a computation; [console]; [inference].
+
+## The cause, as far as it is read
+
+- **Where it stands** [console, program]. The report of slot 40 has the drawing code walking a tree of model parts
+  (`8C8D01AC`, under `8C8D0278`), called by the logo's program for one of its eight objects (`8C0210DE`).
+- **The logo waits for nothing** [program]. Its eleven steps count frames. It does not wait for the disc or the tune. So the
+  drawing itself does not come back.
+- **The seventh model comes last** [program]. `CAPLOGO06.NJ` (376 bytes) is first drawn in step 9, 15 frames into the
+  logo's last second. The owner: "It freezes right at the end of the Capcom logo screen."
+- **It is also the last to get memory** [program]. Step 0 loads all seven files whole into the pool (`8C8CFD84`), then copies
+  two parts out of each into new blocks (`8C8CFE00`). All 21 blocks are held together. If a copy gets no block, the function
+  gives 0. The logo does not check. It hands 0 to the drawing code, which does not check either and walks whatever is at
+  address 0. That this walk never ends is an [inference].
+- **The room is short by a few hundred bytes at most** [host: `room.py`]. Need = 289,432 + R - P, and 96 more if the
+  48-byte block is held. R is the rounding of 14 parts (0 to 392), P the bytes of the pointer lists, which are not copied.
+
+| Disc | Room | Short if P - R is under | On the console |
+|---|---:|---:|---|
+| Trial | 289,504 | 24 | played, on the older file of reader M, same room |
+| Star Gladiator 2 (J) | 289,248 | 280 | froze |
+| Plasma Sword (US) | 289,216 | 312 | froze |
+| Plasma Sword (Europe) | 284,384 | 5,144 | not run; expected to freeze |
+
+- One value of P - R from 24 to 279 explains all three console results [inference]. The files give the exact number.
+- **Why the disc works without K-UI** [program, inference]. There the pool runs on below the drawing lists into the end of the
+  program's own code. A request that does not fit beside the lists is taken from there. Design M ends the pool above the
+  program, so the same request is refused. "4,032 bytes more than with no reader" was true beside the lists, but it was not
+  the game's real limit.
+
+**What was missed.** The study counted the seven files once, 141,304 bytes. The logo holds them about twice.
+
+**Not explained:** why the freeze rows found no main program with interrupts open, and the slow start.
+
+## Fix, proposed and not built
+
+- Cut the translucent list by two more steps of 4 KiB: `0x165000` to `0x163000`. That gives 32,768 bytes more. At least
+  27,232 bytes are left in the logo on all four discs, enough for the game's two 8 KB blocks too [host]. The list is then 5.3%
+  smaller than the disc's, instead of 4.8%.
+- It changes one halfword in each of the four `kui_memory_fit_*` rows, so it makes a new reader M. K-UI names that file by
+  build, size and CRC, so K-UI changes with it. No other reader's rows change.
+- Console: one launch each of Star Gladiator 2 (J) and Plasma Sword (US), to the title and into a fight.
+
+Rerun: `python3 -I docs/evidence/cdda-sg2-logo-memory/room.py [folder with the .NJ files]`.

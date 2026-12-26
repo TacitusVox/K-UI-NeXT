@@ -208,6 +208,9 @@ reads are served, and how lost bytes are handled ([run readers](cdda-run-readers
 | Picture on VGA | The reader's list has all four. None of the six halfwords lies in a VGA patch [host] | No clash |
 | Copies on the card | US: section 2.2. Europe: its number of pieces is not known. J: whether its copy is sound is not known | K-UI's count; the scan |
 
+*Corrected 26 December 2026:* the memory row is wrong. The logo holds the seven files about twice, once whole and once as
+copies, and that is the whole room: [the logo's memory](cdda-sg2-logo-memory.md).
+
 Three numbers in this table have no script in the evidence folder: the later blocks, the seven files (the `.NJ` files
 under `CAPLOGO/`) and the stack. The second reader got the seven files' size again from the discs' file lists, and the
 9,460 bytes from a walk of his own, the same in all four programs. The walk follows direct calls only. A call through a
