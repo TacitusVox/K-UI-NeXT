@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
 # Two readers. fp: the B1 reader (../cdda-b1-fire-pro) with TOY_CDDA_AT_ONCE=1, for Fire Pro Wrestling D alone.
-# rd: the reader of the sound-memory games (../cdda-sound-memory-build) with TOY_TRAP_PAGE=1, for Roadsters alone.
+# rd2: the reader of the sound-memory games (../cdda-sound-memory-build) with TOY_TRAP_PAGE=1, for Roadsters alone (rd, 98637a05d912, was never delivered: its exit page lost the registers).
 # usage: build.sh NAME BUILD_DIR [LABEL]
 #   LABEL defaults to the commit that added recipes/NAME (the reader's build ID).
 #   REPO (default: this repository) is the tree to build in, a clean worktree with .deps.
