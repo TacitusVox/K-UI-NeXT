@@ -3171,3 +3171,5 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - **File `m` again, `38a776620a43` with K-UI `91586fca9239`: console-run on 26 December.** Star Gladiator 2 (J, `3235BBF6`)
   and Plasma Sword (US `0B9BD71C`, Europe `F28415D1`) run past the Capcom logo with CD music; the owner: "The Star
   Gladiator fix worked" ([result](cdda-sg2-logo-memory.md#console-result-26-december-2026)). Keep this file for them; `9279b5b7d51b` freezes there.
+- **The shared file of nine discs, `1d2c1d1df3ee` with K-UI `8a5fbcc53b51`:** delivered on 26 December in place of
+  `4f931ddd3515`, for Speed Devils (Europe). Not run on a console ([record](evidence/cdda-rows-early-shutdown/README.md)).

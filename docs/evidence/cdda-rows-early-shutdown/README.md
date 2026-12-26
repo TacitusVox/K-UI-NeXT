@@ -6,7 +6,7 @@ run on a console.
 
 | | |
 |---|---|
-| ZIP | @ZIP@ |
+| ZIP | `KUI-Speed-Devils-Fix-26DEC2026-1430-CST-8a5fbcc53b51.zip`, 12,516,828 bytes, SHA-256 `8795687936445b7939af5176b761f2af03b82b0b2c5292c0df8bf2a5725f9059` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,113,552 bytes (no change against `91586fca9239`), SHA-256 `d962597e955ea0938fa88b2bb2d5524be946bb8e2b18b78fdf28719dda2ed654` |
 | `retail-native-cdda-rows.kui` | build `1d2c1d1df3ee`, 376,924 bytes, CRC-32 `493BCB92`; replaces `4f931ddd3515` |
 | Its discs | Speed Devils (US, Europe, Japan), Jet Coaster Dream 2, Freestyle Scooter, Stunt GP, Incoming (US, Europe), Expendable (Japan) |
