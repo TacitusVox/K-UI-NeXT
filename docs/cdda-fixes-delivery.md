@@ -123,6 +123,24 @@ helps, and the README asks for one before each launch. K-UI's file has 81,668 by
 How to read a result is on each disc's study page. Two reports look wrong and are right: 4 Wheel Thunder shows its
 shortened program (U 3,629,088 bytes, `7375AAB7`; E 3,629,280, `3AD7C449`).
 
+## On the console (running notes, 26 December 2026 UTC)
+
+The owner runs the list in order and reports as they go. K-UI `e842d183f6c4` was asked for; the logs are not back yet.
+
+- **Discs 1 to 3 and on to 5** (Tokyo Xtreme Racer U, TrickStyle U, Hydro Thunder E, Marionette Handler J): "no other
+  issues up to item 5". Not clear yet whether that includes 5 itself. Hydro Thunder: "brief flashes of white during
+  loading screens but was otherwise okay". Cause not looked for.
+- **"Speed Devils" stopped** on `FAULT CODE 00000100`. The page belongs to **Speed Devils Online (US)**, the disc whose
+  launch was to wait, not to disc 4 [inference, from three matches]:
+  - BUILD `1897440C59F4`, the everyday reader. Speed Devils (U, E, J) goes to `4f931ddd3515`; Online stays on this one.
+  - EXPECT `8C30A1C0`: where Online's reader block starts in the study's PC run. Speed Devils' pool starts at `8C3763E0`.
+  - GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8, R12 `8C2B0D70`, R11 `8C269080`, R10 `8C006C3E`, R9 `8C31BA40`, R8 2,
+    SP `8C007F7C`; HEAP RESTARTS 0; page 1 FROM `8C2B1180`, all zeros; page 2 LINE NOT IN RAM `00000000`.
+  - An SP that starts with `8C007F` is a refused disc read. The [study](cdda-speed-devils-online-study.md) (6, 9.8)
+    expects just this when a picture or a sound table gets no room. The page does not say which, and a failed card read
+    ends on the same page. The disc's files (9.5) tell. The known fix is option E; it is not built.
+- **Speed Devils (US, T17702N)** has therefore probably not run yet.
+
 ## Delivery
 
 - **ZIP:** `KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip`, 14,948,903 bytes, SHA-256
