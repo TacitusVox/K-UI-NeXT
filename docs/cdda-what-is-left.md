@@ -29,9 +29,9 @@ Pro Wrestling D were added later the same day.
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
-| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). Its condition is met: B1's form plays. [Map ZIP sent](cdda-b2-map-round.md) on 26 December; then one build |
-| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md); one RAM map, in the same ZIP, then a build |
-| Roadsters (E, U) | 2 | [The cause is found](cdda-roadsters-reboot.md): the drawing buffer lies partly in the reader's memory. The fix is proposed, not built |
+| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). [Maps of 26 December](cdda-b2-map-round.md#results-26-december-2026): Reel Fishing Wild (U) and South Park Rally (U) have a place and can be built. Mortal Kombat Gold stopped at once; it needs one launch with Background loading Off. Fisheyes Wild (J) and South Park Rally (E) need a map |
+| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md). The Japanese disc's [map](cdda-b2-map-round.md#results-26-december-2026) shows the planned place free. Both can be built |
+| Roadsters (E, U) | 2 | [The cause is found](cdda-roadsters-reboot.md): the drawing buffer lies partly in the reader's memory. The fix is built (reader `e3ad7bb55cfe`) and waits for its run |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
