@@ -40,6 +40,17 @@ circumstance, as I'm sure it will come up again".
   (Speed Devils' menus) or no picture at all (Jet Coaster Dream 2). It uses
   the 0 as an address for its graphics.
 
+## A fixed address inside the pool
+
+*Added 26 December 2026.* The lease can break a game whose pool never runs out. Roadsters keeps its drawing lists at a fixed
+address inside its own pool, `8CC00000`, and counts on the pool's allocator to stay near the top. The lease ends above that
+address, so the game and the reader write over each other ([Roadsters](cdda-roadsters-reboot.md)).
+
+- **What it looks like:** quiet screens work, perhaps slowly. The first busy screen reboots the console with no page.
+- **How to find it:** look in the program for a word that points into the pool, above all the vertex buffer that the game hands to
+  its graphics library. The pool watch does not see it, because no request fails.
+- **The cure:** start the buffer above the lease and make it that much smaller. Proposed for Roadsters, not built.
+
 ## Two ways a pool runs out
 
 | | All at once | Gradually |

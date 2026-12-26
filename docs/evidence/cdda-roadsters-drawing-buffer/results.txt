@@ -1,0 +1,33 @@
+1. Each program's own start-up, as it is, and with the drawing buffer trimmed
+us-as-it-is
+  screens 599, lists sent 402, vertices 185832, frames drawn 200 (24.1 a second from the first on)
+  lists at 8cc00000 (576 bytes at most), 8cd03d60 (185024 bytes at most), 8cdbffe0 (576 bytes at most), 8cec3d40 (185024 bytes at most)
+  WRITES INTO THE READER'S MEMORY: 22637, from 0cc00000 to 0cc00224, by 8c0ae684 8c03876a 8c038810 8c03890e 8c038a30
+eu-as-it-is
+  screens 563, lists sent 326, vertices 79480, frames drawn 162 (21.0 a second from the first on)
+  lists at 8cc00000 (576 bytes at most), 8cd03d60 (185024 bytes at most), 8cdbffe0 (576 bytes at most), 8cec3d40 (185024 bytes at most)
+  WRITES INTO THE READER'S MEMORY: 22618, from 0cc00000 to 0cc00224, by 8c0b4a04 8c03992a 8c0399d0 8c039ace 8c039bf0
+us-trimmed
+  screens 599, lists sent 402, vertices 185832, frames drawn 200 (24.1 a second from the first on)
+  lists at 8cc10000 (576 bytes at most), 8cd0f320 (185024 bytes at most), 8cdc7fe0 (576 bytes at most), 8cec7300 (185024 bytes at most)
+  writes into the reader's memory: none
+eu-trimmed
+  screens 563, lists sent 326, vertices 79480, frames drawn 162 (21.0 a second from the first on)
+  lists at 8cc18000 (576 bytes at most), 8cd14e00 (185024 bytes at most), 8cdcbfe0 (576 bytes at most), 8cec8de0 (185024 bytes at most)
+  writes into the reader's memory: none
+2. The same, but every list that starts in the reader's memory arrives as other data
+us-list-spoilt
+  screens 599, lists sent 138, vertices 2532, frames drawn 34 (4.1 a second from the first on)
+  lists at 8cc00000 (576 bytes at most), 8cd03d60 (1664 bytes at most), 8cdbffe0 (576 bytes at most), 8cec3d40 (1664 bytes at most)
+  WRITES INTO THE READER'S MEMORY: 8491, from 0cc00000 to 0cc00224, by 8c0ae684 8c03876a 8c038810 8c03890e 8c038a30
+eu-list-spoilt
+  screens 563, lists sent 124, vertices 2900, frames drawn 30 (3.9 a second from the first on)
+  lists at 8cc00000 (576 bytes at most), 8cd03d60 (1664 bytes at most), 8cdbffe0 (576 bytes at most), 8cec3d40 (1664 bytes at most)
+  WRITES INTO THE READER'S MEMORY: 9768, from 0cc00000 to 0cc00224, by 8c0b4a04 8c03992a 8c0399d0 8c039ace 8c039bf0
+3. The delivered reader's own routines with the game's drawing data over their state
+  us _kui_wire_next of 40 placements: came back: 18; an odd address at 8c4273ea, faults blocked: 7; an odd address at 8c426926, faults blocked: 7; an odd address at 8c4268e2, faults blocked: 4; an odd address at 8c426750, faults blocked: 4
+  us _kui_wire_stop of 40 placements: an odd address at 8c420600, faults blocked: 16; came back: 16; an odd address at 8c4203ac, faults blocked: 8
+  us _kui_wire_service of 40 placements: came back: 40
+  eu _kui_wire_next of 40 placements: came back: 16; an odd address at 8c4273ea, faults blocked: 8; an odd address at 8c426926, faults blocked: 8; an odd address at 8c4268e2, faults blocked: 4; an odd address at 8c426750, faults blocked: 4
+  eu _kui_wire_stop of 40 placements: came back: 16; an odd address at 8c420600, faults blocked: 16; an odd address at 8c4203ac, faults blocked: 8
+  eu _kui_wire_service of 40 placements: came back: 40

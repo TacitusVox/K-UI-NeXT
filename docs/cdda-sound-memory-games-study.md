@@ -36,7 +36,8 @@ that would stop a disc at its first launch and that this page does not name.
   five routines then load the same bytes as before, at the same speed.
 - **Why not as on 15 December,** when the reader itself wrote into sound memory? That changes the part of the reader
   that every game shares, for five discs. That one build was never seen to play any game.
-- **What rebooted Roadsters?** As far as reading can tell, not the sound read. Those reads are all over before the
+- **What rebooted Roadsters?** *Found on 26 December 2026:* its drawing buffer lies partly in the reader's memory
+  ([the reboot page](cdda-roadsters-reboot.md)). What this study could say: as far as reading can tell, not the sound read. Those reads are all over before the
   first logo. The reboot came just before the main menu, where the game starts its first CD track. And "a hard reboot
   with no page" is just what our CD music reader does when a game quits by itself, so it hid its own cause. The new
   reader shows a page there instead.
@@ -120,6 +121,10 @@ With kit I's recipe, `TOY_HEAP_DIRECT=1` and the two places, all five are READY.
 
 ## 4. What rebooted Roadsters
 
+**Answered on 26 December 2026** ([the reboot page](cdda-roadsters-reboot.md)): the game keeps its drawing lists at a fixed
+address that lies inside the reader's memory. That is way 2 of section 4.2, a fault while faults are blocked. It also gives
+about 4 frames a second in a PC run, so 4.3 needs no clock that stands still. The text below is from before.
+
 ### 4.1 The way from the start to the menu
 
 US addresses; the European program does the same [program].
@@ -141,7 +146,7 @@ track, and loads beside it [inference].
 
 ### 4.2 What "a reboot with no page" means
 
-**Corrected on 26 December 2026:** there is a third, and it is the likeliest. A fault or interrupt that the game has no handler
+**Corrected on 26 December 2026:** there is a third. A fault or interrupt that the game has no handler
 for goes to its SDK's default routine, which restarts the console ([the reboot page](cdda-roadsters-reboot.md)). The two that
 this section named:
 
@@ -466,7 +471,7 @@ the readers for that setting refuse the same read, and have no such rows.
 
 ## 10. Not established
 
-- What rebooted Roadsters, and why the US version's clock stood still.
+- What rebooted Roadsters: [found](cdda-roadsters-reboot.md) on 26 December 2026.
 - Anything these games do after the point where they stopped. Their data files are not on hand, so no title, menu, race
   or level was run here.
 - Where in Centipede a fatal error came from, if it quits with one. The page of 8.4 gives only the registers.
