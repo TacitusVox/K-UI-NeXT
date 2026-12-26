@@ -29,8 +29,8 @@ later the same day.
 | Fire Pro Wrestling D (J) | 1 | Fix [built](cdda-fire-pro-wrestling-d.md); one launch |
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
-| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). Its condition is met: B1's form plays. RAM maps first, then one build |
-| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md); one RAM map, then a build |
+| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). Its condition is met: B1's form plays. [Map ZIP sent](cdda-b2-map-round.md) on 26 December; then one build |
+| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md); one RAM map, in the same ZIP, then a build |
 | Roadsters (E, U) | 2 | Reboot with no page, [not settled](cdda-roadsters-reboot.md); one launch with CD music Off comes first |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
