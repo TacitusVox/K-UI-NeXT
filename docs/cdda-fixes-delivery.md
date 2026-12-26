@@ -201,6 +201,9 @@ times 512 bytes at 176,400 bytes a second.
     "Time trial", faint on "Cars". It stays, alone, while the menu fades to black. Not seen on the loading pictures or in the race.
   - Not established: whether the disc does this without K-UI (a TV often hides those lines), or the changed memory
     causes it. The same menus with CD music Off would tell: the reader's changes are not made then.
+- **22 TrickStyle (Europe) and 25 Rogue Spear (Europe):** both "have the Pal screen issue (shifted 1/3 down)". No other
+  fault was reported. It is [the known 50 Hz picture on a TV cable](pal-50hz-on-tv.md), and neither disc is in
+  [the 60 Hz table](pal-60hz-tv-catalog.md).
 - **26 Shutokou Battle trial (J):** "music was fine but then started glitching." When: "About 30 seconds when I
   started pressing the buttons to trigger the report page." So it may belong to the report itself; `STREAM.TXT` counts
   whether the music ran dry before. It has not come yet. The study had
