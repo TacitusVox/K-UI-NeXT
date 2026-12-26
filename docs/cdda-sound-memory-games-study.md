@@ -141,7 +141,9 @@ track, and loads beside it [inference].
 
 ### 4.2 What "a reboot with no page" means
 
-Two things look like that on the CD music reader:
+**Corrected on 26 December 2026:** there is a third, and it is the likeliest. A fault or interrupt that the game has no handler
+for goes to its SDK's default routine, which restarts the console ([the reboot page](cdda-roadsters-reboot.md)). The two that
+this section named:
 
 1. **The game quits by itself.** It calls the console's menu, and this reader then restarts at once. The page and the
    15 seconds that older pages describe are left out of it [code: `src/loader/retail_resident.c` 1190-1236; host:

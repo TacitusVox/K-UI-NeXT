@@ -1,13 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Roadsters (Europe, US): the reboot after LOADING
 
-26 December 2026. **Not settled.** Read from both programs' code, mostly the US one (T22901N, `F918AAE8`; Europe is T22901D 50,
-`702D56A6`). Nothing is built. It continues section 4 of [the study](cdda-sound-memory-games-study.md#4-what-rebooted-roadsters).
+26 December 2026. **Not settled; a diagnostic reader is built** ([below](#the-diagnostic-reader-1f7932f2ca10)). Read from both
+programs' code, mostly the US one (T22901N, `F918AAE8`; Europe is T22901D 50, `702D56A6`). It continues section 4 of [the study](cdda-sound-memory-games-study.md#4-what-rebooted-roadsters).
 
 ## In short
 
 - Both still reboot after the loading screen on reader `1b8a1fb3dd39`, with no page.
-- Reading did not find the cause. It made two explanations unlikely and added one that the study did not name.
+- **The likeliest answer is an ordinary crash that nobody shows.** Any fault or interrupt that the game has no handler for goes
+  to a routine of the game's own SDK, and that routine restarts the console ([below](#how-an-ordinary-crash-becomes-a-reboot)).
+  This page and the study first said that only a fault with faults blocked could look like this. That was wrong.
+- What crashes, and where, is not known. The diagnostic reader asks that.
 - **CD music Off cannot answer it today.** The European disc was launched that way on 26 December (Background loading Off
   too). It stops earlier, at its first sound file ([below](#console-result-26-december-2026)).
 
@@ -20,13 +23,25 @@
   alone, and the game's timer 1 routines have no callers [program, code]. This does not explain the US version's 5 frames
   a second.
 
+## How an ordinary crash becomes a reboot
+
+- The SDK's table of handlers has a default entry for everything the game does not handle itself (US `8C0B854C`). It puts all
+  registers back and jumps to `AC000010`. [program]
+- That address is the console's way back from a program: the console restarts. [inference; the same path as in
+  [Monaco GP](cdda-kanon-monaco-diagnosis.md) and [Freestyle Scooter](freestyle-scooter-reboot.md)]
+- So a bad address, a bad instruction, or an interrupt that nobody expects (one of the reader's own among them) all look like
+  "reboots with no page".
+- The game has no other way to restart: no use of the reset register or the watchdog. [program]
+
 ## What is left
 
-1. **A jump through an empty pointer.** Address 0 is the console's start-up ROM, so a call to 0 restarts the console without
-   any fault and without a page. The study did not name this one [inference].
-2. **A fault while faults are blocked**, in the reader or at the start of the game's interrupt code (the study's own answer).
-3. **Memory.** The game's data ends near `8CB76790` and its pool follows. The reader takes 290,816 bytes at the pool's
-   bottom. A game that runs short could end in 1. Not measured.
+1. **A fault or a stray interrupt**, by the path above.
+2. **A jump through an empty pointer.** Address 0 is the console's start-up ROM, so a call to 0 restarts the console without
+   any fault [inference].
+3. **A fault while faults are blocked**, in the reader or at the start of the game's interrupt code. The CPU then restarts by
+   itself.
+4. **Memory**, as the reason behind 1 or 2. The game's data ends near `8CB76790` and its pool follows. The reader takes 290,816
+   bytes at the pool's bottom. Not measured.
 
 New at that place are the first CD track and file loads beside it [program].
 
@@ -42,11 +57,31 @@ Roadsters (Europe), CD music Off and Background loading Off, on the Standard rea
   reader refuses that read and that CD music Off does not help. Only reader `1b8a1fb3dd39` has the way round it.
 - So it says nothing about the reboot. Nor is there a way to play Roadsters without CD music today.
 
+## The diagnostic reader `1f7932f2ca10`
+
+`retail-native-cdda-rd.kui`, for Roadsters alone: the reader it had, `1b8a1fb3dd39`, with `TOY_TRAP_PAGE=1`. **It fixes nothing,
+and it has not run on a console.** It puts a page in the place of the restart for answers 1 and 2: a jump to `AC000010` lands on
+the page, and the CPU's two user breaks catch a jump into the start-up ROM. Answer 3 still reboots with no page, so that is an
+answer too.
+
+Under GAME CRASH, all numbers in hex:
+
+| Row | What it holds |
+|---|---|
+| 1 | The event as the SDK kept it, the CPU's exception event, its interrupt event, the address of a bad access, disc requests so far plus 1 |
+| 2 | Where it was (SPC), who called (PR), the stack pointer, the status before it (SSR), GBR |
+| 3 to 5 | R0 to R14 |
+| 6 | The reader's region: its address and first word; whether a disc call was under way; the address of the worker's stop routine and its first word (is the worker still there?) |
+| 7 to 10 | The last four disc requests, the newest last: command, sector, count, address |
+| 11 to 14 | Twenty words of the stack |
+
+- Event `1E0` is a jump into the start-up ROM. `0E0` and `100` are bad addresses, `180` a bad instruction. From `200` up it is
+  an interrupt, and its number names the device.
+- If SPC lies in the program, the fault is the game's own code. Above `8CB76790` it is the pool, where the reader's worker is.
+
+The linked reader's page was run on the PC against both programs' own handler code: seven ways in, all show it
+([record](evidence/cdda-fire-pro-at-once/README.md)).
+
 ## Next
 
-Either needs a build and the owner's go-ahead.
-
-1. **Marks in memory** that K-UI reads after the restart, on reader `1b8a1fb3dd39`. Whether such marks survive the start-up ROM
-   must be tested first. It points at the place of the reboot.
-2. **The way round for sound files in the Standard reader**, to see whether the game reboots without the CD music reader. If
-   it does not, the game is also playable without CD music.
+One run of either version, and a photo of the page. If it restarts with no page, that leaves answer 3.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Fire Pro Wrestling D (Japan): silent CD music
 
-26 December 2026. The cause, the fix as built, and [its first console run](#console-result-26-december-2026). Game: T18805M V1.002, `1ST_READ.BIN`
+26 December 2026. The cause, the fix as built, [its first console run](#console-result-26-december-2026), and [the reader built for the gaps](#the-gaps-what-is-built-26-december-2026). Game: T18805M V1.002, `1ST_READ.BIN`
 1,653,248 bytes, CRC-32 `BA71A856`. The program was read in place; none of it is in the repository.
 
 ## In short
@@ -72,22 +72,33 @@ was taken back and no key was dropped. [console]
   `8C169D1C`). [program] How often it does so in play was not measured. The fit below points to several hundred reads
   a second, spread out, not one burst a frame. [model]
 
-**What would mend it** ([fit](evidence/cdda-b1-fire-pro/console-2026-12-26/fit2.txt)). The dry-ring model was fitted to Fire
-Pro's counts (682 loads tried; the five nearest are within about 20% of most counts, and lose 17 to 23% more bytes than the console did). Gaps a minute, over those five:
+## The gaps: what is built, 26 December 2026
+
+**Reader `9f98ffd68fd3`, `retail-native-cdda-fp.kui`, for this game alone. Not run on a console.**
+The switch is `TOY_CDDA_AT_ONCE` (`070cac7a`), on top of the B1 reader.
+
+- **Before:** a bad block ended the stream. The next heartbeat asked the card for it and looked for its start only
+  briefly. The card often needed longer, so a second heartbeat went by. Each bad block cost about two video frames. [code]
+- **Now:** the heartbeat that finds the bad block asks for it, waits up to 1.15 ms for the card, and starts the stream again,
+  if at least 1.97 ms of its 3 ms are left. If not, the next heartbeat does it, with the longer wait. [code]
+- Every block's checksum is still checked, and nothing is skipped.
+
+The dry-ring model, with Fire Pro's five nearest fits ([output](evidence/cdda-fire-pro-at-once/results/model.txt)). [model]
 
 | Reader's rule | Gaps a minute |
 |---|---|
-| As delivered (the console: 53) | 48 to 63 |
-| **Keep the good blocks behind a bad one, read only the bad one again** | **2 to 4** |
-| Wait 5.2 ms after a lost byte instead of 2.6 | 76 to 122, worse |
-| Wait less (0.65 or 1.3 ms) | 58 to 309, worse |
-| A larger buffer (270 ms) | 25 to 37 |
+| As delivered (the console: 53) | 48 to 64 |
+| Only the longer wait | 2 to 3 |
+| **As built** | **0** |
 
-Keeping the good blocks is the one to build. Its limits:
-- The model hands kept blocks on too freely (H1 result), so it is optimistic, and it does not reach zero.
-- The change is in the path every game's CD music uses. It belongs behind a switch, in the B1 file or a file for Fire Pro
-  alone, so that no other reader changes.
-- Whether it fits in the room the B1 file has left is not measured. A spec has to answer that first.
-- If it holds, it is the candidate for Heisei Mahjong too (0 gaps in its model) and for Disney's.
+**Correction.** This page first recommended something else: keep the good blocks behind a bad one, 2 to 4 gaps a minute. That
+was wrong. The model then let the stream go on after the bad block at no cost. With the card's own start-up time counted, that
+rule gives about 86 gaps a minute, worse than as delivered.
 
-Not built. It waits for the owner's word.
+Limits:
+- The model is a fit to one run of 69 seconds. It loses 17 to 23% more bytes than the console did.
+- A heartbeat that finds a bad block now works longer: up to 1.15 ms of waiting for the card, then music blocks as in any
+  other heartbeat. It stays inside the 3 ms that a heartbeat already has. Whether the game shows it is for the console to say.
+- If it works, it is the candidate for Heisei Mahjong and Disney's too. Neither has it now.
+
+The checks are in [the record](evidence/cdda-fire-pro-at-once/README.md).
