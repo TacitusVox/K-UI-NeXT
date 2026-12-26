@@ -166,7 +166,7 @@ times 512 bytes at 176,400 bytes a second.
     an error, and no sector failed twice (`CD E` ST 0). So it is not a disc read that hangs, and it is before the 5.5 MB
     load after the logo.
   - Read since, from the owner's files: the logo's last model most likely got no memory, a few hundred bytes short.
-    [Diagnosis and proposed fix](cdda-sg2-logo-memory.md). The trial's launch is not needed for it.
+    [Diagnosis and fix, built since](cdda-sg2-logo-memory.md). The trial's launch is not needed for it.
 - **4 Speed Devils (U)** "worked just fine". **Speed Devils Online (U)**, T17718N, was run first by mistake; it was to
   wait. It stopped on `FAULT CODE 00000100` with no saved report:
   - EXPECT `8C30A1C0` is where its reader block starts in the study's PC run. GAME PR `8C006B3E`, R14 `8C0050D4`, R13 8,
@@ -176,6 +176,35 @@ times 512 bytes at 176,400 bytes a second.
     expects just this when a picture or a sound table gets no room. The page does not say which, and a failed card read
     ends on the same page. The disc's files (9.5) tell. The known fix is option E; it is not built.
 
+## On the console, round 2 (26 December 2026, under way)
+
+- **Roadsters, both versions** (the report does not say which one is "RC7"): "still crashes and reboots right after the initial
+  loading screen. The one listed as Roadsters RC7 also looks like it's having a real hard time loading (slow frames
+  looking at the initial credits)." No stop page was reported.
+  - The place and the slow logos are those of 15 December. By [the study](cdda-sound-memory-games-study.md) (8.4, 4.2), a
+    reboot with no page on this reader is no longer the game's own way out. It is a CPU fault with exceptions blocked, in
+    the reader's code or in the game's own interrupt code [inference]. The next step is a diagnosis; no second launch.
+- **Hydro Thunder, a video of its loading screen** (E or US was not said). The owner: it "otherwise works and plays fine",
+  and "it is like that transitioning menus too - basically wherever the game needs to load the next screen".
+  - Seen, 11.7 s at 24 frames a second: the loading picture stands whole for about 9 s with single wrong frames 0.4 to
+    2.7 s apart, then wrong frames follow each other until the race appears. A wrong frame is black, dark, or white.
+    In several, a strip at the top still shows the right picture and everything below it is black or white.
+  - So the video output changes to another picture partway down the screen and back a frame later [inference]. The
+    text and the picture themselves are never damaged. That is not what a wrong disc read looks like [inference].
+  - Not established: whether the game does this from its own disc as well, or the reader causes it by holding the
+    game up while it loads. No cause was looked for.
+- **26 Shutokou Battle trial (J):** "music was fine but then started glitching." No report has come yet. The study had
+  named the sound driver (1.01.1d) as one that had never played with music here.
+- **31 Speed Devils (Europe):** stopped on a reader page. Reader `4f931ddd3515`: FAULT CODE `00000046`, AT and VALUE
+  `8CF71160`, EXPECT `8C376620`, RESULT 0; HEAP RESTARTS 0; FRAME `8C2FC490`, PR `8C0F81C6`, SR `600001F1`, COPY PR and
+  SR 0. The owner did not say yet where in the game it came.
+  - Code `46` comes only from the reader's checks as the game hands a controller request to the hardware [code]. The
+    page does not say which of the four places. EXPECT is the reader's own block and right for this disc.
+  - The game starts its controllers again at every change of the picture mode, and the European disc asks for its mode in
+    its own way ([study](cdda-speed-devils-music-study.md)). So that restart is the first place to look [inference].
+- **Speed Devils (J)** "works fine though (though the loading screens of both working copies takes forever)": the US one
+  too. No times yet; `launch-timing.txt` does not cover loading inside a game.
+
 ## Delivery
 
 - **ZIP:** `KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip`, 14,948,903 bytes, SHA-256
@@ -183,7 +212,7 @@ times 512 bytes at 176,400 bytes a second.
   inventory and hashes are [here](evidence/cdda-fixes-delivery/).
 - **Inside:** `1-NEW/` with the K-UI and twelve reader files; `2-BACK/` with K-UI `9697e21d4a05`, the last one the
   owner's console has run, and the older file `m` that belongs to it.
-- **Status:** sent to the owner on 25 December 2026. Round 1 has run; round 2 has not.
+- **Status:** sent to the owner on 25 December 2026. Round 1 has run; round 2 is under way.
 
 ## Not established
 

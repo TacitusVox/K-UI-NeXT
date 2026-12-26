@@ -2,7 +2,7 @@
 # Star Gladiator 2 and Plasma Sword: the logo runs out of memory (diagnosis)
 
 26 December 2026. Host reads of Plasma Sword (US) `1ST_READ.BIN` (`0B9BD71C`) and its `CAP_LOGO.BIN` (`CE45B03B`), which
-the owner sent, and later the same day its seven model files. Nothing was built.
+the owner sent, and later the same day its seven model files. The fix is built and host-checked, not run on a console.
 Tags: [program] the game's code; [host] a computation; [console]; [inference].
 
 ## The cause, as far as it is read
@@ -42,13 +42,14 @@ Tags: [program] the game's code; [host] a computation; [console]; [inference].
 
 **Not explained:** why the freeze rows found no main program with interrupts open, and the slow start.
 
-## Fix, proposed and not built
+## Fix, built as reader M `38a776620a43`, not run on a console
 
 - Cut the translucent list by two more steps of 4 KiB: `0x165000` to `0x163000`. That gives 32,768 bytes more. At least
   27,584 bytes are left in the logo on all four discs, enough for the game's two 8 KB blocks too [host]. The list is then 5.3%
   smaller than the disc's, instead of 4.8%.
 - It changes one halfword in each of the four `kui_memory_fit_*` rows, so it makes a new reader M. K-UI names that file by
   build, size and CRC, so K-UI changes with it. No other reader's rows change.
+- Built on 26 December with K-UI `91586fca9239`: [the build and its checks](evidence/cdda-sg2-room-build/README.md).
 - Console: one launch each of Star Gladiator 2 (J) and Plasma Sword (US), to the title and into a fight.
 
 Rerun: `python3 -I docs/evidence/cdda-sg2-logo-memory/room.py [folder with the .NJ files]`.

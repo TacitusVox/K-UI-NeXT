@@ -1,0 +1,132 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Logo-Fix-Menu-Songs-26DEC2026-1322-CST-91586fca9239.zip",
+  "prepared": "2026-12-26 13:22 CST (America/Chicago)",
+  "round": "Star Gladiator 2 and Plasma Sword: room for the Capcom logo (docs/cdda-sg2-logo-memory.md); K-UI: menu order, six more songs, a random first song (docs/menu-changes-2026-12-25.md)",
+  "packaged_at": "91586fca9239adc6a66331478e8d2d981d6c1b70",
+  "gui": {
+    "build": "91586fca9239",
+    "source": "91586fca9239adc6a66331478e8d2d981d6c1b70",
+    "replaced": true,
+    "status": "replaces e842d183f6c4; its only launch change is the name of reader M"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113552,
+      "sha256": "afb2ed86e7831770ff451a3d061b148d37f1437623eca9ae0f593e0ef57f9f05",
+      "runtime": {
+        "format": 1,
+        "build": "91586fca9239",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "56832c1e"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113552,
+      "sha256": "afb2ed86e7831770ff451a3d061b148d37f1437623eca9ae0f593e0ef57f9f05",
+      "runtime": {
+        "format": 1,
+        "build": "91586fca9239",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "56832c1e"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-m.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-m.kui",
+      "bytes": 376980,
+      "sha256": "2db512aa8c80112a7a2101edbff04906bc306b791563ace9d715b36f2dda25b2",
+      "build": "38a776620a43",
+      "crc32": "0F2C7A34"
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/breakwater-aica.wav",
+      "card_path": "KUI/apps/music/breakwater-aica.wav",
+      "bytes": 1422284,
+      "sha256": "a815b64c04087ef03338d7463e0d8e9af5fcfb11ca9c43c0010c759848494910",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/player-two-aica.wav",
+      "card_path": "KUI/apps/music/player-two-aica.wav",
+      "bytes": 1411258,
+      "sha256": "efef7ddd7348acd7945e0ad97c53b4bf8f2bbc554f6e33b9f2c3bd98a6a7c862",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/rain-check-aica.wav",
+      "card_path": "KUI/apps/music/rain-check-aica.wav",
+      "bytes": 1378184,
+      "sha256": "6b9acc4ffb34230d2b534c18864e0052248f1399a3b15e942bf4cad18d7301bd",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/afterimage-aica.wav",
+      "card_path": "KUI/apps/music/afterimage-aica.wav",
+      "bytes": 1598684,
+      "sha256": "48a2495cde7ee78b3eff9ec42ba0bfe656e90f7e8b927a358af112e08348f843",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/daybreak-run-aica.wav",
+      "card_path": "KUI/apps/music/daybreak-run-aica.wav",
+      "bytes": 1664834,
+      "sha256": "437af1cc4e0374e6aa8cc9b09a030ec9b6968abfe821fb8c8f398805314b977e",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/music/glass-elevator-aica.wav",
+      "card_path": "KUI/apps/music/glass-elevator-aica.wav",
+      "bytes": 1532534,
+      "sha256": "eb83bd0744b5e783c61809c726f0c32bcd5cf7f92c0151cef87661d47f4739cd",
+      "new_file": true
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4112636,
+      "sha256": "963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6",
+      "runtime": {
+        "format": 1,
+        "build": "e842d183f6c4",
+        "payload_bytes": 4112572,
+        "memory_bytes": 8131972,
+        "crc32": "346daa15"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4112636,
+      "sha256": "963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6",
+      "runtime": {
+        "format": 1,
+        "build": "e842d183f6c4",
+        "payload_bytes": 4112572,
+        "memory_bytes": 8131972,
+        "crc32": "346daa15"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-m.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-m.kui",
+      "bytes": 376980,
+      "sha256": "3795ad9954fee1f114cc7333f791ea5eecbca4eab9faa978af9b06f19a9446ee",
+      "build": "9279b5b7d51b",
+      "crc32": "7FFE63D9"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, the fourteen older songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

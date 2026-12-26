@@ -4,6 +4,9 @@
 What was asked for and what each commit does: [the menu record](../../menu-changes-2026-12-25.md#asked-for-on-25-december).
 Everything here is host-checked; nothing has run on a console.
 
+**This ZIP was never sent.** The same changes go to the owner in K-UI `91586fca9239`, with the fix for Star Gladiator 2 and
+Plasma Sword: [its record](../cdda-sg2-room-build/README.md).
+
 | | |
 |---|---|
 | ZIP | `KUI-Menu-Songs-25DEC2026-2137-CST-2caa104d983b.zip`, 18,778,915 bytes, SHA-256 `619a7352c1b2cd735df3a4fb9e3785ce08839d2f2432dbaf2f523891375235f0` |

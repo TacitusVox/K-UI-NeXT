@@ -193,7 +193,8 @@ Packaged as `KUI-Menu-Songs-25DEC2026-2137-CST-2caa104d983b.zip` (18,778,915 byt
 `619a7352c1b2cd735df3a4fb9e3785ce08839d2f2432dbaf2f523891375235f0`),
 [the record](evidence/kui-menu-songs/README.md). `boot.kui` and `runtime.kui` are 4,113,552 bytes each, 916 more
 than `e842d183f6c4` (4,112,636) and 80,752 below 4 MiB. Launch code, readers and routes are the ones of
-`e842d183f6c4`. Not run on a console yet.
+`e842d183f6c4`. That ZIP was never sent: the same menus go out in K-UI `91586fca9239`, 26 December, with one new reader
+file ([record](evidence/cdda-sg2-room-build/README.md)). Not run on a console yet.
 
 **What more pictures cost on the disc.** The disc program already picks one picture by the clock
 and unpacks only that one (115 ms [console, 25 Dec]), so the number of pictures does not change

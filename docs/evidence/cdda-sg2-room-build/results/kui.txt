@@ -1,0 +1,28 @@
+K-UI 91586fca9239, built from 91586fca9239 in a clean worktree and an empty build folder:
+SCRATCH=<dir> bash docs/evidence/cdda-group-e-round-1/kui_build.sh WT 91586fca9239 OUT NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+{
+  "format": 1,
+  "build": "91586fca9239",
+  "payload_bytes": 4113488,
+  "memory_bytes": 8132932,
+  "crc32": "56832c1e"
+}
+afb2ed86e7831770ff451a3d061b148d37f1437623eca9ae0f593e0ef57f9f05  runtime.kui
+afb2ed86e7831770ff451a3d061b148d37f1437623eca9ae0f593e0ef57f9f05  boot.kui
+4113552 bytes runtime.kui
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+
+stage_distribution.py --verify-gui:
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+
+tools/check_gui_lines.py:
+ok    main                                 b499e244323b contained
+ok    claude/hopeful-franklin-iw92h9       70b08086fb9b contained
+ok    claude/great-darwin-yjmgfi           91586fca9239 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build 91586fca9239 contains every active line of docs/gui-lines.json
