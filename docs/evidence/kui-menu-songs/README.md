@@ -24,7 +24,10 @@ Everything here is host-checked; nothing has run on a console.
 
 ## Checks [PC]
 
-- The complete `make test`: still running when this was committed; the result follows in the next commit.
+- The complete `make test`: 1,838 Python tests and every C test pass but one. The one: a source rule that
+  only `include/kui/target.h` may test the compiler's own console flag, broken in the boot disc program
+  (`src/bootdisc/session.c`), not in K-UI. Fixed after the run; the rule's own test passes since, and the complete run
+  was not repeated. Both boot programs, rebuilt with the fix at `dd67953ed0af`, are byte-identical to the visit 1 ZIP's.
 - A first build of this K-UI used the build script's default list of Standard readers instead of the one the
   delivered K-UIs use (`docs/evidence/sci4-test-kui/vga-standard-sci4-test.h`). It was thrown away before delivery and
   the K-UI built again with the right list; `results/kui.txt` is the second build.
