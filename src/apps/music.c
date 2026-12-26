@@ -357,15 +357,36 @@ unsigned kui_music_next_index_in(const struct kui_music_status *s,unsigned curre
     if(!s) return current;
     return step(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
 }
+/* Kept over kui_music_init, so the menu music that returns after a program
+ * asks for the same song as this start did. */
+static uint32_t first_seed;
+/* Before anything has played: one of the songs that can play, by the seed. */
+static unsigned first_locked(const struct kui_music_status *s) {
+    unsigned mask=available(s)&~s->skipped_mask,count=0;
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++) count+=mask>>i&1u;
+    if(!first_seed || !count) return step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    unsigned pick=first_seed%count;
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++)
+        if((mask>>i&1u) && !pick--) return i;
+    return KUI_MUSIC_CUSTOM_INDEX;
+}
 static void update_next_locked(void) {
     struct kui_music_status *s=&music.status;
     unsigned next=s->current_index;
     if(music.queued) next=music.feed_index;
-    else if(!s->loaded) next=step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    else if(!s->loaded) next=first_locked(s);
     else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s)&~s->skipped_mask,s->current_index,1);
     s->next_index=next;
     const char *title=next<KUI_MUSIC_TRACKS?titles[next]:s->title;
     memcpy(s->next_title,title,strlen(title)+1u);
+}
+void kui_music_first_song(uint32_t seed) {
+    /* Spread the seed: two starts a second apart must not pick neighbours. */
+    if(seed) {
+        seed^=seed>>16;seed*=0x7feb352du;seed^=seed>>15;seed*=0x846ca68bu;seed^=seed>>16;
+        if(!seed) seed=1u;
+    }
+    lock_audio();first_seed=seed;update_next_locked();unlock_audio();
 }
 bool kui_music_set_playlist(unsigned collection,unsigned mode) {
     if(collection>KUI_MUSIC_ALL || mode>KUI_MUSIC_REPEAT) return false;

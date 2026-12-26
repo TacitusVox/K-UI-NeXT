@@ -213,6 +213,28 @@ int main(void) {
     /* A song this card never had is passed over at once, without a pause. */
     boot(KUI_MUSIC_NEXT);card.absent=true;run(30u*60u);
     check(heard==(SONGS(6,14)&~(1u<<7)) && state().missing_mask==1u<<7,"a missing song");
+    /* A drawn first song: always one of the soundtrack, every song of it can
+     * come first, the rest of the rotation follows, and 0 draws nothing. */
+    for(unsigned c=0;c<3;c++) {
+        char what[96];
+        unsigned firsts=0,outside=0;
+        for(uint32_t seed=1;seed<=400u;seed++) {
+            kui_music_first_song(seed);boot(sets[c].collection);
+            unsigned first=state().next_index;
+            if(first>=KUI_MUSIC_TRACKS || !(sets[c].songs>>first&1u))++outside;else firsts|=1u<<first;
+        }
+        check(!outside && firsts==sets[c].songs,NAMED("every song can be drawn first, and no other"));
+        kui_music_first_song(12345u);boot(sets[c].collection);
+        unsigned first=state().next_index;run(8);
+        check(heard==1u<<first,NAMED("the drawn song is the first heard"));
+        run(40u*60u);check(heard==sets[c].songs,NAMED("the whole rotation after a drawn first song"));
+        /* A drawn song that cannot be read: the others play. */
+        kui_music_first_song(12345u);boot(sets[c].collection);
+        card.track=first;card.track_fails=EVER;run(40u*60u);
+        check(heard==(sets[c].songs&~(1u<<first)),NAMED("a drawn song that cannot be read"));
+        kui_music_first_song(0);boot(sets[c].collection);
+        check(state().next_index==sets[c].first,NAMED("no draw starts at the first song"));
+    }
     kui_music_shutdown();assert(!card.open);
     if(failures) {printf("%u checks failed\n",failures);return 1;}
     puts("PASS song read failures: NeXT, Classic and All recover from one or two, pass over an unreadable song after three tries, stop after four in a row, warm-up not held back, L/R starts afresh, RAM shortage");

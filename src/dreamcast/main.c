@@ -131,6 +131,7 @@ static volatile uint8_t kui_update_ram_handoff[KUI_UPDATE_HANDOFF_BYTES]
 #include "sci_sd_bus.h"
 #include "kui/sci_video_quiet.h"
 #include <dc/sq.h>
+#include <kos/rtc.h>
 #endif
 #include <kos.h>
 #include <dc/minifont.h>
@@ -7130,6 +7131,10 @@ int main(void) {
     } else update_boot_start();
     kui_system_settings_default(&system_current);system_pending=system_current;
     kui_music_init(kui_log);kui_disc_identity_init(&disc_identity);
+    /* The owner, 26 December 2026: not the same first song at every start.
+     * The clock differs from start to start; the timer covers a clock whose
+     * battery is flat. No card or disc is read for this. */
+    kui_music_first_song(((uint32_t)rtc_boot_time()*2654435761u^(uint32_t)timer_us_gettime64())|1u);
     kui_disc_identity_park(&disc_identity);disc_snapshot=disc_identity;
     safe_video_boot=(controller_buttons()&CONT_Y)!=0;
     kui_settings_default(&settings_current);

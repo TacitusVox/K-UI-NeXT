@@ -42,6 +42,10 @@ struct kui_music_status {
  * serialize with it; only the existing I/O worker may call preload functions.
  * The audio mutex is never held across SD reads or calls to the app logger. */
 void kui_music_init(kui_log_fn log);
+/* The first song after a start is drawn from the songs of the soundtrack
+ * with this number; 0 (the default) starts at the soundtrack's first song.
+ * The songs after it follow in the playlist's order. */
+void kui_music_first_song(uint32_t seed);
 const char *kui_music_track_name(unsigned index);
 const char *kui_music_track_file(unsigned index);
 /* Bare file name. Unrecognized names return KUI_MUSIC_CUSTOM_INDEX. */
