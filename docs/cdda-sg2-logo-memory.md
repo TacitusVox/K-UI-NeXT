@@ -2,7 +2,7 @@
 # Star Gladiator 2 and Plasma Sword: the logo runs out of memory (diagnosis)
 
 26 December 2026. Host reads of Plasma Sword (US) `1ST_READ.BIN` (`0B9BD71C`) and its `CAP_LOGO.BIN` (`CE45B03B`), which
-the owner sent. Nothing was built. The seven model files were not on hand.
+the owner sent, and later the same day its seven model files. Nothing was built.
 Tags: [program] the game's code; [host] a computation; [console]; [inference].
 
 ## The cause, as far as it is read
@@ -14,33 +14,38 @@ Tags: [program] the game's code; [host] a computation; [console]; [inference].
 - **The seventh model comes last** [program]. `CAPLOGO06.NJ` (376 bytes) is first drawn in step 9, 15 frames into the
   logo's last second. The owner: "It freezes right at the end of the Capcom logo screen."
 - **It is also the last to get memory** [program]. Step 0 loads all seven files whole into the pool (`8C8CFD84`), then copies
-  two parts out of each into new blocks (`8C8CFE00`). All 21 blocks are held together. If a copy gets no block, the function
+  the texture list and the model out of each into new blocks (`8C8CFE00`). All are held together. If a copy gets no block, the function
   gives 0. The logo does not check. It hands 0 to the drawing code, which does not check either and walks whatever is at
   address 0. That this walk never ends is an [inference].
-- **The room is short by a few hundred bytes at most** [host: `room.py`]. Need = 289,432 + R - P, and 96 more if the
-  48-byte block is held. R is the rounding of 14 parts (0 to 392), P the bytes of the pointer lists, which are not copied.
+- **The room is short by 224 and 256 bytes** [host: `room.py` on the owner's files, `room-exact.txt`]. The logo holds 19
+  blocks together: seven whole files, 147,904 bytes, and 12 parts, 141,568 bytes. Two of the files have no texture list.
+  The need is 289,472 bytes.
 
-| Disc | Room | Short if P - R is under | On the console |
+| Disc | Room | Left after the logo | On the console |
 |---|---:|---:|---|
-| Trial | 289,504 | 24 | played, on the older file of reader M, same room |
-| Star Gladiator 2 (J) | 289,248 | 280 | froze |
-| Plasma Sword (US) | 289,216 | 312 | froze |
-| Plasma Sword (Europe) | 284,384 | 5,144 | not run; expected to freeze |
+| Trial | 289,504 | +32 | played, on the older file of reader M, same room |
+| Star Gladiator 2 (J) | 289,248 | -224 | froze |
+| Plasma Sword (US) | 289,216 | -256 | froze |
+| Plasma Sword (Europe) | 284,384 | -5,088 | not run; expected to freeze |
 
-- One value of P - R from 24 to 279 explains all three console results [inference]. The files give the exact number.
+- The last block is `CAPLOGO06.NJ`'s model, 352 bytes. Both shortages are smaller than that, so on J and US this one part
+  is refused and every other fits [host]. That is the model drawn last.
+- This counts no other small block as held. With the game's 48-byte block the trial would be 64 bytes short, and it played,
+  so that block is not held then [inference]. The other three discs' logo files have the same sizes together [count]; only
+  the US files were read.
 - **Why the disc works without K-UI** [program, inference]. There the pool runs on below the drawing lists into the end of the
   program's own code. A request that does not fit beside the lists is taken from there. Design M ends the pool above the
   program, so the same request is refused. "4,032 bytes more than with no reader" was true beside the lists, but it was not
   the game's real limit.
 
-**What was missed.** The study counted the seven files once, 141,304 bytes. The logo holds them about twice.
+**What was missed.** The study counted the seven files once, 141,304 bytes. The logo holds them about twice, 289,472 bytes.
 
 **Not explained:** why the freeze rows found no main program with interrupts open, and the slow start.
 
 ## Fix, proposed and not built
 
 - Cut the translucent list by two more steps of 4 KiB: `0x165000` to `0x163000`. That gives 32,768 bytes more. At least
-  27,232 bytes are left in the logo on all four discs, enough for the game's two 8 KB blocks too [host]. The list is then 5.3%
+  27,584 bytes are left in the logo on all four discs, enough for the game's two 8 KB blocks too [host]. The list is then 5.3%
   smaller than the disc's, instead of 4.8%.
 - It changes one halfword in each of the four `kui_memory_fit_*` rows, so it makes a new reader M. K-UI names that file by
   build, size and CRC, so K-UI changes with it. No other reader's rows change.
