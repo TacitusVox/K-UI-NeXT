@@ -19,7 +19,9 @@ controllers that do not answer, blank settings, and a disc.
 ## The fix, built
 
 Reader `e3ad7bb55cfe` ([recipe](recipes/rd3), `build.sh rd3 OUT`), 381,612 bytes, SHA-256 `d751a0bd529144e2def4c3dcaa1a38ba18055627b3fb6194b71cb7f285520013`,
-and K-UI `8e4523f98fcf`, 4,113,720 bytes, the same as before. Delivered as @ZIP@.
+and K-UI `8e4523f98fcf`, 4,113,720 bytes, the same as before. Delivered on 26 December 2026 (CST) as
+`KUI-Roadsters-Fix-26DEC2026-1721-CST-8e4523f98fcf.zip`, 12,519,773 bytes, SHA-256
+`17ad416740cabe55a051bcc73775d025f942457951aca84737d96652424d03fc`.
 **Not run on a console.** Checks, all on a PC:
 
 - **The reader:** in its start-up part only the two Roadsters tables grew, by three and four halfwords. The parts that stay

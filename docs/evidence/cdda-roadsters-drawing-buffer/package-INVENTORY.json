@@ -1,0 +1,91 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Roadsters-Fix-26DEC2026-1721-CST-8e4523f98fcf.zip",
+  "prepared": "2026-12-26 17:21 CST (America/Chicago)",
+  "round": "Roadsters: the game's drawing buffer above the reader's memory (docs/cdda-roadsters-reboot.md)",
+  "packaged_at": "c99e51b0e1548a6d91bb6d5750d149c5712bb13d",
+  "gui": {
+    "build": "8e4523f98fcf",
+    "source": "8e4523f98fcfe1951ca708b2d12f8cf2107e3ec8",
+    "replaced": true,
+    "status": "replaces 51b1fc82c79d; the two Roadsters discs take the new reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113720,
+      "sha256": "a18c6a23a508484f8b692ff6adb2c8b3ea04ef8119d8235d2f899a196ed87b8c",
+      "runtime": {
+        "format": 1,
+        "build": "8e4523f98fcf",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "874272b6"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113720,
+      "sha256": "a18c6a23a508484f8b692ff6adb2c8b3ea04ef8119d8235d2f899a196ed87b8c",
+      "runtime": {
+        "format": 1,
+        "build": "8e4523f98fcf",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "874272b6"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-rd.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rd.kui",
+      "bytes": 381612,
+      "sha256": "d751a0bd529144e2def4c3dcaa1a38ba18055627b3fb6194b71cb7f285520013",
+      "build": "e3ad7bb55cfe",
+      "crc32": "9EE90E6D",
+      "replaces": "1f7932f2ca10"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113720,
+      "sha256": "f76fdb0e6ed2cc94091cffb0e7eae8f8bf42491b1beec4e55de5ed5bd417f674",
+      "runtime": {
+        "format": 1,
+        "build": "51b1fc82c79d",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "083ef224"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113720,
+      "sha256": "f76fdb0e6ed2cc94091cffb0e7eae8f8bf42491b1beec4e55de5ed5bd417f674",
+      "runtime": {
+        "format": 1,
+        "build": "51b1fc82c79d",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "083ef224"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-rd.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rd.kui",
+      "bytes": 381556,
+      "sha256": "2955dca2c0bd34620dd6828b7db2405151b5a70c6faf1440ba8a57fcdead4730",
+      "build": "1f7932f2ca10",
+      "crc32": "0E80C8BF"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
