@@ -49,10 +49,11 @@ static const struct cdda_trial_reader trial_v={
 /* Star Gladiator 2 (J, and its trial) and Plasma Sword (US, E)
  * (docs/cdda-nine-mb-programs-study.md 7): the standard reader with SCI3,
  * runs and their fixes, the 224-slot track map, the four memory-fit rows and
- * the report's four lines. It took the place of build 914a28b493c2, which
- * was never accepted. */
+ * the report's four lines. It took the place of builds 914a28b493c2 and
+ * 9279b5b7d51b, which stopped at the Capcom logo: too little room
+ * (docs/cdda-sg2-logo-memory.md). */
 static const struct cdda_trial_reader trial_m={
-    "0:/KUI/apps/games/retail-native-cdda-m.kui","9279b5b7d51b",376916u,0x7ffe63d9u};
+    "0:/KUI/apps/games/retail-native-cdda-m.kui","38a776620a43",376916u,0x0f2c7a34u};
 static const struct cdda_trial_reader trial_s={
     "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
