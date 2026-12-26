@@ -107,6 +107,18 @@ static const struct kui_game_vga_edit kui_port_split_stunt_gp_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_FIRE_PRO) && KUI_NATIVE_FIRE_PRO
+/* Fire Pro Wrestling D (Japan): docs/cdda-fire-pro-wrestling-d.md. Its one
+ * call (8C041BC0) asks for 40 MIDI voices, 24 one-shot ports, no streams.
+ * The one-shot ports are all opened and used, so the two stream ports come
+ * from the music voices: 38/24/2. mov #0,r6 and, in the delay slot,
+ * mov #40,r4. */
+static const struct kui_game_vga_edit kui_port_split_fire_pro_d_jp[] = {
+    {0x031bbc, 0xe600, 0xe602},
+    {0x031bc2, 0xe428, 0xe426},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
         kui_port_split_boku_no_tennis_jp,
@@ -153,6 +165,12 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
         kui_port_split_stunt_gp_eu,
         sizeof(kui_port_split_stunt_gp_eu) / sizeof(kui_port_split_stunt_gp_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_FIRE_PRO) && KUI_NATIVE_FIRE_PRO
+    {"T18805M", "V1.002", 'J', 1653248u, 0xba71a856u,
+        kui_port_split_fire_pro_d_jp,
+        sizeof(kui_port_split_fire_pro_d_jp) / sizeof(kui_port_split_fire_pro_d_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };

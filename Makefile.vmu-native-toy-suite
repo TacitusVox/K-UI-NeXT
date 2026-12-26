@@ -206,6 +206,9 @@ TOY_SG2_ROOM ?= 0
 # port-split rows, and extension bit 2 for its reviewed record; stage and
 # entry only.
 TOY_STUNT_GP ?= 0
+# docs/cdda-fire-pro-wrestling-d.md: Fire Pro Wrestling D (Japan)'s port-split
+# row, for the B1 reader; stage only.
+TOY_FIRE_PRO ?= 0
 # docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe) in reader M:
 # its memory-fit row, its second heap start's row and DIRECT32's replay; none
 # of Cool Boarders Burrrn's or Roadsters' DIRECT32 rows; stage and worker.
@@ -1900,6 +1903,16 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_STUNT_GP),0)
 $(error TOY_STUNT_GP must be 0 or 1)
 endif
+ifeq ($(TOY_FIRE_PRO),1)
+# docs/cdda-fire-pro-wrestling-d.md: one more port-split row.
+ifneq ($(TOY_PORT_SPLIT)$(TOY_B1_ARENA),11)
+$(error TOY_FIRE_PRO is the B1 reader's: it needs TOY_PORT_SPLIT=1 and TOY_B1_ARENA=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_FIRE_PRO=1
+$(STAGE_OBJ): include/kui/game_port_split_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_FIRE_PRO),0)
+$(error TOY_FIRE_PRO must be 0 or 1)
+endif
 ifeq ($(TOY_PLASMA_E),1)
 # docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe)'s row in the
 # memory-fit catalog, beside design M's three, and the row of its second heap
@@ -2150,6 +2163,9 @@ ifeq ($(TOY_SG2),1)
 endif
 ifeq ($(TOY_STUNT_GP),1)
 	@printf '%s\n' 'TOY_STUNT_GP=1' >> $@.tmp
+endif
+ifeq ($(TOY_FIRE_PRO),1)
+	@printf '%s\n' 'TOY_FIRE_PRO=1' >> $@.tmp
 endif
 ifeq ($(TOY_PLASMA_E),1)
 	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
