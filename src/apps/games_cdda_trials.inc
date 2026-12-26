@@ -113,7 +113,7 @@ static const struct cdda_trial_reader trial_sm={
  * reader above, and a page where the game restarts the console without a
  * word. It runs no other program. */
 static const struct cdda_trial_reader trial_rd={
-    "0:/KUI/apps/games/retail-native-cdda-rd.kui","98637a05d912",381428u,0x069e13d6u};
+    "0:/KUI/apps/games/retail-native-cdda-rd.kui","1f7932f2ca10",381492u,0x0e80c8bfu};
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* Marionette Handler (Japan) and Seventh Cross Evolution (US)
  * (docs/cdda-hidden-start-study.md): the standard reader with one heap
