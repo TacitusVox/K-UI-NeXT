@@ -3168,3 +3168,6 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - The accepted readers above keep their bytes: 32 of 32 rebuilt the same, and 24 of 24 Windows CE recipes.
 - File `m` replaces `914a28b493c2`, on which the Star Gladiator 2 trial played on 19 December. That build stays the way
   back for the trial.
+- **File `m` again, `38a776620a43` with K-UI `91586fca9239`: console-run on 26 December.** Star Gladiator 2 (J, `3235BBF6`)
+  and Plasma Sword (US `0B9BD71C`, Europe `F28415D1`) run past the Capcom logo with CD music; the owner: "The Star
+  Gladiator fix worked" ([result](cdda-sg2-logo-memory.md#console-result-26-december-2026)). Keep this file for them; `9279b5b7d51b` freezes there.

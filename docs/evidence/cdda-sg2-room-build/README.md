@@ -3,7 +3,8 @@
 
 Star Gladiator 2 (J, and its trial) and Plasma Sword (US, Europe). Why: [the diagnosis](../../cdda-sg2-logo-memory.md).
 The K-UI also brings [the menu order and six songs of 25 December](../kui-menu-songs/README.md), whose own ZIP was never
-sent. Everything here is host-checked; nothing has run on a console.
+sent. The checks here are host checks. **On the console** (26 December): Star Gladiator 2 (J) and Plasma Sword (US, Europe)
+run past the logo with music ([result](../../cdda-sg2-logo-memory.md#console-result-26-december-2026)).
 
 | | |
 |---|---|
@@ -28,6 +29,7 @@ Then the recipe `38a77662`, K-UI's row for the file, and the reader-inputs recor
 |---|---|
 | `build.sh`, `recipes/m` | how the reader is built |
 | `retail-native-cdda-m-38a776620a43.kui`, `kui-runtime-91586fca9239.kui` | the two programs as delivered |
+| `console-2026-12-26/` | the owner's report rows for the three discs, as read, and K-UI's timings |
 | `package.py`, `README.template.txt` | the ZIP's assembly (`package.py OUTDIR KUI_RUNTIME`) |
 | `package-README.txt`, `package-INVENTORY.json`, `package-SHA256SUMS.txt` | the ZIP's own texts |
 | `results/reader.txt` | the reader's bytes against the old recipe, the row tests, the VGA checks, Windows CE |
@@ -51,6 +53,5 @@ Then the recipe `38a77662`, K-UI's row for the file, and the reader-inputs recor
 
 ## Not established
 
-- That the logo passes on a console. The cause is read from the program and computed.
 - Whether a scene later in the game fills the smaller list (5.3% below the disc's; it was 4.8%).
 - Why Plasma Sword starts so slowly. This does not change it.

@@ -272,6 +272,7 @@ the logo as expected (Plasma Sword Europe, on the old reader M), and two have no
 - The 426 programs with Virtual VMU On or with CD music Off, exits to the console's menu, saves, and long play.
 - Whether Speed Devils Online (US) has room for all of its pictures and sounds. If its files show that something does not
   fit, a further change is known (the study's option E) and waits for the owner's word.
-- Why Star Gladiator 2 stops at the logo. Its new reader is made to say where it stands.
+- (Settled 26 December: Star Gladiator 2 and Plasma Sword stopped at the logo for want of memory. The next reader M,
+  `38a776620a43`, [fixed it on the console](cdda-sg2-logo-memory.md#console-result-26-december-2026).)
 - "Set CD music Off" is in every refusal text, but Freestyle Scooter and the five sound-memory discs stop with CD music
   Off as well.
