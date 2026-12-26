@@ -111,7 +111,11 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
         /* 989-T44303N-REELFISHINGWILD */
         {KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,1819524u,{
             0x0c,0x42,0x4d,0x3c,0x10,0x9a,0xd1,0xda,0x6f,0xf3,0xc4,0xf8,0xd0,0x78,0xa6,0xce,
-            0xa0,0x5e,0x97,0xb3,0x63,0x87,0x81,0xdd,0x2c,0x82,0xbe,0x70,0x33,0x53,0xa0,0x52}}};
+            0xa0,0x5e,0x97,0xb3,0x63,0x87,0x81,0xdd,0x2c,0x82,0xbe,0x70,0x33,0x53,0xa0,0x52}},
+        /* 1205-T-8116N-SOUTH-PARK-RALLY */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_V1,1182628u,{
+            0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+            0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}}};
     for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) if(rows[i].rule==rule)
         return d->family==rows[i].family && d->load_address==0x8c010000u &&
             d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u);
@@ -764,6 +768,26 @@ static unsigned uniform_push_roots(const uint8_t *p,size_t n,uint32_t base,uint3
     }
     return found;
 }
+/* Rule D20 (docs/cdda-b2-build.md): the program takes both controller
+ * buffers from its own heap just before this call, so no literal names them.
+ * That heap starts at a fixed address and the start-up asks for the same
+ * blocks at every start, so the two addresses are listed here. The code
+ * proves where they go: R11 names the receive cell and R8 the send cell, each
+ * block is stored in its own, R3 keeps the send buffer, and the call takes
+ * R5 from the receive cell, R6 from R3 and mode zero. The reader compares
+ * the addresses with both cells and with the driver's own records before it
+ * uses them. */
+static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    enum {CELLS=0x9bc56,CALL=CELLS+64};
+    static const struct witness root[]={{4,0x2b02},{18,0x6303},{22,0x2832},{58,0x65b2},{60,0xe400},
+        {62,0x6633},{64,0x410b},{66,0x0009}};
+    const uint32_t cell=UINT32_C(0x8c0ddcac);
+    if(base!=UINT32_C(0x8c010000) || !WORDS(p,n,CELLS,root) || !target(p,n,base,CELLS,11u,cell) ||
+       !target(p,n,base,CELLS+16u,8u,cell+4u) || !target(p,n,base,CALL-8u,1u,upper)) return false;
+    r->input_array=cell;r->index_array=cell+4u;r->initializer_call=base+CALL;
+    *rx=UINT32_C(0x8c19d6c0);*tx=UINT32_C(0x8c1a9700);return true;
+}
 #endif
 /* Rule D9's pass: every entry root from offset 12, counted as the other
  * passes count theirs. Returns 0, 1 or 2 (more than one: refused). */
@@ -987,6 +1011,8 @@ static bool uniform_from_bound(const void *image,size_t n,
 #if KUI_NATIVE_B2_LAYOUT
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D14 &&
        (found=uniform_push_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D20)
+        found=uniform_rally_root(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx)?1u:0u;
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
@@ -1217,6 +1243,11 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D14)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D14;
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_B2) && !variable_found && !uniform_found &&
+       b2_layout_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D20) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D20)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D20;
 #endif
 #endif
     if(variable_found==uniform_found) return false;

@@ -478,7 +478,7 @@ static void d13_tests(void) {
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D19
 #endif
 #if KUI_NATIVE_B2_LAYOUT
-        ,KUI_VMU_NATIVE_LAYOUT_RULE_D14
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_LAYOUT_RULE_D20
 #endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
@@ -618,12 +618,71 @@ static void d14_tests(void) {
     puts("Layout rules: D14's function entry, D13's in another order, through R0 to R3 only, found by its own pass "
         "alone; refused for each instruction changed, another load order, an interior word or branch, two roots");
 }
+/* D20's root: South Park Rally's routine on an authored image, the two heap
+ * blocks stored in their cells and passed on, at the program's own places. */
+enum {RALLY=0x9bc56u,RALLY_CALL=RALLY+64u,RALLY_POOL=RALLY_CALL+0x4eu,RALLY_BYTES=RALLY+0x1000u};
+#define RALLY_CELL UINT32_C(0x8c0ddcac)
+static uint8_t *rally;
+static void s_op(size_t at,uint16_t value) {rally[at]=(uint8_t)value;rally[at+1u]=(uint8_t)(value>>8);}
+static void s_word(size_t at,uint32_t value) {s_op(at,(uint16_t)value);s_op(at+2u,(uint16_t)(value>>16));}
+static void s_load(size_t at,unsigned reg,size_t slot,uint32_t value) {
+    const size_t from=(at+4u)&~(size_t)3u;CHECK(slot>=from && !(slot&3u) && slot-from<=1020u);
+    s_op(at,(uint16_t)(0xd000u|reg<<8|((slot-from)/4u)));s_word(slot,value);
+}
+static bool s_root(size_t n,uint32_t base,struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    memset(r,0,sizeof(*r));*rx=*tx=0;return uniform_rally_root(rally,n,base,UPPER,r,rx,tx);
+}
+static void d20_tests(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;unsigned refusals=0;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D20==16u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D20)==4u);
+    rally=calloc(RALLY_BYTES,1u);CHECK(rally);
+    /* The routine from its first cell load to the call's delay slot. */
+    static const uint16_t code_[34]={0,0x2008,0x2b02,0x8930,0x6493,0xe520,0x4a0b,0x0009,0,0x6303,0x2338,0x2832,0x8927,
+        0xd222,0xe100,0x2212,0xd222,0x2212,0x2f12,0x0002,0x4009,0x4009,0xc90f,0x2f02,0x0002,0x9826,0xcbf0,0x400e,
+        0,0x65b2,0xe400,0x6633,0x410b,0x0009};
+    for(unsigned i=0;i<34u;i++) s_op(RALLY+2u*i,code_[i]);
+    s_load(RALLY,11u,RALLY_POOL,RALLY_CELL);s_load(RALLY+16u,8u,RALLY_POOL+4u,RALLY_CELL+4u);
+    s_load(RALLY_CALL-8u,1u,RALLY_POOL+8u,UPPER);
+    CHECK(s_root(RALLY_BYTES,BASE,&r,&rx,&tx) && r.input_array==RALLY_CELL && r.index_array==RALLY_CELL+4u &&
+        r.initializer_call==UINT32_C(0x8c0abc96) && rx==UINT32_C(0x8c19d6c0) && tx==UINT32_C(0x8c1a9700));
+    /* The two blocks of 0xc020 bytes, each behind a 32-byte header; RAM the
+     * driver may use, at the usual alignment. */
+    CHECK(tx-rx==0xc020u+32u && ram(rx,0xc020u,32u) && ram(tx,0x6020u,32u));
+    /* No other pass finds a root at the call. */
+    {
+        uint32_t a,b,c,e;const size_t n=RALLY_BYTES;
+        CHECK(!uniform_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) && !uniform_r1_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) &&
+            !uniform_r5_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) && !uniform_store_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) &&
+            !uniform_entry_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) && !uniform_hook_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e) &&
+            !uniform_push_root(rally,n,BASE,RALLY_CALL,UPPER,&a,&b,&c,&e));
+    }
+    /* Refused: each instruction that places or passes a buffer, and each
+     * literal, changed alone. */
+    static const uint16_t places[]={0,4,16,18,22,56,58,60,62,64,66};
+    for(unsigned i=0;i<sizeof(places)/sizeof(places[0]);i++) for(unsigned bit=0;bit<16u;bit++) {
+        const size_t at_=RALLY+places[i];const uint16_t saved=u16(rally+at_);
+        s_op(at_,(uint16_t)(saved^1u<<bit));CHECK(!s_root(RALLY_BYTES,BASE,&r,&rx,&tx) && !r.initializer_call);
+        s_op(at_,saved);++refusals;
+    }
+    for(unsigned k=0;k<3u;k++) {
+        const uint32_t saved=u32(rally+RALLY_POOL+4u*k);
+        s_word(RALLY_POOL+4u*k,saved+4u);CHECK(!s_root(RALLY_BYTES,BASE,&r,&rx,&tx));s_word(RALLY_POOL+4u*k,saved);++refusals;
+    }
+    CHECK(!s_root(RALLY_CALL+2u,BASE,&r,&rx,&tx) && !s_root(16u,BASE,&r,&rx,&tx) && !s_root(RALLY_BYTES,BASE+4u,&r,&rx,&tx));
+    CHECK(s_root(RALLY_BYTES,BASE,&r,&rx,&tx));
+    free(rally);
+    printf("Layout rules: D20's two heap cells for South Park Rally, found by its own pass alone; %u changes, each "
+        "alone, refused\n",refusals);
+}
 /* The pin: a rule asks for its own program's size, load address, driver
  * family and every byte of the SHA-256. */
 static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
     {KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,1819524u,{
         0x0c,0x42,0x4d,0x3c,0x10,0x9a,0xd1,0xda,0x6f,0xf3,0xc4,0xf8,0xd0,0x78,0xa6,0xce,
         0xa0,0x5e,0x97,0xb3,0x63,0x87,0x81,0xdd,0x2c,0x82,0xbe,0x70,0x33,0x53,0xa0,0x52}},
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_V1,1182628u,{
+        0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
 };
 static void b2_pin_tests(void) {
     for(unsigned i=0;i<sizeof(b2_rows)/sizeof(b2_rows[0]);i++) {
@@ -918,6 +977,7 @@ int main(int argc,char **argv) {
 #endif
 #if KUI_NATIVE_B2_LAYOUT
     d14_tests();
+    d20_tests();
     b2_pin_tests();
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS

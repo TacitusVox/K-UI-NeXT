@@ -101,8 +101,10 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 #endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
 /* Round B2 (docs/cdda-b2-build.md): D14, Reel Fishing Wild (US) alone. D13's
- * whole function entry with its instructions in another order. */
+ * whole function entry with its instructions in another order. D20, South
+ * Park Rally (US) alone: two cells that the program fills from its own heap. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D14 10u
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D20 16u
 #endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment); round B2's, on its reader's route. */
