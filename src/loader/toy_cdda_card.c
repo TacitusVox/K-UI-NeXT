@@ -138,15 +138,35 @@ uint32_t kui_toy_cdda_card_heartbeat(const struct kui_toy_cdda_want *want,uint32
         B.elapsed+=spent;
         /* (B.state: what the visit before this one answered.) */
         if(B.state==KUI_TOY_CDDA_CARD_STREAMING && spent>M.round_longest)M.round_longest=spent;
+#if KUI_TOY_CDDA_AT_ONCE
+        /* Whether the stream ran until this visit, and there is time left
+         * for a search and the block behind it. */
+        const bool again=B.state==KUI_TOY_CDDA_CARD_STREAMING &&
+            B.elapsed+KUI_TOY_CDDA_AT_ONCE_TICKS<=B.window;
+#endif
         /* A visit that did not take the segment up answered nothing. */
         B.state=KUI_TOY_CDDA_CARD_IDLE;
         if(M.have_generation!=M.want_generation || M.sink_bytes>B.room)break;
         B.state=M.card;
+#if KUI_TOY_CDDA_AT_ONCE
+        /* The stream ended at a block that must be read again: this
+         * heartbeat's search for it comes now, not a frame later. Once:
+         * the visit before the next one was no stream's. */
+        const bool search=again && B.state==KUI_TOY_CDDA_CARD_SEEKING && M.seek_ok;
+        if(!M.sink_bytes) {
+            if(search)continue;
+            break;
+        }
+#else
         if(!M.sink_bytes)break;
+#endif
         B.take(B.context,M.sink,M.sink_bytes,M.sink_offset);
         B.room-=M.sink_bytes;
         M.sink_offset+=M.sink_bytes;
         M.sink_bytes=0u;
+#if KUI_TOY_CDDA_AT_ONCE
+        if(search)continue;
+#endif
         /* Another visit only for a stream that has just handed bytes on, and
          * only if the longest such visit seen still fits the window. */
         if(B.state!=KUI_TOY_CDDA_CARD_STREAMING || B.elapsed+M.round_longest>B.window)break;

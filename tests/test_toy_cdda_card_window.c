@@ -33,6 +33,7 @@ static uint32_t window;                           /* the family's share */
 static uint32_t cost;                             /* what a visit takes */
 static unsigned visits, takes;
 static uint32_t taken;
+static bool breaks;                                /* the visit's stream ends at a block to read again */
 static bool streaming = true, last;                /* a visit streams; it hands the segment's last bytes on */
 
 uint32_t kui_native_readahead_aux_test_read(uint32_t address, unsigned width);
@@ -55,8 +56,9 @@ void kui_toy_cdda_card_tick(void) {
     counter -= cost;
     CHECK(m->magic == KUI_TOY_CDDA_MAIL_MAGIC && !m->sink_bytes);
     m->have_generation = m->want_generation;
-    m->card = last ? KUI_TOY_CDDA_CARD_DONE : streaming ? KUI_TOY_CDDA_CARD_STREAMING : KUI_TOY_CDDA_CARD_SEEKING;
-    if((streaming || last) && m->want_blocks >= 2u)m->sink_bytes = 1024u;
+    if(m->card != KUI_TOY_CDDA_CARD_STREAMING) m->seek_ok = 0u; /* (no stream ran: the visit searches) */
+    m->card = breaks && visits == 1u ? KUI_TOY_CDDA_CARD_SEEKING : last ? KUI_TOY_CDDA_CARD_DONE : streaming ? KUI_TOY_CDDA_CARD_STREAMING : KUI_TOY_CDDA_CARD_SEEKING;
+    if((streaming || last) && m->want_blocks >= 2u && !(breaks && visits == 1u))m->sink_bytes = 1024u;
 }
 static void take(void *context, const uint8_t *bytes, uint32_t count, uint32_t offset) {
     (void)context;
@@ -103,7 +105,9 @@ int main(void) {
     /* makes no second visit behind one that did not stream: one that
      * handed nothing on, or one that handed the segment's last bytes on, */
     streaming = false;
-    CHECK(beat(true, 1u << 20) == 1u && beat(false, 1u << 20) == 1u);
+    /* (AT_ONCE: the first of them ends the stream that ran, and one more
+     * visit searches.) */
+    CHECK(beat(true, 1u << 20) == (KUI_TOY_CDDA_AT_ONCE ? 2u : 1u) && beat(false, 1u << 20) == 1u);
     last = true;
     CHECK(beat(true, 1u << 20) == 1u && beat(false, 1u << 20) == 1u);
     streaming = true;
@@ -114,6 +118,23 @@ int main(void) {
     cost = 700u;
     (void)beat(false, 1u << 20);
     CHECK(kui_toy_cdda_mail.round_longest == 700u && beat(false, 1u << 20) == 3u);
+#if KUI_TOY_CDDA_AT_ONCE
+    /* goes on at once behind a visit that ended the stream, with what is
+     * left of the window: 300 ticks for it, 300 for each visit more; */
+    breaks = true;
+    cost = 700u;
+    CHECK(beat(false, 1u << 20) == 3u);
+    /* not where the window no longer holds a search (2,344 - 1,536), */
+    cost = 809u;
+    CHECK(kui_toy_cdda_mail.round_longest == 700u);
+    streaming = false;
+    CHECK(beat(false, 1u << 20) == 1u);
+    /* nor behind a visit that searched. */
+    cost = 100u;
+    CHECK(beat(false, 1u << 20) == 1u);
+    streaming = true;
+    breaks = false;
+#endif
     /* and does nothing with no auxiliary bound. */
     window = 0u;
     visits = 0u;

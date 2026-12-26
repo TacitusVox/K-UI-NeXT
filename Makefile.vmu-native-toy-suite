@@ -106,6 +106,11 @@ TOY_ROUTE_REBIND ?= 0
 # ends at the first call that passes by after its time, by the game's clock
 # (Test 79's TITLES). The movie window's stream keeps its rule.
 TOY_CDDA_WAIT_ALL ?= 0
+# A lost block read again at once (docs/cdda-fire-pro-wrestling-d.md): the
+# heartbeat that finds a block of the audio's stream unusable searches the
+# card for it and reads it, inside the window it has; without it each takes a
+# frame of the game's.
+TOY_CDDA_AT_ONCE ?= 0
 # The exit rules' record forms (docs/cdda-group-b-exit-study.md, "Round 1's
 # spec"): the stage replays and the worker accepts a record of exit family 12
 # to 17 that K-UI hands them, and the entry publishes which. No rule code:
@@ -1244,6 +1249,17 @@ TOY_WIRE_TICK_FLAG += $(TOY_CDDA_WAIT_ALL_FLAGS)
 else ifneq ($(TOY_CDDA_WAIT_ALL),0)
 $(error TOY_CDDA_WAIT_ALL must be 0 or 1)
 endif
+ifeq ($(TOY_CDDA_AT_ONCE),1)
+ifneq ($(TOY_CDDA_WAIT),1)
+$(error TOY_CDDA_AT_ONCE stands on Test 101's fixed wait: use TOY_CDDA_WAIT=1)
+endif
+TOY_CDDA_AT_ONCE_FLAGS := -DKUI_TOY_CDDA_AT_ONCE=1
+NATIVE_FLAGS += $(TOY_CDDA_AT_ONCE_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_CDDA_AT_ONCE_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_CDDA_AT_ONCE_FLAGS)
+else ifneq ($(TOY_CDDA_AT_ONCE),0)
+$(error TOY_CDDA_AT_ONCE must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_SAVE),1)
 # The stage alone is told, and it alone gains sources: the survey's file
 # format and the read-only lookup of its file. No other part's compilation
@@ -2167,6 +2183,9 @@ endif
 ifeq ($(TOY_FIRE_PRO),1)
 	@printf '%s\n' 'TOY_FIRE_PRO=1' >> $@.tmp
 endif
+ifeq ($(TOY_CDDA_AT_ONCE),1)
+	@printf '%s\n' 'TOY_CDDA_AT_ONCE=1' >> $@.tmp
+endif
 ifeq ($(TOY_PLASMA_E),1)
 	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
 endif
@@ -2467,7 +2486,7 @@ endif
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
 	 $(TOY_CDDA_CARD_OFF) BUILD=$(BUILD)/quiet-test84 toy-wire-integration-host-test > $(BUILD)/quiet-test84/log.txt
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
-	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) TOY_CDDA_WAIT_ALL=$(TOY_CDDA_WAIT_ALL) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
+	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) TOY_CDDA_WAIT_ALL=$(TOY_CDDA_WAIT_ALL) TOY_CDDA_AT_ONCE=$(TOY_CDDA_AT_ONCE) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
 	python3 tests/test_toy_cdda_card_quiet.py $(BUILD)/quiet-test84/log.txt $(BUILD)/quiet-test85/log.txt
 # Card Tools' own admission of the packaged module bytes.
 toy-wire-package-test: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
@@ -2521,7 +2540,7 @@ TOY_CDDA_PARTS_READER = $(BUILD)/parts-test83
 # Command-line switches reach a sub-make through its environment: each is
 # said off.
 TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
- TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0 TOY_CDDA_WAIT_ALL=0
+ TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0 TOY_CDDA_WAIT_ALL=0 TOY_CDDA_AT_ONCE=0
 TOY_CDDA_PARTS_YIELD = $(BUILD)/parts-test85-card
 TOY_CDDA_OFF = TOY_CDDA_ROOM=0 TOY_CDDA_HOOK=0 TOY_CDDA_DRIVE=0 TOY_CDDA_KEEP=0 TOY_CDDA_PICKUP=0 TOY_CDDA_SURVEY=0 $(TOY_CDDA_CARD_OFF)
 # Test 92's switch is this recipe's own: the builds of Tests 83 and 84 are said
