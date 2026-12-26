@@ -7,7 +7,8 @@ console.**
 
 | | |
 |---|---|
-| ZIP | @ZIP@ |
+| ZIP | `KUI-Fire-Pro-Fix-Roadsters-Diag-26DEC2026-1559-CST-51b1fc82c79d.zip
+KUI-Fire-Pro-Music-26DEC2026-1457-CST-a4a604100142.zip`, 12,517,901 bytes, SHA-256 `ad1463a174868880e09d73d5af5f8a9c38f8f7fa0a85fe8a39a357a169ad646e` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,113,720 bytes (+168 against `a4a604100142`) |
 | `retail-native-cdda-fp.kui` (new) | build `9f98ffd68fd3`, 375,824 bytes, CRC-32 `84A093B3`: Fire Pro Wrestling D (Japan) |
 | `retail-native-cdda-rd.kui` (new) | build `1f7932f2ca10`, 381,556 bytes, CRC-32 `0E80C8BF`: Roadsters (Europe, US) |
