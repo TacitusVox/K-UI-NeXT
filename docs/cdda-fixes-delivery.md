@@ -253,6 +253,7 @@ the logo as expected (Plasma Sword Europe, on the old reader M), and two have no
   - The game starts its controllers again at every change of the picture mode, and the European disc asks for its mode in
     its own way ([study](cdda-speed-devils-music-study.md)). A stop right after the bootstrap
     fits the first of these [inference]. That restart is the first place to look.
+  **Diagnosed since:** a frame between the game's controller shutdown and restart ([page](cdda-speed-devils-pal-stop.md)).
 - **Speed Devils (J)** "works fine though (though the loading screens of both working copies takes forever)": the US one
   too. `launch-timing.txt` does not cover loading inside a game.
 

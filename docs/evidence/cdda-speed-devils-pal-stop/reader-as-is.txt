@@ -1,0 +1,13 @@
+family 2 submit 0x8c109b88 consumer 0x8c109c9e call 0x8c0f81c2
+ordinary x8 without ok sub 8 comp 8 pend 0 restarts 0 gates [0, 0, 0] mden 1 timer 0x8c0e176e log []
+ordinary x8 fix S ok sub 8 comp 8 pend 0 restarts 0 gates [0, 0, 0] mden 1 timer 0x8c0e176e log []
+idle, shutdown, frames without STOP code 0x46 at=0xa05f6c18 value=0x0 expect=0xffffffff result=0x0 sub 3 comp 3 pend 0 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log [('after shutdown mden', 0)]
+idle, shutdown, frames fix S STOP code 0x46 at=0xa05f6c18 value=0x0 expect=0xffffffff result=0x0 sub 3 comp 3 pend 0 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log [('after shutdown mden', 0)]
+busy, shutdown, frame without STOP code 0x47 at=0xa05f6c04 value=0xcff0000 expect=0xc139b40 result=0x20020 sub 4 comp 3 pend 1 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log []
+busy, shutdown, frame fix S STOP code 0x47 at=0xa05f6c04 value=0xcff0000 expect=0xc139b40 result=0x20020 sub 4 comp 3 pend 1 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log []
+idle, shutdown, restart without ok sub 5 comp 5 pend 0 restarts 0 gates [0, -1, 0] mden 1 timer 0x8c0e176e log []
+idle, shutdown, restart fix S ok sub 5 comp 5 pend 0 restarts 0 gates [0, -1, 0] mden 1 timer 0x8c0e176e log []
+busy, shutdown, 2 frames, restart without STOP code 0x47 at=0xa05f6c04 value=0xcff0000 expect=0xc139b40 result=0x20020 sub 4 comp 3 pend 1 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log []
+busy, shutdown, 2 frames, restart fix S STOP code 0x47 at=0xa05f6c04 value=0xcff0000 expect=0xc139b40 result=0x20020 sub 4 comp 3 pend 1 restarts 0 gates [0, 0, 0] mden 0 timer 0x8c0e176e log []
+five idle mode changes without STOP code 0x46 at=0xa05f6c18 value=0x0 expect=0xffffffff result=0x0 sub 1 comp 1 pend 0 restarts 0 gates [0] mden 0 timer 0x8c0e176e log []
+five idle mode changes fix S STOP code 0x46 at=0xa05f6c18 value=0x0 expect=0xffffffff result=0x0 sub 1 comp 1 pend 0 restarts 0 gates [0] mden 0 timer 0x8c0e176e log []
