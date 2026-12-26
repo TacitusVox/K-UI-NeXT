@@ -58,17 +58,17 @@ struct px_look {
     const char *recorded; /* The digest of every page under this look. */
 };
 static const struct px_look px_looks[]={
-    {"original",NULL,false,0,"b620d9b3156d1ce13fc7b51a01338bdbf1c5ce6e71a244e0ff3d621945a3f781"},
+    {"original",NULL,false,0,"8bb52d6eff94da2c1daa4a6fd034bec22c21d1cb558c25e309b5d398a9d81744"},
     /* The factory theme: a banner image and its own palette. */
-    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"da7614620c2db818910705099fc068f0fd194f5e6e4d6fdd47b6a840ee320670"},
+    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"574aa94672bea421bd16cd1ee3503fce32b37f24b81f32678b032c0387fa8ddd"},
     /* A palette that is neither Original nor factory: highlighted rows take the selection ink. */
-    {"gravy-racer","resources/themes/gravy-racer",false,0,"7df282d5e1368baa0f4e558308c19a85e763151fcd84e48c9a7014316798af4f"},
+    {"gravy-racer","resources/themes/gravy-racer",false,0,"8afaa0cd759db0b28855987be7315dea054116b66a243afe946c3851a0799bdc"},
     /* A banner-only pack: the header text moves beside the wide logo. */
-    {"midnight-forge","resources/themes/midnight-forge",false,0,"98b714186cbcd8a74b6775cb3d2531ef54282949ca92f54b8c5640695748ae96"},
+    {"midnight-forge","resources/themes/midnight-forge",false,0,"1977f93fca0e6756d4668a0c456b8e121c34bcc25bd9f024ef1e1799786b410c"},
     /* No bundled pack has a backdrop, so the factory splash stands in for one. */
-    {"backdrop","resources/themes/moonlit-muramasa",true,0,"5d244066b04c8b3cc7eb3516d33712038b9de465ed14c52a3a364ed3dd4167ff"},
-    {"safe-area-16",NULL,false,16,"a25723c0755ccdc7829c4f58a60213915d00bc0e1f7e3bcb3e820f7e1757845a"},
-    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"e4de41adf4df739cc3715aaed209810cf9dc50352b9ecc557212dafd3c6c139d"},
+    {"backdrop","resources/themes/moonlit-muramasa",true,0,"85223ba686da90e6e7aaed3f02c4c597c4e4dc709be861c8a42b702f8b47de34"},
+    {"safe-area-16",NULL,false,16,"078f31beda87209e6055c96a2b9731accbeae3bf084303ade4e9eb72f1e5f687"},
+    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"52f7df4ed98283bb90ad622c961e657ee7c137f8dce5f85e88cb14bb0bf367f1"},
 };
 #define PX_LOOKS PX_COUNT(px_looks)
 
