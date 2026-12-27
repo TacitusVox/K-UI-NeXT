@@ -36,7 +36,7 @@
     "source": "a41ab75b56b954831d11034ae3db02a53b9dd5bb",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2 draft on GitHub (release 500087287, run 52182732098), unpublished: kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; not run on a console.",
+    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2, public on GitHub since 27 December (release 500087287, build run 52182732098, publish run 52190384697): kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; console-run the same day, see docs/evidence/kui-3.0-rc2/README.md.",
     "recipe": "Power off, back up the KUI folder, merge the SD ZIP's KUI folder into the card root, then cold boot from CD. Built by .github/workflows/release-candidate.yml with tools/build_distribution_gui.sh --candidate at a41ab75b (resources/updater-bindings/vga-standard.h).",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

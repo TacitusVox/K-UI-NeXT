@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # K-UI 3.0 RC2: forum post draft
 
-For use once RC2 is public; its links do not work before that.
+RC2 is public since 27 December 2026, so its links work.
 
 ## Dreamcast-Talk: title
 
