@@ -197,6 +197,9 @@ TOY_MK_GOLD ?= 0
 # docs/cdda-mk-gold-study.md: and their sounds stay off the music's two sound
 # channels; needs the switch above, stage only.
 TOY_MK_CHANNELS ?= 0
+# docs/cdda-unknown-sound-driver-study.md 5.2: the sound driver AICADRV is given
+# output too, for a game whose own rows take channels 62 and 63 out of its list.
+TOY_CDDA_AICADRV ?= 0
 # docs/cdda-unknown-sound-driver-study.md: the B1 reader for Guilty Gear X
 # (Japan): its six controller lists, its place and the rows that free it.
 TOY_GGX ?= 0
@@ -1196,6 +1199,19 @@ TOY_CDDA_OUTPUT_FLAGS += -DKUI_TOY_CDDA_AUDIO64=1
 NATIVE_FLAGS += -DKUI_TOY_CDDA_AUDIO64=1
 else ifneq ($(TOY_CDDA_AUDIO64),0)
 $(error TOY_CDDA_AUDIO64 must be 0 or 1)
+endif
+ifeq ($(TOY_CDDA_AICADRV),1)
+# docs/cdda-unknown-sound-driver-study.md 4.2, 5.2: channels 62 and 63 while
+# the driver's list of channels carries the mark 4B, which only such a game's
+# rows write; the ring at 0x1DC400..0x1DFFFF; the clock, the key-on and the
+# late restart as under AUDIO64. The worker's sound output alone.
+ifneq ($(TOY_CDDA_AUDIO64),1)
+$(error TOY_CDDA_AICADRV builds on TOY_CDDA_AUDIO64: use TOY_CDDA_AUDIO64=1)
+endif
+TOY_CDDA_OUTPUT_FLAGS += -DKUI_TOY_CDDA_AICADRV=1
+NATIVE_FLAGS += -DKUI_TOY_CDDA_AICADRV=1
+else ifneq ($(TOY_CDDA_AICADRV),0)
+$(error TOY_CDDA_AICADRV must be 0 or 1)
 endif
 ifeq ($(TOY_CDDA_RETURN),1)
 # Test 94 (RETURN): under AUDIO64 a play whose channel the game took has
@@ -2254,6 +2270,9 @@ endif
 ifeq ($(TOY_HEAP_CALLERS),1)
 	@printf '%s\n' 'TOY_HEAP_CALLERS=1' >> $@.tmp
 endif
+ifeq ($(TOY_CDDA_AICADRV),1)
+	@printf '%s\n' 'TOY_CDDA_AICADRV=1' >> $@.tmp
+endif
 ifeq ($(TOY_GGX),1)
 	@printf '%s\n' 'TOY_GGX=1' >> $@.tmp
 endif
@@ -2769,6 +2788,15 @@ toy-cdda-output-host-test:
 	  -DKUI_TOY_CDDA_LEND=$$(echo $${way}000 | cut -c6) -DKUI_TOY_CDDA_RESERVE=$$(echo $${way}0000 | cut -c7) \
 	  -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output.c $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-output-$$way; \
 	 ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-output-$$way; done
+# The same output under AICADRV (docs/cdda-unknown-sound-driver-study.md 5.2):
+# played with the mark in the driver's list, silent in the three other cases.
+.PHONY: toy-cdda-aicadrv-host-test
+toy-cdda-aicadrv-host-test:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(foreach s,HOOK DRIVE KEEP PICKUP SLIM SHARE CARD YIELD OUTPUT VOLUME ADPCM SPARE \
+	 AUDIO64 RETURN LEND RESERVE WAIT WAIT_ALL AICADRV,-UKUI_TOY_CDDA_$(s) -DKUI_TOY_CDDA_$(s)=1) -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 \
+	 tests/test_toy_cdda_output_aicadrv.c $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-aicadrv
+	set -e; for c in marked plain unmarked one; do echo "AICADRV, $$c:"; ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-aicadrv $$c; done
 toy-cdda-output-mutation-check:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py --way 110
