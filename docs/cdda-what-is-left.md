@@ -26,21 +26,21 @@ Wrestling D and Roadsters were added later the same day.
 | Mortal Kombat Gold (U ×2), [on its fix](cdda-mk-gold-study.md) | 2 |
 | Guilty Gear X (J), [on its fix](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026) | 1 |
 | Mortal Kombat Gold (E), [on its own file](evidence/cdda-mk-gold-europe-build/README.md#the-console-round-27-december-2026) | 1 |
-| **Done** (27 December) | **155** |
-| **Left** | **28** |
+| Guilty Gear X, sample disc (J), [on its fix](evidence/cdda-ggs-timer-build/README.md#result-27-december-2026) | 1 |
+| **Done** (27 December) | **156** |
+| **Left** | **27** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). Next: its own build, which needs the discs' program files |
-| Guilty Gear X, sample disc | 1 | **It plays with music** (27 December), with [nine short gaps in 205 s](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026). [Studied](evidence/cdda-ggs-gap-study/README.md): the reader has no spare timer there, although two are free. [The fix is built and sent](evidence/cdda-ggs-timer-build/README.md) (reader `419e4b7611b9`), not run on a console yet |
-| South Park Rally (E) | 1 | Its files came on 27 December. [No map of its own is needed](cdda-b2-map-round.md#the-european-south-park-rally-27-december-2026). Next: its build |
-| Fisheyes Wild (J) | 1 | Its files came on 27 December. Next: [its memory map](cdda-b2-map-round.md#what-it-is), then its build |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). The program files of all four discs came the same day. Next: their build |
+| South Park Rally (E) | 1 | [Built, last checks running, not sent](evidence/cdda-south-park-europe-build/README.md) on 27 December (reader `f3c4b9c57ef5`, K-UI `512ec5825ea2`), not run on a console yet |
+| Fisheyes Wild (J) | 1 | Its files and [its memory map](cdda-b2-map-round.md#fisheyes-wild-27-december-2026) came on 27 December: the top of the memory is free, as in Reel Fishing Wild. Next: its build |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **9 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **8 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while

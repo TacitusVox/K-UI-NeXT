@@ -56,4 +56,4 @@ has about 321 seconds of music and no dry buffer. The game took the music's chan
 - Anything on a console. This stop came before the first controller transfer, so **nothing after it has ever run** in this game with the
   reader. A second, different stop is possible.
 - **The kind and a fixed place together are new.** The accepted games of the kind lend the reader memory from their own manager.
-- The European version: its program is not here.
+- The European version: [built since](evidence/cdda-south-park-europe-build/README.md) on 27 December, in a reader file of its own.

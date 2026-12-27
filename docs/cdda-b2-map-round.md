@@ -34,7 +34,7 @@ where its last region starts (the stream buffer). So it stopped at one of its fi
   start files of V1.006 and V1.001 are on the machine that builds.
 
 **What comes next.** Reel Fishing Wild (U), South Park Rally (U) and Virtual-On (U, J; the US disc has its map from
-[the B1 round](cdda-b1-map-round.md)) [are built](cdda-b2-build.md). Fisheyes Wild (J) still needs a map; South Park Rally (E) [does not](#the-european-south-park-rally-27-december-2026).
+[the B1 round](cdda-b1-map-round.md)) [are built](cdda-b2-build.md). Fisheyes Wild (J) [has its map](#fisheyes-wild-27-december-2026); South Park Rally (E) [needed none](#the-european-south-park-rally-27-december-2026) and [is built](evidence/cdda-south-park-europe-build/README.md).
 
 ## The European South Park Rally, 27 December 2026
 
@@ -44,7 +44,14 @@ Its files came (T-8112D-50 V1.001, `5577BBF5`). **It needs no map of its own** [
 - On the US disc nothing from `8C860000` to `8CE00000` was written, nor `8CF00000`-`8CFE0000` [console]. The European game would have to use about 5.6 MiB more to come near the reader's place.
 - Not checked: the European disc itself on a console. The US result was one session.
 
-Fisheyes Wild (J) (T9105M V1.003, `84C1BC63`) sent its files too and still needs its map.
+## Fisheyes Wild, 27 December 2026
+
+T9105M V1.003, `84C1BC63`, on the map reader `115dd4e965e9` [console, the owner's photo]. [The map, decoded](evidence/cdda-b2-map-round/console-2026-12-27/maps.txt); what was played was not said.
+The owner expects it to be "the same as that other fishing game", Reel Fishing Wild (US).
+
+- **The memory agrees:** never written are `8CF40000`-`8CFE0000`, 640 KiB, the top of the heap, and 1,920 KiB from `8C2C0000`. The US game's map had 512 KiB at the top.
+- **The place of the US game's reader, `8CF99000`-`8CFE0000`, is free here,** with 356 KiB below it (US 228 KiB).
+- **Whether the start-up code is the same is not checked.** The two programs differ (1,816,900 and 1,819,524 bytes). That is the first step of its build.
 
 ## What it is
 
