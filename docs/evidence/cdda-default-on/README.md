@@ -29,7 +29,7 @@ No reader input changed (the hash in `config/distribution.json` is the same), so
   ([test](../../../tests/test_shell.c)) [count].
 - **`check_gui_lines.py`** passes ([K-UI](results/kui.txt)). **K-UI is 4,134,456 bytes, 12,584 more** than `1b6339077629`: about 5 KB is the lists and the
   code, the rest is padding between its parts.
-- **The host suites:** `make test` passes, with 1,855 Python tests [count]. The launch, updater and card image suites: **pending** at this commit.
+- **The host suites:** `make test` passes, with 1,855 Python tests [count]. The launch, updater and card image suites pass too.
 
 `package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip`, 12,086,437 bytes, SHA-256
 `bb8891ed9cf65db44c9707d70296bf444dbc59d30b81d53366e38cadc047d5e4`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
