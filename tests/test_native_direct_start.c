@@ -17,7 +17,8 @@ static unsigned checks;
  * table: cdda-unreal-study/README.md, cdda-looney-tunes-study-2026-12-19/
  * README.md, cdda-b1-lease-home-study/README.md (Rogue Spear) and
  * cdda-speed-devils-online-study/outputs/facts.txt; the European SDO.BIN's is
- * in cdda-speed-devils-online-europe-build/README.md. */
+ * in cdda-speed-devils-online-europe-build/README.md and the US SPACERACE.BIN's
+ * in cdda-us-twins-build/README.md. */
 #define UT_LAUNCHER "3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90"
 #define UT_TARGET "7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3"
 #define LT_LAUNCHER "b1948018c9df00e05816278f49a34480bb38e54c0da85354bf094bbe8090fbc7"
@@ -27,6 +28,7 @@ static unsigned checks;
 #define SDO_LAUNCHER "6c71116a39ce475d3082f05191fb7aaf454e1ac9afff6b18a2d31e48ce4cfbfb"
 #define SDO_TARGET "af48ce1ff6d7c982c5d628bf7e9a81a4ac25e8e4a87001f58102fe8aa7c808d5"
 #define SDO_EU_TARGET_SHA "c4c8dfec6e89fc4ec4a368e91bfac2a4a2009f634754a38e73c1d53003e31d7a"
+#define LT_US_TARGET_SHA "c2d6f81fd816f621eccada7a99a8b3a3f78c4f41087620faeda9545ddbc42465"
 #define ROWS (sizeof(rows)/sizeof(rows[0]))
 
 static struct kui_game_metadata disc(const struct kui_native_direct_start *row) {
@@ -83,7 +85,7 @@ static void row_checks(const struct kui_native_direct_start *row,const struct ku
 }
 int main(void) {
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
-    CHECK(ROWS==5u);
+    CHECK(ROWS==6u);
     const struct kui_native_direct_start *rs=&rows[2];
     CHECK(!strcmp(rs->product,"T45002D-05") && !strcmp(rs->version,"V1.001") && !strcmp(rs->region,"E"));
     CHECK(rs->ip_crc32==UINT32_C(0x61798ecf) && rs->launcher_bytes==169120u);
@@ -94,12 +96,13 @@ int main(void) {
     row_checks(&rows[0],rs,"T45002D-05","V1.001","E");
     row_checks(&rows[1],rs,"T45002D-05","V1.000","U");
 #else
-    CHECK(ROWS==4u);
+    CHECK(ROWS==5u);
     struct kui_game_metadata none=disc(&rows[1]);
     snprintf(none.product,sizeof(none.product),"T45002D-05");none.boot_bytes=169120u;
     CHECK(!kui_native_direct_start_candidate(&none));
 #endif
-    const struct kui_native_direct_start *ut=&rows[0],*lt=&rows[1],*sdo=&rows[ROWS-2u],*sde=&rows[ROWS-1u];
+    const struct kui_native_direct_start *ut=&rows[0],*lt=&rows[1],*sdo=&rows[ROWS-3u],*sde=&rows[ROWS-2u],
+        *ltu=&rows[ROWS-1u];
     /* The F-2 spec's row (5.1), round A's (2.1) and Speed Devils Online's
      * (its study, 9.2), as compiled. */
     CHECK(!strcmp(ut->product,"T15125N") && !strcmp(ut->version,"V1.000") && !strcmp(ut->region,"U"));
@@ -118,6 +121,10 @@ int main(void) {
     CHECK(sde->ip_crc32==UINT32_C(0xe37fd8cd) && sde->launcher_bytes==506932u);
     CHECK(!strcmp(sde->target,"SDO.BIN") && sde->target_bytes==1524332u);
     CHECK(sha256_is(sde->launcher_sha256,SDO_LAUNCHER) && sha256_is(sde->target_sha256,SDO_EU_TARGET_SHA));
+    CHECK(!strcmp(ltu->product,"T15116N") && !strcmp(ltu->version,"V1.000") && !strcmp(ltu->region,"U"));
+    CHECK(ltu->ip_crc32==UINT32_C(0x6a9b68b1) && ltu->launcher_bytes==108344u);
+    CHECK(!strcmp(ltu->target,"SPACERACE.BIN") && ltu->target_bytes==2225388u);
+    CHECK(sha256_is(ltu->launcher_sha256,LT_LAUNCHER) && sha256_is(ltu->target_sha256,LT_US_TARGET_SHA));
     CHECK(!kui_native_direct_start_candidate(NULL));
     row_checks(ut,lt,"T15125D","V1.001","E");
     row_checks(lt,ut,"T15108N","V1.000","U");
@@ -130,6 +137,13 @@ int main(void) {
     CHECK(!kui_native_direct_start_launcher(sdo,sde->ip_crc32,sde->launcher_sha256));
     CHECK(!kui_native_direct_start_target(sde,sdo->target_bytes,sdo->target_sha256));
     CHECK(!kui_native_direct_start_target(sdo,sde->target_bytes,sde->target_sha256));
+    /* Looney Tunes' two discs likewise. */
+    row_checks(ltu,ut,"T15108D","V1.001","E");
+    CHECK(!memcmp(lt->launcher_sha256,ltu->launcher_sha256,32u) && lt->launcher_bytes==ltu->launcher_bytes);
+    CHECK(!kui_native_direct_start_launcher(ltu,lt->ip_crc32,lt->launcher_sha256));
+    CHECK(!kui_native_direct_start_launcher(lt,ltu->ip_crc32,ltu->launcher_sha256));
+    CHECK(!kui_native_direct_start_target(ltu,lt->target_bytes,lt->target_sha256));
+    CHECK(!kui_native_direct_start_target(lt,ltu->target_bytes,ltu->target_sha256));
     struct kui_game_metadata m;
     /* No row is found for another's disc, and a disc with one row's fields
      * and another's launcher size has none. */
