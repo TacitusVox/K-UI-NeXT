@@ -1385,6 +1385,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this program takes the Mortal Kombat Gold reader");
             }
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+            if(trial && trial->reader==&trial_mke) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes Mortal Kombat Gold's European reader");
+            }
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
             if(trial && trial->reader==&trial_ggx) {
                 native_cache_b1_route=true;

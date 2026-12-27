@@ -702,7 +702,7 @@ build/dc/b2-arena.config: force-b2-arena-config
 	@printf 'b2-arena=%s\n' '$(GUI_B2_ARENA)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
-# Mortal Kombat Gold (US, both versions; docs/cdda-mk-gold-study.md): its place
+# Mortal Kombat Gold (US, both versions, and Europe; docs/cdda-mk-gold-study.md): its place
 # in round B1's table and its launch rules, on round B2's. K-UI withdraws them
 # by 0.
 GUI_MK_GOLD ?= $(GUI_B2_ARENA)
@@ -711,7 +711,7 @@ ifeq ($(GUI_MK_GOLD),1)
 ifneq ($(GUI_B2_ARENA),1)
 $(error GUI_MK_GOLD=1 needs GUI_B2_ARENA=1)
 endif
-$(GUI_MK_GOLD_OBJECTS): CPPFLAGS += -DKUI_NATIVE_MK_GOLD=1
+$(GUI_MK_GOLD_OBJECTS): CPPFLAGS += -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1
 else ifneq ($(GUI_MK_GOLD),0)
 $(error GUI_MK_GOLD is 0 or 1)
 endif

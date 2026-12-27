@@ -273,6 +273,7 @@ static const struct listed {uint32_t bytes,crc;const char *name,*kind;
     {5502328u,0xb71e6d11u,"T2106M V1.001 J","NATIVE_LARGE_RULES",2,whole},
     {6326337u,0x8ffa4f89u,"T-9701N V1.006 U","NATIVE_LARGE_ARENA",3,whole},
     {6290273u,0x556a02efu,"T-9701N V1.001 U","NATIVE_LARGE_ARENA",3,whole},
+    {6327873u,0x5e5e3c93u,"T9701D V1.006 E","NATIVE_LARGE_ARENA",3,whole},
 };
 enum {LISTED=sizeof(listed)/sizeof(listed[0])};
 int main(int argc,char **argv) {

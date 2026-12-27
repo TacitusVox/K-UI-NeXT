@@ -51,6 +51,14 @@ static void selector(void) {
     }
     CHECK(!find("T-8112D-50","V1.001","E"));
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    /* Mortal Kombat Gold's European disc has a reader of its own. */
+    {
+        const struct cdda_trial *t=find("T9701D","V1.006","E");CHECK(t && t->reader==&trial_mke);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="dfd2c53fd015"}));
+        CHECK(!find("T9701D","V1.001","E") && !find("T9701D","V1.006","U") && !find("T-9701N","V1.006","E"));
+    }
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* Guilty Gear X (docs/cdda-unknown-sound-driver-study.md 5.2). */
     {
@@ -110,10 +118,10 @@ static void programs(uint32_t published,int count,char **paths) {
         /* Round B2's two controller rules (D14, D20) and Mortal Kombat Gold's
          * (D15) leave no stored record: those launches run the whole check
          * again. */
-        const bool kept=n!=1819524 && n!=1182628 && n!=6326337 && n!=6290273;
-        /* Mortal Kombat Gold's two programs have a reviewed record in K-UI
+        const bool kept=n!=1819524 && n!=1182628 && n!=6326337 && n!=6290273 && n!=6327873;
+        /* Mortal Kombat Gold's three programs have a reviewed record in K-UI
          * (games_native_large_rows.inc): no launch builds one. */
-        const bool reviewed=n==6326337 || n==6290273;
+        const bool reviewed=n==6326337 || n==6290273 || n==6327873;
         CHECK((io.builds==0u)==reviewed);
         CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==(kept || reviewed));
         native_cache_b1_route=false;

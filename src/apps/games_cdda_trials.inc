@@ -103,6 +103,13 @@ static const struct cdda_trial_reader trial_b2={
 static const struct cdda_trial_reader trial_mk={
     "0:/KUI/apps/games/retail-native-cdda-mk.kui","dfd2c53fd015",378484u,0xe7b48af8u};
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+/* Mortal Kombat Gold (Europe) (docs/cdda-mk-gold-study.md): the same reader
+ * with that disc's rows, in a file of its own, so that the accepted file keeps
+ * its bytes. GUI_MK_GOLD=0 withdraws it too. */
+static const struct cdda_trial_reader trial_mke={
+    "0:/KUI/apps/games/retail-native-cdda-mke.kui","174f6ed7ddbc",378884u,0x29715ca2u};
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
 /* Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5): the
  * standard reader with SCI3 and runs, round B1's table, and the game's six
@@ -395,6 +402,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T-9701N","V1.001","U",6290273u,0x556a02efu,
             {0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
              0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c},&trial_mk},
+#endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+        /* Mortal Kombat Gold, Europe */
+        {"T9701D","V1.006","E",6327873u,0x5e5e3c93u,
+            {0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
+             0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e},&trial_mke},
 #endif
 #if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
         /* South Park Rally, US */
