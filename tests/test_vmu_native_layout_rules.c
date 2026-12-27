@@ -480,6 +480,9 @@ static void d13_tests(void) {
 #if KUI_NATIVE_B2_LAYOUT
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D14,KUI_VMU_NATIVE_LAYOUT_RULE_D20
 #endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D15
+#endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
     /* Nor do two of the named rules share a number. */
@@ -674,6 +677,52 @@ static void d20_tests(void) {
     printf("Layout rules: D20's two heap cells for South Park Rally, found by its own pass alone; %u changes, each "
         "alone, refused\n",refusals);
 }
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* D15's root (docs/cdda-mk-gold-study.md): Mortal Kombat Gold's call in an
+ * authored image of each program's size, at the program's own place. */
+static uint8_t *mk;
+static void m_op(size_t at,uint16_t value) {mk[at]=(uint8_t)value;mk[at+1u]=(uint8_t)(value>>8);}
+static void m_word(size_t at,uint32_t value) {m_op(at,(uint16_t)value);m_op(at+2u,(uint16_t)(value>>16));}
+static void d15_tests(void) {
+    static const struct {uint32_t bytes,call;} programs[]={{6326337u,0x4d72cu},{6290273u,0x4d00cu}};
+    static const uint16_t code_[7]={0x410b,0xe808,0,0,0,0x410b,0xe400};
+    unsigned refusals=0u;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D15==11u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D15)==4u);
+    for(unsigned i=0;i<2u;i++) {
+        const size_t n=programs[i].bytes,call=programs[i].call,s=call-10u,pool=call+0x9cu;
+        struct kui_vmu_native_layout r;uint32_t rx,tx;
+        mk=calloc(n+4u,1u);CHECK(mk);
+        for(unsigned k=0;k<7u;k++) m_op(s+2u*k,code_[k]);
+        const struct {size_t at;unsigned reg;uint32_t value;} loads[3]={{call-6u,1u,UPPER},{call-4u,5u,RX},{call-2u,6u,TX}};
+        for(unsigned k=0;k<3u;k++) {
+            const size_t slot=pool+4u*k,from=(loads[k].at+4u)&~(size_t)3u;
+            m_op(loads[k].at,(uint16_t)(0xd000u|loads[k].reg<<8|((slot-from)/4u)));m_word(slot,loads[k].value);
+        }
+#define M(size_,base_) (memset(&r,0,sizeof(r)),rx=tx=0u,uniform_mk_gold_root(mk,(size_),(base_),UPPER,&r,&rx,&tx))
+        CHECK(M(n,BASE) && rx==RX && tx==TX && r.initializer_call==BASE+call && r.input_array==BASE+pool+4u &&
+            r.index_array==BASE+pool+8u && ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
+        /* Its own size and load address alone. */
+        CHECK(!M(n-1u,BASE) && !M(n+1u,BASE) && !M(programs[i^1u].bytes<n?programs[i^1u].bytes:n-4u,BASE) &&
+            !M(n,BASE+0x20000000u) && !M(n,BASE+4u));
+        /* Every bit of the seven instructions. A load's distance names
+         * another word: refused for the wrapper; for a buffer the address
+         * that word holds comes out, never this one. */
+        for(size_t at=s;at<call+4u;at+=2u) for(unsigned bit=0;bit<16u;bit++) {
+            const uint16_t was=u16(mk+at);m_op(at,(uint16_t)(was^1u<<bit));
+            if(M(n,BASE)) CHECK((at==call-4u || at==call-2u) && bit<8u && (rx!=RX || tx!=TX));else ++refusals;
+            m_op(at,was);
+        }
+        /* The wrapper alone may be called. */
+        m_word(pool,UPPER+4u);CHECK(!M(n,BASE));m_word(pool,UPPER);
+        CHECK(M(n,BASE) && !uniform_push_root(mk,n,BASE,call,UPPER,&r.input_array,&rx,&r.index_array,&tx) &&
+            !uniform_root(mk,n,BASE,call,UPPER,&r.input_array,&rx,&r.index_array,&tx) &&
+            !uniform_hook_root(mk,n,BASE,call,UPPER,&r.input_array,&rx,&r.index_array,&tx));
+#undef M
+        free(mk);
+    }
+    printf("Layout rules: D15's call at its place in either program's size, no other pass's; %u changed bits refused\n",refusals);
+}
+#endif
 /* The pin: a rule asks for its own program's size, load address, driver
  * family and every byte of the SHA-256. */
 static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
@@ -683,6 +732,14 @@ static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
     {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_V1,1182628u,{
         0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
         0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,6326337u,{
+        0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
+        0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a}},
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,6290273u,{
+        0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
+        0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}},
+#endif
 };
 static void b2_pin_tests(void) {
     for(unsigned i=0;i<sizeof(b2_rows)/sizeof(b2_rows[0]);i++) {
@@ -978,6 +1035,9 @@ int main(int argc,char **argv) {
 #if KUI_NATIVE_B2_LAYOUT
     d14_tests();
     d20_tests();
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    d15_tests();
+#endif
     b2_pin_tests();
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS

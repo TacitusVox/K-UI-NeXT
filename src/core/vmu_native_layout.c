@@ -115,10 +115,20 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
         /* 1205-T-8116N-SOUTH-PARK-RALLY */
         {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_V1,1182628u,{
             0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
-            0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}}};
-    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) if(rows[i].rule==rule)
-        return d->family==rows[i].family && d->load_address==0x8c010000u &&
-            d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u);
+            0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+        /* 758 and 759-T-9701N-MORTAL-KOMBAT-GOLD (docs/cdda-mk-gold-study.md) */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,6326337u,{
+            0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
+            0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a}},
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,6290273u,{
+            0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
+            0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}},
+#endif
+    };
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(rows[i].rule==rule && d->family==rows[i].family && d->load_address==0x8c010000u &&
+           d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u)) return true;
     return false;
 }
 #else
@@ -788,6 +798,23 @@ static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t 
     r->input_array=cell;r->index_array=cell+4u;r->initializer_call=base+CALL;
     *rx=UINT32_C(0x8c19d6c0);*tx=UINT32_C(0x8c1a9700);return true;
 }
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* Rule D15 (docs/cdda-mk-gold-study.md): Mortal Kombat Gold (US)'s start-up
+ * calls the upper wrapper at one place, right after a JSR whose delay slot
+ * sets R8 to 8: MOV.L @(d,PC),R1 (the wrapper); MOV.L @(d,PC),R5;
+ * MOV.L @(d,PC),R6; JSR @R1; MOV #0,R4. The place is listed by the program's
+ * size; the SHA-256 that let this pass run leaves no other way in. */
+static bool uniform_mk_gold_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    static const struct witness root[]={{0,0x410b},{2,0xe808},{10,0x410b},{12,0xe400}};
+    const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
+    if(base!=UINT32_C(0x8c010000) || s==SIZE_MAX || !WORDS(p,n,s,root) || !target(p,n,base,s+4u,1u,upper) ||
+       !literal(p,n,base,s+6u,5u,rx) || !literal(p,n,base,s+8u,6u,tx)) return false;
+    r->input_array=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
+    r->index_array=((base+(uint32_t)call+2u)&~3u)+4u*(u16(p+call-2u)&255u);
+    r->initializer_call=base+(uint32_t)call;return true;
+}
+#endif
 #endif
 /* Rule D9's pass: every entry root from offset 12, counted as the other
  * passes count theirs. Returns 0, 1 or 2 (more than one: refused). */
@@ -1013,6 +1040,10 @@ static bool uniform_from_bound(const void *image,size_t n,
        (found=uniform_push_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D20)
         found=uniform_rally_root(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx)?1u:0u;
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D15)
+        found=uniform_mk_gold_root(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx)?1u:0u;
+#endif
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
@@ -1248,6 +1279,13 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D20)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D20;
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_B2) && !variable_found && !uniform_found &&
+       b2_layout_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D15) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D15)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D15;
+#endif
 #endif
 #endif
     if(variable_found==uniform_found) return false;

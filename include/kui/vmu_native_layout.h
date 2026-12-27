@@ -83,8 +83,7 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* Two exact programs with the early server (driver family 2) under a
  * library K-UI has no table for (docs/cdda-hidden-start-study.md):
- * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). Value 11 is
- * left to docs/cdda-b2-seven-games-study.md's D15. */
+ * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D18 14u
 #endif
@@ -105,6 +104,11 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
  * Park Rally (US) alone: two cells that the program fills from its own heap. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D14 10u
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D20 16u
+#endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* D15, Mortal Kombat Gold (US) alone, V1.006 and V1.001
+ * (docs/cdda-mk-gold-study.md): D10's call behind another routine. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D15 11u
 #endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment); round B2's, on its reader's route. */

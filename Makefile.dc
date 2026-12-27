@@ -702,6 +702,27 @@ build/dc/b2-arena.config: force-b2-arena-config
 	@printf 'b2-arena=%s\n' '$(GUI_B2_ARENA)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Mortal Kombat Gold (US, both versions; docs/cdda-mk-gold-study.md): its place
+# in round B1's table and its launch rules, on round B2's. K-UI withdraws them
+# by 0.
+GUI_MK_GOLD ?= $(GUI_B2_ARENA)
+GUI_MK_GOLD_OBJECTS := $(filter-out build/dc/src/core/vmu_native_patch.o,$(GUI_B2_ARENA_OBJECTS))
+ifeq ($(GUI_MK_GOLD),1)
+ifneq ($(GUI_B2_ARENA),1)
+$(error GUI_MK_GOLD=1 needs GUI_B2_ARENA=1)
+endif
+$(GUI_MK_GOLD_OBJECTS): CPPFLAGS += -DKUI_NATIVE_MK_GOLD=1
+else ifneq ($(GUI_MK_GOLD),0)
+$(error GUI_MK_GOLD is 0 or 1)
+endif
+$(GUI_MK_GOLD_OBJECTS): Makefile.dc build/dc/mk-gold.config
+.PHONY: force-mk-gold-config
+force-mk-gold-config:
+build/dc/mk-gold.config: force-mk-gold-config
+	@mkdir -p $(@D)
+	@printf 'mk-gold=%s\n' '$(GUI_MK_GOLD)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.
