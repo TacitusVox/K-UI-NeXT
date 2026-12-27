@@ -2,7 +2,6 @@
 # South Park Rally (Europe): CD music
 
 27 December 2026 (UTC). The owner: "Build South Park Rally". The US disc: [its lock and its accepted run](../../cdda-south-park-lock.md), [its place and rules](../../cdda-b2-build.md).
-**IN PROGRESS, not delivered:** the rebuild of the other readers and of the 24 Windows CE readers, the routes of the other discs and the last exit-rule tests are still running; the lines about them below, their result files and the ZIP are not there yet.
 **Checked on a PC, not run on a console.** Product `T-8112D-50` V1.001, `1ST_READ.BIN` 1,184,772 bytes, CRC-32 `5577BBF5`. The program is the owner's and is not in this repository.
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console].
 
@@ -43,7 +42,7 @@ Reader `f3c4b9c57ef5`: 378,716 bytes, payload 378,652, CRC-32 `E08BCCB2`, `KUI/a
 - **The reader's own replay:** the place, the call at `8C0B5A18` and 60 protected spans outside it ([replay](results/arena-route.txt)).
 - **The rules ask for their own program:** each version's size or SHA-256 with the other's is refused; the exit and layout rule tests pass in all 25 build states ([lines](results/exit-rules.txt)).
 - **Every disc with a reader of its own takes the file it took before** ([lines](results/trial-routes.txt)); only this disc's line is new.
-- **Every other reader keeps its bytes:** (still running) CD music and stand-alone readers ([list](results/other-readers.txt)) and the [24 Windows CE readers](results/windows-ce.txt). The two lines that say DIFFERENT are the first recipe of each
+- **Every other reader keeps its bytes:** the 53 CD music and stand-alone readers ([list](results/other-readers.txt)) and the [24 Windows CE readers](results/windows-ce.txt). The two lines that say DIFFERENT are the first recipe of each
   Guilty Gear X disc, which its fix replaced.
 - The linked reader, memory-fit, TV, VGA, native-witness, refusal-text, arena, game-stack and switch tests ([lines](results/tests.txt)); `check_gui_lines.py --commit 512ec5825ea2` ([K-UI](results/kui.txt)).
 
@@ -61,4 +60,4 @@ to be expected here.
 - The picture: the game's own; whether it is 50 Hz on a TV cable was not looked up, and no 60 Hz row was made.
 - Quitting from the game's own menu may show a page with code 46 or 47, as on the US disc.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-South-Park-Rally-Europe-27DEC2026-1052-CST-512ec5825ea2.zip`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
