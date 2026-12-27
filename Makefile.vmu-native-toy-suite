@@ -111,6 +111,10 @@ TOY_CDDA_WAIT_ALL ?= 0
 # card for it and reads it, inside the window it has; without it each takes a
 # frame of the game's.
 TOY_CDDA_AT_ONCE ?= 0
+# An entry of zero in the title's interrupt table is no handler
+# (docs/evidence/cdda-ggs-gap-study): the stream may take a spare timer whose
+# entry holds zero, and puts the zero back. On Test 104's rule.
+TOY_WIRE_TIMER_ZERO ?= 0
 # The exit rules' record forms (docs/cdda-group-b-exit-study.md, "Round 1's
 # spec"): the stage replays and the worker accepts a record of exit family 12
 # to 17 that K-UI hands them, and the entry publishes which. No rule code:
@@ -1304,6 +1308,17 @@ TOY_WIRE_TICK_FLAG += $(TOY_CDDA_AT_ONCE_FLAGS)
 else ifneq ($(TOY_CDDA_AT_ONCE),0)
 $(error TOY_CDDA_AT_ONCE must be 0 or 1)
 endif
+ifeq ($(TOY_WIRE_TIMER_ZERO),1)
+ifneq ($(TOY_WIRE_WHOSE),1)
+$(error TOY_WIRE_TIMER_ZERO is a case of Test 104's rule: use TOY_WIRE_WHOSE=1)
+endif
+TOY_WIRE_TIMER_ZERO_FLAGS := -DKUI_TOY_WIRE_TIMER_ZERO=1
+NATIVE_FLAGS += $(TOY_WIRE_TIMER_ZERO_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_WIRE_TIMER_ZERO_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_WIRE_TIMER_ZERO_FLAGS)
+else ifneq ($(TOY_WIRE_TIMER_ZERO),0)
+$(error TOY_WIRE_TIMER_ZERO must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_SAVE),1)
 # The stage alone is told, and it alone gains sources: the survey's file
 # format and the read-only lookup of its file. No other part's compilation
@@ -2347,6 +2362,9 @@ endif
 ifeq ($(TOY_CDDA_AT_ONCE),1)
 	@printf '%s\n' 'TOY_CDDA_AT_ONCE=1' >> $@.tmp
 endif
+ifeq ($(TOY_WIRE_TIMER_ZERO),1)
+	@printf '%s\n' 'TOY_WIRE_TIMER_ZERO=1' >> $@.tmp
+endif
 ifeq ($(TOY_PLASMA_E),1)
 	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
 endif
@@ -2621,7 +2639,7 @@ endif
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(TOY_WIRE_TICK_FLAG) tests/test_toy_wire_stream.c \
 	 src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream
-	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS) $(TOY_ROUTE_REBIND_FLAGS) $(TOY_CDDA_WAIT_ALL_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS) $(TOY_ROUTE_REBIND_FLAGS) $(TOY_CDDA_WAIT_ALL_FLAGS) $(TOY_WIRE_TIMER_ZERO_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
 	 tests/test_toy_wire_stream.c src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream-before
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-whose.txt $(BUILD)/test-toy-wire-stream > $(BUILD)/toy-wire-stream-whose.txt
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-before.txt $(BUILD)/test-toy-wire-stream-before > $(BUILD)/toy-wire-stream-before.txt
