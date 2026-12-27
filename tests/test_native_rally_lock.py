@@ -61,7 +61,8 @@ def refusals():
                          'requires the split startup reader'),
                         ((NEEDS[0], *NEEDS[2:], 'TOY_RALLY_LOCK=1'), needs),
                         ((*NEEDS, 'TOY_RALLY_LOCK=1', 'TOY_RALLY_EUROPE=2'), 'TOY_RALLY_EUROPE must be 0 or 1'),
-                        ((*NEEDS, 'TOY_RALLY_EUROPE=1'), 'TOY_RALLY_EUROPE needs TOY_RALLY_LOCK=1')):
+                        ((*NEEDS, 'TOY_RALLY_EUROPE=1'), 'TOY_RALLY_EUROPE needs TOY_RALLY_LOCK=1'),
+                        ((*NEEDS, 'TOY_RALLY_LOCK=1', 'TOY_RALLY_EUROPE=1', 'TOY_TV60=0'), 'TOY_RALLY_EUROPE needs TOY_TV60=1')):
         run = b1.make(*extra)
         require(run.returncode and text in run.stderr, f'{extra}: {run.stderr[-300:]}')
     print('PASS the recipe refuses another value and a reader without round B2\'s rows or the third start-up form, and Europe without the lock')

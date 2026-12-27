@@ -3,6 +3,10 @@
 
 Usage: test_game_tv60.py [GIGA_1ST_READ GIGA_IP MONACO_1ST_READ MONACO_IP]
        test_game_tv60.py --speed-devils [the four above, then SPEED_DEVILS_PAL_1ST_READ SPEED_DEVILS_PAL_IP]
+       test_game_tv60.py --rally-europe [the first four, then SOUTH_PARK_RALLY_PAL_1ST_READ SOUTH_PARK_RALLY_PAL_IP]
+"-" for both files of a game leaves its original out.
+--rally-europe builds the catalog with -DKUI_NATIVE_RALLY_EUROPE=1
+(docs/cdda-south-park-lock.md).
 --speed-devils builds the catalog with -DKUI_NATIVE_SPEED_DEVILS_FIT=1
 (docs/cdda-speed-devils-music-study.md 7.3).
 The originals are the owner's files and are never committed. Each mutant
@@ -27,6 +31,8 @@ MUTANTS = [
 
 SPEED_DEVILS = ("Speed Devils expected value altered", "game_tv60_catalog.inc",
                 "{0x06df7e, 0x6430, 0xe401}", "{0x06df7e, 0x6431, 0xe401}")
+RALLY = ("South Park Rally expected value altered", "game_tv60_catalog.inc",
+         "{0x09ebe0, 0xe002, 0xe001}", "{0x09ebe0, 0xe003, 0xe001}")
 FLAGS = []
 
 def build(include, out):
@@ -45,7 +51,12 @@ def main():
         args = args[1:]
         FLAGS.append("-DKUI_NATIVE_SPEED_DEVILS_FIT=1")
         MUTANTS.append(SPEED_DEVILS)
-    if len(args) not in (0, 6 if speed_devils else 4):
+    rally = args[:1] == ["--rally-europe"]
+    if rally:
+        args = args[1:]
+        FLAGS.append("-DKUI_NATIVE_RALLY_EUROPE=1")
+        MUTANTS.append(RALLY)
+    if len(args) not in (0, 6 if speed_devils or rally else 4):
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "base")
@@ -67,7 +78,7 @@ def main():
             if r.returncode == 0:
                 sys.exit("FAIL: mutant survived: " + name)
             print("mutant failed as required:", name)
-    print("test_game_tv60" + (" --speed-devils" if speed_devils else "") + ": ok" + ("" if args else " (synthetic only)"))
+    print("test_game_tv60" + (" --speed-devils" if speed_devils else " --rally-europe" if rally else "") + ": ok" + ("" if args else " (synthetic only)"))
 
 if __name__ == "__main__":
     main()

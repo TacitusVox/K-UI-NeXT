@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/pal-60hz-tv-catalog.md, check 3: the TV catalog in a linked build.
 
-usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils]
+usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils | --rally-europe]
        test_stage_tv60.py --stage DIR --module KUI [--tools PREFIX]
 
 DIR is a TOY_TV60=1 build, or (docs/startup-fixes-every-reader.md) a folder
@@ -13,7 +13,8 @@ stage's CRC; the stage main reads PCTRA, PDTRA and the region address
 and stores the matched profile; the stage's memory ends below 8CF00000.
 --speed-devils: DIR is a TOY_SPEED_DEVILS_FIT=1 build
 (docs/cdda-speed-devils-music-study.md 7.3): the table also holds Speed Devils
-PAL's row, after the two above.
+PAL's row, after the two above. --rally-europe: the same for a
+TOY_RALLY_EUROPE=1 build and South Park Rally PAL (docs/cdda-south-park-lock.md).
 (tests/test_stage_hook_putback.py --build is run separately.)"""
 import argparse
 import struct
@@ -35,6 +36,10 @@ SPEC = [
 SPEED_DEVILS = [
     ('T17702D 50', 'V1.004', 'E', 3565030, 0x18EB83DA, '_kui_tv60_speed_devils_pal',
      [(0x06DF7E, 0x6430, 0xE401)]),
+]
+RALLY = [
+    ('T-8112D-50', 'V1.001', 'E', 1184772, 0x5577BBF5, '_kui_tv60_south_park_rally_pal',
+     [(0x09EBE0, 0xE002, 0xE001)]),
 ]
 PROFILE = 44  # sizeof(struct kui_game_vga_profile) on SH-4
 
@@ -96,14 +101,17 @@ def main():
     parser.add_argument('--module', type=Path)
     parser.add_argument('--tools', default='sh-elf-')
     parser.add_argument('--speed-devils', action='store_true')
+    parser.add_argument('--rally-europe', action='store_true')
     args = parser.parse_args()
-    spec = SPEC + (SPEED_DEVILS if args.speed_devils else [])
+    spec = SPEC + (SPEED_DEVILS if args.speed_devils else []) + (RALLY if args.rally_europe else [])
     if args.build and not args.stage and not args.module:
         build = args.build
         config = (build / 'toy-suite-config').read_text().split()
         require('TOY_TV60=1' in config, 'not a TOY_TV60=1 build')
         require(('TOY_SPEED_DEVILS_FIT=1' in config) == args.speed_devils,
                 'TOY_SPEED_DEVILS_FIT=1 build without --speed-devils, or --speed-devils without it')
+        require(('TOY_RALLY_EUROPE=1' in config) == args.rally_europe,
+                'TOY_RALLY_EUROPE=1 build without --rally-europe, or --rally-europe without it')
         module = (build / 'retail-toy-test-105.kui').read_bytes()
     elif args.stage and args.module and not args.build:
         build = args.stage

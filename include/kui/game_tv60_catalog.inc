@@ -31,6 +31,18 @@ static const struct kui_game_vga_edit kui_tv60_speed_devils_pal[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+/* South Park Rally PAL: docs/cdda-south-park-lock.md. The game asks for the
+ * cable and the console's standard once (8C0AEBA0): 1 VGA, 2 an NTSC console
+ * on a TV cable, 3 a PAL one. For 2 it shows "cannot play" and stays there.
+ * That answer becomes 1: the game goes on at 60 Hz without its 50/60
+ * question, as with VGA. The display start-up asks for itself and already
+ * takes 60 Hz for an NTSC console (8C0AEA40). */
+static const struct kui_game_vga_edit kui_tv60_south_park_rally_pal[] = {
+    {0x09ebe0, 0xe002, 0xe001},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
         kui_tv60_giga_wing_pal, sizeof(kui_tv60_giga_wing_pal) / sizeof(kui_tv60_giga_wing_pal[0]),
@@ -41,6 +53,11 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
 #if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
     {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
         kui_tv60_speed_devils_pal, sizeof(kui_tv60_speed_devils_pal) / sizeof(kui_tv60_speed_devils_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    {"T-8112D-50", "V1.001", 'E', 1184772u, 0x5577bbf5u,
+        kui_tv60_south_park_rally_pal, sizeof(kui_tv60_south_park_rally_pal) / sizeof(kui_tv60_south_park_rally_pal[0]),
         NULL, 0, NULL, 0},
 #endif
 };
