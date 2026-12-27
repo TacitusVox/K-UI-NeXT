@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "1b6339077629",
-    "source": "1b63390776291fb438fe88ab7adc24d13f0fe408",
+    "build": "d245d546e405",
+    "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip: K-UI 9c99ac4544a2 with one new reader file, 81bc89e6b7a3 (retail-native-cdda-us.kui) for Looney Tunes Space Race (US, T15116N V1.000), which K-UI now starts at its own game program, and Razor Freestyle Scooter (US, T40219N V1.000); docs/evidence/cdda-us-twins-build. No other reader changed. Host verified; console-run and accepted by the owner the same day.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 1b633907 with build ID 1b6339077629 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip: K-UI 1b6339077629 with CD music On by default for the 177 discs it plays on, and the virtual VMU only for the 21 games tested with it; docs/evidence/cdda-default-on, docs/game-defaults.md. No reader changed. Host verified; not run on a console.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at d245d546 with build ID d245d546e405 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -87,14 +87,15 @@
       "Fisheyes Wild (docs/evidence/cdda-fisheyes-wild-build/README.md): the rows 72e71a3b, the recipe cd09ed62, K-UI's route, the reader-inputs record f66f592f.",
       "Speed Devils Online (Europe) (docs/evidence/cdda-speed-devils-online-europe-build/README.md): the direct start 2293a6ef, the race block 8c9ed3eb, the recipe 3e028b33, K-UI's route 2dad4ab4, the reader-inputs record fdcf8065.",
       "Speed Devils Online (US) (docs/evidence/cdda-speed-devils-online-us-build/README.md): the race block 99a2f02c, the recipe 46dd1d7d, K-UI's route 41b493c7, the reader-inputs record 9c99ac45.",
-      "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907."
+      "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907.",
+      "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546."
     ],
-    "check_gui_lines": "Passes at 1b6339077629: every active line is contained; docs/evidence/cdda-us-twins-build/results/kui.txt.",
+    "check_gui_lines": "Passes at d245d546e405: every active line is contained; docs/evidence/cdda-default-on/results/kui.txt.",
     "previous": {
-      "build": "9c99ac4544a2",
-      "source": "9c99ac4544a25cd8687a7a4fb75f2a4898c80479",
+      "build": "1b6339077629",
+      "source": "1b63390776291fb438fe88ab7adc24d13f0fe408",
       "line": "claude/great-darwin-yjmgfi",
-      "history": "27 December 2026 (CST). KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip: K-UI fdcf8065eec0 with one new reader file, 46dd1d7d0211 (retail-native-cdda-sdu.kui) for Speed Devils Online (US, T17718N V1.002); docs/evidence/cdda-speed-devils-online-us-build. No other reader changed. Host verified; console-run and accepted by the owner the same day."
+      "history": "27 December 2026 (CST). KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip: K-UI 9c99ac4544a2 with one new reader file, 81bc89e6b7a3 (retail-native-cdda-us.kui) for Looney Tunes Space Race (US, T15116N V1.000), which K-UI now starts at its own game program, and Razor Freestyle Scooter (US, T40219N V1.000); docs/evidence/cdda-us-twins-build. No other reader changed. Host verified; console-run and accepted by the owner the same day."
     }
   },
   "test_builds": [
