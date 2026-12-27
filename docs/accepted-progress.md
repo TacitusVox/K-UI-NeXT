@@ -3187,5 +3187,6 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - **The B2 file, `ff76b427d4c2` with K-UI `34d0631a92ed`: console-run on 27 December.** Reel Fishing Wild (US) and Virtual-On (US, Japan)
   are accepted; their reports show no dropouts. Keep this file for the three. South Park Rally (US) stopped at its first controller transfer
   ([result](cdda-b2-build.md#console-result-27-december-2026)).
-- **Delivered, not run: `8ad13adec18f` with K-UI `bb1e4616e537`,** file `mk`, for Mortal Kombat Gold (US, V1.006 and V1.001)
-  ([study and build](cdda-mk-gold-study.md)) and South Park Rally (US) with [its fix](cdda-south-park-lock.md).
+- **The file `mk`, `8ad13adec18f` with K-UI `bb1e4616e537`: console-run on 27 December.** South Park Rally (US) is accepted on the owner's
+  word, "worked fine". Mortal Kombat Gold (US, V1.006) plays with music and short dropouts, because the game takes the music's two sound channels.
+  V1.001 did not start: K-UI had too little free memory for its check ([result](cdda-mk-gold-study.md)). Keep this file for the three.

@@ -42,7 +42,15 @@ write, the two constants, the borrowed call, and the controller start-up's call 
 After the start-up's change the pointer is the one the reader now asks for. The gate goes into the real program, and 425 changed
 bits, each alone, are refused. The numbers are in [the build's record](evidence/cdda-mk-gold-build/README.md).
 
+## Console, 27 December 2026: accepted
+
+The owner: "South Park worked fine", on K-UI `bb1e4616e537` and reader `8ad13adec18f`. The [report](evidence/cdda-mk-gold-build/console-2026-12-27/STREAM-slot-071-south-park.txt)
+has about 321 seconds of music and no dry buffer. The game took the music's channels 12 times and gave them back, about 0.7 s each; the owner heard nothing wrong.
+
 ## Not established
+
+(As written before that run.)
+
 
 - Quitting from the game's own menu: the game switches its controllers off there, and a request after that would show a page with code 46 or 47.
 - Anything on a console. This stop came before the first controller transfer, so **nothing after it has ever run** in this game with the

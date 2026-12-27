@@ -126,6 +126,34 @@ The owner sent two pages of V1.006, both from readers without the fix: the RAM-m
 Background loading Off the Standard reader `9209cc9e1e42` (command `11`, reason `7`, PR `8C04C58E`). They repeat the two pages of 26 December.
 The fix acts only with CD music On and Background loading New (X); that launch is still to come.
 
+## Console, 27 December 2026: V1.006 plays, with short dropouts; V1.001 refused by K-UI
+
+The owner, K-UI `bb1e4616e537`, reader `8ad13adec18f`: "One of the Mortal Kombat Gold games worked but audio would cut out occasionally.
+South Park worked fine" ([reports](evidence/cdda-mk-gold-build/console-2026-12-27)).
+
+**V1.006 (Rev 1): the fix works. The dropouts are the game taking the music's two sound channels.** [console]
+
+| In the report | Mortal Kombat Gold | South Park Rally |
+|---|---|---|
+| Music | about 180 s | about 321 s |
+| Music buffer ran dry | 0 | 0 |
+| Channels taken by the game, given back | **14, 12** | 12, 12 |
+| Silence before the music came back, sum | 7.4 s, 0.6 s a time | 8.7 s, 0.7 s a time |
+
+- So this is not Fire Pro's fault (a dry buffer), and that fix would do nothing here.
+- The reader marks the sound driver's channels 62 and 63 as playing, so that the driver passes them by. This game takes them all the same:
+  it must choose its channels itself, as Toy Commander does. [inference]
+- **What would fix it:** find the game's own channel table in both programs and keep the two channels out of it, as
+  [Test 100](cdda-background-test-100.md) did for Toy Commander (7 takes before, 0 after). Not studied for this game, nothing built.
+- South Park Rally has the same takes, and the owner heard nothing wrong. It stays as it is.
+
+**V1.001 (the one without "Rev 1"): K-UI had too little free memory to hold the 6.3 MB program for its check.** Two launches, both ended "preparation
+failed". The report has the program read once but no "executable" lines, which only a program held whole gets; read in
+pieces it can only pass with a reviewed row, and this one has none. [console, code] The room is close to the limit: the same disc was held on
+the same K-UI with the RAM-map reader, and the slightly larger V1.006 with this one. What had used the memory is not known.
+- **To try now:** switch the console off and on and start this disc first, without browsing.
+- **What would fix it:** a reviewed launch record for each of the two programs, as Stunt GP and Expendable have. K-UI only; the reader does not change.
+
 ## Not established
 
 - Anything on a console beyond the stop itself.
