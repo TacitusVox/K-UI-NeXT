@@ -49,7 +49,7 @@ EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload o
 
 class Option(NamedTuple):
     option: str             # of this test
-    switch: str             # =1 in the build's record exactly when the option is given
+    switch: str             # =1 (or the value it names) in the build's record exactly when the option is given
     rows: list              # as in SPEC; a row of a program SPEC holds takes that row's place
     lines: tuple = ()       # further texts in the stage
     extension: int = 0      # bits in the entry's extension word (KUIXRL02, version 1)
@@ -285,6 +285,29 @@ OPTIONS = [
           (0x06424E, 0x4F26, 0x4B00), (0x064250, 0x000B, 0xB300), (0x064252, 0x0009, 0xA080),
           (0x07ADAA, 0x2520, 0x0009), (0x07ADBE, 0x2262, 0x0009)]),
     ], says="Guilty Gear X's row"),
+    # --ggs
+    # Section 6 of the same file: its sample disc. The switch is the same one, at 2.
+    Option('--ggs', 'TOY_GGX=2', [
+        ('6107937', 'V1.001', 'J', 1419392, 0x3D6E0E02, '_kui_memory_fit_guilty_gear_x_sample_jp',
+         [(0x000310, 0xC000, 0xE000), (0x000312, 0x0CF9, 0x0CFB), (0x05CE0A, 0x60D3, 0xDE32),
+          (0x05CE0C, 0x0009, 0x60D3), (0x05CE0E, 0x8817, 0x8817), (0x05CE10, 0x8B02, 0x8907),
+          (0x05CE12, 0xDE30, 0xDE31), (0x05CE14, 0xA00A, 0x881B), (0x05CE16, 0x0009, 0x8B04),
+          (0x05CE18, 0xD42F, 0xDE32), (0x05CE1A, 0x60D3, 0x50E2), (0x05CE1C, 0x0009, 0x2008),
+          (0x05CE1E, 0x8818, 0x8B19), (0x05CE20, 0x8B01, 0x7E20), (0x05CE22, 0xA003, 0x64D3),
+          (0x05CE24, 0x6E43, 0x4408), (0x05CE26, 0x881B, 0x34FC), (0x05CE28, 0x8B00, 0x65E3),
+          (0x05CE2A, 0x6E43, 0xD22C), (0x05CE2C, 0x64D3, 0x420B), (0x05CE2E, 0x63F3, 0x6442),
+          (0x05CE30, 0xD22A, 0xD32B), (0x05CE32, 0x4408, 0xE507), (0x05CE34, 0x65E3, 0x430B),
+          (0x05CE36, 0x343C, 0x64E3), (0x05CE38, 0x420B, 0x60D3), (0x05CE3A, 0x6442, 0x881B),
+          (0x05CE3C, 0xD328, 0x8B0A), (0x05CE3E, 0xE507, 0xD429), (0x05CE40, 0x430B, 0xE517),
+          (0x05CE42, 0x64E3, 0xD302), (0x05CE44, 0x2008, 0x430B), (0x05CE46, 0x8D05, 0x4528),
+          (0x05CE48, 0x6403, 0xA004), (0x05CE4A, 0x6543, 0x0009), (0x05CE4C, 0xD326, 0x4BCC),
+          (0x05CE4E, 0xD425, 0x8C02), (0x05CE50, 0x430B, 0x0009), (0x05CE52, 0x0009, 0x0009),
+          (0x05CEE4, 0x2A58, 0x0000), (0x05CEE6, 0x8C09, 0x0C19), (0x05D402, 0x2008, 0xD302),
+          (0x05D404, 0x8D05, 0xD402), (0x05D406, 0x6403, 0xD503), (0x05D408, 0x6543, 0x432B),
+          (0x05D40A, 0xD225, 0x4F26), (0x05D40C, 0xD423, 0xFF30), (0x05D40E, 0x422B, 0x8C07),
+          (0x05D410, 0x4F26, 0x3E02), (0x05D412, 0x4F26, 0x4B00), (0x05D414, 0x000B, 0xB300),
+          (0x05D416, 0x0009, 0xA080), (0x06AA0A, 0x2520, 0x0009), (0x06AA1E, 0x2262, 0x0009)]),
+    ], says="the row of Guilty Gear X's sample disc"),
     # Reader W, docs/cdda-hidden-start-study.md 7.3: Seventh Cross Evolution (U).
     Option('--seventh-cross', 'TOY_SEVENTH_CROSS_FIT', [
         ('T41301N', 'V1.000', 'U', 1709892, 0x84379C0C, '_kui_memory_fit_seventh_cross_us',
@@ -408,8 +431,9 @@ def main():
     config = (build / 'toy-suite-config').read_text().split()
     require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
     for o in OPTIONS:
-        require((o.switch + '=1' in config) == (o in chosen),
-                f'{o.switch}=1 build without {o.option}, or {o.option} without it')
+        switch = o.switch if '=' in o.switch else o.switch + '=1'
+        require((switch in config) == (o in chosen),
+                f'{switch} build without {o.option}, or {o.option} without it')
     spec = chosen_rows(chosen)
     module = (build / 'retail-toy-test-105.kui').read_bytes()
     elf = build / 'stage.elf'

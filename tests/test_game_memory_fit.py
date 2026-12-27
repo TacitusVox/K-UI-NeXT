@@ -55,6 +55,8 @@ OPTIONS = {
     "--mk-channels": "KUI_NATIVE_MK_CHANNELS",
     # reader ggx, docs/cdda-unknown-sound-driver-study.md 5.2
     "--ggx": "KUI_NATIVE_GGX_FIT",
+    # reader ggs, section 6 of the same file
+    "--ggs": "KUI_NATIVE_GGS_FIT",
     # reader W, docs/cdda-hidden-start-study.md 7.3
     "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
