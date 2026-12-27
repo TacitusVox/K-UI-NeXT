@@ -9,8 +9,8 @@ delivery, no source changed, and nothing ran on a console.
 showed one picture that has no room, so option E went in, in a reader file
 of its own. It is console-run and accepted the same day
 ([result](evidence/cdda-speed-devils-online-europe-build/README.md#the-console-round-27-december-2026)).
-The US disc has the same change in a file of its own, not run on a console
-yet ([record](evidence/cdda-speed-devils-online-us-build/README.md)).
+The US disc has the same change in a file of its own, accepted too
+([result](evidence/cdda-speed-devils-online-us-build/README.md#the-console-round-27-december-2026)).
 
 Tags: [program] read in the owner's program; [code] read in this
 repository at `d6d839b8`; [host] a host run

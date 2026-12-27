@@ -1,0 +1,41 @@
+model: emu.c sha256 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63, emu_l1.c sha256 36ab9bd528e02f0467093386226ec755a8534d038520aaf75a5aed8b7680476f
+SPACERACE.BIN sha256 c2d6f81fd816f621eccada7a99a8b3a3f78c4f41087620faeda9545ddbc42465
+each run: 100,000,000 steps after the first break
+
+== No reader (no lease), the program as it is
+  8c079154 step 939601 r0 600000f0 r5 8c241180: 
+  8c078d72 step 939699 r0 8c248980 r5 0006dbb5: 
+  8c0ce5dc step 939703 r0 8c0ce5dc r5 00db7680: 
+  8c07924c step 7787826 r0 8c07924c r5 0000000f: 
+  8c079370 step 56071488 r0 8c079370 r5 003e6660: 
+  pool release  8c2411a0 from 8c09f622 -> -
+  pool allocate 00db7680 from 8c078d72 -> 8c248980
+  pool calls logged: 2; run ended: step limit at pc 8c107a6c after 100939602 steps
+
+== The lease, the program as it is (as K-UI would start it today)
+  lease: placeholder at 8c2881c0, lease at 8c2411a0, placeholder released
+  8c079154 step 939760 r0 600000f0 r5 8c241180: 
+  8c078d72 step 939855 r0 00000000 r5 0006dbb5: 
+  8c0ce5dc step 939859 r0 8c0ce5dc r5 00db7680: 
+  pool release  8c2411a0 from 8c09f622 -> -
+  pool allocate 00d77e40 from 8c079154 -> 8c2881c0
+  pool allocate 00047000 from 8c079154 -> 8c2411a0
+  pool release  8c2881c0 from 8c079154 -> -
+  pool allocate 00db7680 from 8c078d72 -> 00000000
+  pool calls logged: 5; run ended: step limit at pc 8c0ce6a4 after 100939760 steps
+
+== The lease and L1 (8800 -> 17c0, ffff -> fffb)
+  model edit: file 068dd4 = 17c0
+  model edit: file 068dd6 = fffb
+  lease: placeholder at 8c2881c0, lease at 8c2411a0, placeholder released
+  8c079154 step 939760 r0 600000f0 r5 8c241180: 
+  8c078d72 step 939858 r0 8c28f9c0 r5 0006b833: 
+  8c0ce5dc step 939862 r0 8c0ce5dc r5 00d70640: 
+  8c07924c step 7787985 r0 8c07924c r5 0000000f: 
+  8c079370 step 56071647 r0 8c079370 r5 003e6660: 
+  pool release  8c2411a0 from 8c09f622 -> -
+  pool allocate 00d77e40 from 8c079154 -> 8c2881c0
+  pool allocate 00047000 from 8c079154 -> 8c2411a0
+  pool release  8c2881c0 from 8c079154 -> -
+  pool allocate 00d70640 from 8c078d72 -> 8c28f9c0
+  pool calls logged: 5; run ended: step limit at pc 8c107a6c after 100939761 steps
