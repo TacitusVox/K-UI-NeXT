@@ -40,7 +40,9 @@ The reader is built with `bash ../cdda-mk-gold-build/build.sh mk-channels DIR`, 
 - **The controller buffers, the linked stage, the places:** as in the last round ([buffers](results/bind.txt), [linked](results/linked.txt)).
 - **All discs with a reader of their own** get the right file, unaltered, and refuse a wrong or missing one. Against the last round only this file's
   build changed ([routes](results/trial-routes.txt)).
-@TESTS@
+- **The exit-rule tests** in all 25 build states pass. **The Python tests:** 1,855 ran, 139 of them skipped, no failure.
+- `make test-game-vga`, the K-UI link test, `--verify-gui` and `check_gui_lines.py` pass; the K-UI contains main `b499e244323b`
+  ([K-UI](results/kui.txt)).
 
 ## The independent read
 
