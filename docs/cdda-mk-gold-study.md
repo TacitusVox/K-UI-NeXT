@@ -3,7 +3,7 @@
 
 Study of 27 December 2026. **Built the same day and checked on a PC; not run on a console** ([the build](#as-built),
 [its record](evidence/cdda-mk-gold-build/README.md)).
-The programs of both US versions were read; the European one is not on this machine.
+The programs of both US versions were read. **The European one came later the same day and has [its own reader](evidence/cdda-mk-gold-europe-build/README.md)**, not run on a console yet.
 Tools and results: [the evidence](evidence/cdda-mk-gold-study/README.md).
 
 ## In short
@@ -21,7 +21,7 @@ Tools and results: [the evidence](evidence/cdda-mk-gold-study/README.md).
 |---|---|---|
 | US V1.006 ("Rev 1"), the one that stopped on 26 December | T-9701N, 6,326,337 bytes, `8FFA4F89` | yes |
 | US V1.001 | T-9701N, 6,290,273 bytes, `556A02EF` | yes |
-| Europe | T9701D, 6,327,873 bytes, `5E5E3C93` | **no: its rows need the file** |
+| Europe | T9701D, 6,327,873 bytes, `5E5E3C93` | yes, since 27 December: [its build](evidence/cdda-mk-gold-europe-build/README.md) |
 
 ## The read that is refused
 
@@ -103,7 +103,7 @@ characters, and a movie left to run. V1.001 only if the owner has that disc on t
 | Fights start late | The banks load slower than the model |
 
 **Odds that it plays with music** [estimate]: 0.65. The two versions stand or fall together.
-**Europe:** the same work, once its `1ST_READ.BIN` is here. Its launch addresses equal V1.006's; its rows are not written.
+**Europe:** [done](evidence/cdda-mk-gold-europe-build/README.md). Its code lies where V1.006's does; one address in its rows differs.
 **Model and effort:** Opus, high, for the build and the independent read; medium for the package and the records. No Fable, ultracode off.
 
 ## As built

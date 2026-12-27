@@ -3195,3 +3195,5 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - **The file `ggx`, `264290f1b7ce` with K-UI `c720c8237f47`: console-run on 27 December and accepted.** Guilty Gear X (Japan) plays with music in
   its fights: no start again, no dry buffer, no read error ([result](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)).
   It takes the place of `a0cc89187fe1`; keep it for this disc.
+- **The file `ggs`, `ed9fb52cc180` with K-UI `486945561b22`: console-run on 27 December.** The sample disc of Guilty Gear X (Japan) starts and plays with music, with nine
+  short gaps in 205 s; the full game's file has none ([result](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). Not accepted yet: the owner decides. `c7ca9d80b2e7` stops at the start.
