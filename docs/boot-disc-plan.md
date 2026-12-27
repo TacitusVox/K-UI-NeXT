@@ -942,6 +942,72 @@ findings; none was in the hand-over's design.
   does: `sci2_sh4_tx_finish` is linked through `sci2_sh4_close()`. Not touched.
 
 
+### 2.19 Step 2 as built (27 December 2026)
+
+The record of the build, its checks and the visit 2 ZIP is
+[docs/evidence/boot-disc-v5-visit-2](evidence/boot-disc-v5-visit-2/README.md). Everything below is
+**(PC)** or **(code)**; nothing of it has run on a console.
+
+**Your answers since step 1 (owner), and how they are built in.**
+
+| Answer | Built in as |
+|---|---|
+| "Four new pictures" (27 December) | Lighthouse, Coast Road, Red Umbrella, Night Desk in place of version 4's three; each start picks one, all with the same chance |
+| "Yeah do that for the boot disc" (26 December) | a stick push moves in one direction only, by K-UI's own rule |
+
+**Where the build differs from the sections above.**
+
+- 2.3: the origin record has version 2, with the words `pack` and `target`. Visit 1's programs have
+  version 1 and are not taken for programs that know a folder.
+- 2.5: the finer drive rule ("no data command yet: the card is unaffected") is **not** built.
+  The fault has never been seen, and the rule would have to reach four more places. Version 4's
+  rule stays: the page "Power off".
+- 2.9: newer ZIPs carry only the files a round changes, so the pack tool takes several ZIPs, each
+  with its SHA-256; a later one goes over an earlier one.
+- 2.9: Card tools is taken from the card first and from the disc's folder when the card has none that
+  fits. "Check this disc" on a disc without a folder needs the card's.
+- 2.9: when a long read fails, the file's own sectors are read by themselves, and only then the second
+  copy.
+- 2.9: Compare and Check save no report: they promise to write nothing. Put, Repair, Replace and Spoil
+  save one. "Save the log" is in the Card tools menu.
+- 2.9: every run copies into a work folder that did not exist before (`from-disc`, else `from-disc-2`
+  and so on) and takes it back when it ends before the first file moves. One that a power cut left is
+  never written to again and never deleted (finding 1 below).
+- 2.9: an install is refused on another card than the one compared: the first sector of the card's
+  volume, which holds its serial number, must be the same.
+- 2.4: "Card tools" takes the card's, else the disc's. When the disc has no folder, the page names the
+  card's fault.
+- 2.10: one more row, "Folder: test file".
+
+**A limit found here.** On exFAT, a power cut in the last seconds of an install can fall into the
+middle of a folder entry that lies across two sectors: 4 of 232 cuts in the test. K-UI is whole
+then, but FatFs reads nothing behind that entry, and the second run asks for a check of the card on
+a computer. On FAT32 it did not happen.
+
+**The independent read** (one fresh reader, read-only, before the build): eight findings, all fixed.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | a power cut in the middle of a rename can leave a file of `from-disc` and one of K-UI at the same place on the card; a later install wrote over it, and K-UI was damaged (36 cuts on the PC) | a new work folder per run; the test installs again after every such cut |
+| 2 | on the serial adapter and IDE, a compare of one card could be carried out on another | the card's first sector is compared |
+| 3 | "Card tools" did not fall back to the disc, though the page says so | it does |
+| 4 | on an ext4 card each opening of "K-UI on this disc" kept up to 4 MB of memory | freed |
+| 5 | after a failed install the page drew a file name out of freed memory | not drawn |
+| 6 | B while the card starts gave "the card did not answer" | "Stopped" |
+| 7 | after a compare, Try again did not take a new card | it does; after a write the page says why not |
+| 8 | Try again after X did not try the spare again | it does |
+
+**Found while building a disc on the PC.** No version 5 disc could be built: the shared check in
+`tools/boot_disc.py` looks for the only volume descriptor, and the new programs and K-UI contain the
+same bytes. `tools/rebuild_boot_v3.py` now finds the track before the first program copy. A disc
+image with the visit's small folder was then built and read back with the console's code. No image was
+sent.
+
+**Not measured, not checked.** Nothing of step 2 has run on a console. Not known: how long an install
+of a whole K-UI folder takes, how fast a CD-R gives it, the serial adapter and ext4 on a real card. The wiring in
+`main.c` (findings 3 to 6 and 8) is not run by a PC test; it was read again after the change.
+
+
 ## Visit 1: what came back, 27 December 2026
 
 Program `dd67953ed0af`, card with K-UI `34d0631a92ed`, console run by the owner on 26 December, 20:22 to 20:26. The saved log
