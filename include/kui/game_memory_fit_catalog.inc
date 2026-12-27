@@ -585,12 +585,12 @@ static const struct kui_game_vga_edit kui_memory_fit_guilty_gear_x_jp[] = {
 
 #if defined(KUI_NATIVE_GGS_FIT) && KUI_NATIVE_GGS_FIT
 /* Its sample disc (6107937) with CD music On, in that disc's own reader
- * (section 6): the picture buffer starts at 0CFBE000; of the three menu tunes
+ * (section 6): the picture buffer starts at 0CFBF000; of the three menu tunes
  * only 27, the one that reached above the reader's place, goes through the
  * game's own empty memory; the sound start's end and the timer routine are the
- * full game's changes. Written by docs/evidence/cdda-ggs-build/ggs_edits.py. */
+ * full game's changes. Written by docs/evidence/cdda-ggs-guard-build/ggs_edits.py. */
 static const struct kui_game_vga_edit kui_memory_fit_guilty_gear_x_sample_jp[] = {
-    {0x000310, 0xc000, 0xe000}, {0x000312, 0x0cf9, 0x0cfb}, {0x05ce0a, 0x60d3, 0xde32}, {0x05ce0c, 0x0009, 0x60d3},
+    {0x000310, 0xc000, 0xf000}, {0x000312, 0x0cf9, 0x0cfb}, {0x05ce0a, 0x60d3, 0xde32}, {0x05ce0c, 0x0009, 0x60d3},
     {0x05ce0e, 0x8817, 0x8817}, {0x05ce10, 0x8b02, 0x8907}, {0x05ce12, 0xde30, 0xde31}, {0x05ce14, 0xa00a, 0x881b},
     {0x05ce16, 0x0009, 0x8b04}, {0x05ce18, 0xd42f, 0xde32}, {0x05ce1a, 0x60d3, 0x50e2}, {0x05ce1c, 0x0009, 0x2008},
     {0x05ce1e, 0x8818, 0x8b19}, {0x05ce20, 0x8b01, 0x7e20}, {0x05ce22, 0xa003, 0x64d3}, {0x05ce24, 0x6e43, 0x4408},

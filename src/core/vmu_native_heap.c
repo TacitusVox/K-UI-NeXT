@@ -1030,11 +1030,13 @@ static const struct fixed_plan b1_arena_plans[]={
 #endif
 #if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
     /* Its sample disc, Japan 6107937 V1.001 (section 6): the same pool, and a
-     * place 0x5000 higher, where the menu tune that stays ends. */
+     * place 0x6000 higher. The menu tune that stays ends at 0CF77000, and the
+     * resident refuses a read that touches the 32 bytes under the lease
+     * (native_resident_lease), so the lease cannot start right there. */
     {1419392u,{0xb9,0x12,0x6b,0x5f,0x9a,0x6e,0x90,0x6b,0x11,0xeb,0x1c,0x2e,0x64,0x4d,0x43,0x6c,
               0x5b,0x44,0xc3,0x23,0x00,0x7b,0x75,0x8e,0x06,0x71,0x12,0x26,0x4b,0x8f,0xbb,0x70},
      UINT32_C(0x8c01014a),UINT32_C(0x8c01014c),UINT32_C(0x8c0101ac),UINT32_C(0x8c0b1850),
-     UINT32_C(0x8cf77000),UINT32_C(0x00047000)},
+     UINT32_C(0x8cf78000),UINT32_C(0x00047000)},
 #endif
 #ifdef KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN
     KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN,

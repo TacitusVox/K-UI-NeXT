@@ -67,7 +67,7 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
 #endif
 #if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
     /* Section 6 of the same file. */
-    {"525",1419392u,0x8c01014au,0x8c0101acu,0x8c0b1850u,0x8cf77000u,true},
+    {"525",1419392u,0x8c01014au,0x8c0101acu,0x8c0b1850u,0x8cf78000u,true},
 #endif
 };
 #define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))
