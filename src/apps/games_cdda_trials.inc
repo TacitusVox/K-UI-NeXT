@@ -110,6 +110,13 @@ static const struct cdda_trial_reader trial_mk={
 static const struct cdda_trial_reader trial_mke={
     "0:/KUI/apps/games/retail-native-cdda-mke.kui","174f6ed7ddbc",378884u,0x29715ca2u};
 #endif
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+/* South Park Rally (Europe) (docs/cdda-south-park-lock.md): the US disc's
+ * reader with this disc's rows, in a file of its own, so that the accepted
+ * file keeps its bytes. GUI_RALLY_LOCK=0 withdraws it too. */
+static const struct cdda_trial_reader trial_spe={
+    "0:/KUI/apps/games/retail-native-cdda-spe.kui","f3c4b9c57ef5",378652u,0xe08bccb2u};
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
 /* Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5): the
  * standard reader with SCI3 and runs, round B1's table, and the game's six
@@ -414,6 +421,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T-8116N","V1.001","U",1182628u,0x0de05eefu,
             {0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
              0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77},&trial_mk},
+#endif
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+        /* South Park Rally, Europe */
+        {"T-8112D-50","V1.001","E",1184772u,0x5577bbf5u,
+            {0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+             0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e},&trial_spe},
 #endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
         /* Guilty Gear X, Japan */

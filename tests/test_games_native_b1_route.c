@@ -49,7 +49,15 @@ static void selector(void) {
         CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="9f98ffd68fd3"}));
         CHECK(!find(four[i][0],"V9.999",four[i][2]) && !find(four[i][0],four[i][1],"E") && !find("T-0",four[i][1],four[i][2]));
     }
-    CHECK(!find("T-8112D-50","V1.001","E"));
+#endif
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    /* South Park Rally's European disc has a reader of its own. */
+    {
+        const struct cdda_trial *t=find("T-8112D-50","V1.001","E");CHECK(t && t->reader==&trial_spe);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="dfd2c53fd015"}));
+        CHECK(!find("T-8112D-50","V1.000","E") && !find("T-8112D-50","V1.001","U") && !find("T-8112D","V1.001","E") &&
+            !find("T-8116N","V1.001","E"));
+    }
 #endif
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
     /* Mortal Kombat Gold's European disc has a reader of its own. */
@@ -118,7 +126,7 @@ static void programs(uint32_t published,int count,char **paths) {
         /* Round B2's two controller rules (D14, D20) and Mortal Kombat Gold's
          * (D15) leave no stored record: those launches run the whole check
          * again. */
-        const bool kept=n!=1819524 && n!=1182628 && n!=6326337 && n!=6290273 && n!=6327873;
+        const bool kept=n!=1819524 && n!=1182628 && n!=1184772 && n!=6326337 && n!=6290273 && n!=6327873;
         /* Mortal Kombat Gold's three programs have a reviewed record in K-UI
          * (games_native_large_rows.inc): no launch builds one. */
         const bool reviewed=n==6326337 || n==6290273 || n==6327873;
