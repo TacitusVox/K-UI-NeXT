@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Mortal Kombat Gold: the rows that make it read a sound bank one sector at a time, and their test.
 
-usage: B2_CORPUS=DIR python3 mk_rows.py rows | test
+usage: B2_CORPUS=DIR python3 mk_rows.py rows | test | channels
 
 The form, the assembler and the checks are those of ../cdda-sound-memory-games-study
 (read_rows.py, read_test.py); this file only names two more programs. The routine is
@@ -43,6 +43,25 @@ read_test.HELPERS.update({
     "759-T-9701N-MORTAL-KOMBAT-GOLD": {0x8C177068: "divf", 0x8C16E97C: "print", 0x8C1739E8: "fill"},
 })
 
+# The reader's music is on sound channels 62 and 63 (../cdda-mk-gold-channels). V1.006 plays each sound on the next
+# channel, 0 to 63 and round again: the two places where it wraps, cmp/eq #64,r0 to cmp/eq #62,r0. V1.001 asks the
+# sound library for the first free one: the limit of that search, mov r13,r0 (64) to mov #62,r0.
+CHANNELS = {
+    "758-T-9701N-MORTAL-KOMBAT-GOLD": [(0x8C0606D4, 0x8840, 0x883E), (0x8C060858, 0x8840, 0x883E)],
+    "759-T-9701N-MORTAL-KOMBAT-GOLD": [(0x8C172F9E, 0x60D3, 0xE03E)],
+}
+
+
+def channels(ident):
+    return [(address - read_rows.BASE, old, new) for address, old, new in CHANNELS[ident]]
+
+
 if __name__ == "__main__":
     what = sys.argv.pop(1)
+    if what == "channels":
+        for name in CHANNELS:
+            _, program = read_rows.program(name)
+            read_rows.patched(program, channels(name))  # stops where an old halfword is not there
+            print(name, " ".join(f"{{0x{o:06x}, 0x{a:04x}, 0x{b:04x}}}" for o, a, b in channels(name)))
+        sys.exit()
     (read_rows if what == "rows" else read_test).main()

@@ -1,0 +1,33 @@
+# reader mk-channels dfd2c53fd015, linked, and the games' tests on the real programs:
+PASS the four places: clear of their programs, of the start-up window and of the top of RAM
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without the B1 table
+PASS the linked stage has the four rows; the resident parts have none
+PASS the stage's memory ends at 8CED8A88, below the places above the start-up window
+PASS the two places: clear of their programs and of the start-up window; each program has its own row
+PASS TOY_MK_GOLD=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS TOY_MK_CHANNELS=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without the B1 table, the rows or their own size
+PASS the linked stage has the two rows; the resident parts have none
+PASS memory-fit catalog linked: 5 entries, 71 edits, both line texts, handoff order, identify loads, stage end 8CED8A88, Mortal Kombat Gold's rows, its sounds off the music's channels, each row applied with its own size
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without round B2's rows or the third start-up form
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+kui, authored:
+PASS the row's roles in an authored image: the family, the two call sites; 215 changes, each alone, refused
+kui, build:
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+kui, replay:
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5298, 60 protected spans outside it, lease 47000
+  141 checks
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+stage, authored:
+PASS the row's roles in an authored image: the family, the two call sites; 215 changes, each alone, refused
+stage, replay:
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5298, 60 protected spans outside it, lease 47000
+  141 checks
+stage, gate:
+  the lock at 8C012124 holds AC012128 after the start-up, as the reader now asks; its gate goes into the literal at 8C01C420
+PASS the lock gate goes into the real program; 425 changes, each alone, refused
+PASS the linked stage has the row; the resident parts have none

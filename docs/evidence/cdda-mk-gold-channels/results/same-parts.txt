@@ -1,0 +1,9 @@
+# The new reader against 8ad13adec18f, the one the console ran, both built under one label from one tree, part by part (bytes,
+# SHA-256's first 16 digits). Everything beside the game is the same; the start-up part (stage) has 24 bytes more: the three rows.
+native-worker        55584 b53968df64696d00     55584 b53968df64696d00  same
+native-ra-aux        30752 902423fd7cbe7aec     30752 902423fd7cbe7aec  same
+resident-sci         14304 3de6ac9514839e6c     14304 3de6ac9514839e6c  same
+resident-legacy      15124 f6f9be26d6440e6f     15124 f6f9be26d6440e6f  same
+worker                5316 0c414932a0978f3a      5316 0c414932a0978f3a  same
+vmu-sd-profile        4096 147eb84a549e91b8      4096 147eb84a549e91b8  same
+stage               370268 0d8248f18414df85    370292 e1a9c20f08200a9f  differs

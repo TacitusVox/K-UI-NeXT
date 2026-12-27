@@ -154,6 +154,34 @@ the same K-UI with the RAM-map reader, and the slightly larger V1.006 with this 
 - **To try now:** switch the console off and on and start this disc first, without browsing.
 - **What would fix it:** a reviewed launch record for each of the two programs, as Stunt GP and Expendable have. K-UI only; the reader does not change.
 
+## The fix of 27 December 2026: built, host-checked, not run on a console
+
+Reader `dfd2c53fd015`, K-UI `5ea69e1572cb` ([build](evidence/cdda-mk-gold-channels/README.md)). Both causes above have their fix.
+
+**1. The game keeps off the music's two channels.** [code; run on the game's own routines]
+
+| | How it picks a channel | Change |
+|---|---|---|
+| V1.006 | Each sound takes the next one, 0 to 63 and round again | The round ends at 61: `8840` to `883E` at `8C0606D4` and `8C060858` |
+| V1.001 | Each sound takes the first free one | The search ends at 61: `60D3` to `E03E` at `8C172F9E` |
+
+- 1,300 plays through each program's own routines: V1.006 took the two channels 34 times before, never after. V1.001 took them only with 62 sounds
+  playing at once, and never after ([run](evidence/cdda-mk-gold-channels/results/channels.txt)).
+- The cost: 62 sounds at once instead of 64.
+- The movies have a sound driver of their own, which passes marked channels by. They are unchanged.
+
+**2. K-UI knows both programs.** Each has a reviewed launch record, as Stunt GP and Expendable have, of a new kind for a game without a memory
+allocator. K-UI reads the program in pieces of 33 KB and compares its size, CRC-32 and SHA-256; it needs no 6.3 MB of free memory, and no
+longer works through the whole program at each launch. The reader still checks the record on its own copy of the program.
+
+| Result | Meaning |
+|---|---|
+| No dropouts, `TK` 0 in the report | Fixed |
+| A break only around a movie, `TK` a few | Fixed as far as this goes. The game's library closes all 64 channels when it shuts its sound down (`8C1727AA`; V1.001: `8C171688`); the edits do not touch that |
+| Dropouts in fights with `TK` above 0 | Something else in the game takes the channels: another route than the two play routines |
+| Dropouts with `TK` 0 | Another cause; the report's other counters say which |
+| V1.001 refused again | Not the memory for the program; the page and `launch-timing.txt` say what |
+
 ## Not established
 
 - Anything on a console beyond the stop itself.
