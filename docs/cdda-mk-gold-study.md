@@ -120,6 +120,12 @@ characters, and a movie left to run. V1.001 only if the owner has that disc on t
 - **Known and left:** V1.006 would drop the last piece of a sound bank whose size is not a multiple of 4, and quitting from the game's own menu may end
   in a page with code 46 or 47 ([the independent read](evidence/cdda-mk-gold-build/README.md#the-independent-read)).
 
+## Console, 27 December 2026: not the fix yet
+
+The owner sent two pages of V1.006, both from readers without the fix: the RAM-map reader `51494846b661` (GD STOP), and with CD music and
+Background loading Off the Standard reader `9209cc9e1e42` (command `11`, reason `7`, PR `8C04C58E`). They repeat the two pages of 26 December.
+The fix acts only with CD music On and Background loading New (X); that launch is still to come.
+
 ## Not established
 
 - Anything on a console beyond the stop itself.
