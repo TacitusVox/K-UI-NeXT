@@ -5,19 +5,20 @@
 include Makefile.dc
 .DEFAULT_GOAL := boot5
 .PHONY: boot5 boot5-disc boot5-tools boot5-test
-# 3: the three pictures of version 4, one chosen at each start. 1: one picture.
-BOOT_PICTURES ?= 3
-ifeq ($(filter 1 3,$(BOOT_PICTURES)),)
-$(error BOOT_PICTURES must be 1 or 3)
+# 4: the owner's four pictures, one chosen at each start. 1: one picture.
+BOOT_PICTURES ?= 4
+ifeq ($(filter 1 4,$(BOOT_PICTURES)),)
+$(error BOOT_PICTURES must be 1 or 4)
 endif
-boot5_art := $(addprefix build/boot5/v4/,LastTrain.inc Afterglow.inc NightShift.inc)
-build/boot5/v4/%.inc: resources/branding/boot-v4/%.png tools/build_boot_v4.py tools/build_splash.py
+boot5_art := $(addprefix build/boot5/v5/,Lighthouse.inc CoastRoad.inc RedUmbrella.inc NightDesk.inc)
+build/boot5/v5/%.inc: resources/branding/boot-v5/%.png tools/build_boot_v4.py tools/build_splash.py
 	python3 -B tools/build_boot_v4.py $* $@
 boot5: boot5-disc boot5-tools
 # On the PC: the loader on FAT32 and exFAT images, the screens and their pictures.
 boot5-test: $(boot5_art) build/boot_splash_art.inc
 	sh tests/run_boot5_load.sh
 	sh tests/run_boot5_ui.sh
+	sh tests/run_boot_v4.sh 5
 # Shared pictures are made before the two sub-makes start.
 boot5-disc boot5-tools: $(boot5_art) build/boot_splash_art.inc
 	$(MAKE) -f config/boot5.mk BOOT5_VARIANT=$(@:boot5-%=%)5 boot5-image
@@ -58,8 +59,8 @@ $(boot5_dir)/src/core/data.o: private boot5_flags += -DKUI_GUI_FAST_CRC32=1
 $(boot5_dir)/src/dreamcast/ata_bus.o: private boot5_flags += -DKUI_ON_CONSOLE=1
 $(boot5_dir)/src/core/ext4_boot.o: private boot5_flags += $(LWEXT4_CPPFLAGS)
 $(boot5_dir)/third_party/lwext4/src/%.o: private boot5_flags += $(LWEXT4_CPPFLAGS)
-ifeq ($(BOOT_PICTURES),3)
-$(boot5_dir)/src/apps/boot_splash.o: private boot5_flags += -DKUI_BOOT_V4=1
+ifeq ($(BOOT_PICTURES),4)
+$(boot5_dir)/src/apps/boot_splash.o: private boot5_flags += -DKUI_BOOT_V5=1
 $(boot5_dir)/src/apps/boot_splash.o: $(boot5_art)
 else
 $(boot5_dir)/src/apps/boot_splash.o: build/boot_splash_art.inc

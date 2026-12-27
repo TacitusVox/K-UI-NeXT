@@ -2,7 +2,7 @@
 /* The screens of boot disc 5 (src/bootdisc/ui.c, draw.c): what the buttons
  * do, how the log is broken into rows, where pixels may change, and every
  * page written out as a picture (PPM) into the folder given.
- * Usage: test_boot5_ui <scene 0..2> <folder> */
+ * Usage: test_boot5_ui <scene 0..3> <folder> */
 #include "../src/bootdisc/ui.h"
 #include "kui/shell_font.h"
 #include "kui/splash.h"
@@ -17,7 +17,7 @@ static unsigned scene;
 /* boot_splash.c chooses its picture from these two clocks. */
 time_t rtc_boot_time(void) { return 1700000000; }
 uint64_t timer_us_gettime64(void) {
-    static const unsigned pick[3] = {2, 0, 1};  /* found by tests/test_boot_v4.c's search */
+    static const unsigned pick[4] = {1, 0, 3, 6};  /* one start time for each picture */
     return pick[scene];
 }
 
@@ -188,7 +188,7 @@ int main(int argc, char **argv) {
     assert(argc == 3);
     scene = (unsigned)atoi(argv[1]);
     folder = argv[2];
-    assert(scene < 3);
+    assert(scene < 4);
     kui_boot_splash_draw(picture);
     kui_boot_splash_draw_dimmed(backdrop);
     log_rows();
