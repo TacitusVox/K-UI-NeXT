@@ -1,0 +1,25 @@
+dftv: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED85A8
+dfmem: PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED85A8
+dfb1: PASS the linked stage has the B1 table and page and not the old table; the resident parts have none of it
+sptv: PASS TV catalog linked: 3 entries, 6 edits, handoff order, identify loads, stage end 8CED8B68
+spmem: PASS memory-fit catalog linked: 5 entries, 71 edits, both line texts, handoff order, identify loads, stage end 8CED8B68, Mortal Kombat Gold's rows, its sounds off the music's channels, each row applied with its own size
+splock: PASS the linked stage has the row and the European one; the resident parts have none
+spmk: PASS the linked stage has the two rows; the resident parts have none
+spb2: PASS the stage's memory ends at 8CED8B68, below the places above the start-up window
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+switches: PASS K-UI's compile lines: 18 switches of named games, each on exactly its objects, of 263 objects
+toy: PASS toy test switches: 19 resolver cases; 30 shared sources keep their production text
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+text: PASS 28 readers: both refusals name the file, whole in one row of the log page
+stack: PASS round B1 on the host: 23 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (759 stack pointers); a fixed plan's launch still has no window
+heap, with the four programs: B1 arena table: 256 checks; 4 of the 10 programs given, 0 other programs refused
+60 Hz catalog: original T7008D  50 V1.000: not supplied
+60 Hz catalog: original T-45006D50 V1.002: not supplied
+60 Hz catalog: original T-8112D-50 V1.001: 1 edits, applied and refused as specified
+60 Hz catalog: game tv60: ok
+60 Hz catalog: mutant failed as required: cable check dropped
+60 Hz catalog: mutant failed as required: region check dropped
+60 Hz catalog: mutant failed as required: Giga Wing expected value altered
+60 Hz catalog: mutant failed as required: Monaco expected value altered
+60 Hz catalog: mutant failed as required: South Park Rally expected value altered
+60 Hz catalog: test_game_tv60 --rally-europe: ok
