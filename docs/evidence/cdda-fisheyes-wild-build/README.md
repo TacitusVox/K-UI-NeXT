@@ -50,4 +50,5 @@ The exit-rule tests ran in K-UI's own build state alone; the other 24 leave the 
 - **The disc has a second program,** its internet browser (`2_DP.BIN`) [disc list]. The reader does not serve it.
 - No second reader of the change, and no run of the game on the PC beside the reader.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP, 99ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Fisheyes-Wild-27DEC2026-1224-CST-f66f592f2d16.zip`, 12,309,343 bytes, SHA-256
+`4d4c5fe63197a33eb5722c0593453e71a4934d7c9ddd102c5836fa0d0cf17f83`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).

@@ -28,19 +28,19 @@ Wrestling D and Roadsters were added later the same day.
 | Mortal Kombat Gold (E), [on its own file](evidence/cdda-mk-gold-europe-build/README.md#the-console-round-27-december-2026) | 1 |
 | Guilty Gear X, sample disc (J), [on its fix](evidence/cdda-ggs-timer-build/README.md#result-27-december-2026) | 1 |
 | Incoming (E), [on the US disc's file](evidence/cdda-fixes-delivery/console-2026-12-27-incoming-europe/README.md) | 1 |
-| **Done** (27 December) | **157** |
-| **Left** | **26** |
+| South Park Rally (E), [on its fix](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026) | 1 |
+| **Done** (27 December) | **158** |
+| **Left** | **25** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). [Built and sent](evidence/cdda-deep-fighter-build/README.md) the same day (reader `1b6534f3ce23`, K-UI `38f4a2f549a3`), not run on a console yet |
-| South Park Rally (E) | 1 | [Built and sent](evidence/cdda-south-park-europe-build/README.md) on 27 December (reader `f3c4b9c57ef5`): the game itself says "cannot play" on a US console with a TV cable. [Its fix](evidence/cdda-deep-fighter-build/README.md#south-park-rally-europe) (reader `d94198d6b3f1`, K-UI `38f4a2f549a3`) is sent, not run yet |
-| Fisheyes Wild (J) | 1 | Its files and [its memory map](cdda-b2-map-round.md#fisheyes-wild-27-december-2026) came on 27 December: the top of the memory is free, as in Reel Fishing Wild. Next: its build |
+| Deep Fighter | 4 | All four versions start with CD music On (27 December, reader `1b6534f3ce23`). [Little music came, and there was a silence after a game over](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026). Next: read in the program where it plays each track and what it checks before |
+| Fisheyes Wild (J) | 1 | [Built and sent](evidence/cdda-fisheyes-wild-build/README.md) on 27 December (reader `cd09ed622edc`, K-UI `f66f592f2d16`), not run on a console yet |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **7 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **6 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
@@ -124,7 +124,7 @@ studies' own; the later reads give [theirs](evidence/cdda-fixes-delivery/results
 | Piece | Discs | State on 25 December | What it waits for |
 |---|---:|---|---|
 | Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | in the ZIP of 25 December | one launch |
-| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); [its CD music reader](evidence/cdda-deep-fighter-build/README.md) is sent, not run | one launch each |
+| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); [its CD music reader](evidence/cdda-deep-fighter-build/README.md) is run: all four versions start, their music is open | a study of the program |
 | The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | in the ZIP of 25 December | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |

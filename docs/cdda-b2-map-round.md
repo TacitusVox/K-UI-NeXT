@@ -51,7 +51,7 @@ The owner expects it to be "the same as that other fishing game", Reel Fishing W
 
 - **The memory agrees:** never written are `8CF40000`-`8CFE0000`, 640 KiB, the top of the heap, and 1,920 KiB from `8C2C0000`. The US game's map had 512 KiB at the top.
 - **The place of the US game's reader, `8CF99000`-`8CFE0000`, is free here,** with 356 KiB below it (US 228 KiB).
-- **Whether the start-up code is the same is not checked.** The two programs differ (1,816,900 and 1,819,524 bytes). That is the first step of its build.
+- **The start-up code is the same at other addresses;** [the build](evidence/cdda-fisheyes-wild-build/README.md) is made. Before it: The two programs differ (1,816,900 and 1,819,524 bytes).
 
 ## What it is
 

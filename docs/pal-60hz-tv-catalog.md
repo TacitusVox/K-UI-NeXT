@@ -333,4 +333,4 @@ Not established from the video: the speed, the menus and a race; the
 
 `T-8112D-50` V1.001 refuses a US or Japanese console on a TV cable by a page of its own [console, the owner's photo]. The row
 changes the answer of its cable check (`8C0AEBE0`, `E002` to `E001`), and only in the reader built with `TOY_RALLY_EUROPE=1`, its CD music
-reader `d94198d6b3f1` ([record](evidence/cdda-deep-fighter-build/README.md#south-park-rally-europe)). Host-checked, not run on a console.
+reader `d94198d6b3f1` ([record](evidence/cdda-deep-fighter-build/README.md#south-park-rally-europe)). Console, 27 December: the game starts on the owner's US console and plays.
