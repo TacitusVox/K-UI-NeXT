@@ -36,7 +36,7 @@
     "source": "1b63390776291fb438fe88ab7adc24d13f0fe408",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip: K-UI 9c99ac4544a2 with one new reader file, 81bc89e6b7a3 (retail-native-cdda-us.kui) for Looney Tunes Space Race (US, T15116N V1.000), which K-UI now starts at its own game program, and Razor Freestyle Scooter (US, T40219N V1.000); docs/evidence/cdda-us-twins-build. No other reader changed. Host verified; not run on a console.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip: K-UI 9c99ac4544a2 with one new reader file, 81bc89e6b7a3 (retail-native-cdda-us.kui) for Looney Tunes Space Race (US, T15116N V1.000), which K-UI now starts at its own game program, and Razor Freestyle Scooter (US, T40219N V1.000); docs/evidence/cdda-us-twins-build. No other reader changed. Host verified; console-run and accepted by the owner the same day.",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 1b633907 with build ID 1b6339077629 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

@@ -2,7 +2,7 @@
 # Looney Tunes Space Race and Razor Freestyle Scooter (US): CD music
 
 27 December 2026. Two US discs that [the count of 183 missed](../../cdda-what-is-left.md). Their European versions play with fixes of their own; the owner asked for both US games and sent the files.
-**Checked on a PC, not run on a console.** The files are the owner's and are not in this repository:
+**Console-run on 27 December 2026 and accepted by the owner ([result](#the-console-round-27-december-2026)).** The files are the owner's and are not in this repository:
 
 | Disc | File | Bytes | CRC-32 | SHA-256 |
 |---|---|---:|---|---|
@@ -68,3 +68,12 @@ The exit-rule tests were not run: this round changes none of the files they comp
 
 `package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip`, 12,310,300 bytes, SHA-256
 `597976ccb7b07f54af46d78f37d95121e73fd57a597bc490c543214617afc034`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+
+## The console round, 27 December 2026
+
+The owner: "Okay both of those games work." Both ran on K-UI `1b6339077629` and reader `81bc89e6b7a3` [console]:
+
+| Disc | Music played | Music restarts | Music ran dry | K-UI's own time |
+|---|---|---:|---:|---:|
+| Razor Freestyle Scooter ([slot 092](console-2026-12-27/STREAM-slot-092-razor.txt)) | about 90 s, one play, one pause and resume | 0 | 0 | 4.8 s |
+| Looney Tunes Space Race ([slot 093](console-2026-12-27/STREAM-slot-093-looney-tunes.txt)) | about 87 s, one play | 0 | 0 | 9.3 s |
