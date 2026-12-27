@@ -893,7 +893,8 @@ endif
 # a reader that publishes what the row's kind asks for (extension bit 2,
 # trial reader M, for a program whose pool the reader raises; the exit rules,
 # and bit 19 for a program with a six-byte tail,
-# docs/cdda-large-programs-study.md 6.3).
+# docs/cdda-large-programs-study.md 6.3), and for Mortal Kombat Gold on its
+# reader's route (docs/cdda-mk-gold-study.md).
 # GUI_LARGE_ROWS=0 builds the K-UI without it.
 GUI_LARGE_ROWS ?= 1
 ifeq ($(GUI_LARGE_ROWS),1)

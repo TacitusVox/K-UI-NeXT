@@ -9,7 +9,8 @@
  *    distinct;
  *  - docs/cdda-large-programs-study.md 6.3: a row of kind TAIL holds the
  *    record of the file less its six bytes, one of kind RULES the launch
- *    check's own;
+ *    check's own; docs/cdda-mk-gold-study.md: one of kind ARENA the place of
+ *    its reader, whose lease is exactly that place;
  *  - for a row of kind M whose pool the memory-fit row's padding pair raises:
  *    the pool is the start-up arithmetic from the new list word W;
  *  - a module without what the row's kind asks for, or a size with no row,
@@ -43,8 +44,9 @@
 enum {ROWS=sizeof(native_large_rows)/sizeof(native_large_rows[0])};
 /* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4), then
  * Plasma Sword (E) (docs/cdda-nine-mb-programs-study.md 7.2),
- * Stunt GP (docs/cdda-stunt-gp-study.md 4) and Incoming (E, US) and L.O.L.
- * (docs/cdda-large-programs-study.md 6.3). A new row is one more entry. */
+ * Stunt GP (docs/cdda-stunt-gp-study.md 4), Incoming (E, US) and L.O.L.
+ * (docs/cdda-large-programs-study.md 6.3) and Mortal Kombat Gold (US, two
+ * versions; docs/cdda-mk-gold-study.md). A new row is one more entry. */
 static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];uint32_t kind,pool,pool_bytes;} study[]={
     {"6107181",9513816u,0x780dcabau,
         {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
@@ -78,6 +80,14 @@ static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];u
         {0x2e,0x85,0x86,0xea,0x3d,0x5a,0x97,0xba,0x91,0x57,0xd4,0x10,0x4c,0x94,0x3a,0x25,
          0xa4,0x2c,0xab,0x41,0xa8,0x57,0x44,0x07,0x43,0x65,0xb5,0x83,0x74,0xd6,0x64,0x5d},NATIVE_LARGE_RULES,
          0x8c54f580u,2296448u},
+    {"T-9701N",6326337u,0x8ffa4f89u,
+        {0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
+         0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a},NATIVE_LARGE_ARENA,
+         0x8cdb9000u,290816u},
+    {"T-9701N",6290273u,0x556a02efu,
+        {0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
+         0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c},NATIVE_LARGE_ARENA,
+         0x8cdb9000u,290816u},
 };
 static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
     const struct kui_game_vga_profile *found=NULL;
@@ -107,8 +117,8 @@ static void row_tests(void) {
         CHECK(r.call.entry_begin==study[i].pool && r.call.entry_bytes==study[i].pool_bytes);
         /* A reader raises the pool of a program of kind M, and of no other. */
         const struct kui_game_vga_profile *fit=fit_row(row->bytes,row->crc);
-        CHECK((row->kind==NATIVE_LARGE_M)==(fit!=NULL));
-        if(fit) {
+        CHECK(row->kind==NATIVE_LARGE_ARENA || (row->kind==NATIVE_LARGE_M)==(fit!=NULL));
+        if(row->kind==NATIVE_LARGE_M) {
             /* W: the memory-fit row's new list word, edits 2 and 3; the pool
              * the start-up computes from it, to the end of main RAM. */
             CHECK(!strcmp(fit->product,study[i].product) && fit->count==6u &&
@@ -120,7 +130,8 @@ static void row_tests(void) {
         const uint32_t lease=KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES;
         CHECK(!kui_vmu_native_pool_overlaps_program(&r) && !native_cache_pool_small(lease,&r) &&
               !kui_vmu_native_pool_meets_stage(lease,&r));
-        CHECK(r.heap.family!=KUI_VMU_NATIVE_HEAP_ARENA && r.heap.initializer_slot);
+        CHECK((r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA)==(row->kind==NATIVE_LARGE_ARENA) && r.heap.initializer_slot);
+        if(row->kind==NATIVE_LARGE_ARENA)CHECK(r.call.entry_bytes==lease);
         for(unsigned k=0;k<i;k++)CHECK(native_large_rows[k].bytes!=row->bytes);
         printf("row %u: %s %u bytes, CRC %08X, pool %08X+%u, digest %02x%02x%02x%02x...\n",i,study[i].product,
             (unsigned)row->bytes,(unsigned)row->crc,(unsigned)r.call.entry_begin,(unsigned)r.call.entry_bytes,
@@ -167,9 +178,11 @@ static enum native_cache_result rows_launch(const uint8_t *boot,size_t bytes,uin
     return result;
 }
 /* Which readers a row's kind takes: the exit rules a CD music reader
- * publishes, with the direct tail's bit, and the extension word's bit 2. */
+ * publishes, with the direct tail's bit, and the extension word's bit 2; for
+ * an arena the exit rules on round B1's route. */
 static bool takes(uint32_t kind,uint32_t rules,bool word,uint32_t bits) {
     const bool cd=(rules&~(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT)!=0u;
+    if(kind==NATIVE_LARGE_ARENA)return cd && native_cache_b1_route;
     return kind==NATIVE_LARGE_RULES?cd:kind==NATIVE_LARGE_TAIL?cd && (rules&(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT):
         word && (bits&KUI_NATIVE_LARGE_ROWS_BIT);
 }
@@ -183,12 +196,13 @@ static void kind_tests(void) {
         {tail,true,KUI_NATIVE_AIRFORCE_BIT},{(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT,false,0u}};
     static const uint8_t none[4]={0};
     test_kui_exit_rule_bits=cd;
-    for(unsigned k=0;k<sizeof(modules)/sizeof(modules[0]);k++) {
-        rule_module(none,sizeof(none),modules[k].rules!=0u,modules[k].rules);
-        if(modules[k].word)extension_word(modules[k].bits);
+    for(unsigned k=0;k<2u*sizeof(modules)/sizeof(modules[0]);k++) {
+        native_cache_b1_route=k&1u;
+        rule_module(none,sizeof(none),modules[k/2u].rules!=0u,modules[k/2u].rules);
+        if(modules[k/2u].word)extension_word(modules[k/2u].bits);
         for(unsigned i=0;i<ROWS;i++) {
             const struct native_large_row *row=&native_large_rows[i];
-            const bool want=takes(row->kind,modules[k].rules,modules[k].word,modules[k].bits);
+            const bool want=takes(row->kind,modules[k/2u].rules,modules[k/2u].word,modules[k/2u].bits);
             CHECK(native_large_row_find(&package,true,row->bytes)==(want?row:NULL));
             CHECK(!native_large_row_find(&package,false,row->bytes) && !native_large_row_find(&package,true,row->bytes+2u));
             /* K-UI without the data-word proof: only M's rows are left. */
@@ -197,9 +211,11 @@ static void kind_tests(void) {
             test_kui_data_word_proof=true;
         }
     }
+    native_cache_b1_route=false;
     printf("N1 rows: each kind only for its own readers\n");
 }
 static void entry_tests(const struct native_large_row *row) {
+    native_cache_b1_route=row->kind==NATIVE_LARGE_ARENA;
     const uint32_t cd=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_FIRST),tail=cd|(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT;
     test_kui_exit_rule_bits=cd;
     uint8_t *boot=malloc(row->bytes+2u);CHECK(boot);
@@ -232,7 +248,7 @@ static void entry_tests(const struct native_large_row *row) {
     witness_plant(boot,0x53cu);force_crc(boot,row->bytes,row->crc);
     CHECK(rows_launch(boot,row->bytes,tail,true,KUI_NATIVE_LARGE_ROWS_BIT,&proof)==NATIVE_CACHE_UNCHECKED);
     CHECK(proof.crc32==row->crc && !proof.complete && logged(line));
-    free(boot);
+    free(boot);native_cache_b1_route=false;
     printf("N1 entry, kind %u: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer\n",
         (unsigned)row->kind);
 }
@@ -243,12 +259,21 @@ void __wrap_kui_sha256_digest(const struct kui_sha256 *sha,uint8_t out[32]) {
     if(sha_for && sha->bytes==sha_for->bytes)memcpy(out,sha_for->sha256,32u);
     else __real_kui_sha256_digest(sha,out);
 }
+/* The other lease a combined reader can have, in the reader's descriptor. */
+static bool lease_change;
+static void other_lease(void) {
+    const uint32_t v=KUI_NATIVE_DUAL_GENERAL_LEASE_BYTES;
+    const uint8_t b[4]={(uint8_t)v,(uint8_t)(v>>8),(uint8_t)(v>>16),(uint8_t)(v>>24)};
+    memcpy(module+3072u+24u,b,4u);
+    memcpy(before,module,sizeof(module));package.info.crc32=kui_crc32(0,module,sizeof(module));
+}
 /* One launch with a reader the size of the real ones' word, held whole or
  * (no room for the program) read in pieces. */
 static enum native_cache_result held_launch(const uint8_t *boot,size_t bytes,uint32_t rules,bool word,bool whole,bool vmu_on,
     struct native_cache_source_proof *proof) {
     rule_module(boot,bytes,rules!=0u,rules);
     if(word)extension_word(KUI_NATIVE_LARGE_ROWS_BIT);
+    if(lease_change)other_lease();
     if(!whole)io.allocation_at=1u;
     log_used=0u;log_text[0]=0;
     bool standalone=false;*proof=(struct native_cache_source_proof){0};
@@ -267,7 +292,9 @@ static void held_tests(void) {
     test_kui_exit_rule_bits=UINT32_C(0x37ff);
     for(unsigned i=0;i<ROWS;i++) {
         const struct native_large_row *row=&native_large_rows[i];
-        const uint32_t other=row->kind==NATIVE_LARGE_RULES?0u:row->kind==NATIVE_LARGE_TAIL?
+        const bool arena=row->kind==NATIVE_LARGE_ARENA;
+        native_cache_b1_route=arena;
+        const uint32_t other=row->kind==NATIVE_LARGE_RULES || arena?0u:row->kind==NATIVE_LARGE_TAIL?
             all&~(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT:all;
         const bool other_word=row->kind!=NATIVE_LARGE_M;
         uint8_t *boot=malloc(row->bytes);CHECK(boot);
@@ -281,6 +308,16 @@ static void held_tests(void) {
             CHECK(proof.complete && proof.crc32==row->crc && !memcmp(proof.sha256,row->sha256,32u));
             CHECK(held_launch(boot,row->bytes,other,other_word,whole,false,&proof)!=NATIVE_CACHE_READY);
             CHECK(!memcmp(module,before,sizeof(module)) && !strstr(log_text,"reviewed"));
+            if(!arena)continue;
+            /* Its own reader off the route, and one with another lease on it. */
+            native_cache_b1_route=false;
+            CHECK(held_launch(boot,row->bytes,all,true,whole,false,&proof)!=NATIVE_CACHE_READY);
+            CHECK(!memcmp(module,before,sizeof(module)) && !strstr(log_text,"reviewed"));
+            native_cache_b1_route=true;lease_change=true;
+            CHECK(held_launch(boot,row->bytes,all,true,whole,false,&proof)==NATIVE_CACHE_UNSUPPORTED);
+            CHECK(!memcmp(module,before,sizeof(module)) &&
+                logged("Native reader: the reviewed record's place is not this reader's"));
+            lease_change=false;
         }
         CHECK(held_launch(boot,row->bytes,all,true,true,true,&proof)!=NATIVE_CACHE_READY && !strstr(log_text,"reviewed"));
         sha_for=NULL;
@@ -288,7 +325,7 @@ static void held_tests(void) {
         sha_for=row;boot[row->bytes-1u]^=1u;
         CHECK(held_launch(boot,row->bytes,all,true,true,false,&proof)!=NATIVE_CACHE_READY && !strstr(log_text,"reviewed"));
         CHECK(!memcmp(module,before,sizeof(module)));
-        sha_for=NULL;free(boot);
+        sha_for=NULL;free(boot);native_cache_b1_route=false;
         printf("row %u: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, "
             "another reader, or Virtual VMU On\n",i);
     }
@@ -328,7 +365,7 @@ int main(int argc,char **argv) {
     uint32_t seen=0u;
     for(unsigned i=0;i<ROWS;i++)
         if(!(seen&(1u<<native_large_rows[i].kind))) {seen|=1u<<native_large_rows[i].kind;entry_tests(&native_large_rows[i]);}
-    CHECK(seen==(1u<<NATIVE_LARGE_RULES|1u<<NATIVE_LARGE_M|1u<<NATIVE_LARGE_TAIL));
+    CHECK(seen==(1u<<NATIVE_LARGE_RULES|1u<<NATIVE_LARGE_M|1u<<NATIVE_LARGE_TAIL|1u<<NATIVE_LARGE_ARENA));
     held_tests();
     program_tests(argc-1,argv+1);
     printf("test_games_native_large_rows: pass\n");

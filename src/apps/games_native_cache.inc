@@ -311,7 +311,11 @@ void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_re
  * (docs/cdda-large-programs-study.md 6.3). A row of kind M is only for a
  * reader that publishes extension bit 2 (trial reader M), whose stage
  * applies the memory-fit rows that raise the program's SDK pool; its record
- * describes the raised pool. The record goes through the ordinary admission
+ * describes the raised pool. A row of kind ARENA (Mortal Kombat Gold,
+ * docs/cdda-mk-gold-study.md) is of a program with no allocator, whose
+ * record names the reader's own place: only on round B1's route, whose
+ * readers have that place, and only for a reader whose lease is the place's
+ * size. The record goes through the ordinary admission
  * gates in their order before it seeds the reader. The stage hashes its own
  * loaded copy and replays the record as for any seed. */
 #include "kui/native_extension_capability.h"
@@ -337,7 +341,13 @@ static const struct native_large_row *native_large_row_find(const struct kui_run
 #endif
     for(size_t i=0;i<sizeof(native_large_rows)/sizeof(native_large_rows[0]);i++) {
         const struct native_large_row *row=&native_large_rows[i];
-        if(row->bytes==bytes && (row->kind==NATIVE_LARGE_RULES?rules:row->kind==NATIVE_LARGE_M?m:tail))return row;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+        const bool arena=rules && native_cache_b1_route;
+#else
+        const bool arena=false;
+#endif
+        if(row->bytes==bytes && (row->kind==NATIVE_LARGE_RULES?rules:row->kind==NATIVE_LARGE_M?m:
+            row->kind==NATIVE_LARGE_ARENA?arena:tail))return row;
     }
     return NULL;
 }
@@ -394,7 +404,13 @@ static enum native_cache_result native_cache_large_admit(const struct native_lar
             (unsigned)r.call.entry_begin);
         return NATIVE_CACHE_POOL_STAGE;
     }
-    if(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA || !r.heap.initializer_slot) {
+    if(row->kind==NATIVE_LARGE_ARENA) {
+        /* As native_cache_prepare_repeat's own rule for an arena. */
+        if(r.heap.family!=KUI_VMU_NATIVE_HEAP_ARENA || native_cache_dual_lease(package)!=r.call.entry_bytes) {
+            if(log)log("Native reader: the reviewed record's place is not this reader's");
+            return NATIVE_CACHE_UNSUPPORTED;
+        }
+    } else if(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA || !r.heap.initializer_slot) {
         if(log)log("Native reader: the reviewed record has no SDK initializer to follow");
         return NATIVE_CACHE_UNSUPPORTED;
     }

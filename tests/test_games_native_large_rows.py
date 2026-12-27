@@ -5,13 +5,14 @@ them (tests/test_games_native_large_rows.c, on the launch check's fixture,
 built with K-UI's fixture switches, KUI_NATIVE_LARGE_ROWS and the memory-fit
 rows of the readers that raise a pool).
 
-usage: test_games_native_large_rows.py [--makelog K-UI-MAKE.log --module M.kui --tail-module TAIL.kui] [PROGRAM...]
+usage: test_games_native_large_rows.py [--makelog K-UI-MAKE.log --module M.kui --tail-module TAIL.kui --arena-module
+ARENA.kui [--given]] [PROGRAM...]
 Without programs only the row and fixture checks run. With programs (the
 owner's files, read in place and never committed), each program with a row
 is checked against it and its record replayed on it; with --makelog and the
-two modules (TAIL.kui: a CD music reader with the direct tail) as well, tools/native_large_rows.sh --check regenerates the rows
+three modules (TAIL.kui: a CD music reader with the direct tail; ARENA.kui: Mortal Kombat Gold's) as well, tools/native_large_rows.sh --check regenerates the rows
 from the production discoveries and compares them with
-src/apps/games_native_large_rows.inc; it needs every listed program. An epoch change fails the row check
+src/apps/games_native_large_rows.inc; it needs every listed program, or with --given checks those there are. An epoch change fails the row check
 until the tool regenerates the rows.
 
 The trial table (src/apps/games_cdda_trials.inc, 7.4): the pressings that
@@ -37,7 +38,7 @@ FIXTURE = ("-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIV
            "-DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1 -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1 "
            "-DKUI_NATIVE_ZERO_TAIL_MARKS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1 "
            "-DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_DIRECT_TAIL=1 "
-           "-DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1 -DKUI_NATIVE_LARGE_FIT=1").split()
+           "-DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1 -DKUI_NATIVE_LARGE_FIT=1 -DKUI_NATIVE_B1_ARENA=1").split()
 SOURCES = ["src/core/vmu_native_program.c", "src/core/vmu_native_cache_seed.c", "src/core/vmu_native_resolution_cache.c",
            "src/core/vmu_native_discovery.c", "src/core/vmu_native_layout.c", "src/core/vmu_native_heap.c",
            "src/core/vmu_native_exit.c", "src/core/vmu_native_patch.c", "src/core/native_sdk_sci_family.c",
@@ -90,10 +91,12 @@ def main():
     p.add_argument("--makelog")
     p.add_argument("--module")
     p.add_argument("--tail-module")
+    p.add_argument("--arena-module")
+    p.add_argument("--given", action="store_true")
     p.add_argument("programs", nargs="*")
     a = p.parse_args()
-    if a.makelog and not (a.module and a.tail_module and a.programs):
-        sys.exit("--makelog needs --module, --tail-module and the programs")
+    if a.makelog and not (a.module and a.tail_module and a.arena_module and a.programs):
+        sys.exit("--makelog needs --module, --tail-module, --arena-module and the programs")
     trial_check(a.module)
     with tempfile.TemporaryDirectory() as tmp:
         binary = os.path.join(tmp, "test-games-native-large-rows")
@@ -109,7 +112,8 @@ def main():
         if r.returncode:
             sys.exit("FAIL: test_games_native_large_rows")
     if a.makelog:
-        r = subprocess.run(["bash", "tools/native_large_rows.sh", "--check", a.makelog, a.module, a.tail_module] + a.programs,
+        r = subprocess.run(["bash", "tools/native_large_rows.sh", "--check"] + ["--given"] * a.given +
+                           [a.makelog, a.module, a.tail_module, a.arena_module] + a.programs,
                            cwd=ROOT)
         if r.returncode:
             sys.exit("FAIL: tools/native_large_rows.sh --check")
