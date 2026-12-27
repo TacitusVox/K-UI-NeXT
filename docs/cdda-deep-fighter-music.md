@@ -9,6 +9,7 @@ Nothing was built or changed. Tags: [program] read in the game's code; [run on t
 - **The audio menu's silence after a game over can be made by the game's code alone**, with a drive that answers everything correctly [run on the PC]. In the US and German sessions the game asked for no play after the game-over tune, up to the save,
   and the reader had no fault noted [report]. That this is the path the owner met is an [inference].
 - No fault of the reader was found. No fix is proposed.
+- **The owner, the same day: "Count Deep Fighter done".**
 
 ## When the game asks for music
 

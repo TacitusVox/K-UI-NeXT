@@ -30,17 +30,17 @@ Wrestling D and Roadsters were added later the same day.
 | Incoming (E), [on the US disc's file](evidence/cdda-fixes-delivery/console-2026-12-27-incoming-europe/README.md) | 1 |
 | South Park Rally (E), [on its fix](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026) | 1 |
 | Fisheyes Wild (J), [on its file](evidence/cdda-fisheyes-wild-build/README.md#the-console-round-27-december-2026) | 1 |
-| **Done** (27 December) | **159** |
-| **Left** | **24** |
+| Deep Fighter (E, F, G, U), disc 1, [on its file](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026): counted as done by the owner; [mission music not heard yet](cdda-deep-fighter-music.md) | 4 |
+| **Done** (27 December) | **163** |
+| **Left** | **20** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Deep Fighter | 4 | All four versions start with CD music On (27 December, reader `1b6534f3ce23`). [Little music came, and there was a silence after a game over](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026). [The program was read](cdda-deep-fighter-music.md): the first missions ask for no music, and the audio menu's silence can come from the game's own code. Nothing to fix was found. The owner decides whether they count as done |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **5 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **1 disc is this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
