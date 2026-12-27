@@ -22,8 +22,10 @@ the component acceptance and delivery requirements below.
   unless separately requested. The owner authorized Background loading
   New with CD music On, the separate CD music reader, explanations for
   unavailable combinations and diagnostics on 29 November 2026. See
-  `docs/cdda-normal-use-plan.md`. That reader remains manual-copy only
-  with no updater catalog entry until the owner says otherwise.
+  `docs/cdda-normal-use-plan.md`. From 27 December 2026 the owner has the
+  accepted CD music readers in every release and full update
+  (`config/distribution.json`), not manual-copy only. When a reader is
+  accepted or replaced, put the delivered bytes there too.
 
 ## Reader integration and acceptance
 
