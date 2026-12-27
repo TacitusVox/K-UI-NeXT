@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The RAM map on Deep Fighter's reader (docs/cdda-deep-fighter-map-round.md):
+# the reader with runs and fix A that plays the game
+# (Makefile.native-standalone-deep-fighter-test), with the RAM map of
+# Makefile.native-standalone-ram-map in place of the page's STEP word and the
+# card stream's totals. The map and those two rows do not go together
+# (retail_resident.c, native_stop_step.h). A test recipe: no source, delivered
+# recipe or reader input changes.
+KUI_BG_RUN ?= 1
+STANDALONE_DISC_HEADER ?= 1
+BUILD ?= build/native-standalone-ram-map-run-test
+include Makefile.native-standalone-bgrun-test
+FLAGS := $(filter-out -DKUI_NATIVE_STREAM_REPORT=1,$(FLAGS)) -DKUI_NATIVE_RAM_MAP=1
+
+# Its gates: the run reader's stack walk and package, fix A's linked hook and
+# guards, and the linked fill and report on a RAM and write-back cache model.
+.PHONY: ram-map-run-gates
+ram-map-run-gates: $(BUILD)/retail-native-standalone.kui
+	python3 tests/test_retail_stack_graph.py
+	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
+	python3 tools/runtime_package.py verify $<
+	python3 tests/test_native_disc_header.py hook $(BUILD)/resident-sci.elf
+	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
+	$(HOST_CC) -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/test_native_ram_map_exec.c \
+	 -o $(BUILD)/test-ram-map
+	$(BUILD)/test-ram-map $(BUILD)/stage.elf $(BUILD)/resident-sci.elf
