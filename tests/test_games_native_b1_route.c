@@ -39,11 +39,13 @@ static void selector(void) {
     CHECK(!find("T15110N","V1.001","E") && !find("T15105D 50","V0.001","E") && !find("T15105D","V0.002","E"));
 #endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
-    /* Round B2's four pressings, and no other of the same games. */
-    static const char *const four[4][3]={{"T44303N","V1.001","U"},{"T-8116N","V1.001","U"},{"T13004N","V1.000","U"},
-        {"HDR-0040","V1.012","J"}};
-    for(unsigned i=0;i<4u;i++) {
-        const struct cdda_trial *t=find(four[i][0],four[i][1],four[i][2]);CHECK(t && t->reader==&trial_b2);
+    /* Round B2's four pressings and Mortal Kombat Gold's two, and no other of
+     * the same games. The last three take the Mortal Kombat Gold reader. */
+    static const char *const four[6][3]={{"T44303N","V1.001","U"},{"T13004N","V1.000","U"},{"HDR-0040","V1.012","J"},
+        {"T-8116N","V1.001","U"},{"T-9701N","V1.006","U"},{"T-9701N","V1.001","U"}};
+    for(unsigned i=0;i<6u;i++) {
+        const struct cdda_trial *t=find(four[i][0],four[i][1],four[i][2]);CHECK(t && t->reader==(i<3u?&trial_b2:&trial_mk));
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build=i<3u?"8ad13adec18f":"ff76b427d4c2"}));
         CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="9f98ffd68fd3"}));
         CHECK(!find(four[i][0],"V9.999",four[i][2]) && !find(four[i][0],four[i][1],"E") && !find("T-0",four[i][1],four[i][2]));
     }
@@ -89,9 +91,10 @@ static void programs(uint32_t published,int count,char **paths) {
         CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin) &&
             kui_vmu_native_resolution_cache_inspect_config(wire,KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,&r));
         CHECK(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA && r.call.entry_bytes==UINT32_C(0x47000));
-        /* Round B2's two controller rules (D14, D20) leave no stored record:
-         * those launches run the whole check again. */
-        const bool kept=n!=1819524 && n!=1182628;
+        /* Round B2's two controller rules (D14, D20) and Mortal Kombat Gold's
+         * (D15) leave no stored record: those launches run the whole check
+         * again. */
+        const bool kept=n!=1819524 && n!=1182628 && n!=6326337 && n!=6290273;
         CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==kept);
         native_cache_b1_route=false;
         CHECK(launch(boot,(size_t)n,true,&hit)==off && !hit);
