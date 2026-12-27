@@ -205,6 +205,7 @@ TOY_CDDA_AICADRV ?= 0
 TOY_PLAY2_FAD24 ?= 0
 # docs/cdda-unknown-sound-driver-study.md: the B1 reader for Guilty Gear X
 # (Japan): its six controller lists, its place and the rows that free it.
+# 2 is the same for its sample disc (section 6) and for that alone.
 TOY_GGX ?= 0
 # docs/cdda-south-park-lock.md: South Park Rally (US)'s controller lock, on
 # round B2's rows; stage only.
@@ -1587,7 +1588,7 @@ NATIVE_FLAGS += -DKUI_TOY_PLAY2_FAD24=1
 else ifneq ($(TOY_PLAY2_FAD24),0)
 $(error TOY_PLAY2_FAD24 must be 0 or 1)
 endif
-ifeq ($(TOY_GGX),1)
+ifneq ($(filter 1 2,$(TOY_GGX)),)
 # docs/cdda-unknown-sound-driver-study.md 5.2: the stage and the worker.
 ifneq ($(TOY_CDDA_AICADRV)$(TOY_PLAY2_FAD24),11)
 $(error TOY_GGX needs its sound driver and its fight music's request: TOY_CDDA_AICADRV=1 and TOY_PLAY2_FAD24=1)
@@ -1598,16 +1599,18 @@ endif
 ifneq ($(TOY_PD202)$(TOY_LAKE13),00)
 $(error TOY_GGX does not go with TOY_PD202, whose lock gate refuses the game, or with TOY_LAKE13, for want of room)
 endif
-FLAGS += -DKUI_NATIVE_GGX6=1
-NATIVE_FLAGS += -DKUI_NATIVE_GGX6=1
+FLAGS += -DKUI_NATIVE_GGX6=$(TOY_GGX)
+NATIVE_FLAGS += -DKUI_NATIVE_GGX6=$(TOY_GGX)
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ifeq ($(TOY_GGX),1)
 # Its place in round B1's table: the stage alone.
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_ARENA=1
 # And the memory-fit row that frees the place and two sound channels.
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_FIT=1
+endif
 $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_GGX),0)
-$(error TOY_GGX must be 0 or 1)
+$(error TOY_GGX must be 0, 1 or 2)
 endif
 ifeq ($(TOY_REDLINE),1)
 ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_LATE_ROUTE)$(TOY_EARLY_SDK),111)
@@ -2290,8 +2293,8 @@ endif
 ifeq ($(TOY_PLAY2_FAD24),1)
 	@printf '%s\n' 'TOY_PLAY2_FAD24=1' >> $@.tmp
 endif
-ifeq ($(TOY_GGX),1)
-	@printf '%s\n' 'TOY_GGX=1' >> $@.tmp
+ifneq ($(TOY_GGX),0)
+	@printf '%s\n' 'TOY_GGX=$(TOY_GGX)' >> $@.tmp
 endif
 ifeq ($(TOY_LAKE13),1)
 	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp

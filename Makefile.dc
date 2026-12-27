@@ -744,15 +744,15 @@ build/dc/rally-lock.config: force-rally-lock-config
 	@printf 'rally-lock=%s\n' '$(GUI_RALLY_LOCK)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
-# Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5.2): its six
-# controller lists and its place, on round B1's record and with it. K-UI withdraws it by 0.
+# Guilty Gear X (Japan) and its sample disc (docs/cdda-unknown-sound-driver-study.md 5.2, 6): their six
+# controller lists and their places, on round B1's record and with it. K-UI withdraws it by 0.
 GUI_GGX ?= $(GUI_B1_ARENA)
 GUI_GGX_OBJECTS := $(GUI_ENTRY_ROOT_OBJECTS) build/dc/src/apps/games_retail.o
 ifeq ($(GUI_GGX),1)
 ifneq ($(GUI_B1_ARENA),1)
 $(error GUI_GGX=1 needs GUI_B1_ARENA=1)
 endif
-$(sort $(GUI_GGX_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_GGX6=1 -DKUI_NATIVE_GGX_ARENA=1
+$(sort $(GUI_GGX_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_GGX6=3 -DKUI_NATIVE_GGX_ARENA=1
 else ifneq ($(GUI_GGX),0)
 $(error GUI_GGX is 0 or 1)
 endif

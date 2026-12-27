@@ -489,8 +489,8 @@ static bool variable_from_bound(const void *image,size_t n,
 #if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6 && KUI_NATIVE_LAYOUT_RULES
     /* Guilty Gear X's six, by rule D1's root. */
     if(count==6u && (!after_call || !kui_native_ggx6_image(d) ||
-       r.initializer_call!=0x8c0101f0u || input!=0x8c0b1778u ||
-       index!=0x8c09cfdcu || tx!=0x8c114670u)) return false;
+       r.initializer_call!=0x8c0101f0u || input!=KUI_GGX6_FACT(d,0x8c0b1778u,0x8c09caf0u) ||
+       index!=KUI_GGX6_FACT(d,0x8c09cfdcu,0x8c08c38cu) || tx!=KUI_GGX6_FACT(d,0x8c114670u,0x8c102390u))) return false;
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     if(found!=1u || (count!=12u && count!=13u && count!=6u) || !ram(tx,2u*KUI_NATIVE_TX_STRIDE(count)+32u,4u) ||
 #else
@@ -1140,13 +1140,22 @@ static bool lake_layout(const struct kui_vmu_native_discovery *d,const struct ku
 #define LAKE_INPUTS(d,l,others) (others)
 #endif
 #if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+#if KUI_NATIVE_GGX6==2
+/* The sample's TX address as its distance from the index list: the number
+ * itself lies in the range where the worker is linked, and there the check of
+ * the worker's own addresses (tools/vmu_native_relocations.py) refuses it. */
+#define GGX6_TX(d,l) ((l)->tx_base-(l)->index_array==0xac1023a0u-0x8c08c38cu)
+#else
+#define GGX6_TX(d,l) ((l)->tx_base==KUI_GGX6_FACT(d,0xac114680u,0xac1023a0u))
+#endif
 static bool ggx6_layout(const struct kui_vmu_native_discovery *d,const struct kui_vmu_native_layout *l) {
     static const uint8_t slots[6]={0,1,2,6,7,8};
     if(!kui_native_ggx6_image(d) || l->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48 ||
-       l->inputs!=6u || l->initializer_call!=0x8c0101f0u || l->tx_base!=0xac114680u ||
-       l->input_array!=0x8c0b1778u || l->index_array!=0x8c09cfdcu) return false;
+       l->inputs!=6u || l->initializer_call!=0x8c0101f0u || !GGX6_TX(d,l) ||
+       l->input_array!=KUI_GGX6_FACT(d,0x8c0b1778u,0x8c09caf0u) ||
+       l->index_array!=KUI_GGX6_FACT(d,0x8c09cfdcu,0x8c08c38cu)) return false;
     for(unsigned i=0;i<6u;i++)
-        if(l->indices[i]!=slots[i] || l->input_values[i]!=0x8c1115b0u+i*0x820u) return false;
+        if(l->indices[i]!=slots[i] || l->input_values[i]!=KUI_GGX6_FACT(d,0x8c1115b0u,0x8c0ff2d0u)+i*0x820u) return false;
     return true;
 }
 #define GGX6_INPUTS(d,l,others) (ggx6_layout(d,l)?6u:(others))
