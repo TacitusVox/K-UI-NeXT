@@ -957,6 +957,8 @@ static int run_launch_ready(const char *mode) {
     else if(!strcmp(mode,"launch-ready-query-error")) {fake.drive_result=1;expected=KUI_DISC_LAUNCH_IO_FAILED;}
     else if(!strcmp(mode,"launch-ready-unsupported")) {fake.drive.disc_type=CD_CDI;expected=KUI_DISC_LAUNCH_IO_FAILED;}
     else if(!strcmp(mode,"launch-ready-cd")) {fake.drive.disc_type=CD_CDROM;fake.cd_toc=true;}
+    /* As boot disc 5's check found the drive after its reads (26 December 2026). */
+    else if(!strcmp(mode,"launch-ready-cd-playing")) {fake.drive=(cd_check_drive_status_t){CD_STATUS_PLAYING,CD_CDROM};fake.cd_toc=true;expected=KUI_DISC_LAUNCH_IO_FAILED;}
     else if(!strcmp(mode,"launch-ready-bad-toc")) {fake.toc_bad=true;expected=KUI_DISC_LAUNCH_IO_FAILED;}
     else if(!strcmp(mode,"launch-ready-toc-io")) {fake.toc_fail_only=true;expected=KUI_DISC_LAUNCH_IO_FAILED;}
     else if(!strcmp(mode,"launch-ready-toc-guard")) {fake.toc_guard=true;expected=KUI_DISC_LAUNCH_UNAVAILABLE;}
@@ -1009,7 +1011,7 @@ static void launch_ready_subprocesses(void) {
     const char *cases[]={"good","spinning","seeking","scanning","retry","ok-then-retry","timeout-ok-retry","not-ready-stable","stale-cd","stale-status",
         "open","empty","open-after-change","empty-after-change","timeout-mechanical","timeout-not-ready","timeout-command",
         "abort-failed","cancel-before","cancel-wait","cancel-command","real-init-error","status-error","query-error",
-        "unsupported","cd","bad-toc","toc-io","toc-guard","open-after-toc","empty-after-toc","change-after-toc","cd-after-toc","gd-after-cd-toc",
+        "unsupported","cd","cd-playing","bad-toc","toc-io","toc-guard","open-after-toc","empty-after-toc","change-after-toc","cd-after-toc","gd-after-cd-toc",
         "init-failed-late-stop","init-notready-late-stop","timeout-late-stop","abort-failed-late-stop",
         "toc-failed-late-stop","toc-bad-late-stop","toc-guard-late-stop"};
     for(unsigned i=0;i<sizeof(cases)/sizeof(*cases);i++) {

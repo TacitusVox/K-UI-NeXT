@@ -190,21 +190,27 @@ static struct {
     unsigned card_port;     /* the port a card answered on when the page asked */
 } disc = {.card_port = KUI_STORAGE_AUTO};
 
-/* The list of the disc's K-UI folder, read once. NULL, or why not. */
-static const char *disc_open(kui_cancel_fn cancelled) {
+/* The list of the K-UI folder on a disc that is ready. NULL, or why not. */
+static const char *disc_list(void) {
     if(disc.open) return NULL;
-    disc.used = true;
-    const char *problem = kui_boot_disc_ready(&disc.place, cancelled);
-    if(!problem) problem = kui_boot_disc_pack(&disc.place, &disc.pack);
+    const char *problem = kui_boot_disc_pack(&disc.place, &disc.pack);
     if(problem) { kui_log("Disc: %s", problem); return problem; }
     disc.open = true;
     kui_log("Disc: K-UI %s of %s, %lu files, %lu bytes", disc.pack.info.build, disc.pack.info.made,
         (unsigned long)disc.pack.info.files, (unsigned long)disc.pack.info.bytes);
     return NULL;
 }
+/* The same, from the start; read once. */
+static const char *disc_open(kui_cancel_fn cancelled) {
+    if(disc.open) return NULL;
+    disc.used = true;
+    const char *problem = kui_boot_disc_ready(&disc.place, cancelled);
+    if(problem) { kui_log("Disc: %s", problem); return problem; }
+    return disc_list();
+}
 static void disc_close(void) {
     if(disc.open) kui_pack_close(&disc.pack);
-    if(disc.used && !kui_disc_reset_required()) (void)kui_disc_stop();
+    if(disc.used) kui_boot_disc_stop();
     disc.used = disc.open = false;
 }
 
@@ -255,8 +261,8 @@ static void folder_job(unsigned job) {
         problem = kui_boot_disc_ready(&disc.place, kui_cancelled);
         if(problem) kui_log("Disc: %s", problem);
         else bad_copies = kui_boot_disc_copies(&disc.place, kui_log, kui_cancelled);
-    }
-    if(!problem && !folder_from_file) problem = disc_open(kui_cancelled);
+        if(!problem) problem = kui_cancelled() ? "Stopped" : disc_list();
+    } else if(!problem && !folder_from_file) problem = disc_open(kui_cancelled);
     if(!problem && card) {
         kui_boot_config_read(!writes);
         connected = kui_sd_connect();

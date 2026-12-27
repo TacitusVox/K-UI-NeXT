@@ -17,6 +17,10 @@ set -- -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
 ${CC:-cc} "$@" -include "$build/formatter.h" tests/format_fatfs_fixture.c "$fat/ff.c" "$fat/ffunicode.c" -o "$build/format"
 ${CC:-cc} "$@" -ffunction-sections -fdata-sections -Wl,--gc-sections tests/test_boot5_folder.c \
     src/bootdisc/folder.c src/bootdisc/pack.c src/core/data.c src/core/diskio.c "$fat/ff.c" "$fat/ffunicode.c" -o "$build/folder"
+${CC:-cc} "$@" -Itests/stubs -Isrc/dreamcast -DKUI_BOOT5=1 -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    tests/test_boot5_drive.c src/bootdisc/disc_pack.c src/bootdisc/pack.c src/bootmeasure/disc_table.c src/bootstage/stage1_load.c \
+    src/core/data.c -o "$build/drive"
+"$build/drive"
 pids=
 for fmt in fat32 exfat; do
     ( "$build/format" "$fmt" "$build/$fmt.img" && "$build/folder" "$build/$fmt.img" "$build/a.bin" "$build/b.bin" ) >"$build/$fmt.log" 2>&1 &

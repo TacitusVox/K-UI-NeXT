@@ -11,8 +11,11 @@ struct kui_disc_place {
     uint32_t track;             /* the data track's first frame */
     uint32_t fad[2], bytes;     /* of the two folders */
 };
-/* Waits up to 10 s for the disc and finds its data track. NULL, or why not. */
+/* Waits up to 10 s for the disc and finds its data track. NULL, or why not.
+ * A drive still at work from an earlier call is stopped first. */
 const char *kui_boot_disc_ready(struct kui_disc_place *place, kui_cancel_fn cancelled);
+/* The end of the work that began with kui_boot_disc_ready(). */
+void kui_boot_disc_stop(void);
 /* After kui_boot_disc_ready(): the folder's list. The pack keeps `place`. */
 const char *kui_boot_disc_pack(struct kui_disc_place *place, struct kui_pack *pack);
 /* After kui_boot_disc_ready(): the three program copies against the table in

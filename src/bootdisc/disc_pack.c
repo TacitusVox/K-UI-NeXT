@@ -23,11 +23,23 @@ static bool read_pack(void *ctx, unsigned copy, uint32_t sector, unsigned sector
  * the buffer it was given: that memory is not used again. */
 static void give_back(void *buffer) { if(!kui_disc_reset_required()) free(buffer); }
 
+/* A drive that has read says that it is playing, and the next readiness is
+ * then refused for a CD (disc.c, "CD is not ready": the console, 26 December
+ * 2026). One stopped first gets ready again. */
+static bool at_work;
+
+void kui_boot_disc_stop(void) {
+    at_work = false;
+    if(!kui_disc_reset_required()) (void)kui_disc_stop();
+}
+
 const char *kui_boot_disc_ready(struct kui_disc_place *place, kui_cancel_fn cancelled) {
     static struct kui_toc sessions[2];
     bool cd = false;
     *place = (struct kui_disc_place){0};
     if(kui_disc_reset_required()) return "the drive does not answer";
+    if(at_work) kui_boot_disc_stop();
+    at_work = true;
     switch(kui_disc_prepare_launch(sessions, &cd, cancelled)) {
         case KUI_DISC_LAUNCH_PREPARED: break;
         case KUI_DISC_LAUNCH_OPEN: return "the lid is open";
