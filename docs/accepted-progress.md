@@ -3183,6 +3183,9 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   and no gap ([result](cdda-fire-pro-wrestling-d.md)). Keep this file for it; `f4515fbd0d9d` has gaps there.
 - **Roadsters (Europe, US), `e3ad7bb55cfe` with K-UI `8e4523f98fcf`: console-run on 26 December.** Both versions play, 107 and 95
   seconds of music and no gap ([result](cdda-roadsters-reboot.md#result-26-december-2026)). The same reader without its crash
-  page, `e4f2d9876aca`, is delivered in its place and has not run; the parts that stay beside the game are those of `1b8a1fb3dd39`.
-- **Delivered, not run: `ff76b427d4c2` with K-UI `34d0631a92ed`,** for Reel Fishing Wild (US), South Park Rally (US) and Virtual-On
-  (US, Japan) ([the round](cdda-b2-build.md)).
+  page, `e4f2d9876aca`, took its place and is accepted on 27 December on the owner's word (no report). Keep `e4f2d9876aca`.
+- **The B2 file, `ff76b427d4c2` with K-UI `34d0631a92ed`: console-run on 27 December.** Reel Fishing Wild (US) and Virtual-On (US, Japan)
+  are accepted; their reports show no dropouts. Keep this file for the three. South Park Rally (US) stopped at its first controller transfer
+  ([result](cdda-b2-build.md#console-result-27-december-2026)).
+- **Delivered, not run: `8ad13adec18f` with K-UI `bb1e4616e537`,** file `mk`, for Mortal Kombat Gold (US, V1.006 and V1.001)
+  ([study and build](cdda-mk-gold-study.md)) and South Park Rally (US) with [its fix](cdda-south-park-lock.md).

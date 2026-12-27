@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: Mortal Kombat Gold
 
-Study of 27 December 2026. **The cause is found and the answer is known. Nothing is built, nothing ran on a console.**
+Study of 27 December 2026. **Built the same day and checked on a PC; not run on a console** ([the build](#as-built),
+[its record](evidence/cdda-mk-gold-build/README.md)).
 The programs of both US versions were read; the European one is not on this machine.
 Tools and results: [the evidence](evidence/cdda-mk-gold-study/README.md).
 
@@ -87,7 +88,7 @@ On the readers and K-UI of [the last round](cdda-b2-build.md). One change per co
    flag in its own file is 0, and the file sets it to 1.
 4. **K-UI, route:** the two discs to the new file. A missing or different file refuses the launch.
 
-**Checks:** those of the last round. All accepted readers rebuild to their bytes, the linked reader writes exactly the wanted rows, K-UI's
+**Checks** (planned)**:** those of the last round. All accepted readers rebuild to their bytes, the linked reader writes exactly the wanted rows, K-UI's
 launch check on both real programs, first and repeat, and no other answer moves. One independent read.
 
 **Console:** one launch, V1.006. CD music On, New (X), RAM patches and virtual VMU Off. Menus with their sounds, two fights with different
@@ -105,9 +106,22 @@ characters, and a movie left to run. V1.001 only if the owner has that disc on t
 **Europe:** the same work, once its `1ST_READ.BIN` is here. Its launch addresses equal V1.006's; its rows are not written.
 **Model and effort:** Opus, high, for the build and the independent read; medium for the package and the records. No Fable, ultracode off.
 
+## As built
+
+- Reader `8ad13adec18f`, file `retail-native-cdda-mk.kui`; K-UI `bb1e4616e537`. The changed code is exactly the one of part 1, the place that
+  of part 2.
+- **One correction to step 2:** the controller library is the early kind (`EARLY_V1`), not the later one the study had assumed. K-UI and
+  the reader now say so. The two buffer addresses came out as the study wants them, in both versions.
+- **No stored launch record:** as with every rule of this kind, K-UI checks the whole program at each launch. It is 6.3 MB, so the start takes
+  a little longer than a game of 1 or 2 MB, the first time and every time.
+- **The same file carries [South Park Rally (US)'s fix](cdda-south-park-lock.md).** The two do not touch each other: every row asks for its own
+  program's size and SHA-256.
+
+- **Known and left:** V1.006 would drop the last piece of a sound bank whose size is not a multiple of 4, and quitting from the game's own menu may end
+  in a page with code 46 or 47 ([the independent read](evidence/cdda-mk-gold-build/README.md#the-independent-read)).
+
 ## Not established
 
 - Anything on a console beyond the stop itself.
 - That no later part of the game asks for something the reader refuses. The file routine and its callers were read, not every
   caller of theirs.
-- The two launch rules on today's K-UI. They were prototypes of the earlier study and were not run again.

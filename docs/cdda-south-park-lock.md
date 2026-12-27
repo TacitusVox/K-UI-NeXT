@@ -44,6 +44,7 @@ bits, each alone, are refused. The numbers are in [the build's record](evidence/
 
 ## Not established
 
+- Quitting from the game's own menu: the game switches its controllers off there, and a request after that would show a page with code 46 or 47.
 - Anything on a console. This stop came before the first controller transfer, so **nothing after it has ever run** in this game with the
   reader. A second, different stop is possible.
 - **The kind and a fixed place together are new.** The accepted games of the kind lend the reader memory from their own manager.
