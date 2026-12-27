@@ -561,8 +561,10 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1001[] 
  * 0CFB9000, above the reader's place; the menu tunes go to the sound chip
  * through the game's own empty memory instead of that place; and at the end
  * of the sound start the driver's list of channels leaves out 62 and 63, with
- * the mark that the reader's sound output looks for. Written by
- * docs/evidence/cdda-unknown-sound-driver-study/ggx_edits.py. */
+ * the mark that the reader's sound output looks for. The last two: the main
+ * loop's timer routine, 8C08AD90, no longer stops timer 0 and no longer sets
+ * its count back in every frame; the reader's music keeps time by that count.
+ * Written by docs/evidence/cdda-unknown-sound-driver-study/ggx_edits.py. */
 static const struct kui_game_vga_edit kui_memory_fit_guilty_gear_x_jp[] = {
     {0x000318, 0xc000, 0x9000}, {0x00031a, 0x0cf9, 0x0cfb}, {0x063c48, 0x2fe6, 0x2fe6}, {0x063c4a, 0x2fd6, 0x4f22},
     {0x063c4c, 0x4f22, 0xd030}, {0x063c4e, 0x9054, 0x4408}, {0x063c50, 0x3f0c, 0x044e}, {0x063c52, 0x9053, 0x2448},
@@ -577,6 +579,7 @@ static const struct kui_game_vga_edit kui_memory_fit_guilty_gear_x_jp[] = {
     {0x06423e, 0x2008, 0xd302}, {0x064240, 0x8d05, 0xd402}, {0x064242, 0x6403, 0xd503}, {0x064244, 0x6543, 0x432b},
     {0x064246, 0xd233, 0x4f26}, {0x064248, 0xd431, 0x02d0}, {0x06424a, 0x422b, 0x8c09}, {0x06424c, 0x4f26, 0x3e02},
     {0x06424e, 0x4f26, 0x4b00}, {0x064250, 0x000b, 0xb300}, {0x064252, 0x0009, 0xa080},
+    {0x07adaa, 0x2520, 0x0009}, {0x07adbe, 0x2262, 0x0009},
 };
 #endif
 

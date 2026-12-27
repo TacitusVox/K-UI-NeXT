@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""ggx_edits.py : Guilty Gear X's three memory edits (51 halfwords), held here and tested on the owner's own program.
+"""ggx_edits.py : Guilty Gear X's four memory edits (53 halfwords), held here and tested on the owner's own program.
 
 B2_CORPUS=<the unpacked bundle> REPO_TREE=<a K-UI tree, for tests/sh4_mini.py> python3 ggx_edits.py [list]
 
-list prints the 51 rows, offset and new value (this study's own code, not the game's). The game's bytes that a row expects
+list prints the 53 rows, offset and new value (this study's own code, not the game's). The game's bytes that a row expects
 are read from the program at build time; they are not here. Without list: static checks on the whole program, then the
 game's own functions run before and after the edits in tests/sh4_mini.py with the file loader and the sound upload stubbed.
 """
@@ -13,6 +13,7 @@ BASE, SIZE, CRC = 0x8C010000, 1480640, 0x8E04D305
 SHA = "bfd800e913e3940a"
 FOLDER = "games/524-T-2402M-GUILTY-GEAR-X/"
 LOADER, UPLOAD, HEAPINIT, WRITE, START = 0x8C025FE6, 0x8C090A40, 0x8C025F10, 0x8C0902D0, 0x8C090830
+FRAME_TIMER = 0x8C08AD90
 TUNE, SOUND, NAMES, HEAP, HEAPBYTES = 0x8C073C48, 0x8C07422A, 0x8C0A3F48, 0x0C190000, 0x170000
 
 # 1. the picture library's vertex buffer: the pointer's literal, 0CF9C000 -> 0CFB9000 (same size, 0x40000)
@@ -24,7 +25,9 @@ TUNES = {0x63C48 + 2 * i: int(w, 16) for i, w in enumerate(
 # 3. the end of sound_Init: 4B003E02 to A080B300, channels 62 and 63 out of the driver's list for good
 CHANNELS = {0x6423E + 2 * i: int(w, 16) for i, w in enumerate(
     "d302 d402 d503 432b 4f26 02d0 8c09 3e02 4b00 b300 a080".split())}
-EDITS = {**VERTEX, **TUNES, **CHANNELS}
+# 4. the main loop's timer routine: timer 0 is not stopped (TSTR) and its count is not set back (TCNT0), 27 December 2026
+CLOCK = {0x7ADAA: 0x0009, 0x7ADBE: 0x0009}
+EDITS = {**VERTEX, **TUNES, **CHANNELS, **CLOCK}
 
 
 def fail(text):
@@ -52,11 +55,11 @@ def main():
         changed += struct.unpack_from("<H", image, o)[0] != v
         struct.pack_into("<H", edited, o, v)
     edited = bytes(edited)
-    print("%d halfwords, %d of them differ from the program's: vertex pointer %d, tune loader %d, sound_Init %d" % (
-        len(EDITS), changed, len(VERTEX), len(TUNES), len(CHANNELS)))
+    print("%d halfwords, %d of them differ from the program's: vertex pointer %d, tune loader %d, sound_Init %d, timer 0 %d" % (
+        len(EDITS), changed, len(VERTEX), len(TUNES), len(CHANNELS), len(CLOCK)))
 
     # --- static: who else reaches the edited places
-    ranges = [(BASE + min(d), BASE + max(d) + 2) for d in (VERTEX, TUNES, CHANNELS)]
+    ranges = [(BASE + min(d), BASE + max(d) + 2) for d in (VERTEX, TUNES, CHANNELS)] + [(BASE + o, BASE + o + 2) for o in CLOCK]
     entries = {TUNE}                                                # the one edited address that callers use
     words = struct.unpack("<%dH" % (len(image) // 2), image)
     inside = lambda a: any(lo <= a < hi for lo, hi in ranges)
@@ -89,7 +92,7 @@ def main():
         if inside((v & 0x1FFFFFFF) | 0x80000000) and v not in entries and not inside(BASE + o):
             literals.append((BASE + o, v))
     print("(%d halfwords skipped: each is the low half of a stored address of the program)" % len(pool))
-    print("from outside the three places: branches into them %s" % (["%x->%x" % b for b in branches] or "none"))
+    print("from outside the edited places: branches into them %s" % (["%x->%x" % b for b in branches] or "none"))
     print("  loads of a word inside them: %s" % ", ".join("%x reads %x" % l for l in loads))
     print("  words that hold an address inside them: %s" % (["%x holds %x" % l for l in literals] or "none"))
     if branches or literals or loads != [(0x8C01022C, 0x8C010318)]:
@@ -108,6 +111,18 @@ def main():
         def step(self):
             stub = self.stubs.get(self.pc)
             if stub is None:
+                op = self.read_code(self.pc)                              # four that sh4_mini.py has not: SR and a constant's copy
+                if op in (0x0002, 0x400E, 0xF308, 0xF33A):
+                    if op == 0x0002:
+                        self.r[0] = self.sr
+                    elif op == 0x400E:
+                        self.sr = self.r[0]
+                    elif op == 0xF308:
+                        self.fr3 = self.read(self.r[0], 4)
+                    else:
+                        self.write(self.r[3], self.fr3, 4)
+                    self.pc += 2
+                    return
                 return super().step()
             self.log.append((self.pc, self.r[4], self.r[5], self.r[6]))
             result = stub() if callable(stub) else stub
@@ -188,6 +203,24 @@ def main():
                 what, started, " ".join("%x" % x[0] for x in m.log), ["%d bytes %08x" % s for s in stores] or "none", result))
             if (program is edited) != (stores == [(4, 0x4B003E02)]) or (program is edited and result):
                 fail("sound_Init")
+    # the timer routine, called twice as two frames, on a model of the timer unit that logs every store
+    for program, what in ((image, "before"), (edited, "after")):
+        m = machine(program, {})
+        m.map(0x8C12C100, bytearray(0x20))
+        unit, stores = {0x00: 0, 0x04: 1, 0x08: 0xFFFFFFFF, 0x0C: 0x12345678, 0x10: 2}, []
+        for o in unit:
+            m.devices[0xFFD80000 + o] = (lambda width, o=o: unit[o],
+                                         lambda value, width, o=o: (stores.append((o, value)), unit.__setitem__(o, value)))
+        m.sr = 0x40000000
+        for frame in range(2):
+            m.call(FRAME_TIMER, stack=0x8C00F3C0)
+        count = [v for o, v in stores if o == 0x0C]
+        stopped = [v for o, v in stores if o == 0x04 and not v & 1]
+        print("timer routine %s, two frames: stops %d, count set back %d times, rate %d, reload %08x, runs %d, interrupts %s" % (
+            what, len(stopped), len(count), unit[0x10], unit[0x08], unit[0x04] & 1, "open" if not m.sr & 0xF0 else "shut"))
+        if (len(count), len(stopped)) != ((0, 0) if program is edited else (2, 2)) or unit[0x10] != 2 or \
+                unit[0x08] != 0xFFFFFFFF or not unit[0x04] & 1 or m.sr & 0xF0:
+            fail("the timer routine")
     print("all good")
 
 

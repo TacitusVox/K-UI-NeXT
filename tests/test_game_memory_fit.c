@@ -371,8 +371,8 @@ static const struct spec_entry spec[] = {
     /* --ggx */
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
     /* docs/cdda-unknown-sound-driver-study.md 5.2: the picture buffer's
-     * address, the tune loader and the end of the sound start; the words are
-     * the new code's own constants. */
+     * address, the tune loader, the end of the sound start and the frame's
+     * timer routine; the words are the new code's own constants. */
     {"T-2402M   ", "V2.000", 'J', 1480640u, 0x8e04d305u,
         "bfd800e913e3940a2d8278d9e6e4624a4fb58e4a003a7eef665ee9a2a7fc8dc5",
         EDITS(
@@ -392,7 +392,8 @@ static const struct spec_entry spec[] = {
             {0x063C92, 0x6EF6, 0x8C02}, {0x06423E, 0x2008, 0xD302}, {0x064240, 0x8D05, 0xD402},
             {0x064242, 0x6403, 0xD503}, {0x064244, 0x6543, 0x432B}, {0x064246, 0xD233, 0x4F26},
             {0x064248, 0xD431, 0x02D0}, {0x06424A, 0x422B, 0x8C09}, {0x06424C, 0x4F26, 0x3E02},
-            {0x06424E, 0x4F26, 0x4B00}, {0x064250, 0x000B, 0xB300}, {0x064252, 0x0009, 0xA080}),
+            {0x06424E, 0x4F26, 0x4B00}, {0x064250, 0x000B, 0xB300}, {0x064252, 0x0009, 0xA080},
+            {0x07ADAA, 0x2520, 0x0009}, {0x07ADBE, 0x2262, 0x0009}),
         LITERALS({0x000318, 0x0cf9c000u, 0x0cfb9000u}, {0x063C90, 0x6ef6000bu, 0x8c025f10u},
                  {0x064248, 0x422bd431u, 0x8c0902d0u}, {0x06424C, 0x4f264f26u, 0x4b003e02u}, {0x064250, 0x0009000bu, 0xa080b300u})},
 #endif
