@@ -198,7 +198,7 @@ TOY_MK_GOLD ?= 0
 # channels; needs the switch above, stage only.
 TOY_MK_CHANNELS ?= 0
 # docs/cdda-unknown-sound-driver-study.md: the B1 reader for Guilty Gear X
-# (Japan): its six controller lists and its place.
+# (Japan): its six controller lists, its place and the rows that free it.
 TOY_GGX ?= 0
 # docs/cdda-south-park-lock.md: South Park Rally (US)'s controller lock, on
 # round B2's rows; stage only.
@@ -1562,8 +1562,8 @@ $(error TOY_LAKE13 must be 0 or 1)
 endif
 ifeq ($(TOY_GGX),1)
 # docs/cdda-unknown-sound-driver-study.md 5.2: the stage and the worker.
-ifneq ($(TOY_B1_ARENA)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE),111)
-$(error TOY_GGX is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_PORT_SPLIT=1 and TOY_CDDA_SHARE=1)
+ifneq ($(TOY_B1_ARENA)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE)$(TOY_MEMORY_FIT),1111)
+$(error TOY_GGX is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1, TOY_PORT_SPLIT=1 and TOY_CDDA_SHARE=1)
 endif
 ifneq ($(TOY_PD202)$(TOY_LAKE13),00)
 $(error TOY_GGX does not go with TOY_PD202, whose lock gate refuses the game, or with TOY_LAKE13, for want of room)
@@ -1573,7 +1573,9 @@ NATIVE_FLAGS += -DKUI_NATIVE_GGX6=1
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 # Its place in round B1's table: the stage alone.
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_ARENA=1
-$(STAGE_OBJ): $(BUILD)/toy-suite-config
+# And the memory-fit row that frees the place and two sound channels.
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_GGX),0)
 $(error TOY_GGX must be 0 or 1)
 endif
