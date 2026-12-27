@@ -1,0 +1,30 @@
+# Each new reader and its accepted parent, built from one tree under the parent's label, compared part by part (SHA-256, first 16 digits).
+
+b2 as 9f98ffd68fd3 (Fire Pro Wrestling D, plays on the console)
+  music and card worker      same        54592  54592 bytes  30ecc38ddcf754d8 30ecc38ddcf754d8
+  read-ahead                 same        30752  30752 bytes  902423fd7cbe7aec 902423fd7cbe7aec
+  disc service               same        14304  14304 bytes  deb9927e9b84ca8d deb9927e9b84ca8d
+  disc service, old driver   same        15124  15124 bytes  2c52bce836e6acba 2c52bce836e6acba
+  return worker              same         5316   5316 bytes  40ad464166d939a6 40ad464166d939a6
+  start-up part              different  367568 367808 bytes  b20e54013895772c 15971b77e8786733
+
+rd4 as 1b8a1fb3dd39 (Hydro Thunder and Centipede play on it)
+  music and card worker      same        55328  55328 bytes  a1520d7078bf9aec a1520d7078bf9aec
+  read-ahead                 same        30720  30720 bytes  f9705298320fafb6 f9705298320fafb6
+  disc service               same        14284  14284 bytes  d894830c75d88bdd d894830c75d88bdd
+  disc service, old driver   same        15124  15124 bytes  902338dd134afd4c 902338dd134afd4c
+  return worker              same         5316   5316 bytes  5a3fa4a8771115c3 5a3fa4a8771115c3
+  start-up part              different  369732 369788 bytes  17d02a1513b096a5 316fb76554bb4245
+
+rd4 as e3ad7bb55cfe (Roadsters plays on it)
+  music and card worker      same        55328  55328 bytes  99aabe68f8130833 99aabe68f8130833
+  read-ahead                 same        30720  30720 bytes  f9705298320fafb6 f9705298320fafb6
+  disc service               different   15176  14284 bytes  f36d6e72daa31e64 9e4099ecad4fd577
+  disc service, old driver   same        15124  15124 bytes  93cdd14eb9a85290 93cdd14eb9a85290
+  return worker              same         5316   5316 bytes  3ecedf418787d817 3ecedf418787d817
+  start-up part              different  373356 369788 bytes  ab5372567318996d 70060fdee1729b03
+
+In the start-up part:
+  b2 against fp: one object differs, vmu_native_heap.o; its table of places has 10 rows (600 bytes) where it had 6 (360).
+  rd4 against sm: one object differs, vmu_native_heap_probe_stage.o; the two Roadsters tables grow, 272 to 296 bytes (US) and 272 to 304 (Europe).
+  rd4 against rd3: those two tables are equal by hash; the crash page is gone from the disc service, and the start-up part's references to it.

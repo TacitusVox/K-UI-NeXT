@@ -7,6 +7,12 @@ reader, K-UI or ZIP was built and nothing ran on a console. It follows
 [the RAM-map round](cdda-b1-map-round.md) and
 [round B1's build spec](cdda-b1-build-spec.md).
 
+**26 December 2026: both discs are [built](cdda-b2-build.md)** as option A,
+after [the Japanese disc's map](cdda-b2-map-round.md), not run yet. Two
+differences: they share their reader file with two other games
+(`retail-native-cdda-b2.kui`), and the US disc's exit proof has no switch
+of its own.
+
 Tags: [code] read in this repository at `4bb02759`, or on the branch
 `b1-build` where it says so; [program] read in the owner's two program
 files; [host] a host run

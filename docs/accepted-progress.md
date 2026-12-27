@@ -3178,3 +3178,10 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   Wrestling D (Japan)'s silent music. **Console-run the same day:** the music plays, with gaps: its buffer ran dry 61 times in
   69 s ([result](cdda-fire-pro-wrestling-d.md#console-result-26-december-2026)). The other five discs have not run on it;
   `9b45e89e94cc` stays their accepted build.
+- **Fire Pro Wrestling D's own file, `9f98ffd68fd3` with K-UI `51b1fc82c79d`: console-run on 26 December.** 162 seconds of music
+  and no gap ([result](cdda-fire-pro-wrestling-d.md)). Keep this file for it; `f4515fbd0d9d` has gaps there.
+- **Roadsters (Europe, US), `e3ad7bb55cfe` with K-UI `8e4523f98fcf`: console-run on 26 December.** Both versions play, 107 and 95
+  seconds of music and no gap ([result](cdda-roadsters-reboot.md#result-26-december-2026)). The same reader without its crash
+  page, `e4f2d9876aca`, is delivered in its place and has not run; the parts that stay beside the game are those of `1b8a1fb3dd39`.
+- **Delivered, not run: `ff76b427d4c2` with K-UI `34d0631a92ed`,** for Reel Fishing Wild (US), South Park Rally (US) and Virtual-On
+  (US, Japan) ([the round](cdda-b2-build.md)).

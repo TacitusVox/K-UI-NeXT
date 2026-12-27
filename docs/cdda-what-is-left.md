@@ -11,8 +11,8 @@ new has run on a console.
 
 ## Where it stands on 26 December 2026, after both console rounds
 
-This section replaces the counts below, which are those of 25 December. It counts the same 183 discs. Speed Devils (E) and Fire
-Pro Wrestling D were added later the same day.
+This section replaces the counts below, which are those of 25 December. It counts the same 183 discs. Speed Devils (E), Fire Pro
+Wrestling D and Roadsters were added later the same day.
 
 | | Discs |
 |---|---:|
@@ -21,22 +21,26 @@ Pro Wrestling D were added later the same day.
 | Played since: 23 of the 27 built on 25 December (the Star Gladiator 2 trial counts by its run of 19 December) | 23 |
 | Speed Devils (E), on its fix | 1 |
 | Fire Pro Wrestling D (J), [on its fix](cdda-fire-pro-wrestling-d.md) | 1 |
-| **Done** | **145** |
-| **Left** | **38** |
+| Roadsters (E, U), [on its fix](cdda-roadsters-reboot.md#result-26-december-2026) | 2 |
+| **Done** | **147** |
+| **Left** | **36** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
-| Round B2: Mortal Kombat Gold ×3, South Park Rally ×2, Fisheyes Wild, Reel Fishing Wild | 7 | [Specced](cdda-b2-seven-games-study.md). [Maps of 26 December](cdda-b2-map-round.md#results-26-december-2026): Reel Fishing Wild (U) and South Park Rally (U) have a place and can be built. Mortal Kombat Gold stopped at once; it needs one launch with Background loading Off. Fisheyes Wild (J) and South Park Rally (E) need a map |
-| Virtual-On (U, J) | 2 | [Specced](cdda-virtual-on-study.md). The Japanese disc's [map](cdda-b2-map-round.md#results-26-december-2026) shows the planned place free. Both can be built |
-| Roadsters (E, U) | 2 | [The cause is found](cdda-roadsters-reboot.md): the drawing buffer lies partly in the reader's memory. The fix is built (reader `e3ad7bb55cfe`) and waits for its run |
+| Reel Fishing Wild (U), South Park Rally (U), Virtual-On (U, J) | 4 | [Built](cdda-b2-build.md), not run |
+| Mortal Kombat Gold (E, U ×2) | 3 | A study: every reader of ours [refuses one of its disc reads](cdda-b2-map-round.md#results-26-december-2026), with CD music Off too |
+| South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **19 discs are worth more work** and 19 are not. Beside them, faults in games that play: Hydro Thunder's flashing while
+So **17 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
+Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
+`docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
 it loads, the slow loading of Speed Devils, and the 50 Hz picture of TrickStyle (E) and Rogue Spear (E).
 
 Sources: the study pages linked in the rows, [the per-game triage](cdda-per-game-triage.md) and its
