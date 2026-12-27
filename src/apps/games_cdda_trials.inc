@@ -110,10 +110,11 @@ static const struct cdda_trial_reader trial_rows={
 static const struct cdda_trial_reader trial_sm={
     "0:/KUI/apps/games/retail-native-cdda-sm.kui","1b8a1fb3dd39",377924u,0xa3f7a91du};
 /* Roadsters (Europe, US) (docs/cdda-roadsters-reboot.md): the reader above,
- * the game's drawing buffer above the reader's memory, and a page where the
- * game restarts the console without a word. It runs no other program. */
+ * with the game's drawing buffer above the reader's memory. It runs no other
+ * program. It took the place of build e3ad7bb55cfe, whose crash page caught
+ * the reader's own restart after the report. */
 static const struct cdda_trial_reader trial_rd={
-    "0:/KUI/apps/games/retail-native-cdda-rd.kui","e3ad7bb55cfe",381548u,0x9ee90e6du};
+    "0:/KUI/apps/games/retail-native-cdda-rd.kui","e4f2d9876aca",377980u,0xbded4e10u};
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* Marionette Handler (Japan) and Seventh Cross Evolution (US)
  * (docs/cdda-hidden-start-study.md): the standard reader with one heap
