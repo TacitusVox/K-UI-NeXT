@@ -36,7 +36,7 @@
     "source": "9c99ac4544a25cd8687a7a4fb75f2a4898c80479",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip: K-UI fdcf8065eec0 with one new reader file, 46dd1d7d0211 (retail-native-cdda-sdu.kui) for Speed Devils Online (US, T17718N V1.002); docs/evidence/cdda-speed-devils-online-us-build. No other reader changed. Host verified; not run on a console.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip: K-UI fdcf8065eec0 with one new reader file, 46dd1d7d0211 (retail-native-cdda-sdu.kui) for Speed Devils Online (US, T17718N V1.002); docs/evidence/cdda-speed-devils-online-us-build. No other reader changed. Host verified; console-run and accepted by the owner the same day.",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 9c99ac45 with build ID 9c99ac4544a2 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

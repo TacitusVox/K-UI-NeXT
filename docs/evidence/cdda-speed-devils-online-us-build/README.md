@@ -3,7 +3,7 @@
 
 27 December 2026. The European disc's fix for the US one, after [the European disc was accepted](../cdda-speed-devils-online-europe-build/README.md#the-console-round-27-december-2026).
 The owner sent the files for it. Before it: [the study](../../cdda-speed-devils-online-study.md), [the direct start](../cdda-speed-devils-online-build/README.md).
-**Checked on a PC, not run on a console.** Product `T17718N` V1.002, one disc outside the 183. Its files are the owner's and are not in this repository:
+**Run on the owner's console the same day: accepted ([result](#the-console-round-27-december-2026)).** Product `T17718N` V1.002, one disc outside the 183. Its files are the owner's and are not in this repository:
 
 | File | Bytes | CRC-32 | SHA-256 |
 |---|---:|---|---|
@@ -59,3 +59,13 @@ The exit-rule tests were not run: this round changes none of the files they comp
 
 `package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip`, 12,309,858 bytes, SHA-256
 `26cef1f9849ec421d1a74e0fc6afdbd4b66ea3f344b6f85bc478ead1e04b5e0d`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+
+## The console round, 27 December 2026
+
+The owner, on K-UI `9c99ac4544a2`: "Speed Devils Online USA works just as the European version does. Input lag, but otherwise works". The launch log names this file,
+build `46dd1d7d0211`, CRC-32 `942397EC`; K-UI took 8.4 s. [Its report](console-2026-12-27/STREAM-slot-091-speed-devils-online.txt) [report]:
+
+- 89 seconds of music up to the save, **no gap** (`UND` 0, `RST` 0), two plays, no refused read.
+- The game took the reader's spare timer, as on the European disc (`ST` `11724`). A short gap after the save is possible and not shown.
+- **The lag is not explained.** The music's card work took 5.5% of the time, 0.92 ms a controller frame on average, 3.0 ms at the longest: the European disc's figures.
+- Which tracks were raced was not said.
