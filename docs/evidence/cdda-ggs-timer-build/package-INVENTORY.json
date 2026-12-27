@@ -1,0 +1,90 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Guilty-Gear-X-Taikenban-27DEC2026-0957-CST-280b03a9201e.zip",
+  "prepared": "2026-12-27 09:57 CST (America/Chicago)",
+  "round": "Guilty Gear X, sample disc (Japan, 6107937 V1.001): CD music (docs/evidence/cdda-ggs-timer-build/README.md)",
+  "packaged_at": "21892c2af103e7dae49180b2d2fc521dc5da6e9a",
+  "gui": {
+    "build": "280b03a9201e",
+    "source": "280b03a9201ea26dfe222ccd88d0c95324e1d746",
+    "replaced": true,
+    "status": "replaces 9c5b7a5da889; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-ggs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-ggs.kui",
+      "bytes": 377744,
+      "sha256": "bc4f3a16db7d2d6a4efb5e4ac17706b8a54e04eea30d9aff0c5d114d6a5b47b1",
+      "build": "419e4b7611b9",
+      "crc32": "92F8DE6F",
+      "replaces": "ed9fb52cc180"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4119836,
+      "sha256": "022f519e8cafe953e45626e4870ec6899298523856c6513c3b4369e17ba37831",
+      "runtime": {
+        "format": 1,
+        "build": "9c5b7a5da889",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "72d410a2"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4119836,
+      "sha256": "022f519e8cafe953e45626e4870ec6899298523856c6513c3b4369e17ba37831",
+      "runtime": {
+        "format": 1,
+        "build": "9c5b7a5da889",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "72d410a2"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-ggs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-ggs.kui",
+      "bytes": 377744,
+      "sha256": "603a78a3d18f6dd905013a5efe3140934c8478dfbc4f1da8890e693a5d6c0186",
+      "build": "ed9fb52cc180"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, the full game's 264290f1b7ce among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -1,0 +1,10 @@
+memfit: PASS memory-fit catalog linked: 4 entries, 59 edits, both line texts, handoff order, identify loads, stage end 8CED8768, the row of Guilty Gear X's sample disc
+tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8768
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+heap: B1 arena table: 43 checks; 0 of the 7 programs given, 0 other programs refused
+text: PASS 26 readers: both refusals name the file, whole in one row of the log page
+stack: PASS round B1 on the host: 18 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (594 stack pointers); a fixed plan's launch still has no window
+switches: PASS K-UI's compile lines: 16 switches of named games, each on exactly its objects, of 263 objects
+stream test, TOY_WIRE_TIMER_ZERO=0: PASS Test 104 writes, the model with the rule beside the model without it: 12 courses with equal counters; 9772 writes to the priorities and the table equal; 416216 armings equal; at 2443 stream starts the stop and the control 0x0002 are not written; at 414809 wait ends the timer is put back as found (stop, control, reload, count) where it was stopped with control 0x0002; at 1036 s
+stream test, TOY_WIRE_TIMER_ZERO=1: PASS Test 104 writes, the model with the rule beside the model without it: 12 courses with equal counters; 9772 writes to the priorities and the table equal; 416216 armings equal; at 2443 stream starts the stop and the control 0x0002 are not written; at 414809 wait ends the timer is put back as found (stop, control, reload, count) where it was stopped with control 0x0002; at 1036 s
