@@ -65,6 +65,7 @@ OPTIONS = {
     "--coaster2": "KUI_NATIVE_COASTER2_FIT",
     # --speed-devils-online: Europe, docs/cdda-speed-devils-online-study.md 9.5
     "--speed-devils-online": "KUI_NATIVE_SDO_FIT",
+    "--speed-devils-online-us": "KUI_NATIVE_SDO_US_FIT",
     # --stunt-gp
     # docs/cdda-stunt-gp-study.md 6.2
     "--stunt-gp": "KUI_NATIVE_STUNT_GP",

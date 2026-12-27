@@ -467,6 +467,12 @@ static const struct spec_entry spec[] = {
         "c4c8dfec6e89fc4ec4a368e91bfac2a4a2009f634754a38e73c1d53003e31d7a",
         EDITS({0x053F1E, 0x0080, 0x007E}), LITERALS({0x053F1C, 0x00800000u, 0x007e0000u})},
 #endif
+    /* --speed-devils-online-us */
+#if defined(KUI_NATIVE_SDO_US_FIT) && KUI_NATIVE_SDO_US_FIT
+    {"T17718N   ", "V1.002", 'U', 1523980u, 0x2520a748u,
+        "af48ce1ff6d7c982c5d628bf7e9a81a4ac25e8e4a87001f58102fe8aa7c808d5",
+        EDITS({0x053EE2, 0x0080, 0x007E}), LITERALS({0x053EE0, 0x00800000u, 0x007e0000u})},
+#endif
     /* --stunt-gp */
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
     /* docs/cdda-stunt-gp-study.md 4: the start-up's literal names the word

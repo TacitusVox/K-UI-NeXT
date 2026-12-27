@@ -180,6 +180,8 @@ TOY_COASTER2_FIT ?= 0
 # docs/cdda-speed-devils-online-study.md 9.5: Speed Devils Online (Europe)'s
 # memory-fit row; stage only.
 TOY_SDO_FIT ?= 0
+# The same row for the US disc; stage only.
+TOY_SDO_US_FIT ?= 0
 # docs/cdda-speed-devils-music-study.md 7: Speed Devils (E, J, U): twenty
 # memory-fit halfwords per program in place of fix 5b's, and PAL's 60 Hz row.
 TOY_SPEED_DEVILS_FIT ?= 0
@@ -2132,6 +2134,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SDO_FIT),0)
 $(error TOY_SDO_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SDO_US_FIT),1)
+# docs/cdda-speed-devils-online-study.md 9.5: Speed Devils Online (US)'s row
+# in the memory-fit catalog, as Europe's.
+ifneq ($(TOY_MEMORY_FIT),1)
+$(error TOY_SDO_US_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SDO_US_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SDO_US_FIT),0)
+$(error TOY_SDO_US_FIT must be 0 or 1)
+endif
 ifeq ($(TOY_SPEED_DEVILS_FIT),1)
 # docs/cdda-speed-devils-music-study.md 7.2, 7.3: Speed Devils' lists in the
 # memory-fit and the 60 Hz catalog, identified and applied by the stage like
@@ -2466,6 +2479,9 @@ ifeq ($(TOY_COASTER2_FIT),1)
 endif
 ifeq ($(TOY_SDO_FIT),1)
 	@printf '%s\n' 'TOY_SDO_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_SDO_US_FIT),1)
+	@printf '%s\n' 'TOY_SDO_US_FIT=1' >> $@.tmp
 endif
 ifeq ($(TOY_SPEED_DEVILS_FIT),1)
 	@printf '%s\n' 'TOY_SPEED_DEVILS_FIT=1' >> $@.tmp

@@ -206,6 +206,16 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_online_eu[] = 
 };
 #endif
 
+#if defined(KUI_NATIVE_SDO_US_FIT) && KUI_NATIVE_SDO_US_FIT
+/* Speed Devils Online (US) with CD music On: the same block of its SDO.BIN,
+ * from 0x800000 to 0x7E0000 bytes, for the same picture (the two discs'
+ * picture files have the same sizes). The literal is at 8C063EE0; one load
+ * reads it, 8C063E1A. */
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_online_us[] = {
+    {0x053ee2, 0x0080, 0x007e},
+};
+#endif
+
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
 /* Stunt GP (Europe) with CD music On: docs/cdda-stunt-gp-study.md. Six
  * halfwords:
@@ -700,6 +710,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17713D 50", "V1.003", 'E', 1524332u, 0x50b0defcu,
         kui_memory_fit_speed_devils_online_eu,
         sizeof(kui_memory_fit_speed_devils_online_eu) / sizeof(kui_memory_fit_speed_devils_online_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SDO_US_FIT) && KUI_NATIVE_SDO_US_FIT
+    {"T17718N", "V1.002", 'U', 1523980u, 0x2520a748u,
+        kui_memory_fit_speed_devils_online_us,
+        sizeof(kui_memory_fit_speed_devils_online_us) / sizeof(kui_memory_fit_speed_devils_online_us[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP

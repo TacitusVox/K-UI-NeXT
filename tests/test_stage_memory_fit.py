@@ -325,6 +325,11 @@ OPTIONS = [
         ('T17713D 50', 'V1.003', 'E', 1524332, 0x50B0DEFC, '_kui_memory_fit_speed_devils_online_eu',
          [(0x053F1E, 0x0080, 0x007E)]),
     ], says="Speed Devils Online (E)'s row"),
+    # --speed-devils-online-us
+    Option('--speed-devils-online-us', 'TOY_SDO_US_FIT', [
+        ('T17718N', 'V1.002', 'U', 1523980, 0x2520A748, '_kui_memory_fit_speed_devils_online_us',
+         [(0x053EE2, 0x0080, 0x007E)]),
+    ], says="Speed Devils Online (U)'s row"),
     # --stunt-gp
     # docs/cdda-stunt-gp-study.md 6.2: Stunt GP (E); its record needs bit 2.
     Option('--stunt-gp', 'TOY_STUNT_GP', [
