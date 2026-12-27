@@ -1044,7 +1044,9 @@ Programs `3f17d416677a`, card with K-UI `bb1e4616e537`, console run by the owner
 `kui_disc_prepare_launch()` takes that state for ready, but the table-of-contents routine it calls refuses it for a CD (`src/dreamcast/disc.c`, "CD is not ready").
 - On the new CD the same would happen: the check would never get to the K-UI folder.
 - Every other way to the disc readies it once, after a stop: starting K-UI from the disc and putting it on a card are not touched by this.
-- **The fix:** ready the drive once in the check. Not built. It changes Card tools, so step 7 should be run again before a CD is burned.
+- The same would meet "Try again" after a failed read, and a second check without leaving the page.
+- **The fix, built as `d13d6d010fee`** ([record](evidence/boot-disc-v5-visit-2b/README.md)): the check readies the drive once, and a drive in use is always
+  stopped before it is readied again. It changes both programs, so step 7 and one start run again before a CD is burned.
 
 **Not in the logs, by their nature:** steps 1, 2 and 5 (K-UI appearing from the test file, after "Start like the disc", and after the takeover test).
 The owner is asked about them.
