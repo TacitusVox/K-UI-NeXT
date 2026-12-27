@@ -8,6 +8,10 @@ layout, sector checks and track lengths can change. No mkdcdisc required.
 The fixed locations below are valid only for the checked template SHA-256.
 
   python3 tools/rebuild_boot_v3.py --bootstrap bootstrap.bin --output new.cdi
+
+With --pack the two spacers carry a K-UI folder made by pack_boot_disc.py, each
+the whole of it, zeros after it (docs/boot-disc-plan.md 2.9). Names, places and
+sizes stay as they are without it.
 """
 import argparse
 import gzip
@@ -22,6 +26,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boot_disc as disc
 from boot_badge import BADGE
+import pack_boot_disc
 
 TEMPLATE = disc.ROOT / "resources/boot-disc/v3-0e4ab5a.cdi.gz"
 TEMPLATE_SHA = "9cc3b808fef4a2bdc7f8c446d3a21ab34ce9ed127a12014ef25b89eddb5a1b0a"
@@ -32,6 +37,8 @@ PAD_SECTORS = 64 * 1024 * 1024 // disc.SECTOR
 OLD_SECTORS = 66210
 TRAILER = 745
 POSTGAP = 2
+# The origin record of boot disc 5's disc program (include/kui/boot_origin.h).
+DISC_ROLE = struct.pack("<4I", 0x4249554B, 0x4749524F, 2, 1)
 MODE2 = b"\x00\x00\x09\x00" * 2
 
 
@@ -153,7 +160,7 @@ def layout(track, stage1, image):
     # Reject packaged runtimes (including .kui), ELF and unrelated flat
     # programs. This template assumes the pinned KOS SH-4 entry at byte zero.
     require(image.startswith(bytes.fromhex("2ad00201122028d00e40224f2ad0f220"))
-            and b" CD bootstrap build " in image
+            and (b" CD bootstrap build " in image or image.count(DISC_ROLE) == 1)
             and len(image) <= disc.MAX_CHUNKS * disc.CHUNK_SECTORS * disc.SECTOR,
             "expected a flat K-UI bootstrap built with the pinned KOS toolchain")
     old = track.files()
@@ -195,10 +202,23 @@ def layout(track, stage1, image):
     return new, stage, fads, bytes(prefix), suffix
 
 
-def build(track, stage1, image, output):
+def spacer(image, pack):
+    """One spacer's sectors: zeros, or the pack and zeros after it."""
+    empty = sector(bytes(disc.SECTOR))
+    if pack is None:
+        return empty * PAD_SECTORS
+    files, _ = pack_boot_disc.read(pack)
+    require(len(pack) <= PAD_SECTORS * disc.SECTOR, "the pack is larger than a spacer")
+    require(image.count(DISC_ROLE) == 1, "only boot disc 5's program can read a pack")
+    build = files["tools.kui"][40:52]
+    require(build in image, "the pack's tools program is not of the disc program's build")
+    return encode(pack) + empty * (PAD_SECTORS - len(pack) // disc.SECTOR)
+
+
+def build(track, stage1, image, output, pack=None):
     files, stage, fads, prefix, suffix = layout(track, stage1, image)
     copy = encode(image.ljust(files[disc.COPY_NAMES[0]][1], b"\0"))
-    pad = sector(bytes(disc.SECTOR)) * PAD_SECTORS
+    pad = spacer(image, pack)
     # Exclusive creation. Always leave an existing disc or template alone.
     with output.open("xb") as dest:
         dest.write(prefix)
@@ -220,16 +240,22 @@ def build(track, stage1, image, output):
     report.update(cdi_bytes=len(data), cdi_sha256=sha(data), bootstrap_bytes=len(image),
                   bootstrap_sha256=sha(image), spacer_mib=64, stage1_sha256=sha(stage),
                   stage1_without_table_sha256=sha(stage1), template_sha256=TEMPLATE_SHA)
+    if pack is not None:
+        # Every file of both copies, out of the image as the disc will hold it.
+        for name in disc.SPACER_NAMES:
+            held, facts = pack_boot_disc.read(out.file(files[name][0], len(pack)))
+            require(held == pack_boot_disc.read(pack)[0], f"{name}: pack readback failed")
+        report.update(pack_bytes=len(pack), pack_sha256=sha(pack), pack_files=facts["files"], pack_kui=facts["kui"])
     return report
 
 
-def publish(track, stage1, image, output):
+def publish(track, stage1, image, output, pack=None):
     # Validate on the same filesystem, then publish atomically without
     # overwriting an existing image even if a second process won the race.
     require(output.suffix.lower() == ".cdi", "output must be a CDI")
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
         tmp = Path(work) / "checked.cdi"
-        report = build(track, stage1, image, tmp)
+        report = build(track, stage1, image, tmp, pack)
         os.link(tmp, output)
     return report
 
@@ -238,10 +264,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bootstrap", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--pack", type=Path, help="K-UI folder for both spacers")
     args = p.parse_args()
     track, stage1, _ = template()
     image = disc.flat_input(args.bootstrap, "bootstrap")
-    print(json.dumps(publish(track, stage1, image, args.output), indent=2))
+    print(json.dumps(publish(track, stage1, image, args.output,
+                             args.pack.read_bytes() if args.pack else None), indent=2))
 
 
 if __name__ == "__main__":

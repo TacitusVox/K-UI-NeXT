@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """Validate a V3 rebuild. With no arguments, exercise a resized test fixture.
-For release verification pass --bootstrap raw.bin --cdi rebuilt.cdi.
+For release verification pass --bootstrap raw.bin --cdi rebuilt.cdi, and
+--pack folder.bin when the spacers carry a K-UI folder.
 """
 import argparse
 from pathlib import Path
@@ -126,10 +127,81 @@ def test_loader(work, track, table, image):
           " refused unrecoverable damage")
 
 
+def test_folder(work, data, pack, kui):
+    """The console's own code finds and reads the folder on this disc."""
+    program = work / "find-folder"
+    subprocess.run(["cc", "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
+                    "-Iinclude", "-Isrc/bootmeasure", "tests/test_boot5_disc.c", "src/bootmeasure/disc_table.c",
+                    "src/bootdisc/pack.c", "src/bootstage/stage1_load.c", "src/core/data.c",
+                    "-ffunction-sections", "-Wl,--gc-sections", "-o", program], check=True, cwd=ROOT)
+    track = disc.CdiDataTrack(data, v3.START)
+    files = track.files()
+    flat = work / "folder-track"
+    last, length = files[disc.COPY_NAMES[-1]]
+    held = len(pack) if pack else disc.SECTOR
+    with flat.open("wb") as dst:
+        dst.write(b"".join(track.read(v3.START + i) for i in range(v3.FIRST - v3.START)))
+        for name in disc.SPACER_NAMES:
+            dst.seek((files[name][0] - v3.START) * disc.SECTOR)
+            dst.write(track.file(files[name][0], held))
+        dst.truncate((last - v3.START) * disc.SECTOR + length)
+    result = subprocess.run([program, flat, str(v3.START)], text=True, capture_output=True)
+    if pack is None:
+        require(result.returncode == 1 and result.stdout == "no K-UI folder\n", result.stdout + result.stderr)
+        return
+    count = struct.unpack_from("<I", pack, 20)[0]
+    require(result.returncode == 0 and result.stdout == f"{kui} {count}\n", result.stdout + result.stderr)
+    # What follows the folder in each spacer is zeros.
+    for name in disc.SPACER_NAMES:
+        lba, size = files[name]
+        require(size == 64 << 20, "spacer size changed")
+        require(not any(track.file(lba + len(pack) // disc.SECTOR, 4 * disc.SECTOR)) and
+                not any(track.file(lba + size // disc.SECTOR - 4, 4 * disc.SECTOR)), "bytes after the folder")
+
+
+def packs(work, reference, empty, original):
+    import pack_boot_disc as packer
+    from test_pack_boot_disc import tree
+    files = tree("aaaaaaaaaaaa", 1)     # its tools program is of build cccccccccccc
+    pack = packer.build(files, "27 Dec 2026 01:02 CST", "ab" * 32)
+    image = original + v3.DISC_ROLE + b"cccccccccccc" + b"x" * 5000
+    plain, full = work / "plain.cdi", work / "full.cdi"
+    v3.publish(reference, empty, image, plain)
+    report = v3.publish(reference, empty, image, full, pack)
+    require(report["pack_files"] == len(files) and report["pack_kui"] == "aaaaaaaaaaaa", "wrong pack report")
+    a, b = plain.read_bytes(), full.read_bytes()
+    readback(reference, empty, b, image)
+    # The folder changes only sectors of the two spacers.
+    track = disc.CdiDataTrack(b, v3.START)
+    require(len(a) == len(b) and disc.CdiDataTrack(a, v3.START).files() == track.files(), "the layout moved")
+    at = 0
+    for name in disc.SPACER_NAMES:
+        begin = track.base + (track.files()[name][0] - v3.START) * disc.CDI_SECTOR
+        require(a[at:begin] == b[at:begin], "a byte outside the spacers changed")
+        at = begin + len(pack) // disc.SECTOR * disc.CDI_SECTOR
+    require(a[at:] == b[at:], "a byte outside the spacers changed")
+    test_folder(work, b, pack, "aaaaaaaaaaaa")
+    test_folder(work, a, None, None)
+    bent = bytearray(pack)
+    bent[-3000] ^= 1
+    for bad_image, bad_pack in ((image, bytes(bent)), (image, bytes(4096)), (original, pack),
+                                (image.replace(b"cccccccccccc", b"dddddddddddd"), pack)):
+        try:
+            v3.publish(reference, empty, bad_image, work / "bad.cdi", bad_pack)
+        except (ValueError, struct.error):
+            require(not (work / "bad.cdi").exists(), "failed build left output")
+        else:
+            raise AssertionError("a wrong pack was accepted")
+    plain.unlink()
+    full.unlink()
+    print("PASS K-UI folder: both spacers, found by the console's code, nothing else on the disc moved, wrong packs refused")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap", type=Path)
     parser.add_argument("--cdi", type=Path)
+    parser.add_argument("--pack", type=Path)
     args = parser.parse_args()
     if bool(args.bootstrap) != bool(args.cdi):
         parser.error("--bootstrap and --cdi must be supplied together")
@@ -156,15 +228,20 @@ def main():
                 require(not output.exists(), "failed build left output")
             else:
                 raise AssertionError("non-bootstrap input accepted")
+        if not args.cdi:
+            packs(work, reference, empty, original)
+        pack = args.pack.read_bytes() if args.pack else None
         image = args.bootstrap.read_bytes() if args.bootstrap else original + b"test" * 6317 + b"!"
         # Check the complete supplied surface, including EDC/ECC, against
         # a deterministic rebuild made with the specified payload.
-        expected = v3.publish(reference, empty, image, output)
+        expected = v3.publish(reference, empty, image, output, pack)
         data = (args.cdi or output).read_bytes()
         require(v3.sha(data) == expected["cdi_sha256"], "disc differs from deterministic rebuild")
         track, table = readback(reference, empty, data, image)
         print("PASS ISO, Joliet, both sessions, boot badge, copy table, three copies and track lengths")
         test_loader(work, track, table, image)
+        if pack:
+            test_folder(work, data, pack, expected["pack_kui"])
         print("PASS CDI SHA-256", v3.sha(data))
 
 
