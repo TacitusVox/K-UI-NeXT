@@ -69,7 +69,7 @@ def main():
     elif args[:1] == ['--mk-gold']:
         args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_B2_ARENA=1', 'TOY_RALLY_LOCK=1']
     elif args[:1] == ['--ggx']:
-        args, extra = args[1:], ['TOY_GGX=1']
+        args, extra = args[1:], ['TOY_GGX=1', 'TOY_CDDA_AICADRV=1', 'TOY_PLAY2_FAD24=1']
     work, programs = Path(args[0]).resolve(), Path(args[1])
     gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
                           *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)
