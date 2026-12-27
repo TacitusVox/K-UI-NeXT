@@ -72,11 +72,11 @@
     },
     "src/loader/retail_resident.S": {
       "mode": "code",
-      "sha256": "3e2662282019724ca038990e0cc9957bc8985c1f8b1f3a28fa815e5ff2c072c3"
+      "sha256": "cecd046876e579ddb1969515ebfbfed427a1e27eedf2a0a015087a8f2711420c"
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "161050138bbc04ff5c543e90563b09bb08d8f6922661183c836a2f06cef80721"
+      "sha256": "575ad73a6b988437dd25d163348d94c0f22aba8c5afa6410f358a5e097feaa7d"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
