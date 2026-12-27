@@ -40,7 +40,7 @@ Wrestling D and Roadsters were added later the same day.
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **none of the 19 is this work's**. Outside the 183, Speed Devils Online (US, T17718N) still needs the European disc's memory row in a build of its own, and its `SDO.BIN` for that. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **none of the 19 is this work's**. Outside the 183, Speed Devils Online (US, T17718N) is [built and sent](evidence/cdda-speed-devils-online-us-build/README.md) on 27 December (reader `46dd1d7d0211`, K-UI `9c99ac4544a2`), not run on a console yet. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while

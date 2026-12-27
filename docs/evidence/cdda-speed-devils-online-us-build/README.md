@@ -57,4 +57,5 @@ The exit-rule tests were not run: this round changes none of the files they comp
 - **The input lag** the owner noted on the European disc is likely here too [inference]. [Its cause is not known](../../shelved.md).
 - **The disc's internet part** was not looked at. No second reader of the change.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP, 99ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip`, 12,309,858 bytes, SHA-256
+`26cef1f9849ec421d1a74e0fc6afdbd4b66ea3f344b6f85bc478ead1e04b5e0d`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
