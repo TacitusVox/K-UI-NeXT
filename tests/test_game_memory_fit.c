@@ -459,6 +459,14 @@ static const struct spec_entry spec[] = {
         "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad",
         EDITS({0x00022E, 0x003A, 0x0035}), LITERALS({0x00022C, 0x003a9800u, 0x00359800u})},
 #endif
+    /* --speed-devils-online */
+#if defined(KUI_NATIVE_SDO_FIT) && KUI_NATIVE_SDO_FIT
+    /* docs/cdda-speed-devils-online-study.md 9.5: the race block 131,072
+     * bytes smaller. */
+    {"T17713D 50", "V1.003", 'E', 1524332u, 0x50b0defcu,
+        "c4c8dfec6e89fc4ec4a368e91bfac2a4a2009f634754a38e73c1d53003e31d7a",
+        EDITS({0x053F1E, 0x0080, 0x007E}), LITERALS({0x053F1C, 0x00800000u, 0x007e0000u})},
+#endif
     /* --stunt-gp */
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
     /* docs/cdda-stunt-gp-study.md 4: the start-up's literal names the word

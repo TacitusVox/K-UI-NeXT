@@ -319,6 +319,12 @@ OPTIONS = [
         ('T41201M', 'V1.003', 'J', 2162400, 0x9CAE595A, '_kui_memory_fit_jet_coaster_dream_2_jp',
          [(0x00022E, 0x003A, 0x0035)]),
     ], says="Jet Coaster Dream 2's row"),
+    # --speed-devils-online
+    # docs/cdda-speed-devils-online-study.md 9.5: Speed Devils Online (E).
+    Option('--speed-devils-online', 'TOY_SDO_FIT', [
+        ('T17713D 50', 'V1.003', 'E', 1524332, 0x50B0DEFC, '_kui_memory_fit_speed_devils_online_eu',
+         [(0x053F1E, 0x0080, 0x007E)]),
+    ], says="Speed Devils Online (E)'s row"),
     # --stunt-gp
     # docs/cdda-stunt-gp-study.md 6.2: Stunt GP (E); its record needs bit 2.
     Option('--stunt-gp', 'TOY_STUNT_GP', [

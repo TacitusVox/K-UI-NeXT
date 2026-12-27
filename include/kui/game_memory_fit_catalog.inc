@@ -193,6 +193,19 @@ static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = 
 };
 #endif
 
+#if defined(KUI_NATIVE_SDO_FIT) && KUI_NATIVE_SDO_FIT
+/* Speed Devils Online (Europe) with CD music On:
+ * docs/cdda-speed-devils-online-study.md 9.5. One halfword of its SDO.BIN:
+ * the literal at 8C063F1C (one load reads it, 8C063E56, in the routine that
+ * makes the game's three blocks), the race block's size, from 0x800000 to
+ * 0x7E0000 bytes. The 131,072 bytes go to the pool: the menus read one plain
+ * 512 x 256 picture, 262,144 bytes, and beside the reader's lease the pool
+ * is 85,921 to 102,817 bytes short of it. */
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_online_eu[] = {
+    {0x053f1e, 0x0080, 0x007e},
+};
+#endif
+
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
 /* Stunt GP (Europe) with CD music On: docs/cdda-stunt-gp-study.md. Six
  * halfwords:
@@ -681,6 +694,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
         kui_memory_fit_jet_coaster_dream_2_jp,
         sizeof(kui_memory_fit_jet_coaster_dream_2_jp) / sizeof(kui_memory_fit_jet_coaster_dream_2_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SDO_FIT) && KUI_NATIVE_SDO_FIT
+    {"T17713D 50", "V1.003", 'E', 1524332u, 0x50b0defcu,
+        kui_memory_fit_speed_devils_online_eu,
+        sizeof(kui_memory_fit_speed_devils_online_eu) / sizeof(kui_memory_fit_speed_devils_online_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP

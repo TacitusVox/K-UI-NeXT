@@ -63,6 +63,8 @@ OPTIONS = {
     "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
     "--coaster2": "KUI_NATIVE_COASTER2_FIT",
+    # --speed-devils-online: Europe, docs/cdda-speed-devils-online-study.md 9.5
+    "--speed-devils-online": "KUI_NATIVE_SDO_FIT",
     # --stunt-gp
     # docs/cdda-stunt-gp-study.md 6.2
     "--stunt-gp": "KUI_NATIVE_STUNT_GP",
