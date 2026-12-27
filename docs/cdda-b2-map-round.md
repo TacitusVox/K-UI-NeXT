@@ -30,7 +30,7 @@ where its last region starts (the stream buffer). So it stopped at one of its fi
   V1.006 ("Rev 1"): GD REQUEST REJECTED, command `11`, reason `7`, PR `8C04C58E` [console]. That is a disc read by DMA to a place
   the reader does not allow. The place is not in main memory [program]; most likely it is sound memory, as in Roadsters
   [inference: the page does not print it].
-- **So the map test was not the cause,** and Mortal Kombat Gold plays with no reader of ours today. It needs a study of its own. The
+- **So the map test was not the cause,** and Mortal Kombat Gold plays with no reader of ours today. [Its study](cdda-mk-gold-study.md) has the cause and the answer. The
   start files of V1.006 and V1.001 are on the machine that builds.
 
 **What comes next.** Reel Fishing Wild (U), South Park Rally (U) and Virtual-On (U, J; the US disc has its map from

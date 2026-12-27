@@ -31,7 +31,7 @@ Wrestling D and Roadsters were added later the same day.
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
 | Reel Fishing Wild (U), South Park Rally (U), Virtual-On (U, J) | 4 | [Built](cdda-b2-build.md), not run |
-| Mortal Kombat Gold (E, U ×2) | 3 | A study: every reader of ours [refuses one of its disc reads](cdda-b2-map-round.md#results-26-december-2026), with CD music Off too |
+| Mortal Kombat Gold (E, U ×2) | 3 | Studied, [answer known](cdda-mk-gold-study.md): it reads sound files straight into sound memory, as Roadsters did. No map needed. Next: the build; Europe's program file is missing |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
