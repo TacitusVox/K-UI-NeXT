@@ -46,6 +46,12 @@ Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `clau
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
 it loads, the slow loading of Speed Devils, and the 50 Hz picture of TrickStyle (E) and Rogue Spear (E).
 
+**The 183 missed discs** (found 27 December 2026, on the owner's question). It counts the 426 discs of the upload of 20 November. Four US discs with four or more CD tracks
+were in [the US survey of 10 November](evidence/us-cd-audio-survey-2026-11-10.json) and not in that upload, so nothing counted or studied them for CD music: **Looney Tunes Space Race (US, T15116N,
+13 tracks)**, **Razor Freestyle Scooter (US, T40219N, 8)**, Generator 2 (US, MK-51057, 6; a demo disc whose menu starts other programs) and Speed Devils Online (US, 9), found by hand on 9 December.
+With them it is 187. The European versions of the first two needed fixes of their own; whether the US ones do is not known. Three more US discs with one or two CD tracks were missed too: NBA Showtime
+(T-9706N), Omikron (T36807N) and Soldier of Fortune (T40212N). A disc in neither list, or a second version of a listed product, would not show in this comparison.
+
 Sources: the study pages linked in the rows, [the per-game triage](cdda-per-game-triage.md) and its
 [table](evidence/cdda-per-game-triage/outputs/triage.tsv), [accepted-progress.md](accepted-progress.md) and
 [shelved.md](shelved.md). Discs are counted by version: 183 have four or more CD audio tracks. In 14 of those the
