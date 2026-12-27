@@ -97,9 +97,11 @@ static const struct cdda_trial_reader trial_b2={
 /* Mortal Kombat Gold (US, V1.006 and V1.001) (docs/cdda-mk-gold-study.md) and
  * South Park Rally (US) (docs/cdda-south-park-lock.md): round B2's reader with
  * the first's place and rows and the second's controller lock. GUI_MK_GOLD=0
- * and GUI_RALLY_LOCK=0 withdraw it: the programs are then refused. */
+ * and GUI_RALLY_LOCK=0 withdraw it: the programs are then refused. It took
+ * the place of build 8ad13adec18f, with which Mortal Kombat Gold V1.006 took
+ * the music's two sound channels fourteen times in three minutes. */
 static const struct cdda_trial_reader trial_mk={
-    "0:/KUI/apps/games/retail-native-cdda-mk.kui","8ad13adec18f",378460u,0x9575388au};
+    "0:/KUI/apps/games/retail-native-cdda-mk.kui","dfd2c53fd015",378484u,0xe7b48af8u};
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard

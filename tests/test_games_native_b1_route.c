@@ -45,7 +45,7 @@ static void selector(void) {
         {"T-8116N","V1.001","U"},{"T-9701N","V1.006","U"},{"T-9701N","V1.001","U"}};
     for(unsigned i=0;i<6u;i++) {
         const struct cdda_trial *t=find(four[i][0],four[i][1],four[i][2]);CHECK(t && t->reader==(i<3u?&trial_b2:&trial_mk));
-        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build=i<3u?"8ad13adec18f":"ff76b427d4c2"}));
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build=i<3u?"dfd2c53fd015":"ff76b427d4c2"}));
         CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="9f98ffd68fd3"}));
         CHECK(!find(four[i][0],"V9.999",four[i][2]) && !find(four[i][0],four[i][1],"E") && !find("T-0",four[i][1],four[i][2]));
     }
