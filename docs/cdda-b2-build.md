@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music for Reel Fishing Wild, South Park Rally (US) and Virtual-On
 
-26 December 2026. **Built and checked on a PC. Not run on a console yet.** K-UI `34d0631a92ed`, reader file
+26 December 2026. **Console-run on 27 December: three of the four play, South Park Rally stops at its start
+([result](#console-result-27-december-2026)).** K-UI `34d0631a92ed`, reader file
 `retail-native-cdda-b2.kui`, build `ff76b427d4c2`. The studies behind it: [the B2 games](cdda-b2-seven-games-study.md),
 [Virtual-On](cdda-virtual-on-study.md) and [the memory maps](cdda-b2-map-round.md). Checks and files:
 [the record](evidence/cdda-b2-build/README.md).
@@ -76,9 +77,25 @@ reader's own restart after a report ([the result](cdda-roadsters-reboot.md#resul
 parts that stay in memory are byte for byte those of `1b8a1fb3dd39`, the reader of the same family without the page, which has
 played Hydro Thunder and Centipede.
 
+## Console result, 27 December 2026
+
+The owner, on K-UI `34d0631a92ed`: "South park Rally screwed up, oddly. All the others you wanted me to test worked fine."
+
+| Disc | Result | Saved report |
+|---|---|---|
+| Reel Fishing Wild (US) | **Accepted** | complete; the music buffer never ran dry |
+| Virtual-On (US) | **Accepted** | the same |
+| Virtual-On (Japan) | **Accepted** | the same |
+| Roadsters without the crash page, `e4f2d9876aca` | **Accepted** on the owner's word | none in the file |
+| South Park Rally (US) | **A page at the first controller transfer** | none |
+
+South Park Rally's page: code 5, address `8C012124`, value `AC012128`, result `FFFFFFFD`. The game itself changes one pointer of its
+controller library when it starts, and the reader still expected the old one. The two buffer addresses of rule D20 were right: that
+check comes first, and it passed. **The fix is built, in a new reader file: [the lock](cdda-south-park-lock.md).** Reader
+`ff76b427d4c2` keeps its bytes for the three others.
+
 ## Not established
 
-- Anything on a console.
 - What memory the four games use beyond the mapped sessions.
 - **The other 426 programs were not run through the new K-UI:** they are not on the machine that builds. That nothing else can take a
   new piece rests on the code: each one asks for one size and SHA-256. The programs at hand keep their answers.

@@ -941,3 +941,23 @@ findings; none was in the hand-over's design.
 - `tests/test_sci2_boot_link.py ro` (the old read-only variant) failed before this work and still
   does: `sci2_sh4_tx_finish` is linked through `sci2_sh4_close()`. Not touched.
 
+
+## Visit 1: what came back, 27 December 2026
+
+Program `dd67953ed0af`, card with K-UI `34d0631a92ed`, console run by the owner on 26 December, 20:22 to 20:26. The saved log
+covers the visit's steps 5 to 8:
+
+| Step | What the log shows | |
+|---|---|---|
+| 5. Fault drill | 4 of 4 "AS EXPECTED": one failed read, two failed reads, one wrong bit, a missing file | passed |
+| 6a. Card out, then start | "Not started: card did not start" after five tries; card back in: started in 308 ms and read whole | passed |
+| 6b. Card out while reading | the same page; card back in: started in 309 ms and read whole | passed |
+| 7. B while the bar fills | "KUI/boot.kui: stopped", back at the menu | passed |
+| 8. Check the card, Save log | all K-UI files whole; the log handed over in memory and saved | passed |
+
+- **Speed:** a whole K-UI (4,114,528 bytes) is read and checked in 3.03 to 3.10 s; about 1,480 KiB/s from the card, about 1,300 with the
+  checksum.
+- The card's first contact after it was pulled worked both times. The rewritten routine stays.
+- No serial card and no CF adapter are on this console, as expected.
+- **Not in the log, by its nature:** steps 3 and 4, K-UI appearing after the new hand-over and the takeover test. Each ends the
+  program that keeps the log. The owner is asked about them.
