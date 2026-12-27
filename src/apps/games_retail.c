@@ -1403,6 +1403,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this program takes Deep Fighter's reader");
             }
 #endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+            if(trial && trial->reader==&trial_few) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes Fisheyes Wild's reader");
+            }
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
             if(trial && trial->reader==&trial_ggx) {
                 native_cache_b1_route=true;

@@ -59,6 +59,14 @@ static void selector(void) {
             !find("T-8116N","V1.001","E"));
     }
 #endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+    /* Fisheyes Wild has a reader of its own; Reel Fishing Wild keeps round B2's. */
+    {
+        const struct cdda_trial *t=find("T9105M","V1.003","J");CHECK(t && t->reader==&trial_few);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="ff76b427d4c2"}));
+        CHECK(!find("T9105M","V9.999","J") && !find("T9105M","V1.003","U") && !find("T44303N","V1.003","J"));
+    }
+#endif
 #if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
     /* Deep Fighter's four versions have one reader. */
     static const char *const deep[4][3]={{"T17704D 05","V1.002","E"},{"T17705N","V1.002","U"},
@@ -136,7 +144,7 @@ static void programs(uint32_t published,int count,char **paths) {
         /* Round B2's two controller rules (D14, D20) and Mortal Kombat Gold's
          * (D15) leave no stored record: those launches run the whole check
          * again. */
-        const bool kept=n!=1819524 && n!=1182628 && n!=1184772 && n!=6326337 && n!=6290273 && n!=6327873;
+        const bool kept=n!=1819524 && n!=1816900 && n!=1182628 && n!=1184772 && n!=6326337 && n!=6290273 && n!=6327873;
         /* Mortal Kombat Gold's three programs have a reviewed record in K-UI
          * (games_native_large_rows.inc): no launch builds one. */
         const bool reviewed=n==6326337 || n==6290273 || n==6327873;

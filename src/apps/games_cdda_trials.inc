@@ -124,6 +124,12 @@ static const struct cdda_trial_reader trial_spe={
 static const struct cdda_trial_reader trial_df={
     "0:/KUI/apps/games/retail-native-cdda-df.kui","1b6534f3ce23",377232u,0xcebab0e8u};
 #endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+/* Fisheyes Wild (Japan) (docs/cdda-fisheyes-wild-build.md): Fire Pro Wrestling
+ * D's reader with this disc's place. It runs no other program. */
+static const struct cdda_trial_reader trial_few={
+    "0:/KUI/apps/games/retail-native-cdda-few.kui","cd09ed622edc",376908u,0x1df6a63eu};
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
 /* Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5): the
  * standard reader with SCI3 and runs, round B1's table, and the game's six
@@ -449,6 +455,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T17704D 09","V1.002","E",1856700u,0x6244609au,
             {0x36,0xe8,0xb8,0x9d,0xe0,0xa0,0x1b,0xbb,0x27,0xe2,0x4b,0x33,0x3a,0x4e,0x2e,0x23,
              0xff,0x5c,0xc3,0xfd,0xea,0x43,0x18,0x3d,0x0e,0x22,0xd2,0xf4,0x40,0x52,0x99,0x53},&trial_df},
+#endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+        /* Fisheyes Wild, Japan */
+        {"T9105M","V1.003","J",1816900u,0x84c1bc63u,
+            {0x5e,0x43,0x0c,0x6a,0x65,0x63,0x15,0x5a,0x9a,0xb7,0xeb,0x41,0x4d,0xf2,0x6e,0x4e,
+             0x27,0x78,0x22,0x4a,0x3e,0xde,0x39,0x74,0x18,0xf8,0xa8,0xc7,0x97,0xd6,0x37,0xd2},&trial_few},
 #endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
         /* Guilty Gear X, Japan */
