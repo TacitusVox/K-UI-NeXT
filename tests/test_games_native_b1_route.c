@@ -38,6 +38,17 @@ static void selector(void) {
     CHECK(find("T15110N","V1.001","U")->reader==&trial_vr && find("T15105D 50","V0.002","E")->reader==&trial_vr);
     CHECK(!find("T15110N","V1.001","E") && !find("T15105D 50","V0.001","E") && !find("T15105D","V0.002","E"));
 #endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    /* Round B2's four pressings, and no other of the same games. */
+    static const char *const four[4][3]={{"T44303N","V1.001","U"},{"T-8116N","V1.001","U"},{"T13004N","V1.000","U"},
+        {"HDR-0040","V1.012","J"}};
+    for(unsigned i=0;i<4u;i++) {
+        const struct cdda_trial *t=find(four[i][0],four[i][1],four[i][2]);CHECK(t && t->reader==&trial_b2);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="9f98ffd68fd3"}));
+        CHECK(!find(four[i][0],"V9.999",four[i][2]) && !find(four[i][0],four[i][1],"E") && !find("T-0",four[i][1],four[i][2]));
+    }
+    CHECK(!find("T-8112D-50","V1.001","E"));
+#endif
     /* The lease descriptor is not the title routes' (0x37000). */
     native_cache_b1_route=true;size_t a=0u,b=0u;
     const int with=native_cache_dual_find(&package,&a);
@@ -78,11 +89,15 @@ static void programs(uint32_t published,int count,char **paths) {
         CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin) &&
             kui_vmu_native_resolution_cache_inspect_config(wire,KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,&r));
         CHECK(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA && r.call.entry_bytes==UINT32_C(0x47000));
-        CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit && !io.builds);
+        /* Round B2's two controller rules (D14, D20) leave no stored record:
+         * those launches run the whole check again. */
+        const bool kept=n!=1819524 && n!=1182628;
+        CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==kept);
         native_cache_b1_route=false;
         CHECK(launch(boot,(size_t)n,true,&hit)==off && !hit);
-        printf("program %d: refused without the route (%s); with it ready, arena %08X, and replayed on the next launch\n",
-            i+1,off==NATIVE_CACHE_POOL_SMALL?"pool small":"no pool found",(unsigned)r.call.entry_begin);
+        printf("program %d: refused without the route (%s); with it ready, arena %08X, and %s on the next launch\n",
+            i+1,off==NATIVE_CACHE_POOL_SMALL?"pool small":"no pool found",(unsigned)r.call.entry_begin,
+            kept?"replayed":"checked in full again");
         free(boot);
     }
 }
