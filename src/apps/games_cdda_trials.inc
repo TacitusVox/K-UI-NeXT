@@ -56,6 +56,11 @@ static const struct cdda_trial_reader trial_m={
     "0:/KUI/apps/games/retail-native-cdda-m.kui","38a776620a43",376916u,0x0f2c7a34u};
 static const struct cdda_trial_reader trial_s={
     "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
+/* Speed Devils Online (Europe) (docs/cdda-speed-devils-online-study.md 9.5):
+ * the standard reader with the page for a refused disc request and this
+ * disc's memory-fit row. */
+static const struct cdda_trial_reader trial_sdo={
+    "0:/KUI/apps/games/retail-native-cdda-sdo.kui","3e028b33f6ed",376496u,0xd0e1389du};
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
 /* Round B1 (docs/cdda-b1-build-spec.md): the standard reader with SCI3, runs
  * and their fixes, for six programs whose own pool is too small for the
@@ -330,6 +335,11 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T15108D","V1.001","E",108344u,0xbdded551u,
             {0x91,0x83,0xb3,0x40,0xdf,0x1c,0x14,0x26,0xfc,0x6f,0x3f,0xcd,0x98,0xe1,0x5e,0xd5,
              0x62,0x3c,0xb2,0x28,0xb4,0xf8,0x46,0xf9,0x5b,0x8b,0x34,0xcd,0xb8,0xb9,0x5c,0x10},&trial_s},
+        /* Speed Devils Online, Europe. As Looney Tunes' row: the size is the
+         * launcher's, the CRC-32 and SHA-256 are SDO.BIN's. */
+        {"T17713D 50","V1.003","E",506932u,0x50b0defcu,
+            {0xc4,0xc8,0xdf,0xec,0x6e,0x89,0xfc,0x4e,0xc4,0xa3,0x68,0xe9,0x1b,0xfa,0xc2,0xa4,
+             0xa2,0x00,0x9f,0x63,0x47,0x54,0xa3,0x8e,0x73,0xc1,0xd5,0x30,0x03,0xe3,0x1d,0x7a},&trial_sdo},
         /* The sound-memory games (docs/cdda-sound-memory-games-study.md 8.6) */
         /* Hydro Thunder, Europe */
         {"T-9702D-50","V1.009","E",1888290u,0x55e9b520u,
