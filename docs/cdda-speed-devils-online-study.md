@@ -7,7 +7,9 @@ delivery, no source changed, and nothing ran on a console.
 
 **27 December 2026: the European disc is built** ([record](evidence/cdda-speed-devils-online-europe-build/README.md)). Its files
 showed one picture that has no room, so option E went in, in a reader file
-of its own. The US disc still has the direct start alone.
+of its own. It is console-run and accepted the same day
+([result](evidence/cdda-speed-devils-online-europe-build/README.md#the-console-round-27-december-2026)).
+The US disc still has the direct start alone.
 
 Tags: [program] read in the owner's program; [code] read in this
 repository at `d6d839b8`; [host] a host run

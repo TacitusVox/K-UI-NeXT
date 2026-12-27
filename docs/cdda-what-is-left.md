@@ -31,16 +31,16 @@ Wrestling D and Roadsters were added later the same day.
 | South Park Rally (E), [on its fix](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026) | 1 |
 | Fisheyes Wild (J), [on its file](evidence/cdda-fisheyes-wild-build/README.md#the-console-round-27-december-2026) | 1 |
 | Deep Fighter (E, F, G, U), disc 1, [on its file](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026): counted as done by the owner; [mission music not heard yet](cdda-deep-fighter-music.md) | 4 |
-| **Done** (27 December) | **163** |
-| **Left** | **20** |
+| Speed Devils Online (E), [on its file](evidence/cdda-speed-devils-online-europe-build/README.md#the-console-round-27-december-2026) | 1 |
+| **Done** (27 December) | **164** |
+| **Left** | **19** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Speed Devils Online (E) | 1 | [Built and sent](evidence/cdda-speed-devils-online-europe-build/README.md) on 27 December (reader `3e028b33f6ed`, K-UI `fdcf8065eec0`), not run on a console yet |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **1 disc is this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **none of the 19 is this work's**. Outside the 183, Speed Devils Online (US, T17718N) still needs the European disc's memory row in a build of its own, and its `SDO.BIN` for that. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while

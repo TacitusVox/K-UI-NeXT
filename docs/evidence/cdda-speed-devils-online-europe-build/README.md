@@ -2,7 +2,7 @@
 # Speed Devils Online (Europe): CD music
 
 27 December 2026 (UTC). The owner: "Build Speed Devils". Before it: [the study](../../cdda-speed-devils-online-study.md), [the US disc's build](../cdda-speed-devils-online-build/README.md).
-**Checked on a PC, not run on a console.** Product `T17713D 50` V1.003. Its files are the owner's and are not in this repository:
+**Run on the owner's console the same day: accepted ([result](#the-console-round-27-december-2026)).** Product `T17713D 50` V1.003. Its files are the owner's and are not in this repository:
 
 | File | Bytes | CRC-32 | SHA-256 |
 |---|---:|---|---|
@@ -58,6 +58,21 @@ The six biggest sound tables a race could load missed by at most 24,800 bytes in
 The exit-rule tests were not run: this round changes none of the files they compile.
 
 `checks.sh` and `pictures.py` read the owner's files in place.
+
+## The console round, 27 December 2026
+
+The owner, on K-UI `fdcf8065eec0`: "Seems it worked, though there's semi-substantial input lag. I imagine it's not the CD music reader's fault - probably something
+else we have to look into. For the purposes of this part of the project, consider it passed. I may have heard audio run dry once or twice." Then: "Could have just been
+lag in the game itself causing the audio to feel like it skipped". The launch log names this file, build `3e028b33f6ed`, CRC-32 `D0E1389D`; K-UI took 8.5 s.
+[Its report](console-2026-12-27/STREAM-slot-090-speed-devils-online.txt) [report]:
+
+- 194 seconds of music up to the save, **no gap** (`UND` 0, `RST` 0). One play, no lost or refused read. What came after the save is not in it.
+- **One timer let go.** The game set up its interrupt table again (`ST` `11724`: reason 7, timer 1), so the reader gave its spare timer up, during the last stream it had
+  begun by the save. Without it a lost byte takes up to a frame to make good, as on [the Guilty Gear X sample disc](../cdda-ggs-gap-study/README.md). A short gap after the save is
+  possible and not shown.
+- **The lag is not explained.** The music's own card work took 5.6% of the time, 0.93 ms a controller frame on average, 2.8 ms at the longest: about as in Vanishing Point (5.1%, 2.96 ms),
+  whose lag is not explained either. No run with CD music Off compares. It is on [the shelved list](../../shelved.md).
+- Which tracks were raced, and whether one was in Canada, was not said. So the smaller block is not shown to be enough for the biggest tracks.
 
 ## Where it can fail
 
