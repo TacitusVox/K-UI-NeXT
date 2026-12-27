@@ -10,7 +10,7 @@ usage: test_native_b2_arena.py [--build DIR]
 - the four places: 0x47000 bytes each, clear of their own program, of the start-up window 8CE00000-8CF00000 and
   of the top of RAM from 8CFE0000.
 With --build (a TOY_B2_ARENA=1 build): the stage holds the four rows, the resident parts none, and the stage's own
-memory ends below 8CF00000: two of the places lie above it."""
+memory ends below 8CF00000: three of the rows' places lie above it."""
 import argparse
 import os
 import re
@@ -88,9 +88,9 @@ def linked(build):
     nm = subprocess.run([os.environ.get('KOS_NM', 'sh-elf-nm'), str(build / 'stage.elf')], check=True, capture_output=True,
                         text=True).stdout
     end = max(int(line.split()[0], 16) & 0x1FFFFFFF | 0x80000000 for line in nm.splitlines()
-              if line.split()[-1] == '___retail_stage_bss_end')
+              if line.split()[-1] == '__retail_stage_bss_end')
     require(STAGE < end <= STAGE_END, f'the stage ends at {end:08X}')
-    print(f'PASS the stage\'s memory ends at {end:08X}, below the two places above the start-up window')
+    print(f'PASS the stage\'s memory ends at {end:08X}, below the places above the start-up window')
 
 
 def main():
