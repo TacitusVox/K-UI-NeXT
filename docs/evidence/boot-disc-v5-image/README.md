@@ -1,6 +1,7 @@
 # Boot disc 5: the CD image
 
-What it is: [the plan](../../boot-disc-plan.md), 2.14 (visit 3) and 2.15 (the burn). **The CD itself has not run yet.**
+What it is: [the plan](../../boot-disc-plan.md), 2.14 (visit 3) and 2.15 (the burn). **Burned and run on the console, 27 December 2026: "V5 bootdisc works great!"** (the owner). No log came back yet, so which steps of
+visit 3 ran (the disc check, K-UI without a card, putting it on a spare card) is not known.
 
 | | |
 |---|---|
@@ -19,5 +20,5 @@ and CRC-32 is checked against that K-UI's own rows, and its bytes against the in
   with damage in one, two and three places ([run](verify.txt)).
 - The packed file unpacks to the same image.
 
-**Not checked:** the burn, and everything only a CD can show: the start from cold, the drive's speed on this disc, K-UI without a card.
+**Not checked on the PC:** the burn, and everything only a CD can show: the start from cold, the drive's speed on this disc, K-UI without a card.
 `image.json` is the builder's own report. The text that goes with the image is [here](image-README.txt).

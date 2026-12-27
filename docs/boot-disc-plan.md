@@ -1054,3 +1054,5 @@ The owner is asked about them.
 **27 December 2026: passed.** With `d13d6d010fee` the disc check ran to its end, "Program copies: all good. K-UI folder: none on this disc.", and
 K-UI "booted as it should have" [console: `diagnostics.txt` and the owner's word]. The CD image was built from exactly those programs, with K-UI
 `5ea69e1572cb` ([record](evidence/boot-disc-v5-image/README.md)). Next is visit 3 (2.14), with the burned disc.
+
+**The disc itself, 27 December 2026:** burned, and "V5 bootdisc works great!" (the owner) [console]. No log of visit 3 came back yet.
