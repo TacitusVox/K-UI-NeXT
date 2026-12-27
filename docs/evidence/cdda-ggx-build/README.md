@@ -42,7 +42,9 @@ that names a refused disc call does not fit and is left out.
 - **Host tests, all passed:** the output worker's drive, run, survey, FAD24 and AICADRV tests, the survey's mutation check, `test-game-vga`, the route test on six
   real programs, and every part of `test-shared-game-launch` that was left. Two of those had stood wrong since earlier rounds and are corrected in the
   tests alone: the count of switches in the refusal texts, and the pin of the controller search, which South Park Rally's row had moved.
-- **Still running when this was written:** the output worker's own long test, the 25 exit-rule states (14 passed so far) and the Python suite.
+- **The long ones, passed:** the output worker's own test with the new switches off and on (2,765,533,138 checks each), the 25 exit-rule states, and the
+  Python suite: 1,827 tests in twelve parts, 141 skipped. Nine tests in it could not run at first, because small helper programs were not built in this
+  container; built and run again, they pass.
 
 ## The independent read
 
