@@ -19,6 +19,7 @@
 #include "kui/native_vpoint.h"
 #endif
 #include "kui/native_lake13.h"
+#include "kui/native_ggx6.h"
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
@@ -484,6 +485,18 @@ static bool variable_from_bound(const void *image,size_t n,
     if(count==13u && (!after_call || !kui_native_lake13_image(d) ||
        r.initializer_call!=0x8c010808u || input!=0x8c067a14u ||
        index!=0x8c064a20u || tx!=0x8c14f1e4u)) return false;
+#endif
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6 && KUI_NATIVE_LAYOUT_RULES
+    /* Guilty Gear X's six, by rule D1's root. */
+    if(count==6u && (!after_call || !kui_native_ggx6_image(d) ||
+       r.initializer_call!=0x8c0101f0u || input!=0x8c0b1778u ||
+       index!=0x8c09cfdcu || tx!=0x8c114670u)) return false;
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(found!=1u || (count!=12u && count!=13u && count!=6u) || !ram(tx,2u*KUI_NATIVE_TX_STRIDE(count)+32u,4u) ||
+#else
+    if(found!=1u || (count!=12u && count!=6u) || !ram(tx,2u*KUI_NATIVE_TX_STRIDE(count)+32u,4u) ||
+#endif
+#elif defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13 && KUI_NATIVE_LAYOUT_RULES
     if(found!=1u || (count!=12u && count!=13u) || !ram(tx,2u*KUI_NATIVE_TX_STRIDE(count)+32u,4u) ||
 #else
     if(found!=1u || count!=12u || !ram(tx,0x6020u,4u) ||
@@ -1122,10 +1135,25 @@ static bool lake_layout(const struct kui_vmu_native_discovery *d,const struct ku
         if(l->indices[i]!=slots[i] || l->input_values[i]!=0x8c148844u+i*0x820u) return false;
     return true;
 }
-#define LAYOUT_INPUTS(d,l,uniform) (lake_layout(d,l)?13u:((uniform)?1u:12u))
+#define LAKE_INPUTS(d,l,others) (lake_layout(d,l)?13u:(others))
 #else
-#define LAYOUT_INPUTS(d,l,uniform) ((uniform)?1u:12u)
+#define LAKE_INPUTS(d,l,others) (others)
 #endif
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+static bool ggx6_layout(const struct kui_vmu_native_discovery *d,const struct kui_vmu_native_layout *l) {
+    static const uint8_t slots[6]={0,1,2,6,7,8};
+    if(!kui_native_ggx6_image(d) || l->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48 ||
+       l->inputs!=6u || l->initializer_call!=0x8c0101f0u || l->tx_base!=0xac114680u ||
+       l->input_array!=0x8c0b1778u || l->index_array!=0x8c09cfdcu) return false;
+    for(unsigned i=0;i<6u;i++)
+        if(l->indices[i]!=slots[i] || l->input_values[i]!=0x8c1115b0u+i*0x820u) return false;
+    return true;
+}
+#define GGX6_INPUTS(d,l,others) (ggx6_layout(d,l)?6u:(others))
+#else
+#define GGX6_INPUTS(d,l,others) (others)
+#endif
+#define LAYOUT_INPUTS(d,l,uniform) LAKE_INPUTS(d,l,GGX6_INPUTS(d,l,(uniform)?1u:12u))
 static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native_discovery *d,
     const struct kui_vmu_native_layout *l,bool *infile) {
     struct span {uint32_t address,bytes;} rings[KUI_VMU_NATIVE_LAYOUT_INPUTS+1u];
@@ -2004,8 +2032,9 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         if(l->indices[i]>=24u) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],24u);
         for(unsigned j=0;j<i;j++) if(l->indices[i]==l->indices[j])
             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],l->indices[j]);
-#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
-        if(l->inputs==13u) {
+#if (defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13) || (defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6)
+        /* Thirteen or six: the index as well, in the running game. */
+        if(l->inputs!=12u) {
             uint32_t index=0u;
             if(!read(context,l->index_array+4u*i,4u,&index) || index!=l->indices[i])
                 return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,index,l->indices[i]);

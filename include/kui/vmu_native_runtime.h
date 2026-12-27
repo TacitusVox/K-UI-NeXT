@@ -5,9 +5,16 @@
 
 #define KUI_VMU_NATIVE_RUNTIME_VERSION 1u
 #define KUI_VMU_NATIVE_TX_BANK_BYTES 0x3000u
-/* Only a validated explicit layout can carry thirteen inputs. Uniform
- * layouts use the fixed twelve-KiB stride whatever their pointer count. */
+/* Only a validated explicit layout can carry thirteen inputs, or six
+ * (kui/native_ggx6.h). Uniform layouts use the fixed twelve-KiB stride
+ * whatever their pointer count. */
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+#define KUI_NATIVE_TX_STRIDE(inputs) ((inputs)==13u?0x3400u:(inputs)==6u?0x1800u:KUI_VMU_NATIVE_TX_BANK_BYTES)
+#else
+#define KUI_NATIVE_TX_STRIDE(inputs) ((inputs)==6u?0x1800u:KUI_VMU_NATIVE_TX_BANK_BYTES)
+#endif
+#elif defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
 #define KUI_NATIVE_TX_STRIDE(inputs) ((inputs)==13u?0x3400u:KUI_VMU_NATIVE_TX_BANK_BYTES)
 #else
 #define KUI_NATIVE_TX_STRIDE(inputs) KUI_VMU_NATIVE_TX_BANK_BYTES

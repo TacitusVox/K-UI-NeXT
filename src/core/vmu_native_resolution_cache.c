@@ -14,6 +14,7 @@
 #include "kui/native_vpoint.h"
 #endif
 #include "kui/native_lake13.h"
+#include "kui/native_ggx6.h"
 #include "kui/hash.h"
 #ifndef KUI_NATIVE_TWIN_START
 #define KUI_NATIVE_TWIN_START 0
@@ -381,12 +382,19 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
          || kui_native_airforce_pair(&r->layout,d)
 #endif
         ) && r->layout.bytes==sizeof(r->layout) &&
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+        ((r->layout.inputs==6u)==kui_native_ggx6_image(d)) &&
+#endif
         #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
         ((r->layout.inputs==13u)==kui_native_lake13_image(d)) &&
-        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u)) ||
+        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u
 #else
-        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && r->layout.inputs==12u) ||
+        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u
 #endif
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+          || r->layout.inputs==6u
+#endif
+          )) ||
          (r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 && r->layout.inputs==1u)) &&
         heap_schema(r) &&
         early_startup_schema(r) &&

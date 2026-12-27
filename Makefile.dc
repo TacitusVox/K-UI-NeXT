@@ -744,6 +744,26 @@ build/dc/rally-lock.config: force-rally-lock-config
 	@printf 'rally-lock=%s\n' '$(GUI_RALLY_LOCK)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5.2): its six
+# controller lists, on round B1's record and with it. K-UI withdraws it by 0.
+GUI_GGX ?= $(GUI_B1_ARENA)
+GUI_GGX_OBJECTS := $(GUI_ENTRY_ROOT_OBJECTS) build/dc/src/apps/games_retail.o
+ifeq ($(GUI_GGX),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_GGX=1 needs GUI_B1_ARENA=1)
+endif
+$(sort $(GUI_GGX_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_GGX6=1
+else ifneq ($(GUI_GGX),0)
+$(error GUI_GGX is 0 or 1)
+endif
+$(sort $(GUI_GGX_OBJECTS)): Makefile.dc build/dc/ggx.config
+.PHONY: force-ggx-config
+force-ggx-config:
+build/dc/ggx.config: force-ggx-config
+	@mkdir -p $(@D)
+	@printf 'ggx=%s\n' '$(GUI_GGX)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.

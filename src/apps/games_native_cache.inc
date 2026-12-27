@@ -1071,6 +1071,12 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             work->wire,sizeof(work->wire),&work->resolution,&image_marks);
 #endif
         KUI_SMASH_TIME_END(discover_time);
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+        /* Six controller lists (kui/native_ggx6.h) only on the way to the
+         * game's own reader. Everywhere else the answer stays today's, the
+         * stand-alone reader among them. */
+        if(resolved && work->resolution.layout.inputs==6u && !native_cache_b1_route)resolved=false;
+#endif
         if(!resolved) {
             native_cache_standalone(boot,map,standalone);
             if(dual) {
