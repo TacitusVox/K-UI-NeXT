@@ -154,7 +154,7 @@ the same K-UI with the RAM-map reader, and the slightly larger V1.006 with this 
 - **To try now:** switch the console off and on and start this disc first, without browsing.
 - **What would fix it:** a reviewed launch record for each of the two programs, as Stunt GP and Expendable have. K-UI only; the reader does not change.
 
-## The fix of 27 December 2026: built, host-checked, not run on a console
+## The fix of 27 December 2026: accepted on the console the same day
 
 Reader `dfd2c53fd015`, K-UI `5ea69e1572cb` ([build](evidence/cdda-mk-gold-channels/README.md)). Both causes above have their fix.
 
@@ -181,6 +181,16 @@ longer works through the whole program at each launch. The reader still checks t
 | Dropouts in fights with `TK` above 0 | Something else in the game takes the channels: another route than the two play routines |
 | Dropouts with `TK` 0 | Another cause; the report's other counters say which |
 | V1.001 refused again | Not the memory for the program; the page and `launch-timing.txt` say what |
+
+**Console, 27 December 2026.** The owner: "Mortal Kombat worked." Both versions, K-UI `5ea69e1572cb`, reader `dfd2c53fd015`
+([reports](evidence/cdda-mk-gold-channels/console-2026-12-27)):
+
+| | V1.006, before | V1.006 | V1.001 |
+|---|---|---|---|
+| Music | about 180 s | about 226 s | about 146 s |
+| Channels taken by the game (`TK`) | 14 | **0** | **0** |
+| Music buffer ran dry | 0 | 0 | 0 |
+| K-UI's preparation | 17.5 s | 13.1 s | 12.8 s (refused before) |
 
 ## Not established
 

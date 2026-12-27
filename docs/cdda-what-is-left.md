@@ -22,22 +22,23 @@ Wrestling D and Roadsters were added later the same day.
 | Speed Devils (E), on its fix | 1 |
 | Fire Pro Wrestling D (J), [on its fix](cdda-fire-pro-wrestling-d.md) | 1 |
 | Roadsters (E, U), [on its fix](cdda-roadsters-reboot.md#result-26-december-2026) | 2 |
-| **Done** | **147** |
-| **Left** | **36** |
+| Round B2: Reel Fishing Wild (U), Virtual-On (U, J), South Park Rally (U) | 4 |
+| Mortal Kombat Gold (U ×2), [on its fix](cdda-mk-gold-study.md) | 2 |
+| **Done** (27 December) | **153** |
+| **Left** | **30** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
-| Reel Fishing Wild (U), South Park Rally (U), Virtual-On (U, J) | 4 | **Done**, all four run on the console on 27 December ([three](cdda-b2-build.md), [South Park Rally](cdda-south-park-lock.md)) |
-| Mortal Kombat Gold (E, U ×2) | 3 | US V1.006 plays, with short dropouts; US V1.001 is refused for want of memory in K-UI. [Both causes are known](cdda-mk-gold-study.md), neither fix is built. Europe's program file is missing |
+| Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **17 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **11 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while

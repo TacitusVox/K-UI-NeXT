@@ -2,7 +2,7 @@
 # Reader `dfd2c53fd015` (Mortal Kombat Gold off the music's channels), K-UI `5ea69e1572cb`
 
 What and why: [the study](../../cdda-mk-gold-study.md#the-fix-of-27-december-2026-built-host-checked-not-run-on-a-console).
-**Not run on a console.** All checks below ran on a PC.
+**Accepted on the console, 27 December 2026,** both versions ([reports](console-2026-12-27)). All checks below ran on a PC.
 
 | | |
 |---|---|

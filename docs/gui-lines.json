@@ -36,7 +36,7 @@
     "source": "5ea69e1572cbdcbfda362ea7f33b12233ead9519",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "26 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-Channels-26DEC2026-2140-CST-5ea69e1572cb.zip: K-UI bb1e4616e537 with reviewed launch records for Mortal Kombat Gold (US, V1.006 and V1.001) and reader dfd2c53fd015 in place of 8ad13adec18f (retail-native-cdda-mk.kui) (docs/cdda-mk-gold-study.md); docs/evidence/cdda-mk-gold-channels. No other reader changed. Host verified. Console: not run yet.",
+    "delivered": "26 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-Channels-26DEC2026-2140-CST-5ea69e1572cb.zip: K-UI bb1e4616e537 with reviewed launch records for Mortal Kombat Gold (US, V1.006 and V1.001) and reader dfd2c53fd015 in place of 8ad13adec18f (retail-native-cdda-mk.kui) (docs/cdda-mk-gold-study.md); docs/evidence/cdda-mk-gold-channels. No other reader changed. Host verified. Console, 27 December 2026: both Mortal Kombat Gold versions accepted.",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 5ea69e15 with build ID 5ea69e1572cb and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
