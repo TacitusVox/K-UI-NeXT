@@ -68,6 +68,13 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     /* docs/cdda-south-park-lock.md. */
     {"1204",1184772u,0x8c0b5a16u,0x8c0b5a60u,0x8c014a00u,0x8cf99000u,true},
 #endif
+#if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
+    /* docs/cdda-deep-fighter-build.md: Europe, US, Germany, France. */
+    {"dfe",1855868u,0x8c13ff1cu,0x8c13ffc8u,0x8c186c8cu,0x8cf99000u,true},
+    {"dfu",1856380u,0x8c13fa9cu,0x8c13fb48u,0x8c186e8cu,0x8cf99000u,true},
+    {"dfg",1855868u,0x8c13ff1cu,0x8c13ffc8u,0x8c186c8cu,0x8cf99000u,true},
+    {"dff",1856700u,0x8c14025cu,0x8c140308u,0x8c186fccu,0x8cf99000u,true},
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* docs/cdda-unknown-sound-driver-study.md 4.1. */
     {"524",1480640u,0x8c01014au,0x8c0101acu,0x8c0c65b0u,0x8cf72000u,true},
@@ -195,7 +202,9 @@ static unsigned real(const char *list) {
             const struct fixed_plan *p=&b1_arena_plans[other];
             CHECK((plan_for(p,1u,n,sha)!=NULL)==(other==row));
             struct fixed_plan forced=*p;forced.image_bytes=(uint32_t)n;memcpy(forced.sha256,sha,32u);
-            CHECK(borrowed_call(data,n,BASE,&forced)==(other==row));
+            /* Two versions of Deep Fighter have the same call at the same place. */
+            const bool same=p->load==rows[row].load && p->slot==rows[row].slot && p->target==rows[row].target;
+            CHECK(borrowed_call(data,n,BASE,&forced)==same);
         }
         /* A changed byte of the borrowed call or its literal is refused,
          * with the digest of the changed program and with its own. */

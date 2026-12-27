@@ -84,6 +84,11 @@ B1_ARENAS = [
     ('Mortal Kombat Gold U V1.006', 0x0C618841, 0x8CDB9000, BOOT_SP),
     ('Mortal Kombat Gold U V1.001', 0x0C60FB61, 0x8CDB9000, BOOT_SP),
     ('Mortal Kombat Gold E', 0x0C618E41, 0x8CDB9000, BOOT_SP),
+    # docs/cdda-deep-fighter-build.md: the same reader form; like TrickStyle, the game's stack is its first heap block.
+    ('Deep Fighter E', 0x0C1D517C, 0x8CF99000, (0x0C4236E0, 0x0C42B6E0)),
+    ('Deep Fighter U', 0x0C1D537C, 0x8CF99000, (0x0C423900, 0x0C42B900)),
+    ('Deep Fighter G', 0x0C1D517C, 0x8CF99000, (0x0C4236E0, 0x0C42B6E0)),
+    ('Deep Fighter F', 0x0C1D54BC, 0x8CF99000, (0x0C423A40, 0x0C42BA40)),
     # docs/cdda-unknown-sound-driver-study.md 4.1: the same reader form, above the start-up window.
     ('Guilty Gear X', 0x0C1797C0, 0x8CF72000, BOOT_SP),
     ('Guilty Gear X, sample disc', 0x0C16A880, 0x8CF78000, BOOT_SP)]

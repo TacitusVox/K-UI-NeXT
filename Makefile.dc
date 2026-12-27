@@ -746,6 +746,26 @@ build/dc/rally-lock.config: force-rally-lock-config
 	@printf 'rally-lock=%s\n' '$(GUI_RALLY_LOCK)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Deep Fighter's four versions (docs/cdda-deep-fighter-build.md): their places,
+# on round B1's record and with it. K-UI withdraws them by 0.
+GUI_DEEP_FIGHTER ?= $(GUI_B1_ARENA)
+GUI_DEEP_FIGHTER_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_DEEP_FIGHTER),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_DEEP_FIGHTER=1 needs GUI_B1_ARENA=1)
+endif
+$(GUI_DEEP_FIGHTER_OBJECTS): CPPFLAGS += -DKUI_NATIVE_DEEP_FIGHTER=1
+else ifneq ($(GUI_DEEP_FIGHTER),0)
+$(error GUI_DEEP_FIGHTER is 0 or 1)
+endif
+$(GUI_DEEP_FIGHTER_OBJECTS): Makefile.dc build/dc/deep-fighter.config
+.PHONY: force-deep-fighter-config
+force-deep-fighter-config:
+build/dc/deep-fighter.config: force-deep-fighter-config
+	@mkdir -p $(@D)
+	@printf 'deep-fighter=%s\n' '$(GUI_DEEP_FIGHTER)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # Guilty Gear X (Japan) and its sample disc (docs/cdda-unknown-sound-driver-study.md 5.2, 6): their six
 # controller lists and their places, on round B1's record and with it. K-UI withdraws it by 0.
 GUI_GGX ?= $(GUI_B1_ARENA)
