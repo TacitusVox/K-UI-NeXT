@@ -84,7 +84,7 @@ The owner, on K-UI `38f4a2f549a3`: "I'm not sure quite where deep fighter was su
 - **In every version something writes over the edge of the music's buffer in the sound memory, once,** and the reader begins the music again. That is a short break. What writes there was not looked for; the driver being loaded again is the
   likely one [inference].
 - **Little music is asked for:** three plays in each session, and 13 to 38 pauses. The disc has eleven tracks of two to four minutes and one of 94 s [disc lists]. Either the game plays them only in places the owner did not reach, or it does not ask for them
-  because of an answer it gets from the reader. **Open.** The program can say which: where it plays each track, and what it checks before.
+  because of an answer it gets from the reader. **Answered the same day:** the first missions ask for none. [What the program says](../../cdda-deep-fighter-music.md).
 
 ## The French version's odd read is probably a misread photo
 

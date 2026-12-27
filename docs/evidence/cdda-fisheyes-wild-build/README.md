@@ -2,7 +2,7 @@
 # Fisheyes Wild (Japan): CD music
 
 27 December 2026 (UTC). The owner: "Build Fisheyes Wild". Before it: [the study of its group](../../cdda-b2-seven-games-study.md), [its memory map](../../cdda-b2-map-round.md#fisheyes-wild-27-december-2026).
-**Checked on a PC, not run on a console.** Product `T9105M` V1.003, `1ST_READ.BIN` 1,816,900 bytes, CRC-32 `84C1BC63`. The program is the owner's and is not in this repository.
+**Run on the owner's console the same day: it plays ([result](#the-console-round-27-december-2026)).** Product `T9105M` V1.003, `1ST_READ.BIN` 1,816,900 bytes, CRC-32 `84C1BC63`. The program is the owner's and is not in this repository.
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console], [inference].
 
 ## It is Reel Fishing Wild's program at other addresses
@@ -42,6 +42,14 @@ no accepted file changes. The reader is Fire Pro Wrestling D's with the page for
 - `check_gui_lines.py --commit f66f592f2d16` ([K-UI](results/kui.txt)).
 
 The exit-rule tests ran in K-UI's own build state alone; the other 24 leave the changed lines out.
+
+## The console round, 27 December 2026
+
+The owner, on K-UI `f66f592f2d16`: "Fisheyes seems to work." The launch log names this file, build `cd09ed622edc`, CRC-32 `1DF6A63E`. [Its report](console-2026-12-27/STREAM-slot-089-fisheyes-wild.txt) [report]:
+
+- 95.8 seconds of music up to the save, **no gap**. Five plays, four pauses; at the save it was playing, track 11.
+- The sound driver is a MANATEE 2 of version 2.02.05, one the reader knows. That closes the open point below.
+- How far the game was played was not said. The owner does not want to play it again, so no longer run is asked for.
 
 ## Where it can fail
 

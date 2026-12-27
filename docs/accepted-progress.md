@@ -3204,5 +3204,5 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   "cannot play" page, for a US console on a TV cable ([record](evidence/cdda-south-park-europe-build/README.md)). Its successor `d94198d6b3f1` with K-UI `38f4a2f549a3` has the fix
   and is console-run the same day: it plays, no gap in 171 s ([result](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026)). Keep `d94198d6b3f1` for this disc.
 - **The file `df`, `1b6534f3ce23` with K-UI `38f4a2f549a3`: console-run on 27 December, not accepted.** Deep Fighter, disc 1: all four versions start; little
-  music comes, and the owner heard a silence after a game over ([result](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026)).
-- **The file `few`, `cd09ed622edc` with K-UI `f66f592f2d16`: built on 27 December for Fisheyes Wild (Japan), not run on a console yet** ([record](evidence/cdda-fisheyes-wild-build/README.md)).
+  music comes, which [is the game's own doing](cdda-deep-fighter-music.md) as far as the program shows ([result](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026)).
+- **The file `few`, `cd09ed622edc` with K-UI `f66f592f2d16`: built on 27 December for Fisheyes Wild (Japan), console-run the same day:** it plays, no gap in 96 s ([result](evidence/cdda-fisheyes-wild-build/README.md#the-console-round-27-december-2026)). Keep it for this disc.

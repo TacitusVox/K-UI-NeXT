@@ -29,18 +29,18 @@ Wrestling D and Roadsters were added later the same day.
 | Guilty Gear X, sample disc (J), [on its fix](evidence/cdda-ggs-timer-build/README.md#result-27-december-2026) | 1 |
 | Incoming (E), [on the US disc's file](evidence/cdda-fixes-delivery/console-2026-12-27-incoming-europe/README.md) | 1 |
 | South Park Rally (E), [on its fix](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026) | 1 |
-| **Done** (27 December) | **158** |
-| **Left** | **25** |
+| Fisheyes Wild (J), [on its file](evidence/cdda-fisheyes-wild-build/README.md#the-console-round-27-december-2026) | 1 |
+| **Done** (27 December) | **159** |
+| **Left** | **24** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Deep Fighter | 4 | All four versions start with CD music On (27 December, reader `1b6534f3ce23`). [Little music came, and there was a silence after a game over](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026). Next: read in the program where it plays each track and what it checks before |
-| Fisheyes Wild (J) | 1 | [Built and sent](evidence/cdda-fisheyes-wild-build/README.md) on 27 December (reader `cd09ed622edc`, K-UI `f66f592f2d16`), not run on a console yet |
+| Deep Fighter | 4 | All four versions start with CD music On (27 December, reader `1b6534f3ce23`). [Little music came, and there was a silence after a game over](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026). [The program was read](cdda-deep-fighter-music.md): the first missions ask for no music, and the audio menu's silence can come from the game's own code. Nothing to fix was found. The owner decides whether they count as done |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **6 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **5 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
