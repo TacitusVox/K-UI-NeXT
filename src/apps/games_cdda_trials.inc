@@ -111,6 +111,12 @@ static const struct cdda_trial_reader trial_mk={
 static const struct cdda_trial_reader trial_ggx={
     "0:/KUI/apps/games/retail-native-cdda-ggx.kui","264290f1b7ce",377680u,0x2d7b5c46u};
 #endif
+#if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
+/* Its sample disc (section 6 of the same file): the same reader, with that
+ * disc's own addresses, place and row. GUI_GGX=0 withdraws it too. */
+static const struct cdda_trial_reader trial_ggs={
+    "0:/KUI/apps/games/retail-native-cdda-ggs.kui","c7ca9d80b2e7",377680u,0xe4f50e35u};
+#endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
  * reader with SCI3, runs and their fixes, and the pd 2.02 controller driver.
@@ -401,6 +407,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T-2402M","V2.000","J",1480640u,0x8e04d305u,
             {0xbf,0xd8,0x00,0xe9,0x13,0xe3,0x94,0x0a,0x2d,0x82,0x78,0xd9,0xe6,0xe4,0x62,0x4a,
              0x4f,0xb5,0x8e,0x4a,0x00,0x3a,0x7e,0xef,0x66,0x5e,0xe9,0xa2,0xa7,0xfc,0x8d,0xc5},&trial_ggx},
+#endif
+#if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
+        /* Guilty Gear X, sample disc, Japan */
+        {"6107937","V1.001","J",1419392u,0x3d6e0e02u,
+            {0xb9,0x12,0x6b,0x5f,0x9a,0x6e,0x90,0x6b,0x11,0xeb,0x1c,0x2e,0x64,0x4d,0x43,0x6c,
+             0x5b,0x44,0xc3,0x23,0x00,0x7b,0x75,0x8e,0x06,0x71,0x12,0x26,0x4b,0x8f,0xbb,0x70},&trial_ggs},
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
         /* Cleopatra Fortune, Japan (docs/cdda-cleopatra-study.md) */

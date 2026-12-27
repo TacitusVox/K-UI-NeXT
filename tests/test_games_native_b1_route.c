@@ -52,12 +52,19 @@ static void selector(void) {
     CHECK(!find("T-8112D-50","V1.001","E"));
 #endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
-    /* Guilty Gear X, and not its sample disc (docs/cdda-unknown-sound-driver-
-     * study.md 5.2). */
+    /* Guilty Gear X (docs/cdda-unknown-sound-driver-study.md 5.2). */
     {
         const struct cdda_trial *t=find("T-2402M","V2.000","J");CHECK(t && t->reader==&trial_ggx);
         CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="dfd2c53fd015"}));
-        CHECK(!find("T-2402M","V1.000","J") && !find("T-2402M","V2.000","U") && !find("6107937","V1.001","J"));
+        CHECK(!find("T-2402M","V1.000","J") && !find("T-2402M","V2.000","U"));
+    }
+#endif
+#if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
+    /* Its sample disc has a reader of its own (section 6). */
+    {
+        const struct cdda_trial *t=find("6107937","V1.001","J");CHECK(t && t->reader==&trial_ggs);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="264290f1b7ce"}));
+        CHECK(!find("6107937","V2.000","J") && !find("6107937","V1.001","E") && !find("T-2402M","V1.001","J"));
     }
 #endif
     /* The lease descriptor is not the title routes' (0x37000). */
