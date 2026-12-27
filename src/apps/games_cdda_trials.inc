@@ -61,6 +61,9 @@ static const struct cdda_trial_reader trial_s={
  * disc's memory-fit row. */
 static const struct cdda_trial_reader trial_sdo={
     "0:/KUI/apps/games/retail-native-cdda-sdo.kui","3e028b33f6ed",376496u,0xd0e1389du};
+/* Its US disc: the same, with the US program's row. */
+static const struct cdda_trial_reader trial_sdu={
+    "0:/KUI/apps/games/retail-native-cdda-sdu.kui","46dd1d7d0211",376492u,0x942397ecu};
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
 /* Round B1 (docs/cdda-b1-build-spec.md): the standard reader with SCI3, runs
  * and their fixes, for six programs whose own pool is too small for the
@@ -340,6 +343,10 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T17713D 50","V1.003","E",506932u,0x50b0defcu,
             {0xc4,0xc8,0xdf,0xec,0x6e,0x89,0xfc,0x4e,0xc4,0xa3,0x68,0xe9,0x1b,0xfa,0xc2,0xa4,
              0xa2,0x00,0x9f,0x63,0x47,0x54,0xa3,0x8e,0x73,0xc1,0xd5,0x30,0x03,0xe3,0x1d,0x7a},&trial_sdo},
+        /* Its US disc, likewise */
+        {"T17718N","V1.002","U",506932u,0x2520a748u,
+            {0xaf,0x48,0xce,0x1f,0xf6,0xd7,0xc9,0x82,0xc5,0xd6,0x28,0xbf,0x7e,0x9a,0x81,0xa4,
+             0xac,0x25,0xe8,0xe4,0xa8,0x70,0x01,0xf5,0x81,0x02,0xfe,0x8a,0xa7,0xc8,0x08,0xd5},&trial_sdu},
         /* The sound-memory games (docs/cdda-sound-memory-games-study.md 8.6) */
         /* Hydro Thunder, Europe */
         {"T-9702D-50","V1.009","E",1888290u,0x55e9b520u,
