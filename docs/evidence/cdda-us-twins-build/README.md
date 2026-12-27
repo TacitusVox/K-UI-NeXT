@@ -66,4 +66,5 @@ The exit-rule tests were not run: this round changes none of the files they comp
 - **Razor:** nothing known; the same program played in Europe's disc [console]. The US disc's own files were not compared with that disc's.
 - No second reader of the change.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP, 99ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip`, 12,310,300 bytes, SHA-256
+`597976ccb7b07f54af46d78f37d95121e73fd57a597bc490c543214617afc034`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).

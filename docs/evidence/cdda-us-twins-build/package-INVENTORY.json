@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip",
+  "prepared": "2026-12-27 14:09 CST (America/Chicago)",
+  "round": "Looney Tunes Space Race (US, T15116N V1.000) and Razor Freestyle Scooter (US, T40219N V1.000): CD music (docs/evidence/cdda-us-twins-build/README.md)",
+  "packaged_at": "56e3c49138d2d6f18faa7faf1839ebb38a414a22",
+  "gui": {
+    "build": "1b6339077629",
+    "source": "1b63390776291fb438fe88ab7adc24d13f0fe408",
+    "replaced": true,
+    "status": "replaces 9c99ac4544a2; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121872,
+      "sha256": "3ac8fb6d30c2c1773539f844acc5098ee3ee54ca9813a20ab6a0fa7459258079",
+      "runtime": {
+        "format": 1,
+        "build": "1b6339077629",
+        "payload_bytes": 4121808,
+        "memory_bytes": 8141252,
+        "crc32": "d269080e"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121872,
+      "sha256": "3ac8fb6d30c2c1773539f844acc5098ee3ee54ca9813a20ab6a0fa7459258079",
+      "runtime": {
+        "format": 1,
+        "build": "1b6339077629",
+        "payload_bytes": 4121808,
+        "memory_bytes": 8141252,
+        "crc32": "d269080e"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-us.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-us.kui",
+      "bytes": 376688,
+      "sha256": "3e1aabf9fcd2f70266f72b6337750ae3b9c24fc9aafa308988ae7cd2f0b40050",
+      "build": "81bc89e6b7a3",
+      "crc32": "691F415E",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121588,
+      "sha256": "6e44f00863824722c7f9728784bacd90594606496a35568441913cf29cf5f5ff",
+      "runtime": {
+        "format": 1,
+        "build": "9c99ac4544a2",
+        "payload_bytes": 4121524,
+        "memory_bytes": 8140932,
+        "crc32": "c1e7e4aa"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121588,
+      "sha256": "6e44f00863824722c7f9728784bacd90594606496a35568441913cf29cf5f5ff",
+      "runtime": {
+        "format": 1,
+        "build": "9c99ac4544a2",
+        "payload_bytes": 4121524,
+        "memory_bytes": 8140932,
+        "crc32": "c1e7e4aa"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, 46dd1d7d0211 for Speed Devils Online (US) and 5708ddc599b8 for Looney Tunes Space Race (Europe) among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -49,7 +49,7 @@ it loads, the slow loading of Speed Devils, and the 50 Hz picture of TrickStyle 
 **The 183 missed discs** (found 27 December 2026, on the owner's question). It counts the 426 discs of the upload of 20 November. Four US discs with four or more CD tracks
 were in [the US survey of 10 November](evidence/us-cd-audio-survey-2026-11-10.json) and not in that upload, so nothing counted or studied them for CD music: **Looney Tunes Space Race (US, T15116N,
 13 tracks)**, **Razor Freestyle Scooter (US, T40219N, 8)**, Generator 2 (US, MK-51057, 6; a demo disc whose menu starts other programs) and Speed Devils Online (US, 9), found by hand on 9 December.
-With them it is 187. The European versions of the first two needed fixes of their own; whether the US ones do is not known. Three more US discs with one or two CD tracks were missed too: NBA Showtime
+With them it is 187. The first two are [built and sent](evidence/cdda-us-twins-build/README.md) on 27 December (reader `81bc89e6b7a3`, K-UI `1b6339077629`), not run on a console yet; Speed Devils Online (US) is accepted. So 165 of the 187 are done. Three more US discs with one or two CD tracks were missed too: NBA Showtime
 (T-9706N), Omikron (T36807N) and Soldier of Fortune (T40212N). A disc in neither list, or a second version of a listed product, would not show in this comparison.
 
 Sources: the study pages linked in the rows, [the per-game triage](cdda-per-game-triage.md) and its
