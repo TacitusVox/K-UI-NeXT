@@ -56,9 +56,12 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # after that block, the stage stops a program at one of them unless its own
 # memory row is the one matched and will apply. It can only refuse a program;
 # no other reader has the block.
+# South Park Rally (docs/cdda-south-park-lock.md, KUI_NATIVE_RALLY_LOCK): like
+# kit I, it acts only after sdk_at has matched, and names the call sites of one
+# program by its size and SHA-256. It can only reclassify a found driver.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
+     "d34e8a3276992d8b11010a2519118aea5549ec9e50e791efd447927fe5c1f580"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
      "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",
