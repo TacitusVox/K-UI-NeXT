@@ -25,6 +25,10 @@ That is the RAM map tool, still on the card in this file's place, so this reader
 `5ea69e1572cb`: `KUI-Deep-Fighter-New-Reader-26DEC2026-2233-CST-f6419bb24044.zip`
 ([record](evidence/cdda-deep-fighter-run-reader/again-2026-12-27/)).
 
+**Later on 27 December: it works.** The owner: "deep fighter works with that zip" [console, owner's word]. Which versions ran was not said, and
+no timing file came back, so the reader's build in that run is not confirmed from a log. Next, each on the owner's word: fix A in the everyday
+reader as its own round, and a RAM map of Deep Fighter for a home for the CD music reader.
+
 ## The build
 
 | | |

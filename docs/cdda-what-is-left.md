@@ -30,7 +30,7 @@ Wrestling D and Roadsters were added later the same day.
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | One launch of [its ZIP](cdda-deep-fighter-run-reader.md), then its own build |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Now a memory map, then its own build |
 | Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
 | Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
@@ -122,7 +122,7 @@ studies' own; the later reads give [theirs](evidence/cdda-fixes-delivery/results
 | Piece | Discs | State on 25 December | What it waits for |
 |---|---:|---|---|
 | Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | in the ZIP of 25 December | one launch |
-| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a ZIP of its own, sent; it does not bring music yet | one launch, then its own memory map |
+| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); no music yet | its own memory map |
 | The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | in the ZIP of 25 December | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |
@@ -139,7 +139,7 @@ One launch for each disc, and no repeat. The exact list, with lines to look for,
    Hydro Thunder (U), Centipede and both Roadsters wait.
 2. **Round 2, 18 discs:** the other versions, and the games that lean on a piece of round 1. Each comes only after the
    disc it hangs on has played.
-3. **Deep Fighter,** at any time.
+3. **Deep Fighter's** memory map, once a map build with its disc check fix is made.
 4. **Speed Devils Online (U):** only after the files of the European disc have been read.
 5. **Later builds:** Guilty Gear X, if Tokyo Xtreme Racer (U) or TrickStyle (U) plays. Round B2 and Virtual-On, after
    B1 plays, with their memory maps: each is 10 to 15 minutes of play and of little use if B1's form fails.
