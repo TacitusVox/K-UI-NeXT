@@ -61,6 +61,22 @@ Germany and France are near copies of the first. Without maps of their own they 
 `tools/decode_native_ram_map.py` on the RAM row; free runs of 128 KiB pages outside `8CE00000`-`8CF00000` that end at or below `8CFE0000`. Four pages or more: a
 place with a guard page. Three: the owner decides. Fewer: no place. The two to look at first are `8CF99000`-`8CFE0000` and `8CDB9000`-`8CE00000`.
 
+## Results, 27 December 2026
+
+**Run 1: there is a place** [console, one photo; the photo is not kept here]. Page: `BUILD 115DD4E965E9`, GD STOP, FN `0`, CMD `11`, LBA `AFDF`, COUNT 1, DEST `0C4936E0`,
+RAM `00000000 00000008 00000000 7F800000`.
+
+- **Free in this run** [count]: `8CEE0000`-`8CFE0000`. Outside `8CE00000`-`8CF00000` that leaves `8CF00000`-`8CFE0000`, **seven pages in a row**; the rule wants four. It holds
+  the first place looked for, `8CF99000`-`8CFE0000`, with 612 KiB of untouched memory below it down to `8CF00000`.
+- **The second place is out:** the pages of `8CDB9000`-`8CE00000` were written. One page low down, `8C460000`, was not; it is too small.
+- **How far up the game got is not known exactly:** somewhere from `8CDE0000` to below `8CEE0000`. The map does not mark most of the pages between, where the reader's own start-up part lies [code].
+- **Which version** [inference]: Europe or Germany. The destination lies `70040` above the memory manager's start, as France's `0C493A40` did on 19 December, and only these two start at
+  `8C4236A0`. The owner did not name it.
+- **The stop** fits the card being taken out: LBA `AFDF` is 45,023, a sector the disc has, near the start of its third track [inference].
+- **Not known:** how long the game was played and which parts. A part that was not played may use more.
+
+**Still to run: the US version.** Its program and memory manager differ a little (start `8C4238C0`).
+
 ## Next, by result
 
 | Result | Next |
@@ -73,4 +89,4 @@ place with a guard page. Three: the owner decides. Fewer: no place. The two to l
 
 `KUI-Deep-Fighter-RAM-Map-27DEC2026-0032-CST-115dd4e965e9.zip`, 94,613 bytes, SHA-256
 `881061bc95790d5622108da219cdbd35d47f22e1ccc941310e3e2c0062e0e542`. The archive is not in the repository; its README, inventory and hashes are
-[here](evidence/cdda-deep-fighter-map-round/). Not run on a console yet.
+[here](evidence/cdda-deep-fighter-map-round/). Run 1 is above; the US run is open.

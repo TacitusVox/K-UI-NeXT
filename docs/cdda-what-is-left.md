@@ -30,7 +30,7 @@ Wrestling D and Roadsters were added later the same day.
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md) is built: two launches. Then its own build |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place in the first of two launches; the US one is open. Then its own build |
 | Guilty Gear X and its sample | 2 | Guilty Gear X runs, but its fights are silent: the game sets the reader's clock back in every frame. [Fix built](evidence/cdda-ggx-clock-build/README.md) (27 December), not run yet. The sample after it plays |
 | Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
