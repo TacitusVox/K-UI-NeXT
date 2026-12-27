@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Roadsters (Europe, US): the reboot after LOADING
 
-26 December 2026. **The cause is found on the PC. The fix is [built](#the-fix-built), not run on a console yet.** The US disc is
-T22901N (`F918AAE8`), the European one T22901D 50 (`702D56A6`). This page answers section 4 of
+26 December 2026. **Fixed on the console, both versions, the same day ([result](#result-26-december-2026)).** The cause was found
+on the PC. The US disc is T22901N (`F918AAE8`), the European one T22901D 50 (`702D56A6`). This page answers section 4 of
 [the study](cdda-sound-memory-games-study.md#4-what-rebooted-roadsters). Checks and scripts:
 [the record](evidence/cdda-roadsters-drawing-buffer/README.md).
 
@@ -16,7 +16,27 @@ T22901N (`F918AAE8`), the European one T22901D 50 (`702D56A6`). This page answer
 - **The fix:** the drawing buffer starts just above the reader's memory and is that much smaller: 64 KiB in the US version,
   96 KiB in the European one, of 3,584 KiB. It is two numbers in each program, changed in memory before the game starts. The
   reader keeps its size. Star Gladiator 2, Plasma Sword and Speed Devils got room the same way and play.
-- It has not run on a console yet.
+- **On the console both versions start and play with their music.**
+
+## Result, 26 December 2026
+
+K-UI `8e4523f98fcf`, reader `e3ad7bb55cfe`, one launch each. The owner: "Roadsters worked".
+[The two reports and the launch times](evidence/cdda-roadsters-drawing-buffer/console-2026-12-26/).
+
+| | Europe | US |
+|---|---:|---:|
+| Music played until the report | about 107 s | about 95 s |
+| Times the music ran dry | 0 | 0 |
+| Card blocks read again | 117 | 70 |
+| K-UI's preparation | 5,077 ms | 5,044 ms |
+
+- **Not measured:** how full the smaller drawing buffer gets in the busiest race.
+- **A page came after the report:** GAME CRASH, event `1E0`, address `A0000000`. That is not the game. After the report the
+  owner pressed Start, and the reader restarted the console the ordinary way, by a jump into the start-up ROM. The diagnostic
+  page watches for exactly that jump, so it caught its own reader [code: `src/loader/vmu_native_passive.c`]. The report was
+  already saved.
+- So the crash page does work on a console. It has done its job: **reader `e4f2d9876aca` is the same reader without it**, so
+  Start should restart the console again [PC, not run yet; [the round](cdda-b2-build.md#roadsters-reader-without-the-crash-page)].
 
 ## Where the two meet
 
@@ -62,8 +82,8 @@ not known.
 ## The fix, built
 
 Reader `e3ad7bb55cfe`, for these two discs alone, and K-UI `8e4523f98fcf`, which takes it. The reader is the diagnostic one below
-with more numbers in each row (`TOY_ROADSTERS_ROOM=1`), so its crash page is still there. The ZIP, the checks and what to
-look for: [the record](evidence/cdda-roadsters-drawing-buffer/README.md#the-fix-built).
+with more numbers in each row (`TOY_ROADSTERS_ROOM=1`), so it still had the crash page; `e4f2d9876aca` does not. The ZIP, the
+checks and what to look for: [the record](evidence/cdda-roadsters-drawing-buffer/README.md#the-fix-built).
 
 | | US | Europe |
 |---|---|---|
@@ -88,8 +108,8 @@ look for: [the record](evidence/cdda-roadsters-drawing-buffer/README.md#the-fix-
 ## What this page said before
 
 - That an ordinary crash was the likeliest: one that the game's own SDK turns into a restart (`8C0B854C` jumps to `AC000010`).
-  That path exists [program], and the diagnostic reader puts a page there. None came. So it is no longer the likeliest, unless
-  the page does not work on a console; it has only been seen on the PC.
+  That path exists [program], and the diagnostic reader puts a page there. None came, and the page does work on a console
+  (above). So this was not it.
 - Still true: the game does not quit by itself (a page would show), and the reader does not take the game's clock.
 
 ## The diagnostic reader `1f7932f2ca10`
@@ -127,8 +147,7 @@ CD music today. It says nothing about the reboot, and it should not have been as
 
 ## Not established
 
-- That the fix works on a console, or that nothing else is wrong behind this fault.
+- That nothing else is wrong behind this fault: each version ran once, for about a minute and a half of music.
 - How many points the main menu draws. Its data file is not on hand, so the PC run ends at the first screens.
 - Which damaged address reset the console.
 - Why only the US logos were slow.
-- That the crash page works on a console.

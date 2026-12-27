@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# Roadsters: the drawing buffer inside the reader's memory (PC checks, 26 December 2026)
+# Roadsters: the drawing buffer inside the reader's memory (26 December 2026)
 
-For [the reboot page](../../cdda-roadsters-reboot.md). All of this ran on a PC. Nothing here ran on a console.
+For [the reboot page](../../cdda-roadsters-reboot.md). The checks here ran on a PC. **The fix ran on the console the same day, and
+both versions play** ([the owner's two reports and K-UI's times](console-2026-12-26/); the first of the three launches in the
+times is Mortal Kombat Gold's, [the map round](../../cdda-b2-map-round.md)).
 
 `run_all.sh` does all three checks in about a minute ([results](results.txt)). It needs both games' start files and the reader's
 linked `native-ra-aux.elf` (build `1f7932f2ca10`). None of them is in this repository, and neither are the game's lists that the
@@ -22,7 +24,7 @@ Reader `e3ad7bb55cfe` ([recipe](recipes/rd3), `build.sh rd3 OUT`), 381,612 bytes
 and K-UI `8e4523f98fcf`, 4,113,720 bytes, the same as before. Delivered on 26 December 2026 (CST) as
 `KUI-Roadsters-Fix-26DEC2026-1721-CST-8e4523f98fcf.zip`, 12,519,773 bytes, SHA-256
 `17ad416740cabe55a051bcc73775d025f942457951aca84737d96652424d03fc`.
-**Not run on a console.** Checks, all on a PC:
+Reader `e4f2d9876aca`, the same without the crash page, takes its place ([record](../cdda-b2-build/README.md)). Checks, all on a PC:
 
 - **The reader:** in its start-up part only the two Roadsters tables grew, by three and four halfwords. The parts that stay
   beside the game are byte for byte those of `1f7932f2ca10` when both carry one label ([linked checks](results/linked.txt)).

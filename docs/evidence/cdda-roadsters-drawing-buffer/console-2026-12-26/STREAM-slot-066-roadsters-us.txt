@@ -1,0 +1,48 @@
+==== SLOT 066 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== LAUNCH ====
+SURVEY 83 BUILD e3ad7bb55cfe
+PRODUCT T22901N
+TITLE ROADSTERS RC7
+BOOT 1ST_READ.BIN REGION U
+IPCRC E3F8917A GDICRC 08274E5F BOOTCRC F918AAE8 BOOTBYTES 000C7000
+EXECCRC F918AAE8 EXECBYTES 000C7000
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 12 RAW 3 COOKED 0 AUDIO 9 HDAUDIO 8 MAPPED 9 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 00085EFA
+CLEAR 8C0D7000 8CE00000 VB 0B
+                                                         
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD e3ad7bb55cfe
+HEX / 781250 HZ
+CD W BL AH CU
+0 460000 9F30583
+CD P P2 PA RE END LAP
+2 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+60F0301 0 0 0 0 2
+CD O ST V ID RT N
+502 625A01 3F3E1880 0 3002F80
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+161A 3FA2 0
+CD O MX LOST
+C1F0C0F 0
+CD C BLK RB RR PIO WAIT YLD
+7EFE B4B 46 48 48 0
+CD C HD HO HX REF DCL ERR
+1 46 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+433F 3AE4E9 1614 885 14F B250
+CD T ON OFF ST LS COR CNT
+351 0 24 0 0 0
+CD TF A B
+98000005 220000
+CD HR N
+0
+CD E OW ER WT BAD ST SRC
+1A0 0 0 3 0 1
+RUN ARM SHORT BLK BAD
+0 0 0 0
+                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
