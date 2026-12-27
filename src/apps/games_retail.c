@@ -1397,6 +1397,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this program takes South Park Rally's European reader");
             }
 #endif
+#if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
+            if(trial && trial->reader==&trial_df) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes Deep Fighter's reader");
+            }
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
             if(trial && trial->reader==&trial_ggx) {
                 native_cache_b1_route=true;

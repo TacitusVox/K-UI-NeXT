@@ -59,6 +59,16 @@ static void selector(void) {
             !find("T-8116N","V1.001","E"));
     }
 #endif
+#if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
+    /* Deep Fighter's four versions have one reader. */
+    static const char *const deep[4][3]={{"T17704D 05","V1.002","E"},{"T17705N","V1.002","U"},
+        {"T17704D 18","V1.001","E"},{"T17704D 09","V1.002","E"}};
+    for(unsigned i=0;i<4u;++i) {
+        const struct cdda_trial *t=find(deep[i][0],deep[i][1],deep[i][2]);CHECK(t && t->reader==&trial_df);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="d94198d6b3f1"}));
+        CHECK(!find(deep[i][0],"V9.999",deep[i][2]) && !find(deep[i][0],deep[i][1],"J"));
+    }
+#endif
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
     /* Mortal Kombat Gold's European disc has a reader of its own. */
     {
