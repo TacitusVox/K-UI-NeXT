@@ -49,6 +49,7 @@ VMU = os.environ.get("TOY_WIRE_VMU", "0")
 # Test 104 (WHOSE): the timer rule's own list and nothing else, built with
 # the switches its make target hands over (toy-wire-whose-mutation-check).
 WHOSE = os.environ.get("TOY_WIRE_WHOSE", "0")
+ZERO = "-DKUI_TOY_WIRE_TIMER_ZERO=1" in os.environ.get("TOY_WIRE_DEFINES", "").split()
 AUX = "src/loader/native_readahead_aux.c"
 # The cold stage's scan: its mutants are run by tests/test_toy_titles_stage.c.
 SCAN = "src/loader/toy_movie_iso_stage.inc"
@@ -1431,7 +1432,8 @@ WHOSE_MUTATIONS = [
  (STREAM, "the first timer chosen is replaced by the second",
   "        if((t->state & (1u << k)) || w->mode) continue;", "        if(t->state & (1u << k)) continue;"),
  (STREAM, "timers are judged at a vector base that is not the admitted one",
-  "        if(!here) continue;\n        const bool untouched = word_read(slot) == fallback;", "        const bool untouched = here ? word_read(slot) == fallback : true;"),
+  "        if(!here) continue;\n#if KUI_TOY_WIRE_TIMER_ZERO\n",
+  "        const uint32_t found = here ? word_read(slot) : fallback;\n        const bool untouched = found == fallback" + (" || !found" if ZERO else "") + ";\n#if 1\n#elif 0\n"),
  (STREAM, "a later start writes over the first start's record",
   "    if(!(t->first[0] & KUI_WIRE_TIMERS_FIRST)) {", "    if(true) {"),
  (STREAM, "the first start's record does not say whose the entries were",
@@ -1525,6 +1527,16 @@ WHOSE_MUTATIONS = [
   "    if(all)memset((char *)k+sizeof(k->report),0,sizeof(*k)-sizeof(k->report));\n"
   "    memset(k,0,offsetof(struct kui_toy_wire_report,timers));"),
 ]
+if ZERO:
+    # The entry of zero (docs/evidence/cdda-ggs-gap-study), behind its own switch.
+    WHOSE_MUTATIONS += [
+        (STREAM, "an entry of zero is the title's handler",
+         "        const bool untouched = found == fallback || !found;", "        const bool untouched = found == fallback;"),
+        (STREAM, "any entry is no handler",
+         "        const bool untouched = found == fallback || !found;", "        const bool untouched = true;"),
+        (STREAM, "the entry found zero gets the default back",
+         "        w->timer_default = found;", "        w->timer_default = fallback;"),
+    ]
 if WHOSE == "1":
     SWITCHES = os.environ["TOY_WIRE_SWITCHES"].split()
     DEFINES = os.environ["TOY_WIRE_DEFINES"].split()
