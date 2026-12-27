@@ -1,9 +1,9 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-1958-CST-bb1e4616e537.zip",
-  "prepared": "2026-12-26 19:58 CST (America/Chicago)",
+  "package": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip",
+  "prepared": "2026-12-26 20:23 CST (America/Chicago)",
   "round": "CD music for Mortal Kombat Gold (US, V1.006 and V1.001) and the fix for South Park Rally (US) (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md)",
-  "packaged_at": "bb1e4616e537999ca52df784514d53f0fbd6327d",
+  "packaged_at": "5478b1bf7d789816ac2bea540612bed2f313df48",
   "gui": {
     "build": "bb1e4616e537",
     "source": "bb1e4616e537999ca52df784514d53f0fbd6327d",

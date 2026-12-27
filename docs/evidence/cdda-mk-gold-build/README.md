@@ -6,7 +6,7 @@ What and why: [Mortal Kombat Gold](../../cdda-mk-gold-study.md) and [South Park 
 
 | | |
 |---|---|
-| ZIP | @ZIP@ |
+| ZIP | `KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip`, 12,300,234 bytes, SHA-256 `7b994dbd51593cf12f03ea89437ea9d5b5d96582e78507f16e8917d57c22cb4b` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,115,360 bytes (+768 against `34d0631a92ed`) |
 | `retail-native-cdda-mk.kui` (new) | build `8ad13adec18f`, 378,524 bytes, CRC-32 `9575388A`: Mortal Kombat Gold (US, V1.006 and V1.001), South Park Rally (US) |
 | Every other reader | not in the ZIP, not changed. `ff76b427d4c2` stays for Reel Fishing Wild and Virtual-On |
