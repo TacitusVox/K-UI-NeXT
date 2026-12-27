@@ -33,6 +33,7 @@ OPTIONS = {
     "--viva": "KUI_NATIVE_VIVA_STACK",
     # trial reader S, docs/cdda-looney-tunes-l1-spec.md 3.2
     "--space-race": "KUI_NATIVE_SPACE_RACE_FIT",
+    "--space-race-us": "KUI_NATIVE_SPACE_RACE_US_FIT",
     # reader Y, docs/cdda-yamazaki-study.md 7.2
     "--yamazaki": "KUI_NATIVE_YAMAZAKI_FIT",
     # --plasma-e

@@ -170,6 +170,18 @@ static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_SPACE_RACE_US_FIT) && KUI_NATIVE_SPACE_RACE_US_FIT
+/* Looney Tunes Space Race (US) with CD music On: the European row's change
+ * in the US program (docs/cdda-looney-tunes-l1-spec.md,
+ * docs/evidence/cdda-us-twins-build). The literal is at 8C078DD4; one load
+ * reads it, 8C078D66. The request, the pool less 0x7800, asks 290,880 bytes
+ * less, 0xD70640 bytes, and leaves the same 960 units beside the lease. */
+static const struct kui_game_vga_edit kui_memory_fit_space_race_us[] = {
+    {0x068dd4, 0x8800, 0x17c0},
+    {0x068dd6, 0xffff, 0xfffb},
+};
+#endif
+
 #if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
 /* Yamazaki (Japan) with CD music On: docs/cdda-yamazaki-study.md, in reader
  * Y only. One halfword: the literal at 8C012180 (one load reads it), the 3D
@@ -692,6 +704,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T15108D", "V1.001", 'E', 2217196u, 0xbdded551u,
         kui_memory_fit_space_race_eu,
         sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_US_FIT) && KUI_NATIVE_SPACE_RACE_US_FIT
+    {"T15116N", "V1.000", 'U', 2225388u, 0xd530f1a4u,
+        kui_memory_fit_space_race_us,
+        sizeof(kui_memory_fit_space_race_us) / sizeof(kui_memory_fit_space_race_us[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT

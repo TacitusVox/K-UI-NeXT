@@ -171,6 +171,8 @@ TOY_VIVA_STACK ?= 0
 # docs/cdda-looney-tunes-l1-spec.md: trial reader S (Looney Tunes Space Race
 # EU): its memory-fit row, the game's first pool request 290,880 bytes smaller.
 TOY_SPACE_RACE_FIT ?= 0
+# The same row for the US disc; stage only.
+TOY_SPACE_RACE_US_FIT ?= 0
 # docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
 # row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
 TOY_YAMAZAKI_FIT ?= 0
@@ -2101,6 +2103,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SPACE_RACE_FIT),0)
 $(error TOY_SPACE_RACE_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SPACE_RACE_US_FIT),1)
+# Looney Tunes Space Race (US)'s row in the memory-fit catalog, as Europe's.
+ifneq ($(TOY_MEMORY_FIT),1)
+$(error TOY_SPACE_RACE_US_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SPACE_RACE_US_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SPACE_RACE_US_FIT),0)
+$(error TOY_SPACE_RACE_US_FIT must be 0 or 1)
+endif
 ifeq ($(TOY_YAMAZAKI_FIT),1)
 # docs/cdda-yamazaki-study.md 7.2: Yamazaki (Japan)'s row in the memory-fit
 # catalog, identified and applied by the stage like the others.
@@ -2481,6 +2493,9 @@ ifeq ($(TOY_TWIN_START),1)
 endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_SPACE_RACE_US_FIT),1)
+	@printf '%s\n' 'TOY_SPACE_RACE_US_FIT=1' >> $@.tmp
 endif
 ifeq ($(TOY_YAMAZAKI_FIT),1)
 	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp

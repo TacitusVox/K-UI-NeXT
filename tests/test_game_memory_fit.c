@@ -158,6 +158,12 @@ static const struct spec_entry spec[] = {
         EDITS({0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}),
         LITERALS({0x068954, 0xffff8800u, 0xfffb17c0u})},
 #endif
+    /* --space-race-us */
+#if defined(KUI_NATIVE_SPACE_RACE_US_FIT) && KUI_NATIVE_SPACE_RACE_US_FIT
+    {"T15116N   ", "V1.000", 'U', 2225388u, 0xd530f1a4u,
+        "c2d6f81fd816f621eccada7a99a8b3a3f78c4f41087620faeda9545ddbc42465",
+        EDITS({0x068DD4, 0x8800, 0x17C0}, {0x068DD6, 0xFFFF, 0xFFFB}), LITERALS({0x068DD4, 0xffff8800u, 0xfffb17c0u})},
+#endif
     /* --yamazaki */
 #if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
     /* docs/cdda-yamazaki-study.md 7.2: the 3D work area 262,144 bytes smaller. */

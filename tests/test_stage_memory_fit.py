@@ -87,6 +87,10 @@ OPTIONS = [
         ('T15108D', 'V1.001', 'E', 2217196, 0xBDDED551, '_kui_memory_fit_space_race_eu',
          [(0x068954, 0x8800, 0x17C0), (0x068956, 0xFFFF, 0xFFFB)]),
     ], says="Space Race's row"),
+    Option('--space-race-us', 'TOY_SPACE_RACE_US_FIT', [
+        ('T15116N', 'V1.000', 'U', 2225388, 0xD530F1A4, '_kui_memory_fit_space_race_us',
+         [(0x068DD4, 0x8800, 0x17C0), (0x068DD6, 0xFFFF, 0xFFFB)]),
+    ], says="Space Race (US)'s row"),
     # Reader Y, docs/cdda-yamazaki-study.md 7.2: Yamazaki (J).
     Option('--yamazaki', 'TOY_YAMAZAKI_FIT', [
         ('HDR-0050', 'V1.005', 'J', 911140, 0xD6A1CBD6, '_kui_memory_fit_yamazaki_jp',
