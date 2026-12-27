@@ -1,0 +1,12 @@
+758-T-9701N-MORTAL-KOMBAT-GOLD: ok, 45 reads alike, 32 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 1 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 496 sectors straight into sound memory; after 497 reads of one sector, none; own stack at most 2128 bytes before, 2164 after
+759-T-9701N-MORTAL-KOMBAT-GOLD: ok, 45 reads alike, 32 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code
+  largest bank: before 2 disc reads, 496 sectors straight into sound memory; after 497 reads of one sector, none; own stack at most 2128 bytes before, 2128 after
+757-T9701D-MORTAL-KOMBAT-GOLD: ok, 45 reads alike, 32 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 1 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 496 sectors straight into sound memory; after 497 reads of one sector, none; own stack at most 2128 bytes before, 2164 after
