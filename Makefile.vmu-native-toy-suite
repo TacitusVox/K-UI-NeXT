@@ -194,6 +194,9 @@ TOY_B2_ARENA ?= 0
 # docs/cdda-mk-gold-study.md: the B1 reader for Mortal Kombat Gold (US, both
 # versions): their place and their file routine's rows; stage only.
 TOY_MK_GOLD ?= 0
+# docs/cdda-south-park-lock.md: South Park Rally (US)'s controller lock, on
+# round B2's rows; stage only.
+TOY_RALLY_LOCK ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2117,6 +2120,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_MK_GOLD),0)
 $(error TOY_MK_GOLD must be 0 or 1)
 endif
+ifeq ($(TOY_RALLY_LOCK),1)
+# docs/cdda-south-park-lock.md: one start-up row, the stage alone.
+ifneq ($(TOY_B2_ARENA)$(TOY_EARLY_P2_FORM3),11)
+$(error TOY_RALLY_LOCK needs TOY_B2_ARENA=1 and TOY_EARLY_P2_FORM3=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_RALLY_LOCK=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_RALLY_LOCK),0)
+$(error TOY_RALLY_LOCK must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2292,6 +2305,9 @@ ifeq ($(TOY_B2_ARENA),1)
 endif
 ifeq ($(TOY_MK_GOLD),1)
 	@printf '%s\n' 'TOY_MK_GOLD=1' >> $@.tmp
+endif
+ifeq ($(TOY_RALLY_LOCK),1)
+	@printf '%s\n' 'TOY_RALLY_LOCK=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

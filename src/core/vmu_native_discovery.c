@@ -4,6 +4,10 @@
 #include "kui/vmu_native_patch.h"
 #endif
 #include "kui/vmu_native_discovery.h"
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK && \
+    !(defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3)
+#error "KUI_NATIVE_RALLY_LOCK needs KUI_NATIVE_EARLY_P2_FORM3"
+#endif
 #include "kui/hash.h"
 #include "kui/native_scan_index.h"
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
@@ -486,6 +490,20 @@ const struct kui_native_f3_start *kui_native_f3_start(const struct kui_vmu_nativ
             return rows+i;
     return NULL;
 }
+#endif
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+/* South Park Rally (US) (docs/cdda-south-park-lock.md). Its start-up routine
+ * at 8C0B5280 stores the lock's P2 pointer before its first call, and the
+ * controller start-up is called from another routine. */
+const struct kui_native_f3_start *kui_native_rally_start(const struct kui_vmu_native_discovery *d) {
+    static const struct kui_native_f3_start row={1182628u,0x8c012124u,0x8c01d588u,0x8c01dac4u,0x8c01c358u,
+        0x8c0b528cu,0x8c0b52d8u,0x8c0b5298u,0x8c0b52e0u,0x8c014a00u,0x8c0abc96u,{
+        0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}};
+    return d->image_bytes==row.bytes && !memcmp(d->image_sha256,row.digest,32u)?&row:NULL;
+}
+#endif
+#if (defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS) || (defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK)
 static bool f3_roles(const uint8_t *p,const struct kui_vmu_native_discovery *d,
     const struct kui_native_f3_start *r) {
     const uint32_t base=0x8c010000u;
@@ -506,6 +524,15 @@ static bool early_p2_call_sites(const void *image,size_t n,
             if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
                n!=f3->bytes || !valid(image,n,driver->load_address) || !f3_roles(image,driver,f3))return false;
             *heap=f3->heap;*maple=f3->controller;
+            return true;
+        }
+#endif
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+        const struct kui_native_f3_start *rally=kui_native_rally_start(driver);
+        if(rally) {
+            if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
+               n!=rally->bytes || !valid(image,n,driver->load_address) || !f3_roles(image,driver,rally))return false;
+            *heap=rally->heap;*maple=rally->controller;
             return true;
         }
 #endif
@@ -611,6 +638,14 @@ static bool split_finish(const uint8_t *p,struct kui_vmu_native_discovery *r) {
     const struct kui_native_f3_start *f3=kui_native_f3_start(r);
     if(f3) {
         if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !f3_roles(p,r,f3))return false;
+        r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+        return true;
+    }
+#endif
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+    const struct kui_native_f3_start *rally=kui_native_rally_start(r);
+    if(rally) {
+        if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !f3_roles(p,r,rally))return false;
         r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
         return true;
     }

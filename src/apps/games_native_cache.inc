@@ -1181,7 +1181,12 @@ admit:
      * that publishes bit 23 (docs/cdda-f1-later-round-1b-spec.md 3.5). */
     if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        work->resolution.call.load==work->resolution.call.call-2u)
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+        log(work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_ARENA?
+            "Native reader: controller lock normalized at start-up":"Native reader: controller start-up, second form");
+#else
         log("Native reader: controller start-up, second form");
+#endif
 #endif
 #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
     /* A listed second heap call (docs/cdda-f1-later-round-2-spec.md 3.4),

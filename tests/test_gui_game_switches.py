@@ -26,6 +26,7 @@ SWITCHES = {
     'KUI_NATIVE_B2_ARENA': ENTRY | {EXIT, PATCH},                           # round B2's four discs
     'KUI_NATIVE_MK_GOLD': ENTRY | {EXIT},                                   # Mortal Kombat Gold (US)
     'KUI_NATIVE_EARLY_ROWS': {LAYOUT, RECORD, RETAIL},                      # Marionette Handler, Seventh Cross Evolution
+    'KUI_NATIVE_RALLY_LOCK': {'src/core/vmu_native_discovery', LAYOUT, RECORD, RETAIL},  # South Park Rally (US)
     'KUI_NATIVE_TWIN_START': ENTRY,                                         # Shutokou Battle's trial disc
     'KUI_NATIVE_HYDRO_US': {HEAP, LAYOUT},                                  # Hydro Thunder (US)
     'KUI_NATIVE_LARGE_ROWS': {RETAIL},                                      # the reviewed launch records, Plasma Sword

@@ -223,12 +223,20 @@ bool kui_vmu_native_discovery_cache_valid(const struct kui_vmu_native_discovery 
 #if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
 /* Group E round 1b. The digest is the reviewed executable prefix, excluding
  * the independently validated zero tail. The two helpers have separate PCs. */
-#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+#if (defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS) || (defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK)
 struct kui_native_f3_start {
     uint32_t bytes,cell,init,submit,wrapper,store,literals,heap,slot,allocator,controller;
     uint8_t digest[32];
 };
+#endif
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
 const struct kui_native_f3_start *kui_native_f3_start(const struct kui_vmu_native_discovery *);
+#endif
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+/* South Park Rally (US) (docs/cdda-south-park-lock.md): the same in-place
+ * normalization of the lock, right before the call that its reviewed arena
+ * borrows. Its record is an arena's, never an allocator's. */
+const struct kui_native_f3_start *kui_native_rally_start(const struct kui_vmu_native_discovery *);
 #endif
 struct kui_native_split_start {
     uint32_t bytes,start,heap,maple;
