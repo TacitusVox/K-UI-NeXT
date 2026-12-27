@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# Deep Fighter: a memory map for the CD music reader's place
+
+27 December 2026 (UTC). The owner: "Oh yeah build Deep Fighter's ram map". One small ZIP, one reader file, for the test only.
+Tags: [code]; [count] a run on a PC; [console]; [record] an earlier document; [inference].
+
+## Why
+
+- Deep Fighter plays with CD music Off on [its own reader](cdda-deep-fighter-run-reader.md) [console, owner's word]. With CD music On, K-UI refuses it: no
+  place for the CD music reader is known.
+- Its memory manager owns everything from `8C4236A0` (`8C423A00` France, `8C4238C0` US) to `8CFFFFE0`, and hands it out from the low end up [record:
+  [the study](cdda-b1-lease-home-study.md), section 3]. So the top may stay unused, but only a map shows it.
+- The map of 19 December showed nothing: that build lacked the game's disc check fix, and the game left at its start
+  ([record](cdda-b1-map-round.md)).
+
+## What it is
+
+| | |
+|---|---|
+| File | `KUI/apps/games/retail-native-standalone.kui`, build `@BUILD@` |
+| Size | @BYTES@ bytes; payload CRC-32 `@CRC@` |
+| SHA-256 | `@SHA@` |
+| Recipe | `Makefile.native-standalone-ram-map-run-test`: Deep Fighter's reader (runs and the disc check fix) with the RAM map |
+| Replaces for the test | the everyday reader `8ba142e721b5`, 76,232 bytes; it is in `RESTORE/` |
+| K-UI | none in the ZIP; the installed `4608641b5551` |
+
+- **No reader source changed** [code]. The recipe is new and is not a reader input.
+- **Not the map build of the last rounds** (`51494846b661`): that one has the old card driver, on which three versions stopped while loading on 19 December, and
+  no disc check fix.
+- **Its page** has the RAM row in place of the STEP word and the card stream's totals. The source does not allow them together.
+- **Room:** 112 bytes free below the stack [count].
+
+## Checks on a PC
+
+[build.txt](evidence/cdda-deep-fighter-map-round/outputs/build.txt), [admission.txt](evidence/cdda-deep-fighter-map-round/outputs/admission.txt) [count]:
+
+- Two builds from a clean checkout give the same bytes. The stack check passes with its margin.
+- The linked marking and the linked report, run on a model of the memory and the cache: every page that was written loses its mark, no other does, for six
+  program sizes.
+- The disc check fix as linked: function 2 copies the header, the other functions are as before.
+- K-UI `4608641b5551` admits the file on the same route and with the same answers as the everyday reader.
+- The everyday reader still rebuilds to its delivered bytes. The reader-inputs hash is unchanged. `test-game-vga` passes.
+
+**Not checked:** the game itself on this file (no Deep Fighter program is in this container), and anything on a console. No independent read was made: no source
+changed.
+
+## The console round
+
+CD music, virtual VMU and RAM patches Off; Background loading New (X). One launch for each version, no control.
+
+| Order | Disc 1 of | CRC-32 |
+|---|---|---|
+| 1 | Europe (T17704D 05 V1.002) | `A0CB8AAD` |
+| 2 | US (T17705N V1.002) | `B30FAF5A` |
+| Only if the owner likes | Germany (T17704D 18 V1.001), France (T17704D 09 V1.002) | `2C76F727`, `6244609A` |
+
+Germany and France are near copies of the first. Without maps of their own they rest on it [inference].
+
+## Reading the result
+
+`tools/decode_native_ram_map.py` on the RAM row; free runs of 128 KiB pages outside `8CE00000`-`8CF00000` that end at or below `8CFE0000`. Four pages or more: a
+place with a guard page. Three: the owner decides. Fewer: no place. The two to look at first are `8CF99000`-`8CFE0000` and `8CDB9000`-`8CE00000`.
+
+## Next, by result
+
+| Result | Next |
+|---|---|
+| A place in both | Deep Fighter's CD music reader: its place, its controllers, the disc check fix in that reader, K-UI's route. A spec and a build, high effort |
+| No place | Whether the memory manager's end can be moved down, as in Guilty Gear X and Mortal Kombat Gold. A study |
+| GD STOP before the card is out | The page's RAM row still counts, but only for what was played |
+
+## Delivery
+
+@DELIVERY@
