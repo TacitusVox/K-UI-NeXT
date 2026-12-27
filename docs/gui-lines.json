@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "d245d546e405",
-    "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
+    "build": "a41ab75b56b9",
+    "source": "a41ab75b56b954831d11034ae3db02a53b9dd5bb",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip: K-UI 1b6339077629 with CD music On by default for the 177 discs it plays on, and the virtual VMU only for the 21 games tested with it; docs/evidence/cdda-default-on, docs/game-defaults.md. No reader changed. Host verified; not run on a console.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at d245d546 with build ID d245d546e405 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2 draft on GitHub (release 500087287, run 52182732098), unpublished: kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; not run on a console.",
+    "recipe": "Power off, back up the KUI folder, merge the SD ZIP's KUI folder into the card root, then cold boot from CD. Built by .github/workflows/release-candidate.yml with tools/build_distribution_gui.sh --candidate at a41ab75b (resources/updater-bindings/vga-standard.h).",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -88,14 +88,15 @@
       "Speed Devils Online (Europe) (docs/evidence/cdda-speed-devils-online-europe-build/README.md): the direct start 2293a6ef, the race block 8c9ed3eb, the recipe 3e028b33, K-UI's route 2dad4ab4, the reader-inputs record fdcf8065.",
       "Speed Devils Online (US) (docs/evidence/cdda-speed-devils-online-us-build/README.md): the race block 99a2f02c, the recipe 46dd1d7d, K-UI's route 41b493c7, the reader-inputs record 9c99ac45.",
       "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907.",
-      "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546."
+      "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546.",
+      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0."
     ],
-    "check_gui_lines": "Passes at d245d546e405: every active line is contained; docs/evidence/cdda-default-on/results/kui.txt.",
+    "check_gui_lines": "Passes at 7334ef607bf1; only the menu picture check and its recorded pictures differ at a41ab75b56b9.",
     "previous": {
-      "build": "1b6339077629",
-      "source": "1b63390776291fb438fe88ab7adc24d13f0fe408",
+      "build": "d245d546e405",
+      "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
       "line": "claude/great-darwin-yjmgfi",
-      "history": "27 December 2026 (CST). KUI-CD-Music-Looney-Tunes-and-Razor-US-27DEC2026-1409-CST-1b6339077629.zip: K-UI 9c99ac4544a2 with one new reader file, 81bc89e6b7a3 (retail-native-cdda-us.kui) for Looney Tunes Space Race (US, T15116N V1.000), which K-UI now starts at its own game program, and Razor Freestyle Scooter (US, T40219N V1.000); docs/evidence/cdda-us-twins-build. No other reader changed. Host verified; console-run and accepted by the owner the same day."
+      "history": "27 December 2026 (CST). KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip: K-UI 1b6339077629 with CD music On by default for the 177 discs it plays on, and the virtual VMU only for the 21 games tested with it; docs/evidence/cdda-default-on, docs/game-defaults.md. No reader changed. Host verified; not run on a console."
     }
   },
   "test_builds": [
