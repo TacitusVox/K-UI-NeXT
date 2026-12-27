@@ -213,6 +213,7 @@ static void reader_tests(void) {
     puts("PASS pack: the PC's list read back, any damaged byte of the head or list refused, the second copy makes good");
 }
 
+static size_t boot_sector(void) { return (size_t)fs.volbase; }
 static void install_tests(void) {
     /* The owner's own files, which nothing may touch. */
     mount();
@@ -230,7 +231,7 @@ static void install_tests(void) {
         stop_after = n;
         assert(says(run(&a, "KUI", true), "Stopped"));
         stop_after = 0;
-        mount(); assert(absent("0:/KUI/runtime.kui") && absent("0:/KUI/boot.kui") && absent("0:/KUI/tools.kui")); unmount();
+        mount(); assert(absent("0:/KUI/runtime.kui") && absent("0:/KUI/boot.kui") && absent("0:/KUI/tools.kui") && absent("0:/KUI/from-disc")); unmount();
         rewind_disk();
     }
     recording = false;
@@ -311,6 +312,12 @@ static void install_tests(void) {
     bad_sector[1] = wrong_sector[0] = 0;
     mount(); assert(all_there("KUI", &image_a, &a) && mine_whole()); unmount();
     rewind_disk();
+    /* Another card since the compare: refused before a byte is written. */
+    GOOD(run(&b, "KUI", false));
+    before = written;
+    disk[boot_sector() * 512u + 100u] ^= 0x55u;
+    mount(); assert(says(kui_folder_install(&folder), "another card is in the slot: compare again") && written == before); unmount();
+    disk[boot_sector() * 512u + 100u] ^= 0x55u;
     /* Too little room. */
     mount();
     {
@@ -332,13 +339,14 @@ static void install_tests(void) {
     GOOD(run(&b, "KUI", true));
     uint64_t total = written - before;
     rewind_disk();
-    unsigned swapping = 0, half = 0;
+    unsigned swapping = 0, half = 0, again = 0;
     for(uint64_t n = 1; n <= total; n++) {
         written = 0;
         cut_at = n;
         const char *problem = run(&b, "KUI", true);
         assert(problem || n == total);
-        swapping += last_step == KUI_FOLDER_SWAP;
+        const bool swapped = last_step == KUI_FOLDER_SWAP;
+        swapping += swapped;
         cut_at = 0;
         mount();
         bool old_runtime = same_file("0:/KUI/runtime.kui", &image_a, &a, "runtime.kui"), old_boot = same_file("0:/KUI/boot.kui", &image_a, &a, "boot.kui");
@@ -364,11 +372,27 @@ static void install_tests(void) {
             abort();
         }
         unmount();
+        /* A leftover work folder can name the same place as a file of K-UI:
+         * the next install, stopped before the first file moves, must not
+         * have touched K-UI. */
+        if(!swapped) { rewind_disk(); continue; }
+        stop_after = 2u * a.info.files + 1u;
+        assert(says(run(&a, "KUI", true), "Stopped"));
+        stop_after = 0;
+        mount();
+        if(!all_there("KUI", &image_b, &b) || !mine_whole()) {
+            fprintf(stderr, "cut after %lu: a later install that was stopped damaged K-UI\n%s", (unsigned long)n, log_text);
+            abort();
+        }
+        unmount();
+        again++;
         rewind_disk();
     }
     printf("PASS power cut: after each of %lu sectors, %u of them while files change places, K-UI is whole and a second run finishes, except\n"
         "     after %u of them: half a folder entry, and the second run asks for a check of the card\n",
         (unsigned long)total, swapping, half);
+    printf("PASS leftover work folders: after %u cuts a later install, stopped while copying, left K-UI whole\n", again);
+    assert(again);
     assert(half <= swapping / 20u && (fs_type == FS_EXFAT || !half));
 
     /* The rehearsal folder. */

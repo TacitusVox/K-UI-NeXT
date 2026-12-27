@@ -2,6 +2,7 @@
 #include "folder.h"
 #include "kui/core.h"
 #include "ff.h"
+#include "diskio.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -51,6 +52,18 @@ static FRESULT card_sum(struct kui_folder *f, FIL *file, uint32_t from, uint32_t
         if(f->cancelled()) { *stopped = true; break; }
     }
     return r;
+}
+
+/* The card, by the first sector of its volume: size and serial number. The
+ * serial adapter and IDE have no other identity check. */
+static const char *card_mark(struct kui_folder *f, uint32_t *mark) {
+    DIR root;
+    FRESULT r = f_opendir(&root, "0:/");
+    if(r != FR_OK) return read_problem(r);
+    bool read = disk_read(root.obj.fs->pdrv, f->buffer, root.obj.fs->volbase, 1) == RES_OK;
+    if(f_closedir(&root) != FR_OK || !read) return "the card could not be read";
+    *mark = kui_crc32(0, f->buffer, 512u);
+    return NULL;
 }
 
 /* One card file against its entry. */
@@ -108,6 +121,8 @@ const char *kui_folder_compare(struct kui_folder *f) {
     f->to_write = f->replaced = 0;
     f->need = f->room = 0;
     unsigned kui = 0, absent = 0, sound = 0, foreign = 0;
+    const char *unread = card_mark(f, &f->mark);
+    if(unread) return unread;
     for(uint32_t i = 0; i < files; i++) {
         const struct kui_pack_entry *entry = &f->pack->entries[i];
         char build[13];
@@ -225,6 +240,22 @@ static const char *swap(struct kui_folder *f, const struct kui_pack_entry *entry
     }
     return NULL;
 }
+/* A work folder no run has used. One that a cut-off run left is never written
+ * to again: when the power goes in the middle of a rename, a file in it and
+ * one of K-UI's own can be the same place on the card. */
+static const char *new_work(struct kui_folder *f) {
+    char path[PATH_BYTES];
+    FILINFO info;
+    for(f->work = 0; f->work < 99u; f->work++) {
+        work_place(f, path, "");
+        path[strlen(path) - 1u] = 0;
+        FRESULT r = f_stat(path, &info);
+        if(r == FR_NO_FILE || r == FR_NO_PATH) return NULL;
+        if(r != FR_OK) return read_problem(r);
+        f->log("%s is left from a run that was cut off. Have a computer check the card before deleting it.", path + 3);
+    }
+    return "99 runs were cut off: have a computer check the card";
+}
 /* The work folder and its parts, each only when nothing is left in it. */
 static void tidy(struct kui_folder *f) {
     char path[PATH_BYTES];
@@ -237,6 +268,19 @@ static void tidy(struct kui_folder *f) {
         }
     }
 }
+/* A run that ends before the first file changes places takes back what it
+ * wrote: this run made the folder and nothing else names its files. */
+static const char *take_back(struct kui_folder *f, const char *problem) {
+    char path[PATH_BYTES];
+    for(uint32_t i = 0; i < f->pack->info.files; i++) {
+        if(!wanted(f, i)) continue;
+        work_place(f, path, f->pack->entries[i].path);
+        FRESULT r = f_unlink(path);
+        if(r != FR_OK && r != FR_NO_FILE && r != FR_NO_PATH) return problem;
+    }
+    tidy(f);
+    return problem;
+}
 
 const char *kui_folder_install(struct kui_folder *f) {
     const uint32_t files = f->pack->info.files;
@@ -244,7 +288,10 @@ const char *kui_folder_install(struct kui_folder *f) {
     FATFS *fs;
     DWORD clusters;
     const char *problem;
+    uint32_t mark;
     if(f->offer == KUI_FOLDER_NONE || !f->to_write) return "nothing to do";
+    if((problem = card_mark(f, &mark)) != NULL) return problem;
+    if(mark != f->mark) return "another card is in the slot: compare again";
     if(f_getfree("0:", &clusters, &fs) != FR_OK) return "the card could not be read";
     const uint32_t cluster = (uint32_t)fs->csize * 512u;
     f->room = (uint64_t)clusters * cluster;
@@ -257,35 +304,28 @@ const char *kui_folder_install(struct kui_folder *f) {
         return "not enough room on the card";
     }
     unsigned at = 0;
-    f->work = 0;
+    if((problem = new_work(f)) != NULL) return problem;
     for(uint32_t i = 0; i < files; i++) {
         if(!wanted(f, i)) continue;
         step(f, KUI_FOLDER_COPY, at++, f->to_write, entries[i].path);
-        if(f->cancelled()) return "Stopped";
-        if(!(problem = copy_file(f, &entries[i], 0))) continue;
-        if(strcmp(problem, DAMAGED_LIST) || f->work >= 8u) return problem;
-        /* Only the work folder of a run that was cut off: a new one, from
-         * the first file on. */
-        f->log("The work folder of an earlier run is damaged and left where it is");
-        f->work++;
-        i = UINT32_MAX;
-        at = 0;
+        if(f->cancelled()) return take_back(f, "Stopped");
+        if((problem = copy_file(f, &entries[i], 0)) != NULL) return take_back(f, problem);
     }
     at = 0;
     for(uint32_t i = 0; i < files; i++) {
         if(!wanted(f, i)) continue;
         bool good = false;
         step(f, KUI_FOLDER_CHECK, at++, f->to_write, entries[i].path);
-        if((problem = read_back(f, &entries[i], &good)) != NULL) return problem;
+        if((problem = read_back(f, &entries[i], &good)) != NULL) return take_back(f, problem);
         if(!good) {
             f->log("%s: the card gave back something else; written once more", entries[i].path);
             problem = copy_file(f, &entries[i], f->pack->copies - 1u);
             if(!problem) problem = read_back(f, &entries[i], &good);
-            if(problem) return problem;
-            if(!good) return "the card does not keep what is written to it";
+            if(!problem && !good) problem = "the card does not keep what is written to it";
+            if(problem) return take_back(f, problem);
         }
     }
-    if(f->cancelled()) return "Stopped";
+    if(f->cancelled()) return take_back(f, "Stopped");
     /* From here on nothing stops it: a matter of seconds. K-UI itself comes
      * last, and of its two files first the one the card has no whole copy
      * of, so that one of the two is whole at every moment. */

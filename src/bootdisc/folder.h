@@ -28,7 +28,8 @@ struct kui_folder {
     enum kui_folder_offer offer;
     unsigned to_write;          /* files of the offer */
     uint64_t need, room;        /* bytes; set by an install that found too little */
-    unsigned work;              /* which work folder: 0 KUI/from-disc, then from-disc-2 to -9 */
+    unsigned work;              /* this run's work folder: 0 KUI/from-disc, then from-disc-2, ... */
+    uint32_t mark;              /* the card of the compare; an install takes no other */
     unsigned replaced;          /* NN of KUI/replaced-NN when files were moved there */
 };
 /* Each returns NULL when it did its work, else why not in a few words.
