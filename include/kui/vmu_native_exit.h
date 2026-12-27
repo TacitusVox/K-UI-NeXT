@@ -317,6 +317,12 @@ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t 
 bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,
     const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+/* The rules' check for Virtual-On (US) alone, under rule g's bit and family:
+ * the data pool that refuses it is proved beside the earlier pool that one
+ * apparent load of it comes from. */
+bool kui_vmu_native_exit_discover_half(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
 #endif
 #endif
 #endif

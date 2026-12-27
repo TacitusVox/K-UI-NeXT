@@ -183,6 +183,9 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char exp_route_text[]="Expendable lease route 1";
     if(native_cache_exp_route)kui_sha256_update(&hash,exp_route_text,sizeof(exp_route_text));
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* A stored record is replayed without the checks that only this route
+     * runs (round B2's exits, docs/cdda-b2-build.md): a change to one of
+     * them raises this number. */
     static const char b1_route_text[]="B1 arena route 1";
     if(native_cache_b1_route)kui_sha256_update(&hash,b1_route_text,sizeof(b1_route_text));
 #endif

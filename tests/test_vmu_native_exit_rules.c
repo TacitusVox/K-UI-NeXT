@@ -1155,6 +1155,30 @@ static void rally_tests(void) {
         rally_fixture();for(unsigned i=0;i<4u;i++) halfword(rally+0x400u+2u*i,check[i]);
         CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
     }
+    /* Virtual-On (US)'s check asks for its own program, load address and rule
+     * bit; the pools themselves are test_vmu_native_patch_islands.c's. */
+    {
+        static uint8_t other[1633612u+4u];
+        static const uint8_t us[32]={
+            0x9c,0xff,0xbc,0x89,0xb8,0xfb,0x1f,0xe2,0x31,0xec,0xaa,0x51,0xd5,0x4f,0x81,0x6f,
+            0xc9,0x3d,0x93,0x74,0xab,0xc0,0x39,0x57,0xa2,0x29,0x86,0xc5,0xbc,0x8a,0xa6,0x8f};
+        const size_t n=1633612u;uint8_t sha[32];const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);
+        pair_compact();memcpy(other,image,sizeof(image));
+        CHECK(kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,us,&out) && out.family==KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);
+        CHECK(kui_vmu_native_exit_discover_half(other,n,load,submit,1u,all_rules,us,&out));
+        CHECK(!kui_vmu_native_exit_discover_half(other,n,load,submit,1u,all_rules&~bit,us,&out) &&
+            !kui_vmu_native_exit_discover_half(other,n+4u,load,submit,1u,bit,us,&out) &&
+            !kui_vmu_native_exit_discover_half(other,n-4u,load,submit,1u,bit,us,&out) &&
+            !kui_vmu_native_exit_discover_half(other,n,load+4u,submit,1u,bit,us,&out) &&
+            !kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,NULL,&out));
+        for(unsigned i=0;i<32u;i++) {
+            memcpy(sha,us,32u);sha[i]^=1u;CHECK(!kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,sha,&out));
+        }
+        /* A pointer into an exit's window refuses here as in every pass. */
+        word(other+0x40u,load+pair);
+        CHECK(kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,us,&out));
+        word(other+0x40u,load+pair+4u);CHECK(!kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,us,&out));
+    }
     printf("Exit rules: South Park Rally's start-up load of the boot entry, for that program alone; the ordinary early "
         "pair's record; %u changes, each alone, refused\n",refused+3u);
 }

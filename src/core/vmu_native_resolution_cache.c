@@ -666,7 +666,15 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
             if(kui_vmu_native_exit_discover_rally(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
                 return schema(r);
 #endif
-            return bits && kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
+            if(!bits) return false;
+            if(kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits)) return schema(r);
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+            /* And the rules' check for Virtual-On (US), whose data pool is
+             * proved beside an earlier one. */
+            if(kui_vmu_native_exit_discover_half(image,n,load,&window,1u,bits,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
+            return false;
         }
     }
 #endif

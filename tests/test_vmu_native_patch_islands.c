@@ -257,8 +257,115 @@ static void unchanged(void) {
  * check after every pool (a window over the range refuses either way), and
  * its 1,024-byte search limit is implied by the island's own limit; both
  * stay as stated in the rule. */
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2 (docs/cdda-b2-build.md): Virtual-On (US)'s two pools. Each opens
+ * after an RTS. The later one has three halfword constants and whole words;
+ * the low half of one word reads as a branch into the hook window. The
+ * earlier one, whole words only, holds a pointer whose low half reads as a
+ * MOV.W of the low half of another word of the later pool. */
+enum {EARLY=1300u,EARLY_WORDS=EARLY+4u,LATE=T,LATE_WORDS=LATE+12u,LATE_COUNT=8u,SOURCE=2u,READ=5u};
+static unsigned char big[0x40000u];
+static uint32_t late_word(unsigned i) {return LATE_WORDS+4u*i;}
+/* A pointer into the image whose low half is the given instruction. */
+static uint32_t disguised(uint32_t load,uint16_t op) {return load+0x20000u+op;}
+static uint32_t disguised_read(uint32_t load,unsigned from,uint32_t to) {
+    return disguised(load,mov_word(EARLY_WORDS+4u*from,to));
+}
+static bool halved(uint32_t load,uint32_t extra) {
+    const struct kui_vmu_native_patch_window w[2]={{load+HOOK,12u},{load+extra,12u}};
+    return kui_vmu_native_patch_no_interiors_half(big,sizeof(big),load,w,extra?2u:1u);
+}
+static bool islanded(uint32_t load) {
+    const struct kui_vmu_native_patch_window w[]={{load+HOOK,12u}};
+    return kui_vmu_native_patch_no_interiors_islands(big,sizeof(big),load,w,1u);
+}
+static void half_fixture(uint32_t load) {
+    for(unsigned i=0;i<sizeof(big);i+=2u) half(big+i,9u);
+    half(big+EARLY,0x000bu);half(big+EARLY+2u,0x6ef6u);
+    for(unsigned i=0;i<3u;i++) {
+        word(big+EARLY_WORDS+4u*i,load+0x30000u+4u*i);
+        half(big+EARLY-200u+2u*i,mov_long(EARLY-200u+2u*i,EARLY_WORDS+4u*i));
+    }
+    word(big+EARLY_WORDS,disguised_read(load,0u,late_word(READ)));
+    half(big+LATE,0x000bu);half(big+LATE+2u,0x6ef6u);
+    for(unsigned i=0;i<3u;i++) {
+        half(big+LATE+4u+2u*i,(uint16_t)(0x1230u+i));
+        half(big+LATE-60u+2u*i,mov_word(LATE-60u+2u*i,LATE+4u+2u*i));
+    }
+    for(unsigned i=0;i<LATE_COUNT;i++) {
+        word(big+late_word(i),load+0x31000u+4u*i);
+        half(big+LATE-40u+2u*i,mov_long(LATE-40u+2u*i,late_word(i)));
+    }
+    word(big+late_word(SOURCE),disguised(load,branch(0xa000u,late_word(SOURCE),HOOK+4u)));
+}
+/* The fixture with one change, or NULL after the last. */
+static const char *half_change(unsigned k,uint32_t load) {
+    const uint32_t ordinary=load+0x30000u,read=disguised_read(load,0u,late_word(READ));
+    half_fixture(load);
+    switch(k) {
+    case 0: word(big+EARLY_WORDS+4u,disguised_read(load,1u,late_word(READ+1u)));return "two put-aside reads";
+    case 1: word(big+EARLY_WORDS,ordinary);half(big+LATE-120u,mov_word(LATE-120u,late_word(READ)));
+        return "the read stands in no pool";
+    case 2: half(big+LATE-120u,mov_word(LATE-120u,late_word(READ)));return "code reads the same half";
+    case 3: word(big+EARLY_WORDS,ordinary);half(big+LATE+2u,mov_word(LATE+2u,late_word(READ)));
+        return "the delay slot reads the half";
+    case 4: word(big+EARLY_WORDS,disguised_read(load,0u,late_word(SOURCE-1u)+2u));
+        return "a read of an upper half, which ends the pool before the branch";
+    case 5: word(big+EARLY_WORDS,disguised_read(load,0u,LATE+2u));return "a read of the delay slot";
+    case 6: word(big+EARLY_WORDS,(read&0xffffu)|UINT32_C(0x12340000));return "the read is half of no pointer";
+    case 7: word(big+EARLY_WORDS,read+0x100000u);return "its pointer lies past the image";
+    case 8: half(big+EARLY-200u,9u);return "nothing loads the word that reads";
+    case 9: half(big+EARLY-200u,mova(EARLY-200u,EARLY_WORDS));return "a MOVA names the word that reads";
+    case 10: half(big+EARLY,branch(0xa000u,EARLY,EARLY_WORDS+12u));return "the earlier pool opens with a BRA";
+    case 11: half(big+EARLY,9u);return "the earlier pool has no opener";
+    case 12: half(big+600u,branch(0xa000u,600u,EARLY_WORDS+4u));return "a branch into the earlier pool";
+    case 13: word(big+700u,load+EARLY_WORDS+4u);return "a pointer into the earlier pool";
+    case 14: half(big+EARLY-300u,mov_word(EARLY-300u,EARLY_WORDS+8u));return "the earlier pool would need a read put aside";
+    case 15: half(big+LATE,branch(0xa000u,LATE,late_word(LATE_COUNT)));return "the later pool opens with a BRA";
+    case 16: word(big+late_word(SOURCE),disguised(load,branch(0xa000u,late_word(SOURCE),HOOK+2u)));
+        return "an odd address reads as the branch";
+    case 17: word(big+late_word(SOURCE),
+        (disguised(load,branch(0xa000u,late_word(SOURCE),HOOK+4u))&0xffffu)|UINT32_C(0x12340000));
+        return "the branch is half of no pointer";
+    case 18: half(big+600u,branch(0xb000u,600u,late_word(READ)));return "a call into the later pool";
+    case 19: word(big+700u,load+late_word(READ));return "a pointer into the later pool";
+    case 20: half(big+4000u,branch(0xa000u,4000u,HOOK+4u));return "a branch in code into the window";
+    case 21: word(big+800u,load+HOOK+2u);return "a pointer into the window";
+    default: return NULL;
+    }
+}
+static void half_pools(void) {
+    unsigned refused=0u;
+    for(unsigned l=0;l<3u;l++) {
+        const uint32_t load=loads[l];const struct kui_vmu_native_patch_window w[]={{load+HOOK,12u}};
+        /* Neither present proof takes it; the new one does. */
+        half_fixture(load);
+        CHECK(!kui_vmu_native_patch_no_interiors(big,sizeof(big),load,w,1u) && !islanded(load) && halved(load,0u));
+        /* No window may lie over either pool. */
+        CHECK(!halved(load,EARLY_WORDS) && !halved(load,LATE_WORDS) && halved(load,HOOK+0x100u));
+        /* Without the put-aside read the island proof alone takes it. */
+        word(big+EARLY_WORDS,load+0x30000u);CHECK(islanded(load) && halved(load,0u));
+        const char *what;
+        for(unsigned k=0;(what=half_change(k,load))!=NULL;k++) {
+            ++checks;++refused;
+            if(halved(load,0u)) {fprintf(stderr,"island proof passed: %s\n",what);exit(1);}
+        }
+        /* Any one earlier pool may hold the read, but not two of them. */
+        const uint32_t between=LATE-160u;
+        half_fixture(load);
+        half(big+between,0x000bu);half(big+between-20u,mov_long(between-20u,between+4u));
+        word(big+between+4u,disguised(load,mov_word(between+4u,late_word(READ))));CHECK(!halved(load,0u));
+        word(big+EARLY_WORDS,load+0x30000u);CHECK(halved(load,0u) && !islanded(load));++refused;
+    }
+    printf("Island proof: Virtual-On's two pools, the later one refused by one apparent MOV.W from the earlier; "
+        "%u changes, each alone, refused\n",refused);
+}
+#endif
 int main(void) {
     positive();mutations();unchanged();
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    half_pools();
+#endif
     printf("Island proof: %u checks passed\n",checks);
     return 0;
 }

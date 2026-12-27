@@ -39,6 +39,7 @@
 #define kui_vmu_native_heap_b1_arena_plan fake_b1_arena
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
 #define kui_vmu_native_exit_discover_rally fake_rally
+#define kui_vmu_native_exit_discover_half fake_half
 #endif
 #endif
 #define kui_vmu_native_heap_metadata_valid fake_metadata
@@ -345,13 +346,27 @@ bool fake_rally(const void *image,size_t n,uint32_t address,const struct kui_vmu
     if(!rally_row)return false;
     exits(out,n,KUI_VMU_NATIVE_EXIT_FAMILY);return true;
 }
+/* Its other exit check: only after the rule pass refused, with that pass's
+ * bits, window and digest. */
+static bool half_row;static unsigned half_calls;
+bool fake_half(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,uint32_t rules,const uint8_t sha[32],struct kui_vmu_native_exit *out) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(address==load && count==1u && !memcmp(whole,sha,32u));windows_checked(w,count);
+    CHECK(io.first_calls==1u && rally_calls==1u && io.second_calls==1u && rules==io.second_rules && !io.third_calls);
+    ++half_calls;
+    if(!half_row)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);out->exec_thunk=load+0x500u+76u;return true;
+}
 #define RALLY_ROWS 2u
-#define RALLY_SET(value) (rally_row=(value),rally_calls=0u)
+#define RALLY_SET(value) (rally_row=(value),rally_calls=half_calls=0u)
 #define RALLY_CALLS rally_calls
+#define HALF_CALLS half_calls
 #else
 #define RALLY_ROWS 1u
 #define RALLY_SET(value) ((void)(value))
 #define RALLY_CALLS 0u
+#define HALF_CALLS 0u
 #endif
 static uint8_t image[1024],wire[1024];
 static void program(void) {
@@ -919,7 +934,7 @@ int main(void) {
             CHECK(b1_calls==1u);
             /* Round B2's row: asked once, where the table has a row, today's
              * check refused and the start-up is not the deferred one. */
-            CHECK(RALLY_CALLS==(RALLY_ROWS==2u && row && !first && !deferred?1u:0u));
+            CHECK(RALLY_CALLS==(RALLY_ROWS==2u && row && !first && !deferred?1u:0u) && !HALF_CALLS);
             if(!row) {
                 CHECK(heap_calls==1u && now==was && !memcmp(old,wire,sizeof(wire)) && proof_out==proof);
                 CHECK(io.first_calls==a && io.second_calls==b && io.third_calls==d && io.second_rules==bits);
@@ -945,6 +960,21 @@ int main(void) {
         RALLY_SET(false);
         io.first_passes=io.deferred=false;io.second_family=0u;b1_row=true;heap_calls=0u;
         CHECK(!run(63u|P|B,&out) && io.second_calls==1u && !io.third_calls && !heap_calls && !proof_out);
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+        /* Round B2's second check is asked then, once, and its record is rule
+         * g's; not without a rule bit, for the deferred start-up, where the
+         * table has no row, or off its route. */
+        CHECK(half_calls==1u);half_row=true;
+        for(unsigned c=0;c<16u;c++) {
+            const uint32_t bits=c&1u?63u:0u;const bool route=c&2u,has=c&4u,late=c&8u;
+            memset(&io,0,sizeof(io));io.deferred=late;b1_row=has;heap_calls=0u;RALLY_SET(false);
+            const bool built=run(bits|P|(route?B:0u),&out),asked=bits && route && has && !late;
+            CHECK(half_calls==(asked?1u:0u) && built==asked);
+            if(built) CHECK(wire[20]==6u && out.exits.family==KUI_VMU_NATIVE_EXIT_PAIR_COMPACT && out.exits.count==3u &&
+                out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA && !io.third_calls && !heap_calls && !proof_out);
+        }
+        half_row=false;
+#endif
         b1_row=false;memset(&io,0,sizeof(io));
     }
     puts("Exit rule builder: round B1's table only with its flag and before any allocator scan; without a row, the "

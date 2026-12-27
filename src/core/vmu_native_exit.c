@@ -54,6 +54,19 @@ static bool exit_census_data(const uint8_t *p,size_t bytes,uint32_t load,size_t 
 #define EXIT_START_VALUE(value)
 #define EXIT_START_LOAD(at) false
 #endif
+/* What the last interior scan may run beside the ordinary proof: the two
+ * pools of MagForce Racing (US), or those of Virtual-On (US). K-UI's build
+ * only. */
+#if KUI_NATIVE_EXIT_RULES
+enum {EXIT_POOLS_ONE,EXIT_POOLS_PAIR,EXIT_POOLS_HALF};
+#endif
+#if KUI_NATIVE_EXIT_RULES && (KUI_NATIVE_ISLAND_PAIR || (defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA))
+#define EXIT_POOLS_PARAM ,unsigned pools
+#define EXIT_POOLS_VALUE(value) ,value
+#else
+#define EXIT_POOLS_PARAM
+#define EXIT_POOLS_VALUE(value)
+#endif
 struct witness {uint16_t at,word;};
 #if KUI_NATIVE_STAGE_FAST_SCAN
 #include "kui/native_scan_bytes.h"
@@ -670,11 +683,7 @@ static bool exit_rule_family(uint32_t used,uint32_t *family) {
 }
 static bool exit_discover(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
-    struct kui_vmu_native_exit *out,uint32_t rules
-#if KUI_NATIVE_ISLAND_PAIR
-    ,bool paired
-#endif
-    EXIT_START_PARAM(size_t start)) {
+    struct kui_vmu_native_exit *out,uint32_t rules EXIT_POOLS_PARAM EXIT_START_PARAM(size_t start)) {
     uint32_t used=0u,rule_family=0u;
     const bool islands=(rules&EXIT_RULES_ISLANDS)!=0u;
 #else
@@ -1082,8 +1091,13 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         {load+(uint32_t)pair,12u},{load+(uint32_t)pair+pair_shape.second,12u},{load+(uint32_t)exec,12u}};
     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};
     for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    if(pools==EXIT_POOLS_HALF) {
+        if(!kui_vmu_native_patch_no_interiors_half(image,bytes,load,windows,entries+extra_count)) return false;
+    } else
+#endif
 #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_ISLAND_PAIR
-    if(paired) {
+    if(pools==EXIT_POOLS_PAIR) {
         if(used!=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART) ||
            !kui_vmu_native_patch_no_interiors_pair(image,bytes,load,windows,entries+extra_count)) return false;
     } else
@@ -1113,20 +1127,14 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
     struct kui_vmu_native_exit *out) {
     return exit_discover(image,bytes,load,additional,extra_count,out,0u
-#if KUI_NATIVE_ISLAND_PAIR
-        ,false
-#endif
-        EXIT_START_VALUE(SIZE_MAX));
+        EXIT_POOLS_VALUE(EXIT_POOLS_ONE) EXIT_START_VALUE(SIZE_MAX));
 }
 bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
     struct kui_vmu_native_exit *out) {
     return exit_discover(image,bytes,load,additional,extra_count,out,
         (rules&~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS))|EXIT_RULES_SECOND
-#if KUI_NATIVE_ISLAND_PAIR
-        ,false
-#endif
-        EXIT_START_VALUE(SIZE_MAX));
+        EXIT_POOLS_VALUE(EXIT_POOLS_ONE) EXIT_START_VALUE(SIZE_MAX));
 }
 #if KUI_NATIVE_ISLAND_PAIR
 /* Reviewed member of the GUI-only two-pool rule. The identity permits
@@ -1143,8 +1151,8 @@ bool kui_vmu_native_exit_discover_pair(const void *image,size_t bytes,uint32_t l
     const uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;
     return load==0x8c010000u && (rules&EXIT_RULE(family)) && kui_vmu_native_exit_pair_image(sha256,bytes) &&
         exit_discover(image,bytes,load,additional,extra_count,out,
-            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,true EXIT_START_VALUE(SIZE_MAX)) &&
-        out->family==family;
+            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS
+            EXIT_POOLS_VALUE(EXIT_POOLS_PAIR) EXIT_START_VALUE(SIZE_MAX)) && out->family==family;
 }
 #endif
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
@@ -1153,10 +1161,7 @@ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t 
     rules&=~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS);
     return exit_discover(image,bytes,load,additional,extra_count,out,
         rules?rules|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS:EXIT_RULES_ISLANDS
-#if KUI_NATIVE_ISLAND_PAIR
-        ,false
-#endif
-        EXIT_START_VALUE(SIZE_MAX));
+        EXIT_POOLS_VALUE(EXIT_POOLS_ONE) EXIT_START_VALUE(SIZE_MAX));
 }
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
 /* South Park Rally (US) (docs/cdda-b2-build.md). The first routine its main
@@ -1178,11 +1183,23 @@ bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t 
         WORDS((const uint8_t *)image,ROUTINE,w) &&
         value_at(image,bytes,load,ROUTINE,1u,ROUTINE+0x18u,UINT32_C(0x8c010000)) &&
         value_at(image,bytes,load,ROUTINE+10u,1u,ROUTINE+0x1cu,UINT32_C(0x8c008300)) &&
-        exit_discover(image,bytes,load,additional,extra_count,out,0u
-#if KUI_NATIVE_ISLAND_PAIR
-            ,false
-#endif
-            ,ROUTINE+10u) && out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
+        exit_discover(image,bytes,load,additional,extra_count,out,0u,EXIT_POOLS_ONE,ROUTINE+10u) &&
+        out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
+}
+/* Virtual-On (US) (docs/cdda-b2-build.md): rule g's record, with the interior
+ * scan that proves its pool beside the earlier one. The identity permits the
+ * attempt. It supplies no pointers or geometry. */
+bool kui_vmu_native_exit_discover_half(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out) {
+    static const uint8_t virtual_on_us[32]={
+        0x9c,0xff,0xbc,0x89,0xb8,0xfb,0x1f,0xe2,0x31,0xec,0xaa,0x51,0xd5,0x4f,0x81,0x6f,
+        0xc9,0x3d,0x93,0x74,0xab,0xc0,0x39,0x57,0xa2,0x29,0x86,0xc5,0xbc,0x8a,0xa6,0x8f};
+    const uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_COMPACT;
+    return load==0x8c010000u && bytes==1633612u && (rules&EXIT_RULE(family)) && sha256 &&
+        !memcmp(sha256,virtual_on_us,sizeof(virtual_on_us)) &&
+        exit_discover(image,bytes,load,additional,extra_count,out,
+            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,EXIT_POOLS_HALF,SIZE_MAX) && out->family==family;
 }
 #endif
 #endif
