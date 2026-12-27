@@ -1018,6 +1018,16 @@ static const struct fixed_plan b1_arena_plans[]={
      UINT32_C(0x8c05cfe0),UINT32_C(0x8c05cfe2),UINT32_C(0x8c05d094),UINT32_C(0x8c045b94),
      UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
 #endif
+#if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
+    /* Guilty Gear X, Japan T-2402M V2.000 (docs/cdda-unknown-sound-driver-
+     * study.md 4.1): the game's own memory manager fills the whole SDK pool
+     * with zeros. This place, below the picture buffer, is free once the
+     * memory-fit row has moved that buffer and the menu tunes. */
+    {1480640u,{0xbf,0xd8,0x00,0xe9,0x13,0xe3,0x94,0x0a,0x2d,0x82,0x78,0xd9,0xe6,0xe4,0x62,0x4a,
+              0x4f,0xb5,0x8e,0x4a,0x00,0x3a,0x7e,0xef,0x66,0x5e,0xe9,0xa2,0xa7,0xfc,0x8d,0xc5},
+     UINT32_C(0x8c01014a),UINT32_C(0x8c01014c),UINT32_C(0x8c0101ac),UINT32_C(0x8c0c65b0),
+     UINT32_C(0x8cf72000),UINT32_C(0x00047000)},
+#endif
 #ifdef KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN
     KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN,
 #endif

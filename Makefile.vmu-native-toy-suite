@@ -198,7 +198,7 @@ TOY_MK_GOLD ?= 0
 # channels; needs the switch above, stage only.
 TOY_MK_CHANNELS ?= 0
 # docs/cdda-unknown-sound-driver-study.md: the B1 reader for Guilty Gear X
-# (Japan): its six controller lists.
+# (Japan): its six controller lists and its place.
 TOY_GGX ?= 0
 # docs/cdda-south-park-lock.md: South Park Rally (US)'s controller lock, on
 # round B2's rows; stage only.
@@ -1571,6 +1571,9 @@ endif
 FLAGS += -DKUI_NATIVE_GGX6=1
 NATIVE_FLAGS += -DKUI_NATIVE_GGX6=1
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+# Its place in round B1's table: the stage alone.
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_ARENA=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_GGX),0)
 $(error TOY_GGX must be 0 or 1)
 endif
