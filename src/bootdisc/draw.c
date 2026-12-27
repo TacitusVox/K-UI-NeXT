@@ -161,7 +161,7 @@ static void help(uint16_t *f, bool tools) {
         "The disc starts KUI/boot.kui if the card has one, else",
         "KUI/runtime.kui, else the spare KUI/recovery.kui.",
         "B during the start opens this menu. X starts the spare.",
-        "Y shows the log. Card tools reads KUI/tools.kui.",
+        "Y shows the log. Card tools: from the card, else the disc.",
         "The disc can come out once K-UI is on the screen.",
         "Auto asks SCI2, then SCIF, then IDE.",
         "This program never writes to a card.",

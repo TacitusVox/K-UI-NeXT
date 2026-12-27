@@ -262,7 +262,7 @@ static void folder_job(unsigned job) {
         connected = kui_sd_connect();
         kui_boot_config_read(false);
         mounted = connected && kui_mount(&fs, kui_log);
-        problem = !connected ? "the card did not answer" : !mounted ? "the card could not be opened" : NULL;
+        problem = !connected ? kui_cancelled() ? "Stopped" : "the card did not answer" : !mounted ? "the card could not be opened" : NULL;
     }
     if(!problem && folder_from_file) {
         file = f_open(&folder_file, PACK_FILE, FA_READ) == FR_OK;
@@ -302,7 +302,12 @@ static void folder_job(unsigned job) {
     if(connected) kui_sd_disconnect();
     if(kui_boot_storage_halted()) problem = "the card port did not end its work";
     /* The next job reads the disc's list again: another disc may be in it. */
-    if(problem && disc.open) { kui_pack_close(&disc.pack); disc.open = false; }
+    if(problem && disc.open) {
+        folder_view.count = 0;          /* its path lies in the list */
+        folder_view.path = NULL;
+        kui_pack_close(&disc.pack);
+        disc.open = false;
+    }
     if(job == JOB_CHECK_DISC) {
         bool none = problem && !strcmp(problem, "no K-UI folder");
         if(folder_from_file) snprintf(folder_said, sizeof(folder_said), "%s", problem ? problem : bad_files ?
@@ -709,6 +714,8 @@ static enum kui_boot_fault load_from_disc(enum kui_boot_role role, const struct 
         *transport, image, hooks);
 }
 
+static enum kui_boot_mode last_mode = KUI_BOOT_MODE_NORMAL;    /* what Try again starts */
+
 /* Returns only when nothing was started; the page to show is then set. */
 static void start(enum kui_boot_mode mode) {
     static const struct kui_boot_hooks hooks = {kui_log, load_cancelled, load_progress, load_file};
@@ -742,7 +749,19 @@ static void start(enum kui_boot_mode mode) {
         if(start_source == FROM_DISC && fault != KUI_BOOT_FAULT_NONE && fault != KUI_BOOT_FAULT_STOPPED &&
            fault != KUI_BOOT_FAULT_HALTED) {
             if(tools) kui_log("Card tools are not taken from the card (%s): from the disc", kui_boot_fault_name(fault));
+            const enum kui_boot_fault card_fault = fault;
+            const struct kui_boot_loaded card_image = image;
+            const struct kui_b5_fault_view card_view = fault_view;
+            const unsigned card_port = transport;
             fault = load_from_disc(tools ? KUI_BOOT_ROLE_TOOLS : KUI_BOOT_ROLE_KUI, &hooks, &image, &transport);
+            if(tools && fault == KUI_BOOT_FAULT_DISC && !strcmp(fault_view.disc, "no K-UI folder")) {
+                /* Then the card's own fault is the one to name. */
+                fault = card_fault;
+                image = card_image;
+                fault_view = card_view;
+                transport = card_port;
+                load.from_disc = false;
+            }
         }
         /* Once a card has been read, or a button pressed, the takeover file
          * is not looked for again. */
@@ -797,7 +816,7 @@ static void start(enum kui_boot_mode mode) {
         }
         if(fault == KUI_BOOT_FAULT_STOPPED && load.stop == CONT_X) {
             kui_log("X: the spare K-UI");
-            mode = KUI_BOOT_MODE_RECOVERY;
+            mode = last_mode = KUI_BOOT_MODE_RECOVERY;
             start_source = FROM_CARD;
             continue;
         }
@@ -873,6 +892,7 @@ static void disc_page_open(void) {
         const struct kui_boot_files files = {.path = {PACK_FILE}, .inside = {"runtime.kui"}, .header_only = true};
         fault = kui_boot_load(ui.transport, &files, &hooks, &image, &port);
         info = image.pack;
+        if(fault == KUI_BOOT_FAULT_NONE) kui_boot_loaded_free(&image);
         if(fault != KUI_BOOT_FAULT_NONE) why = fault == KUI_BOOT_FAULT_FILE_MISSING ?
             "KUI/disc-pack.bin is not on the card" : kui_boot_fault_name(fault);
     } else {
@@ -887,6 +907,8 @@ static void disc_page_open(void) {
         else if(fault == KUI_BOOT_FAULT_NO_DEVICE) snprintf(card, sizeof(card), "none answered");
         else snprintf(card, sizeof(card), "%s (%s)", fault == KUI_BOOT_FAULT_FILE_MISSING ? "no K-UI on it" :
             kui_boot_fault_name(fault), kui_b5_port_short(port));
+        /* The ext4 reader reads a whole file, whatever is asked for. */
+        if(fault == KUI_BOOT_FAULT_NONE) kui_boot_loaded_free(&image);
     }
     if(kui_boot_storage_halted()) { show_halted(); return; }
     if(check_stop) {
@@ -1091,7 +1113,6 @@ int main(void) {
             show_halted();
             requested = KUI_B5_NONE;
         }
-        static enum kui_boot_mode last_mode = KUI_BOOT_MODE_NORMAL;
         enum kui_boot_mode mode = requested == KUI_B5_START_SPARE ? KUI_BOOT_MODE_RECOVERY :
             requested == KUI_B5_START_TOOLS || requested == KUI_B5_HAND_LOG || requested == KUI_B5_DISC_PUT ||
             requested == KUI_B5_DISC_COMPARE || requested == KUI_B5_DISC_CHECK ? KUI_BOOT_MODE_TOOLS :
@@ -1121,7 +1142,7 @@ int main(void) {
             if(requested == KUI_B5_RETRY) (void)kui_boot_card_forget();
             else {
                 rehearse_no_start = requested == KUI_B5_PULL;
-                start_source = !from_folder ? FROM_CARD : ui.pack_file ? FROM_FILE : FROM_DISC;
+                start_source = requested == KUI_B5_START_TOOLS ? FROM_DISC : !from_folder ? FROM_CARD : ui.pack_file ? FROM_FILE : FROM_DISC;
                 start_request = requested == KUI_B5_HAND_LOG ? KUI_BOOT_REQUEST_SAVE_LOG :
                     requested == KUI_B5_DISC_PUT ? KUI_BOOT_REQUEST_INSTALL :
                     requested == KUI_B5_DISC_COMPARE ? KUI_BOOT_REQUEST_COMPARE :
