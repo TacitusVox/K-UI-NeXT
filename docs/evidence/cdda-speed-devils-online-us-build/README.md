@@ -44,7 +44,6 @@ The game's own memory library, run on a PC with the program's own start-up reque
 - **The reader's own start checks** pass on that record ([lines](results/stage-check.txt)).
 - **The reader's code for the memory row, on the disc's own files:** it finds the row, changes one byte, and takes no program that differs ([lines](results/memory-row.txt)).
 - **What stays beside the game** is the reader without the row, byte for byte but for the build ID ([tests](results/tests.txt)).
-- PENDING: the next two checks are still running, and the ZIP is not made; their result files are not here yet.
 - **Every other disc takes the file it took before** ([lines](results/trial-routes.txt)).
 - **Every other reader keeps its bytes** ([list](results/other-readers.txt)), the [24 Windows CE readers](results/windows-ce.txt) too. Three lines say DIFFERENT: files replaced before this round.
 - `check_gui_lines.py --commit 9c99ac4544a2` ([K-UI](results/kui.txt)).
