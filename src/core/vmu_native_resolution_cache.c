@@ -666,6 +666,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
             if(kui_vmu_native_exit_discover_rally(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
                 return schema(r);
 #endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+            /* And for Mortal Kombat Gold (US), in the same way. */
+            if(kui_vmu_native_exit_discover_mk_gold(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
             if(!bits) return false;
             if(kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits)) return schema(r);
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA

@@ -1183,6 +1183,86 @@ static void rally_tests(void) {
         "pair's record; %u changes, each alone, refused\n",refused+3u);
 }
 #endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* Mortal Kombat Gold (US) (docs/cdda-mk-gold-study.md): each version's
+ * start-up test and flag at their own places, and an early exit pair, in an
+ * authored image of the version's size. Every other byte is zero. */
+static const struct {uint32_t bytes,routine,pool,flag;uint8_t sha[32];} mk_programs[2]={
+    {6326337u,0x4e440u,0xd4u,0x20f03cu,{
+        0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
+        0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a}},
+    {6290273u,0x4d8a0u,0x94u,0x20cbd4u,{
+        0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
+        0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}}};
+static uint8_t gold[6326337u+8u];
+static unsigned gold_at;
+static void gold_fixture(void) {
+    const uint16_t pool=(uint16_t)mk_programs[gold_at].pool;
+    /* The 22 halfwords both versions have, but for the two loads' distance. */
+    const uint16_t routine[22]={0x2f86,0xd133,0x2f96,0x2fa6,0x2fb6,0x2fc6,0x2fd6,0x2fe6,0x4f22,0x410b,0x6ef3,
+        (uint16_t)(0xd300u|(pool-0x18u)/4u),0x6132,0x2118,0x8f03,0xe101,(uint16_t)(0xd200u|(pool+4u-0x24u)/4u),
+        0x420b,0x2312,0xd12d,0x410b,0x0009};
+    memset(gold,0,sizeof(gold));early_fixture(0u);
+    memcpy(gold+RALLY_PAIR,image+early,0x24u);word(gold+RALLY_PAIR+0x20u,load+0x760u);
+    uint8_t *r=gold+mk_programs[gold_at].routine;
+    for(unsigned i=0;i<22u;i++) halfword(r+2u*i,routine[i]);
+    word(r+pool,load+mk_programs[gold_at].flag);word(r+pool+4u,UINT32_C(0x8c008300));
+    word(gold+mk_programs[gold_at].flag,1u);
+}
+static bool gold_pass(size_t bytes,uint32_t address,const uint8_t *sha,const struct kui_vmu_native_patch_window *extra,
+    size_t count,struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover_mk_gold(gold,bytes,address,extra,count,sha,out);
+}
+static void mk_gold_tests(void) {
+    struct kui_vmu_native_exit out,none;unsigned refused=0u;
+    const struct kui_vmu_native_patch_window submit[]={{load+0x688u,12u}};
+    for(gold_at=0;gold_at<2u;gold_at++) {
+        const uint32_t n=mk_programs[gold_at].bytes,at=mk_programs[gold_at].routine,pool=at+mk_programs[gold_at].pool,
+            flag=mk_programs[gold_at].flag;
+        const uint8_t *sha=mk_programs[gold_at].sha;
+#define GOLD() gold_pass(n,load,sha,submit,1u,&out)
+        gold_fixture();
+        /* Today's check refuses the program and so does every rule; the row
+         * gives the ordinary early pair, both its entries. */
+        CHECK(!today(gold,n,&out) && !rules_pass(gold,n,load,NULL,0u,all_rules,&out) && GOLD());
+        CHECK(out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR && out.count==2u && kui_vmu_native_exit_shape_valid(&out) &&
+            out.entries[0]==load+RALLY_PAIR && out.entries[1]==load+RALLY_PAIR+8u && !out.entries[2] && !out.exec_thunk &&
+            out.cleanup==load+0x760u && out.image_bytes==n);
+        /* Without the load today's check gives the same record. */
+        halfword(gold+at+0x20u,0x0009u);CHECK(today(gold,n,&none) && !memcmp(&none,&out,sizeof(out)));
+        gold_fixture();
+        CHECK(!gold_pass(n-1u,load,sha,submit,1u,&out) && !gold_pass(n+1u,load,sha,submit,1u,&out) &&
+            !gold_pass(n,load+4u,sha,submit,1u,&out) && !gold_pass(n,load&0x1fffffffu,sha,submit,1u,&out) &&
+            !gold_pass(n,load,NULL,submit,1u,&out) && !gold_pass(n,load,mk_programs[1u-gold_at].sha,submit,1u,&out) &&
+            !gold_pass(mk_programs[1u-gold_at].bytes,load,sha,submit,1u,&out));
+        for(unsigned i=0;i<32u;i++) {
+            uint8_t other[32];memcpy(other,sha,32u);other[i]^=1u;
+            CHECK(!gold_pass(n,load,other,submit,1u,&out));++refused;
+        }
+        /* Each bit from the call before the test to its end, of its two
+         * literals and of the flag's word. */
+        const uint32_t spans[4][2]={{at+0x10u,0x16u},{at+0x28u,4u},{pool,8u},{flag,4u}};
+        for(unsigned k=0;k<4u;k++) for(uint32_t b=0;b<spans[k][1]*8u;b++) {
+            gold[spans[k][0]+b/8u]^=(uint8_t)(1u<<(b&7u));CHECK(!GOLD());
+            gold[spans[k][0]+b/8u]^=(uint8_t)(1u<<(b&7u));++refused;
+        }
+        /* That one load alone. */
+        for(unsigned a=0;a<3u;a++) for(unsigned target=0;target<2u;target++) {
+            gold_fixture();word(gold+0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+            halfword(gold+0x80u,0xd31fu);CHECK(!GOLD());++refused;
+        }
+        for(unsigned b=0;b<0x1cu;b+=2u) {gold_fixture();gold[RALLY_PAIR+b]^=1u;CHECK(!GOLD());++refused;}
+        for(unsigned offset=2u;offset<20u;offset+=2u) if(offset!=8u) {
+            gold_fixture();word(gold+0x40u,load+RALLY_PAIR+offset);CHECK(!GOLD());++refused;
+        }
+        gold_fixture();word(gold+0x40u,load+0x68au);CHECK(!GOLD() && gold_pass(n,load,sha,NULL,0u,&out));
+        gold_fixture();memcpy(gold+0x600u,gold+RALLY_PAIR,0x24u);CHECK(!GOLD());
+#undef GOLD
+    }
+    printf("Exit rules: Mortal Kombat Gold's start-up test of its own flag, for its two programs alone; the ordinary "
+        "early pair's record; %u changes, each alone, refused\n",refused);
+}
+#endif
 int main(void) {
     checks=0u;
     proof_tests();
@@ -1207,6 +1287,9 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
     rally_tests();
+#endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    mk_gold_tests();
 #endif
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;

@@ -1186,6 +1186,39 @@ bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t 
         exit_discover(image,bytes,load,additional,extra_count,out,0u,EXIT_POOLS_ONE,ROUTINE+10u) &&
         out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
 }
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* Mortal Kombat Gold (US), both versions (docs/cdda-mk-gold-study.md). Its
+ * start-up calls the boot entry only while a flag of its own is zero, and the
+ * program file holds 1 there; no other word of the file names the flag. The
+ * test is checked here, with the flag's word, and its one load of the boot
+ * entry passed by. All else is today's check, and its family. */
+bool kui_vmu_native_exit_discover_mk_gold(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out) {
+    static const struct {uint32_t bytes,routine,pool,flag;uint8_t sha256[32];} rows[]={
+        /* 758-T-9701N, V1.006 */
+        {6326337u,0x4e440u,0xd4u,0x8c21f03cu,{
+            0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
+            0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a}},
+        /* 759-T-9701N, V1.001 */
+        {6290273u,0x4d8a0u,0x94u,0x8c21cbd4u,{
+            0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
+            0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}}};
+    static const struct witness w[]={{0,0x2f86},{0x10,0x4f22},{0x12,0x410b},{0x14,0x6ef3},{0x18,0x6132},
+        {0x1a,0x2118},{0x1c,0x8f03},{0x1e,0xe101},{0x22,0x420b},{0x24,0x2312},{0x28,0x410b},{0x2a,0x0009}};
+    if(!image || load!=0x8c010000u || !sha256) return false;
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) {
+        if(bytes!=rows[i].bytes || memcmp(sha256,rows[i].sha256,32u)) continue;
+        const uint8_t *p=image,*flag=p+(rows[i].flag-load);const size_t at=rows[i].routine,pool=at+rows[i].pool;
+        return WORDS(p,at,w) && value_at(p,bytes,load,at+0x16u,3u,pool,rows[i].flag) &&
+            flag[0]==1u && !(flag[1]|flag[2]|flag[3]) &&
+            value_at(p,bytes,load,at+0x20u,2u,pool+4u,UINT32_C(0x8c008300)) &&
+            exit_discover(image,bytes,load,additional,extra_count,out,0u,EXIT_POOLS_ONE,at+0x20u) &&
+            out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
+    }
+    return false;
+}
+#endif
 /* Virtual-On (US) (docs/cdda-b2-build.md): rule g's record, with the interior
  * scan that proves its pool beside the earlier one. The identity permits the
  * attempt. It supplies no pointers or geometry. */
