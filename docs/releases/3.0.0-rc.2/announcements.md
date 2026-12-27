@@ -16,10 +16,10 @@ For anyone new, K-UI is my Dreamcast menu, game loader and disc ripper, built on
 
 [b]CD music[/b]
 [list]
-[*]On by default for 168 regular discs (118 titles, counting regions and versions separately) and 9 Windows CE discs.
+[*]On by default for 168 regular discs (118 titles in their different regions and versions) and 9 Windows CE discs.
 [*]Includes Mortal Kombat Gold, Guilty Gear X, Virtual-On, Roadsters, Speed Devils, Tokyo Xtreme Racer, V-Rally 2, South Park Rally and 4x4 Evolution.
 [*]Regular games need a GDI image on a microSD in the SCI slot.
-[*]I ran nearly all of these on my own console. 17 of the 168 are other versions of games I tested, so tell me if one misbehaves.
+[*]I ran most of these on my own console. 17 of the 168 are other versions of games I tested, so tell me if one misbehaves.
 [/list]
 [b]Also new since RC1[/b]
 [list]
