@@ -42,6 +42,18 @@ static bool exit_census_data(const uint8_t *p,size_t bytes,uint32_t load,size_t 
 #define EXIT_RULES_VALUE(value)
 #define EXIT_RULES_PICK(rules_text,today_text) today_text
 #endif
+/* Round B2 (docs/cdda-b2-build.md): South Park Rally (US)'s own start-up loads
+ * the boot entry once more. The two censuses of the early pair pass by that
+ * one load, at `start`; SIZE_MAX names none. K-UI's build only. */
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+#define EXIT_START_PARAM(declaration) ,declaration
+#define EXIT_START_VALUE(value) ,value
+#define EXIT_START_LOAD(at) ((at)==start)
+#else
+#define EXIT_START_PARAM(declaration)
+#define EXIT_START_VALUE(value)
+#define EXIT_START_LOAD(at) false
+#endif
 struct witness {uint16_t at,word;};
 #if KUI_NATIVE_STAGE_FAST_SCAN
 #include "kui/native_scan_bytes.h"
@@ -114,7 +126,7 @@ static bool exit_early_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t a
  * loader may own one bootstrap load; an unknown consumer never becomes safe
  * merely because both adjacent SDK exits can be intercepted. */
 static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,
-    size_t exec EXIT_RULES_PARAM(size_t boot) EXIT_RULES_PARAM(bool islands)) {
+    size_t exec EXIT_RULES_PARAM(size_t boot) EXIT_RULES_PARAM(bool islands) EXIT_START_PARAM(size_t start)) {
     unsigned vectors=0u,boots=0u;
     KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_MOVL,p,bytes,(u16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=u16(p+at);uint32_t address,value;
@@ -124,6 +136,7 @@ static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t p
             if(at!=pair && at!=pair+16u) EXIT_CENSUS_REFUSE(at,false);
             ++vectors;
         } else if(physical(value)==UINT32_C(0x0c008300)) {
+            if(EXIT_START_LOAD(at)) continue;
             if(exec==SIZE_MAX || at!=exec+EXIT_RULES_PICK(boot,78u)) EXIT_CENSUS_REFUSE(at,false);
             ++boots;
         }
@@ -661,7 +674,7 @@ static bool exit_discover(const void *image,size_t bytes,uint32_t load,
 #if KUI_NATIVE_ISLAND_PAIR
     ,bool paired
 #endif
-    ) {
+    EXIT_START_PARAM(size_t start)) {
     uint32_t used=0u,rule_family=0u;
     const bool islands=(rules&EXIT_RULES_ISLANDS)!=0u;
 #else
@@ -842,10 +855,10 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         size_t firmware_entry=SIZE_MAX;
         int firmware=loaders||prologues?0:
             firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry EXIT_RULES_VALUE(SIZE_MAX)
-                EXIT_RULES_VALUE(islands));
+                EXIT_RULES_VALUE(islands) EXIT_START_VALUE(start));
         if(firmware<0 || (firmware && !firmware_exit_no_crt(p,bytes)) || prologues!=loaders ||
            (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u)
-               EXIT_RULES_VALUE(islands))) ||
+               EXIT_RULES_VALUE(islands) EXIT_START_VALUE(start))) ||
            (EXIT_RULES_PICK(loaders && !ordinary,loaders) &&
             !exec_compact_no_external_interiors(p,bytes,load,selected))) return false;
         uint32_t entries=loaders||firmware?3u:2u;
@@ -935,7 +948,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
        (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE))) {
         size_t firmware_entry=SIZE_MAX;
         if(firmware_exit_extra(p,bytes,load,pair,false,true,&pair_shape,&firmware_entry,
-               exec+exec_shape.boot,islands)<=0 || !firmware_exit_no_crt(p,bytes)) return false;
+               exec+exec_shape.boot,islands EXIT_START_VALUE(SIZE_MAX))<=0 || !firmware_exit_no_crt(p,bytes)) return false;
         fourth=firmware_entry;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE);
     }
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
@@ -945,7 +958,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         size_t entry=SIZE_MAX;
         if((rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE)) &&
            firmware_exit_extra(p,bytes,load,pair,false,false,&pair_shape,&entry,
-               exec+exec_shape.boot,islands)>0) {
+               exec+exec_shape.boot,islands EXIT_START_VALUE(SIZE_MAX))>0) {
             if(!firmware_exit_no_crt(p,bytes)) return false;
             fourth=entry;used=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE);
         } else if(!(rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT))) return false;
@@ -979,7 +992,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         }
 #endif
         int capability=firmware_exit_extra(p,bytes,load,pair,false,pvr,&pair_shape,&firmware_entry
-            EXIT_RULES_VALUE(restart==SIZE_MAX?SIZE_MAX:restart+36u) EXIT_RULES_VALUE(islands));
+            EXIT_RULES_VALUE(restart==SIZE_MAX?SIZE_MAX:restart+36u) EXIT_RULES_VALUE(islands)
+            EXIT_START_VALUE(SIZE_MAX));
         if(capability<0) return false;
 #if KUI_NATIVE_EXIT_RULES
         if(restart!=SIZE_MAX && capability) {
@@ -1102,7 +1116,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 #if KUI_NATIVE_ISLAND_PAIR
         ,false
 #endif
-        );
+        EXIT_START_VALUE(SIZE_MAX));
 }
 bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
@@ -1112,7 +1126,7 @@ bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t 
 #if KUI_NATIVE_ISLAND_PAIR
         ,false
 #endif
-        );
+        EXIT_START_VALUE(SIZE_MAX));
 }
 #if KUI_NATIVE_ISLAND_PAIR
 /* Reviewed member of the GUI-only two-pool rule. The identity permits
@@ -1129,7 +1143,8 @@ bool kui_vmu_native_exit_discover_pair(const void *image,size_t bytes,uint32_t l
     const uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;
     return load==0x8c010000u && (rules&EXIT_RULE(family)) && kui_vmu_native_exit_pair_image(sha256,bytes) &&
         exit_discover(image,bytes,load,additional,extra_count,out,
-            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,true) && out->family==family;
+            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,true EXIT_START_VALUE(SIZE_MAX)) &&
+        out->family==family;
 }
 #endif
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
@@ -1141,8 +1156,35 @@ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t 
 #if KUI_NATIVE_ISLAND_PAIR
         ,false
 #endif
-        );
+        EXIT_START_VALUE(SIZE_MAX));
 }
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* South Park Rally (US) (docs/cdda-b2-build.md). The first routine its main
+ * calls makes sure that the stack lies no higher than 8C010000, and calls the
+ * boot entry only when it does. It runs once, on the disc's own start-up
+ * stack at 8C00F400 and before the call that the reader's hook borrows, so the
+ * boot entry is never called. The routine is checked here, and its one load
+ * of the boot entry passed by. All else is today's check, and its family. */
+bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out) {
+    enum {ROUTINE=0xa5260};
+    static const uint8_t rally_us[32]={
+        0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77};
+    static const struct witness w[]={{2,0x4f22},{4,0x7ffc},{6,0x3f16},{8,0x8b02},{12,0x410b},{14,0x0009},
+        {16,0x7f04},{18,0x4f26},{20,0x000b},{22,0x0009}};
+    return image && load==0x8c010000u && bytes==1182628u && sha256 && !memcmp(sha256,rally_us,sizeof(rally_us)) &&
+        WORDS((const uint8_t *)image,ROUTINE,w) &&
+        value_at(image,bytes,load,ROUTINE,1u,ROUTINE+0x18u,UINT32_C(0x8c010000)) &&
+        value_at(image,bytes,load,ROUTINE+10u,1u,ROUTINE+0x1cu,UINT32_C(0x8c008300)) &&
+        exit_discover(image,bytes,load,additional,extra_count,out,0u
+#if KUI_NATIVE_ISLAND_PAIR
+            ,false
+#endif
+            ,ROUTINE+10u) && out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
+}
+#endif
 #endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_exit *out) {

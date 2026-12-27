@@ -37,6 +37,9 @@
 #define kui_vmu_native_heap_arena_plan fake_arena
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
 #define kui_vmu_native_heap_b1_arena_plan fake_b1_arena
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+#define kui_vmu_native_exit_discover_rally fake_rally
+#endif
 #endif
 #define kui_vmu_native_heap_metadata_valid fake_metadata
 #define kui_vmu_native_early_p2_calls_valid fake_p2
@@ -330,6 +333,26 @@ bool fake_third(const void *image,size_t n,uint32_t address,const struct kui_vmu
     if(!family)return false;
     exits(out,n,family);return true;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA && defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2's row (docs/cdda-b2-build.md): only after today's check refused,
+ * before any rule, with the submit window and the program's own digest. */
+static bool rally_row;static unsigned rally_calls;
+bool fake_rally(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,const uint8_t sha[32],struct kui_vmu_native_exit *out) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(address==load && count==1u && !memcmp(whole,sha,32u));windows_checked(w,count);
+    CHECK(io.first_calls==1u && !io.second_calls && !io.third_calls);++rally_calls;
+    if(!rally_row)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_FAMILY);return true;
+}
+#define RALLY_ROWS 2u
+#define RALLY_SET(value) (rally_row=(value),rally_calls=0u)
+#define RALLY_CALLS rally_calls
+#else
+#define RALLY_ROWS 1u
+#define RALLY_SET(value) ((void)(value))
+#define RALLY_CALLS 0u
+#endif
 static uint8_t image[1024],wire[1024];
 static void program(void) {
     for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
@@ -878,7 +901,8 @@ int main(void) {
         const uint32_t B=KUI_VMU_NATIVE_RESOLUTION_B1_ARENA;
         static const enum kui_vmu_native_heap_result scans[3]={
             KUI_VMU_NATIVE_HEAP_NONE,KUI_VMU_NATIVE_HEAP_AMBIGUOUS,KUI_VMU_NATIVE_HEAP_FOUND};
-        for(unsigned c=0;c<96u;c++) {
+        for(unsigned x=0;x<96u*RALLY_ROWS;x++) {
+            const unsigned c=x%96u;const bool rally=x>=96u;RALLY_SET(rally);
             const bool first=c&1u,deferred=(c>>1)&1u;const uint32_t rules=(c>>2)&1u?63u|P:(c>>3)&1u?63u:0u;
             const unsigned scan=(c>>4)%3u;const bool row=c>=48u;
             memset(&io,0,sizeof(io));io.heap=scans[scan];io.first_passes=first;io.deferred=deferred;
@@ -889,10 +913,13 @@ int main(void) {
             const bool was=run(rules,&plain);const unsigned a=io.first_calls,b=io.second_calls,d=io.third_calls;
             const bool proof=proof_out;const uint32_t bits=io.second_rules;
             memcpy(old,wire,sizeof(wire));
-            CHECK(!b1_calls && heap_calls==1u);
+            CHECK(!b1_calls && heap_calls==1u && !RALLY_CALLS);
             heap_calls=0u;memset(&out,0,sizeof(out));
             const bool now=run(rules|B,&out);
             CHECK(b1_calls==1u);
+            /* Round B2's row: asked once, where the table has a row, today's
+             * check refused and the start-up is not the deferred one. */
+            CHECK(RALLY_CALLS==(RALLY_ROWS==2u && row && !first && !deferred?1u:0u));
             if(!row) {
                 CHECK(heap_calls==1u && now==was && !memcmp(old,wire,sizeof(wire)) && proof_out==proof);
                 CHECK(io.first_calls==a && io.second_calls==b && io.third_calls==d && io.second_rules==bits);
@@ -902,6 +929,8 @@ int main(void) {
                 CHECK(!io.reviewed_gives && !io.row_calls && !io.routine_calls && !io.v201_calls);
                 if(first) CHECK(now && wire[20]==(deferred?5u:3u) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA &&
                     out.call.entry_begin==UINT32_C(0x8cd59000) && out.call.entry_bytes==0x47000u);
+                else if(rally && !deferred) CHECK(now && !io.second_calls && wire[20]==3u &&
+                    out.exits.family==KUI_VMU_NATIVE_EXIT_FAMILY && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
                 else if(!rules || deferred) CHECK(!now && !io.second_calls);
                 else {
                     /* The rule pass: the submit window alone, the rule bits
@@ -913,6 +942,7 @@ int main(void) {
             }
         }
         /* Both passes refuse: no record, and no proof pass. */
+        RALLY_SET(false);
         io.first_passes=io.deferred=false;io.second_family=0u;b1_row=true;heap_calls=0u;
         CHECK(!run(63u|P|B,&out) && io.second_calls==1u && !io.third_calls && !heap_calls && !proof_out);
         b1_row=false;memset(&io,0,sizeof(io));

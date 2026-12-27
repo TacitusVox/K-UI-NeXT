@@ -684,7 +684,8 @@ build/dc/vrally.config: force-vrally-config
 # them by 0.
 GUI_B2_ARENA ?= $(GUI_B1_ARENA)
 GUI_B2_ARENA_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
-    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+    build/dc/src/core/vmu_native_exit.o build/dc/src/core/vmu_native_resolution_cache.o \
+    build/dc/src/apps/games_retail.o
 ifeq ($(GUI_B2_ARENA),1)
 ifneq ($(GUI_B1_ARENA)$(GUI_HOOK_ENTRY_ROOT),11)
 $(error GUI_B2_ARENA=1 needs GUI_B1_ARENA=1 and GUI_HOOK_ENTRY_ROOT=1)

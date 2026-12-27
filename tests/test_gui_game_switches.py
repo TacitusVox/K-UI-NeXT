@@ -17,12 +17,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HEAP, LAYOUT, RECORD, RETAIL = ('src/core/vmu_native_heap', 'src/core/vmu_native_layout',
                                 'src/core/vmu_native_resolution_cache', 'src/apps/games_retail')
+EXIT = 'src/core/vmu_native_exit'
 ENTRY = {HEAP, LAYOUT, RECORD, RETAIL}
 SWITCHES = {
     'KUI_NATIVE_B1_ARENA': {HEAP, RECORD, RETAIL},                          # round B1's six discs
     'KUI_NATIVE_ROGUE_SPEAR': {HEAP, 'src/core/native_direct_start', RETAIL},
     'KUI_NATIVE_VRALLY': {HEAP, RETAIL},                                    # both V-Rally discs
-    'KUI_NATIVE_B2_ARENA': ENTRY,                                           # round B2's four discs
+    'KUI_NATIVE_B2_ARENA': ENTRY | {EXIT},                                  # round B2's four discs
     'KUI_NATIVE_EARLY_ROWS': {LAYOUT, RECORD, RETAIL},                      # Marionette Handler, Seventh Cross Evolution
     'KUI_NATIVE_TWIN_START': ENTRY,                                         # Shutokou Battle's trial disc
     'KUI_NATIVE_HYDRO_US': {HEAP, LAYOUT},                                  # Hydro Thunder (US)

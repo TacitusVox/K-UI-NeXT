@@ -1084,6 +1084,81 @@ static void rule_pd202_tests(void) {
     }
 }
 #endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2 (docs/cdda-b2-build.md): South Park Rally (US)'s start-up routine
+ * and its early exit pair at their own places, in an authored image of the
+ * program's size. Every other byte is zero. */
+enum {RALLY_BYTES=1182628u,RALLY_PAIR=0x3530u,RALLY_ROUTINE=0xa5260u};
+static const uint8_t rally_sha[32]={
+    0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+    0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77};
+static uint8_t rally[RALLY_BYTES+4u];
+static void rally_fixture(void) {
+    static const uint16_t routine[12]={0xd105,0x4f22,0x7ffc,0x3f16,0x8b02,0xd104,0x410b,0x0009,0x7f04,0x4f26,0x000b,0x0009};
+    memset(rally,0,sizeof(rally));early_fixture(0u);
+    memcpy(rally+RALLY_PAIR,image+early,0x24u);word(rally+RALLY_PAIR+0x20u,load+0x760u);
+    for(unsigned i=0;i<12u;i++) halfword(rally+RALLY_ROUTINE+2u*i,routine[i]);
+    word(rally+RALLY_ROUTINE+0x18u,UINT32_C(0x8c010000));word(rally+RALLY_ROUTINE+0x1cu,UINT32_C(0x8c008300));
+}
+static bool rally_pass(size_t bytes,uint32_t address,const uint8_t *sha,const struct kui_vmu_native_patch_window *extra,
+    size_t count,struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover_rally(rally,bytes,address,extra,count,sha,out);
+}
+static void rally_tests(void) {
+    struct kui_vmu_native_exit out,none;unsigned refused=0u;
+    const struct kui_vmu_native_patch_window submit[]={{load+0x688u,12u}};
+    rally_fixture();
+    /* Today's check refuses the program and so does every rule; the row gives
+     * the ordinary early pair, both its entries. */
+    CHECK(!today(rally,RALLY_BYTES,&out) && !rules_pass(rally,RALLY_BYTES,load,NULL,0u,all_rules,&out));
+    CHECK(rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+    CHECK(out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR && out.count==2u && kui_vmu_native_exit_shape_valid(&out) &&
+        out.entries[0]==load+RALLY_PAIR && out.entries[1]==load+RALLY_PAIR+8u && !out.entries[2] && !out.exec_thunk &&
+        out.bios_vector_literal==load+RALLY_PAIR+0x1cu && out.cleanup==load+0x760u && out.image_bytes==RALLY_BYTES);
+    /* Without the routine's call today's check gives the same record. */
+    halfword(rally+RALLY_ROUTINE+10u,0x0009u);CHECK(today(rally,RALLY_BYTES,&none) && !memcmp(&none,&out,sizeof(out)));
+    rally_fixture();
+    /* Its own program alone: the size, the load address, each digest byte. */
+    CHECK(!rally_pass(RALLY_BYTES-4u,load,rally_sha,submit,1u,&out) && !rally_pass(RALLY_BYTES+4u,load,rally_sha,submit,1u,&out) &&
+        !rally_pass(RALLY_BYTES,load+4u,rally_sha,submit,1u,&out) && !rally_pass(RALLY_BYTES,load&0x1fffffffu,rally_sha,submit,1u,&out) &&
+        !rally_pass(RALLY_BYTES,load,NULL,submit,1u,&out));
+    for(unsigned i=0;i<32u;i++) {
+        uint8_t other[32];memcpy(other,rally_sha,32u);other[i]^=1u;
+        CHECK(!rally_pass(RALLY_BYTES,load,other,submit,1u,&out));++refused;
+    }
+    /* Each bit of the routine and of its two literals. */
+    for(unsigned at=0;at<0x20u;at++) for(unsigned bit=0;bit<8u;bit++) {
+        rally[RALLY_ROUTINE+at]^=(uint8_t)(1u<<bit);CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+        rally[RALLY_ROUTINE+at]^=(uint8_t)(1u<<bit);++refused;
+    }
+    /* That one load alone: another load of the boot entry or of the exits'
+     * vector, in any alias, refuses as today. */
+    for(unsigned a=0;a<3u;a++) for(unsigned target=0;target<2u;target++) {
+        rally_fixture();word(rally+0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        halfword(rally+0x80u,0xd31fu);CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));++refused;
+    }
+    /* Each halfword of the exit pair, a pointer into either exit's window or
+     * the caller's, and a second pair. */
+    for(unsigned at=0;at<0x1cu;at+=2u) {
+        rally_fixture();rally[RALLY_PAIR+at]^=1u;CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));++refused;
+    }
+    for(unsigned offset=2u;offset<20u;offset+=2u) if(offset!=8u) {
+        rally_fixture();word(rally+0x40u,load+RALLY_PAIR+offset);
+        CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));++refused;
+    }
+    rally_fixture();word(rally+0x40u,load+0x68au);
+    CHECK(rally_pass(RALLY_BYTES,load,rally_sha,NULL,0u,&out) && !rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+    rally_fixture();memcpy(rally+0x600u,rally+RALLY_PAIR,0x24u);CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+    /* A loader or a firmware check beside the pair keeps its own rules. */
+    {
+        static const uint16_t check[4]={0xd30a,0x6430,0x654e,0x6053};
+        rally_fixture();for(unsigned i=0;i<4u;i++) halfword(rally+0x400u+2u*i,check[i]);
+        CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+    }
+    printf("Exit rules: South Park Rally's start-up load of the boot entry, for that program alone; the ordinary early "
+        "pair's record; %u changes, each alone, refused\n",refused+3u);
+}
+#endif
 int main(void) {
     checks=0u;
     proof_tests();
@@ -1105,6 +1180,9 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
     rule_pd202_tests();
+#endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    rally_tests();
 #endif
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;

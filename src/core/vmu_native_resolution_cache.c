@@ -658,9 +658,15 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
              * same window and K-UI's rule bits (Fire Pro Wrestling D's exits
              * need it). Never for the deferred start-up, as below. */
             const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
-            return bits &&
-                !kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call) &&
-                kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
+            if(kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
+                return false;
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+            /* Round B2: today's check again for South Park Rally (US), with
+             * its own start-up's load of the boot entry passed by. */
+            if(kui_vmu_native_exit_discover_rally(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
+            return bits && kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
         }
     }
 #endif
