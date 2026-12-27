@@ -1,0 +1,15 @@
+K-UI a23c432a6c46, built by docs/evidence/cdda-group-e-round-1/kui_build.sh with NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+{
+  "format": 1,
+  "build": "a23c432a6c46",
+  "payload_bytes": 4118320,
+  "memory_bytes": 8137732,
+  "crc32": "78e9bffc"
+}
+e5a0c98d9a3b463b8fa8a5a0fe3b64502e2791e115ccaaf85d5a6401b8113b8e
+4,118,384 bytes; K-UI c720c8237f47 has 4,117,896
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build a23c432a6c46 contains every active line of docs/gui-lines.json

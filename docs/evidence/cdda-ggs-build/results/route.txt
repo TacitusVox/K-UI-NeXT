@@ -1,0 +1,15 @@
+PASS trial_b1 f4515fbd0d9d
+PASS trial_fp 9f98ffd68fd3
+PASS trial_r 1a35e65b2b25
+PASS trial_vr 597176e37754
+PASS trial_b2 ff76b427d4c2
+PASS trial_mk dfd2c53fd015
+PASS trial_ggx 264290f1b7ce; it is this module
+PASS trial_ggs c7ca9d80b2e7; it is this module
+PASS six rows, the arena table's programs; 2 programs match
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (no pool found); with it ready, arena 8CF72000, and replayed on the next launch
+program 2: refused without the route (no pool found); with it ready, arena 8CF77000, and replayed on the next launch
+B1 route: 266 checks passed
+PASS round B1's route in K-UI

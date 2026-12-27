@@ -1,0 +1,7 @@
+memfit: PASS memory-fit catalog linked: 4 entries, 59 edits, both line texts, handoff order, identify loads, stage end 8CED8768, the row of Guilty Gear X's sample disc
+tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8768
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+heap: B1 arena table: 43 checks; 0 of the 7 programs given, 0 other programs refused
+PASS 25 readers: both refusals name the file, whole in one row of the log page
+PASS K-UI build a23c432a6c46 contains every active line of docs/gui-lines.json
