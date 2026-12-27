@@ -2,7 +2,7 @@
 /* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2;
  * docs/cdda-looney-tunes-round-a-spec.md, 2.1;
  * docs/cdda-rogue-spear-study.md, 6.3;
- * docs/cdda-speed-devils-online-study.md, 9.2).
+ * docs/cdda-speed-devils-online-study.md, 9.2 and 9.5).
  * K-UI's objects only; no reader's recipe compiles this file. */
 #include "kui/native_direct_start.h"
 #include "kui/retail_image.h"
@@ -57,6 +57,13 @@ _Static_assert(SDO_US_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
 _Static_assert(sizeof(SDO_US_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
     sizeof(SDO_US_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(SDO_US_TARGET)<=17u,
     "direct start target name fits the boot file fields");
+/* Speed Devils Online (EU, T17713D 50 V1.003): the same launcher, and its own
+ * SDO.BIN. */
+#define SDO_EU_TARGET "SDO.BIN"
+#define SDO_EU_TARGET_BYTES 1524332u
+_Static_assert(SDO_EU_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
+    SDO_EU_TARGET_BYTES<=KUI_RETAIL_EXEC_MAX_BYTES && SDO_EU_TARGET_BYTES<=KUI_RETAIL_IMAGE_BOOT_MAX,
+    "direct start target within K-UI's boot program limits");
 static const struct kui_native_direct_start rows[]={
     {"T15125N","V1.000","U",UINT32_C(0xfe2b9b73),UT_US_LAUNCHER_BYTES,
      {0x3b,0xc9,0x93,0xb6,0xb4,0x80,0xfe,0xeb,0xbc,0x83,0xd1,0xd6,0xc9,0x28,0x75,0x8c,
@@ -84,6 +91,12 @@ static const struct kui_native_direct_start rows[]={
      SDO_US_TARGET,SDO_US_TARGET_BYTES,
      {0xaf,0x48,0xce,0x1f,0xf6,0xd7,0xc9,0x82,0xc5,0xd6,0x28,0xbf,0x7e,0x9a,0x81,0xa4,
       0xac,0x25,0xe8,0xe4,0xa8,0x70,0x01,0xf5,0x81,0x02,0xfe,0x8a,0xa7,0xc8,0x08,0xd5}},
+    {"T17713D 50","V1.003","E",UINT32_C(0xe37fd8cd),SDO_LAUNCHER_BYTES,
+     {0x6c,0x71,0x11,0x6a,0x39,0xce,0x47,0x5d,0x30,0x82,0xf0,0x51,0x91,0xfb,0x7a,0xaf,
+      0x45,0x4e,0x1a,0xc9,0xaf,0xff,0x6b,0x18,0xa2,0xd3,0x1e,0x48,0xce,0x4c,0xfb,0xfb},
+     SDO_EU_TARGET,SDO_EU_TARGET_BYTES,
+     {0xc4,0xc8,0xdf,0xec,0x6e,0x89,0xfc,0x4e,0xc4,0xa3,0x68,0xe9,0x1b,0xfa,0xc2,0xa4,
+      0xa2,0x00,0x9f,0x63,0x47,0x54,0xa3,0x8e,0x73,0xc1,0xd5,0x30,0x03,0xe3,0x1d,0x7a}},
 };
 const struct kui_native_direct_start *kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
     if(!m || !m->ip_valid || !m->boot_valid || !m->native_gd || m->windows_ce ||
