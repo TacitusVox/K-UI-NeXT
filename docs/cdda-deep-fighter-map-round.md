@@ -17,9 +17,9 @@ Tags: [code]; [count] a run on a PC; [console]; [record] an earlier document; [i
 
 | | |
 |---|---|
-| File | `KUI/apps/games/retail-native-standalone.kui`, build `@BUILD@` |
-| Size | @BYTES@ bytes; payload CRC-32 `@CRC@` |
-| SHA-256 | `@SHA@` |
+| File | `KUI/apps/games/retail-native-standalone.kui`, build `115dd4e965e9` |
+| Size | 76,300 bytes; payload CRC-32 `9A0C234E` |
+| SHA-256 | `20b5c1371ff99b794cbfcb8e2aaddae2a8f4f566f53ea7053f842cfd5af06bb5` |
 | Recipe | `Makefile.native-standalone-ram-map-run-test`: Deep Fighter's reader (runs and the disc check fix) with the RAM map |
 | Replaces for the test | the everyday reader `8ba142e721b5`, 76,232 bytes; it is in `RESTORE/` |
 | K-UI | none in the ZIP; the installed `4608641b5551` |
@@ -71,4 +71,6 @@ place with a guard page. Three: the owner decides. Fewer: no place. The two to l
 
 ## Delivery
 
-@DELIVERY@
+`KUI-Deep-Fighter-RAM-Map-27DEC2026-0032-CST-115dd4e965e9.zip`, 94,613 bytes, SHA-256
+`881061bc95790d5622108da219cdbd35d47f22e1ccc941310e3e2c0062e0e542`. The archive is not in the repository; its README, inventory and hashes are
+[here](evidence/cdda-deep-fighter-map-round/). Not run on a console yet.

@@ -28,7 +28,7 @@ That is the RAM map tool, still on the card in this file's place, so this reader
 **Later on 27 December: it works.** The owner: "deep fighter works with that zip" [console, owner's word]. With CD music On it "fails to even enter bootstrap" [console, owner's
 word]: that is K-UI's refusal, expected while no home for the CD music reader is known [inference; the text on the screen was not sent]. Which versions ran was not said, and
 no timing file came back, so the reader's build in that run is not confirmed from a log. Next, each on the owner's word: fix A in the everyday
-reader as its own round, and a RAM map of Deep Fighter for a home for the CD music reader.
+reader as its own round, and a RAM map of Deep Fighter for a home for the CD music reader. The map is [built](cdda-deep-fighter-map-round.md).
 
 ## The build
 

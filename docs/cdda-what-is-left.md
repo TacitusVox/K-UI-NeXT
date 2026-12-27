@@ -30,7 +30,7 @@ Wrestling D and Roadsters were added later the same day.
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Now a memory map, then its own build |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md) is built: two launches. Then its own build |
 | Guilty Gear X and its sample | 2 | Guilty Gear X runs, but its fights are silent: the game sets the reader's clock back in every frame. [Fix known, not built](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026). The sample after it plays |
 | Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
@@ -139,7 +139,7 @@ One launch for each disc, and no repeat. The exact list, with lines to look for,
    Hydro Thunder (U), Centipede and both Roadsters wait.
 2. **Round 2, 18 discs:** the other versions, and the games that lean on a piece of round 1. Each comes only after the
    disc it hangs on has played.
-3. **Deep Fighter's** memory map, once a map build with its disc check fix is made.
+3. **Deep Fighter's** memory map ([built](cdda-deep-fighter-map-round.md), 27 December).
 4. **Speed Devils Online (U):** only after the files of the European disc have been read.
 5. **Later builds:** Guilty Gear X ([ran, fights silent, fix known](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026)). Round B2 and Virtual-On, after
    B1 plays, with their memory maps: each is 10 to 15 minutes of play and of little use if B1's form fails.
