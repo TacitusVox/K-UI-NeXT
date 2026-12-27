@@ -219,6 +219,9 @@ TOY_RALLY_LOCK ?= 0
 # docs/cdda-south-park-lock.md: and its European disc; needs the switch above,
 # stage only.
 TOY_RALLY_EUROPE ?= 0
+# docs/cdda-deep-fighter-build.md: the BIOS disc check's answer also leaves the
+# booted disc's header at 8C008100; the SDK low reader alone.
+TOY_DISC_HEADER ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2241,6 +2244,14 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_RALLY_EUROPE),0)
 $(error TOY_RALLY_EUROPE must be 0 or 1)
 endif
+ifeq ($(TOY_DISC_HEADER),1)
+# docs/cdda-deep-fighter-build.md: one object. The legacy low reader has no
+# room for it and keeps its bytes.
+$(BUILD)/resident_asm.o: private RESIDENT_FLAGS += -DKUI_RETAIL_NATIVE_DISC_HEADER=1
+$(BUILD)/resident_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_DISC_HEADER),0)
+$(error TOY_DISC_HEADER must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2440,6 +2451,9 @@ ifeq ($(TOY_RALLY_LOCK),1)
 endif
 ifeq ($(TOY_RALLY_EUROPE),1)
 	@printf '%s\n' 'TOY_RALLY_EUROPE=1' >> $@.tmp
+endif
+ifeq ($(TOY_DISC_HEADER),1)
+	@printf '%s\n' 'TOY_DISC_HEADER=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp
