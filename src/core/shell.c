@@ -329,7 +329,9 @@ static enum kui_shell_action disc_options_request(struct kui_shell *s) {
 }
 static enum kui_shell_action disc_vmu_launch(struct kui_shell *s) {
     if(!s->games_vmu_info.known) return KUI_SHELL_NONE;
-    if(s->games_vmu_info.enabled && !s->games_vmu_selection.selected)
+    /* Also without a virtual card: the launcher tells by the product that the
+     * game uses the real VMU. An Off snapshot has no product. */
+    if(!s->games_vmu_selection.selected)
         memcpy(s->games_vmu_selection.product,s->games_vmu_info.product,sizeof(s->games_vmu_selection.product));
     s->page=KUI_SHELL_GD_PLAY;s->gd_vmu_launch=true;s->gd_auto_launch=false;
     s->games_vmu_pick_pending_launch=false;

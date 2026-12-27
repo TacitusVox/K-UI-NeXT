@@ -1826,7 +1826,7 @@ static void vmu_tools(struct paint *p,const struct kui_shell *s) {
         {"Connected cards in controller ports A to D.","Back up saves, copy between cards or import them to SD."},
         {"Combine physical saves and choose their game cards.","Creates virtual cards on SD; your physical cards are kept."},
         {"Browse saved backups and restore individual saves.","Open a VMD image to view or extract its saves."},
-        {"For supported native games. Applies on next launch.","Independent of reader and prefetch; cards are kept."},
+        {"Only for games tested with it; others use a real VMU.","Applies on next launch; cards are kept."},
         {"Physical discs; image games keep their saved slot.","Use A1 when the game requires it; otherwise A2."}
     };
     unsigned selected=s->vmu_tools_selected<6u?s->vmu_tools_selected:0u;
@@ -4071,7 +4071,7 @@ static void games_launch_options(struct paint *p,const struct kui_shell *s) {
         hint=kui_shell_games_cdda_ready(s)?(s->games_detail.windows_ce?
             "Play music from this game's audio tracks; runtime checks apply.":
             s->games_launch_reader==KUI_GAME_READER_BACKGROUND?
-            (s->vmu_emulation_known && s->vmu_emulation_enabled?
+            (s->games_vmu_info.known && s->games_vmu_info.enabled?
             "The CD music reader needs Virtual VMU Off (VMU tools).":
             "Runtime checks pick the player; New (X) has the CD music reader."):
             s->games_launch_reader==KUI_GAME_READER_STANDARD?
@@ -4108,7 +4108,7 @@ static void games_vmu_card_picker(struct paint *p,const struct kui_shell *s) {
     if(!info->count) words(p,48,208,592,MUTED,s->games_vmu_loading?
         (s->games_vmu_disc?"Reading launch settings...":"Checking game cards..."):
         s->games_vmu_disc && !info->known?"Check the disc and SD card, then press A to retry.":
-        info->enabled?"No imported versions; a game card is selected at launch.":"Virtual VMU is Off; physical cards are used.",false);
+        info->enabled?"No imported versions; a game card is selected at launch.":"Physical cards are used for this game.",false);
     vmu_scrollbar(p,start/KUI_VMU_WIZARD_ROWS,selected%KUI_VMU_WIZARD_ROWS,info->count);
     const struct kui_app_status *deleted=&s->vmu_virtual_delete_status;
     if(!s->games_vmu_loading && deleted->passed && deleted->message[0])

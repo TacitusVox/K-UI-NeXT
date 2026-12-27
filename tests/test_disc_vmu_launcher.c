@@ -76,9 +76,9 @@ static void setup(void) {
     memset(&mock,0,sizeof(mock));mock.enabled=true;mock.card_result=KUI_DISC_VMU_CARD_READY;
     mock.region_free=true;mock.console='?';
     mock.probe_stage=KUI_DISC_VMU_PROBE_READY;
-    strcpy(mock.actual_product,"ACTUAL-01");
+    strcpy(mock.actual_product,"MK-51052");
     memset(&info,0xa5,sizeof(info));memset(&status,0xa5,sizeof(status));memset(&image,0xa5,sizeof(image));
-    memset(&selected,0,sizeof(selected));strcpy(selected.product,"ACTUAL-01");selected.selected=true;selected.pair=23u;
+    memset(&selected,0,sizeof(selected));strcpy(selected.product,"MK-51052");selected.selected=true;selected.pair=23u;
     memset(selected.identity,0x23,16u);selected.storage.cid[0]=0x42;selected.storage.card_sectors=2000000u;
     selected.storage.partition_first=2048u;selected.storage.partition_end=1002048u;selected.candidates_sequence=9u;
     mock.expected_selection=&selected;
@@ -380,7 +380,7 @@ static void preview_paths(void) {
     }
     /* Every preview checks the currently inserted release again. A failure
      * between valid releases must not expose the preceding card details. */
-    setup();info_run();preview_work(1u,1u);CHECK(!strcmp(info.product,"ACTUAL-01"));
+    setup();info_run();preview_work(1u,1u);CHECK(!strcmp(info.product,"MK-51052"));
     strcpy(mock.actual_product,"OTHER-02");strcpy(preview_metadata.product,mock.actual_product);
     preview_metadata.boot_bytes=5460080u;info_run();preview_work(2u,2u);
     CHECK(status.passed && !strcmp(info.product,"OTHER-02"));
@@ -466,7 +466,7 @@ int main(void) {
     CHECK(!strcmp(mock.trace,"RCMPUDB") && mock.region_loads==1u && !mock.console_reads && mock.region_forwarded.region_free);
     setup();mock.enabled=false;mock.baseline_fail=true;CHECK(!prepare((const struct kui_vmu_game_selection *)(uintptr_t)1));released();
     CHECK(!image.data && status.errors==1u && mock.baselines==1u && !mock.modules && !mock.cards);
-    setup();info_run();released();CHECK(info.known && info.enabled && !strcmp(info.product,"ACTUAL-01"));
+    setup();info_run();released();CHECK(info.known && info.enabled && !strcmp(info.product,"MK-51052"));
     CHECK(status.passed && !mock.identities && mock.metadatas==1u && mock.infos==1u && !strcmp(mock.trace,"CMPUDTN"));
     setup();mock.metadata_fail=true;info_run();released();CHECK(!status.passed && status.errors==1u && !mock.infos && strstr(info.notice,"metadata refused"));
     setup();mock.info_fail=true;info_run();released();CHECK(!status.passed && status.errors==1u && strstr(status.message,"info refused"));
@@ -475,7 +475,7 @@ int main(void) {
     CHECK(mock.modules==1u && !mock.baselines && mock.cards==1u && !mock.probes && mock.proofs==1u && mock.extents==1u && image.data && status.passed);
     CHECK(!strcmp(mock.trace,"RCMPUDVEHCMSUD"));
     char fingerprint[128];snprintf(fingerprint,sizeof(fingerprint),
-        "product ACTUAL-01; exact file CRC32 %08x; full bytes 256; program bytes 192",
+        "product MK-51052; exact file CRC32 %08x; full bytes 256; program bytes 192",
         kui_crc32(0u,dummy_executable,sizeof(dummy_executable)));
     CHECK(strstr(mock.log_text,fingerprint));
     CHECK(strstr(mock.log_text,"ready; driver result 1; heap result 1") &&
@@ -551,9 +551,14 @@ int main(void) {
     setup();CHECK(prepare(NULL));released();CHECK(mock.cards==1u && status.passed);
     setup();strcpy(mock.actual_product,"OTHER-02");CHECK(!prepare(&selected));released();
     CHECK(!mock.cards && !image.data && !status.passed && status.errors==1u && mock.logs==1u && mock.connections==1u);
-    setup();memset(&selected,0,sizeof(selected));strcpy(selected.product,"ACTUAL-01");
+    /* Preference On, but the disc is no game the virtual VMU is tested with:
+     * the same launch as Off, no card and no VMU preflight. */
+    setup();memset(&selected,0,sizeof(selected));strcpy(selected.product,"OTHER-02");strcpy(mock.actual_product,"OTHER-02");
+    CHECK(prepare(&selected));released();
+    CHECK(mock.baselines==1u && !mock.modules && !mock.cards && !mock.proofs && !mock.probes && status.passed);
+    setup();memset(&selected,0,sizeof(selected));strcpy(selected.product,"MK-51052");
     CHECK(prepare(&selected));released();CHECK(mock.cards==1u && status.passed);
-    setup();memset(&selected,0,sizeof(selected));strcpy(selected.product,"ACTUAL-01");strcpy(mock.actual_product,"OTHER-02");
+    setup();memset(&selected,0,sizeof(selected));strcpy(selected.product,"MK-51052");strcpy(mock.actual_product,"OTHER-02");
     CHECK(!prepare(&selected));released();CHECK(!mock.cards && !image.data && mock.connections==1u && mock.logs==1u);
     setup();memset(selected.product,'X',sizeof(selected.product));CHECK(!prepare(&selected));released();
     CHECK(!mock.cards && !image.data && mock.connections==1u);

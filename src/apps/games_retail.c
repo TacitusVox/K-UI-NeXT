@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#include "kui/game_vmu_tested.h"
 #include "kui/games_retail.h"
 #include "kui/games_retail_refusal.h"
 #include "kui/game_launch_report.h"
@@ -1285,6 +1286,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     struct kui_game_metadata metadata;struct kui_game_metadata_ops metadata_ops={image,metadata_read,metadata_range};
     enum kui_game_metadata_status ms=kui_game_metadata_read(&metadata_ops,image->data_lba,&metadata);
     if(ms!=KUI_GAME_METADATA_OK) {problem=kui_game_metadata_status_text(ms);goto done;}
+#if KUI_VMU_GAME_CARDS
+    /* On covers the games run with it on a console. Every other game is
+     * launched exactly as with the preference Off. */
+    if(emulation_enabled && !ce && !ce_excerpt && !smash_native && !kui_game_vmu_tested(metadata.product)) {
+        emulation_enabled=false;
+        log("Native VMU emulation: not tested with this game; the real VMU is used");
+    }
+#endif
     map->gdi_crc32=kui_retail_crc32(0,gdi,fingerprint_bytes);
     char companion_path[KUI_GAMES_FILE_CAP+3];
     if(allow_vga)*selected_vga=select_vga_companion(name,&files,image,&metadata,&map->gdi_crc32,companion_path,log);

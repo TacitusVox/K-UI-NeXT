@@ -828,8 +828,18 @@ def audit(module_file=None, cart_file=None):
             row("REPEAT 0x801 after 0x801 on the same card: GMCACHE proof reused", again, staged_equal=True,
                 sdk_checks={"first": 1, "repeat": 0}, executable_sector_reads=[1])
 
-            # R1: Virtual VMU On; the module is never opened.
-            [vmu_on] = cards.launches(ordinary, "cdda-reader", "on", [(CDDA_PATH, host["module"])],
+            # Virtual VMU On, a game it is not tested with (include/kui/game_vmu_tested.h): the same launch as Off.
+            for flags, path, same in ((CDDA | NEW_X, CDDA_PATH, music), (NEW_X, DUAL_PATH, off)):
+                [untested] = cards.launches(ordinary, "cdda-reader", "on", [(CDDA_PATH, host["module"]),
+                                            (DUAL_PATH, host["module"])], [("ready", "whole", flags)])
+                assert untested.prepared and untested.payload == same.payload and untested.map == same.map
+                assert untested.opened(path) == 1 and untested.report == same.report
+                assert "Native VMU emulation: not tested with this game; the real VMU is used" in untested.log
+                row("Virtual VMU On, a game it is not tested with: as Off", untested, module_opened=True)
+
+            # R1: Virtual VMU On and a game it is tested with; the module is never opened.
+            tested, _ = fixture("virtual VMU tested", pressing=("T1211N", "V1.000", "U"))
+            [vmu_on] = cards.launches(tested, "cdda-reader", "on", [(CDDA_PATH, host["module"])],
                                       [("ready", "whole", CDDA | NEW_X)])
             refused(vmu_on, R1, admitted=False, module_line=module_line)
             assert not vmu_on.opened(CDDA_PATH) and not vmu_on.route["builds"] and vmu_on.timing is None
@@ -895,8 +905,10 @@ def audit(module_file=None, cart_file=None):
                 assert TAKES in kept.log and CART_TAKES not in kept.log and kept.before("Retail boot prepared: ") == module_line
                 row(f"TITLE near miss, {name}: the CD music reader", kept, module=build_id)
             cart_game, _ = fixture("title " + CART[0], executable=forged_executable(CART[1], CART[2], 53))
-            # Virtual VMU On: R1, neither file opened.
-            [vmu_on] = cards.launches(cart_game, "cdda-reader", "on", both, [("ready", "whole", CDDA | NEW_X)])
+            # Virtual VMU On, as a game it is tested with: R1, neither file opened.
+            cart_tested, _ = fixture("title, virtual VMU tested", executable=forged_executable(CART[1], CART[2], 53),
+                                     pressing=("T1211N", "V1.000", "U"))
+            [vmu_on] = cards.launches(cart_tested, "cdda-reader", "on", both, [("ready", "whole", CDDA | NEW_X)])
             refused(vmu_on, R1)
             assert not vmu_on.opened(CART_PATH) and not vmu_on.opened(CDDA_PATH)
             row("TITLE Virtual VMU On", vmu_on, module_opened=False)
@@ -1072,7 +1084,8 @@ def audit(module_file=None, cart_file=None):
             # Toy Commander and MDK2: 0x801 takes exactly 0x800's adapter route, but for the US
             # Toy Commander with Virtual VMU Off, which takes the CD music reader.
             for title, size, crc, compat in (TOY, MDK2):
-                game, _ = fixture(title, executable=toy_exe if title == TOY[0] else mdk2_exe)
+                game, _ = fixture(title, executable=toy_exe if title == TOY[0] else mdk2_exe,
+                                  pressing=("MK-57020", "V1.000", "U") if title == TOY[0] else None)
                 keeps = f"CD music: this executable keeps its {title} adapter"
                 variants = [("all adapters", "cdda-reader", vmu, all_adapters) for vmu in ("off", "on")]
                 variants += [("exact adapters absent", "cdda-reader", "off", [(GAMES + name, INSTALLED / name) for name in COMPAT]),
@@ -1174,10 +1187,16 @@ def audit(module_file=None, cart_file=None):
                 assert {path for _, path in new.opens} == {path for _, path in old.opens}
                 assert DIRECT_LINE not in new.log and DIRECT_NOT_REVIEWED not in new.log
 
-            # CD music Off, Virtual VMU On, and Background loading other than New (X): today's reads and
+            # Virtual VMU On, a game it is not tested with: started directly too, with Off's bytes and map.
+            [on], [vmu_off] = (direct_cards.launches(direct_disc, "cdda-reader", vmu, both, [("ready", "whole", CDDA | NEW_X)])
+                               for vmu in ("on", "off"))
+            assert on.prepared and DIRECT_LINE in on.log and on.route["direct-candidates"] >= 1
+            assert on.payload == vmu_off.payload and on.map == vmu_off.map and on.report == vmu_off.report
+            row("DIRECT START Virtual VMU On, a game it is not tested with: as Off", on)
+
+            # CD music Off, and Background loading other than New (X): today's reads and
             # result; the candidate is not asked, so the boot file is not hashed.
             for label, vmu, reader in (("CD music Off, New (X)", "off", NEW_X),
-                                       ("Virtual VMU On", "on", CDDA | NEW_X),
                                        ("Background loading Legacy (Y)", "off", CDDA | LEGACY_Y),
                                        ("Background loading Off (Standard)", "off", CDDA)):
                 [new] = direct_cards.launches(direct_disc, "cdda-reader", vmu, both, [("ready", "whole", reader)])

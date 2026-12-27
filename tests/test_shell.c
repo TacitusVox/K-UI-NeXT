@@ -5168,9 +5168,11 @@ static void games_cdda_reader_options(void) {
          * points to New (X); New (X) names the reader or its VMU limit. */
         s.vmu_emulation_known=true;s.vmu_emulation_enabled=false;render(&view);
         assert(strstr(drawn,x?new_hint:std_hint) && !strstr(drawn,x?std_hint:new_hint) && !strstr(drawn,old_hint));
-        s.vmu_emulation_enabled=true;render(&view);
+        /* On, and a game that gets a virtual card; then one that uses the real VMU. */
+        s.vmu_emulation_enabled=true;s.games_vmu_info.known=s.games_vmu_info.enabled=true;render(&view);
         assert(strstr(drawn,x?vmu_hint:std_hint) && !strstr(drawn,x?new_hint:vmu_hint));
-        s.vmu_emulation_known=false;render(&view);assert(strstr(drawn,x?new_hint:std_hint));
+        s.games_vmu_info.enabled=false;render(&view);assert(strstr(drawn,x?new_hint:std_hint) && !strstr(drawn,vmu_hint));
+        s.games_vmu_info.known=false;s.vmu_emulation_known=false;render(&view);assert(strstr(drawn,x?new_hint:std_hint));
         assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL &&
             s.games_retail_reader==(x?reader_cdda:standard_cdda));
         s.page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;
@@ -8004,10 +8006,10 @@ static void vmu_emulation_controls(void) {
     assert(s.vmu_emulation_known && !s.vmu_emulation_enabled && !s.vmu_emulation_loading);
     s.vmu_tools_selected=4;render(&view);
     assert(strstr(drawn,"Use virtual VMU\n") && strstr(drawn,"\nOff\n") &&
-        strstr(drawn,"supported native games") && strstr(drawn,"next launch") &&
-        strstr(drawn,"X Reload") && strstr(drawn,"Independent of reader"));
+        strstr(drawn,"Only for games tested with it") && strstr(drawn,"next launch") &&
+        strstr(drawn,"X Reload"));
     s.vmu_emulation_notice[0]=0;render(&view);
-    assert(strstr(drawn,"Independent of reader and prefetch") && strstr(drawn,"cards are kept"));
+    assert(strstr(drawn,"others use a real VMU") && strstr(drawn,"cards are kept"));
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_HOME);
     puts("PASS VMU emulation preference: confirmed On/Off, stale and duplicate results, uncertain save reload, unchanged reader/cards, and wizard Off state");
 }
@@ -8122,7 +8124,7 @@ static void vmu_wizard_rendering(void) {
     assert(strstr(drawn,"Virtual VMUs") && strstr(drawn,"Backups & restore") &&
         strstr(drawn,"Use virtual VMU\n") && strstr(drawn,"Disc virtual slot\n") &&
         strstr(drawn,"\nOff\n") && strstr(drawn,"\nA2\n"));
-    assert(!strstr(drawn,"supported native games") && !strstr(drawn,"Virtual VMU Off; disc slot A2."));
+    assert(!strstr(drawn,"Only for games tested with it") && !strstr(drawn,"Virtual VMU Off; disc slot A2."));
     strcpy(s.vmu_emulation_notice,"Preference not confirmed. X Reload before changing it.");
     s.vmu_emulation_known=false;render(&view);
     assert(strstr(drawn,"Unavailable") && strstr(drawn,"Preference not confirmed. X Reload"));

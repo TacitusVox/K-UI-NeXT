@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_game_info.h"
+#include "kui/game_vmu_tested.h"
 #include "kui/vmu_game_assign.h"
 #include "kui/vmu_game_card_service.h"
 #include "kui/vmu_emulation_settings.h"
@@ -219,6 +220,10 @@ void kui_vmu_game_info_run(const char *product,bool native_route,struct kui_vmu_
     if(ok && !out->enabled) {
         snprintf(out->label,sizeof(out->label),"Physical VMUs");
         snprintf(out->notice,sizeof(out->notice),"Virtual VMU is Off.");out->known=true;
+    } else if(ok && !kui_game_vmu_tested(product)) {
+        /* The launcher applies the same list, so this is what the game gets. */
+        out->enabled=false;snprintf(out->label,sizeof(out->label),"Physical VMUs");
+        snprintf(out->notice,sizeof(out->notice),"Virtual VMU is not ready for this game. Saves use your real VMU.");out->known=true;
     } else if(ok) {
         struct kui_vmu_sd_identity storage={0};struct kui_volume volume={0};const struct kui_volume *current=kui_media_volume();
         ok=current && current->count && kui_storage_session_identity(&storage) && storage.sectors;
@@ -226,10 +231,7 @@ void kui_vmu_game_info_run(const char *product,bool native_route,struct kui_vmu_
         else unavailable(out,"Cannot verify the SD card holding the virtual VMUs.");
         struct kui_vmu_game_assign_table *table=ok?malloc(sizeof(*table)):NULL;
         if(ok && !table) {unavailable(out,"Not enough memory to inspect virtual VMU assignments.");ok=false;}
-        if(ok && !out->product[0]) {
-            snprintf(out->label,sizeof(out->label),"Selected at launch");
-            snprintf(out->notice,sizeof(out->notice),"No usable game ID; the installed card is checked at launch.");out->known=true;
-        } else if(ok) {
+        if(ok) {
             int candidates=candidate_cards(out,log,cancel);
             if(candidates<0) ok=false;
             else if(candidates==0 && assignments(table,out,cancel)) {
