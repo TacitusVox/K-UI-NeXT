@@ -35,6 +35,7 @@ DISCS = {
     ('T40701D-50', 'V1.002', 'E'): 'b94931032736d7c280bcb15a97d0c0a825e64a5aed9f58859a86d30ba108abfe',
     ('T12503N', 'V1.000', 'U'): 'fec4d04c300664f0ab4d2e1932af126e32daa39eabc07da00d7f015ca1e0fe93',
     ('T15003M', 'V1.001', 'J'): 'a8a0f37353f2f4e38eded816cff7bcc651aa70c3481fca3646029dfd42abbde2'}
+RAZOR_US = ('T40219N', 'V1.000', 'U')
 LOL = '2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d'
 # The recipe's switches and the macro each gives the reader's start-up part.
 SWITCHES = {'TOY_COASTER2_FIT': 'KUI_NATIVE_COASTER2_FIT', 'TOY_LOW_KEEP_VBLANK': 'KUI_LOW_KEEP_VBLANK',
@@ -100,7 +101,12 @@ def main():
     ours = [r[:6] for r in routes if r[6] == 'rows']
     require(len(ours) == 9 and {r[:3]: r[5] for r in ours} == DISCS,
             f'the {len(ours)} rows of trial_rows are not the nine discs')
-    others = {(r[3], r[5]) for r in routes if r[6] != 'rows'}
+    # Razor Freestyle Scooter (US) is Freestyle Scooter (E)'s program, byte for
+    # byte, and has its own reader; K-UI finds a route by the disc.
+    twin = [r for r in routes if r[:3] == RAZOR_US]
+    require(len(twin) == 1 and twin[0][6] == 'us' and (twin[0][3], twin[0][5]) in {(r[3], r[5]) for r in ours},
+            "Razor Freestyle Scooter (US)'s route")
+    others = {(r[3], r[5]) for r in routes if r[6] != 'rows' and r[:3] != RAZOR_US}
     require(not others & {(r[3], r[5]) for r in ours} and LOL not in [r[5] for r in routes],
             'another route of these programs')
     require(len({r[:3] for r in routes}) == len(routes), 'a product, version and area with two routes')
