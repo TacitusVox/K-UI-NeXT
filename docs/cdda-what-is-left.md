@@ -25,21 +25,21 @@ Wrestling D and Roadsters were added later the same day.
 | Round B2: Reel Fishing Wild (U), Virtual-On (U, J), South Park Rally (U) | 4 |
 | Mortal Kombat Gold (U ×2), [on its fix](cdda-mk-gold-study.md) | 2 |
 | Guilty Gear X (J), [on its fix](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026) | 1 |
-| **Done** (27 December) | **154** |
-| **Left** | **29** |
+| Mortal Kombat Gold (E), [on its own file](evidence/cdda-mk-gold-europe-build/README.md#the-console-round-27-december-2026) | 1 |
+| **Done** (27 December) | **155** |
+| **Left** | **28** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place on the Europe disc; the US map is still wanted. Then its own build |
 | Guilty Gear X, sample disc | 1 | **It plays with music** (27 December), with [nine short gaps in 205 s](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026). [Studied](evidence/cdda-ggs-gap-study/README.md): the reader has no spare timer there, although two are free. A small reader change waits for the owner's word |
-| Mortal Kombat Gold (E) | 1 | [Built](evidence/cdda-mk-gold-europe-build/README.md) (27 December), not run yet |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | Their files and [a memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **10 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **9 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while

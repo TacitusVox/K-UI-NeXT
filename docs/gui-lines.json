@@ -36,7 +36,7 @@
     "source": "9c5b7a5da88912bd2dbf99910053585bc08a042c",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-Europe-27DEC2026-0243-CST-9c5b7a5da889.zip: K-UI 486945561b22 with one new reader file, 174f6ed7ddbc (retail-native-cdda-mke.kui) for Mortal Kombat Gold (Europe, T9701D V1.006); docs/evidence/cdda-mk-gold-europe-build. No other reader changed. Host verified; not run on a console.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-Europe-27DEC2026-0243-CST-9c5b7a5da889.zip: K-UI 486945561b22 with one new reader file, 174f6ed7ddbc (retail-native-cdda-mke.kui) for Mortal Kombat Gold (Europe, T9701D V1.006); docs/evidence/cdda-mk-gold-europe-build. No other reader changed. Host verified. Console 27 December 2026: the disc plays with music, no gap in 201 s.",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 9c5b7a5d with build ID 9c5b7a5da889 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

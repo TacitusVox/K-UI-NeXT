@@ -4,7 +4,7 @@
 27 December 2026 (UTC). The owner sent the European disc's files to finish the CD music work. The US discs: [their accepted build](../cdda-mk-gold-channels/README.md), [the study](../../cdda-mk-gold-study.md).
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console].
 
-**Built and checked on a PC; not run on a console.** Product `T9701D` V1.006, `1ST_READ.BIN` 6,327,873 bytes, CRC-32 `5E5E3C93`. The program is the owner's and is not in this repository.
+**Run on the console on 27 December and accepted: [it plays with music, no gap](#the-console-round-27-december-2026).** Product `T9701D` V1.006, `1ST_READ.BIN` 6,327,873 bytes, CRC-32 `5E5E3C93`. The program is the owner's and is not in this repository.
 
 ## It is US V1.006, moved a little
 
@@ -44,9 +44,23 @@ Reader `174f6ed7ddbc`: 378,948 bytes, payload 378,884, CRC-32 `29715CA2`, `KUI/a
   its fix replaced.
 - `check_gui_lines.py --commit 9c5b7a5da889` ([K-UI](results/kui.txt)).
 
+## The console round, 27 December 2026
+
+The owner: "Europe MK Gold works". K-UI `9c5b7a5da889`, reader `174f6ed7ddbc`, module CRC-32 `29715CA2`, by `launch-timing.txt`; the
+[report](console-2026-12-27/STREAM-slot-079-mk-gold-europe.txt) [console]:
+
+| | |
+|---|---:|
+| Music | 201.2 s, 25 plays |
+| Times the music buffer ran dry | 0 |
+| Channels taken, keys dropped | 0, 0 |
+| Blocks read again | 30 (0.15 a second) |
+| Card streams with a spare timer / without | 132 / 0 |
+| From the launch to the reader's start | 13.2 s, 9.9 s of it K-UI reading and checking the 6.3 MB program |
+
 ## Not done
 
-- No console run, and no second reader of the change: the values were found by laying the program beside the accepted one.
+- No second reader of the change: the values were found by laying the program beside the accepted one.
 - What the US discs leave open is open here: the game's sound library closes all 64 channels around movies, so a short break in the music there can remain.
 - Picture mode: the game's own; no 50 or 60 Hz row was made or looked for.
 
