@@ -3,7 +3,7 @@
 27 December 2026 (UTC). The owner: "Guilty Gear X worked. If you could build the fix for the Demo too that'd be cool". The full game: [its accepted build](../cdda-ggx-clock-build/README.md).
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console].
 
-**Built and checked on a PC; not run on a console.** Product `6107937` V1.001, `1ST_READ.BIN` 1,419,392 bytes, CRC-32 `3D6E0E02`.
+**Run on 27 December and stopped after the second bootstrap: the reader refused the start-up tune, which ends right at its place. [The fix](../cdda-ggs-guard-build/README.md) replaces this build.** Product `6107937` V1.001, `1ST_READ.BIN` 1,419,392 bytes, CRC-32 `3D6E0E02`.
 
 ## What is the same and what is not
 

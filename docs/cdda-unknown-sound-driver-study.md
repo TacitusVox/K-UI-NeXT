@@ -8,7 +8,7 @@ it wrong (section 3, corrected). **The game sets the console's timer 0 back to i
 What it is: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026). **The fix, two more values, works:**
 reader `264290f1b7ce` with K-UI `c720c8237f47` ([record](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)). "Guilty Gear X worked" [console, owner's word and report].
 
-**The sample disc is built** and not run yet: reader `c7ca9d80b2e7` with K-UI `a23c432a6c46` ([record](evidence/cdda-ggs-build/README.md)). Section 6 is the plan from before.
+**The sample disc:** its first build stopped at the start on the console. Its fix, reader `ed9fb52cc180` with K-UI `486945561b22`, is built and not run yet ([record](evidence/cdda-ggs-guard-build/README.md)). For any later place: **a file may not touch the 32 bytes under the reader either.** Section 6 is the plan from before.
 
 Written 24 December 2026 (CST). Cause 11 of [what is left](cdda-what-is-left.md). Paper work: nothing was built for
 delivery, no source changed, and nothing ran on a console.
