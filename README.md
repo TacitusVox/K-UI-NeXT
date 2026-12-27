@@ -316,8 +316,10 @@ Launch uses saved options for the selected image. Press **Y Options** to change
 **Background loading** and optional **CD music**; **Advanced** contains boot
 encoding, background speed, image information and developer tests. Options save
 per image, so Original and 2048 copies can keep separate choices. Windows CE
-requires the background SCI reader. New CD music choices default to Off; turn
-it Off to use the ordinary CE loader when an image has no admitted music profile.
+requires the background SCI reader. CD music starts On for the discs it is known
+to play on and Off for all others; a choice you have saved is kept. Virtual VMUs
+work only in the games tested with them; every other game uses your real VMU
+([both lists](docs/game-defaults.md)).
 See the [2.0 launch guide](docs/release-v2.0.md#launch-games).
 
 The native reader stays below the IP image, clearing startup-stack collisions

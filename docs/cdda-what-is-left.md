@@ -52,6 +52,10 @@ were in [the US survey of 10 November](evidence/us-cd-audio-survey-2026-11-10.js
 With them it is 187. The first two are [console-run and accepted](evidence/cdda-us-twins-build/README.md#the-console-round-27-december-2026) on 27 December (reader `81bc89e6b7a3`, K-UI `1b6339077629`), and so is Speed Devils Online (US). So 167 of the 187 are done. Three more US discs with one or two CD tracks were missed too: NBA Showtime
 (T-9706N), Omikron (T36807N) and Soldier of Fortune (T40212N). A disc in neither list, or a second version of a listed product, would not show in this comparison.
 
+**The last sweep** (27 December 2026): the 426 discs are about 285 games, the rest are other regions and versions. With four or more CD tracks nothing else is
+missing. 74 discs with one to three tracks hold more than 100 s and were not studied for CD music; 21 of them could be launched on 19 December
+([the sweep and its list](evidence/cdda-default-on/README.md#the-last-sweep)). The discs that play now start with CD music On ([both defaults](game-defaults.md)).
+
 Sources: the study pages linked in the rows, [the per-game triage](cdda-per-game-triage.md) and its
 [table](evidence/cdda-per-game-triage/outputs/triage.tsv), [accepted-progress.md](accepted-progress.md) and
 [shelved.md](shelved.md). Discs are counted by version: 183 have four or more CD audio tracks. In 14 of those the
