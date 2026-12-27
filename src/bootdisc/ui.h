@@ -14,8 +14,10 @@
 #define KUI_B5_FILES 4u
 
 enum kui_b5_page { KUI_B5_HOME, KUI_B5_DIAGNOSTICS, KUI_B5_DISC, KUI_B5_LOG, KUI_B5_HELP,
-    KUI_B5_FAULT, KUI_B5_CONFIRM, KUI_B5_REHEARSAL, KUI_B5_PAGES };
-#define KUI_B5_REHEARSAL_ROWS 7u
+    KUI_B5_FAULT, KUI_B5_CONFIRM, KUI_B5_REHEARSAL,
+    KUI_B5_FOLDER,              /* tools program: the card's K-UI folder against the disc's */
+    KUI_B5_PAGES };
+#define KUI_B5_REHEARSAL_ROWS 8u
 enum kui_b5_button { KUI_B5_UP = 1u, KUI_B5_DOWN = 2u, KUI_B5_LEFT = 4u, KUI_B5_RIGHT = 8u,
     KUI_B5_A = 16u, KUI_B5_B = 32u, KUI_B5_X = 64u, KUI_B5_Y = 128u, KUI_B5_START = 256u };
 enum kui_b5_action { KUI_B5_NONE,
@@ -31,7 +33,15 @@ enum kui_b5_action { KUI_B5_NONE,
     KUI_B5_DRILL,               /* four loads with one planted fault each; nothing is started */
     KUI_B5_PULL,                /* one load without a start, for pulling the card */
     KUI_B5_HAND_LOG,            /* hand the log to the tools program, which saves it */
+    /* K-UI on this disc (2.9), disc program. */
+    KUI_B5_OPEN_DISC,           /* the page was opened: read the disc's list */
+    KUI_B5_LEAVE_DISC,          /* it was left: the drive can stop */
+    KUI_B5_START_DISC, KUI_B5_DISC_PUT, KUI_B5_DISC_COMPARE, KUI_B5_DISC_CHECK,
+    /* The same in the tools program. */
+    KUI_B5_FOLDER_COMPARE, KUI_B5_FOLDER_INSTALL, KUI_B5_FOLDER_SPOIL, KUI_B5_FOLDER_LEAVE,
     KUI_B5_STOP };
+/* What the tools program offers after a compare: enum kui_folder_offer. */
+enum kui_b5_offer { KUI_B5_OFFER_NONE, KUI_B5_OFFER_PUT, KUI_B5_OFFER_REPAIR, KUI_B5_OFFER_REPLACE };
 
 struct kui_b5_ui {
     enum kui_b5_page page, return_page;
@@ -45,6 +55,11 @@ struct kui_b5_ui {
     bool rehearsal;
     bool old_exec;      /* hand over with the library's routine, as today's disc */
     bool old_clear;     /* clear sound and video memory at the hand-over, as today's disc */
+    bool pack_file;     /* the K-UI folder is the test file on the card, not the disc's */
+    bool test_target;   /* tools: it goes into KUITEST, not KUI */
+    bool compared;      /* tools: the folder page shows a result */
+    uint8_t offer;      /* tools: enum kui_b5_offer */
+    uint8_t asks;       /* how often the confirm page still asks */
 };
 
 struct kui_b5_file_fault {
@@ -59,6 +74,25 @@ struct kui_b5_fault_view {
     unsigned files;
     struct kui_b5_file_fault file[KUI_B5_FILES];
     const char *reason; /* halted: the port's own words */
+    const char *disc;   /* the program was to come from the disc; what the disc said, or "" */
+};
+/* The page "K-UI on this disc". */
+struct kui_b5_disc_view {
+    enum { KUI_B5_DISC_READING, KUI_B5_DISC_NONE, KUI_B5_DISC_READY } state;
+    const char *problem;        /* NONE: why */
+    const char *build, *made;   /* READY */
+    unsigned files, kib;
+    const char *card;           /* the card's K-UI build, or what is with the card */
+};
+/* The tools program's folder page. */
+struct kui_b5_folder_view {
+    const char *disc_build, *disc_made, *card_build;    /* "" when not known or none */
+    unsigned files, same, missing, damaged, other, replaced;
+    const char *problem;        /* the last job did not finish: why; NULL */
+    bool done;                  /* the last job put files in place */
+    /* While a job runs. */
+    const char *step, *path;
+    unsigned index, count;
 };
 struct kui_b5_view {
     bool busy, stopping, worker_available, from_card;
@@ -66,12 +100,15 @@ struct kui_b5_view {
     unsigned log_rows, log_lines;
     const char *rows[KUI_B5_LOG_ROWS];
     const struct kui_b5_fault_view *fault;
+    const struct kui_b5_disc_view *disc;
+    const struct kui_b5_folder_view *folder;
 };
 /* The screen while a program is read from a card: the picture, and one
  * panel above its title. */
 struct kui_b5_load_view {
     const char *what, *path;    /* "K-UI", "0:/KUI/runtime.kui" */
     unsigned transport;
+    bool from_disc;
     uint32_t done, total;       /* bytes of this file */
     const char *note;           /* an extra line in the place of the hints; may be NULL */
 };
@@ -83,6 +120,9 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
 /* Open the fault page. */
 void kui_b5_fault(struct kui_b5_ui *ui, bool can_retry);
 unsigned kui_b5_rows(const struct kui_b5_ui *ui, enum kui_b5_page page, bool from_card);
+
+/* The folder page's rows: what each does, and its words. */
+enum kui_b5_action kui_b5_folder_row(const struct kui_b5_ui *ui, unsigned row, const char **label);
 
 /* The log's last lines, `*scroll` lines back from the newest, broken at
  * words so that each fits `width` pixels. Returns how many rows were filled,

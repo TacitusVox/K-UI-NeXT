@@ -118,14 +118,16 @@ static void buttons(void) {
     kui_b5_init(&ui, false);
     assert(ui.page == KUI_B5_HOME && ui.transport == KUI_STORAGE_AUTO);
     /* The disc's six rows, in order, and round again. */
-    static const enum kui_b5_action home[6] = {KUI_B5_START_KUI, KUI_B5_START_SPARE, KUI_B5_NONE,
+    static const enum kui_b5_action home[6] = {KUI_B5_START_KUI, KUI_B5_START_SPARE, KUI_B5_OPEN_DISC,
         KUI_B5_START_TOOLS, KUI_B5_NONE, KUI_B5_NONE};
     static const enum kui_b5_page opens[6] = {KUI_B5_HOME, KUI_B5_HOME, KUI_B5_DISC, KUI_B5_HOME,
         KUI_B5_DIAGNOSTICS, KUI_B5_HELP};
     for(unsigned row = 0; row < 6; row++) {
         assert(ui.selected[KUI_B5_HOME] == row);
         assert(press(&ui, KUI_B5_A) == home[row] && ui.page == opens[row]);
-        if(ui.page != KUI_B5_HOME) { assert(press(&ui, KUI_B5_B) == KUI_B5_NONE && ui.page == KUI_B5_HOME); }
+        if(ui.page != KUI_B5_HOME) {
+            assert(press(&ui, KUI_B5_B) == (row == 2 ? KUI_B5_LEAVE_DISC : KUI_B5_NONE) && ui.page == KUI_B5_HOME);
+        }
         assert(press(&ui, KUI_B5_DOWN) == KUI_B5_NONE);
     }
     assert(ui.selected[KUI_B5_HOME] == 0 && press(&ui, KUI_B5_UP) == KUI_B5_NONE && ui.selected[KUI_B5_HOME] == 5);
@@ -151,8 +153,11 @@ static void buttons(void) {
         ui.page == KUI_B5_DIAGNOSTICS);
     /* A start that failed: Try again, or the menu. */
     kui_b5_fault(&ui, true);
-    assert(ui.page == KUI_B5_FAULT && kui_b5_rows(&ui, KUI_B5_FAULT, false) == 2);
+    assert(ui.page == KUI_B5_FAULT && kui_b5_rows(&ui, KUI_B5_FAULT, false) == 3);
     assert(press(&ui, KUI_B5_A) == KUI_B5_RETRY);
+    ui.pack_file = true;
+    assert(press(&ui, KUI_B5_DOWN) == KUI_B5_NONE && press(&ui, KUI_B5_A) == KUI_B5_START_DISC && !ui.pack_file &&
+        ui.page == KUI_B5_FAULT);
     assert(press(&ui, KUI_B5_DOWN) == KUI_B5_NONE && press(&ui, KUI_B5_A) == KUI_B5_NONE && ui.page == KUI_B5_HOME);
     kui_b5_fault(&ui, false);
     assert(kui_b5_rows(&ui, KUI_B5_FAULT, false) == 1 && press(&ui, KUI_B5_X | KUI_B5_START) == KUI_B5_NONE);
@@ -174,6 +179,34 @@ static void buttons(void) {
         assert(press(&ui, KUI_B5_A) == KUI_B5_NONE && ui.page == KUI_B5_CONFIRM);
         assert(press(&ui, KUI_B5_A) == (enum kui_b5_action)(KUI_B5_WRITE_TEST + row - 2) && ui.page == KUI_B5_HOME);
     }
+    /* The folder page: what a compare found decides the first row, nothing is
+     * written without a port and a second A, Replace asks twice, and another
+     * port forgets what was found. */
+    const char *label;
+    ui.page = KUI_B5_FOLDER; ui.transport = KUI_STORAGE_AUTO; ui.selected[KUI_B5_FOLDER] = 0;
+    assert(kui_b5_rows(&ui, KUI_B5_FOLDER, false) == 3 && press(&ui, KUI_B5_A) == KUI_B5_NONE);
+    ui.transport = KUI_STORAGE_SCI;
+    assert(press(&ui, KUI_B5_A) == KUI_B5_FOLDER_COMPARE);
+    for(unsigned offer = KUI_B5_OFFER_PUT; offer <= KUI_B5_OFFER_REPLACE; offer++) {
+        ui.offer = (uint8_t)offer; ui.compared = true;
+        assert(kui_b5_rows(&ui, KUI_B5_FOLDER, false) == 4 && press(&ui, KUI_B5_A) == KUI_B5_NONE && ui.page == KUI_B5_CONFIRM);
+        assert(press(&ui, KUI_B5_B) == KUI_B5_NONE && ui.page == KUI_B5_FOLDER && press(&ui, KUI_B5_A) == KUI_B5_NONE);
+        if(offer == KUI_B5_OFFER_REPLACE) assert(press(&ui, KUI_B5_A) == KUI_B5_NONE && ui.page == KUI_B5_CONFIRM);
+        assert(press(&ui, KUI_B5_A) == KUI_B5_FOLDER_INSTALL && ui.page == KUI_B5_FOLDER);
+        static const enum kui_b5_action rest[4] = {KUI_B5_FOLDER_INSTALL, KUI_B5_FOLDER_COMPARE, KUI_B5_START_KUI, KUI_B5_FOLDER_LEAVE};
+        for(unsigned row = 0; row < 4; row++) assert(kui_b5_folder_row(&ui, row, &label) == rest[row] && label[0]);
+    }
+    assert(press(&ui, KUI_B5_LEFT) == KUI_B5_NONE && !ui.offer && !ui.compared && ui.transport == KUI_STORAGE_SCIF);
+    /* Spoil is offered for the test folder only, and only when it is whole. */
+    ui.compared = true;
+    assert(kui_b5_rows(&ui, KUI_B5_FOLDER, false) == 3);
+    ui.test_target = true;
+    assert(kui_b5_rows(&ui, KUI_B5_FOLDER, false) == 4 && kui_b5_folder_row(&ui, 1, &label) == KUI_B5_FOLDER_SPOIL);
+    ui.offer = KUI_B5_OFFER_REPAIR;
+    for(unsigned row = 0; row < 4; row++) assert(kui_b5_folder_row(&ui, row, &label) != KUI_B5_FOLDER_SPOIL);
+    ui.offer = 0; ui.test_target = ui.compared = false;
+    assert(press(&ui, KUI_B5_B) == KUI_B5_FOLDER_LEAVE && ui.page == KUI_B5_HOME);
+    ui.transport = KUI_STORAGE_SCI;
     /* While a job runs: B stops it, Y shows the log, nothing else acts. */
     ui.selected[KUI_B5_HOME] = 2;
     assert(kui_b5_input(&ui, KUI_B5_A | KUI_B5_X | KUI_B5_LEFT | KUI_B5_DOWN, true, true, false) == KUI_B5_NONE);
@@ -204,7 +237,29 @@ int main(int argc, char **argv) {
         snprintf(name, sizeof(name), "disc-menu-%u", row + 1);
         page(&ui, &view, name);
     }
-    ui.page = KUI_B5_DISC; page(&ui, &view, "disc-kui-on-this-disc");
+    static const enum kui_b5_action disc_actions[4] = {KUI_B5_START_DISC, KUI_B5_DISC_PUT, KUI_B5_DISC_COMPARE, KUI_B5_DISC_CHECK};
+    struct kui_b5_disc_view disc = {.state = KUI_B5_DISC_READING};
+    view.disc = &disc;
+    view.status = "";
+    ui.page = KUI_B5_DISC; page(&ui, &view, "disc-folder-reading");
+    disc = (struct kui_b5_disc_view){.state = KUI_B5_DISC_READY, .build = "0123456789ab", .made = "27 Dec 2026 01:02 CST",
+        .files = 138, .kib = 35328, .card = "K-UI ba9876543210 (SCI2)"};
+    for(unsigned row = 0; row < 4; row++) {
+        assert(ui.selected[KUI_B5_DISC] == row);
+        snprintf(name, sizeof(name), "disc-folder-%u", row + 1);
+        page(&ui, &view, name);
+        assert(press(&ui, KUI_B5_A) == disc_actions[row] && ui.page == KUI_B5_DISC);
+        (void)press(&ui, KUI_B5_DOWN);
+    }
+    disc.card = "partition table damaged (SCI2)";
+    disc.state = KUI_B5_DISC_NONE; disc.problem = "no K-UI folder"; page(&ui, &view, "disc-folder-none");
+    disc.problem = "no disc in the drive"; disc.card = "none answered"; page(&ui, &view, "disc-folder-no-disc");
+    ui.pack_file = true;
+    disc.problem = "KUI/disc-pack.bin is not on the card"; page(&ui, &view, "disc-folder-no-file");
+    disc.state = KUI_B5_DISC_READY; disc.files = 9; disc.kib = 9500; page(&ui, &view, "disc-folder-file");
+    assert(press(&ui, KUI_B5_B) == KUI_B5_LEAVE_DISC && ui.page == KUI_B5_REHEARSAL);
+    ui.pack_file = false;
+    view.status = "B opened the menu. Start K-UI reads the card.";
     ui.page = KUI_B5_HELP; page(&ui, &view, "disc-help");
     ui.page = KUI_B5_DIAGNOSTICS; ui.transport = KUI_STORAGE_SCI;
     view.status = "Check the card reads the port chosen here.";
@@ -221,13 +276,16 @@ int main(int argc, char **argv) {
     page(&ui, &view, "disc-diagnostics-3");
     assert(kui_b5_input(&ui, KUI_B5_A, false, false, true) == KUI_B5_NONE && ui.page == KUI_B5_REHEARSAL);
     static const enum kui_b5_action rehearsal_actions[KUI_B5_REHEARSAL_ROWS] = {KUI_B5_REHEARSE_START,
-        KUI_B5_REHEARSE_TAKEOVER, KUI_B5_NONE, KUI_B5_NONE, KUI_B5_DRILL, KUI_B5_PULL, KUI_B5_HAND_LOG};
+        KUI_B5_REHEARSE_TAKEOVER, KUI_B5_NONE, KUI_B5_NONE, KUI_B5_DRILL, KUI_B5_PULL,
+        KUI_B5_OPEN_DISC, KUI_B5_HAND_LOG};
     for(unsigned row = 0; row < KUI_B5_REHEARSAL_ROWS; row++) {
         assert(ui.selected[KUI_B5_REHEARSAL] == row);
         snprintf(name, sizeof(name), "disc-rehearsal-%u", row + 1);
         page(&ui, &view, name);
         bool exec = ui.old_exec, clear = ui.old_clear;
-        assert(kui_b5_input(&ui, KUI_B5_A, false, false, true) == rehearsal_actions[row] && ui.page == KUI_B5_REHEARSAL);
+        assert(kui_b5_input(&ui, KUI_B5_A, false, false, true) == rehearsal_actions[row] &&
+            ui.page == (row == 6 ? KUI_B5_DISC : KUI_B5_REHEARSAL));
+        if(row == 6) { assert(ui.pack_file && press(&ui, KUI_B5_B) == KUI_B5_LEAVE_DISC && ui.page == KUI_B5_REHEARSAL); }
         /* Only rows three and four change a switch, and only their own. */
         assert(ui.old_exec == (row == 2 ? !exec : exec) && ui.old_clear == (row == 3 ? !clear : clear));
         if(row == 3) page(&ui, &view, "disc-rehearsal-as-today");
@@ -235,7 +293,7 @@ int main(int argc, char **argv) {
     }
     assert(ui.old_exec && ui.old_clear && ui.selected[KUI_B5_REHEARSAL] == 0);
     assert(kui_b5_input(&ui, KUI_B5_B, false, false, true) == KUI_B5_NONE && ui.page == KUI_B5_DIAGNOSTICS);
-    ui.rehearsal = ui.old_exec = ui.old_clear = false;
+    ui.rehearsal = ui.old_exec = ui.old_clear = ui.pack_file = false;
     view.from_card = false;
     char rows[KUI_B5_LOG_ROWS][KUI_B5_ROW_BYTES];
     ui.page = KUI_B5_LOG;
@@ -265,6 +323,11 @@ int main(int argc, char **argv) {
         snprintf(name, sizeof(name), "disc-fault-%s", card_names[i]);
         page(&ui, &view, name);
     }
+    fault.fault = KUI_BOOT_FAULT_DISC; fault.disc = "the drive did not get ready";
+    page(&ui, &view, "disc-fault-disc");
+    fault.fault = KUI_BOOT_FAULT_CHECKSUM; fault.disc = "";
+    page(&ui, &view, "disc-fault-disc-file");
+    fault.disc = NULL;
     fault.fault = KUI_BOOT_FAULT_HALTED;
     fault.reason = "SCI2: the port did not return to rest after a read";
     kui_b5_fault(&ui, false);
@@ -303,6 +366,11 @@ int main(int argc, char **argv) {
     kui_b5_draw_load(frame, &load);
     inside(picture, 16, 80);
     save("disc-start-spare");
+    load = (struct kui_b5_load_view){.what = "K-UI", .path = "0:/KUI/runtime.kui", .transport = KUI_STORAGE_SCI,
+        .from_disc = true, .done = 2000000, .total = 4115360};
+    kui_b5_draw_load(frame, &load);
+    inside(picture, 16, 80);
+    save("disc-start-from-disc");
 
     /* The tools program. */
     kui_b5_init(&ui, true);
@@ -318,6 +386,41 @@ int main(int argc, char **argv) {
     page(&ui, &view, "tools-confirm");
     ui.page = KUI_B5_HOME; view.busy = true; view.status = "Saving the log...";
     page(&ui, &view, "tools-working");
+    /* The folder page. */
+    struct kui_b5_folder_view card = {.disc_build = "", .disc_made = "", .card_build = "", .step = "Reading the disc..."};
+    view.folder = &card;
+    view.status = "";
+    ui.page = KUI_B5_FOLDER;
+    page(&ui, &view, "tools-folder-reading");
+    card = (struct kui_b5_folder_view){.disc_build = "0123456789ab", .disc_made = "27 Dec 2026 01:02 CST", .card_build = "",
+        .files = 138, .step = "Reading back and checking", .path = "apps/games/retail-native-cdda-new-mk-gold-south-park-rally.kui",
+        .index = 70, .count = 138};
+    page(&ui, &view, "tools-folder-working");
+    view.busy = false;
+    page(&ui, &view, "tools-folder-start");
+    ui.transport = KUI_STORAGE_AUTO; page(&ui, &view, "tools-folder-no-port");
+    ui.transport = KUI_STORAGE_SCI;
+    ui.compared = true;
+    card.missing = 138; ui.offer = KUI_B5_OFFER_PUT; page(&ui, &view, "tools-folder-put");
+    card.missing = 3; card.damaged = 2; card.other = 4; card.same = 129; card.card_build = "0123456789ab";
+    ui.offer = KUI_B5_OFFER_REPAIR; page(&ui, &view, "tools-folder-repair");
+    card.card_build = "ba9876543210"; ui.offer = KUI_B5_OFFER_REPLACE; page(&ui, &view, "tools-folder-replace");
+    card.card_build = ""; page(&ui, &view, "tools-folder-replace-damaged");
+    for(unsigned offer = KUI_B5_OFFER_PUT; offer <= KUI_B5_OFFER_REPLACE; offer++) {
+        ui.offer = (uint8_t)offer; ui.asks = 1; ui.page = KUI_B5_CONFIRM; ui.confirm = KUI_B5_FOLDER_INSTALL;
+        snprintf(name, sizeof(name), "tools-folder-confirm-%u", offer);
+        page(&ui, &view, name);
+    }
+    ui.asks = 2; page(&ui, &view, "tools-folder-confirm-first");
+    ui.page = KUI_B5_FOLDER; ui.offer = KUI_B5_OFFER_NONE;
+    card = (struct kui_b5_folder_view){.disc_build = "0123456789ab", .disc_made = "27 Dec 2026 01:02 CST",
+        .card_build = "0123456789ab", .files = 138, .same = 138, .replaced = 1, .done = true};
+    page(&ui, &view, "tools-folder-done");
+    card.replaced = 0; card.other = 4; card.same = 134; page(&ui, &view, "tools-folder-others");
+    ui.test_target = true; card.other = 0; card.same = card.files = 9; card.done = false;
+    page(&ui, &view, "tools-folder-test");
+    ui.compared = false;
+    card.problem = "a folder on the card is damaged: have a computer check the card"; page(&ui, &view, "tools-folder-problem");
     printf("PASS pages: %u pictures in %s, nothing drawn outside the safe area\n", pictures, folder);
     return 0;
 }

@@ -24,6 +24,7 @@ enum kui_boot_fault {
     KUI_BOOT_FAULT_MEMORY,
     KUI_BOOT_FAULT_ADDRESS,     /* loaded where it cannot be handed over from */
     KUI_BOOT_FAULT_HALTED,      /* port, drive or a writing session: power off */
+    KUI_BOOT_FAULT_DISC,        /* the disc in the drive did not give the program */
     KUI_BOOT_FAULT_COUNT
 };
 #endif

@@ -48,7 +48,7 @@ static void test_log(const char *format, ...) {
 static bool cancelled(void) { return cancel_after && progress_calls >= cancel_after; }
 static void progress(unsigned transport, const char *path, uint32_t done, uint32_t total) {
     (void)transport;
-    assert(path && done <= total && done > last_done % total);
+    assert(path && done <= total && (done > last_done % total || done <= KUI_BOOT5_PIECE));   /* the second copy begins again */
     progress_calls++;
     last_done = done;
     last_total = total;
@@ -248,6 +248,141 @@ static void search_rules(void) {
     }
     assert(one > 5000 && none > 5000 && many > 2000);
     printf("PASS record search in pieces against one walk: %u with one record, %u with none, %u with more\n", one, none, many);
+}
+
+/* ---- a program out of a K-UI folder (2.9): a file on the card, or the disc ---- */
+#define PACK "0:/KUI/disc-pack.bin"
+static uint8_t *disc_copy[2];
+static uint32_t disc_bytes, disc_bad[2];    /* a sector that cannot be read; 0: none */
+static bool read_disc(void *ctx, unsigned copy, uint32_t sector, unsigned sectors, void *out) {
+    assert(!ctx && copy < 2 && (sector + sectors) * KUI_PACK_SECTOR <= disc_bytes && sectors <= KUI_PACK_RUN);
+    if(disc_bad[copy] && disc_bad[copy] >= sector && disc_bad[copy] < sector + sectors) return false;
+    memcpy(out, disc_copy[copy] + sector * KUI_PACK_SECTOR, sectors * KUI_PACK_SECTOR);
+    return true;
+}
+/* tools.kui and runtime.kui, each from a sector border, as tools/pack_boot_disc.py lays them. */
+static uint8_t *pack_of(const uint8_t *tools, uint32_t tools_bytes, const uint8_t *kui, uint32_t kui_bytes, uint32_t *bytes) {
+    const uint32_t first = KUI_PACK_SECTOR, second = first + (tools_bytes + 2047u) / 2048u * 2048u;
+    *bytes = second + (kui_bytes + 2047u) / 2048u * 2048u;
+    uint8_t *pack = calloc(1, *bytes);
+    assert(pack);
+    memcpy(pack, "KUIPACK1", 8);
+    put32(pack + 8, 1); put32(pack + 12, 128 + 2 * 92); put32(pack + 16, *bytes); put32(pack + 20, 2);
+    memcpy(pack + 28, "0123456789ab", 12);
+    memcpy(pack + 40, "27 Dec 2026 01:02 CST", 21);
+    strcpy((char *)pack + 128, "tools.kui");
+    put32(pack + 208, first); put32(pack + 212, tools_bytes); put32(pack + 216, kui_crc32(0, tools, tools_bytes));
+    strcpy((char *)pack + 220, "runtime.kui");
+    put32(pack + 300, second); put32(pack + 304, kui_bytes); put32(pack + 308, kui_crc32(0, kui, kui_bytes));
+    memcpy(pack + first, tools, tools_bytes);
+    memcpy(pack + second, kui, kui_bytes);
+    put32(pack + 24, kui_crc32(0, pack + 128, 184));
+    put32(pack + 124, kui_crc32(0, pack, 124));
+    return pack;
+}
+/* The payload is the file's, but for the port record and, in a boot program, nothing else. */
+static void out_of_pack(const struct kui_boot_loaded *image, const uint8_t *file, uint32_t record, unsigned port) {
+    static const uint32_t blank[5] = KUI_STORAGE_BOOT_INITIALIZER;
+    const uint32_t bytes = image->header.payload_bytes;
+    assert(!((uintptr_t)image->payload & 31u) && !memcmp(image->payload, file + 64, record) &&
+        !memcmp(image->payload + record + 20, file + 64 + record + 20, bytes - record - 20));
+    assert(!memcmp(image->payload + record, blank, 20) == (port == KUI_STORAGE_AUTO));
+    assert(!strcmp(image->pack.build, "0123456789ab") && image->pack.files == 2 && !strcmp(image->pack.made, "27 Dec 2026 01:02 CST"));
+}
+static void folder_programs(void) {
+    static const uint32_t record = 70000;
+    static const struct kui_boot_hooks quiet = {test_log, cancelled, progress, NULL};
+    struct kui_boot_loaded image;
+    uint32_t kui_bytes, tools_bytes, bytes;
+    uint8_t *kui = package(300000, 400000, 1, &record, &kui_bytes), *tools = package(140000, 200000, 1, &record, &tools_bytes);
+    boot_program(tools, 1024, KUI_BOOT_ROLE_TOOLS, NULL);
+    uint8_t *pack = pack_of(tools, tools_bytes, kui, kui_bytes, &bytes);
+    store(PACK, pack, bytes);
+    store(RUNTIME, NULL, 0);
+    store("0:/KUI/tools.kui", NULL, 0);
+    writes_seen = 0;
+
+    /* The test file on the card. */
+    struct kui_boot_files files = {.path = {PACK}, .inside = {"runtime.kui"}};
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_NONE);
+    out_of_pack(&image, kui, record, KUI_STORAGE_SCI);
+    assert(image.role == KUI_BOOT_ROLE_KUI && !image.origin);
+    kui_boot_loaded_free(&image);
+    /* Card tools: the card's own first, then the one in the folder. */
+    files = (struct kui_boot_files){.path = {"0:/KUI/tools.kui", PACK}, .inside = {NULL, "tools.kui"},
+        .role = {KUI_BOOT_ROLE_TOOLS, KUI_BOOT_ROLE_TOOLS}};
+    told = 0;
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &hooks) == KUI_BOOT_FAULT_NONE && !strcmp(image.path, PACK));
+    out_of_pack(&image, tools, record, KUI_STORAGE_SCI);
+    assert(image.role == KUI_BOOT_ROLE_TOOLS && image.origin && told == 1);
+    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, KUI_BOOT_REQUEST_INSTALL, 0);
+    kui_boot_origin_pack(image.origin, KUI_BOOT_PACK_FILE, KUI_BOOT_TARGET_TEST);
+    assert(kui_boot_origin_valid((const uint32_t *)image.origin) && image.origin->pack == KUI_BOOT_PACK_FILE &&
+        image.origin->target == KUI_BOOT_TARGET_TEST && image.origin->request == KUI_BOOT_REQUEST_INSTALL);
+    kui_boot_loaded_free(&image);
+    /* Only the build: nothing is kept, and only the file's beginning is read. */
+    files = (struct kui_boot_files){.path = {PACK}, .inside = {"runtime.kui"}, .header_only = true};
+    reads = progress_calls = 0;
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_NONE);
+    assert(!image.allocation && !image.payload && !strcmp(image.header.build, "0123456789ab") && image.pack.files == 2 && !progress_calls);
+    /* A folder without the file, a damaged list, a damaged file, no folder at all. */
+    files = (struct kui_boot_files){.path = {PACK}, .inside = {"other.kui"}};
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_FILE_MISSING && !image.allocation);
+    files.inside[0] = "runtime.kui";
+    pack[130] ^= 1u;
+    store(PACK, pack, bytes);
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_NOT_KUI);
+    pack[130] ^= 1u;
+    pack[bytes - 3000u] ^= 1u;
+    store(PACK, pack, bytes);
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_CHECKSUM && !image.allocation);
+    pack[bytes - 3000u] ^= 1u;
+    store(PACK, kui, kui_bytes);
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_NOT_KUI);
+    store(PACK, NULL, 0);
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &files, &image, &quiet) == KUI_BOOT_FAULT_FILE_MISSING);
+    puts("PASS folder on the card: K-UI and Card tools out of it, only the build, a damaged list or file refused");
+
+    /* The disc: two copies; either may be bad anywhere, not both. */
+    struct kui_pack disc;
+    disc_bytes = bytes;
+    disc_copy[0] = pack;
+    disc_copy[1] = malloc(bytes);
+    assert(disc_copy[1]);
+    memcpy(disc_copy[1], pack, bytes);
+    assert(!kui_pack_open(&disc, read_disc, NULL, NULL, 2, bytes));
+    const uint32_t bad = bytes / KUI_PACK_SECTOR - 9u;
+    for(unsigned c = 0; c < 8; c++) {
+        /* bit 0: copy 1 unreadable there; bit 1: copy 1 one bit wrong; bit 2: copy 2 unreadable */
+        disc_bad[0] = c & 1u ? bad : 0;
+        disc_bad[1] = c & 4u ? bad : 0;
+        if(c & 2u) disc_copy[0][(bad - 20u) * KUI_PACK_SECTOR + 77u] ^= 1u;
+        unsigned port = c & 1u ? KUI_STORAGE_AUTO : KUI_STORAGE_SCIF;
+        last_done = 0;
+        enum kui_boot_fault fault = kui_boot_load_pack(&disc, "runtime.kui", KUI_BOOT_ROLE_KUI, port, &image, &quiet);
+        if((c & 4u) && (c & 3u)) assert(fault == KUI_BOOT_FAULT_READ && !image.allocation && !image.payload);
+        else {
+            assert(fault == KUI_BOOT_FAULT_NONE);
+            out_of_pack(&image, kui, record, port);
+            kui_boot_loaded_free(&image);
+        }
+        if(c & 2u) disc_copy[0][(bad - 20u) * KUI_PACK_SECTOR + 77u] ^= 1u;
+    }
+    disc_bad[0] = disc_bad[1] = 0;
+    assert(kui_boot_load_pack(&disc, "tools.kui", KUI_BOOT_ROLE_TOOLS, KUI_STORAGE_SCI, &image, &quiet) == KUI_BOOT_FAULT_NONE && image.origin);
+    kui_boot_loaded_free(&image);
+    assert(kui_boot_load_pack(&disc, "runtime.kui", KUI_BOOT_ROLE_TOOLS, KUI_STORAGE_SCI, &image, &quiet) == KUI_BOOT_FAULT_WRONG_ROLE && !image.allocation);
+    assert(kui_boot_load_pack(&disc, "tools.kui", KUI_BOOT_ROLE_KUI, KUI_STORAGE_SCI, &image, &quiet) == KUI_BOOT_FAULT_BOOT_PROGRAM);
+    progress_calls = 0;
+    cancel_after = 1;
+    assert(kui_boot_load_pack(&disc, "runtime.kui", KUI_BOOT_ROLE_KUI, KUI_STORAGE_SCI, &image, &quiet) == KUI_BOOT_FAULT_STOPPED && !image.allocation);
+    cancel_after = 0;
+    fail_alloc = 1;
+    assert(kui_boot_load_pack(&disc, "runtime.kui", KUI_BOOT_ROLE_KUI, KUI_STORAGE_SCI, &image, &quiet) == KUI_BOOT_FAULT_MEMORY);
+    fail_alloc = 0;
+    kui_pack_close(&disc);
+    free(disc_copy[1]); free(pack); free(tools); free(kui);
+    puts("PASS folder on the disc: either copy makes good for the other, both bad is refused, stop, no memory");
 }
 
 int main(int argc, char **argv) {
@@ -459,6 +594,8 @@ int main(int argc, char **argv) {
     store("0:/KUI/bootdisc.kui", NULL, 0);
     free(plain); free(disc_program); free(tools_program); free(twice);
     puts("PASS takeover file: absent costs nothing, a boot program is taken, anything else is passed by with one line");
+
+    folder_programs();
 
     /* A card without a file system this disc reads. */
     memset(disk, 0, 1u << 20);

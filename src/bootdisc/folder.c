@@ -28,7 +28,7 @@ static void place(const struct kui_folder *f, char out[PATH_BYTES], const char *
     snprintf(out, PATH_BYTES, "0:/%s%s%s/%s", f->target, *under ? "/" : "", under, path);
 }
 static void work_place(const struct kui_folder *f, char out[PATH_BYTES], const char *path) {
-    char under[16];
+    char under[24];
     snprintf(under, sizeof(under), f->work ? "from-disc-%u" : "from-disc", f->work + 1u);
     place(f, out, under, path);
 }
@@ -195,7 +195,7 @@ static const char *read_back(struct kui_folder *f, const struct kui_pack_entry *
 /* The old file, if there is one, out of the way, the new one into its
  * place. Two renames; nothing is copied and nothing deleted. */
 static const char *swap(struct kui_folder *f, const struct kui_pack_entry *entry) {
-    char from[PATH_BYTES], to[PATH_BYTES], aside[PATH_BYTES], under[16];
+    char from[PATH_BYTES], to[PATH_BYTES], aside[PATH_BYTES], under[24];
     FILINFO info;
     work_place(f, from, entry->path);
     place(f, to, "", entry->path);

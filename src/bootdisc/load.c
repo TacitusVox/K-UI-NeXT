@@ -20,7 +20,7 @@ const char *kui_boot_fault_name(enum kui_boot_fault fault) {
         "no FAT32, exFAT or ext4 file system", "file missing", "could not be read",
         "checksum wrong", "not a K-UI program", "too large", "no port record",
         "a boot program", "wrong kind of program", "not enough memory",
-        "loaded at an unsafe address", "storage halted",
+        "loaded at an unsafe address", "storage halted", "not on the disc",
     };
     return fault < KUI_BOOT_FAULT_COUNT ? names[fault] : "unknown";
 }

@@ -16,6 +16,11 @@
 #include "load.h"
 #include "origin.h"
 #include "rehearse.h"
+#include "disc_pack.h"
+#if KUI_BOOT5_TOOLS
+#include "folder.h"
+#include "ff.h"
+#endif
 #include "ui.h"
 #include "kui/core.h"
 #include <kos/mm.h>
@@ -173,7 +178,169 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
 }
 #endif
 
+/* ---- the disc in the drive (2.9) ---- */
+
+#define PACK_FILE "0:/KUI/disc-pack.bin"
+/* One thread at a time: main() in the disc program; in the tools program
+ * the worker while a job runs, main() between jobs. */
+static struct {
+    struct kui_disc_place place;
+    struct kui_pack pack;
+    bool used, open;        /* the drive was asked; the list is in memory */
+    unsigned card_port;     /* the port a card answered on when the page asked */
+} disc = {.card_port = KUI_STORAGE_AUTO};
+
+/* The list of the disc's K-UI folder, read once. NULL, or why not. */
+static const char *disc_open(kui_cancel_fn cancelled) {
+    if(disc.open) return NULL;
+    disc.used = true;
+    const char *problem = kui_boot_disc_ready(&disc.place, cancelled);
+    if(!problem) problem = kui_boot_disc_pack(&disc.place, &disc.pack);
+    if(problem) { kui_log("Disc: %s", problem); return problem; }
+    disc.open = true;
+    kui_log("Disc: K-UI %s of %s, %lu files, %lu bytes", disc.pack.info.build, disc.pack.info.made,
+        (unsigned long)disc.pack.info.files, (unsigned long)disc.pack.info.bytes);
+    return NULL;
+}
+static void disc_close(void) {
+    if(disc.open) kui_pack_close(&disc.pack);
+    if(disc.used && !kui_disc_reset_required()) (void)kui_disc_stop();
+    disc.used = disc.open = false;
+}
+
 #if KUI_BOOT5_TOOLS
+/* ---- the card's K-UI folder ---- */
+
+enum { JOB_COMPARE = 10, JOB_INSTALL, JOB_CHECK_DISC, JOB_SPOIL };
+#define FOLDER_BUFFER (128u * 1024u)
+#define FOLDER_WINDOW (1024u * 1024u)
+static struct kui_folder folder;
+static struct kui_b5_folder_view folder_view;
+static bool folder_from_file;       /* the pack is KUI/disc-pack.bin on the card */
+static FIL folder_file;
+static unsigned folder_ended;       /* the job that just ended, for the main loop */
+static char folder_said[80];        /* the line under the page */
+static volatile unsigned folder_steps;
+
+static void folder_progress(enum kui_folder_step step, unsigned index, unsigned count, const char *path) {
+    static const char *const names[] = {"Comparing. Nothing is written.", "Copying to the card",
+        "Reading back and checking", "Putting the files in place"};
+    folder_view.step = names[step];
+    folder_view.path = path;
+    folder_view.index = index;
+    folder_view.count = count;
+    folder_steps++;
+}
+static bool read_pack_file(void *ctx, unsigned copy, uint32_t sector, unsigned sectors, void *out) {
+    UINT got = 0;
+    return !copy && f_lseek(ctx, (FSIZE_t)sector * KUI_PACK_SECTOR) == FR_OK &&
+        f_read(ctx, out, sectors * KUI_PACK_SECTOR, &got) == FR_OK && got == sectors * KUI_PACK_SECTOR;
+}
+/* One job of the folder page, on the worker. Compare uses a session that
+ * only reads; the disc is opened before the card. */
+static void folder_job(unsigned job) {
+    static FATFS fs;
+    const bool writes = job == JOB_INSTALL || job == JOB_SPOIL, card = folder_from_file || job != JOB_CHECK_DISC;
+    bool connected = false, mounted = false, file = false;
+    const char *problem = NULL;
+    uint32_t bad_copies = 0;
+    folder_view.count = 0;
+    folder_view.step = folder_from_file ? "Reading the test file..." : "Reading the disc...";
+    folder_steps++;
+    if(!folder.buffer) folder.buffer = aligned_alloc(32u, FOLDER_BUFFER);
+    if(!folder.buffer) problem = "not enough memory";
+    folder.buffer_bytes = FOLDER_BUFFER;
+    if(!problem && job == JOB_CHECK_DISC && !folder_from_file) {
+        disc.used = true;
+        problem = kui_boot_disc_ready(&disc.place, kui_cancelled);
+        if(problem) kui_log("Disc: %s", problem);
+        else bad_copies = kui_boot_disc_copies(&disc.place, kui_log, kui_cancelled);
+    }
+    if(!problem && !folder_from_file) problem = disc_open(kui_cancelled);
+    if(!problem && card) {
+        kui_boot_config_read(!writes);
+        connected = kui_sd_connect();
+        kui_boot_config_read(false);
+        mounted = connected && kui_mount(&fs, kui_log);
+        problem = !connected ? "the card did not answer" : !mounted ? "the card could not be opened" : NULL;
+    }
+    if(!problem && folder_from_file) {
+        file = f_open(&folder_file, PACK_FILE, FA_READ) == FR_OK;
+        if(!file) problem = "KUI/disc-pack.bin is not on the card";
+        else if(!disc.open) {
+            uint64_t bytes = f_size(&folder_file);
+            problem = kui_pack_open(&disc.pack, read_pack_file, NULL, &folder_file, 1u,
+                bytes < KUI_PACK_MAX_BYTES ? (uint32_t)bytes : KUI_PACK_MAX_BYTES);
+            disc.open = !problem;
+        }
+    }
+    folder.pack = &disc.pack;
+    folder.log = kui_log;
+    folder.cancelled = kui_cancelled;
+    folder.progress = folder_progress;
+    uint32_t bad_files = 0;
+    if(!problem) {
+        folder_view.disc_build = disc.pack.info.build;
+        folder_view.disc_made = disc.pack.info.made;
+        folder_view.files = disc.pack.info.files;
+        if(job == JOB_INSTALL || job == JOB_CHECK_DISC) (void)kui_pack_window(&disc.pack, FOLDER_WINDOW);
+        uint64_t start = timer_us_gettime64(), bytes = 0;
+        if(job == JOB_COMPARE) problem = kui_folder_compare(&folder);
+        else if(job == JOB_INSTALL) problem = kui_folder_install(&folder);
+        else if(job == JOB_SPOIL) problem = kui_folder_spoil(&folder);
+        else {
+            bad_files = kui_folder_check_pack(&folder, &bytes);
+            if(bad_files == UINT32_MAX) problem = "Stopped";
+        }
+        uint64_t ms = (timer_us_gettime64() - start) / 1000u;
+        if(bytes && !problem) kui_log("K-UI folder: %lu bad, %" PRIu64 " KiB in %" PRIu64 " ms", (unsigned long)bad_files, bytes / 1024u, ms);
+        else kui_log("%s: %" PRIu64 " ms", job == JOB_COMPARE ? "Compare" : job == JOB_INSTALL ? "Put on the card" :
+            job == JOB_SPOIL ? "Spoil" : "Check", ms);
+    }
+    if(file && f_close(&folder_file) != FR_OK && !problem) problem = "the card could not be read";
+    if((mounted || connected) && f_mount(NULL, "0:", 0) != FR_OK && !problem) problem = "the card could not be read";
+    if(connected) kui_sd_disconnect();
+    if(kui_boot_storage_halted()) problem = "the card port did not end its work";
+    /* The next job reads the disc's list again: another disc may be in it. */
+    if(problem && disc.open) { kui_pack_close(&disc.pack); disc.open = false; }
+    if(job == JOB_CHECK_DISC) {
+        bool none = problem && !strcmp(problem, "no K-UI folder");
+        if(folder_from_file) snprintf(folder_said, sizeof(folder_said), "%s", problem ? problem : bad_files ?
+            "The test file is damaged." : "The test file is whole.");
+        else if(problem && !none) snprintf(folder_said, sizeof(folder_said), "Not finished: %.50s.", problem);
+        else if(kui_cancelled()) snprintf(folder_said, sizeof(folder_said), "Stopped.");
+        else snprintf(folder_said, sizeof(folder_said), "Program copies: %s. K-UI folder: %s.",
+            bad_copies == UINT32_MAX ? "no list of them" : bad_copies ? "DAMAGED" : "all good",
+            none ? "none on this disc" : bad_files ? "DAMAGED" : "all good");
+    } else snprintf(folder_said, sizeof(folder_said), "%s", problem ? "Not finished. Y shows the log." :
+        job == JOB_SPOIL ? "One file moved away, one changed. Now: Compare." : "");
+    kui_log("%s", folder_said[0] ? folder_said : "Done.");
+    folder_view.problem = job == JOB_CHECK_DISC ? NULL : problem;
+    folder_view.done = job == JOB_INSTALL && !problem;
+    folder_view.card_build = folder_view.done ? disc.pack.info.build : folder.card_build;
+    folder_view.same = folder.count[KUI_FOLDER_SAME];
+    folder_view.missing = folder.count[KUI_FOLDER_MISSING];
+    folder_view.damaged = folder.count[KUI_FOLDER_DAMAGED];
+    folder_view.other = folder.count[KUI_FOLDER_OTHER];
+    folder_view.replaced = job == JOB_INSTALL ? folder.replaced : 0;
+    folder_steps++;
+    /* A job that wrote leaves its log on the card; one that only reads does
+     * not write now either. */
+    if(writes && !kui_cancelled() && !kui_boot_storage_halted())
+        save_report("K-UI folder", problem ? problem : "complete", true);
+    folder_ended = job;
+}
+/* Main loop, once the job has ended. */
+static void folder_finish(unsigned job) {
+    bool shows = job == JOB_COMPARE || job == JOB_INSTALL;
+    if(job != JOB_CHECK_DISC) {
+        ui.compared = shows && !folder_view.problem;
+        ui.offer = job == JOB_COMPARE && !folder_view.problem ? (uint8_t)folder.offer : KUI_B5_OFFER_NONE;
+        ui.selected[KUI_B5_FOLDER] = 0;
+    }
+    snprintf(notice, sizeof(notice), "%s", folder_said);
+}
+
 static void *worker(void *unused) {
     (void)unused;
     for(;;) {
@@ -196,6 +363,7 @@ static void *worker(void *unused) {
                 }
             }
             if(action == 3) save_report("manual","see operation log",false);
+            if(action >= JOB_COMPARE) folder_job(action);
             if(action == 7) {
                 enum kui_bench_result result=kui_bench_start();
                 kui_ui_set_hz(KUI_OPT_UI_FULL);   /* the cap is for the measurement, not the report save */
@@ -256,6 +424,9 @@ static void paint_end(bool wait) {
 
 static const struct kui_b5_fault_view *fault_shown;
 static struct kui_b5_fault_view fault_view;
+#if !KUI_BOOT5_TOOLS
+static struct kui_b5_disc_view disc_view;
+#endif
 static char fault_reason[96];
 static bool menu_drawn;
 
@@ -263,7 +434,8 @@ static bool same_ui(const struct kui_b5_ui *a, const struct kui_b5_ui *b) {
     return a->page == b->page && a->return_page == b->return_page && a->confirm == b->confirm &&
         !memcmp(a->selected, b->selected, sizeof(a->selected)) && a->transport == b->transport &&
         a->scroll == b->scroll && a->can_retry == b->can_retry && a->old_exec == b->old_exec &&
-        a->old_clear == b->old_clear && a->rehearsal == b->rehearsal;
+        a->old_clear == b->old_clear && a->rehearsal == b->rehearsal && a->pack_file == b->pack_file &&
+        a->test_target == b->test_target && a->compared == b->compared && a->offer == b->offer && a->asks == b->asks;
 }
 /* The frame on show is kept until something on it changes. */
 static void draw_menu(void) {
@@ -275,6 +447,15 @@ static void draw_menu(void) {
     memset(rows, 0, sizeof(rows));
     struct kui_b5_view view = {.build = KUI_BUILD_ID, .worker_available = worker_available,
         .from_card = kui_storage_boot_from_card(), .fault = fault_shown};
+#if KUI_BOOT5_TOOLS
+    static unsigned last_steps;
+    unsigned steps = folder_steps;
+    if(ui.page == KUI_B5_FOLDER && steps != last_steps) menu_drawn = false;
+    last_steps = steps;
+    view.folder = &folder_view;
+#else
+    view.disc = &disc_view;
+#endif
     mutex_lock(&lock);
     if(ui.page == KUI_B5_LOG)
         view.log_rows = kui_b5_log_window(log_line, NULL, line_count, &ui.scroll, KUI_B5_LOG_WIDTH, rows);
@@ -376,7 +557,12 @@ static struct {
     unsigned stop;          /* the button that stopped it: CONT_B, CONT_X or CONT_Y */
     unsigned transport;
     char note[96];
+    bool from_disc;         /* the file being read comes from the disc */
 } load;
+/* Where the next start() takes its program from (2.9), and what the tools
+ * program is asked to do. Try again keeps both. */
+static enum { FROM_CARD, FROM_DISC, FROM_FILE } start_source;
+static enum kui_boot_request start_request = KUI_BOOT_REQUEST_TOOLS_MENU;
 /* Who started this program (2.3), and the takeover (2.8): a newer boot
  * program on the card is looked for once, in the first card session of an
  * automatic start, and never by a program that was itself taken over to. */
@@ -386,7 +572,6 @@ static const char *takeover_path = "0:/KUI/bootdisc.kui";
 static enum kui_boot_request takeover_request = KUI_BOOT_REQUEST_NONE;
 /* Set from the rehearsal page only (2.10). */
 static bool rehearse_no_start;  /* read and check, then stop before the hand-over */
-static bool rehearse_save_log;  /* the tools program is asked to save the log it is handed */
 extern bool kui_boot5_library_shutdown;
 
 /* The log, handed to the next boot program in memory: this program may not
@@ -441,7 +626,7 @@ static const char *load_what(bool sentence) {
 }
 static void load_screen(const char *path, unsigned transport, uint32_t done, uint32_t total) {
     const struct kui_b5_load_view view = {.what = path == takeover_path ? "the boot program on the card" :
-        load_what(false), .path = path, .transport = transport,
+        load_what(false), .path = path, .transport = transport, .from_disc = load.from_disc,
         .done = done, .total = total, .note = load.note[0] ? load.note : KUI_BOOT5_TOOLS ||
             load.mode == KUI_BOOT_MODE_RECOVERY ? "B Menu   Y Log" : NULL};
     kui_b5_draw_load(paint_begin(), &view);
@@ -453,7 +638,11 @@ static void load_screen(const char *path, unsigned transport, uint32_t done, uin
 /* One whole redraw per file; between them only the bar, straight into the
  * frame on show. */
 static void load_progress(unsigned transport, const char *path, uint32_t done, uint32_t total) {
-    if(path != screen_path || transport != load.transport) {
+    static uint32_t before;
+    /* The bar only grows; a second reading begins with a new screen. */
+    bool again = done < before;
+    before = done;
+    if(again || path != screen_path || transport != load.transport) {
         load.transport = transport;
         load_screen(path, transport, done, total);
     } else kui_b5_draw_bar((uint16_t *)(PVR_RAM_BASE | vid_get_start(-1)), done, total);
@@ -501,6 +690,25 @@ static void show_halted(void) {
     menu_drawn = false;
 }
 
+/* A program out of the disc's K-UI folder. The port of the card that
+ * answered goes with it; without one the program looks for itself. */
+static enum kui_boot_fault load_from_disc(enum kui_boot_role role, const struct kui_boot_hooks *hooks,
+    struct kui_boot_loaded *image, unsigned *transport) {
+    static const char tools[] = "0:/KUI/tools.kui", kui[] = "0:/KUI/runtime.kui";
+    *image = (struct kui_boot_loaded){.path = role == KUI_BOOT_ROLE_TOOLS ? tools : kui};
+    load.from_disc = true;
+    load.note[0] = 0;
+    load.transport = KUI_STORAGE_AUTO;
+    load_screen(no_path, KUI_STORAGE_AUTO, 0, 1);
+    const char *problem = disc_open(load_cancelled);
+    if(load.stop) return KUI_BOOT_FAULT_STOPPED;
+    fault_view.disc = problem ? problem : "";
+    if(problem) return KUI_BOOT_FAULT_DISC;
+    if(*transport >= KUI_STORAGE_AUTO) *transport = ui.transport < KUI_STORAGE_AUTO ? ui.transport : disc.card_port;
+    return kui_boot_load_pack(&disc.pack, role == KUI_BOOT_ROLE_TOOLS ? "tools.kui" : "runtime.kui", role,
+        *transport, image, hooks);
+}
+
 /* Returns only when nothing was started; the page to show is then set. */
 static void start(enum kui_boot_mode mode) {
     static const struct kui_boot_hooks hooks = {kui_log, load_cancelled, load_progress, load_file};
@@ -512,12 +720,30 @@ static void start(enum kui_boot_mode mode) {
         load.stop = 0;
         load.transport = KUI_STORAGE_AUTO;
         load.note[0] = 0;
+        load.from_disc = false;
         fault_view = (struct kui_b5_fault_view){.what = load_what(true), .transport = KUI_STORAGE_AUTO};
         (void)kui_boot_files_for(mode, &files);
         if(takeover_open && mode == KUI_BOOT_MODE_AUTOBOOT) (void)kui_boot_files_takeover(&files, takeover_path);
-        kui_log("Start %s from %s", load_what(false), kui_b5_port_name(ui.transport));
+        const bool tools = mode == KUI_BOOT_MODE_TOOLS;
+        if(start_source == FROM_FILE) {
+            /* The rehearsal's K-UI folder lies on the card as a file. */
+            const unsigned at = tools ? 1u : 0u;
+            files.path[at] = PACK_FILE;
+            files.inside[at] = tools ? "tools.kui" : "runtime.kui";
+            files.role[at] = tools ? KUI_BOOT_ROLE_TOOLS : KUI_BOOT_ROLE_KUI;
+            for(unsigned i = at + 1u; i < KUI_BOOT_FILES; i++) files.path[i] = NULL;
+        }
+        kui_log("Start %s from %s", load_what(false), start_source == FROM_DISC && !tools ? "the disc" :
+            kui_b5_port_name(ui.transport));
         if(screen_path != no_path || screen_mode != (int)mode) load_screen(no_path, KUI_STORAGE_AUTO, 0, 1);
-        enum kui_boot_fault fault = kui_boot_load(ui.transport, &files, &hooks, &image, &transport);
+        enum kui_boot_fault fault = KUI_BOOT_FAULT_DISC;
+        transport = KUI_STORAGE_AUTO;
+        if(start_source != FROM_DISC || tools) fault = kui_boot_load(ui.transport, &files, &hooks, &image, &transport);
+        if(start_source == FROM_DISC && fault != KUI_BOOT_FAULT_NONE && fault != KUI_BOOT_FAULT_STOPPED &&
+           fault != KUI_BOOT_FAULT_HALTED) {
+            if(tools) kui_log("Card tools are not taken from the card (%s): from the disc", kui_boot_fault_name(fault));
+            fault = load_from_disc(tools ? KUI_BOOT_ROLE_TOOLS : KUI_BOOT_ROLE_KUI, &hooks, &image, &transport);
+        }
         /* Once a card has been read, or a button pressed, the takeover file
          * is not looked for again. */
         if(fault != KUI_BOOT_FAULT_NO_DEVICE) takeover_open = false;
@@ -537,7 +763,8 @@ static void start(enum kui_boot_mode mode) {
             return;
         }
         if(fault == KUI_BOOT_FAULT_NONE) {
-            kui_log("Checked. Starting %s build %s", kui_storage_name(transport), image.header.build);
+            kui_log("Checked. Starting %s build %s", load.from_disc ? "from the disc," :
+                kui_storage_name(transport), image.header.build);
             if(load_cancelled()) {
                 kui_boot_loaded_free(&image);
                 fault = KUI_BOOT_FAULT_STOPPED;
@@ -546,9 +773,13 @@ static void start(enum kui_boot_mode mode) {
                 if(image.role == KUI_BOOT_ROLE_DISC) {
                     kui_log("Takeover: %s goes on from here", image.path + 3);
                     kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_TAKEOVER, takeover_request, 0);
-                } else if(image.role == KUI_BOOT_ROLE_TOOLS)
-                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, rehearse_save_log ?
-                        KUI_BOOT_REQUEST_SAVE_LOG : KUI_BOOT_REQUEST_TOOLS_MENU, 0);
+                } else if(image.role == KUI_BOOT_ROLE_TOOLS) {
+                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, start_request, 0);
+                    if(start_source != FROM_CARD) kui_boot_origin_pack(image.origin,
+                        start_source == FROM_FILE ? KUI_BOOT_PACK_FILE : KUI_BOOT_PACK_DISC,
+                        start_source == FROM_FILE ? KUI_BOOT_TARGET_TEST : KUI_BOOT_TARGET_KUI);
+                }
+                disc_close();       /* no program is handed a drive at work */
 #if !KUI_BOOT5_TOOLS
                 /* The rehearsal page's two switches: today's disc's way. */
                 if(ui.rehearsal && (ui.old_exec || ui.old_clear))
@@ -567,6 +798,7 @@ static void start(enum kui_boot_mode mode) {
         if(fault == KUI_BOOT_FAULT_STOPPED && load.stop == CONT_X) {
             kui_log("X: the spare K-UI");
             mode = KUI_BOOT_MODE_RECOVERY;
+            start_source = FROM_CARD;
             continue;
         }
         kui_log("Not started: %s%s%s", image.path ? image.path + 3 : "", image.path ? ": " : "",
@@ -580,13 +812,15 @@ static void start(enum kui_boot_mode mode) {
             return;
         }
         fault_view.fault = fault;
+        if(!load.from_disc) fault_view.disc = NULL;
         if(transport == KUI_STORAGE_AUTO) transport = ui.transport;
         if(fault_view.transport != transport) fault_view.files = 0;
         fault_view.transport = transport;
-        if(!fault_view.files && image.path && fault >= KUI_BOOT_FAULT_FILE_MISSING)
+        if(!load.from_disc && !fault_view.files && image.path && fault >= KUI_BOOT_FAULT_FILE_MISSING)
             fault_view.file[fault_view.files++] = (struct kui_b5_file_fault){image.path, fault, 1};
         fault_shown = &fault_view;
-        snprintf(notice, sizeof(notice), "If it keeps failing: take the card out, put it back, then Try again.");
+        snprintf(notice, sizeof(notice), load.from_disc ? "Try again reads the disc once more." :
+            "If it keeps failing: take the card out, put it back, then Try again.");
         kui_b5_fault(&ui, true);
         menu_drawn = false;
         return;
@@ -614,6 +848,56 @@ static void check_card(void) {
     mutex_lock(&lock); busy = false; mutex_unlock(&lock);
     if(!sound || kui_boot_storage_halted()) show_halted();
     else snprintf(notice, sizeof(notice), "Check ended. Up and Down scroll the log.");
+}
+
+/* The page "K-UI on this disc": what lies on the disc (or in the test
+ * file), and which K-UI the card has. Nothing is started or written. */
+static bool page_cancelled(void) {
+    check_stop = check_stop || (latch_take() & CONT_B);
+    return check_stop;
+}
+static void disc_page_open(void) {
+    static const struct kui_boot_hooks hooks = {kui_log, page_cancelled, NULL, NULL};
+    static struct kui_pack_info info;
+    static char card[64], problem[80];
+    struct kui_boot_loaded image;
+    unsigned port;
+    enum kui_boot_fault fault;
+    disc_view = (struct kui_b5_disc_view){.state = KUI_B5_DISC_READING};
+    notice[0] = 0;
+    check_stop = menu_drawn = false;
+    draw_menu();
+    (void)latch_take();
+    const char *why = NULL;
+    if(ui.pack_file) {
+        const struct kui_boot_files files = {.path = {PACK_FILE}, .inside = {"runtime.kui"}, .header_only = true};
+        fault = kui_boot_load(ui.transport, &files, &hooks, &image, &port);
+        info = image.pack;
+        if(fault != KUI_BOOT_FAULT_NONE) why = fault == KUI_BOOT_FAULT_FILE_MISSING ?
+            "KUI/disc-pack.bin is not on the card" : kui_boot_fault_name(fault);
+    } else {
+        why = disc_open(page_cancelled);
+        if(!why) info = disc.pack.info;
+    }
+    if(!check_stop && !kui_boot_storage_halted()) {
+        const struct kui_boot_files files = {.path = {"0:/KUI/runtime.kui"}, .header_only = true};
+        fault = kui_boot_load(ui.transport, &files, &hooks, &image, &port);
+        disc.card_port = fault == KUI_BOOT_FAULT_NO_DEVICE ? KUI_STORAGE_AUTO : port;
+        if(fault == KUI_BOOT_FAULT_NONE) snprintf(card, sizeof(card), "K-UI %s (%s)", image.header.build, kui_b5_port_short(port));
+        else if(fault == KUI_BOOT_FAULT_NO_DEVICE) snprintf(card, sizeof(card), "none answered");
+        else snprintf(card, sizeof(card), "%s (%s)", fault == KUI_BOOT_FAULT_FILE_MISSING ? "no K-UI on it" :
+            kui_boot_fault_name(fault), kui_b5_port_short(port));
+    }
+    if(kui_boot_storage_halted()) { show_halted(); return; }
+    if(check_stop) {
+        ui.page = ui.pack_file ? KUI_B5_REHEARSAL : KUI_B5_HOME;
+        snprintf(notice, sizeof(notice), "Stopped.");
+        return;
+    }
+    snprintf(problem, sizeof(problem), "%s", why ? why : "");
+    disc_view = (struct kui_b5_disc_view){.state = why ? KUI_B5_DISC_NONE : KUI_B5_DISC_READY, .problem = problem,
+        .build = info.build, .made = info.made, .files = info.files, .kib = info.bytes / 1024u, .card = card};
+    menu_drawn = false;
 }
 
 /* The rehearsal page's fault drill (2.10): K-UI is read five times, once
@@ -707,8 +991,8 @@ int main(void) {
     takeover_open = acts_as_disc && !taken_over;
     /* The program that knows its port stays on it. */
     if(kui_storage_boot_from_card() && origin.origin != KUI_BOOT_ORIGIN_NONE) ui.transport = kui_storage_selected();
-    kui_log("Started by: %s", !kui_storage_boot_from_card() ? "the disc's starter" :
-        origin.origin == KUI_BOOT_ORIGIN_TAKEOVER ? "a boot disc, through takeover" :
+    kui_log("Started by: %s", !kui_storage_boot_from_card() && origin.origin == KUI_BOOT_ORIGIN_NONE ?
+        "the disc's starter" : origin.origin == KUI_BOOT_ORIGIN_TAKEOVER ? "a boot disc, through takeover" :
         origin.origin == KUI_BOOT_ORIGIN_MENU ? "a version 5 boot disc's menu" : "a version 4 boot disc");
     kui_log(acts_as_disc ? "Disc: KUI/boot.kui if the card has one, else KUI/runtime.kui, else KUI/recovery.kui" :
         KUI_BOOT5_TOOLS ? "Card tools: nothing is written until a job is chosen and confirmed" :
@@ -760,6 +1044,29 @@ int main(void) {
         mutex_unlock(&lock);
         (void)kui_b5_input(&ui, KUI_B5_Y, false, true, false);      /* the log page */
     }
+    /* Asked by the page "K-UI on this disc". Put it on the card begins as
+     * Compare does; nothing is written before A on the page that asks. */
+    folder_view = (struct kui_b5_folder_view){.disc_build = "", .disc_made = "", .card_build = ""};
+    folder_from_file = origin.pack == KUI_BOOT_PACK_FILE;
+    ui.pack_file = folder_from_file;
+    ui.test_target = origin.target == KUI_BOOT_TARGET_TEST;
+    folder.target = ui.test_target ? "KUITEST" : "KUI";
+    if(worker_available && origin.origin == KUI_BOOT_ORIGIN_MENU && origin.pack != KUI_BOOT_PACK_NONE &&
+       (origin.request == KUI_BOOT_REQUEST_INSTALL || origin.request == KUI_BOOT_REQUEST_COMPARE ||
+        origin.request == KUI_BOOT_REQUEST_CHECK_DISC)) {
+        bool check = origin.request == KUI_BOOT_REQUEST_CHECK_DISC;
+        if(!check) ui.page = KUI_B5_FOLDER;
+        if(ui.transport < KUI_STORAGE_AUTO || (check && !folder_from_file)) {
+            kui_sd_set_params(ui.transport, true);
+            mutex_lock(&lock);
+            pending = check ? JOB_CHECK_DISC : JOB_COMPARE;
+            busy = true;
+            cancel_requested = false;
+            ui_hz_busy = 2;
+            mutex_unlock(&lock);
+            if(check) (void)kui_b5_input(&ui, KUI_B5_Y, false, true, false);
+        } else snprintf(notice, sizeof(notice), "Left and Right choose the card port.");
+    }
 #endif
     unsigned previous = menu_buttons();
     uint64_t last_draw = 0;
@@ -771,6 +1078,13 @@ int main(void) {
         uint64_t now = timer_ms_gettime64();
         mutex_lock(&lock); bool working = busy; mutex_unlock(&lock);
         if(was_busy && !working) snprintf(notice, sizeof(notice), "Finished. Y shows the log.");
+#if KUI_BOOT5_TOOLS
+        if(!working && folder_ended) {
+            unsigned job = folder_ended;
+            folder_ended = 0;
+            folder_finish(job);
+        }
+#endif
         enum kui_b5_action requested = kui_b5_input(&ui, input_events(buttons, pressed, now), working,
             worker_available, kui_storage_boot_from_card());
         if(requested != KUI_B5_NONE && requested != KUI_B5_STOP && !working && kui_boot_storage_halted()) {
@@ -779,7 +1093,8 @@ int main(void) {
         }
         static enum kui_boot_mode last_mode = KUI_BOOT_MODE_NORMAL;
         enum kui_boot_mode mode = requested == KUI_B5_START_SPARE ? KUI_BOOT_MODE_RECOVERY :
-            requested == KUI_B5_START_TOOLS || requested == KUI_B5_HAND_LOG ? KUI_BOOT_MODE_TOOLS :
+            requested == KUI_B5_START_TOOLS || requested == KUI_B5_HAND_LOG || requested == KUI_B5_DISC_PUT ||
+            requested == KUI_B5_DISC_COMPARE || requested == KUI_B5_DISC_CHECK ? KUI_BOOT_MODE_TOOLS :
             requested == KUI_B5_REHEARSE_START || requested == KUI_B5_REHEARSE_TAKEOVER ? KUI_BOOT_MODE_AUTOBOOT :
             requested == KUI_B5_RETRY ? last_mode : KUI_BOOT_MODE_NORMAL;
         switch(requested) {
@@ -788,14 +1103,29 @@ int main(void) {
             break;
         case KUI_B5_START_KUI: case KUI_B5_START_SPARE: case KUI_B5_START_TOOLS: case KUI_B5_RETRY:
         case KUI_B5_REHEARSE_START: case KUI_B5_REHEARSE_TAKEOVER: case KUI_B5_PULL: case KUI_B5_HAND_LOG:
+        case KUI_B5_START_DISC: case KUI_B5_DISC_PUT: case KUI_B5_DISC_COMPARE: case KUI_B5_DISC_CHECK: {
             mutex_lock(&lock); bool free_now = !busy && !pending; mutex_unlock(&lock);
             if(!free_now) break;
+            const bool from_folder = requested >= KUI_B5_START_DISC && requested <= KUI_B5_DISC_CHECK;
+#if !KUI_BOOT5_TOOLS
+            /* Without a folder only the check of the disc has work to do. */
+            if(from_folder && ui.page == KUI_B5_DISC && disc_view.state != KUI_B5_DISC_READY &&
+               (requested != KUI_B5_DISC_CHECK || ui.pack_file)) {
+                snprintf(notice, sizeof(notice), ui.pack_file ? "Copy KUI/disc-pack.bin to the card first." :
+                    "Without a K-UI folder only Check this disc works.");
+                break;
+            }
+#endif
             /* Try again takes whatever card is in the slot now, and keeps
              * what the failed start was: a rehearsal stays one. */
             if(requested == KUI_B5_RETRY) (void)kui_boot_card_forget();
             else {
                 rehearse_no_start = requested == KUI_B5_PULL;
-                rehearse_save_log = requested == KUI_B5_HAND_LOG;
+                start_source = !from_folder ? FROM_CARD : ui.pack_file ? FROM_FILE : FROM_DISC;
+                start_request = requested == KUI_B5_HAND_LOG ? KUI_BOOT_REQUEST_SAVE_LOG :
+                    requested == KUI_B5_DISC_PUT ? KUI_BOOT_REQUEST_INSTALL :
+                    requested == KUI_B5_DISC_COMPARE ? KUI_BOOT_REQUEST_COMPARE :
+                    requested == KUI_B5_DISC_CHECK ? KUI_BOOT_REQUEST_CHECK_DISC : KUI_BOOT_REQUEST_TOOLS_MENU;
                 /* As the disc would: the takeover file is looked for once more. */
                 takeover_open = requested == KUI_B5_REHEARSE_START || requested == KUI_B5_REHEARSE_TAKEOVER;
                 takeover_path = requested == KUI_B5_REHEARSE_TAKEOVER ? "0:/KUI/bootdisc-test.kui" : "0:/KUI/bootdisc.kui";
@@ -813,7 +1143,13 @@ int main(void) {
             held_navigation = 0;
             last_draw = 0;
             break;
+        }
 #if !KUI_BOOT5_TOOLS
+        case KUI_B5_OPEN_DISC:
+            disc_page_open();
+            previous = menu_buttons();
+            last_draw = 0;
+            break;
         case KUI_B5_CHECK_CARD: case KUI_B5_DRILL:
             if(requested == KUI_B5_DRILL) drill();
             else check_card();
@@ -822,6 +1158,21 @@ int main(void) {
             last_draw = 0;
             break;
 #else
+        case KUI_B5_FOLDER_COMPARE: case KUI_B5_FOLDER_INSTALL: case KUI_B5_FOLDER_SPOIL:
+            mutex_lock(&lock);
+            if(worker_available && !busy && !pending && !(buttons & CONT_B)) {
+                kui_sd_set_params(ui.transport, true);
+                folder_view.count = 0;
+                folder_view.step = NULL;
+                pending = requested == KUI_B5_FOLDER_COMPARE ? JOB_COMPARE :
+                    requested == KUI_B5_FOLDER_INSTALL ? JOB_INSTALL : JOB_SPOIL;
+                busy = true;
+                cancel_requested = false;
+                ui_hz_busy = 2;
+                notice[0] = 0;
+            }
+            mutex_unlock(&lock);
+            break;
         case KUI_B5_PROBE: case KUI_B5_WRITE_TEST: case KUI_B5_SAVE_LOG: case KUI_B5_BENCH:
             mutex_lock(&lock);
             if(worker_available && !busy && !pending && !(buttons & CONT_B)) {
@@ -839,6 +1190,10 @@ int main(void) {
         default: break;
         }
         mutex_lock(&lock); bool is_busy = busy; mutex_unlock(&lock);
+        /* The drive is at work only for the pages that read the disc. */
+        const enum kui_b5_page on = ui.page == KUI_B5_LOG ? ui.return_page : ui.page;
+        if(!is_busy && (disc.used || disc.open) && on != KUI_B5_DISC && on != KUI_B5_FOLDER &&
+           !(on == KUI_B5_CONFIRM && ui.confirm == KUI_B5_FOLDER_INSTALL)) disc_close();
         /* Idle: the controls run every loop, whatever the redraw cadence.
          * Busy: at most ui_hz_busy redraws a second, plus one at each start
          * and end. Keyed on when the last draw happened, so a cap changed

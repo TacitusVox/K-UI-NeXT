@@ -73,9 +73,9 @@ static const struct row disc_home[6] = {
     {"Spare K-UI", "SPARE K-UI", {"Reads KUI/recovery.kui only.", "Keep a K-UI that works", "under that name.",
         NULL, "X does the same."}},
     {"K-UI on this disc", "K-UI ON THIS DISC", {"Start K-UI without a card,", "put K-UI on a card, or", "compare a card with the disc.",
-        NULL, "This disc carries no K-UI."}},
-    {"Card tools", "CARD TOOLS", {"Reads KUI/tools.kui from the", "card: write test, save the", "log, benchmark, optical",
-        "drive check.", NULL, "This program never writes."}},
+        NULL, "Reads the disc first."}},
+    {"Card tools", "CARD TOOLS", {"Reads KUI/tools.kui from the", "card, else from this disc:", "write test, save the log,",
+        "benchmark, drive check.", NULL, "This program never writes."}},
     {"Diagnostics", "DIAGNOSTICS", {"Choose the card port, check", "the card's K-UI files,", "read the log.",
         NULL, "Nothing is written."}},
     {"Help", "HELP", {"File names, buttons, and", "what to do when K-UI does", "not start."}},
@@ -101,6 +101,8 @@ static const struct row disc_rehearsal[KUI_B5_REHEARSAL_ROWS] = {
         NULL, "Starts nothing. About half", "a minute."}},
     {"Pull the card", "PULL THE CARD", {"Reads K-UI and starts", "nothing. Pull the card before", "A, or while the bar fills.",
         "Then put it back and choose", "Try again."}},
+    {"Folder: test file", "K-UI FOLDER, TEST FILE", {"The page K-UI on this disc,", "with KUI/disc-pack.bin on the",
+        "card in place of the disc.", "It writes into KUITEST only."}},
     {"Save log", "SAVE THE LOG", {"Starts Card tools from", "KUI/tools.kui and hands it", "this log. Card tools saves",
         "it and shows the file name."}},
 };
@@ -121,8 +123,8 @@ static void menu(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_vi
     const struct row *rows = ui->page == KUI_B5_DIAGNOSTICS ? disc_diagnostics :
         ui->page == KUI_B5_REHEARSAL ? disc_rehearsal : ui->tools ? tools_home : disc_home;
     unsigned count = kui_b5_rows(ui, ui->page, v->from_card), selected = ui->selected[ui->page];
-    /* Seven rows stand closer together than six. */
-    unsigned pitch = count > 6u ? 31u : 36u, high = pitch - 2u;
+    /* Eight rows stand closer together than six. */
+    unsigned pitch = count > 6u ? 27u : 36u, high = pitch - 2u;
     box(f, 32, 112, 280, 224, PANEL);
     box(f, 320, 112, 288, 224, PANEL);
     for(unsigned i = 0; i < count; i++) {
@@ -131,7 +133,7 @@ static void menu(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_vi
         if(ui->page == KUI_B5_REHEARSAL && i == 2) label = ui->old_exec ? "Hand-over: as today" : "Hand-over: new";
         if(ui->page == KUI_B5_REHEARSAL && i == 3) label = ui->old_clear ? "Clearing: as today" : "Clearing: none";
         if(i == selected) { box(f, 38, y, 268, high, SELECTED); box(f, 38, y, 4, high, ORANGE); }
-        text(f, 50, y + (high - 24u) / 2u, 300, i == selected ? WHITE : MUTED, label, true);
+        text(f, 50, y + (high - 24u + 1u) / 2u, 300, i == selected ? WHITE : MUTED, label, true);
     }
     const struct row *row = &rows[selected < count ? selected : 0];
     text(f, 336, 126, 598, HIGHLIGHT, row->heading, false);
@@ -179,18 +181,102 @@ static void help(uint16_t *f, bool tools) {
     if(tools) lines(f, card, sizeof(card) / sizeof(card[0]));
     else lines(f, disc, sizeof(disc) / sizeof(disc[0]));
 }
-static void disc_page(uint16_t *f) {
-    static const char *const list[] = {
-        "This disc carries no K-UI folder.",
-        "",
-        "A disc that has one can start K-UI with no card in the",
-        "console, put its K-UI on a card, and compare a card's",
-        "K-UI with its own.",
-        "",
-        "Until then K-UI is started from the card: Start K-UI.",
+static void option(uint16_t *f, unsigned x, unsigned y, unsigned w, unsigned h, const char *label, bool on) {
+    if(on) { box(f, x, y, w, h, SELECTED); box(f, x, y, 4, h, ORANGE); }
+    text(f, x + 12u, y + (h - 24u) / 2u, x + w - 6u, on ? WHITE : MUTED, label, true);
+}
+static void disc_page(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_disc_view *disc) {
+    static const struct row rows[4] = {
+        {"Start this K-UI", "START THIS K-UI", {"Runs the disc's K-UI. Games", "and settings still come from", "the card. Writes nothing."}},
+        {"Put K-UI on the card", "PUT K-UI ON THE CARD", {"Compares first, then asks.", "Settings, saves and games", "are never touched."}},
+        {"Compare", "COMPARE", {"Which of the card's K-UI", "files are the disc's.", "Writes nothing."}},
+        {"Check this disc", "CHECK THIS DISC", {"Reads every copy on the", "disc against its checksum.", "About 2 minutes."}},
     };
-    lines(f, list, sizeof(list) / sizeof(list[0]));
-    text(f, 46, 122, 598, HIGHLIGHT, list[0], false);
+    const struct row *row = &rows[ui->selected[KUI_B5_DISC] & 3u];
+    box(f, 32, 112, 280, 152, PANEL);
+    box(f, 320, 112, 288, 152, PANEL);
+    for(unsigned i = 0; i < 4; i++) option(f, 38, 116 + i * 36, 268, 34, rows[i].label, i == ui->selected[KUI_B5_DISC]);
+    text(f, 336, 126, 598, HIGHLIGHT, row->heading, false);
+    for(unsigned i = 0; i < 4; i++) text(f, 336, 159 + i * 26, 598, MUTED, row->detail[i], false);
+    box(f, 32, 274, 576, 106, PANEL);
+    char line[96];
+    if(!disc || disc->state == KUI_B5_DISC_READING) {
+        text(f, 46, 284, 598, WHITE, ui->pack_file ? "Reading the test file..." : "Reading the disc...", false);
+        return;
+    }
+    if(disc->state == KUI_B5_DISC_NONE) {
+        bool none = disc->problem && !strcmp(disc->problem, "no K-UI folder");
+        snprintf(line, sizeof(line), none ? "%s carries no K-UI folder." : "%s: %.60s.",
+            ui->pack_file ? "The test file" : "This disc", disc->problem ? disc->problem : "");
+        text(f, 46, 284, 598, AMBER, line, false);
+        text(f, 46, 312, 598, MUTED, none && !ui->pack_file ? "Check this disc still checks its program copies." :
+            "Nothing was started or written.", false);
+    } else {
+        snprintf(line, sizeof(line), "%s: K-UI %s of %.11s", ui->pack_file ? "Test file" : "Disc", disc->build, disc->made);
+        text(f, 46, 284, 598, WHITE, line, false);
+        snprintf(line, sizeof(line), "%u files, %u.%u MB%s", disc->files, disc->kib / 1024u, disc->kib % 1024u * 10u / 1024u,
+            ui->pack_file ? "; goes into KUITEST" : "");
+        text(f, 46, 312, 598, MUTED, line, false);
+    }
+    snprintf(line, sizeof(line), "Card: %s", disc->card ? disc->card : "not asked");
+    text(f, 46, 340, 598, HIGHLIGHT, line, false);
+}
+
+static void folder_page(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_view *v) {
+    const struct kui_b5_folder_view *folder = v->folder;
+    char line[128];
+    box(f, 32, 112, 576, 268, PANEL);
+    if(!folder) return;
+    if(folder->disc_build[0]) snprintf(line, sizeof(line), "%s: K-UI %s of %.11s", ui->pack_file ? "Test file" : "Disc", folder->disc_build, folder->disc_made);
+    else snprintf(line, sizeof(line), "%s", ui->test_target ? "The K-UI folder in the test file" : "The disc's K-UI folder");
+    text(f, 46, 120, 598, WHITE, line, false);
+    if(ui->compared && !v->busy) snprintf(line, sizeof(line), "Card (%s), %s: %s%s", kui_b5_port_short(ui->transport),
+        ui->test_target ? "KUITEST" : "KUI", folder->card_build[0] ? "K-UI " : "no whole K-UI", folder->card_build);
+    else snprintf(line, sizeof(line), "Card port: %s", kui_b5_port_name(ui->transport));
+    text(f, 46, 145, 598, HIGHLIGHT, line, false);
+    if(v->busy) {
+        text(f, 46, 185, 598, WHITE, folder->step ? folder->step : "Working...", true);
+        if(folder->count) {
+            snprintf(line, sizeof(line), "%u of %u   %.70s", folder->index < folder->count ? folder->index + 1u : folder->count,
+                folder->count, folder->path ? folder->path : "");
+            text(f, 46, 222, 598, MUTED, line, false);
+            box(f, 48, 254, 544, 8, SELECTED);
+            box(f, 48, 254, 544u * folder->index / folder->count, 8, ORANGE);
+        }
+        text(f, 46, 280, 598, MUTED, "Leave the card and the disc where they are.", false);
+        return;
+    }
+    if(folder->problem) {
+        snprintf(line, sizeof(line), "Not finished: %.90s.", folder->problem);
+        (void)paragraph(f, 46, 175, 598, 24, AMBER, line, false);
+    } else if(!ui->compared)
+        text(f, 46, 175, 598, MUTED, ui->transport < KUI_STORAGE_AUTO ? "Compare reads both and writes nothing." :
+            "Choose the card port first: Left or Right.", false);
+    else {
+        if(folder->same == folder->files) snprintf(line, sizeof(line), "All %u files match.", folder->files);
+        else snprintf(line, sizeof(line), "%u files: %u match, %u missing, %u damaged, %u differ", folder->files,
+            folder->same, folder->missing, folder->damaged, folder->other);
+        text(f, 46, 170, 598, WHITE, line, false);
+        line[0] = 0;
+        switch(ui->offer) {
+        case KUI_B5_OFFER_PUT: snprintf(line, sizeof(line), "The card has no K-UI. Every file of the disc is copied."); break;
+        case KUI_B5_OFFER_REPAIR: snprintf(line, sizeof(line), "The same version: missing and damaged files are put right%s.",
+            folder->other ? ", the others stay" : ""); break;
+        case KUI_B5_OFFER_REPLACE: snprintf(line, sizeof(line), "%s The old files are kept in a folder of their own.",
+            folder->card_build[0] ? "Another version is on the card." : "The card's K-UI is damaged."); break;
+        default:
+            if(folder->replaced) snprintf(line, sizeof(line), "The old files are in %s/replaced-%02u.", ui->test_target ? "KUITEST" : "KUI", folder->replaced);
+            else if(folder->other) snprintf(line, sizeof(line), "The same version. The files that differ are left alone.");
+            else snprintf(line, sizeof(line), "%s", folder->done ? "Written, read back and in place." : "Nothing to do.");
+        }
+        (void)paragraph(f, 46, 194, 598, 24, MUTED, line, false);
+    }
+    unsigned rows = kui_b5_rows(ui, KUI_B5_FOLDER, false);
+    for(unsigned i = 0; i < rows; i++) {
+        const char *label;
+        (void)kui_b5_folder_row(ui, i, &label);
+        option(f, 44, 376u - (rows - i) * 32u, 340, 30, label, i == ui->selected[KUI_B5_FOLDER]);
+    }
 }
 
 static void fault_page(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_fault_view *fault) {
@@ -212,10 +298,9 @@ static void fault_page(uint16_t *f, const struct kui_b5_ui *ui, const struct kui
     }
     unsigned rows = kui_b5_rows(ui, KUI_B5_FAULT, false), selected = ui->selected[KUI_B5_FAULT];
     for(unsigned i = 0; i < rows; i++) {
-        unsigned row_y = 380u - (rows - i) * 36u - 4u;
-        if(i == selected) { box(f, 44, row_y, 280, 34, SELECTED); box(f, 44, row_y, 4, 34, ORANGE); }
-        text(f, 56, row_y + 5, 318, i == selected ? WHITE : MUTED,
-            ui->can_retry && i == 0 ? "Try again" : "Boot menu", true);
+        unsigned pitch = rows > 2u ? 32u : 36u;
+        option(f, 44, 376u - (rows - i) * pitch, 340, pitch - 2u, ui->can_retry && i == 0 ? "Try again" :
+            i + 1u == rows ? "Boot menu" : "Start K-UI from this disc", i == selected);
     }
 }
 
@@ -238,12 +323,27 @@ void kui_b5_draw(uint16_t *frame, const struct kui_b5_ui *ui, const struct kui_b
     case KUI_B5_REHEARSAL:
     case KUI_B5_DIAGNOSTICS: menu(frame, ui, view); break;
     case KUI_B5_HELP: help(frame, ui->tools); break;
-    case KUI_B5_DISC: disc_page(frame); break;
+    case KUI_B5_DISC: disc_page(frame, ui, view->disc); break;
+    case KUI_B5_FOLDER: folder_page(frame, ui, view); break;
     case KUI_B5_FAULT: fault_page(frame, ui, view->fault); break;
     case KUI_B5_CONFIRM:
         box(frame, 32, 112, 576, 268, PANEL);
         text(frame, 48, 130, 598, AMBER, "This writes to the card", true);
         text(frame, 48, 174, 598, MUTED, kui_b5_port_name(ui->transport), false);
+        if(ui->confirm == KUI_B5_FOLDER_INSTALL) {
+            const char *folder = ui->test_target ? "KUITEST" : "KUI";
+            char what[96];
+            snprintf(what, sizeof(what), ui->offer == KUI_B5_OFFER_REPLACE ? "The K-UI in %s is replaced with the disc's." :
+                ui->offer == KUI_B5_OFFER_REPAIR ? "Missing and damaged files in %s are put right." :
+                "K-UI is copied into %s.", folder);
+            text(frame, 48, 204, 598, WHITE, what, false);
+            text(frame, 48, 232, 598, MUTED, "Old files are moved into a folder of their own.", false);
+            text(frame, 48, 260, 598, MUTED, "Settings, saves and games stay as they are.", false);
+            text(frame, 48, 288, 598, MUTED, "Leave the power on until it says it is done.", false);
+            text(frame, 48, 334, 598, WHITE, ui->asks > 1u ? "A Yes, go on     B Cancel" :
+                ui->offer == KUI_B5_OFFER_REPLACE ? "Sure?  A Replace it     B Cancel" : "A Write     B Cancel", true);
+            break;
+        }
         text(frame, 48, 210, 598, MUTED, ui->confirm == KUI_B5_WRITE_TEST ? "The write test creates a test file and reads it back." :
             ui->confirm == KUI_B5_SAVE_LOG ? "The whole log is saved as a report." :
             "The benchmark follows KUI/bench.cfg and may write files.", false);
@@ -267,7 +367,9 @@ void kui_b5_draw(uint16_t *frame, const struct kui_b5_ui *ui, const struct kui_b
     const char *keys = view->busy ? "B Stop   Y Log" :
         ui->page == KUI_B5_LOG ? "Up/Down Scroll   Start Newest   B Back" :
         ui->page == KUI_B5_CONFIRM ? "A Continue   B Cancel" :
-        ui->page == KUI_B5_HELP || ui->page == KUI_B5_DISC ? "B Back   Y Log" :
+        ui->page == KUI_B5_HELP ? "B Back   Y Log" :
+        ui->page == KUI_B5_DISC ? "Up/Down Select   A Choose   B Back   Y Log" :
+        ui->page == KUI_B5_FOLDER ? "Up/Down Select   A Choose   Left/Right Port   B Menu   Y Log" :
         ui->page == KUI_B5_FAULT ? "Up/Down Select   A Choose   B Boot menu   Y Log" :
         ui->page == KUI_B5_DIAGNOSTICS ? "Up/Down Select   A Choose   Left/Right Port   B Back" :
         ui->page == KUI_B5_REHEARSAL ? "Up/Down Select   A Choose   B Back   Y Log" :
@@ -292,7 +394,7 @@ void kui_b5_draw_load(uint16_t *frame, const struct kui_b5_load_view *view) {
     snprintf(line, sizeof(line), "Starting %s", view->what ? view->what : "K-UI");
     text(frame, 46, 19, 384, WHITE, line, true);
     snprintf(line, sizeof(line), "%s  %s", view->path ? view->path + 3 : "",
-        view->transport < KUI_STORAGE_AUTO ? kui_b5_port_short(view->transport) : "");
+        view->from_disc ? "disc" : view->transport < KUI_STORAGE_AUTO ? kui_b5_port_short(view->transport) : "");
     unsigned width = kui_shell_font_width(line, false);
     text(frame, width < 200u ? 594u - width : 394u, 23, 594, HIGHLIGHT, line, false);
     box(frame, BAR_X, BAR_Y, BAR_W, BAR_H, SELECTED);

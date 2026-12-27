@@ -17,7 +17,9 @@ unsigned kui_b5_rows(const struct kui_b5_ui *ui, enum kui_b5_page page, bool fro
         case KUI_B5_HOME: return 6;
         case KUI_B5_DIAGNOSTICS: return ui->rehearsal ? 3 : 2;
         case KUI_B5_REHEARSAL: return KUI_B5_REHEARSAL_ROWS;
-        case KUI_B5_FAULT: return ui->can_retry ? 2 : 1;
+        case KUI_B5_FAULT: return !ui->can_retry ? 1 : ui->tools ? 2 : 3;
+        case KUI_B5_DISC: return 4;
+        case KUI_B5_FOLDER: return ui->offer || (ui->test_target && ui->compared) ? 4 : 3;
         default: return 0;
     }
 }
@@ -35,6 +37,22 @@ static void go(struct kui_b5_ui *ui, enum kui_b5_page page) {
 void kui_b5_fault(struct kui_b5_ui *ui, bool can_retry) {
     ui->can_retry = can_retry;
     go(ui, KUI_B5_FAULT);
+}
+
+enum kui_b5_action kui_b5_folder_row(const struct kui_b5_ui *ui, unsigned row, const char **label) {
+    static const char *const offers[] = {"", "Put K-UI on this card", "Repair", "Replace the card's K-UI"};
+    if(ui->offer) {
+        if(!row) { *label = offers[ui->offer & 3u]; return KUI_B5_FOLDER_INSTALL; }
+        row--;
+    }
+    if(!row) { *label = ui->compared ? "Compare again" : "Compare"; return KUI_B5_FOLDER_COMPARE; }
+    if(!ui->offer && ui->test_target && ui->compared) {
+        if(row == 1u) { *label = "Spoil the test folder"; return KUI_B5_FOLDER_SPOIL; }
+        row--;
+    }
+    if(row == 1u) { *label = "Start K-UI"; return KUI_B5_START_KUI; }
+    *label = "Card tools menu";
+    return KUI_B5_FOLDER_LEAVE;
 }
 
 enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool busy,
@@ -62,27 +80,59 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
     }
     /* Left and right choose the card port where a job asks for one: on the
      * disc's Diagnostics page, and on the tools program's first page. */
-    if(ui->page == (ui->tools ? KUI_B5_HOME : KUI_B5_DIAGNOSTICS)) {
+    unsigned port = ui->transport;
+    if(ui->page == (ui->tools ? KUI_B5_HOME : KUI_B5_DIAGNOSTICS) || ui->page == KUI_B5_FOLDER) {
         if(pressed & KUI_B5_LEFT) ui->transport = (ui->transport + 3u) % 4u;
         if(pressed & KUI_B5_RIGHT) ui->transport = (ui->transport + 1u) % 4u;
+    }
+    /* What was found on one card says nothing about another. */
+    if(ui->page == KUI_B5_FOLDER && ui->transport != port) {
+        ui->offer = KUI_B5_OFFER_NONE;
+        ui->compared = false;
+        *selected = 0;
+        return KUI_B5_NONE;
     }
     bool a = (pressed & KUI_B5_A) != 0;
     switch(ui->page) {
     case KUI_B5_CONFIRM:
-        if(pressed & KUI_B5_B) { ui->page = KUI_B5_HOME; return KUI_B5_NONE; }
+    {
+        enum kui_b5_page back = ui->confirm == KUI_B5_FOLDER_INSTALL ? KUI_B5_FOLDER : KUI_B5_HOME;
+        if(pressed & KUI_B5_B) { ui->page = back; return KUI_B5_NONE; }
         if(a && worker_available && ui->transport < KUI_STORAGE_AUTO) {
-            ui->page = KUI_B5_HOME;
+            if(ui->asks > 1u) { ui->asks--; return KUI_B5_NONE; }
+            ui->page = back;
             return ui->confirm;
         }
         return KUI_B5_NONE;
-    case KUI_B5_HELP:
+    }
     case KUI_B5_DISC:
+        if(pressed & KUI_B5_B) {
+            ui->page = ui->pack_file ? KUI_B5_REHEARSAL : KUI_B5_HOME;
+            return KUI_B5_LEAVE_DISC;
+        }
+        return a ? (enum kui_b5_action)(KUI_B5_START_DISC + *selected) : KUI_B5_NONE;
+    case KUI_B5_FOLDER: {
+        if(pressed & KUI_B5_B) { ui->page = KUI_B5_HOME; return KUI_B5_FOLDER_LEAVE; }
+        if(!a) return KUI_B5_NONE;
+        const char *label;
+        enum kui_b5_action what = kui_b5_folder_row(ui, *selected, &label);
+        if(what == KUI_B5_START_KUI) return what;
+        if(what == KUI_B5_FOLDER_LEAVE) { ui->page = KUI_B5_HOME; return what; }
+        if(!worker_available || ui->transport >= KUI_STORAGE_AUTO) return KUI_B5_NONE;
+        if(what != KUI_B5_FOLDER_INSTALL) return what;
+        ui->confirm = what;
+        ui->asks = ui->offer == KUI_B5_OFFER_REPLACE ? 2u : 1u;
+        ui->page = KUI_B5_CONFIRM;
+        return KUI_B5_NONE;
+    }
+    case KUI_B5_HELP:
         if(pressed & (KUI_B5_B | KUI_B5_A)) ui->page = KUI_B5_HOME;
         return KUI_B5_NONE;
     case KUI_B5_FAULT:
         if(pressed & KUI_B5_B) { ui->page = KUI_B5_HOME; return KUI_B5_NONE; }
         if(!a) return KUI_B5_NONE;
         if(ui->can_retry && *selected == 0) return KUI_B5_RETRY;
+        if(rows == 3u && *selected == 1) { ui->pack_file = false; return KUI_B5_START_DISC; }
         ui->page = KUI_B5_HOME;
         return KUI_B5_NONE;
     case KUI_B5_DIAGNOSTICS:
@@ -102,6 +152,7 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
             case 3: ui->old_clear = !ui->old_clear; return KUI_B5_NONE;
             case 4: return KUI_B5_DRILL;
             case 5: return KUI_B5_PULL;
+            case 6: ui->pack_file = true; go(ui, KUI_B5_DISC); return KUI_B5_OPEN_DISC;
             default: return KUI_B5_HAND_LOG;
         }
     default: break;
@@ -117,6 +168,7 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
             default:
                 if(!worker_available || ui->transport >= KUI_STORAGE_AUTO) return KUI_B5_NONE;
                 ui->confirm = (enum kui_b5_action)(KUI_B5_WRITE_TEST + *selected - 2u);
+                ui->asks = 1;
                 ui->page = KUI_B5_CONFIRM;
                 return KUI_B5_NONE;
         }
@@ -126,7 +178,7 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
     switch(*selected) {
         case 0: return KUI_B5_START_KUI;
         case 1: return KUI_B5_START_SPARE;
-        case 2: go(ui, KUI_B5_DISC); return KUI_B5_NONE;
+        case 2: ui->pack_file = false; go(ui, KUI_B5_DISC); return KUI_B5_OPEN_DISC;
         case 3: return KUI_B5_START_TOOLS;
         case 4: go(ui, KUI_B5_DIAGNOSTICS); return KUI_B5_NONE;
         default: go(ui, KUI_B5_HELP); return KUI_B5_NONE;
@@ -208,6 +260,12 @@ const char *kui_b5_file_text(enum kui_boot_fault fault) {
 void kui_b5_card_text(const struct kui_b5_fault_view *fault, char *line1, char *line2, unsigned bytes) {
     const char *what = fault->what ? fault->what : "K-UI", *port = kui_b5_port_short(fault->transport);
     line2[0] = 0;
+    if(fault->disc && fault->fault != KUI_BOOT_FAULT_HALTED) {
+        snprintf(line1, bytes, "%s did not start from the disc.", what);
+        snprintf(line2, bytes, "%s%.60s.", fault->disc[0] ? "The disc: " : "On the disc: ",
+            fault->disc[0] ? fault->disc : kui_b5_file_text(fault->fault));
+        return;
+    }
     switch(fault->fault) {
     case KUI_BOOT_FAULT_NO_DEVICE:
         snprintf(line1, bytes, "No card answered on %s.", port);
