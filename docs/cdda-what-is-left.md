@@ -32,10 +32,10 @@ Wrestling D and Roadsters were added later the same day.
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place on the Europe disc; the US map is still wanted. Then its own build |
-| Guilty Gear X, sample disc | 1 | **It plays with music** (27 December), with [nine short gaps in 205 s](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026). The owner decides: done as it is, or one more look |
+| Guilty Gear X, sample disc | 1 | **It plays with music** (27 December), with [nine short gaps in 205 s](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026). [Studied](evidence/cdda-ggs-gap-study/README.md): the reader has no spare timer there, although two are free. A small reader change waits for the owner's word |
 | Mortal Kombat Gold (E) | 1 | [Built](evidence/cdda-mk-gold-europe-build/README.md) (27 December), not run yet |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | Their files and [a memory map each](cdda-b2-map-round.md#results-26-december-2026) |
-| Speed Devils Online (E) | 1 | Its files came on 27 December. Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
+| Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 

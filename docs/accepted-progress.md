@@ -3196,4 +3196,4 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   its fights: no start again, no dry buffer, no read error ([result](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)).
   It takes the place of `a0cc89187fe1`; keep it for this disc.
 - **The file `ggs`, `ed9fb52cc180` with K-UI `486945561b22`: console-run on 27 December.** The sample disc of Guilty Gear X (Japan) starts and plays with music, with nine
-  short gaps in 205 s; the full game's file has none ([result](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). Not accepted yet: the owner decides. `c7ca9d80b2e7` stops at the start.
+  short gaps in 205 s; the full game's file has none ([result](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). Not accepted yet: the [likely cause](evidence/cdda-ggs-gap-study/README.md) is found, its fix is not built. `c7ca9d80b2e7` stops at the start.
