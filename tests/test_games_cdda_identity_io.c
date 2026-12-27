@@ -7,8 +7,8 @@
 #undef main
 
 static struct {
-    unsigned fault,opens,closes,reads,seeks,track,profile_lookups;
-    bool cancelled,lookup;
+    unsigned fault,opens,closes,reads,seeks,track,profile_lookups,reader_stats;
+    bool cancelled,lookup,reader_absent;
     FIL *active;
 } identity_io;
 /* The folder search of a track is inside one lookup; what is read from the
@@ -20,6 +20,9 @@ static void identity_log(const char *format,...) {CHECK(format!=NULL);}
 unsigned kui_storage_active(void) {return KUI_STORAGE_SCI;}
 FRESULT f_stat(const TCHAR *path,FILINFO *info) {
     unsigned track=0;
+    if(!strcmp(path,"0:/KUI/apps/games/retail-native-cdda.kui")) {
+        ++identity_io.reader_stats;return identity_io.reader_absent?FR_NO_FILE:FR_OK;
+    }
     CHECK(identity_io.lookup);
     CHECK(sscanf(strrchr(path,'/')+1u,"track%u.bin",&track)==1 && track && track<=image.count);
     memset(info,0,sizeof(*info));info->fsize=image.tracks[track-1u].file_bytes;
@@ -59,7 +62,32 @@ FRESULT f_read(FIL *file,void *out,UINT bytes,UINT *got) {
     if(identity_io.fault==5u && identity_io.reads==19u) identity_io.cancelled=true;
     return FR_OK;
 }
+/* The discs that start with CD music On: product, version and program size. */
+static bool works(const char *product,const char *version,uint32_t bytes,bool ce,bool sci) {
+    struct kui_game_metadata m={.boot_bytes=bytes};struct kui_games_detail d={.format=KUI_GAME_IMAGE_GDI,
+        .windows_ce=ce,.native_gd=!ce,.background_default=sci && !ce};
+    snprintf(m.product,sizeof(m.product),"%s",product);snprintf(m.version,sizeof(m.version),"%s",version);
+    return cdda_default(&d,&m);
+}
+static void cdda_defaults(void) {
+    memset(&identity_io,0,sizeof(identity_io));
+    CHECK(works("T40219N","V1.000",849824u,false,true) && works("T15105D 50","V0.002",0u,false,true)==false);
+    for(size_t i=0u;i<sizeof(cdda_works_rows)/sizeof(cdda_works_rows[0]);i++) {
+        const struct cdda_works_row *row=&cdda_works_rows[i];char version[8];
+        snprintf(version,sizeof(version),"V%u.%03u",row->version/1000u%10u,row->version%1000u);
+        CHECK(works(row->product,version,row->boot_bytes,!row->version,true));
+        CHECK(!works(row->product,version,row->boot_bytes+4u,!row->version,true));
+        CHECK(!works(row->product,"V9.999",row->boot_bytes,false,true));
+    }
+    /* Sega Smash Pack, Quake III, no product; another card slot; a K-UI without the reader. */
+    CHECK(!works("MK-51146","V1.002",0u,false,true) && !works("MK-51061","V0.800",98692u,false,true) && !works("","",0u,false,true));
+    CHECK(!works("T40219N","V1.000",849824u,false,false));
+    CHECK(!works("T40219N","1.000",849824u,false,true) && !works("T40219N","V1.0x0",849824u,false,true));
+    identity_io.reader_absent=true;
+    CHECK(!works("T40219N","V1.000",849824u,false,true) && works("T41902N","V1.000",1116160u,true,true));
+}
 int main(void) {
+    cdda_defaults();
     for(unsigned fault=0;fault<10u;fault++) {
         fixture(1u);memset(&identity_io,0,sizeof(identity_io));identity_io.fault=fault;
         strcpy(meta.version,"V1.000");strcpy(meta.region,"U");

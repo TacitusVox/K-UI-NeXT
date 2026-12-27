@@ -5,6 +5,7 @@
 #include "kui/smash_native_child.h"
 #include "kui/games_cdda_status.h"
 #include "kui/games_storage.h"
+#include "kui/native_background_route.h"
 #include "kui/hash.h"
 #include "kui/retail_image.h"
 #include "kui/storage.h"
@@ -1104,6 +1105,32 @@ enum kui_games_identity_result kui_games_disc_identity_read(const char *path,
     if(result!=KUI_GAMES_IDENTITY_FOUND)memset(out,0,sizeof(*out));
     return result;
 }
+#include "games_cdda_works.inc"
+/* The card is mounted. A disc is known by its product, version and boot
+ * program's size, never by its title. */
+static bool cdda_default(const struct kui_games_detail *detail,const struct kui_game_metadata *m) {
+    if(!detail->background_default && !(detail->windows_ce && detail->format==KUI_GAME_IMAGE_GDI &&
+       kui_storage_active()==KUI_STORAGE_SCI)) return false;
+    const char *v=m->version; /* "V1.002", and 1002 in the table; no other form is listed */
+    unsigned version=0u;
+    bool known=v[0]=='V' && v[2]=='.';
+    for(unsigned at=1u;known && at<6u;at++) {
+        if(at==2u) continue;
+        known=v[at]>='0' && v[at]<='9';
+        if(known) version=version*10u+(unsigned)(v[at]-'0');
+    }
+    if(!known) version=0u;
+    for(size_t i=0u;i<sizeof(cdda_works_rows)/sizeof(cdda_works_rows[0]);i++) {
+        const struct cdda_works_row *row=&cdda_works_rows[i];
+        if(row->boot_bytes!=m->boot_bytes || strcmp(row->product,m->product) ||
+           (row->version?row->version!=version:!detail->windows_ce)) continue;
+        /* A K-UI without the CD music reader's files plays these discs with
+         * music Off, as before. */
+        FILINFO info;
+        return detail->windows_ce || f_stat(KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE,&info)==FR_OK;
+    }
+    return false;
+}
 bool kui_games_inspect_with(const char *path,struct kui_games_detail *out,
     kui_games_mounted_fn mounted,void *ctx,kui_log_fn log,kui_cancel_fn cancel) {
     return kui_games_inspect_with_codec(path,KUI_ZSO_LZ4,out,mounted,ctx,log,cancel);
@@ -1195,6 +1222,7 @@ bool kui_games_inspect_with_codec(const char *path,enum kui_zso_codec codec,stru
     out->background_default=image->format==KUI_GAME_IMAGE_GDI && !image->compressed &&
         out->native_gd && !out->windows_ce && !out->cd_image && !out->scrambled &&
         kui_storage_active()==KUI_STORAGE_SCI;
+    out->cdda_default=cdda_default(out,&metadata);
     problem=image->compressed?(out->windows_ce?"ZSO inspected; Windows CE compressed launch unavailable":
         !(out->native_gd || out->native_cd)?"ZSO inspected; native IP flags required":
         kui_storage_active()!=KUI_STORAGE_SCI?"ZSO inspected; direct launch needs SCI microSD":

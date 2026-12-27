@@ -1671,6 +1671,7 @@ void kui_shell_set_games_detail(struct kui_shell *s,const struct kui_games_detai
     s->games_detail.profile.note[sizeof(s->games_detail.profile.note)-1]=0;
     s->games_detail.profile.evidence[sizeof(s->games_detail.profile.evidence)-1]=0;
     s->games_detail.profile.tested_build[sizeof(s->games_detail.profile.tested_build)-1]=0;
+    s->games_launch_cdda=detail->cdda_default && kui_shell_games_cdda_ready(s);
 }
 enum kui_shell_action kui_shell_games_detail_arrived(struct kui_shell *s) {
     if(!s || !s->games_detail_accepted) return KUI_SHELL_NONE;
@@ -1832,7 +1833,8 @@ static enum kui_shell_action save_game_launch(struct kui_shell *s) {
 }
 static enum kui_shell_action game_launch_defaults(struct kui_shell *s) {
     s->games_launch_reader=game_default_reader(&s->games_detail);
-    s->games_launch_cdda=false;s->games_launch_encoding=KUI_GAME_ENCODING_AUTO;
+    s->games_launch_cdda=s->games_detail.cdda_default && kui_shell_games_cdda_ready(s);
+    s->games_launch_encoding=KUI_GAME_ENCODING_AUTO;
     s->games_launch_vmu_slot=KUI_GAME_VMU_SLOT_A2;
     s->games_retail_scrambled=kui_shell_games_encoding_ready(s) && s->games_detail.scrambled;
     memset(&s->games_launch_patches,0,sizeof(s->games_launch_patches));
@@ -1847,6 +1849,7 @@ static enum kui_shell_action game_launch_baseline(struct kui_shell *s) {
         snprintf(s->games_launch_notice,sizeof(s->games_launch_notice),"Previous choices restored. Automatic saving is active.");
     } else if(kui_shell_game_launch_settings(s,&s->games_baseline_previous)) {
         s->games_baseline=true;(void)game_launch_defaults(s);
+        s->games_launch_cdda=false; /* the plain launch to compare with */
     }
     return KUI_SHELL_NONE;
 }

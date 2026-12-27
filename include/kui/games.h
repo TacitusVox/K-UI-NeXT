@@ -83,6 +83,9 @@ struct kui_games_detail {
     /* The inspected original native GDI is on SCI. This chooses an unsaved
      * launch default only; executable/reader admission still runs at launch. */
     bool background_default;
+    /* A disc whose CD music plays on a console (games_cdda_works.inc), on a
+     * launch that can play it: On until the user chooses otherwise. */
+    bool cdda_default;
     bool smash_native_child; /* Complete source identity admitted for explicit native-child tests. */
     enum kui_game_image_format format;
     bool cover; /* Large box art was loaded for this image. */

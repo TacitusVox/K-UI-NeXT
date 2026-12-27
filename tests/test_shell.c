@@ -5347,6 +5347,41 @@ static void games_new_reader_defaults(void) {
     puts("PASS New reader defaults: unsaved SCI/native GDI selects New, Advanced Off persists, explicit presets survive, other routes retain defaults");
 }
 
+/* Discs whose CD music plays (cdda_default) start with it On and New (X); a
+ * saved choice, and an image that cannot play it, are kept. */
+static void games_cdda_default(void) {
+    struct kui_shell_view view={0};
+    struct kui_games_detail detail=launch_detail(false,false);
+    detail.background_default=detail.cdda_default=true;
+    install_launch_detail(&detail);
+    assert(s.games_launch_cdda && s.games_launch_reader==KUI_GAME_READER_BACKGROUND);
+    kui_shell_set_game_launch_settings(&s,detail.path,NULL,true);
+    assert(s.games_launch_cdda && s.games_launch_reader==KUI_GAME_READER_BACKGROUND && !s.games_settings_saved);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);render(&view);assert(strstr(drawn,"CD music: On"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL &&
+        s.games_retail_reader==(KUI_RETAIL_READER_ASYNC|KUI_GAMES_RETAIL_CDDA));
+    /* The user's Off is saved and stays; Restore defaults brings the music back. */
+    install_launch_detail(&detail);
+    struct kui_game_launch_settings off;assert(kui_shell_game_launch_settings(&s,&off) && off.cdda);
+    off.cdda=false;kui_shell_set_game_launch_settings(&s,detail.path,&off,true);
+    assert(!s.games_launch_cdda && s.games_settings_saved);
+    press(KUI_SHELL_Y,false);open_extra_options();s.game_tools_selected=KUI_SHELL_GAME_TOOL_DEFAULTS;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_GAME_LAUNCH && s.games_launch_cdda);
+    /* The temporary baseline stays the plain launch, and gives the choice back. */
+    s.game_tools_selected=KUI_SHELL_GAME_TOOL_BASELINE;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_baseline && !s.games_launch_cdda);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_baseline && s.games_launch_cdda);
+    /* No playable track in this image; and settings that could not be read. */
+    struct kui_games_detail silent=detail;silent.audio.candidate_tracks=0u;
+    install_launch_detail(&silent);assert(!s.games_launch_cdda && s.games_launch_reader==KUI_GAME_READER_BACKGROUND);
+    install_launch_detail(&detail);kui_shell_set_game_launch_settings(&s,detail.path,NULL,false);assert(s.games_launch_cdda);
+    /* Windows CE has its own request. */
+    struct kui_games_detail ce=detail;ce.windows_ce=true;ce.native_gd=ce.background_default=false;
+    install_launch_detail(&ce);assert(s.games_launch_cdda);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL && (s.games_retail_reader&KUI_GAMES_RETAIL_CE_EXCERPT));
+    puts("PASS CD music default: On for discs it plays on, saved Off kept, defaults and baseline, silent images, Windows CE");
+}
 static void games_patch_rendering(void) {
     struct kui_shell_view view={0};
     struct kui_games_detail detail=launch_detail(false,false);detail.boot_bytes=131;
@@ -9655,7 +9690,7 @@ int main(int argc,char **argv) {
     games_screenshot_controls();
     games_remembered_selection(); home_continues_last_game(); games_selection_kept_without_rows(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
-    selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
+    selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults();games_cdda_default(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }
     storage_test_controls();storage_test_rendering();
     launcher_and_confirmation(); operation_lock_and_stop(); settings_transaction(); ripper_export_rendering();
