@@ -38,7 +38,7 @@ Tags: [code]; [count] a run on a PC; [console]; [record] an earlier document; [i
 - The linked marking and the linked report, run on a model of the memory and the cache: every page that was written loses its mark, no other does, for six
   program sizes.
 - The disc check fix as linked: function 2 copies the header, the other functions are as before.
-- K-UI `4608641b5551` admits the file on the same route and with the same answers as the everyday reader.
+- K-UI `4608641b5551` admits the file on the same route and with the same answers as the everyday reader. So does `c720c8237f47`, the K-UI after it.
 - The everyday reader still rebuilds to its delivered bytes. The reader-inputs hash is unchanged. `test-game-vga` passes.
 
 **Not checked:** the game itself on this file (no Deep Fighter program is in this container), and anything on a console. No independent read was made: no source

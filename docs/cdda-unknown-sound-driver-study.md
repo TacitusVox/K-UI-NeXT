@@ -5,7 +5,8 @@
 
 **Console, 27 December 2026: the game runs; the fights have no music** [console, owner's word and report]. The cause is the clock, and this page had
 it wrong (section 3, corrected). **The game sets the console's timer 0 back to its start in every frame,** and the reader keeps its time by that timer.
-What it is and the fix, two more values: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026).
+What it is: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026). **The fix, two more values, is built** and not run on a console yet:
+reader `264290f1b7ce` with K-UI `c720c8237f47` ([record](evidence/cdda-ggx-clock-build/README.md)).
 
 Written 24 December 2026 (CST). Cause 11 of [what is left](cdda-what-is-left.md). Paper work: nothing was built for
 delivery, no source changed, and nothing ran on a console.

@@ -79,7 +79,7 @@ The owner, on K-UI `4608641b5551`: "The Taikenban wouldn't boot at all. Music wo
 - The study had said that the game leaves this timer alone. That was wrong: it had read the library's own start, not this routine.
 - The main menu's music is probably the game's own, from sound memory, and not CD music [inference; the report does not say].
 
-**The fix, not built:** two more values in the game's row, 51 to 53. In `8C08AD90`, at `8C08ADAA` `2520` becomes `0009` (the timer is not stopped) and at `8C08ADBE`
+**The fix** (built the same day: [record](../cdda-ggx-clock-build/README.md)): two more values in the game's row, 51 to 53. In `8C08AD90`, at `8C08ADAA` `2520` becomes `0009` (the timer is not stopped) and at `8C08ADBE`
 `2262` becomes `0009` (its count is not set back). The call stays, because the routine also turns the interrupts on.
 
 - **Why the game does not miss it** [program]: it only ever measures times between two readings (`8C08B090`, `8C08B0A0`, `8C08B0C0`, and the graphics library), and that works from any
