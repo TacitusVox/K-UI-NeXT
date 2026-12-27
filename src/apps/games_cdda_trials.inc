@@ -103,6 +103,14 @@ static const struct cdda_trial_reader trial_b2={
 static const struct cdda_trial_reader trial_mk={
     "0:/KUI/apps/games/retail-native-cdda-mk.kui","dfd2c53fd015",378484u,0xe7b48af8u};
 #endif
+#if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
+/* Guilty Gear X (Japan) (docs/cdda-unknown-sound-driver-study.md 5): the
+ * standard reader with SCI3 and runs, round B1's table, and the game's six
+ * controller lists, its rows, its sound driver and its music request.
+ * GUI_GGX=0 withdraws it: the game is then refused, as before. */
+static const struct cdda_trial_reader trial_ggx={
+    "0:/KUI/apps/games/retail-native-cdda-ggx.kui","a0cc89187fe1",377664u,0x5a7c30f2u};
+#endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
  * reader with SCI3, runs and their fixes, and the pd 2.02 controller driver.
@@ -387,6 +395,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T-8116N","V1.001","U",1182628u,0x0de05eefu,
             {0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
              0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77},&trial_mk},
+#endif
+#if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
+        /* Guilty Gear X, Japan */
+        {"T-2402M","V2.000","J",1480640u,0x8e04d305u,
+            {0xbf,0xd8,0x00,0xe9,0x13,0xe3,0x94,0x0a,0x2d,0x82,0x78,0xd9,0xe6,0xe4,0x62,0x4a,
+             0x4f,0xb5,0x8e,0x4a,0x00,0x3a,0x7e,0xef,0x66,0x5e,0xe9,0xa2,0xa7,0xfc,0x8d,0xc5},&trial_ggx},
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
         /* Cleopatra Fortune, Japan (docs/cdda-cleopatra-study.md) */
