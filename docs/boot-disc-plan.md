@@ -1050,3 +1050,7 @@ Programs `3f17d416677a`, card with K-UI `bb1e4616e537`, console run by the owner
 
 **Not in the logs, by their nature:** steps 1, 2 and 5 (K-UI appearing from the test file, after "Start like the disc", and after the takeover test).
 The owner is asked about them.
+
+**27 December 2026: passed.** With `d13d6d010fee` the disc check ran to its end, "Program copies: all good. K-UI folder: none on this disc.", and
+K-UI "booted as it should have" [console: `diagnostics.txt` and the owner's word]. The CD image was built from exactly those programs, with K-UI
+`5ea69e1572cb` ([record](evidence/boot-disc-v5-image/README.md)). Next is visit 3 (2.14), with the burned disc.

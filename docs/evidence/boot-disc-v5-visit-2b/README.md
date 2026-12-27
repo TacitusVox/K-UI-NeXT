@@ -16,4 +16,5 @@ Programs `d13d6d010fee` replace `3f17d416677a`. Why: [visit 2, what came back](.
   their hand-over tests with the K-UI-sized case.
 
 **Not checked:** the job in `main.c` that strings the check together does not run in a PC test. No independent read was made of this small change.
-**Console:** not run yet.
+**Console: passed,** 26 December 2026, 23:30. "Program copy 1/2/3: good" at 557, 531 and 571 KiB/s, "Program copies: all good. K-UI folder: none on this disc."
+Step 2: "K-UI booted as it should have" (the owner). Next: [the CD image](../boot-disc-v5-image/README.md).

@@ -1,0 +1,36 @@
+{
+  "start_lba": 11702,
+  "stage1_lba": 11729,
+  "copy_fads": [
+    11881,
+    45127,
+    78373
+  ],
+  "copy_spacing_sectors": [
+    33246,
+    33246
+  ],
+  "chunks": 30,
+  "badge": {
+    "sha256": "946193357fe2692412259364b9b319a7f0a33c77397f5c384ab544fd9a889de2",
+    "bytes": 4810,
+    "width": 320,
+    "height": 90,
+    "colors": 32,
+    "bootstrap_offset": "0x3820",
+    "cdi_bootstrap_offset": 1413512,
+    "cdi_sector_bytes": 2336
+  },
+  "cdi_bytes": 157928585,
+  "cdi_sha256": "dff5d91df883b64c2b178caf90a905d117fcd76420035a9906c3bd7e5be09cf5",
+  "bootstrap_bytes": 977872,
+  "bootstrap_sha256": "4da2de77420965aa36c5f74aa23192256f3c528184e84243f7ab40b187209240",
+  "spacer_mib": 64,
+  "stage1_sha256": "b74e531a043f5385f058db0e486e45c3f7fe97798debea3377b19f2f75af58a3",
+  "stage1_without_table_sha256": "fb42c01f1365f2eed573190c0da0f20a9616b1e30e98836ba8977af3f2e348b1",
+  "template_sha256": "9cc3b808fef4a2bdc7f8c446d3a21ab34ce9ed127a12014ef25b89eddb5a1b0a",
+  "pack_bytes": 53469184,
+  "pack_sha256": "88135edf0d8f89067acc78a7dd98371d1025ee1de15618f931f7422d7fa2a40b",
+  "pack_files": 170,
+  "pack_kui": "5ea69e1572cb"
+}

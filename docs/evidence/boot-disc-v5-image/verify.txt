@@ -1,0 +1,6 @@
+PASS byte-identical V3 reconstruction with original EDC/ECC
+PASS ISO, Joliet, both sessions, boot badge, copy table, three copies and track lengths
+PASS boot stage 1: chunk reads from the nearest good copy that stay on it, rebuild one copy at a time with four rounds for transient failures, majority vote for silent damage, unrecoverable sectors and silent identical damage refused, table checks
+PASS stage 1 loaded the disc, recovered isolated and distributed damage, refused unrecoverable damage
+PASS CDI SHA-256 dff5d91df883b64c2b178caf90a905d117fcd76420035a9906c3bd7e5be09cf5
+rc 0
