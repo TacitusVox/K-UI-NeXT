@@ -1,0 +1,15 @@
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+spe
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+receive cell 8C0DE4AC holds 8C19DF00, send cell 8C0DE4B0 holds 8C1A9F40; hardware sees AC19DF00 and AC1A9F40
+PASS both cells and the SDK's own words as the model leaves them: accepted
+PASS the receive cell 32 bytes off: refused (code 8 at 8C0DE4AC: found 8C19DF20, expected 8C19DF00)
+PASS the receive cell zero: refused (code 8 at 8C0DE4AC: found 00000000, expected 8C19DF00)
+PASS the send cell 32 bytes off: refused (code 8 at 8C0DE4B0: found 8C1A9F20, expected 8C1A9F40)
+PASS the send cell zero: refused (code 8 at 8C0DE4B0: found 00000000, expected 8C1A9F40)
+PASS the SDK's receive address 32 bytes off: refused (code 17 at 8C0FA9D4: found AC19DF20, expected AC19DF00)
+PASS the SDK's send address 32 bytes off: refused (code 15 at 8C0FA9D0: found AC1A9F60, expected AC1A9F40)
+PASS the SDK's last receive slot off: refused (code 19 at 8C0FAAB0: found AC1A9F00, expected AC1A9B00)
+PASS the SDK not started yet: refused (code 13 at 8C0FAB08: found 00000000, expected 8C0F9A0C)

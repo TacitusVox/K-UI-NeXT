@@ -1,0 +1,21 @@
+PASS the recipe, TOY_RALLY_LOCK=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe, TOY_RALLY_EUROPE=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without round B2's rows or the third start-up form, and Europe without the lock
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+kui, authored:
+PASS the row's roles in an authored image of 2 program(s): the family, the two call sites; 430 changes, each alone, refused
+kui, build:
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+kui, replay:
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5A18, 60 protected spans outside it, lease 47000
+  141 checks
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+stage, authored:
+PASS the row's roles in an authored image of 2 program(s): the family, the two call sites; 430 changes, each alone, refused
+stage, replay:
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5A18, 60 protected spans outside it, lease 47000
+  141 checks
+stage, gate:
+  the lock at 8C012124 holds AC012128 after the start-up, as the reader now asks; its gate goes into the literal at 8C01C420
+PASS the lock gate goes into the real program; 425 changes, each alone, refused

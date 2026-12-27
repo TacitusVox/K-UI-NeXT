@@ -1,0 +1,11 @@
+linked: PASS the linked stage has the row and the European one; the resident parts have none
+memfit: PASS memory-fit catalog linked: 5 entries, 71 edits, both line texts, handoff order, identify loads, stage end 8CED8B28, Mortal Kombat Gold's rows, its sounds off the music's channels, each row applied with its own size
+mkgold: PASS the linked stage has the two rows; the resident parts have none
+b2: PASS the stage's memory ends at 8CED8B28, below the places above the start-up window
+tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8B28
+text: PASS 27 readers: both refusals name the file, whole in one row of the log page
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+stack: PASS round B1 on the host: 19 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (627 stack pointers); a fixed plan's launch still has no window
+switches: PASS K-UI's compile lines: 17 switches of named games, each on exactly its objects, of 263 objects
+heap, with the program: B1 arena table: 103 checks; 1 of the 11 programs given, 0 other programs refused
