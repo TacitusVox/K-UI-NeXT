@@ -276,7 +276,7 @@ void kui_b5_card_text(const struct kui_b5_fault_view *fault, char *line1, char *
         break;
     case KUI_BOOT_FAULT_OTHER_CARD:
         snprintf(line1, bytes, "Another card is in the slot (%s).", port);
-        snprintf(line2, bytes, "Try again takes the new card.");
+        snprintf(line2, bytes, "Try again takes the new card, unless the first was written to.");
         break;
     case KUI_BOOT_FAULT_LAYOUT_UNSUPPORTED:
         snprintf(line1, bytes, "The card (%s) has partitions of a kind this disc does not know.", port);

@@ -79,6 +79,9 @@ static bool same_card(const struct kui_vmu_sd_identity *id) {
 bool kui_boot_card_forget(void) {
     if(written || kui_sci2_active()) return false;
     pinned=(struct kui_vmu_sd_identity){0};
+#if !KUI_BOOT_READONLY
+    extent=(struct kui_volume){0};
+#endif
     return true;
 }
 /* The end of a session that only read. A program is started only from a
@@ -160,7 +163,8 @@ bool kui_boot_sci_open(bool raw,struct kui_media_ops *out) {
         return false;
 #else
 #if KUI_BOOT5
-        written=true;
+        /* A protected session changes nothing on the card. */
+        if(!config_read) written=true;
 #endif
         const char *problem=kui_sci2_native_open(!config_read,KUI_VOLUME_BENCHMARK);
         if(problem || !kui_sci2_active()) {
