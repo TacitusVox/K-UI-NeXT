@@ -1088,11 +1088,24 @@ static void rule_pd202_tests(void) {
 /* Round B2 (docs/cdda-b2-build.md): South Park Rally (US)'s start-up routine
  * and its early exit pair at their own places, in an authored image of the
  * program's size. Every other byte is zero. */
-enum {RALLY_BYTES=1182628u,RALLY_PAIR=0x3530u,RALLY_ROUTINE=0xa5260u};
-static const uint8_t rally_sha[32]={
-    0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
-    0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77};
-static uint8_t rally[RALLY_BYTES+4u];
+enum {RALLY_PAIR=0x3530u};
+static const struct {uint32_t bytes,routine;uint8_t sha[32];} rally_programs[]={
+    {1182628u,0xa5260u,{
+        0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
+        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    /* Europe (docs/cdda-south-park-lock.md). */
+    {1184772u,0xa59e0u,{
+        0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+        0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e}},
+#endif
+};
+enum {RALLY_PROGRAMS=sizeof(rally_programs)/sizeof(rally_programs[0])};
+static unsigned rally_at;
+#define RALLY_BYTES ((size_t)rally_programs[rally_at].bytes)
+#define RALLY_ROUTINE ((size_t)rally_programs[rally_at].routine)
+#define rally_sha (rally_programs[rally_at].sha)
+static uint8_t rally[1184772u+4u];
 static void rally_fixture(void) {
     static const uint16_t routine[12]={0xd105,0x4f22,0x7ffc,0x3f16,0x8b02,0xd104,0x410b,0x0009,0x7f04,0x4f26,0x000b,0x0009};
     memset(rally,0,sizeof(rally));early_fixture(0u);
@@ -1104,7 +1117,7 @@ static bool rally_pass(size_t bytes,uint32_t address,const uint8_t *sha,const st
     size_t count,struct kui_vmu_native_exit *out) {
     memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover_rally(rally,bytes,address,extra,count,sha,out);
 }
-static void rally_tests(void) {
+static void rally_program(unsigned *total) {
     struct kui_vmu_native_exit out,none;unsigned refused=0u;
     const struct kui_vmu_native_patch_window submit[]={{load+0x688u,12u}};
     rally_fixture();
@@ -1115,6 +1128,13 @@ static void rally_tests(void) {
     CHECK(out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR && out.count==2u && kui_vmu_native_exit_shape_valid(&out) &&
         out.entries[0]==load+RALLY_PAIR && out.entries[1]==load+RALLY_PAIR+8u && !out.entries[2] && !out.exec_thunk &&
         out.bios_vector_literal==load+RALLY_PAIR+0x1cu && out.cleanup==load+0x760u && out.image_bytes==RALLY_BYTES);
+    if(RALLY_PROGRAMS>1u) { /* the other program's size or digest */
+        const unsigned other=1u-rally_at;
+        CHECK(!rally_pass(rally_programs[other].bytes,load,rally_sha,submit,1u,&out) &&
+            !rally_pass(RALLY_BYTES,load,rally_programs[other].sha,submit,1u,&out) &&
+            !rally_pass(rally_programs[other].bytes,load,rally_programs[other].sha,submit,1u,&out));
+        CHECK(rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
+    }
     /* Without the routine's call today's check gives the same record. */
     halfword(rally+RALLY_ROUTINE+10u,0x0009u);CHECK(today(rally,RALLY_BYTES,&none) && !memcmp(&none,&out,sizeof(out)));
     rally_fixture();
@@ -1155,6 +1175,13 @@ static void rally_tests(void) {
         rally_fixture();for(unsigned i=0;i<4u;i++) halfword(rally+0x400u+2u*i,check[i]);
         CHECK(!rally_pass(RALLY_BYTES,load,rally_sha,submit,1u,&out));
     }
+    *total+=refused+3u;
+}
+static void rally_tests(void) {
+    struct kui_vmu_native_exit out;unsigned refused=0u;
+    const struct kui_vmu_native_patch_window submit[]={{load+0x688u,12u}};
+    for(rally_at=0u;rally_at<RALLY_PROGRAMS;rally_at++) rally_program(&refused);
+    rally_at=0u;
     /* Virtual-On (US)'s check asks for its own program, load address and rule
      * bit; the pools themselves are test_vmu_native_patch_islands.c's. */
     {
@@ -1179,8 +1206,8 @@ static void rally_tests(void) {
         CHECK(kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,us,&out));
         word(other+0x40u,load+pair+4u);CHECK(!kui_vmu_native_exit_discover_half(other,n,load,submit,1u,bit,us,&out));
     }
-    printf("Exit rules: South Park Rally's start-up load of the boot entry, for that program alone; the ordinary early "
-        "pair's record; %u changes, each alone, refused\n",refused+3u);
+    printf("Exit rules: South Park Rally's start-up load of the boot entry, for its %u program(s) alone; the ordinary early "
+        "pair's record; %u changes, each alone, refused\n",(unsigned)RALLY_PROGRAMS,refused);
 }
 #endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD

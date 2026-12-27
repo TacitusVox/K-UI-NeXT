@@ -77,6 +77,7 @@ B1_ARENAS = [
     # docs/cdda-b2-build.md: the same reader form; three places above the start-up window, where the window ends.
     ('Reel Fishing Wild U', 0x0C1CC384, 0x8CF99000, BOOT_SP),
     ('South Park Rally U', 0x0C130BA4, 0x8CF99000, BOOT_SP),
+    ('South Park Rally E', 0x0C131404, 0x8CF99000, BOOT_SP),
     ('Virtual-On J', 0x0C24CC2C, 0x8CF77000, BOOT_SP),
     ('Virtual-On U', 0x0C19ED4C, 0x8C1D9000, BOOT_SP),
     # docs/cdda-mk-gold-study.md: the same reader form.

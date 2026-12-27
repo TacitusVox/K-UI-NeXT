@@ -216,6 +216,9 @@ TOY_GGX ?= 0
 # docs/cdda-south-park-lock.md: South Park Rally (US)'s controller lock, on
 # round B2's rows; stage only.
 TOY_RALLY_LOCK ?= 0
+# docs/cdda-south-park-lock.md: and its European disc; needs the switch above,
+# stage only.
+TOY_RALLY_EUROPE ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2228,6 +2231,16 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_RALLY_LOCK),0)
 $(error TOY_RALLY_LOCK must be 0 or 1)
 endif
+ifeq ($(TOY_RALLY_EUROPE),1)
+# docs/cdda-south-park-lock.md: the European program's rows, the stage alone.
+ifneq ($(TOY_RALLY_LOCK),1)
+$(error TOY_RALLY_EUROPE needs TOY_RALLY_LOCK=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_RALLY_EUROPE=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_RALLY_EUROPE),0)
+$(error TOY_RALLY_EUROPE must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2424,6 +2437,9 @@ ifeq ($(TOY_MK_EUROPE),1)
 endif
 ifeq ($(TOY_RALLY_LOCK),1)
 	@printf '%s\n' 'TOY_RALLY_LOCK=1' >> $@.tmp
+endif
+ifeq ($(TOY_RALLY_EUROPE),1)
+	@printf '%s\n' 'TOY_RALLY_EUROPE=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

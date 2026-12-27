@@ -1026,6 +1026,14 @@ static const struct fixed_plan b1_arena_plans[]={
      UINT32_C(0x8c05d700),UINT32_C(0x8c05d702),UINT32_C(0x8c05d7b4),UINT32_C(0x8c046114),
      UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
 #endif
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    /* South Park Rally, Europe T-8112D-50 V1.001 (docs/cdda-south-park-
+     * lock.md): the US disc's heap and place; the heap starts 0x860 higher. */
+    {1184772u,{0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+              0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e},
+     UINT32_C(0x8c0b5a16),UINT32_C(0x8c0b5a18),UINT32_C(0x8c0b5a60),UINT32_C(0x8c014a00),
+     UINT32_C(0x8cf99000),UINT32_C(0x00047000)},
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* Guilty Gear X, Japan T-2402M V2.000 (docs/cdda-unknown-sound-driver-
      * study.md 4.1): the game's own memory manager fills the whole SDK pool

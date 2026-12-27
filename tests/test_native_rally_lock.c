@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* South Park Rally (US)'s controller lock (docs/cdda-south-park-lock.md); tests/test_native_rally_lock.py compiles it
+/* South Park Rally (US, Europe)'s controller lock (docs/cdda-south-park-lock.md); tests/test_native_rally_lock.py compiles it
  * with the switches of K-UI's object and of the reader's stage, and runs it.
  *   authored              the row's roles in an authored image of the program's size, each changed alone
  *   gate PROGRAM RECORD   the stage's own installer of the lock gate, on the program as the hook finds it: after the
@@ -40,15 +40,24 @@ static void kui_native_passive_publish(uint32_t begin,uint32_t end) {
 static uint8_t *image;
 static void put32(uint32_t at,uint32_t v) {for(unsigned i=0;i<4u;i++) image[at-KUI_RETAIL_EXEC_ADDRESS+i]=(uint8_t)(v>>(8u*i));}
 static void put16(uint32_t at,uint32_t v) {for(unsigned i=0;i<2u;i++) image[at-KUI_RETAIL_EXEC_ADDRESS+i]=(uint8_t)(v>>(8u*i));}
-static unsigned authored(void) {
-    static const uint8_t sha[32]={
+/* The bytes that the row reads: the cell, the store, both literals, the borrowed literal, the two calls. */
+static const struct {uint32_t bytes,at[7][2];uint8_t sha[32];} programs[]={
+    {1182628u,{{0x8c012124u,4u},{0x8c0b528cu,2u},{0x8c0b52d8u,4u},{0x8c0b52dcu,4u},{0x8c0b52e0u,4u},
+        {0x8c0b5298u,2u},{0x8c0abc96u,2u}},{
         0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
-        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77};
-    /* The bytes that the row reads: the cell, the store, both literals, the borrowed literal, the two calls. */
-    static const uint32_t at[7][2]={{0x8c012124u,4u},{0x8c0b528cu,2u},{0x8c0b52d8u,4u},{0x8c0b52dcu,4u},{0x8c0b52e0u,4u},
-        {0x8c0b5298u,2u},{0x8c0abc96u,2u}};
+        0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    {1184772u,{{0x8c012124u,4u},{0x8c0b5a0cu,2u},{0x8c0b5a58u,4u},{0x8c0b5a5cu,4u},{0x8c0b5a60u,4u},
+        {0x8c0b5a18u,2u},{0x8c0ac416u,2u}},{
+        0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+        0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e}},
+#endif
+};
+enum {PROGRAMS=sizeof(programs)/sizeof(programs[0])};
+static unsigned authored(unsigned k) {
+    const uint8_t *const sha=programs[k].sha;const uint32_t (*const at)[2]=programs[k].at;
     static const uint32_t value[7]={0x8c012128u,0x2312u,0x8c012124u,0xa0000000u,0x8c014a00u,0x410bu,0x410bu};
-    const size_t n=1182628u;unsigned refused=0u;uint32_t heap,maple;
+    const size_t n=programs[k].bytes;unsigned refused=0u;uint32_t heap,maple;
     image=calloc(1u,n+4u);assert(image);
     for(unsigned i=0;i<7u;i++) if(at[i][1]==4u) put32(at[i][0],value[i]);else put16(at[i][0],value[i]);
     struct kui_vmu_native_discovery good={.version=KUI_VMU_NATIVE_DISCOVERY_VERSION,.bytes=sizeof(good),
@@ -60,7 +69,7 @@ static unsigned authored(void) {
     memcpy(good.image_sha256,sha,32u);d=good;assert(kui_native_rally_start(&d) && split_finish(image,&d));
     assert(d.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && kui_vmu_native_lock_pointer(&d)==0xac012128u);
     const struct kui_vmu_native_discovery full=d;
-    assert(early_p2_call_sites(image,n,&full,&heap,&maple) && heap==0x8c0b5298u && maple==0x8c0abc96u);
+    assert(early_p2_call_sites(image,n,&full,&heap,&maple) && heap==at[5][0] && maple==at[6][0]);
     assert(kui_vmu_native_early_p2_calls_valid(image,n,&full,heap,maple) &&
         kui_vmu_native_early_p2_layout_call_valid(image,n,&full,maple));
     for(int k=-2;k<=2;k+=2) if(k) assert(!kui_vmu_native_early_p2_calls_valid(image,n,&full,heap+(uint32_t)k,maple) &&
@@ -77,6 +86,11 @@ static unsigned authored(void) {
 #define OTHER(field) do {d=good;d.field^=4u;assert(!split_finish(image,&d));d=full;d.field^=4u; \
         assert(!early_p2_call_sites(image,n,&d,&heap,&maple));++refused;} while(0)
     OTHER(load_address);OTHER(lock_cell);OTHER(initializer);OTHER(submit);
+    /* The other program's digest or size: no row. */
+    if(PROGRAMS>1u) {
+        d=good;memcpy(d.image_sha256,programs[1u-k].sha,32u);assert(!kui_native_rally_start(&d));
+        d=good;d.image_bytes=programs[1u-k].bytes;assert(!kui_native_rally_start(&d));
+    }
     /* Another library, or a start-up already found: never overridden. */
     d=good;d.family=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1;assert(!split_finish(image,&d));
     d=full;assert(!split_finish(image,&d));
@@ -142,8 +156,12 @@ static unsigned gate(const char *program,const char *record) {
 #endif
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"authored"))
-        printf("PASS the row's roles in an authored image: the family, the two call sites; %u changes, each alone, refused\n",
-            authored());
+    {
+        unsigned refused=0u;
+        for(unsigned k=0;k<PROGRAMS;k++) refused+=authored(k);
+        printf("PASS the row's roles in an authored image of %u program(s): the family, the two call sites; %u changes, each "
+            "alone, refused\n",(unsigned)PROGRAMS,refused);
+    }
 #ifdef RALLY_GATE
     else if(argc==4 && !strcmp(argv[1],"gate"))
         printf("PASS the lock gate goes into the real program; %u changes, each alone, refused\n",gate(argv[2],argv[3]));

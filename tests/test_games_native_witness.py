@@ -58,10 +58,11 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # no other reader has the block.
 # South Park Rally (docs/cdda-south-park-lock.md, KUI_NATIVE_RALLY_LOCK): like
 # kit I, it acts only after sdk_at has matched, and names the call sites of one
-# program by its size and SHA-256. It can only reclassify a found driver.
+# program by its size and SHA-256. It can only reclassify a found driver. The
+# European disc's row (KUI_NATIVE_RALLY_EUROPE) is one more of the same kind.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "d34e8a3276992d8b11010a2519118aea5549ec9e50e791efd447927fe5c1f580"),
+     "4e33152b172545a591424e9885dc51c2d8d3d308bd454b46fa79b79b7bf2e64b"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
      "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",

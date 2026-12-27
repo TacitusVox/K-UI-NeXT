@@ -724,19 +724,21 @@ build/dc/mk-gold.config: force-mk-gold-config
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 # South Park Rally (US)'s controller lock (docs/cdda-south-park-lock.md), on
-# round B2's rows. K-UI withdraws it by 0.
+# round B2's rows, and the European disc's rows. K-UI withdraws both by 0.
 GUI_RALLY_LOCK ?= $(GUI_B2_ARENA)
 GUI_RALLY_LOCK_OBJECTS := build/dc/src/core/vmu_native_discovery.o build/dc/src/core/vmu_native_layout.o \
     build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+GUI_RALLY_EUROPE_OBJECTS := $(GUI_RALLY_LOCK_OBJECTS) build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_exit.o
 ifeq ($(GUI_RALLY_LOCK),1)
 ifneq ($(GUI_B2_ARENA),1)
 $(error GUI_RALLY_LOCK=1 needs GUI_B2_ARENA=1)
 endif
 $(GUI_RALLY_LOCK_OBJECTS): CPPFLAGS += -DKUI_NATIVE_RALLY_LOCK=1
+$(GUI_RALLY_EUROPE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_RALLY_EUROPE=1
 else ifneq ($(GUI_RALLY_LOCK),0)
 $(error GUI_RALLY_LOCK is 0 or 1)
 endif
-$(GUI_RALLY_LOCK_OBJECTS): Makefile.dc build/dc/rally-lock.config
+$(GUI_RALLY_EUROPE_OBJECTS): Makefile.dc build/dc/rally-lock.config
 .PHONY: force-rally-lock-config
 force-rally-lock-config:
 build/dc/rally-lock.config: force-rally-lock-config

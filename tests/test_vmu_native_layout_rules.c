@@ -623,8 +623,18 @@ static void d14_tests(void) {
 }
 /* D20's root: South Park Rally's routine on an authored image, the two heap
  * blocks stored in their cells and passed on, at the program's own places. */
-enum {RALLY=0x9bc56u,RALLY_CALL=RALLY+64u,RALLY_POOL=RALLY_CALL+0x4eu,RALLY_BYTES=RALLY+0x1000u};
-#define RALLY_CELL UINT32_C(0x8c0ddcac)
+static const struct {uint32_t bytes,at,cell,call,rx,tx;} rally_programs[]={
+    {1182628u,0x9bc56u,0x8c0ddcacu,0x8c0abc96u,0x8c19d6c0u,0x8c1a9700u},
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    {1184772u,0x9c3d6u,0x8c0de4acu,0x8c0ac416u,0x8c19df00u,0x8c1a9f40u}, /* Europe */
+#endif
+};
+static unsigned rally_at;
+#define RALLY ((size_t)rally_programs[rally_at].at)
+#define RALLY_CALL (RALLY+64u)
+#define RALLY_POOL (RALLY_CALL+0x4eu)
+#define RALLY_BYTES ((size_t)rally_programs[rally_at].bytes)
+#define RALLY_CELL (rally_programs[rally_at].cell)
 static uint8_t *rally;
 static void s_op(size_t at,uint16_t value) {rally[at]=(uint8_t)value;rally[at+1u]=(uint8_t)(value>>8);}
 static void s_word(size_t at,uint32_t value) {s_op(at,(uint16_t)value);s_op(at+2u,(uint16_t)(value>>16));}
@@ -635,7 +645,7 @@ static void s_load(size_t at,unsigned reg,size_t slot,uint32_t value) {
 static bool s_root(size_t n,uint32_t base,struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
     memset(r,0,sizeof(*r));*rx=*tx=0;return uniform_rally_root(rally,n,base,UPPER,r,rx,tx);
 }
-static void d20_tests(void) {
+static unsigned d20_program(void) {
     struct kui_vmu_native_layout r;uint32_t rx,tx;unsigned refusals=0;
     CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D20==16u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D20)==4u);
     rally=calloc(RALLY_BYTES,1u);CHECK(rally);
@@ -647,7 +657,7 @@ static void d20_tests(void) {
     s_load(RALLY,11u,RALLY_POOL,RALLY_CELL);s_load(RALLY+16u,8u,RALLY_POOL+4u,RALLY_CELL+4u);
     s_load(RALLY_CALL-8u,1u,RALLY_POOL+8u,UPPER);
     CHECK(s_root(RALLY_BYTES,BASE,&r,&rx,&tx) && r.input_array==RALLY_CELL && r.index_array==RALLY_CELL+4u &&
-        r.initializer_call==UINT32_C(0x8c0abc96) && rx==UINT32_C(0x8c19d6c0) && tx==UINT32_C(0x8c1a9700));
+        r.initializer_call==rally_programs[rally_at].call && rx==rally_programs[rally_at].rx && tx==rally_programs[rally_at].tx);
     /* The two blocks of 0xc020 bytes, each behind a 32-byte header; RAM the
      * driver may use, at the usual alignment. */
     CHECK(tx-rx==0xc020u+32u && ram(rx,0xc020u,32u) && ram(tx,0x6020u,32u));
@@ -673,9 +683,14 @@ static void d20_tests(void) {
     }
     CHECK(!s_root(RALLY_CALL+2u,BASE,&r,&rx,&tx) && !s_root(16u,BASE,&r,&rx,&tx) && !s_root(RALLY_BYTES,BASE+4u,&r,&rx,&tx));
     CHECK(s_root(RALLY_BYTES,BASE,&r,&rx,&tx));
-    free(rally);
-    printf("Layout rules: D20's two heap cells for South Park Rally, found by its own pass alone; %u changes, each "
-        "alone, refused\n",refusals);
+    free(rally);return refusals;
+}
+static void d20_tests(void) {
+    enum {PROGRAMS=sizeof(rally_programs)/sizeof(rally_programs[0])};unsigned refusals=0;
+    for(rally_at=0u;rally_at<PROGRAMS;rally_at++) refusals+=d20_program();
+    rally_at=0u;
+    printf("Layout rules: D20's two heap cells for South Park Rally's %u program(s), found by its own pass alone; %u changes, "
+        "each alone, refused\n",(unsigned)PROGRAMS,refusals);
 }
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
 /* D15's root (docs/cdda-mk-gold-study.md): Mortal Kombat Gold's call in an
@@ -737,6 +752,11 @@ static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
     {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_V1,1182628u,{
         0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
         0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1,1184772u,{
+        0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+        0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e}},
+#endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
     {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6326337u,{
         0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,

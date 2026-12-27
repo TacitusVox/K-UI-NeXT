@@ -1173,13 +1173,24 @@ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t 
 bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
     const uint8_t sha256[32],struct kui_vmu_native_exit *out) {
-    enum {ROUTINE=0xa5260};
     static const uint8_t rally_us[32]={
         0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
         0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77};
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    /* Europe: the same routine 0x780 higher. */
+    static const uint8_t rally_europe[32]={
+        0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+        0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e};
+    const bool europe=bytes==1184772u;
+    const uint8_t *const own=europe?rally_europe:rally_us;
+    const size_t OWN_BYTES=europe?1184772u:1182628u,ROUTINE=europe?0xa59e0u:0xa5260u;
+#else
+    enum {OWN_BYTES=1182628u,ROUTINE=0xa5260};
+    const uint8_t *const own=rally_us;
+#endif
     static const struct witness w[]={{2,0x4f22},{4,0x7ffc},{6,0x3f16},{8,0x8b02},{12,0x410b},{14,0x0009},
         {16,0x7f04},{18,0x4f26},{20,0x000b},{22,0x0009}};
-    return image && load==0x8c010000u && bytes==1182628u && sha256 && !memcmp(sha256,rally_us,sizeof(rally_us)) &&
+    return image && load==0x8c010000u && bytes==OWN_BYTES && sha256 && !memcmp(sha256,own,32u) &&
         WORDS((const uint8_t *)image,ROUTINE,w) &&
         value_at(image,bytes,load,ROUTINE,1u,ROUTINE+0x18u,UINT32_C(0x8c010000)) &&
         value_at(image,bytes,load,ROUTINE+10u,1u,ROUTINE+0x1cu,UINT32_C(0x8c008300)) &&

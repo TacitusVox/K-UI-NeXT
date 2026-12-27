@@ -123,6 +123,12 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
          1182628u,{
             0xe0,0x65,0xc0,0xd3,0x70,0x54,0x05,0xc7,0x3a,0xf6,0x08,0xeb,0xa6,0x54,0xa5,0x8c,
             0x25,0xe5,0xa8,0x78,0x08,0x8c,0x0d,0xa4,0x44,0x2c,0x71,0xc5,0x2e,0xc6,0xcc,0x77}},
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+        /* 1204-T-8112D-50-SOUTH-PARK-RALLY, Europe */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D20,KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1,1184772u,{
+            0xe3,0xdb,0x6d,0x0a,0xa0,0xcb,0x10,0xc9,0x6d,0x0e,0xa6,0x2f,0x82,0xa9,0x12,0xd1,
+            0xdd,0x61,0x84,0x7d,0xac,0x49,0x7f,0x3c,0x3f,0x2a,0xc3,0xad,0x74,0x31,0xce,0x4e}},
+#endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
         /* 758 and 759-T-9701N-MORTAL-KOMBAT-GOLD (docs/cdda-mk-gold-study.md) */
         {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6326337u,{
@@ -814,13 +820,27 @@ static unsigned uniform_push_roots(const uint8_t *p,size_t n,uint32_t base,uint3
  * uses them. */
 static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
     struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    /* The European program's routine lies 0x780 higher and its heap starts
+     * 0x860 higher (docs/cdda-south-park-lock.md). */
+    const bool europe=n==1184772u;
+    const size_t CELLS=europe?0x9c3d6u:0x9bc56u,CALL=CELLS+64u;
+#else
     enum {CELLS=0x9bc56,CALL=CELLS+64};
+#endif
     static const struct witness root[]={{4,0x2b02},{18,0x6303},{22,0x2832},{58,0x65b2},{60,0xe400},
         {62,0x6633},{64,0x410b},{66,0x0009}};
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    const uint32_t cell=europe?UINT32_C(0x8c0de4ac):UINT32_C(0x8c0ddcac);
+#else
     const uint32_t cell=UINT32_C(0x8c0ddcac);
+#endif
     if(base!=UINT32_C(0x8c010000) || !WORDS(p,n,CELLS,root) || !target(p,n,base,CELLS,11u,cell) ||
        !target(p,n,base,CELLS+16u,8u,cell+4u) || !target(p,n,base,CALL-8u,1u,upper)) return false;
-    r->input_array=cell;r->index_array=cell+4u;r->initializer_call=base+CALL;
+    r->input_array=cell;r->index_array=cell+4u;r->initializer_call=base+(uint32_t)CALL;
+#if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
+    if(europe) {*rx=UINT32_C(0x8c19df00);*tx=UINT32_C(0x8c1a9f40);return true;}
+#endif
     *rx=UINT32_C(0x8c19d6c0);*tx=UINT32_C(0x8c1a9700);return true;
 }
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
