@@ -45,14 +45,14 @@ def verify_sector(raw):
 
 
 def readback(reference, empty, data, image):
-    track = disc.CdiDataTrack(data, v3.START)
+    track = v3.opened(data)
     files = track.files()
     disc.check_layout(files, len(image), 64)
     fads = [files[name][0] + 150 for name in disc.COPY_NAMES]
     table = disc.build_table(image, fads)
     stage = disc.descramble(track.file(*files["1ST_READ.BIN"]))
     require(stage == disc.patch_stage1(empty, table), "stage-1 code or table changed")
-    disc.verify(data, v3.START, image, stage, fads, v3.BADGE)
+    v3.verify(data, image, stage, fads, v3.BADGE)
     require(track.base == reference.base == 1413504, "unexpected track start")
     first = track.base + 16 * disc.CDI_SECTOR
     require(data[:first] == reference.cdi[:first], "audio session or IP.BIN changed")
@@ -134,7 +134,7 @@ def test_folder(work, data, pack, kui):
                     "-Iinclude", "-Isrc/bootmeasure", "tests/test_boot5_disc.c", "src/bootmeasure/disc_table.c",
                     "src/bootdisc/pack.c", "src/bootstage/stage1_load.c", "src/core/data.c",
                     "-ffunction-sections", "-Wl,--gc-sections", "-o", program], check=True, cwd=ROOT)
-    track = disc.CdiDataTrack(data, v3.START)
+    track = v3.opened(data)
     files = track.files()
     flat = work / "folder-track"
     last, length = files[disc.COPY_NAMES[-1]]
@@ -163,8 +163,10 @@ def packs(work, reference, empty, original):
     import pack_boot_disc as packer
     from test_pack_boot_disc import tree
     files = tree("aaaaaaaaaaaa", 1)     # its tools program is of build cccccccccccc
+    # K-UI holds the bytes by which the builder finds a disc's data track.
+    files["assets/marker.bin"] = b"\x01CD001\x01" * 700
     pack = packer.build(files, "27 Dec 2026 01:02 CST", "ab" * 32)
-    image = original + v3.DISC_ROLE + b"cccccccccccc" + b"x" * 5000
+    image = original + v3.DISC_ROLE + b"cccccccccccc" + b"\x01CD001\x01" + b"x" * 5000
     plain, full = work / "plain.cdi", work / "full.cdi"
     v3.publish(reference, empty, image, plain)
     report = v3.publish(reference, empty, image, full, pack)
@@ -172,8 +174,8 @@ def packs(work, reference, empty, original):
     a, b = plain.read_bytes(), full.read_bytes()
     readback(reference, empty, b, image)
     # The folder changes only sectors of the two spacers.
-    track = disc.CdiDataTrack(b, v3.START)
-    require(len(a) == len(b) and disc.CdiDataTrack(a, v3.START).files() == track.files(), "the layout moved")
+    track = v3.opened(b)
+    require(len(a) == len(b) and v3.opened(a).files() == track.files(), "the layout moved")
     at = 0
     for name in disc.SPACER_NAMES:
         begin = track.base + (track.files()[name][0] - v3.START) * disc.CDI_SECTOR

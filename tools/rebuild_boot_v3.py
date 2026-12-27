@@ -22,6 +22,7 @@ from pathlib import Path
 import struct
 import sys
 import tempfile
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boot_disc as disc
@@ -202,6 +203,27 @@ def layout(track, stage1, image):
     return new, stage, fads, bytes(prefix), suffix
 
 
+DataTrack = disc.CdiDataTrack
+
+
+def opened(data):
+    """The data track of a built disc. boot_disc.CdiDataTrack finds it by the
+    only volume descriptor; boot disc 5's programs and K-UI hold the same
+    bytes, so it is shown the disc up to the first copy of the bootstrap."""
+    at = data.find(b"\x01CD001\x01")
+    require(at >= 0, "no ISO9660 descriptor in the CDI")
+    base = at - disc.CDI_USER - 16 * disc.CDI_SECTOR
+    track = DataTrack(data[:base + (FIRST - START) * disc.CDI_SECTOR], START)
+    track.cdi = data
+    return track
+
+
+def verify(data, *args):
+    """boot_disc.verify, with the data track found by opened()."""
+    with mock.patch.object(disc, "CdiDataTrack", lambda cdi, _: opened(cdi)):
+        return disc.verify(data, START, *args)
+
+
 def spacer(image, pack):
     """One spacer's sectors: zeros, or the pack and zeros after it."""
     empty = sector(bytes(disc.SECTOR))
@@ -228,7 +250,7 @@ def build(track, stage1, image, output, pack=None):
             dest.write(copy)
         dest.write(suffix)
     data = output.read_bytes()
-    out = disc.CdiDataTrack(data, START)
+    out = opened(data)
     require(out.base == track.base and out.files() == files, "disc layout readback failed")
     require(data[:len(prefix)] == prefix and data[-len(suffix):] == suffix, "disc metadata readback failed")
     pos = len(prefix)
@@ -236,7 +258,7 @@ def build(track, stage1, image, output, pack=None):
         require(memoryview(data)[pos:pos+len(extent)] == extent, f"extent {n} readback failed")
         pos += len(extent)
     require(pos + len(suffix) == len(data), "unexpected disc length")
-    report = disc.verify(data, START, image, stage, fads, BADGE)
+    report = verify(data, image, stage, fads, BADGE)
     report.update(cdi_bytes=len(data), cdi_sha256=sha(data), bootstrap_bytes=len(image),
                   bootstrap_sha256=sha(image), spacer_mib=64, stage1_sha256=sha(stage),
                   stage1_without_table_sha256=sha(stage1), template_sha256=TEMPLATE_SHA)
