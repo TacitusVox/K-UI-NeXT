@@ -2032,9 +2032,14 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         if(l->indices[i]>=24u) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],24u);
         for(unsigned j=0;j<i;j++) if(l->indices[i]==l->indices[j])
             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],l->indices[j]);
-#if (defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13) || (defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6)
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+#define INDEX_READ_AGAIN(inputs) ((inputs)!=12u)
+#elif defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+#define INDEX_READ_AGAIN(inputs) ((inputs)==13u)
+#endif
+#ifdef INDEX_READ_AGAIN
         /* Thirteen or six: the index as well, in the running game. */
-        if(l->inputs!=12u) {
+        if(INDEX_READ_AGAIN(l->inputs)) {
             uint32_t index=0u;
             if(!read(context,l->index_array+4u*i,4u,&index) || index!=l->indices[i])
                 return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,index,l->indices[i]);
