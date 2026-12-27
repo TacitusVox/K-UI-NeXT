@@ -16,7 +16,10 @@
  * count & 0x3FFF) at every V-blank, for as long as the word at 8C0DEE9C is 1
  * (it is 1 in the file, and the program never clears it). The store at
  * 8C0AA350 (mov.b r9,@(r0,r1)) becomes a nop. The program writes nowhere
- * else in that memory. */
+ * else in that memory.
+ *
+ * With KUI_LOW_KEEP_RAZOR_US a second entry: Razor Freestyle Scooter (US),
+ * whose 1ST_READ.BIN is the European disc's byte for byte. */
 
 static const struct kui_game_vga_edit kui_low_keep_freestyle_pal[] = {
     {0x09476c, 0x410b, 0x0009},
@@ -30,4 +33,10 @@ static const struct kui_game_vga_profile kui_game_low_keep_profiles[] = {
         kui_low_keep_freestyle_pal,
         sizeof(kui_low_keep_freestyle_pal) / sizeof(kui_low_keep_freestyle_pal[0]),
         NULL, 0, NULL, 0},
+#if KUI_LOW_KEEP_RAZOR_US
+    {"T40219N", "V1.000", 'U', 849824u, 0xe3bbd1f1u,
+        kui_low_keep_freestyle_pal,
+        sizeof(kui_low_keep_freestyle_pal) / sizeof(kui_low_keep_freestyle_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
 };
