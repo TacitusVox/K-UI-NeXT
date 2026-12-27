@@ -13,7 +13,7 @@ fat=.deps/fatfs/source
 [ -d "$fat" ] || fat=fatfs/source
 ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined \
     -ffunction-sections -fdata-sections -Wl,--gc-sections -Iinclude -I"$fat" -Isrc/bootdisc \
-    tests/test_boot5_files.c src/bootdisc/check.c src/bootdisc/load.c src/core/boot_image.c \
+    tests/test_boot5_files.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/pack.c src/core/boot_image.c \
     src/core/boot_volume.c src/core/storage_policy.c src/core/runtime_image.c src/core/data.c \
     src/core/diskio.c "$fat/ff.c" "$fat/ffunicode.c" -o "$build/files"
 disc=build/boot5/disc5/program.kui

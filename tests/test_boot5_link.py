@@ -25,7 +25,7 @@ def undefined(path):
 
 def origin_record(role):
     """include/kui/boot_origin.h: thirteen words, nothing filled in."""
-    words = [0x4249554B, 0x4749524F, 1, role] + [0] * 8
+    words = [0x4249554B, 0x4749524F, 2, role] + [0] * 8
     return struct.pack("<13I", *words, ~sum(words) & 0xFFFFFFFF)
 
 
@@ -60,7 +60,7 @@ def check(variant):
         "kui_loader_sd_", "kui_sci_sd_", "kui_sci_async_", "kui_vmu_backing_",
         "kui_sci2_legacy_", "kui_games_", "kui_disc_launcher_", "kui_sci2_trial",
         "kui_measure_", "kui_disc_measure_",
-    ))}
+    ))} - {"kui_measure_find_file", "kui_measure_find_table", "kui_disc_measure_begin", "kui_disc_measure_read"}
     assert not forbidden, ("legacy, launch or measuring code in a boot program", forbidden)
     if not tools:
         assert not linked & WRITERS, ("writer in the disc program", linked & WRITERS)

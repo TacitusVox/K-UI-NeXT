@@ -25,7 +25,7 @@ TRANSPORT = struct.pack("<5I", 0x5349554B, 0x544F4F42, 1, 3, 0xFFFFFFFC)
 
 
 def origin_record(role):
-    words = [0x4249554B, 0x4749524F, 1, role] + [0] * 8
+    words = [0x4249554B, 0x4749524F, 2, role] + [0] * 8
     return struct.pack("<13I", *words, ~sum(words) & 0xFFFFFFFF)
 
 

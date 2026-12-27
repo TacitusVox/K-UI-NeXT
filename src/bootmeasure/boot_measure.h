@@ -4,7 +4,8 @@
 /* The boot disc measuring program (docs/boot-disc-measure.md): Card tools with
  * one job that starts by itself, times what a boot disc does at every start
  * and saves the log. Only `config/sci2-bootstrap.mk boot-measure` defines
- * KUI_MEASURE_PROGRAM; no other program contains any of this. */
+ * KUI_MEASURE_PROGRAM. Boot disc 5 (KUI_BOOT5) shares the way to find things on
+ * the disc and the two read functions; no other program contains any of this. */
 #include "kui/boot_copies.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -35,6 +36,9 @@ void kui_measure_finish(void);                /* the results again, on one page 
 typedef bool (*kui_measure_read_fn)(void *ctx, uint32_t fad, unsigned sectors, void *out);
 const char *kui_measure_find_table(kui_measure_read_fn read, void *ctx, uint32_t track,
     uint8_t *work, struct kui_boot_copies *out);
+/* One file of the disc's root folder; WORK holds KUI_MEASURE_STAGE_BYTES. */
+const char *kui_measure_find_file(kui_measure_read_fn read, void *ctx, uint32_t track,
+    uint8_t *work, const char *name, uint32_t *fad, uint32_t *size);
 
 /* src/dreamcast/disc.c: stage 1's sector mode and its one read command, under
  * the drive adapter's own deadlines, Stop and reset rules. */

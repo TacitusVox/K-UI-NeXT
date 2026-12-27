@@ -45,8 +45,36 @@ static bool legacy(unsigned transport, const char *path) {
     return transport == KUI_STORAGE_SCIF && strcmp(path, "0:/KUI/boot.kui");
 }
 
-static enum kui_boot_fault read_file(const char *path, enum kui_boot_role role, unsigned transport,
-    struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
+/* A pack that lies on the card as a file. */
+static bool pack_file_read(void *ctx, unsigned copy, uint32_t sector, unsigned sectors, void *out) {
+    FIL *file = ctx;
+    UINT want = sectors * KUI_PACK_SECTOR, got = 0;
+    return !copy && f_lseek(file, (FSIZE_t)sector * KUI_PACK_SECTOR) == FR_OK &&
+        f_read(file, out, want, &got) == FR_OK && got == want;
+}
+static enum kui_boot_fault pack_place(FIL *file, const char *inside, struct kui_boot_loaded *out,
+    FSIZE_t *size, const struct kui_boot_hooks *hooks) {
+    struct kui_pack pack;
+    const char *problem = *size > KUI_PACK_MAX_BYTES ? "larger than 64 MiB" :
+        kui_pack_open(&pack, pack_file_read, NULL, file, 1, (uint32_t)*size);
+    if(problem) {
+        if(f_error(file)) return KUI_BOOT_FAULT_READ;
+        hooks->log("The K-UI folder file: %s", problem);
+        return KUI_BOOT_FAULT_NOT_KUI;
+    }
+    const struct kui_pack_entry *entry = kui_pack_find(&pack, inside);
+    enum kui_boot_fault fault = KUI_BOOT_FAULT_FILE_MISSING;
+    if(entry) {
+        *size = entry->bytes;
+        fault = f_lseek(file, entry->offset) == FR_OK ? KUI_BOOT_FAULT_NONE : KUI_BOOT_FAULT_READ;
+    }
+    out->pack = pack.info;
+    kui_pack_close(&pack);
+    return fault;
+}
+
+static enum kui_boot_fault read_file(const char *path, const char *inside, bool header_only,
+    enum kui_boot_role role, unsigned transport, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
     FIL file;
     FRESULT opened = f_open(&file, path, FA_READ);
     if(opened == FR_NO_FILE || opened == FR_NO_PATH) return KUI_BOOT_FAULT_FILE_MISSING;
@@ -54,6 +82,8 @@ static enum kui_boot_fault read_file(const char *path, enum kui_boot_role role, 
     enum kui_boot_fault fault = KUI_BOOT_FAULT_READ;
     uint8_t *buffer = NULL;
     FSIZE_t size = f_size(&file);
+    if(inside && (fault = pack_place(&file, inside, out, &size, hooks)) != KUI_BOOT_FAULT_NONE) goto close;
+    fault = KUI_BOOT_FAULT_READ;
     if(size < KUI_BOOT5_HEADER_BYTES + 4u) { fault = KUI_BOOT_FAULT_NOT_KUI; goto close; }
     if(size > KUI_BOOT5_HEADER_BYTES + KUI_BOOT5_MAX_PAYLOAD) { fault = KUI_BOOT_FAULT_TOO_BIG; goto close; }
     uint32_t bytes = (uint32_t)size;
@@ -67,7 +97,7 @@ static enum kui_boot_fault read_file(const char *path, enum kui_boot_role role, 
         if(f_read(&file, buffer + done, want, &got) != FR_OK || got != want) goto close;
         if(!done) {
             fault = kui_boot_header_check(buffer, bytes, &out->header);
-            if(fault != KUI_BOOT_FAULT_NONE) goto close;
+            if(fault != KUI_BOOT_FAULT_NONE || header_only) goto close;
             fault = KUI_BOOT_FAULT_READ;
         }
         done += got;
@@ -85,17 +115,72 @@ static enum kui_boot_fault read_file(const char *path, enum kui_boot_role role, 
     }
 close:
     if(f_close(&file) != FR_OK && fault == KUI_BOOT_FAULT_NONE) fault = KUI_BOOT_FAULT_READ;
-    if(fault == KUI_BOOT_FAULT_NONE) {
+    if(fault == KUI_BOOT_FAULT_NONE && !header_only) {
         out->allocation = buffer;
         out->payload = buffer + KUI_BOOT5_HEADER_BYTES;
     } else free(buffer);
     return fault;
 }
 
+/* The same checks on a file that comes from the disc in whole sectors. */
+static enum kui_boot_fault read_copy(struct kui_pack *pack, const struct kui_pack_entry *entry, unsigned copy,
+    const char *path, enum kui_boot_role role, unsigned transport, uint8_t *buffer, struct kui_boot_loaded *out,
+    const struct kui_boot_hooks *hooks) {
+    struct kui_boot_scan scan;
+    kui_boot_scan_begin(&scan);
+    for(uint32_t done = 0; done < entry->bytes;) {
+        for(uint32_t part = 0; part < KUI_BOOT5_PIECE && done < entry->bytes; part += KUI_PACK_RUN * KUI_PACK_SECTOR) {
+            uint32_t left = (entry->bytes - done + KUI_PACK_SECTOR - 1u) / KUI_PACK_SECTOR;
+            uint32_t run = left < KUI_PACK_RUN ? left : KUI_PACK_RUN;
+            if(!pack->read(pack->ctx, copy, (entry->offset + done) / KUI_PACK_SECTOR, run, buffer + done))
+                return KUI_BOOT_FAULT_READ;
+            done = left == run ? entry->bytes : done + run * KUI_PACK_SECTOR;
+        }
+        if(!scan.summed) {
+            enum kui_boot_fault fault = kui_boot_header_check(buffer, entry->bytes, &out->header);
+            if(fault != KUI_BOOT_FAULT_NONE) return fault;
+        }
+        kui_boot_scan_add(&scan, buffer + KUI_BOOT5_HEADER_BYTES, done - KUI_BOOT5_HEADER_BYTES,
+            out->header.payload_bytes);
+        if(hooks->progress) hooks->progress(KUI_STORAGE_AUTO, path, done, entry->bytes);
+        if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
+    }
+    enum kui_boot_fault fault = kui_boot_scan_end(&scan, &out->header, false);
+    if(fault == KUI_BOOT_FAULT_NONE) fault = kui_boot_scan_role(&scan, role);
+    if(fault != KUI_BOOT_FAULT_NONE) return fault;
+    out->payload = buffer + KUI_BOOT5_HEADER_BYTES;
+    kui_boot_scan_patch(&scan, out->payload, transport);
+    out->role = role;
+    out->origin = kui_boot_scan_origin(&scan, out->payload);
+    return KUI_BOOT_FAULT_NONE;
+}
+enum kui_boot_fault kui_boot_load_pack(struct kui_pack *pack, const char *name, enum kui_boot_role role,
+    unsigned transport, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
+    const char *path = role == KUI_BOOT_ROLE_TOOLS ? "0:/KUI/tools.kui" : "0:/KUI/runtime.kui";
+    *out = (struct kui_boot_loaded){.path = path, .pack = pack->info};
+    const struct kui_pack_entry *entry = kui_pack_find(pack, name);
+    if(!entry) return KUI_BOOT_FAULT_FILE_MISSING;
+    if(entry->bytes < KUI_BOOT5_HEADER_BYTES + 4u) return KUI_BOOT_FAULT_NOT_KUI;
+    if(entry->bytes > KUI_BOOT5_HEADER_BYTES + KUI_BOOT5_MAX_PAYLOAD) return KUI_BOOT_FAULT_TOO_BIG;
+    uint8_t *buffer = aligned_alloc(32, (entry->bytes + KUI_PACK_SECTOR - 1u) & ~(size_t)(KUI_PACK_SECTOR - 1u));
+    if(!buffer) return KUI_BOOT_FAULT_MEMORY;
+    enum kui_boot_fault fault = KUI_BOOT_FAULT_READ;
+    for(unsigned copy = 0; copy < pack->copies; copy++) {
+        fault = read_copy(pack, entry, copy, path, role, transport, buffer, out, hooks);
+        if(fault == KUI_BOOT_FAULT_NONE) { out->allocation = buffer; return fault; }
+        if(fault == KUI_BOOT_FAULT_STOPPED) break;
+        hooks->log("Disc, copy %u of %s: %s", copy + 1u, name, kui_boot_fault_name(fault));
+    }
+    kui_pack_free(pack, buffer);
+    out->payload = NULL;
+    out->origin = NULL;
+    return fault;
+}
+
 /* A new view and a new mount for each file, as version 4: a failed read
  * leaves the file system layer closed for the session it happened in. */
 static enum kui_boot_fault read_fat_file(const struct kui_media_ops *raw,
-    const struct kui_volume *volume, unsigned transport, const char *path, enum kui_boot_role role,
+    const struct kui_volume *volume, unsigned transport, const struct kui_boot_files *files, unsigned at,
     struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
     FATFS fs;
     enum kui_boot_fault fault = KUI_BOOT_FAULT_READ;
@@ -112,7 +197,8 @@ static enum kui_boot_fault read_fat_file(const struct kui_media_ops *raw,
         hooks->log("Mount failed: FatFs=%u%s%s", (unsigned)mounted, problem ? "; " : "", problem ? problem : "");
         goto finish;
     }
-    fault = read_file(path, role, transport, out, hooks);
+    fault = read_file(files->path[at], files->inside[at], files->header_only, (enum kui_boot_role)files->role[at],
+        transport, out, hooks);
 finish:
     /* Even a failed mount may have registered the stack-local FATFS. */
     if(f_mount(NULL, "0:", 0) != FR_OK && fault == KUI_BOOT_FAULT_NONE) fault = KUI_BOOT_FAULT_READ;
@@ -165,8 +251,7 @@ static enum kui_boot_fault read_fat(const struct kui_media_ops *raw, const struc
         if(!path) break;
         out->path = path;
         if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
-        enum kui_boot_fault fault = read_fat_file(raw, volume, transport, path,
-            (enum kui_boot_role)files->role[attempt], out, hooks);
+        enum kui_boot_fault fault = read_fat_file(raw, volume, transport, files, attempt, out, hooks);
         if(passed_by(files, attempt, fault, hooks)) continue;
         if(settled(fault)) return fault;
         told(hooks, transport, path, fault);

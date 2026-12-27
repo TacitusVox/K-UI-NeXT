@@ -67,6 +67,9 @@ void kui_boot_origin_fill(struct kui_boot_origin *record, enum kui_boot_origin_k
 #define KUI_BOOT_LOG_ADDRESS 0x8cd00000u
 #define KUI_BOOT_LOG_MAX 115500u
 void kui_boot_origin_log(struct kui_boot_origin *record, uint32_t address, uint32_t bytes, uint32_t crc);
+/* Where the K-UI folder is read from and which folder it is for (2.9). Seals
+ * the record again. */
+void kui_boot_origin_pack(struct kui_boot_origin *record, enum kui_boot_pack pack, enum kui_boot_target target);
 /* Tell the loaded program its port. Only after kui_boot_scan_end. */
 void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport);
 #endif

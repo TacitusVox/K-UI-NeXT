@@ -116,7 +116,9 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
         for(unsigned i = first; i < KUI_BOOT_FILES; i++) {
             rest.path[i - first] = files->path[i];
             rest.role[i - first] = files->role[i];
+            rest.inside[i - first] = files->inside[i];
         }
+        rest.header_only = files->header_only;
         uint64_t start = timer_us_gettime64();
         fault = kui_boot_load_files(&raw, port, &rest, out, hooks);
         uint64_t us = timer_us_gettime64() - start;
@@ -126,6 +128,7 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
             return KUI_BOOT_FAULT_HALTED;
         }
         if(fault == KUI_BOOT_FAULT_NONE && end == KUI_BOOT_FAULT_NONE) {
+            if(files->header_only) return fault;
             /* File system, checksum and record search included: not the bus's speed. */
             uint64_t rate10 = us ? (uint64_t)out->header.payload_bytes * UINT64_C(10000000) / (us * 1024u) : 0;
             hooks->log("%s: %" PRIu32 " bytes in %" PRIu64 " ms; %" PRIu64 ".%" PRIu64 " KiB/s with checks",

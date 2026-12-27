@@ -17,6 +17,7 @@ boot5: boot5-disc boot5-tools
 # On the PC: the loader on FAT32 and exFAT images, the screens and their pictures.
 boot5-test: $(boot5_art) build/boot_splash_art.inc
 	sh tests/run_boot5_load.sh
+	sh tests/run_boot5_folder.sh
 	sh tests/run_boot5_ui.sh
 	sh tests/run_boot_v4.sh 5
 # Shared pictures are made before the two sub-makes start.
@@ -35,12 +36,13 @@ boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-ou
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
     src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/origin.c src/bootdisc/rehearse.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c \
-    src/bootdisc/ui.c src/bootdisc/draw.c
+    src/bootdisc/ui.c src/bootdisc/draw.c src/bootdisc/pack.c src/bootdisc/disc_pack.c \
+    src/bootmeasure/disc_table.c src/bootstage/stage1_load.c
 # Version 4's loader gives way to src/bootdisc/load.c and session.c, its
 # screens to src/bootdisc/ui.c and draw.c.
 boot5_sources := $(filter-out src/dreamcast/bootstrap.c src/core/boot_ui.c src/dreamcast/boot_draw.c,$(boot5_sources))
 ifeq ($(BOOT5_VARIANT),tools5)
-boot5_sources += src/dreamcast/sci2_native.c
+boot5_sources += src/dreamcast/sci2_native.c src/bootdisc/folder.c
 else
 boot5_sources := $(filter-out src/core/report.c $(patsubst build/dc/%.o,%.c,$(BENCH_OBJECTS)),$(boot5_sources))
 boot5_sources += third_party/miniz/miniz.c

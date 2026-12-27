@@ -119,6 +119,14 @@ void kui_boot_origin_log(struct kui_boot_origin *record, uint32_t address, uint3
     w[12] = kui_boot_origin_check(w);
 }
 
+void kui_boot_origin_pack(struct kui_boot_origin *record, enum kui_boot_pack pack, enum kui_boot_target target) {
+    if(!record) return;
+    word *w = (word *)(void *)record;
+    w[6] = pack;
+    w[7] = target;
+    w[12] = kui_boot_origin_check(w);
+}
+
 void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport) {
     if(scan->transport_records != 1u || transport >= KUI_STORAGE_AUTO) return;
     word *w = (word *)(payload + scan->transport_at);

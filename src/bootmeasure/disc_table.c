@@ -50,6 +50,19 @@ static bool find_file(const uint8_t *dir,uint32_t bytes,const char *name,uint32_
     return false;
 }
 
+const char *kui_measure_find_file(kui_measure_read_fn read,void *ctx,uint32_t track,
+        uint8_t *work,const char *name,uint32_t *fad,uint32_t *size) {
+    uint32_t lba,bytes;
+    if(!read(ctx,track+16u,1u,work)) return "its first page was not read";
+    if(memcmp(work,"\1CD001\1",7u)) return "no file system on it";
+    lba=le32(work+158u);bytes=le32(work+166u);
+    if(!bytes || bytes>KUI_MEASURE_STAGE_BYTES) return "unexpected folder size";
+    if(!read(ctx,lba+150u,(bytes+SECTOR-1u)/SECTOR,work)) return "its folder was not read";
+    if(!find_file(work,bytes,name,&lba,size)) return "not a K-UI boot disc";
+    *fad=lba+150u;
+    return NULL;
+}
+
 const char *kui_measure_find_table(kui_measure_read_fn read,void *ctx,uint32_t track,
         uint8_t *work,struct kui_boot_copies *out) {
     uint8_t *const program=work+KUI_MEASURE_STAGE_BYTES;

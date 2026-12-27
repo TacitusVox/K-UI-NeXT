@@ -1180,7 +1180,7 @@ void kui_disc_probe(void) {
     kui_log("Samples only; full-disc accuracy and compatibility unproven");
 }
 
-#if KUI_MEASURE_PROGRAM
+#if KUI_MEASURE_PROGRAM || KUI_BOOT5
 #include "../bootmeasure/boot_measure.h"
 bool kui_disc_measure_begin(void) {
     cd_check_drive_status_t drive;
