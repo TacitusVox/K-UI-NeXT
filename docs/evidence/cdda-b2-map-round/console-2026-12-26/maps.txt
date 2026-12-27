@@ -1,5 +1,6 @@
 RAM maps, 26 December 2026: map build 51494846b661, one launch each. Read from the owner's photos of the GD STOP pages;
-decoded with tools/decode_native_ram_map.py. The photos are not kept here. What was played was not said.
+decoded with tools/decode_native_ram_map.py. The photos are not kept here. In Virtual-On the owner played a few
+matches and tried different modes; what was played in the others was not said.
 
 Virtual-On (Japan, HDR-0040, BB79F8CE)
   RAM 00000000 FE000000 0000007F 3C00003C

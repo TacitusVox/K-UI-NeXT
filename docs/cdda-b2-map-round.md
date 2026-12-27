@@ -4,6 +4,7 @@
 Delivered 26 December 2026 (CST): `KUI-CD-Music-B2-RAM-Map-26DEC2026-1501-CST-51494846b661.zip`, 48114 bytes, SHA-256
 `4b4cdedd0215907c7cb2d4fad42fd0b2704e9f917a126a85ea39075f9902c64a` ([evidence](evidence/cdda-b2-map-round/)).
 **Run the same day: three of the four games have a place for the reader. Mortal Kombat Gold gave no map** ([results](#results-26-december-2026)).
+The three, and Virtual-On (U), [are built](cdda-b2-build.md).
 
 It answers one question for each game: which memory does it never write, so that the CD music reader can live there? The
 builds that follow are specced: [the seven games](cdda-b2-seven-games-study.md) (section 10) and
@@ -11,30 +12,29 @@ builds that follow are specced: [the seven games](cdda-b2-seven-games-study.md) 
 
 ## Results, 26 December 2026
 
-[The four maps, decoded](evidence/cdda-b2-map-round/console-2026-12-26/maps.txt). The owner did not say how long or what they played.
-A map only shows what one session touched.
+[The four maps, decoded](evidence/cdda-b2-map-round/console-2026-12-26/maps.txt). In Virtual-On the owner "played a few matches and
+tried different modes"; what they played in the others was not said. A map only shows what one session touched.
 
 | Game | Never written | Verdict |
 |---|---|---|
 | Reel Fishing Wild (U) | `8CF60000`-`8CFE0000`, 512 KiB, the top of the game's heap; and 1,920 KiB from `8C2C0000` | **A place with a guard page.** The top is the better one: the heap fills from the low end [the study, code] |
 | South Park Rally (U) | `8CF00000`-`8CFE0000`, 896 KiB, the top of the heap; and 5,760 KiB from `8C860000` | **A place with room to spare** |
-| Virtual-On (J) | `8CF40000`-`8CFC0000`, 512 KiB; and 1,792 KiB from `8C720000`, 512 KiB from `8CC40000` | **The planned place, `8CF77000`-`8CFBE000`, was never written.** That counts only if a match was played |
+| Virtual-On (J) | `8CF40000`-`8CFC0000`, 512 KiB; and 1,792 KiB from `8C720000`, 512 KiB from `8CC40000` | **The planned place, `8CF77000`-`8CFBE000`, was never written,** in a few matches and different modes |
 | Mortal Kombat Gold (U) | Nearly everything | **No map.** The page came by itself right after the second bootstrap |
 
 **Mortal Kombat Gold.** GD STOP means that the reader refused a disc request or could not serve it. This page does not say
 which: the LOW row took the place of that line. Apart from the program's own memory the game had written one page, `8CC80000`,
 where its last region starts (the stream buffer). So it stopped at one of its first reads.
 
-- **Not known why.** One suspect: it reads a sound file straight into sound memory, which this reader refuses. Roadsters does
-  that [console], and so does Hydro Thunder [program]. The 426 programs were never searched for it, and this one's file is not
-  on the machine that builds [inference]. The other suspect is the test itself: it fills free memory with a
-  pattern, and a game that expects zeros there could ask for nonsense.
-- **What settles it:** one launch with CD music Off **and Background loading Off.** That reader's page names the command and
-  the reason. If the game plays there, the test was the cause.
+- **The answer, the same evening:** with CD music Off and Background loading Off the Standard reader `9209cc9e1e42` stops it too, on
+  V1.006 ("Rev 1"): GD REQUEST REJECTED, command `11`, reason `7`, PR `8C04C58E` [console]. That is a disc read by DMA to a place
+  the reader does not allow. The place is not in main memory [program]; most likely it is sound memory, as in Roadsters
+  [inference: the page does not print it].
+- **So the map test was not the cause,** and Mortal Kombat Gold plays with no reader of ours today. It needs a study of its own. The
+  start files of V1.006 and V1.001 are on the machine that builds.
 
-**What comes next.** The build for Reel Fishing Wild (U), South Park Rally (U) and Virtual-On (U, J; the US disc has its map from
-[the B1 round](cdda-b1-map-round.md)) can start. It needs the games' start files. Fisheyes Wild (J) and South Park Rally (E) still
-need a map each. Mortal Kombat Gold waits for the launch above.
+**What comes next.** Reel Fishing Wild (U), South Park Rally (U) and Virtual-On (U, J; the US disc has its map from
+[the B1 round](cdda-b1-map-round.md)) [are built](cdda-b2-build.md). Fisheyes Wild (J) and South Park Rally (E) still need a map each.
 
 ## What it is
 
