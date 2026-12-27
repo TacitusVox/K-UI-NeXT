@@ -7,6 +7,7 @@ usage: test_native_mk_gold.py [--build DIR]
 - make -n of the B1 reader's recipe with and without TOY_MK_GOLD=1: every compile and link line is the same but
   for -DKUI_NATIVE_MK_GOLD=1, which each object linked into the stage has and nothing else has; the switch is
   recorded, takes 0 or 1 and needs the B1 table and the memory-fit rows with their own size;
+- the same with and without TOY_MK_CHANNELS=1 (-DKUI_NATIVE_MK_CHANNELS=1), which needs TOY_MK_GOLD=1;
 - the two places: 0x47000 bytes each, clear of their own program and below the start-up window at 8CE00000;
 - each place has its program's memory-fit row, by the same size, and no other program has one of these.
 With --build (a TOY_MK_GOLD=1 build): the stage holds the two rows, the resident parts none.
@@ -49,31 +50,38 @@ def places():
     print('PASS the two places: clear of their programs and of the start-up window; each program has its own row')
 
 
-def recipe():
-    old, new = b1.lines(b1.make('TOY_B1_ARENA=1', OWN)), b1.lines(b1.make('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=1'))
-    record = "printf '%s\\n' 'TOY_MK_GOLD=1' >> build/b1n/toy-suite-config.tmp"
+def switch(base, name, flag):
+    old, new = b1.lines(b1.make(*base)), b1.lines(b1.make(*base, name))
+    record = f"printf '%s\\n' '{name}' >> build/b1n/toy-suite-config.tmp"
     require(record in new and record not in old, 'the switch is not recorded')
     new.remove(record)
     require(len(old) == len(new), f'{len(old)} lines without the switch, {len(new)} with it')
     switched = set()
     for a, b in zip(old, new):
-        require(FLAG not in a, a)
+        require(flag not in a, a)
         if a != b:
             words = b.split()
-            require(words.count(FLAG) == 1, b)
-            words.remove(FLAG)
+            require(words.count(flag) == 1, b)
+            words.remove(flag)
             require(' '.join(words) == a, f'another change: {b}')
             switched.add(re.search(r' -o (\S+)', b).group(1))
     link = [x for x in new if re.search(r' -o build/b1n/stage\.elf\b', x)]
     linked = {x for x in link[0].split() if x.endswith('.o')}
     switched.discard('build/b1n/stage_asm.s.original')
     require(len(link) == 1 and switched == linked, 'the switched objects are not the stage\'s')
-    print(f'PASS the recipe: {len(switched)} stage objects with the switch, all that the stage links; every other '
-          'line unchanged')
+    print(f'PASS {name}: {len(switched)} stage objects with the switch, all that the stage links; every other line '
+          'unchanged')
+
+
+def recipe():
+    switch(('TOY_B1_ARENA=1', OWN), 'TOY_MK_GOLD=1', FLAG)
+    switch(('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=1'), 'TOY_MK_CHANNELS=1', '-DKUI_NATIVE_MK_CHANNELS=1')
     needs = 'TOY_MK_GOLD is built on the B1 reader'
     for extra, text in ((('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=2'), 'TOY_MK_GOLD must be 0 or 1'),
                         ((OWN, 'TOY_MK_GOLD=1'), needs), (('TOY_B1_ARENA=1', 'TOY_MK_GOLD=1'), needs),
-                        (('TOY_B1_ARENA=1', 'TOY_MK_GOLD=1', 'TOY_MEMORY_FIT=0'), needs)):
+                        (('TOY_B1_ARENA=1', 'TOY_MK_GOLD=1', 'TOY_MEMORY_FIT=0'), needs),
+                        (('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=2'), 'TOY_MK_CHANNELS must be 0 or 1'),
+                        (('TOY_B1_ARENA=1', OWN, 'TOY_MK_CHANNELS=1'), 'TOY_MK_CHANNELS needs TOY_MK_GOLD=1')):
         run = b1.make(*extra)
         require(run.returncode and text in run.stderr, f'{extra}: {run.stderr[-300:]}')
     print('PASS the recipe refuses another value and a reader without the B1 table, the rows or their own size')

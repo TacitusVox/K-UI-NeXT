@@ -334,6 +334,20 @@ OPTIONS.append(Option('--roadsters-room', 'TOY_ROADSTERS_ROOM', [
 ], says="Roadsters' drawing buffer above the lease", instead=('--sound-rows',)))
 
 
+def by_version(option, version, edits):
+    """The same for two rows of one product."""
+    row, = [r for o in OPTIONS if o.option == option for r in o.rows if r[1] == version]
+    return row[:6] + (row[6] + edits,)
+
+
+# docs/cdda-mk-gold-study.md: Mortal Kombat Gold's sounds stay off channels 62
+# and 63. Its switch needs TOY_MK_GOLD=1.
+OPTIONS.append(Option('--mk-channels', 'TOY_MK_CHANNELS', [
+    by_version('--mk-gold', 'V1.006', [(0x0506D4, 0x8840, 0x883E), (0x050858, 0x8840, 0x883E)]),
+    by_version('--mk-gold', 'V1.001', [(0x162F9E, 0x60D3, 0xE03E)]),
+], says="its sounds off the music's channels", instead=('--mk-gold',)))
+
+
 def apply_size(funcs, handoff, fit, exec_bytes, own):
     """The size the memory-fit apply gets: the row's own (bytes, offset 12 of
     the profile in r4), or the stage's exec_bytes."""

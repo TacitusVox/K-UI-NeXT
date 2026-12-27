@@ -521,7 +521,11 @@ static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
  * that it already has on its stack, and copies each one on. V1.006 copies
  * with the sound library's writer for sound memory and with memcpy for the
  * rest; V1.001 with memcpy, as that program does itself. Written by
- * docs/evidence/cdda-mk-gold-study/mk_rows.py. */
+ * docs/evidence/cdda-mk-gold-study/mk_rows.py.
+ * With KUI_NATIVE_MK_CHANNELS the last halfwords keep the game's sounds off
+ * channels 62 and 63, which carry the reader's music: V1.006 plays each sound
+ * on the next channel and now goes round after 61, not 63; V1.001 takes the
+ * sound library's first free channel, whose search now ends at 61. */
 static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1006[] = {
     {0x051064, 0xd341, 0x6a63}, {0x051066, 0x6463, 0xdd3b}, {0x051068, 0x430b, 0x4908}, {0x05106a, 0x6573, 0x6873},
     {0x05106c, 0x025a, 0x7b1f}, {0x05106e, 0x0277, 0xe0e0}, {0x051070, 0x6a63, 0x2b09}, {0x051072, 0x011a, 0x3a82},
@@ -532,6 +536,9 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1006[] 
     {0x051094, 0x6583, 0xd335}, {0x051096, 0x66c3, 0x65b3}, {0x051098, 0x410b, 0x430b}, {0x05109a, 0x049e, 0x6683},
     {0x05109c, 0x6103, 0x3c8c}, {0x05109e, 0x2118, 0x3a88}, {0x0510a0, 0x8d46, 0x2aa8}, {0x0510a2, 0xe001, 0x8be6},
     {0x0510a4, 0xa02c, 0xa043}, {0x05116c, 0x8d08, 0x46da},
+#if defined(KUI_NATIVE_MK_CHANNELS) && KUI_NATIVE_MK_CHANNELS
+    {0x0506d4, 0x8840, 0x883e}, {0x050858, 0x8840, 0x883e},
+#endif
 };
 static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1001[] = {
     {0x050104, 0xd341, 0x6a63}, {0x050106, 0x6463, 0xdd3b}, {0x050108, 0x430b, 0x4908}, {0x05010a, 0x6573, 0x6873},
@@ -542,6 +549,9 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1001[] 
     {0x05012c, 0x085a, 0x65b3}, {0x05012e, 0xd138, 0x430b}, {0x050130, 0xd030, 0x6683}, {0x050132, 0x4908, 0x3c8c},
     {0x050134, 0x6583, 0x3a88}, {0x050136, 0x66c3, 0x2aa8}, {0x050138, 0x410b, 0x8beb}, {0x05013a, 0x049e, 0xa048},
     {0x05013c, 0x6103, 0x0009},
+#if defined(KUI_NATIVE_MK_CHANNELS) && KUI_NATIVE_MK_CHANNELS
+    {0x162f9e, 0x60d3, 0xe03e},
+#endif
 };
 #endif
 

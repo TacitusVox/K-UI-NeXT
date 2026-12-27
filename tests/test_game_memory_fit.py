@@ -51,6 +51,8 @@ OPTIONS = {
     # --mk-gold
     # reader mk, docs/cdda-mk-gold-study.md
     "--mk-gold": "KUI_NATIVE_MK_GOLD",
+    # The same two rows with the music's channels kept free; with --mk-gold.
+    "--mk-channels": "KUI_NATIVE_MK_CHANNELS",
     # reader W, docs/cdda-hidden-start-study.md 7.3
     "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
