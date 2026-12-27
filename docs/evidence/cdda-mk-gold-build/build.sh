@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # mk: the reader of round B2 (../cdda-b2-build, b2) with TOY_MK_GOLD=1 for Mortal Kombat Gold (US, V1.006 and V1.001), and TOY_RALLY_LOCK=1
 # for South Park Rally (US); TOY_MEMORY_FIT_OWN_SIZE=1 for the game's rows and TOY_GD_STOP_PAGE=1 for a page that names a refused disc call.
+# mk-channels: mk with TOY_MK_CHANNELS=1, the game's sounds off the music's channels (../cdda-mk-gold-channels).
 # usage: build.sh NAME BUILD_DIR [LABEL]
 #   LABEL defaults to the commit that added recipes/NAME (the reader's build ID).
 #   REPO (default: this repository) is the tree to build in, a clean worktree with .deps.
