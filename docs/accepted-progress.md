@@ -3190,3 +3190,4 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - **The file `mk`, `8ad13adec18f` with K-UI `bb1e4616e537`: console-run on 27 December.** South Park Rally (US) is accepted on the owner's
   word, "worked fine". Mortal Kombat Gold (US, V1.006) plays with music and short dropouts, because the game takes the music's two sound channels.
   V1.001 did not start: K-UI had too little free memory for its check ([result](cdda-mk-gold-study.md)). Keep this file for the three.
+  Its successor `dfd2c53fd015` with K-UI `5ea69e1572cb` has the fix for both; host-checked, not run on a console yet.

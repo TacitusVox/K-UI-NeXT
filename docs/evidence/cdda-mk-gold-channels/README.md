@@ -6,7 +6,7 @@ What and why: [the study](../../cdda-mk-gold-study.md#the-fix-of-27-december-202
 
 | | |
 |---|---|
-| ZIP | @ZIP@ |
+| ZIP | `KUI-CD-Music-Mortal-Kombat-Gold-Channels-26DEC2026-2140-CST-5ea69e1572cb.zip`, 12,534,751 bytes, SHA-256 `b354803d5ad559d71ab192cd6aa9b42f26b69c45e15d5f46caeaf839d30e474c` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,117,624 bytes (+2,264 against `bb1e4616e537`) |
 | `retail-native-cdda-mk.kui` | build `dfd2c53fd015`, 378,548 bytes, CRC-32 `E7B48AF8`; replaces `8ad13adec18f` (+24 bytes) |
 | Every other reader | not in the ZIP, not changed |

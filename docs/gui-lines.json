@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "bb1e4616e537",
-    "source": "bb1e4616e537999ca52df784514d53f0fbd6327d",
+    "build": "5ea69e1572cb",
+    "source": "5ea69e1572cbdcbfda362ea7f33b12233ead9519",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "26 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip: K-UI 34d0631a92ed with one new reader file, 8ad13adec18f (retail-native-cdda-mk.kui) for Mortal Kombat Gold (US, V1.006 and V1.001) and South Park Rally (US) (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md); docs/evidence/cdda-mk-gold-build. No other reader changed. Host verified. Console: not run yet.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at bb1e4616 with build ID bb1e4616e537 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "26 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-Channels-26DEC2026-2140-CST-5ea69e1572cb.zip: K-UI bb1e4616e537 with reviewed launch records for Mortal Kombat Gold (US, V1.006 and V1.001) and reader dfd2c53fd015 in place of 8ad13adec18f (retail-native-cdda-mk.kui) (docs/cdda-mk-gold-study.md); docs/evidence/cdda-mk-gold-channels. No other reader changed. Host verified. Console: not run yet.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 5ea69e15 with build ID 5ea69e1572cb and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -74,14 +74,15 @@
       "Fire Pro Wrestling D's re-read at once 070cac7a and Roadsters' crash page 515467fc and ab0d87a2 (reader switches), the two files' rows b1d58f8c and 2b0f4331, the reader-inputs record 51b1fc82.",
       "Roadsters' drawing buffer above the reader's memory a8dcd0bd (reader switch), its recipe e3ad7bb5, the file's row 36724e2d, the reader-inputs record 8e4523f9.",
       "Round B2 (docs/cdda-b2-build.md): the reader's four places 3f8b3b37, layout rules D14 11afb037 and D20 9cc82724, the exits of South Park Rally 98e59d9c and Virtual-On (US) 0301939d, the recipes ff76b427 and e4f2d987, the two files' rows and the route cdbe2308 and 154902bf, the reader-inputs record 34d0631a.",
-      "Mortal Kombat Gold and South Park Rally's lock (docs/evidence/cdda-mk-gold-build/README.md): the reader's rows and place 3b16caff, layout rule D15 3f58a67d and 0e76bff9, the exit ec154d92, the lock 1ba7c479, the recipe 8ad13ade, the file's row and the route 3b94e036, the reader-inputs record bb1e4616."
+      "Mortal Kombat Gold and South Park Rally's lock (docs/evidence/cdda-mk-gold-build/README.md): the reader's rows and place 3b16caff, layout rule D15 3f58a67d and 0e76bff9, the exit ec154d92, the lock 1ba7c479, the recipe 8ad13ade, the file's row and the route 3b94e036, the reader-inputs record bb1e4616.",
+      "Mortal Kombat Gold off the music's two channels (docs/evidence/cdda-mk-gold-channels/README.md): the reader's rows f6012efc, the recipe dfd2c53f, K-UI's two reviewed records b46e425d, the file's pin 2a57717b, the reader-inputs record 5ea69e15."
     ],
-    "check_gui_lines": "Passes at bb1e4616e537: every active line is contained (claude/project-thread-f3qmr9 lacks two docs commits only); docs/evidence/cdda-mk-gold-build/results/kui.txt.",
+    "check_gui_lines": "Passes at 5ea69e1572cb: every active line is contained (claude/project-thread-f3qmr9 lacks two docs commits only); docs/evidence/cdda-mk-gold-channels/results/kui.txt.",
     "previous": {
-      "build": "34d0631a92ed",
-      "source": "34d0631a92ed41881aee0847dc4f864021959832",
+      "build": "bb1e4616e537",
+      "source": "bb1e4616e537999ca52df784514d53f0fbd6327d",
       "line": "claude/great-darwin-yjmgfi",
-      "history": "26 December 2026 (CST). KUI-CD-Music-Virtual-On-Fishing-Rally-26DEC2026-1847-CST-34d0631a92ed.zip: K-UI 8e4523f98fcf with one new reader file, ff76b427d4c2 (retail-native-cdda-b2.kui) for Reel Fishing Wild (US), South Park Rally (US) and Virtual-On (US, Japan), and Roadsters' reader without its crash page, e4f2d9876aca, in place of e3ad7bb55cfe (docs/cdda-b2-build.md); docs/evidence/cdda-b2-build. No other reader changed. Host verified. Console, 27 December 2026: Reel Fishing Wild (US), Virtual-On (US, Japan) and Roadsters play; South Park Rally (US) stopped at its first controller transfer (docs/cdda-b2-build.md)."
+      "history": "26 December 2026 (CST). KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip: K-UI 34d0631a92ed with one new reader file, 8ad13adec18f (retail-native-cdda-mk.kui) for Mortal Kombat Gold (US, V1.006 and V1.001) and South Park Rally (US) (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md); docs/evidence/cdda-mk-gold-build. No other reader changed. Host verified. Console, 27 December 2026: South Park Rally (US) accepted; Mortal Kombat Gold V1.006 plays with short dropouts, V1.001 refused for too little memory (docs/cdda-mk-gold-study.md)."
     }
   },
   "test_builds": [
