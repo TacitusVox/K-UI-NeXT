@@ -122,7 +122,7 @@ static const struct cdda_trial_reader trial_ggx={
 /* Its sample disc (section 6 of the same file): the same reader, with that
  * disc's own addresses, place and row. GUI_GGX=0 withdraws it too. */
 static const struct cdda_trial_reader trial_ggs={
-    "0:/KUI/apps/games/retail-native-cdda-ggs.kui","ed9fb52cc180",377680u,0xa2e4b499u};
+    "0:/KUI/apps/games/retail-native-cdda-ggs.kui","419e4b7611b9",377680u,0x92f8de6fu};
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
