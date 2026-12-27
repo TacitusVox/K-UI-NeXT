@@ -1,0 +1,59 @@
+# Guilty Gear X, sample disc (Japan, Taikenban): the reader one page higher
+
+27 December 2026 (UTC). The first build ([record](../cdda-ggs-build/README.md), reader `c7ca9d80b2e7`, K-UI `a23c432a6c46`) stopped on the console. This is its fix.
+Tags: [program] read in the disc's own program, [code] the reader's source, [count] a run on a PC, [console].
+
+**Built and checked on a PC; not run on a console.** Product `6107937` V1.001, `1ST_READ.BIN` CRC-32 `3D6E0E02`.
+
+## What the console showed
+
+The owner: "Guilty gear X demo threw this error after bootstrap 2", two photos of the reader's page, which are not kept here. `BUILD C7CA9D80B2E7`, `FAULT CODE 00000100`, SP `8C007F2C`, HEAP
+RESTARTS 0. The row under GAME PR R14 R13 R12 R11: `00000000 00000000 00000000 0006C299 00000011`.
+
+- **The code means a refused disc call**; an SP that starts with `8C007F` is the reader's own small stack [code]. The names over the row do not fit this stop: they are for another depth of that
+  stack. The words are what lay there.
+- **`0006C299` is sector 443,033 and `11` the call "read by DMA".** Less the usual 150 sectors it is 442,883, where `BGM24.BIN` starts on this disc [count, the disc's own file list]. That tune is the
+  second file the game loads, 627 sectors to `0CE3D800`-`0CF77000` [program, count].
+- **Why it was refused:** the reader keeps its own memory **and the 32 bytes under it** free of disc reads (`native_resident_lease` in `src/loader/vmu_native_background_resident.c`) [code]. Its memory began
+  at `0CF77000`, exactly where the tune ends.
+
+**The mistake was in the first build's plan and in its checks.** They asked whether a file reaches into the reader's place, not whether it touches the 32 bytes before it. The full game's highest file ends 2 KiB
+below its reader, so it never met this.
+
+## The fix
+
+| | First build | Now |
+|---|---|---|
+| The reader's place | `8CF77000`-`8CFBE000` | **`8CF78000`-`8CFBF000`** |
+| Picture buffer, same size | `0CFBE000`-`0CFFE000` | **`0CFBF000`-`0CFFF000`** |
+
+One of the 54 values changes with it (`8C010310`); the other 53 stay as the first build's record has them.
+
+| Commit | What |
+|---|---|
+| `c2c47031` | The place and the value |
+| `ed9fb52c` | The recipe; the reader's build ID |
+| `93710aa2` | K-UI takes the new file |
+| `48694556` | The reader-inputs record; K-UI's build ID |
+
+Reader `ed9fb52cc180`: 377,744 bytes, payload 377,680, CRC-32 `A2E4B499`, `KUI/apps/games/retail-native-cdda-ggs.kui`. **K-UI `486945561b22`: 4,118,384 bytes,** as large as `a23c432a6c46`.
+
+## Checks on a PC
+
+- **The console's stop, found again:** the start-up model now holds every file load against the reader's rule. With the first build's place all ten runs show `BGM24.BIN` refused, and nothing else
+  ([run](results/first-build-refused.txt)). **With the new place no load is refused** in the start-up and the seven scenes, and nothing reads or writes the reader's place
+  ([run](results/startup-model.txt), `startup_model.sh`).
+- **The files that load high up** end at least 4 KiB below the reader ([values](results/values.txt), `ggs_edits.py`, which has the 32 bytes now); the game's changed functions behave as before.
+- **An old launch record cannot bring the old place back:** its name on the card is made with the reader's CRC-32, and the reader takes a saved place only if it is the one in its own table [code].
+- The launch record on the real program ([record](results/record.txt)), [K-UI's and the reader's own replay](results/arena-route.txt), [K-UI's launch check](results/route.txt).
+- **Every other disc takes the file it took before** ([60 lines](results/trial-routes.txt)); only this disc's line changed.
+- **Every other reader keeps its bytes**: 49 CD music and stand-alone readers ([list](results/other-readers.txt)) and the [24 Windows CE readers](results/windows-ce.txt). The two lines that say DIFFERENT are the first recipe of each Guilty
+  Gear X disc, which its fix replaced.
+- VGA, memory-fit, TV, native-witness, refusal-text, arena and game-stack tests, and `check_gui_lines.py --commit 486945561b22` ([lines](results/tests.txt)).
+
+## Not done
+
+- No console run and no second reader of this change.
+- A fight in the model: its files are not here. By their sizes and the program's constants none ends higher than the files checked.
+
+`package.py OUT KUI_RUNTIME` makes the ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
