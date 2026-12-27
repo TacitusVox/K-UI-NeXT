@@ -70,12 +70,12 @@ RAM `00000000 00000008 00000000 7F800000`.
   the first place looked for, `8CF99000`-`8CFE0000`, with 612 KiB of untouched memory below it down to `8CF00000`.
 - **The second place is out:** the pages of `8CDB9000`-`8CE00000` were written. One page low down, `8C460000`, was not; it is too small.
 - **How far up the game got is not known exactly:** somewhere from `8CDE0000` to below `8CEE0000`. The map does not mark most of the pages between, where the reader's own start-up part lies [code].
-- **Which version: open.** The owner: "I played about 15 mins on the NTSC version" [console, owner's word]. The page's destination speaks for Europe or Germany [inference]: it lies
-  `70040` above their memory manager's start (`8C4236A0`), exactly as France's `0C493A40` did on 19 December, and `6FE20` above the US start (`8C4238C0`). `launch-timing.txt` decides it.
+- **Which version: Europe (English, Italian), disc 1** [console, `launch-timing.txt`, which arrived later on 27 December]: K-UI `4608641b5551`, map reader `115dd4e965e9`. The owner had said "I played about 15 mins on the
+  NTSC version". The page's destination had pointed to Europe or Germany too: it lies `70040` above their memory manager's start (`8C4236A0`), as France's `0C493A40` did on 19 December. **The US version has no map yet.**
 - **The stop** fits the card being taken out: LBA `AFDF` is 45,023, a sector the disc has, near the start of its third track [inference].
 - **Played:** about 15 minutes [console, owner's word]; which parts was not said. A part that was not played may use more.
 
-**Still to run:** the owner offered the other versions. Europe first; Germany and France if they like. If the timing file shows that run 1 was not the US version, that one is open too.
+**Still to run:** the owner offered the other versions. The US version (T17705N V1.002) is the one that matters most now; Germany and France if they like.
 
 ## Next, by result
 

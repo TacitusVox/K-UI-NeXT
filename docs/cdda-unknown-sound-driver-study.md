@@ -5,8 +5,10 @@
 
 **Console, 27 December 2026: the game runs; the fights have no music** [console, owner's word and report]. The cause is the clock, and this page had
 it wrong (section 3, corrected). **The game sets the console's timer 0 back to its start in every frame,** and the reader keeps its time by that timer.
-What it is: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026). **The fix, two more values, is built** and not run on a console yet:
-reader `264290f1b7ce` with K-UI `c720c8237f47` ([record](evidence/cdda-ggx-clock-build/README.md)).
+What it is: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026). **The fix, two more values, works:**
+reader `264290f1b7ce` with K-UI `c720c8237f47` ([record](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)). "Guilty Gear X worked" [console, owner's word and report].
+
+**The sample disc is built** and not run yet: reader `c7ca9d80b2e7` with K-UI `a23c432a6c46` ([record](evidence/cdda-ggs-build/README.md)). Section 6 is the plan from before.
 
 Written 24 December 2026 (CST). Cause 11 of [what is left](cdda-what-is-left.md). Paper work: nothing was built for
 delivery, no source changed, and nothing ran on a console.

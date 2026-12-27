@@ -24,21 +24,22 @@ Wrestling D and Roadsters were added later the same day.
 | Roadsters (E, U), [on its fix](cdda-roadsters-reboot.md#result-26-december-2026) | 2 |
 | Round B2: Reel Fishing Wild (U), Virtual-On (U, J), South Park Rally (U) | 4 |
 | Mortal Kombat Gold (U ×2), [on its fix](cdda-mk-gold-study.md) | 2 |
-| **Done** (27 December) | **153** |
-| **Left** | **30** |
+| Guilty Gear X (J), [on its fix](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026) | 1 |
+| **Done** (27 December) | **154** |
+| **Left** | **29** |
 
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place in the first launch; the other versions are open. Then its own build |
-| Guilty Gear X and its sample | 2 | Guilty Gear X runs, but its fights are silent: the game sets the reader's clock back in every frame. [Fix built](evidence/cdda-ggx-clock-build/README.md) (27 December), not run yet. The sample after it plays |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place on the Europe disc; the US map is still wanted. Then its own build |
+| Guilty Gear X, sample disc | 1 | [Built](evidence/cdda-ggs-build/README.md) (27 December), not run yet |
 | Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 
-So **11 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
+So **10 discs are this work's** and 19 are not. **Not hopeless, though:** 12 of the 19 are demo and magazine discs whose menu starts
 other programs (DreamOn 1, HW2 and 4, Dreamcast Magazine 1, 3, 5 and 8, Dreamcast Express Extra, Dreamcast Generator J and U, Visual
 Park, Sengoku Turb F.I.D.), and another thread works on such discs (branch `claude/cool-pasteur-kxjg6b`,
 `docs/pack-hook-proof-spec.md` there). Beside them, faults in games that play: Hydro Thunder's flashing while
@@ -141,7 +142,7 @@ One launch for each disc, and no repeat. The exact list, with lines to look for,
    disc it hangs on has played.
 3. **Deep Fighter's** memory map ([built](cdda-deep-fighter-map-round.md), 27 December).
 4. **Speed Devils Online (U):** only after the files of the European disc have been read.
-5. **Later builds:** Guilty Gear X ([ran, fights silent; fix built, not run yet](evidence/cdda-ggx-clock-build/README.md)). Round B2 and Virtual-On, after
+5. **Later builds:** Guilty Gear X ([accepted](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)), its sample disc ([built](evidence/cdda-ggs-build/README.md), not run yet). Round B2 and Virtual-On, after
    B1 plays, with their memory maps: each is 10 to 15 minutes of play and of little use if B1's form fails.
 
 ## Not established

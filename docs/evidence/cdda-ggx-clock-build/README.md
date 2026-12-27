@@ -39,11 +39,16 @@ Tags: [program], [code], [count] a run on a PC, [console].
 A first K-UI build here was thrown away: it left out `NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h`, which every K-UI since `55e8593d95a2` has.
 Building the last K-UI again showed it.
 
+## The console round, 27 December 2026
+
+The owner: "Guilty Gear X worked" [console, owner's word]. K-UI `c720c8237f47`, this reader (payload CRC-32 `2D7B5C46` in `launch-timing.txt`). `STREAM.TXT`, slot 76: five starts of the
+sound output, none started again, none run dry, nothing dropped, 39,736 sectors of music buffered, no read errors [console, report]. **Accepted.** The same log shows the sample disc refused, as
+expected. [Its own build](../cdda-ggs-build/README.md) followed.
+
 ## Not done
 
-- No console run, and no second reader of the change: two values in a table whose way of working is accepted.
+- No second reader of the change: two values in a table whose way of working is accepted.
 - `tests/test_game_memory_fit.py --ggx` with the real program wants every earlier row's program too, and those are not here. The row was checked on the real program by `ggx_edits.py`.
-- Another fault behind the clock is possible: with the clock wrong, the last report could not show one. The next report can.
-- The sample disc (Taikenban) has no values yet; K-UI refuses it as before.
+- The sample disc (Taikenban) had no values in this round.
 
 `package.py OUT KUI_RUNTIME` makes the ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).

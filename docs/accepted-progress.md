@@ -3192,3 +3192,6 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
   V1.001 did not start: K-UI had too little free memory for its check ([result](cdda-mk-gold-study.md)). Keep this file for the three.
   Its successor `dfd2c53fd015` with K-UI `5ea69e1572cb` has the fix for both and is accepted: both US versions play, no channel taken, no
   dry buffer. It takes the place of `8ad13adec18f`; keep it for the three.
+- **The file `ggx`, `264290f1b7ce` with K-UI `c720c8237f47`: console-run on 27 December and accepted.** Guilty Gear X (Japan) plays with music in
+  its fights: no start again, no dry buffer, no read error ([result](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)).
+  It takes the place of `a0cc89187fe1`; keep it for this disc.

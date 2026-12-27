@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "c720c8237f47",
-    "source": "c720c8237f47e13f13de38a5e15ee3d279a3c6c5",
+    "build": "a23c432a6c46",
+    "source": "a23c432a6c46993ed0171f6dd77ed7b16a4bd783",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-Fights-27DEC2026-0046-CST-c720c8237f47.zip: K-UI 4608641b5551 with reader 264290f1b7ce in place of a0cc89187fe1 (retail-native-cdda-ggx.kui) for Guilty Gear X (Japan, T-2402M V2.000): two more values, so that timer 0 runs on; docs/evidence/cdda-ggx-clock-build. No other reader changed. Host verified; not run on a console.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at c720c823 with build ID c720c8237f47 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-Taikenban-27DEC2026-0155-CST-a23c432a6c46.zip: K-UI c720c8237f47 with one new reader file, c7ca9d80b2e7 (retail-native-cdda-ggs.kui) for the sample disc of Guilty Gear X (Japan, 6107937 V1.001); docs/evidence/cdda-ggs-build. No other reader changed. Host verified; not run on a console.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at a23c432a with build ID a23c432a6c46 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -77,14 +77,15 @@
       "Mortal Kombat Gold and South Park Rally's lock (docs/evidence/cdda-mk-gold-build/README.md): the reader's rows and place 3b16caff, layout rule D15 3f58a67d and 0e76bff9, the exit ec154d92, the lock 1ba7c479, the recipe 8ad13ade, the file's row and the route 3b94e036, the reader-inputs record bb1e4616.",
       "Mortal Kombat Gold off the music's two channels (docs/evidence/cdda-mk-gold-channels/README.md): the reader's rows f6012efc, the recipe dfd2c53f, K-UI's two reviewed records b46e425d, the file's pin 2a57717b, the reader-inputs record 5ea69e15.",
       "Guilty Gear X (docs/evidence/cdda-ggx-build/README.md): its controller lists 39d3b761 and 4608641b, the reader's place 71764e94, its 51 values faa87325, the sound driver 44164d09, the request deb7ff2e, the recipe a0cc8918, K-UI's route 362bef40, the reader-inputs records 16297314 and 4608641b.",
-      "Guilty Gear X's timer 0 (docs/evidence/cdda-ggx-clock-build/README.md): the two values 86282006, the recipe 264290f1, the file's pin 96e4451d, the reader-inputs record c720c823."
+      "Guilty Gear X's timer 0 (docs/evidence/cdda-ggx-clock-build/README.md): the two values 86282006, the recipe 264290f1, the file's pin 96e4451d, the reader-inputs record c720c823.",
+      "Guilty Gear X's sample disc (docs/evidence/cdda-ggs-build/README.md): its controller lists 8ba31a19, the reader's place dca47857, its 54 values 2b5192b7, the recipe c7ca9d80, K-UI's route 2cd1049b, the reader-inputs record a23c432a."
     ],
-    "check_gui_lines": "Passes at c720c8237f47: every active line is contained; docs/evidence/cdda-ggx-clock-build/results/kui.txt.",
+    "check_gui_lines": "Passes at a23c432a6c46: every active line is contained; docs/evidence/cdda-ggs-build/results/kui.txt.",
     "previous": {
-      "build": "4608641b5551",
-      "source": "4608641b5551ea9aab7fd8983f303be04bf95218",
+      "build": "c720c8237f47",
+      "source": "c720c8237f47e13f13de38a5e15ee3d279a3c6c5",
       "line": "claude/great-darwin-yjmgfi",
-      "history": "26 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-26DEC2026-2302-CST-4608641b5551.zip: K-UI 5ea69e1572cb with one new reader file, a0cc89187fe1 (retail-native-cdda-ggx.kui) for Guilty Gear X (Japan, T-2402M V2.000) (docs/cdda-unknown-sound-driver-study.md 5); docs/evidence/cdda-ggx-build. No other reader changed. Host verified. Console 27 December 2026: the game runs; its fights have no CD music (the game sets timer 0 back in every frame; fix known, not built)."
+      "history": "27 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-Fights-27DEC2026-0046-CST-c720c8237f47.zip: K-UI 4608641b5551 with reader 264290f1b7ce in place of a0cc89187fe1 (retail-native-cdda-ggx.kui) for Guilty Gear X (Japan, T-2402M V2.000): two more values, so that timer 0 runs on; docs/evidence/cdda-ggx-clock-build. No other reader changed. Host verified. Console 27 December 2026, launch-timing.txt and the owner's word: Guilty Gear X worked, music in the fights."
     }
   },
   "test_builds": [
