@@ -156,9 +156,12 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-cdda-vr.kui","0:/KUI/apps/games/retail-native-cdda-fp.kui",
         "0:/KUI/apps/games/retail-native-cdda-rd.kui","0:/KUI/apps/games/retail-native-cdda-b2.kui",
         "0:/KUI/apps/games/retail-native-cdda-mk.kui","0:/KUI/apps/games/retail-native-cdda-ggx.kui",
-        "0:/KUI/apps/games/retail-native-cdda-ggs.kui"
+        "0:/KUI/apps/games/retail-native-cdda-ggs.kui","0:/KUI/apps/games/retail-native-cdda-mke.kui",
+        "0:/KUI/apps/games/retail-native-cdda-spe.kui","0:/KUI/apps/games/retail-native-cdda-df.kui",
+        "0:/KUI/apps/games/retail-native-cdda-few.kui","0:/KUI/apps/games/retail-native-cdda-sdo.kui",
+        "0:/KUI/apps/games/retail-native-cdda-sdu.kui","0:/KUI/apps/games/retail-native-cdda-us.kui"
     };
-    char text[4864];size_t used=0u;
+    static char text[5632]; /* one report at a time; too large for the worker's stack */size_t used=0u;
     /* A line is at most 118 bytes: a path of 44 and its header's fields. */
     _Static_assert(sizeof(paths)/sizeof(paths[0])*120u+80u<=sizeof(text),"module header lines");
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;
