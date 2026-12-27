@@ -82,6 +82,7 @@ B1_ARENAS = [
     # docs/cdda-mk-gold-study.md: the same reader form.
     ('Mortal Kombat Gold U V1.006', 0x0C618841, 0x8CDB9000, BOOT_SP),
     ('Mortal Kombat Gold U V1.001', 0x0C60FB61, 0x8CDB9000, BOOT_SP),
+    ('Mortal Kombat Gold E', 0x0C618E41, 0x8CDB9000, BOOT_SP),
     # docs/cdda-unknown-sound-driver-study.md 4.1: the same reader form, above the start-up window.
     ('Guilty Gear X', 0x0C1797C0, 0x8CF72000, BOOT_SP),
     ('Guilty Gear X, sample disc', 0x0C16A880, 0x8CF78000, BOOT_SP)]

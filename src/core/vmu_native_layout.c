@@ -132,6 +132,12 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
             0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
             0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}},
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+        /* 757-T9701D-MORTAL-KOMBAT-GOLD, Europe */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6327873u,{
+            0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
+            0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
+#endif
     };
     for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
         if(rows[i].rule==rule && d->family==rows[i].family && d->load_address==0x8c010000u &&
@@ -826,7 +832,11 @@ static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t 
 static bool uniform_mk_gold_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
     struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
     static const struct witness root[]={{0,0x410b},{2,0xe808},{10,0x410b},{12,0xe400}};
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    const size_t s=n==6326337u||n==6327873u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
+#else
     const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
+#endif
     if(base!=UINT32_C(0x8c010000) || s==SIZE_MAX || !WORDS(p,n,s,root) || !target(p,n,base,s+4u,1u,upper) ||
        !literal(p,n,base,s+6u,5u,rx) || !literal(p,n,base,s+8u,6u,tx)) return false;
     r->input_array=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);

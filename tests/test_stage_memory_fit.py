@@ -394,6 +394,17 @@ OPTIONS.append(Option('--mk-channels', 'TOY_MK_CHANNELS', [
 ], says="its sounds off the music's channels", instead=('--mk-gold',)))
 
 
+def european():
+    """US V1.006's row for the European program: the sound library's writer lies elsewhere."""
+    row, = [r for r in OPTIONS[-1].rows if r[1] == 'V1.006']
+    edits = [(o, 0x91C8, 0x4B9A) if o == 0x05116C else (o, a, b) for o, a, b in row[6]]
+    return 'T9701D', 'V1.006', 'E', 6327873, 0x5E5E3C93, '_kui_memory_fit_mortal_kombat_gold_eu', edits
+
+
+# docs/cdda-mk-gold-study.md: the European disc, in reader mke. Needs both switches above.
+OPTIONS.append(Option('--mk-europe', 'TOY_MK_EUROPE', [european()], says='its European row'))
+
+
 def apply_size(funcs, handoff, fit, exec_bytes, own):
     """The size the memory-fit apply gets: the row's own (bytes, offset 12 of
     the profile in r4), or the stage's exec_bytes."""

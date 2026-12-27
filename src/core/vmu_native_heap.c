@@ -1018,6 +1018,14 @@ static const struct fixed_plan b1_arena_plans[]={
      UINT32_C(0x8c05cfe0),UINT32_C(0x8c05cfe2),UINT32_C(0x8c05d094),UINT32_C(0x8c045b94),
      UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    /* Mortal Kombat Gold, Europe T9701D V1.006: US V1.006's code at the same
+     * places, and 1078 KB below this place unused. */
+    {6327873u,{0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
+              0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e},
+     UINT32_C(0x8c05d700),UINT32_C(0x8c05d702),UINT32_C(0x8c05d7b4),UINT32_C(0x8c046114),
+     UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* Guilty Gear X, Japan T-2402M V2.000 (docs/cdda-unknown-sound-driver-
      * study.md 4.1): the game's own memory manager fills the whole SDK pool

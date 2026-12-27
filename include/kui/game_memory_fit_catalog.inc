@@ -555,6 +555,25 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_v1001[] 
 };
 #endif
 
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+/* Mortal Kombat Gold (Europe, V1.006), in a reader of its own: US V1.006's
+ * halfwords at the same places; the sound library's writer lies elsewhere. */
+static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_eu[] = {
+    {0x051064, 0xd341, 0x6a63}, {0x051066, 0x6463, 0xdd3b}, {0x051068, 0x430b, 0x4908}, {0x05106a, 0x6573, 0x6873},
+    {0x05106c, 0x025a, 0x7b1f}, {0x05106e, 0x0277, 0xe0e0}, {0x051070, 0x6a63, 0x2b09}, {0x051072, 0x011a, 0x3a82},
+    {0x051074, 0x3a18, 0x8900}, {0x051076, 0x2aa8, 0x68a3}, {0x051078, 0x8d04, 0x6093}, {0x05107a, 0x6573, 0x66b3},
+    {0x05107c, 0x36a8, 0xd33c}, {0x05107e, 0x6463, 0xe501}, {0x051080, 0xa001, 0x430b}, {0x051082, 0x347c, 0x04de},
+    {0x051084, 0x6463, 0x2008}, {0x051086, 0x430b, 0x8b3b}, {0x051088, 0x2aa8, 0x64c3}, {0x05108a, 0x8f19, 0xd33c},
+    {0x05108c, 0x085a, 0x6043}, {0x05108e, 0xd138, 0x4008}, {0x051090, 0xd030, 0x4011}, {0x051092, 0x4908, 0x8900},
+    {0x051094, 0x6583, 0xd335}, {0x051096, 0x66c3, 0x65b3}, {0x051098, 0x410b, 0x430b}, {0x05109a, 0x049e, 0x6683},
+    {0x05109c, 0x6103, 0x3c8c}, {0x05109e, 0x2118, 0x3a88}, {0x0510a0, 0x8d46, 0x2aa8}, {0x0510a2, 0xe001, 0x8be6},
+    {0x0510a4, 0xa02c, 0xa043}, {0x05116c, 0x91c8, 0x4b9a},
+#if defined(KUI_NATIVE_MK_CHANNELS) && KUI_NATIVE_MK_CHANNELS
+    {0x0506d4, 0x8840, 0x883e}, {0x050858, 0x8840, 0x883e},
+#endif
+};
+#endif
+
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
 /* Guilty Gear X (Japan) with CD music On, in its own reader only
  * (docs/cdda-unknown-sound-driver-study.md 4): the picture buffer starts at
@@ -732,6 +751,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T-9701N", "V1.001", 'U', 6290273u, 0x556a02efu,
         kui_memory_fit_mortal_kombat_gold_v1001,
         sizeof(kui_memory_fit_mortal_kombat_gold_v1001) / sizeof(kui_memory_fit_mortal_kombat_gold_v1001[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    {"T9701D", "V1.006", 'E', 6327873u, 0x5e5e3c93u,
+        kui_memory_fit_mortal_kombat_gold_eu,
+        sizeof(kui_memory_fit_mortal_kombat_gold_eu) / sizeof(kui_memory_fit_mortal_kombat_gold_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT

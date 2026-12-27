@@ -61,6 +61,9 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     {"758",6326337u,0x8c05d700u,0x8c05d7b4u,0x8c046114u,0x8cdb9000u,true},
     {"759",6290273u,0x8c05cfe0u,0x8c05d094u,0x8c045b94u,0x8cdb9000u,true},
 #endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    {"757",6327873u,0x8c05d700u,0x8c05d7b4u,0x8c046114u,0x8cdb9000u,true},
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* docs/cdda-unknown-sound-driver-study.md 4.1. */
     {"524",1480640u,0x8c01014au,0x8c0101acu,0x8c0c65b0u,0x8cf72000u,true},

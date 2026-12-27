@@ -1187,14 +1187,21 @@ static void rally_tests(void) {
 /* Mortal Kombat Gold (US) (docs/cdda-mk-gold-study.md): each version's
  * start-up test and flag at their own places, and an early exit pair, in an
  * authored image of the version's size. Every other byte is zero. */
-static const struct {uint32_t bytes,routine,pool,flag;uint8_t sha[32];} mk_programs[2]={
+static const struct {uint32_t bytes,routine,pool,flag;uint8_t sha[32];} mk_programs[]={
     {6326337u,0x4e440u,0xd4u,0x20f03cu,{
         0x05,0x18,0x52,0x48,0x20,0xd8,0xa2,0x4d,0x69,0x78,0xb4,0x94,0xcf,0x71,0xa3,0x19,
         0x63,0x5b,0xbe,0x6f,0x8a,0xd2,0xc8,0x94,0x1c,0xf8,0x5b,0xfa,0x41,0xd1,0xe3,0x7a}},
     {6290273u,0x4d8a0u,0x94u,0x20cbd4u,{
         0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
-        0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}}};
-static uint8_t gold[6326337u+8u];
+        0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}},
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    {6327873u,0x4e440u,0xd4u,0x20f61cu,{
+        0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
+        0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
+#endif
+};
+enum {MK_PROGRAMS=sizeof(mk_programs)/sizeof(mk_programs[0])};
+static uint8_t gold[6327873u+8u];
 static unsigned gold_at;
 static void gold_fixture(void) {
     const uint16_t pool=(uint16_t)mk_programs[gold_at].pool;
@@ -1216,7 +1223,8 @@ static bool gold_pass(size_t bytes,uint32_t address,const uint8_t *sha,const str
 static void mk_gold_tests(void) {
     struct kui_vmu_native_exit out,none;unsigned refused=0u;
     const struct kui_vmu_native_patch_window submit[]={{load+0x688u,12u}};
-    for(gold_at=0;gold_at<2u;gold_at++) {
+    for(gold_at=0;gold_at<MK_PROGRAMS;gold_at++) {
+        const unsigned next=(gold_at+1u)%MK_PROGRAMS;
         const uint32_t n=mk_programs[gold_at].bytes,at=mk_programs[gold_at].routine,pool=at+mk_programs[gold_at].pool,
             flag=mk_programs[gold_at].flag;
         const uint8_t *sha=mk_programs[gold_at].sha;
@@ -1233,8 +1241,8 @@ static void mk_gold_tests(void) {
         gold_fixture();
         CHECK(!gold_pass(n-1u,load,sha,submit,1u,&out) && !gold_pass(n+1u,load,sha,submit,1u,&out) &&
             !gold_pass(n,load+4u,sha,submit,1u,&out) && !gold_pass(n,load&0x1fffffffu,sha,submit,1u,&out) &&
-            !gold_pass(n,load,NULL,submit,1u,&out) && !gold_pass(n,load,mk_programs[1u-gold_at].sha,submit,1u,&out) &&
-            !gold_pass(mk_programs[1u-gold_at].bytes,load,sha,submit,1u,&out));
+            !gold_pass(n,load,NULL,submit,1u,&out) && !gold_pass(n,load,mk_programs[next].sha,submit,1u,&out) &&
+            !gold_pass(mk_programs[next].bytes,load,sha,submit,1u,&out));
         for(unsigned i=0;i<32u;i++) {
             uint8_t other[32];memcpy(other,sha,32u);other[i]^=1u;
             CHECK(!gold_pass(n,load,other,submit,1u,&out));++refused;
@@ -1259,8 +1267,8 @@ static void mk_gold_tests(void) {
         gold_fixture();memcpy(gold+0x600u,gold+RALLY_PAIR,0x24u);CHECK(!GOLD());
 #undef GOLD
     }
-    printf("Exit rules: Mortal Kombat Gold's start-up test of its own flag, for its two programs alone; the ordinary "
-        "early pair's record; %u changes, each alone, refused\n",refused);
+    printf("Exit rules: Mortal Kombat Gold's start-up test of its own flag, for its %u programs alone; the ordinary "
+        "early pair's record; %u changes, each alone, refused\n",(unsigned)MK_PROGRAMS,refused);
 }
 #endif
 int main(void) {

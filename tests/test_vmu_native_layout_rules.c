@@ -684,12 +684,17 @@ static uint8_t *mk;
 static void m_op(size_t at,uint16_t value) {mk[at]=(uint8_t)value;mk[at+1u]=(uint8_t)(value>>8);}
 static void m_word(size_t at,uint32_t value) {m_op(at,(uint16_t)value);m_op(at+2u,(uint16_t)(value>>16));}
 static void d15_tests(void) {
-    static const struct {uint32_t bytes,call;} programs[]={{6326337u,0x4d72cu},{6290273u,0x4d00cu}};
+    static const struct {uint32_t bytes,call;} programs[]={{6326337u,0x4d72cu},{6290273u,0x4d00cu},
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+        {6327873u,0x4d72cu},
+#endif
+    };
+    enum {PROGRAMS=sizeof(programs)/sizeof(programs[0])};
     static const uint16_t code_[7]={0x410b,0xe808,0,0,0,0x410b,0xe400};
     unsigned refusals=0u;
     CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D15==11u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D15)==4u);
-    for(unsigned i=0;i<2u;i++) {
-        const size_t n=programs[i].bytes,call=programs[i].call,s=call-10u,pool=call+0x9cu;
+    for(unsigned i=0;i<PROGRAMS;i++) {
+        const size_t n=programs[i].bytes,other=programs[i==1u?0u:1u].bytes,call=programs[i].call,s=call-10u,pool=call+0x9cu;
         struct kui_vmu_native_layout r;uint32_t rx,tx;
         mk=calloc(n+4u,1u);CHECK(mk);
         for(unsigned k=0;k<7u;k++) m_op(s+2u*k,code_[k]);
@@ -702,7 +707,7 @@ static void d15_tests(void) {
         CHECK(M(n,BASE) && rx==RX && tx==TX && r.initializer_call==BASE+call && r.input_array==BASE+pool+4u &&
             r.index_array==BASE+pool+8u && ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
         /* Its own size and load address alone. */
-        CHECK(!M(n-1u,BASE) && !M(n+1u,BASE) && !M(programs[i^1u].bytes<n?programs[i^1u].bytes:n-4u,BASE) &&
+        CHECK(!M(n-1u,BASE) && !M(n+1u,BASE) && !M(other<n?other:n-4u,BASE) &&
             !M(n,BASE+0x20000000u) && !M(n,BASE+4u));
         /* Every bit of the seven instructions. A load's distance names
          * another word: refused for the wrapper; for a buffer the address
@@ -720,7 +725,7 @@ static void d15_tests(void) {
 #undef M
         free(mk);
     }
-    printf("Layout rules: D15's call at its place in either program's size, no other pass's; %u changed bits refused\n",refusals);
+    printf("Layout rules: D15's call at its place in each of %u programs' sizes, no other pass's; %u changed bits refused\n",(unsigned)PROGRAMS,refusals);
 }
 #endif
 /* The pin: a rule asks for its own program's size, load address, driver
@@ -739,6 +744,11 @@ static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
     {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6290273u,{
         0xe2,0x42,0x1e,0xa4,0xc5,0x02,0xa5,0x93,0x80,0xe0,0xff,0x7b,0x93,0x35,0xaa,0x84,
         0x87,0x81,0x61,0x06,0x14,0x71,0xd8,0x50,0x5b,0x0c,0x81,0xed,0x36,0x2a,0x99,0x8c}},
+#endif
+#if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6327873u,{
+        0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
+        0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
 #endif
 };
 static void b2_pin_tests(void) {

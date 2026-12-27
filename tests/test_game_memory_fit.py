@@ -53,6 +53,8 @@ OPTIONS = {
     "--mk-gold": "KUI_NATIVE_MK_GOLD",
     # The same two rows with the music's channels kept free; with --mk-gold.
     "--mk-channels": "KUI_NATIVE_MK_CHANNELS",
+    # reader mke, the European disc's row; with both.
+    "--mk-europe": "KUI_NATIVE_MK_EUROPE",
     # reader ggx, docs/cdda-unknown-sound-driver-study.md 5.2
     "--ggx": "KUI_NATIVE_GGX_FIT",
     # reader ggs, section 6 of the same file

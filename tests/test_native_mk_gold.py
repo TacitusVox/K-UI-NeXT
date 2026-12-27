@@ -8,7 +8,8 @@ usage: test_native_mk_gold.py [--build DIR]
   for -DKUI_NATIVE_MK_GOLD=1, which each object linked into the stage has and nothing else has; the switch is
   recorded, takes 0 or 1 and needs the B1 table and the memory-fit rows with their own size;
 - the same with and without TOY_MK_CHANNELS=1 (-DKUI_NATIVE_MK_CHANNELS=1), which needs TOY_MK_GOLD=1;
-- the two places: 0x47000 bytes each, clear of their own program and below the start-up window at 8CE00000;
+- the same with and without TOY_MK_EUROPE=1 (-DKUI_NATIVE_MK_EUROPE=1), the European disc's rows, which needs both;
+- the three places: 0x47000 bytes each, clear of their own program and below the start-up window at 8CE00000;
 - each place has its program's memory-fit row, by the same size, and no other program has one of these.
 With --build (a TOY_MK_GOLD=1 build): the stage holds the two rows, the resident parts none.
 tests/test_stage_memory_fit.py --mk-gold checks the halfwords."""
@@ -26,28 +27,28 @@ STAGE = 0x8CE00000
 OWN = 'TOY_MEMORY_FIT_OWN_SIZE=1'
 
 
-def table():
+def table(name='KUI_NATIVE_MK_GOLD', count=2):
     """The rows under the switch: size, SHA-256, place, bytes."""
     text = (ROOT / 'src/core/vmu_native_heap.c').read_text()
-    block = re.findall(r'\n#if defined\(KUI_NATIVE_MK_GOLD\) && KUI_NATIVE_MK_GOLD\n(.*?)\n#endif(?=\n)', text, flags=re.S)
+    block = re.findall(rf'\n#if defined\({name}\) && {name}\n(.*?)\n#endif(?=\n)', text, flags=re.S)
     require(len(block) == 1, f'{len(block)} blocks of rows')
     rows = []
     for m in re.finditer(r'\{(\d+)u,\{([^}]*)\},\s*((?:UINT32_C\(0x[0-9a-f]{8}\),?\s*){6})\}', block[0]):
         words = [int(x, 16) for x in re.findall(r'0x([0-9a-f]{8})', m[3])]
         rows.append((int(m[1]), bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})\b', m[2])), words[4], words[5]))
-    require(len(rows) == 2 and all(len(sha) == 32 for _, sha, _, _ in rows), f'{len(rows)} rows')
+    require(len(rows) == count and all(len(sha) == 32 for _, sha, _, _ in rows), f'{len(rows)} rows')
     return rows
 
 
 def places():
-    rows = table()
+    rows = table() + table('KUI_NATIVE_MK_EUROPE', 1)
     for size, _, begin, bytes_ in rows:
         require(bytes_ == 0x47000 and not begin & 0xFFF, f'{begin:08X}: {bytes_:X} bytes')
         require(0x8C010000 + size <= begin and begin + bytes_ <= STAGE, f'{begin:08X}: the program or the start-up window')
     catalog = (ROOT / 'include/kui/game_memory_fit_catalog.inc').read_text()
-    sizes = [int(m[1]) for m in re.finditer(r"\{\"T-9701N\", \"V1\.00\d\", 'U', (\d+)u, 0x[0-9a-f]{8}u,", catalog)]
+    sizes = [int(m[1]) for m in re.finditer(r"\{\"T-?9701[ND]\", \"V1\.00\d\", '[UE]', (\d+)u, 0x[0-9a-f]{8}u,", catalog)]
     require(sizes == [r[0] for r in rows], f'the memory-fit rows are for {sizes}')
-    print('PASS the two places: clear of their programs and of the start-up window; each program has its own row')
+    print('PASS the three places: clear of their programs and of the start-up window; each program has its own row')
 
 
 def switch(base, name, flag):
@@ -76,6 +77,7 @@ def switch(base, name, flag):
 def recipe():
     switch(('TOY_B1_ARENA=1', OWN), 'TOY_MK_GOLD=1', FLAG)
     switch(('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=1'), 'TOY_MK_CHANNELS=1', '-DKUI_NATIVE_MK_CHANNELS=1')
+    switch(('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=1'), 'TOY_MK_EUROPE=1', '-DKUI_NATIVE_MK_EUROPE=1')
     needs = 'TOY_MK_GOLD is built on the B1 reader'
     for extra, text in ((('TOY_B1_ARENA=1', OWN, 'TOY_MK_GOLD=2'), 'TOY_MK_GOLD must be 0 or 1'),
                         ((OWN, 'TOY_MK_GOLD=1'), needs), (('TOY_B1_ARENA=1', 'TOY_MK_GOLD=1'), needs),
