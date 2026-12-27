@@ -1,0 +1,8 @@
+# the reader against round B1's recipe under one label, part by part (bytes, SHA-256's first 16 digits)
+native-worker        55584 44eccad101abcbf5     55616 08a58a482bdffc93  differs
+native-ra-aux        30752 902423fd7cbe7aec     30752 902423fd7cbe7aec  same
+resident-sci         14304 68a2049851711952     14304 68a2049851711952  same
+resident-legacy      15124 8d2f540fdfab6093     15124 8d2f540fdfab6093  same
+worker                5316 393f3b376c563759      5316 393f3b376c563759  same
+vmu-sd-profile        4096 147eb84a549e91b8      4096 147eb84a549e91b8  same
+stage               368588 1ae1c39ed6249174    369472 06d130a81ac7f624  differs

@@ -31,7 +31,7 @@ Wrestling D and Roadsters were added later the same day.
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
 | Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Now a memory map, then its own build |
-| Guilty Gear X and its sample | 2 | [The build](cdda-unknown-sound-driver-study.md). Its condition is met: Tokyo Xtreme Racer (U) and TrickStyle (U) play |
+| Guilty Gear X and its sample | 2 | Guilty Gear X is [built](evidence/cdda-ggx-build/README.md): one launch. The sample after it plays |
 | Mortal Kombat Gold (E) | 1 | Its `1ST_READ.BIN`; then the US work carried over ([study](cdda-mk-gold-study.md)) |
 | South Park Rally (E), Fisheyes Wild (J) | 2 | [A memory map each](cdda-b2-map-round.md#results-26-december-2026) |
 | Speed Devils Online (E) | 1 | Its files; the US disc, outside the 183, needs room (option E) |
@@ -141,7 +141,7 @@ One launch for each disc, and no repeat. The exact list, with lines to look for,
    disc it hangs on has played.
 3. **Deep Fighter's** memory map, once a map build with its disc check fix is made.
 4. **Speed Devils Online (U):** only after the files of the European disc have been read.
-5. **Later builds:** Guilty Gear X, if Tokyo Xtreme Racer (U) or TrickStyle (U) plays. Round B2 and Virtual-On, after
+5. **Later builds:** Guilty Gear X ([built](evidence/cdda-ggx-build/README.md), one launch). Round B2 and Virtual-On, after
    B1 plays, with their memory maps: each is 10 to 15 minutes of play and of little use if B1's form fails.
 
 ## Not established

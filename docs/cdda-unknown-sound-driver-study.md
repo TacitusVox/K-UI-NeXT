@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: the sound driver AICADRV (Guilty Gear X, its sample, What's Shenmue, Idol Janshi)
 
+**Built 27 December 2026 (UTC): Guilty Gear X, reader `a0cc89187fe1` with K-UI `4608641b5551`** ([record](evidence/cdda-ggx-build/README.md)). Checked on a PC,
+not run on a console yet.
+
 Written 24 December 2026 (CST). Cause 11 of [what is left](cdda-what-is-left.md). Paper work: nothing was built for
 delivery, no source changed, and nothing ran on a console.
 
