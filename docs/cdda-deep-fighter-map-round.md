@@ -70,12 +70,12 @@ RAM `00000000 00000008 00000000 7F800000`.
   the first place looked for, `8CF99000`-`8CFE0000`, with 612 KiB of untouched memory below it down to `8CF00000`.
 - **The second place is out:** the pages of `8CDB9000`-`8CE00000` were written. One page low down, `8C460000`, was not; it is too small.
 - **How far up the game got is not known exactly:** somewhere from `8CDE0000` to below `8CEE0000`. The map does not mark most of the pages between, where the reader's own start-up part lies [code].
-- **Which version** [inference]: Europe or Germany. The destination lies `70040` above the memory manager's start, as France's `0C493A40` did on 19 December, and only these two start at
-  `8C4236A0`. The owner did not name it.
+- **Which version: open.** The owner: "I played about 15 mins on the NTSC version" [console, owner's word]. The page's destination speaks for Europe or Germany [inference]: it lies
+  `70040` above their memory manager's start (`8C4236A0`), exactly as France's `0C493A40` did on 19 December, and `6FE20` above the US start (`8C4238C0`). `launch-timing.txt` decides it.
 - **The stop** fits the card being taken out: LBA `AFDF` is 45,023, a sector the disc has, near the start of its third track [inference].
-- **Not known:** how long the game was played and which parts. A part that was not played may use more.
+- **Played:** about 15 minutes [console, owner's word]; which parts was not said. A part that was not played may use more.
 
-**Still to run: the US version.** Its program and memory manager differ a little (start `8C4238C0`).
+**Still to run:** the owner offered the other versions. Europe first; Germany and France if they like. If the timing file shows that run 1 was not the US version, that one is open too.
 
 ## Next, by result
 
@@ -89,4 +89,4 @@ RAM `00000000 00000008 00000000 7F800000`.
 
 `KUI-Deep-Fighter-RAM-Map-27DEC2026-0032-CST-115dd4e965e9.zip`, 94,613 bytes, SHA-256
 `881061bc95790d5622108da219cdbd35d47f22e1ccc941310e3e2c0062e0e542`. The archive is not in the repository; its README, inventory and hashes are
-[here](evidence/cdda-deep-fighter-map-round/). Run 1 is above; the US run is open.
+[here](evidence/cdda-deep-fighter-map-round/). Run 1 is above; the other versions are open.
