@@ -70,7 +70,7 @@ The start that stopped before is past, so the place is right. The report ([slot 
 - **Ruled out:** the timer that silenced the full game's fights (the sample has the same two callers and no more; *reason corrected 27 December:* a jump of it would show dozens of false laps, and there is 1); a data read of the game's; the filler tracks (track 17
   is 92 s of real music, and three plays with one repeat do not fit ten-second tracks). A repeat alone does not do it: Speed Devils repeated 51 times with no gap [console].
 - **The cure for Fire Pro Wrestling D's gaps is already in this reader** (`TOY_CDDA_AT_ONCE=1`).
-- **Studied since:** [why the gaps come](../cdda-ggs-gap-study/README.md). The likely cause is that the reader has no spare timer here, although two are free. A fix is proposed, not built.
+- **Studied since:** [why the gaps come](../cdda-ggs-gap-study/README.md). The likely cause is that the reader has no spare timer here, although two are free. [The fix is built](../cdda-ggs-timer-build/README.md), not run on a console yet.
 - **To find the moment,** a run has to say it: which stage, what was on the screen, and a report saved right after a gap. Whether the full game has it in the same stage is not known either.
 
 ## Not done

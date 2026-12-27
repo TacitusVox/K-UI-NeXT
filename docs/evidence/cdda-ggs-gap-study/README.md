@@ -12,7 +12,7 @@ product `6107937` V1.001, `1ST_READ.BIN` CRC-32 `3D6E0E02`. No reader or K-UI wa
 - **Without a timer, a lost byte stops the card stream until the next heartbeat** (up to 16.7 ms) instead of 2.62 ms [code].
 - **The likely cause of the gaps** [inference, model]: for about 18 frames in a row or more the game reads the sound chip 1 to 1.5 ms
   behind each heartbeat. Each frame then brings fewer than the 5.74 card blocks the music needs, and the buffer empties.
-- **Proposed fix:** the sample disc's reader also accepts an entry of zero, takes timer 1, and puts the zero back. Not built.
+- **Proposed fix:** the sample disc's reader also accepts an entry of zero, takes timer 1, and puts the zero back. [Built on 27 December](../cdda-ggs-timer-build/README.md), not run on a console yet.
 
 ## What the program does
 

@@ -34,7 +34,17 @@ where its last region starts (the stream buffer). So it stopped at one of its fi
   start files of V1.006 and V1.001 are on the machine that builds.
 
 **What comes next.** Reel Fishing Wild (U), South Park Rally (U) and Virtual-On (U, J; the US disc has its map from
-[the B1 round](cdda-b1-map-round.md)) [are built](cdda-b2-build.md). Fisheyes Wild (J) and South Park Rally (E) still need a map each.
+[the B1 round](cdda-b1-map-round.md)) [are built](cdda-b2-build.md). Fisheyes Wild (J) still needs a map; South Park Rally (E) [does not](#the-european-south-park-rally-27-december-2026).
+
+## The European South Park Rally, 27 December 2026
+
+Its files came (T-8112D-50 V1.001, `5577BBF5`). **It needs no map of its own** [inference from the US map and the study]:
+
+- Both programs keep the same kind of heap, filled from the low end up to `8CFFFFE0`. The European one starts 2,144 bytes higher (`8C111400`, US `8C110BA0`) [the study, code].
+- On the US disc nothing from `8C860000` to `8CE00000` was written, nor `8CF00000`-`8CFE0000` [console]. The European game would have to use about 5.6 MiB more to come near the reader's place.
+- Not checked: the European disc itself on a console. The US result was one session.
+
+Fisheyes Wild (J) (T9105M V1.003, `84C1BC63`) sent its files too and still needs its map.
 
 ## What it is
 
