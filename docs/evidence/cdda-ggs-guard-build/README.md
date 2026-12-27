@@ -3,7 +3,7 @@
 27 December 2026 (UTC). The first build ([record](../cdda-ggs-build/README.md), reader `c7ca9d80b2e7`, K-UI `a23c432a6c46`) stopped on the console. This is its fix.
 Tags: [program] read in the disc's own program, [code] the reader's source, [count] a run on a PC, [console].
 
-**Built and checked on a PC; not run on a console.** Product `6107937` V1.001, `1ST_READ.BIN` CRC-32 `3D6E0E02`.
+**Run on the console on 27 December: it plays with music, with [nine short gaps](#the-console-round-27-december-2026).** Product `6107937` V1.001, `1ST_READ.BIN` CRC-32 `3D6E0E02`.
 
 ## What the console showed
 
@@ -51,9 +51,30 @@ Reader `ed9fb52cc180`: 377,744 bytes, payload 377,680, CRC-32 `A2E4B499`, `KUI/a
   Gear X disc, which its fix replaced.
 - VGA, memory-fit, TV, native-witness, refusal-text, arena and game-stack tests, and `check_gui_lines.py --commit 486945561b22` ([lines](results/tests.txt)).
 
+## The console round, 27 December 2026
+
+The owner: "Taikenban worked, but music definitely ran dry during the second fight" [console, owner's word]. K-UI `486945561b22`, this reader (payload CRC-32 `A2E4B499` in `launch-timing.txt`).
+The start that stopped before is past, so the place is right. The report ([slot 78](console-2026-12-27/STREAM-slot-078-taikenban.txt)) beside the full game's accepted run [console, report]:
+
+| | Sample | Full game (`264290f1b7ce`) |
+|---|---:|---:|
+| Music taken from the card | 204.7 s | 230.7 s |
+| **Times the music buffer ran dry** | **9** | **0** |
+| Blocks read again | 1,025 (5.0 a second) | 1,141 (4.9 a second) |
+| Lost bytes inside a run | 5,804 (28 a second) | 6,709 (29 a second) |
+| The game's own reads while music played; channels taken; keys dropped | 0 | 0 |
+| Plays asked for, tracks repeated | 3, 1 | 5, 0 |
+
+- **On average the card did as well as in the full game.** So something starves the buffer for more than a third of a second at some moments only. **Which moments is not known:** the report keeps
+  sums, no times. The gaps are not one long silence: the music was playing again when the report was saved, on track 17.
+- **Ruled out:** the timer that silenced the full game's fights (the sample has the same two callers and no more, and no clock fault was counted); a data read of the game's; the filler tracks (track 17
+  is 92 s of real music, and three plays with one repeat do not fit ten-second tracks). A repeat alone does not do it: Speed Devils repeated 51 times with no gap [console].
+- **The cure for Fire Pro Wrestling D's gaps is already in this reader** (`TOY_CDDA_AT_ONCE=1`).
+- **To find the moment,** a run has to say it: which stage, what was on the screen, and a report saved right after a gap. Whether the full game has it in the same stage is not known either.
+
 ## Not done
 
-- No console run and no second reader of this change.
+- No second reader of this change.
 - A fight in the model: its files are not here. By their sizes and the program's constants none ends higher than the files checked.
 
 `package.py OUT KUI_RUNTIME` makes the ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
