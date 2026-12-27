@@ -16,4 +16,4 @@ another install after each cut during the swap), `run_boot5_load.sh`, `run_boot5
 (with the K-UI-sized case), `test_rebuild_boot_v3.py` (also on a disc image with this folder),
 `test_boot_measure.py`, `test_pack_boot_disc.py`. The reader-inputs hash is unchanged (`6bac5ccc...`): no reader changes.
 
-**Console:** not run yet. Files: `package.py` makes the ZIP; `package-*` are its three text files.
+**Console:** run on 26 December: steps 3, 4 and 6 passed, step 7 (check this disc) found a fault of ours ([result](../../boot-disc-plan.md#visit-2-what-came-back-27-december-2026)). Files: `package.py` makes the ZIP; `package-*` are its three text files.

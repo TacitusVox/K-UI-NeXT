@@ -1027,3 +1027,24 @@ covers the visit's steps 5 to 8:
 - No serial card and no CF adapter are on this console, as expected.
 - **Not in the log, by its nature:** steps 3 and 4, K-UI appearing after the new hand-over and the takeover test. Each ends the
   program that keeps the log. The owner is asked about them.
+
+## Visit 2: what came back, 27 December 2026
+
+Programs `3f17d416677a`, card with K-UI `bb1e4616e537`, console run by the owner on 26 December, 22:36 to 22:43. Two saved logs:
+
+| Step | What the logs show | |
+|---|---|---|
+| 3. Put K-UI on the card (test folder) | 4 missing; 4 files written, read back and put in place in 23.6 s | passed |
+| 4. Spoil, compare, repair, compare | 2 the same, 1 missing, 1 damaged; 2 files repaired in 5.9 s, the old ones kept in `KUITEST/replaced-01`; 4 the same | passed |
+| 6. Fault drill | 4 of 4 "AS EXPECTED" | passed |
+| 7. Check this disc | three program copies good, 541 to 581 KiB/s; then "CD is not ready", "Not finished: the drive did not get ready." | **failed** |
+
+**Step 7 is a fault of ours, not of the drive or the disc.** [code; the drive's state is inferred] The check readies the drive, reads the three copies, and then
+`disc_open()` readies it once more (`src/bootdisc/main.c:255` and `:259`), with no stop in between. The drive then still says that it is playing.
+`kui_disc_prepare_launch()` takes that state for ready, but the table-of-contents routine it calls refuses it for a CD (`src/dreamcast/disc.c`, "CD is not ready").
+- On the new CD the same would happen: the check would never get to the K-UI folder.
+- Every other way to the disc readies it once, after a stop: starting K-UI from the disc and putting it on a card are not touched by this.
+- **The fix:** ready the drive once in the check. Not built. It changes Card tools, so step 7 should be run again before a CD is burned.
+
+**Not in the logs, by their nature:** steps 1, 2 and 5 (K-UI appearing from the test file, after "Start like the disc", and after the takeover test).
+The owner is asked about them.
