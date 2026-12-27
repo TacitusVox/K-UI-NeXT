@@ -36,7 +36,7 @@ Wrestling D and Roadsters were added later the same day.
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
+| Speed Devils Online (E) | 1 | [Built and sent](evidence/cdda-speed-devils-online-europe-build/README.md) on 27 December (reader `3e028b33f6ed`, K-UI `fdcf8065eec0`), not run on a console yet |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
 | Not a CD music fault (section C) | 17 | Nothing |
 

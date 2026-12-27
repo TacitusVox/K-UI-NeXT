@@ -17,7 +17,7 @@ Tags: [program] read in the disc's own program, [count] a run on a PC, [console]
 1. **The launcher copies the game over the reader** ([study, 3 and 4](../../cdda-speed-devils-online-study.md)). K-UI now starts `SDO.BIN` itself, as on the US disc: one row. The controllers' start-up is the US program's (layout rule D19), so that rule needed nothing.
    With CD music On the launcher's two films do not play.
 2. **One menu picture has no room beside the reader.** Of all pictures in the disc's 44 picture files, one is not packed: `LOGO2`, 512 × 256, 262,144 bytes, in the menus' file ([list](results/pictures.txt)) [count].
-   That fits [the US disc's stop](../../cdda-speed-devils-online-study.md) at its start screen, a refused disc read, on 26 December [inference]. The game makes a block of 8 MB for its races at boot. The reader now makes it 128 KiB smaller: one value,
+   That fits the US disc's stop at its start screen, a refused disc read, on 26 December [console; the cause is an inference]. The game makes a block of 8 MB for its races at boot. The reader now makes it 128 KiB smaller: one value,
    the literal at `8C063F1C`, which one instruction reads (`8C063E56`) [program].
 
 The game's own memory library, run on a PC with the program's own start-up requests beside the reader's block ([run](results/allocator-run.txt)) [count]:
@@ -52,8 +52,10 @@ The six biggest sound tables a race could load missed by at most 24,800 bytes in
 - **The reader's code for the memory row, on the disc's own files:** it finds the row, changes one byte, and takes no program that differs ([lines](results/memory-row.txt)).
 - **What stays beside the game** is byte for byte the reader without the row ([tests](results/tests.txt)).
 - **Every other disc takes the file it took before** ([lines](results/trial-routes.txt)).
-- **Every other reader keeps its bytes** ([list](results/other-readers.txt)), the [24 Windows CE readers](results/windows-ce.txt) too.
+- **Every other reader keeps its bytes** ([list](results/other-readers.txt)), the [24 Windows CE readers](results/windows-ce.txt) too. Three lines say DIFFERENT: files replaced before this round.
 - `check_gui_lines.py --commit fdcf8065eec0` ([K-UI](results/kui.txt)).
+
+The exit-rule tests were not run: this round changes none of the files they compile.
 
 `checks.sh` and `pictures.py` read the owner's files in place.
 
@@ -66,4 +68,5 @@ The six biggest sound tables a race could load missed by at most 24,800 bytes in
 - **The US disc** has the direct start but not the smaller block, so it is expected to stop at the same picture. Its `SDO.BIN` is not on hand now, and it is outside the 183.
 - No second reader of the change, and no run of the game on the PC beside the reader.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP, 99ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Speed-Devils-Online-Europe-27DEC2026-1257-CST-fdcf8065eec0.zip`, 12,309,530 bytes, SHA-256
+`b475e00936560efdcbf8f183edb02e35e1404df52703129ddbc61a66948b8300`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
