@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
 
-usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2 | --mk-gold | --ggx] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2 | --mk-gold | --ggx | --ggs] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
   --rogue-spear: the stage's switches with Rogue Spear's reader's own too (docs/cdda-rogue-spear-study.md 6)
   --vrally: the stage's switches with TOY_VRALLY=1 too (docs/cdda-v-rally-study.md 7)
   --b2: the stage's switches with TOY_B2_ARENA=1 too (docs/cdda-b2-build.md)
   --mk-gold: the stage's switches of the reader for Mortal Kombat Gold and South Park Rally too
     (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md)
-  --ggx: the stage's switches with TOY_GGX=1 too (docs/cdda-unknown-sound-driver-study.md)
+  --ggx, --ggs: the stage's switches with TOY_GGX=1 or 2 too (docs/cdda-unknown-sound-driver-study.md)
 
 tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
 its own make line gives it: K-UI's (Makefile.dc, default GUI) and the B1 reader stage's. K-UI's builds each
@@ -68,8 +68,8 @@ def main():
         args, extra = args[1:], ['TOY_B2_ARENA=1']
     elif args[:1] == ['--mk-gold']:
         args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_B2_ARENA=1', 'TOY_RALLY_LOCK=1']
-    elif args[:1] == ['--ggx']:
-        args, extra = args[1:], ['TOY_GGX=1', 'TOY_CDDA_AICADRV=1', 'TOY_PLAY2_FAD24=1']
+    elif args[:1] in (['--ggx'], ['--ggs']):
+        args, extra = args[1:], ['TOY_GGX=1' if args[0] == '--ggx' else 'TOY_GGX=2', 'TOY_CDDA_AICADRV=1', 'TOY_PLAY2_FAD24=1']
     work, programs = Path(args[0]).resolve(), Path(args[1])
     gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
                           *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)

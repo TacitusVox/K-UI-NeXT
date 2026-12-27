@@ -1607,6 +1607,8 @@ ifeq ($(TOY_GGX),1)
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_ARENA=1
 # And the memory-fit row that frees the place and two sound channels.
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGX_FIT=1
+else
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_GGS_ARENA=1
 endif
 $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_GGX),0)

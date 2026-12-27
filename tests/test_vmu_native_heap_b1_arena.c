@@ -65,6 +65,10 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     /* docs/cdda-unknown-sound-driver-study.md 4.1. */
     {"524",1480640u,0x8c01014au,0x8c0101acu,0x8c0c65b0u,0x8cf72000u,true},
 #endif
+#if defined(KUI_NATIVE_GGS_ARENA) && KUI_NATIVE_GGS_ARENA
+    /* Section 6 of the same file. */
+    {"525",1419392u,0x8c01014au,0x8c0101acu,0x8c0b1850u,0x8cf77000u,true},
+#endif
 };
 #define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))
 #define TEST_PLANS 6u
