@@ -5,7 +5,7 @@ What and why: [the round](../../cdda-b2-build.md). **Not run on a console.** All
 
 | | |
 |---|---|
-| ZIP | see [its inventory](package-INVENTORY.json) |
+| ZIP | `KUI-CD-Music-Virtual-On-Fishing-Rally-26DEC2026-1847-CST-34d0631a92ed.zip`, 12,753,913 bytes, SHA-256 `964727b827902ffd45f9f0c5b49969879676d981790ceffb186df702189cf6c7` |
 | `KUI/boot.kui` = `KUI/runtime.kui` | 4,114,592 bytes (+872 against `8e4523f98fcf`) |
 | `retail-native-cdda-b2.kui` (new) | build `ff76b427d4c2`, 376,064 bytes, CRC-32 `68F9C006`: Reel Fishing Wild (US), South Park Rally (US), Virtual-On (US, Japan) |
 | `retail-native-cdda-rd.kui` | build `e4f2d9876aca`, 378,044 bytes, CRC-32 `BDED4E10`: Roadsters (Europe, US); takes the place of `e3ad7bb55cfe` |
