@@ -4,7 +4,8 @@
  * against the reviewed programs, each of which every other row refuses:
  * round B1's six, with KUI_NATIVE_ROGUE_SPEAR=1 Rogue Spear's, and with
  * KUI_NATIVE_VRALLY=1 the two V-Rally programs', with KUI_NATIVE_B2_ARENA=1
- * the four of docs/cdda-b2-build.md.
+ * the four of docs/cdda-b2-build.md, with KUI_NATIVE_MK_GOLD=1 the two of
+ * docs/cdda-mk-gold-study.md.
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines; a
  * program that LIST leaves out is not checked, and the last line says so. */
@@ -53,6 +54,11 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     {"1205",1182628u,0x8c0b5296u,0x8c0b52e0u,0x8c014a00u,0x8cf99000u,true},
     {"239",2346028u,0x8c21e0ccu,0x8c21e144u,0x8c06b628u,0x8cf77000u,true},
     {"183",1633612u,0x8c1701acu,0x8c170224u,0x8c04c1e8u,0x8c1d9000u,true},
+#endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+    /* docs/cdda-mk-gold-study.md. */
+    {"758",6326337u,0x8c05d700u,0x8c05d7b4u,0x8c046114u,0x8cdb9000u,true},
+    {"759",6290273u,0x8c05cfe0u,0x8c05d094u,0x8c045b94u,0x8cdb9000u,true},
 #endif
 };
 #define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))

@@ -78,7 +78,10 @@ B1_ARENAS = [
     ('Reel Fishing Wild U', 0x0C1CC384, 0x8CF99000, BOOT_SP),
     ('South Park Rally U', 0x0C130BA4, 0x8CF99000, BOOT_SP),
     ('Virtual-On J', 0x0C24CC2C, 0x8CF77000, BOOT_SP),
-    ('Virtual-On U', 0x0C19ED4C, 0x8C1D9000, BOOT_SP)]
+    ('Virtual-On U', 0x0C19ED4C, 0x8C1D9000, BOOT_SP),
+    # docs/cdda-mk-gold-study.md: the same reader form.
+    ('Mortal Kombat Gold U V1.006', 0x0C618841, 0x8CDB9000, BOOT_SP),
+    ('Mortal Kombat Gold U V1.001', 0x0C60FB61, 0x8CDB9000, BOOT_SP)]
 
 HOST = r'''
 #include <stdio.h>

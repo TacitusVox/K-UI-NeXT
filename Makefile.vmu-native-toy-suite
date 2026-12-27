@@ -191,6 +191,9 @@ TOY_VRALLY ?= 0
 # docs/cdda-b2-build.md: the B1 reader for Reel Fishing Wild (US), South Park
 # Rally (US) and Virtual-On (Japan, US): their four places; stage only.
 TOY_B2_ARENA ?= 0
+# docs/cdda-mk-gold-study.md: the B1 reader for Mortal Kombat Gold (US, both
+# versions): their place and their file routine's rows; stage only.
+TOY_MK_GOLD ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2103,6 +2106,17 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_B2_ARENA),0)
 $(error TOY_B2_ARENA must be 0 or 1)
 endif
+ifeq ($(TOY_MK_GOLD),1)
+# docs/cdda-mk-gold-study.md: two rows of round B1's table and two of the
+# memory-fit catalog, the stage alone.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),111)
+$(error TOY_MK_GOLD is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_MK_GOLD=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_MK_GOLD),0)
+$(error TOY_MK_GOLD must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2275,6 +2289,9 @@ ifeq ($(TOY_VRALLY),1)
 endif
 ifeq ($(TOY_B2_ARENA),1)
 	@printf '%s\n' 'TOY_B2_ARENA=1' >> $@.tmp
+endif
+ifeq ($(TOY_MK_GOLD),1)
+	@printf '%s\n' 'TOY_MK_GOLD=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

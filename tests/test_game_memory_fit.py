@@ -48,6 +48,9 @@ OPTIONS = {
     # --v-rally
     # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
     "--v-rally": "KUI_NATIVE_VRALLY",
+    # --mk-gold
+    # reader mk, docs/cdda-mk-gold-study.md
+    "--mk-gold": "KUI_NATIVE_MK_GOLD",
     # reader W, docs/cdda-hidden-start-study.md 7.3
     "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
