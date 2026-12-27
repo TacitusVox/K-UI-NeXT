@@ -1034,6 +1034,15 @@ static const struct fixed_plan b1_arena_plans[]={
      UINT32_C(0x8c0b5a16),UINT32_C(0x8c0b5a18),UINT32_C(0x8c0b5a60),UINT32_C(0x8c014a00),
      UINT32_C(0x8cf99000),UINT32_C(0x00047000)},
 #endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+    /* Fisheyes Wild, Japan T9105M V1.003 (docs/cdda-fisheyes-wild-build.md):
+     * Reel Fishing Wild's program and place; the owner's map left the 356 KB
+     * below it unwritten too. */
+    {1816900u,{0x5e,0x43,0x0c,0x6a,0x65,0x63,0x15,0x5a,0x9a,0xb7,0xeb,0x41,0x4d,0xf2,0x6e,0x4e,
+              0x27,0x78,0x22,0x4a,0x3e,0xde,0x39,0x74,0x18,0xf8,0xa8,0xc7,0x97,0xd6,0x37,0xd2},
+     UINT32_C(0x8c017084),UINT32_C(0x8c017086),UINT32_C(0x8c017164),UINT32_C(0x8c1409e4),
+     UINT32_C(0x8cf99000),UINT32_C(0x00047000)},
+#endif
 #if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
     /* Deep Fighter, disc 1 (docs/cdda-deep-fighter-build.md): the top of the
      * game's own heap, 8C4236A0 or later to 8CFFFFE0, which gives memory out

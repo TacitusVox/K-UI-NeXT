@@ -766,6 +766,26 @@ build/dc/deep-fighter.config: force-deep-fighter-config
 	@printf 'deep-fighter=%s\n' '$(GUI_DEEP_FIGHTER)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Fisheyes Wild (docs/cdda-fisheyes-wild-build.md): its place and its
+# controller row, on round B2's rules and with them. K-UI withdraws it by 0.
+GUI_FISHEYES ?= $(GUI_B2_ARENA)
+GUI_FISHEYES_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_FISHEYES),1)
+ifneq ($(GUI_B2_ARENA),1)
+$(error GUI_FISHEYES=1 needs GUI_B2_ARENA=1)
+endif
+$(GUI_FISHEYES_OBJECTS): CPPFLAGS += -DKUI_NATIVE_FISHEYES=1
+else ifneq ($(GUI_FISHEYES),0)
+$(error GUI_FISHEYES is 0 or 1)
+endif
+$(GUI_FISHEYES_OBJECTS): Makefile.dc build/dc/fisheyes.config
+.PHONY: force-fisheyes-config
+force-fisheyes-config:
+build/dc/fisheyes.config: force-fisheyes-config
+	@mkdir -p $(@D)
+	@printf 'fisheyes=%s\n' '$(GUI_FISHEYES)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # Guilty Gear X (Japan) and its sample disc (docs/cdda-unknown-sound-driver-study.md 5.2, 6): their six
 # controller lists and their places, on round B1's record and with it. K-UI withdraws it by 0.
 GUI_GGX ?= $(GUI_B1_ARENA)

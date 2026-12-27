@@ -68,6 +68,10 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     /* docs/cdda-south-park-lock.md. */
     {"1204",1184772u,0x8c0b5a16u,0x8c0b5a60u,0x8c014a00u,0x8cf99000u,true},
 #endif
+#if defined(KUI_NATIVE_FISHEYES) && KUI_NATIVE_FISHEYES
+    /* docs/cdda-fisheyes-wild-build.md. */
+    {"454",1816900u,0x8c017084u,0x8c017164u,0x8c1409e4u,0x8cf99000u,true},
+#endif
 #if defined(KUI_NATIVE_DEEP_FIGHTER) && KUI_NATIVE_DEEP_FIGHTER
     /* docs/cdda-deep-fighter-build.md: Europe, US, Germany, France. */
     {"dfe",1855868u,0x8c13ff1cu,0x8c13ffc8u,0x8c186c8cu,0x8cf99000u,true},

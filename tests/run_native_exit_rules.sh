@@ -158,7 +158,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     if [ "$state" = store ]; then flags="$flags -DKUI_NATIVE_ZERO_TAIL_STORE=1"; fi
     case $state in pool|swap|kui) flags="$flags -DKUI_NATIVE_POOL_BUFFERS=1" ;; esac
     case $state in swap|kui) flags="$flags -DKUI_NATIVE_SWAP_ROOT=1" ;; esac
-    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_RALLY_EUROPE=1"; fi
+    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_RALLY_EUROPE=1 -DKUI_NATIVE_FISHEYES=1"; fi
     # The call state is the zero tail's with the call rows, the form2 state
     # the call state's with the second start-up form, and the late state the
     # form2 state's with the late route bind: every test the zero tail's

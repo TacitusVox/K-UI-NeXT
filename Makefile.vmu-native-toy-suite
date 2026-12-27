@@ -225,6 +225,9 @@ TOY_DISC_HEADER ?= 0
 # docs/cdda-deep-fighter-build.md: Deep Fighter's four places, on round B1's
 # table and with the header answer above; stage only.
 TOY_DEEP_FIGHTER ?= 0
+# docs/cdda-fisheyes-wild-build.md: Fisheyes Wild's place, on round B1's table;
+# stage only.
+TOY_FISHEYES ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -2272,6 +2275,16 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_DEEP_FIGHTER),0)
 $(error TOY_DEEP_FIGHTER must be 0 or 1)
 endif
+ifeq ($(TOY_FISHEYES),1)
+# docs/cdda-fisheyes-wild-build.md: the stage alone.
+ifneq ($(TOY_B1_ARENA),1)
+$(error TOY_FISHEYES adds a row to the B1 table: TOY_B1_ARENA=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_FISHEYES=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_FISHEYES),0)
+$(error TOY_FISHEYES must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2477,6 +2490,9 @@ ifeq ($(TOY_DISC_HEADER),1)
 endif
 ifeq ($(TOY_DEEP_FIGHTER),1)
 	@printf '%s\n' 'TOY_DEEP_FIGHTER=1' >> $@.tmp
+endif
+ifeq ($(TOY_FISHEYES),1)
+	@printf '%s\n' 'TOY_FISHEYES=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

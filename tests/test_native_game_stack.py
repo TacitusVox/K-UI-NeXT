@@ -76,6 +76,7 @@ B1_ARENAS = [
     ('V-Rally 2 E', 0x0C259CE4, 0x8C35F360, BOOT_SP),
     # docs/cdda-b2-build.md: the same reader form; three places above the start-up window, where the window ends.
     ('Reel Fishing Wild U', 0x0C1CC384, 0x8CF99000, BOOT_SP),
+    ('Fisheyes Wild', 0x0C1CB944, 0x8CF99000, BOOT_SP),  # docs/cdda-fisheyes-wild-build.md
     ('South Park Rally U', 0x0C130BA4, 0x8CF99000, BOOT_SP),
     ('South Park Rally E', 0x0C131404, 0x8CF99000, BOOT_SP),
     ('Virtual-On J', 0x0C24CC2C, 0x8CF77000, BOOT_SP),

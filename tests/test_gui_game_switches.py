@@ -30,6 +30,7 @@ SWITCHES = {
     'KUI_NATIVE_RALLY_LOCK': {'src/core/vmu_native_discovery', LAYOUT, RECORD, RETAIL},  # South Park Rally (US)
     'KUI_NATIVE_RALLY_EUROPE': {'src/core/vmu_native_discovery', HEAP, EXIT, LAYOUT, RECORD, RETAIL},  # and Europe
     'KUI_NATIVE_DEEP_FIGHTER': {HEAP, RETAIL},                              # Deep Fighter's four versions
+    'KUI_NATIVE_FISHEYES': {HEAP, LAYOUT, RETAIL},                          # Fisheyes Wild
     'KUI_NATIVE_TWIN_START': ENTRY,                                         # Shutokou Battle's trial disc
     'KUI_NATIVE_HYDRO_US': {HEAP, LAYOUT},                                  # Hydro Thunder (US)
     'KUI_NATIVE_LARGE_ROWS': {RETAIL},                                      # the reviewed launch records, Plasma Sword
