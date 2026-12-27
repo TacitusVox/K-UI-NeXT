@@ -38,6 +38,9 @@ GAMES = {
         own=(0x8C05E000, 0x8C060000), lib=[(0x8C171F4C, 0x8C171F82), (0x8C17211E, 0x8C1722D8), (0x8C172348, 0x8C172700),
                                            (0x8C172CFC, 0x8C172D94), (0x8C172E9C, 0x8C172FF8)],
         fetch=0x8C171DC2, open_=0x8C16F2D4, play=None, clear=0x8C172CFC, flags=(0x8C58EB28, 0x8C58DA44)),
+    "757-T9701D-MORTAL-KOMBAT-GOLD": dict(
+        name="Europe V1.006", objects=0x8C2E7E04, table=0x8C2EC32C, volume=0x8C336F87, a=0x8C0606C0, b=0x8C060840, stop_all=0x8C060920,
+        own=(0x8C05F000, 0x8C061000), lib=[], fetch=0x8C173386, open_=0x8C170944, play=0x8C1704D4, clear=None, flags=None),
 }
 
 
