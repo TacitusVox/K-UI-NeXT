@@ -49,9 +49,24 @@ One launch, no control: no other disc's reader or route changes. Three fights or
 | Streams begun with timer 1, buffer still dry | The timer was not the cause, or not the only one. A new study |
 | No stream with a timer | The entry holds something else in a fight. The report's timer row says what was found |
 
+## Result, 27 December 2026
+
+The owner: "Taikenban fix worked" [console, owner's word]. K-UI `280b03a9201e`, this reader (payload CRC-32 `92F8DE6F` in `launch-timing.txt`). The report
+([slot 80](console-2026-12-27/STREAM-slot-080-taikenban.txt)) says the same, beside the run with the gaps ([slot 78](../cdda-ggs-guard-build/console-2026-12-27/STREAM-slot-078-taikenban.txt)):
+
+| | This reader | Before (`ed9fb52cc180`) |
+|---|---:|---:|
+| Music taken from the card | 229.9 s | 204.7 s |
+| **Times the music buffer ran dry** | **0** | **9** |
+| Streams begun with timer 1; without a timer | 680; 0 | 0; 1,053 |
+| Blocks read again | 630 (2.7 a second) | 1,025 (5.0 a second) |
+| Channels taken, keys dropped | 0 | 0 |
+
+It is the first row of the table above: **fixed, the disc is accepted.** Timer 1 works in this game, in every stream of the run.
+
 ## Not done
 
 - No second reader of this change; the study asked for none.
-- That timer 1 works in this game is not shown by any run. No fight was run in the model: its files are not here.
+- No fight was run in the model: its files are not here.
 
 `package.py OUT KUI_RUNTIME` makes the ZIP: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
