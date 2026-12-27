@@ -81,7 +81,10 @@ def linked(build):
             'not a TOY_B2_ARENA=1 build')
     rows = table()
     stage = (build / 'stage.elf').read_bytes()
-    require(all(stage.count(sha) == 1 for _, sha, _, _ in rows), 'the linked stage lacks a row')
+    # With TOY_RALLY_LOCK=1 South Park Rally's digest is in the lock's row as well (docs/cdda-south-park-lock.md).
+    lock = 'TOY_RALLY_LOCK=1' in (build / 'toy-suite-config').read_text().split()
+    require(all(stage.count(sha) == (2 if lock and size == 1182628 else 1) for size, sha, _, _ in rows),
+            'the linked stage lacks a row')
     for name in ('native-worker.elf', 'native-ra-aux.elf', 'resident-sci.elf', 'resident-legacy.elf'):
         require(not any(sha[:8] in (build / name).read_bytes() for _, sha, _, _ in rows), f'{name} has a row')
     print('PASS the linked stage has the four rows; the resident parts have none')
