@@ -64,6 +64,12 @@ static const struct cdda_trial_reader trial_sdo={
 /* Its US disc: the same, with the US program's row. */
 static const struct cdda_trial_reader trial_sdu={
     "0:/KUI/apps/games/retail-native-cdda-sdu.kui","46dd1d7d0211",376492u,0x942397ecu};
+/* Two US discs whose European ones have their fixes in other files
+ * (docs/evidence/cdda-us-twins-build): the standard reader with the page for
+ * a refused disc request, Razor Freestyle Scooter's two edits and Looney
+ * Tunes Space Race's memory-fit row. */
+static const struct cdda_trial_reader trial_us={
+    "0:/KUI/apps/games/retail-native-cdda-us.kui","81bc89e6b7a3",376624u,0x691f415eu};
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
 /* Round B1 (docs/cdda-b1-build-spec.md): the standard reader with SCI3, runs
  * and their fixes, for six programs whose own pool is too small for the
@@ -347,6 +353,16 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T17718N","V1.002","U",506932u,0x2520a748u,
             {0xaf,0x48,0xce,0x1f,0xf6,0xd7,0xc9,0x82,0xc5,0xd6,0x28,0xbf,0x7e,0x9a,0x81,0xa4,
              0xac,0x25,0xe8,0xe4,0xa8,0x70,0x01,0xf5,0x81,0x02,0xfe,0x8a,0xa7,0xc8,0x08,0xd5},&trial_sdu},
+        /* Looney Tunes Space Race, US. The size is the launcher's, the CRC-32
+         * and SHA-256 are SPACERACE.BIN's. */
+        {"T15116N","V1.000","U",108344u,0xd530f1a4u,
+            {0xc2,0xd6,0xf8,0x1f,0xd8,0x16,0xf6,0x21,0xec,0xca,0xda,0x7a,0x99,0xa8,0xb3,0xa3,
+             0xf7,0x8c,0x4f,0x41,0x08,0x76,0x20,0xfa,0xed,0xa9,0x54,0x5d,0xdb,0xc4,0x24,0x65},&trial_us},
+        /* Razor Freestyle Scooter, US: Freestyle Scooter's program, byte for
+         * byte */
+        {"T40219N","V1.000","U",849824u,0xe3bbd1f1u,
+            {0xb9,0x3a,0xa9,0x7d,0xdd,0x23,0x01,0x6f,0xa8,0xb9,0xb9,0xd5,0x9e,0x14,0x79,0x2e,
+             0x10,0xf3,0x8f,0xfa,0x36,0x74,0x7e,0x86,0xb3,0x81,0xab,0xac,0x4a,0xab,0xec,0x9c},&trial_us},
         /* The sound-memory games (docs/cdda-sound-memory-games-study.md 8.6) */
         /* Hydro Thunder, Europe */
         {"T-9702D-50","V1.009","E",1888290u,0x55e9b520u,
