@@ -3,7 +3,7 @@
 
 27 December 2026 (UTC). The owner: "Build Deep Fighter". Before it: [the game with CD music Off](../../cdda-deep-fighter-run-reader.md), [its memory maps](../../cdda-deep-fighter-map-round.md).
 While it was built the owner sent a photo of South Park Rally (Europe): "this is a first. Can't play south park rally PAL". Its fix is in the same ZIP.
-**Checked on a PC, not run on a console.** The programs are the owner's and are not in this repository.
+**Run on 27 December ([result](#the-console-round-27-december-2026)):** South Park Rally gets past its refusal; all four Deep Fighter versions start, and what is missing from their music is open. The programs are the owner's and are not in this repository.
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console], [inference].
 
 ## Deep Fighter
@@ -63,7 +63,32 @@ already takes 60 Hz for a US console (`8C0AEA40`) [program]. The row acts only o
   file, all replaced.
 - `check_gui_lines.py --commit 38f4a2f549a3` ([K-UI](results/kui.txt)).
 
+## The console round, 27 December 2026
+
+The owner, on K-UI `38f4a2f549a3`: "I'm not sure quite where deep fighter was supposed to play music other than the audio test, but I do know it ran dry at some point following a game over"
+[console, owner's word]. The launch log names both new files for all five discs. Each disc saved one report [console, report]:
+
+| | South Park Rally (E) | Deep Fighter E | France | Germany | US |
+|---|---:|---:|---:|---:|---:|
+| Report | [84](console-2026-12-27/STREAM-slot-084-south-park-europe.txt) | [85](console-2026-12-27/STREAM-slot-085-deep-fighter-europe.txt) | [86](console-2026-12-27/STREAM-slot-086-deep-fighter-france.txt) | [87](console-2026-12-27/STREAM-slot-087-deep-fighter-germany.txt) | [88](console-2026-12-27/STREAM-slot-088-deep-fighter-us.txt) |
+| Music up to the save | 171.2 s | 29.1 s | 25.0 s | 16.0 s | 7.5 s |
+| Times the buffer ran dry | 0 | 0 | 0 | 0 | 0 |
+| The game's plays, pauses | 3, 2 | 3, 13 | 3, 13 | 3, 38 | 3, 37 |
+| At the save | playing, track 5 | **paused**, track 14 | **paused**, track 14 | **paused**, track 13 | **paused**, track 13 |
+| The buffer's edge overwritten, music begun again | 0 | 1 | 1 | 1 | 1 |
+| Channels the game took and gave back | 6 (9.2 s in all) | 0 | 0 | 0 | 0 |
+
+- **South Park Rally (Europe):** the row works. It starts on the owner's console and plays, with no gap in 171 s. The owner said nothing about it apart.
+- **Deep Fighter starts in all four versions, France too.** France did not stop at sector `AF0F`; what was played there was not said.
+- **The dry spot is not in the reports.** None counts one up to its save. It came after the save, or it is a silence that the count does not see: a pause by the game, or the one new start of the music.
+- **In every version something writes over the edge of the music's buffer in the sound memory, once,** and the reader begins the music again. That is a short break. What writes there was not looked for; the driver being loaded again is the
+  likely one [inference].
+- **Little music is asked for:** three plays in each session, and 13 to 38 pauses. The disc has eleven tracks of two to four minutes and one of 94 s [disc lists]. Either the game plays them only in places the owner did not reach, or it does not ask for them
+  because of an answer it gets from the reader. **Open.** The program can say which: where it plays each track, and what it checks before.
+
 ## The French version's odd read is probably a misread photo
+
+(As written before the round. France started and ran, which fits.)
 
 [The diagnosis of 19 December](../../cdda-deep-fighter-gd-stop-diagnosis.md) says France asked for sector `AF0F`, which lies outside every track. The other versions read `AFDF` at that point, one sector, into the same place: on all four discs that is
 the folder `ANIMS` [program, disc lists]. The two numbers differ in one character, `0` for `D`. A misread photo explains it best [inference]; the photo is no longer here. If France does stop at `AF0F`, the diagnosis stands.
