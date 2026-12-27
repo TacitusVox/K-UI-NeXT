@@ -95,12 +95,16 @@ static void programs(uint32_t published,int count,char **paths) {
          * (D15) leave no stored record: those launches run the whole check
          * again. */
         const bool kept=n!=1819524 && n!=1182628 && n!=6326337 && n!=6290273;
-        CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==kept);
+        /* Mortal Kombat Gold's two programs have a reviewed record in K-UI
+         * (games_native_large_rows.inc): no launch builds one. */
+        const bool reviewed=n==6326337 || n==6290273;
+        CHECK((io.builds==0u)==reviewed);
+        CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==(kept || reviewed));
         native_cache_b1_route=false;
         CHECK(launch(boot,(size_t)n,true,&hit)==off && !hit);
         printf("program %d: refused without the route (%s); with it ready, arena %08X, and %s on the next launch\n",
             i+1,off==NATIVE_CACHE_POOL_SMALL?"pool small":"no pool found",(unsigned)r.call.entry_begin,
-            kept?"replayed":"checked in full again");
+            kept?"replayed":reviewed?"from K-UI's reviewed record again":"checked in full again");
         free(boot);
     }
 }
