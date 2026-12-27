@@ -32,7 +32,7 @@ Wrestling D and Roadsters were added later the same day.
 | Left | Discs | What it needs |
 |---|---:|---|
 | Incoming (E) | 1 | Nothing to build: the US disc plays on the same file. Expected to play, not run |
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows a place on the Europe disc; the US map is still wanted. Then its own build |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). Next: its own build, which needs the discs' program files |
 | Guilty Gear X, sample disc | 1 | **It plays with music** (27 December), with [nine short gaps in 205 s](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026). [Studied](evidence/cdda-ggs-gap-study/README.md): the reader has no spare timer there, although two are free. [The fix is built and sent](evidence/cdda-ggs-timer-build/README.md) (reader `419e4b7611b9`), not run on a console yet |
 | South Park Rally (E) | 1 | Its files came on 27 December. [No map of its own is needed](cdda-b2-map-round.md#the-european-south-park-rally-27-december-2026). Next: its build |
 | Fisheyes Wild (J) | 1 | Its files came on 27 December. Next: [its memory map](cdda-b2-map-round.md#what-it-is), then its build |
@@ -124,7 +124,7 @@ studies' own; the later reads give [theirs](evidence/cdda-fixes-delivery/results
 | Piece | Discs | State on 25 December | What it waits for |
 |---|---:|---|---|
 | Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | in the ZIP of 25 December | one launch |
-| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); no music yet | its own memory map |
+| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); no music yet | its own build; the memory map is done |
 | The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | in the ZIP of 25 December | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |
@@ -141,7 +141,7 @@ One launch for each disc, and no repeat. The exact list, with lines to look for,
    Hydro Thunder (U), Centipede and both Roadsters wait.
 2. **Round 2, 18 discs:** the other versions, and the games that lean on a piece of round 1. Each comes only after the
    disc it hangs on has played.
-3. **Deep Fighter's** memory map ([built](cdda-deep-fighter-map-round.md), 27 December).
+3. **Deep Fighter's** memory map ([done](cdda-deep-fighter-map-round.md#results-27-december-2026), 27 December: a place in both versions run).
 4. **Speed Devils Online (U):** only after the files of the European disc have been read.
 5. **Later builds:** Guilty Gear X ([accepted](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)), its sample disc ([it plays, with short gaps](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). Round B2 and Virtual-On, after
    B1 plays, with their memory maps: each is 10 to 15 minutes of play and of little use if B1's form fails.

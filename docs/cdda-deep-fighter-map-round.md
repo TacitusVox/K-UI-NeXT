@@ -75,7 +75,15 @@ RAM `00000000 00000008 00000000 7F800000`.
 - **The stop** fits the card being taken out: LBA `AFDF` is 45,023, a sector the disc has, near the start of its third track [inference].
 - **Played:** about 15 minutes [console, owner's word]; which parts was not said. A part that was not played may use more.
 
-**Still to run:** the owner offered the other versions. The US version (T17705N V1.002) is the one that matters most now; Germany and France if they like.
+**Run 2, the US version: the same place** [console, one photo; the photo is not kept here]. The owner: "I played NTSC deep fighter for half an hour." Page: `BUILD 115DD4E965E9`, GD STOP, FN `0`, CMD `11`, LBA `AFDF`,
+COUNT 1, DEST `0C493900`, RAM `00000000 00000008 00000000 7F800000`.
+
+- **The RAM row is run 1's, word for word:** free are `8CEE0000`-`8CFE0000` and `8C460000`-`8C480000`. So `8CF00000`-`8CFE0000` stayed unwritten in both versions, in about 15 and 30 minutes of play.
+- **It is the US version:** the destination lies `70040` above the US memory manager's start, `8C4238C0`, as run 1's does above Europe's [count]. Its `launch-timing.txt` was not sent.
+- **The stop** is the same as run 1's: one sector, `AFDF`. That fits the card being taken out [inference]; what the owner did at that moment was not said.
+- Which parts of the game were played was not said. A part that was not played may use more.
+
+**There is a place in both, so the maps are done.** Germany and France are near copies of the Europe version and rest on it [inference]; no map of them is needed.
 
 ## Next, by result
 
@@ -89,4 +97,4 @@ RAM `00000000 00000008 00000000 7F800000`.
 
 `KUI-Deep-Fighter-RAM-Map-27DEC2026-0032-CST-115dd4e965e9.zip`, 94,613 bytes, SHA-256
 `881061bc95790d5622108da219cdbd35d47f22e1ccc941310e3e2c0062e0e542`. The archive is not in the repository; its README, inventory and hashes are
-[here](evidence/cdda-deep-fighter-map-round/). Run 1 is above; the other versions are open.
+[here](evidence/cdda-deep-fighter-map-round/). Run 1 and run 2 are above; Germany and France were not run.
