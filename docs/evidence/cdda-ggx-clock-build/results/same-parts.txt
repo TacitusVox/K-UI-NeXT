@@ -1,0 +1,8 @@
+# the last source against this one, both under label 264290f1b7ce (bytes before, bytes after)
+resident-sci 14304 14304 same
+resident-legacy 15124 15124 same
+native-worker 55616 55616 same
+native-ra-aux 30752 30752 same
+worker 5316 5316 same
+vmu-sd-profile 4096 4096 same
+stage 369472 369488 differs

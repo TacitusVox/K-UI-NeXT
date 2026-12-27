@@ -1,0 +1,7 @@
+SCRATCH=<dir> bash docs/evidence/cdda-group-e-round-1/kui_build.sh WT c720c8237f47 OUT NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+K-UI c720c8237f47 against 4608641b5551: 4117896 4117896 bytes (the same)
+4608641b5551 built again on this machine: the delivered file but for the console library's own build date (19 bytes of text) and the file's two checksums
+The two built here: they differ in the build number (6 places), the build and the size and CRC-32 of retail-native-cdda-ggx.kui, and the file's two checksums; nothing else
+PASS K-UI build c720c8237f47 contains every active line of docs/gui-lines.json
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle (make test-game-vga)
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
