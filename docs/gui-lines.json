@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "512ec5825ea2",
-    "source": "512ec5825ea2c6a078494b623ce909b8cdd78ef5",
+    "build": "38f4a2f549a3",
+    "source": "38f4a2f549a3cc1b65caf100c501ef2dbfc8cf91",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). KUI-CD-Music-South-Park-Rally-Europe-27DEC2026-1052-CST-512ec5825ea2.zip: K-UI 280b03a9201e with one new reader file, f3c4b9c57ef5 (retail-native-cdda-spe.kui) for South Park Rally (Europe, T-8112D-50 V1.001); docs/evidence/cdda-south-park-europe-build. No other reader changed. Host verified; not run on a console.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 512ec582 with build ID 512ec5825ea2 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "27 December 2026 (CST). KUI-CD-Music-Deep-Fighter-27DEC2026-1141-CST-38f4a2f549a3.zip: K-UI 512ec5825ea2 with one new reader file, 1b6534f3ce23 (retail-native-cdda-df.kui) for Deep Fighter disc 1 (T17704D 05, T17705N, T17704D 18, T17704D 09), and one replaced file, d94198d6b3f1 (retail-native-cdda-spe.kui, in place of f3c4b9c57ef5) for South Park Rally (Europe, T-8112D-50 V1.001); docs/evidence/cdda-deep-fighter-build. No other reader changed. Host verified; not run on a console.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 38f4a2f5 with build ID 38f4a2f549a3 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -82,14 +82,15 @@
       "The sample disc's reader one page higher (docs/evidence/cdda-ggs-guard-build/README.md): the place and the value, the recipe ed9fb52c, the file's pin, the reader-inputs record 48694556.",
       "Mortal Kombat Gold (Europe) (docs/evidence/cdda-mk-gold-europe-build/README.md): the rows 02582414, the recipe 174f6ed7, K-UI's route and reviewed record, the reader-inputs record 9c5b7a5d.",
       "Guilty Gear X, sample disc, spare timer (docs/evidence/cdda-ggs-timer-build/README.md): the rule behind TOY_WIRE_TIMER_ZERO, the recipe 419e4b76, K-UI's row, the reader-inputs record 280b03a9.",
-      "South Park Rally (Europe) (docs/evidence/cdda-south-park-europe-build/README.md): the rows 3f77b12b, the recipe f3c4b9c5, K-UI's route 6200fa45, the reader-inputs record 512ec582."
+      "South Park Rally (Europe) (docs/evidence/cdda-south-park-europe-build/README.md): the rows 3f77b12b, the recipe f3c4b9c5, K-UI's route 6200fa45, the reader-inputs record 512ec582.",
+      "Deep Fighter and South Park Rally (Europe)'s television row (docs/evidence/cdda-deep-fighter-build/README.md): the disc's header fb214e2c, the places 3c5ca56f, the row 9dab7e50, the recipes 1b6534f3 and d94198d6, K-UI's route 763bf7d6, the reader-inputs record 38f4a2f5."
     ],
-    "check_gui_lines": "Passes at 512ec5825ea2: every active line is contained; docs/evidence/cdda-south-park-europe-build/results/kui.txt.",
+    "check_gui_lines": "Passes at 38f4a2f549a3: every active line is contained; docs/evidence/cdda-deep-fighter-build/results/kui.txt.",
     "previous": {
-      "build": "280b03a9201e",
-      "source": "280b03a9201ea26dfe222ccd88d0c95324e1d746",
+      "build": "512ec5825ea2",
+      "source": "512ec5825ea2c6a078494b623ce909b8cdd78ef5",
       "line": "claude/great-darwin-yjmgfi",
-      "history": "27 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-Taikenban-27DEC2026-0957-CST-280b03a9201e.zip: K-UI 9c5b7a5da889 with one replaced reader file, 419e4b7611b9 (retail-native-cdda-ggs.kui, in place of ed9fb52cc180) for Guilty Gear X's sample disc (6107937 V1.001); docs/evidence/cdda-ggs-timer-build. No other reader changed. Host verified. Console 27 December 2026: the sample disc plays with music, no gap in 230 s; Incoming (Europe) too, on its earlier file."
+      "history": "27 December 2026 (CST). KUI-CD-Music-South-Park-Rally-Europe-27DEC2026-1052-CST-512ec5825ea2.zip: K-UI 280b03a9201e with one new reader file, f3c4b9c57ef5 (retail-native-cdda-spe.kui) for South Park Rally (Europe, T-8112D-50 V1.001); docs/evidence/cdda-south-park-europe-build. No other reader changed. Host verified. Console 27 December 2026: South Park Rally (Europe) starts and shows its own page, 'cannot play' on an NTSC console with a TV cable."
     }
   },
   "test_builds": [

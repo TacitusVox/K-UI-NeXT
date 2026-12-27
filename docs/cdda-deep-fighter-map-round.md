@@ -85,6 +85,8 @@ COUNT 1, DEST `0C493900`, RAM `00000000 00000008 00000000 7F800000`.
 
 **There is a place in both, so the maps are done.** Germany and France are near copies of the Europe version and rest on it [inference]; no map of them is needed.
 
+**The build is made:** [record](evidence/cdda-deep-fighter-build/README.md), 27 December.
+
 ## Next, by result
 
 | Result | Next |

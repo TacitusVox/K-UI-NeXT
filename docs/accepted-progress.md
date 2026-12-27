@@ -3200,4 +3200,7 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 - **The file `ggs`, `ed9fb52cc180` with K-UI `486945561b22`: console-run on 27 December.** The sample disc of Guilty Gear X (Japan) starts and plays with music, with nine
   short gaps in 205 s; the full game's file has none ([result](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). `c7ca9d80b2e7` stops at the start.
   [Its successor](evidence/cdda-ggs-timer-build/README.md#result-27-december-2026) `419e4b7611b9` with K-UI `280b03a9201e` is accepted the same day: 230 s, no gap. It takes the place of both; keep it for this disc.
-- **The file `spe`, `f3c4b9c57ef5` with K-UI `512ec5825ea2`: built on 27 December for South Park Rally (Europe), not run on a console yet** ([record](evidence/cdda-south-park-europe-build/README.md)).
+- **The file `spe`, `f3c4b9c57ef5` with K-UI `512ec5825ea2`: console-run on 27 December, not accepted.** South Park Rally (Europe) starts and shows its own
+  "cannot play" page, for a US console on a TV cable ([record](evidence/cdda-south-park-europe-build/README.md)). Its successor `d94198d6b3f1` with K-UI `38f4a2f549a3` has the fix
+  ([record](evidence/cdda-deep-fighter-build/README.md#south-park-rally-europe)), not run on a console yet.
+- **The file `df`, `1b6534f3ce23` with K-UI `38f4a2f549a3`: built on 27 December for Deep Fighter, disc 1, four versions, not run on a console yet** ([record](evidence/cdda-deep-fighter-build/README.md)).

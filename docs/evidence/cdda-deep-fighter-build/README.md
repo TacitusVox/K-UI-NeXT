@@ -75,4 +75,5 @@ the folder `ANIMS` [program, disc lists]. The two numbers differ in one characte
 - `tests/test_native_game_stack.py --build` was tried and stops on this reader, as it does on the accepted ones with the newer card driver: its numbers are the older driver's.
 - The everyday reader has neither the header answer nor South Park Rally's row.
 
-`package.py OUT KUI_RUNTIME` makes the ZIP, `99ZIP`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).
+`package.py OUT KUI_RUNTIME` makes the ZIP, `KUI-CD-Music-Deep-Fighter-27DEC2026-1141-CST-38f4a2f549a3.zip`, 12,539,941 bytes, SHA-256
+`77561fa080eded97407d32ca82471021a6ccc17c9e9f18493dc013037e88df24`: [its README](package-README.txt), [inventory](package-INVENTORY.json), [sums](package-SHA256SUMS.txt).

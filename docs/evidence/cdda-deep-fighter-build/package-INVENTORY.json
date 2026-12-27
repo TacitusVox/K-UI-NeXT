@@ -1,0 +1,92 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Deep-Fighter-27DEC2026-1141-CST-38f4a2f549a3.zip",
+  "prepared": "2026-12-27 11:41 CST (America/Chicago)",
+  "round": "Deep Fighter, disc 1 of four versions: CD music; South Park Rally (Europe): its check for a PAL console (docs/evidence/cdda-deep-fighter-build/README.md)",
+  "packaged_at": "e664fc0a08849e243b4a64b3c43826010b84cd58",
+  "gui": {
+    "build": "38f4a2f549a3",
+    "source": "38f4a2f549a3cc1b65caf100c501ef2dbfc8cf91",
+    "replaced": true,
+    "status": "replaces 512ec5825ea2 and 280b03a9201e; the only one that names these reader builds"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4120888,
+      "sha256": "44ed1cf199a07bfbfc47ea13958c415b04f14fc0b3083fad983351514843b743",
+      "runtime": {
+        "format": 1,
+        "build": "38f4a2f549a3",
+        "payload_bytes": 4120824,
+        "memory_bytes": 8140228,
+        "crc32": "47be14fd"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4120888,
+      "sha256": "44ed1cf199a07bfbfc47ea13958c415b04f14fc0b3083fad983351514843b743",
+      "runtime": {
+        "format": 1,
+        "build": "38f4a2f549a3",
+        "payload_bytes": 4120824,
+        "memory_bytes": 8140228,
+        "crc32": "47be14fd"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-df.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-df.kui",
+      "bytes": 377296,
+      "sha256": "3d81b4880182ec6b225f596b92565b973fc68711f94426279c9ab952fbe061d6",
+      "build": "1b6534f3ce23",
+      "crc32": "CEBAB0E8",
+      "replaces": null
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-spe.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-spe.kui",
+      "bytes": 378780,
+      "sha256": "7e4dc831fc96df7ae83343089f1ce4a8ec0dc950d08feb25f4850c4dc31e731a",
+      "build": "d94198d6b3f1",
+      "crc32": "7E8A413C",
+      "replaces": "f3c4b9c57ef5"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, dfd2c53fd015 for South Park Rally (US) and 419e4b7611b9 for the Taikenban among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

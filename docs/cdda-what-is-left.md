@@ -33,8 +33,8 @@ Wrestling D and Roadsters were added later the same day.
 
 | Left | Discs | What it needs |
 |---|---:|---|
-| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). The program files of all four discs came the same day. Next: their build |
-| South Park Rally (E) | 1 | [Built and sent](evidence/cdda-south-park-europe-build/README.md) on 27 December (reader `f3c4b9c57ef5`, K-UI `512ec5825ea2`), not run on a console yet |
+| Deep Fighter | 4 | Works with CD music Off on [its reader](cdda-deep-fighter-run-reader.md) (27 December). Its [memory map](cdda-deep-fighter-map-round.md#results-27-december-2026) shows the same place on the Europe and the US disc (27 December). [Built and sent](evidence/cdda-deep-fighter-build/README.md) the same day (reader `1b6534f3ce23`, K-UI `38f4a2f549a3`), not run on a console yet |
+| South Park Rally (E) | 1 | [Built and sent](evidence/cdda-south-park-europe-build/README.md) on 27 December (reader `f3c4b9c57ef5`): the game itself says "cannot play" on a US console with a TV cable. [Its fix](evidence/cdda-deep-fighter-build/README.md#south-park-rally-europe) (reader `d94198d6b3f1`, K-UI `38f4a2f549a3`) is sent, not run yet |
 | Fisheyes Wild (J) | 1 | Its files and [its memory map](cdda-b2-map-round.md#fisheyes-wild-27-december-2026) came on 27 December: the top of the memory is free, as in Reel Fishing Wild. Next: its build |
 | Speed Devils Online (E) | 1 | Its files came on 27 December, the picture and sound files too (54 files, complete, not read yet). Next: the start row and room for its pictures (option E), as for the US disc, outside the 183 |
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |
@@ -124,7 +124,7 @@ studies' own; the later reads give [theirs](evidence/cdda-fixes-delivery/results
 | Piece | Discs | State on 25 December | What it waits for |
 |---|---:|---|---|
 | Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | in the ZIP of 25 December | one launch |
-| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); no music yet | its own build; the memory map is done |
+| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | a reader of its own that plays it with CD music Off (console, 27 December); [its CD music reader](evidence/cdda-deep-fighter-build/README.md) is sent, not run | one launch each |
 | The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | in the ZIP of 25 December | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |

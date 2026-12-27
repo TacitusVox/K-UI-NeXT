@@ -2,7 +2,7 @@
 # South Park Rally (Europe): CD music
 
 27 December 2026 (UTC). The owner: "Build South Park Rally". The US disc: [its lock and its accepted run](../../cdda-south-park-lock.md), [its place and rules](../../cdda-b2-build.md).
-**Checked on a PC, not run on a console.** Product `T-8112D-50` V1.001, `1ST_READ.BIN` 1,184,772 bytes, CRC-32 `5577BBF5`. The program is the owner's and is not in this repository.
+**Run on 27 December: the game stops at its own "cannot play" page** (a US console on a TV cable); [the cause and the fix](../cdda-deep-fighter-build/README.md#south-park-rally-europe). Product `T-8112D-50` V1.001, `1ST_READ.BIN` 1,184,772 bytes, CRC-32 `5577BBF5`. The program is the owner's and is not in this repository.
 Tags: [program] read in the disc's own program, [count] a run on a PC, [console].
 
 ## It is the US program, moved a little
