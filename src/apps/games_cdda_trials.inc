@@ -109,7 +109,7 @@ static const struct cdda_trial_reader trial_mk={
  * controller lists, its rows, its sound driver and its music request.
  * GUI_GGX=0 withdraws it: the game is then refused, as before. */
 static const struct cdda_trial_reader trial_ggx={
-    "0:/KUI/apps/games/retail-native-cdda-ggx.kui","a0cc89187fe1",377664u,0x5a7c30f2u};
+    "0:/KUI/apps/games/retail-native-cdda-ggx.kui","264290f1b7ce",377680u,0x2d7b5c46u};
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
