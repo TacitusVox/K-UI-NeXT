@@ -20,6 +20,11 @@ Tags: [code]; [count] a host run; [console]; [record] an earlier document; [infe
   names the step. One launch answers it.
 - It brings no CD music to Deep Fighter. That is round B1's kind of work and comes after the game starts.
 
+**27 December 2026.** The owner launched every version with CD music Off and got a page headed `BUILD 51494846B661` [console, photo].
+That is the RAM map tool, still on the card in this file's place, so this reader has not run yet. The same reader went out again for K-UI
+`5ea69e1572cb`: `KUI-Deep-Fighter-New-Reader-26DEC2026-2233-CST-f6419bb24044.zip`
+([record](evidence/cdda-deep-fighter-run-reader/again-2026-12-27/)).
+
 ## The build
 
 | | |
