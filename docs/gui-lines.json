@@ -36,7 +36,7 @@
     "source": "4608641b5551ea9aab7fd8983f303be04bf95218",
     "line": "claude/great-darwin-yjmgfi",
     "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "26 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-26DEC2026-2302-CST-4608641b5551.zip: K-UI 5ea69e1572cb with one new reader file, a0cc89187fe1 (retail-native-cdda-ggx.kui) for Guilty Gear X (Japan, T-2402M V2.000) (docs/cdda-unknown-sound-driver-study.md 5); docs/evidence/cdda-ggx-build. No other reader changed. Host verified. Console: not run yet.",
+    "delivered": "26 December 2026 (CST). KUI-CD-Music-Guilty-Gear-X-26DEC2026-2302-CST-4608641b5551.zip: K-UI 5ea69e1572cb with one new reader file, a0cc89187fe1 (retail-native-cdda-ggx.kui) for Guilty Gear X (Japan, T-2402M V2.000) (docs/cdda-unknown-sound-driver-study.md 5); docs/evidence/cdda-ggx-build. No other reader changed. Host verified. Console 27 December 2026: the game runs; its fights have no CD music (the game sets timer 0 back in every frame; fix known, not built).",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 4608641b with build ID 4608641b5551 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

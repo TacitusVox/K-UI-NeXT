@@ -1,7 +1,7 @@
 # Guilty Gear X (Japan): CD music
 
 Why and how: [the study, section 5](../../cdda-unknown-sound-driver-study.md#5-build-spec-guilty-gear-x). Built 27 December 2026 (UTC).
-All checks below ran on a PC. **Not run on a console yet.**
+All checks below ran on a PC. **Console, 27 December 2026: it plays, but the fights have no music;** cause and fix [below](#the-console-round-27-december-2026).
 
 | | |
 |---|---|
@@ -64,3 +64,28 @@ One reader, before delivery. **Nothing that blocks a console test, no change fou
 - A real fight, the character screen and a saved profile being loaded: their files are not here.
 
 `package.py OUT KUI_RUNTIME` makes the ZIP; [its README](package-README.txt), [inventory](package-INVENTORY.json) and [sums](package-SHA256SUMS.txt).
+
+## The console round, 27 December 2026
+
+The owner, on K-UI `4608641b5551`: "The Taikenban wouldn't boot at all. Music works in the Guilty Gear X main menu, but the fights are without music."
+
+**Guilty Gear X.** The report (slot 75) shows what works and what does not [console]:
+
+- The 51 values, the place, the controllers and the music request are right: the reader took one play by tracks and three by addresses and refused none. Track 6 was
+  "playing", and the card delivered 100 blocks of music.
+- The music's clock ran wild: 21 heartbeats of the output in the whole run, two restarts, two buffers run dry, and 98 turns of the clock. One turn takes 92 minutes.
+- **Cause** [program]: the main loop calls `8C08AD90` in every frame (`8C0763E6`). It stops timer 0, sets its rate and reload value again, **sets its count back to
+  the start** and lets it go. The reader keeps its time by timer 0. Each frame its clock jumps back, so its work is almost never due.
+- The study had said that the game leaves this timer alone. That was wrong: it had read the library's own start, not this routine.
+- The main menu's music is probably the game's own, from sound memory, and not CD music [inference; the report does not say].
+
+**The fix, not built:** two more values in the game's row, 51 to 53. In `8C08AD90`, at `8C08ADAA` `2520` becomes `0009` (the timer is not stopped) and at `8C08ADBE`
+`2262` becomes `0009` (its count is not set back). The call stays, because the routine also turns the interrupts on.
+
+- **Why the game does not miss it** [program]: it only ever measures times between two readings (`8C08B090`, `8C08B0A0`, `8C08B0C0`, and the graphics library), and that works from any
+  start.
+- **What it takes:** a new reader file and, because K-UI knows the reader by its bytes, a new K-UI. No other reader and no other game changes.
+- **To check in that round:** the routine run in a model with the two values, and every other place in the program that writes the timers. Another cause behind this one is possible;
+  the report cannot show it while the clock is wrong.
+
+**The sample disc (Taikenban, 6107937)** stopped at K-UI's "preparation failed". That is expected: it has no values of its own yet, and comes after the full game plays.

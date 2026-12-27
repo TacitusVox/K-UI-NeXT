@@ -1,8 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: the sound driver AICADRV (Guilty Gear X, its sample, What's Shenmue, Idol Janshi)
 
-**Built 27 December 2026 (UTC): Guilty Gear X, reader `a0cc89187fe1` with K-UI `4608641b5551`** ([record](evidence/cdda-ggx-build/README.md)). Checked on a PC,
-not run on a console yet.
+**Built 27 December 2026 (UTC): Guilty Gear X, reader `a0cc89187fe1` with K-UI `4608641b5551`** ([record](evidence/cdda-ggx-build/README.md)). Checked on a PC.
+
+**Console, 27 December 2026: the game runs; the fights have no music** [console, owner's word and report]. The cause is the clock, and this page had
+it wrong (section 3, corrected). **The game sets the console's timer 0 back to its start in every frame,** and the reader keeps its time by that timer.
+What it is and the fix, two more values: [the console round](evidence/cdda-ggx-build/README.md#the-console-round-27-december-2026).
 
 Written 24 December 2026 (CST). Cause 11 of [what is left](cdda-what-is-left.md). Paper work: nothing was built for
 delivery, no source changed, and nothing ran on a console.
@@ -116,7 +119,7 @@ All four programs ask the drive for CD tracks [program]. So none of them is a di
 | Can the driver's start undo the write? | No. The game's library waits for the driver's ready word, and the list is made before it. The driver starts once | [program] |
 | Is there room for the music in sound memory? | Yes: `0x1DC400`-`0x1DFFFF`. The fullest scene, the character select, ends at `0x1DC3EC`. The driver's echo memory begins at `0x1E0000` at the lowest. Its size is set by the game's first sound pack, which is not on hand, so this place was chosen to hold for all four sizes | [program, host: `music_place.txt`] |
 | Does the reader's sound output work beside this driver? | Yes in the model: right place, right channels, silent if the write is missing. The buffer holds 347 ms. A quarter-second gap in the card's data does not break the music; 68 ms are left then. A buffer of 276 ms played cleanly in Spec Ops and Toy Commander | [host: `sound_trial.txt`; console: [fix A](cdda-fix-a-result.md)] |
-| Which clock? | The game leaves the console's timer 0 as the reader needs it | [program] |
+| Which clock? | *Corrected 27 December 2026.* This page said that the game leaves timer 0 as the reader needs it. Its rate and its reload value are right, but the main loop stops it and sets it back to its start in every frame (`8C08AD90`, called at `8C0763E6`). That is why the fights are silent | [program, console] |
 | Volume | The game sets the CD level after every play. The reader reads that level | [program, code] |
 | Other disc calls | Reads, play, pause, status, table of contents, reset: all known | [program] |
 | Waiting loops | Two scenes wait until the drive says "playing" after a play. The player says so | [program, code] |
@@ -283,7 +286,7 @@ The reader looks at the lower 24 bits of both addresses. This gets its own switc
    - `records()`: read `0xB300`. Highest byte `4B` and lowest byte 2 or more: both channels are ours. Else reason 4,
      "records prove nothing" in the report tool.
    - `place()`: `0x1DC400` to `0x1E0000`: 15,296 samples, 347 ms. **There is no slack on either side** (section 3).
-   - The clock, the drift allowance, the key-off before key-on and the late restart: as for AUDIO64 (lines 516, 867,
+   - The clock (*27 December 2026: not so, section 3*), the drift allowance, the key-off before key-on and the late restart: as for AUDIO64 (lines 516, 867,
      1593, 1640, 1775, 1852). Its take, stop and pitch rules (1461, 1662, 1729) stay AUDIO64's alone.
 5. **The request's lower 24 bits.** Switch `KUI_TOY_PLAY2_FAD24`, in `src/loader/toy_cdda_player.c:295-299`: both
    addresses `& 0xFFFFFF` before `play2_range()`.
