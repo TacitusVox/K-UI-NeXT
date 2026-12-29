@@ -1,0 +1,34 @@
+the word 895440 stands at 16 places:
+  8C01410C  read by 8C01408A
+  8C014264  read by 8C014138
+  8C044004  read by 8C043FB4
+  8C07B10C  read by -
+  8C07B680  read by -
+  8C07BE68  read by -
+  8C07C208  read by -
+  8C07C328  read by -
+  8C07C604  read by -
+  8C07C724  read by -
+  8C07C854  read by -
+  8C07D014  read by -
+  8C07D128  read by -
+  8C07D36C  read by -
+  8C07DA34  read by -
+  8C07DB54  read by -
+the two halfwords of the cut:
+  8C044006 (file offset 0x034006) holds 0x0089
+  8C014266 (file offset 0x004266) holds 0x0089
+21 level sets; fixed parts 589824 bytes; the three largest:
+  TREE2: LEVEL.BIN 589824, MODELS.BIN 5761318, all 6942720 (whole sectors)
+  TREE1: LEVEL.BIN 589824, MODELS.BIN 5755132, all 6936576 (whole sectors)
+  TREE3: LEVEL.BIN 589824, MODELS.BIN 5740776, all 6922240 (whole sectors)
+left in 9000000: 2057280; left in 8672320 after the cut: 1729600
+largest other files of the kinds it loads: PCX/FRONT.PVR 2337468, PCX/FRONT4.PVR 2243284, PCX/FRONT5.PVR 1495524, SFX/CORE.MLT 1340384, PCX/KANJI.PVR 786580, PCX/FRONT2.PVR 786580, PCX/NEW1.PVR 655484, PCX/BACKG.PVR 655484, LOADING/SCUMLOADER.PVR 655484
+staff roll after the last level (SCUM2, 5423104): with FRONT4.PVR 7667712; left after the cut: 1004608
+the same request in the three programs, and what is left after it (negative: that much is missing)
+  1098-T15003M-EXPENDABLE: asked for at 8C043FB4, graphics 2537472; left: no reader 225152, 0x37000 -160, 0x47000 -65696
+    the routine that loads a set of pictures through the pool (8C05D8E2) is used at 3 places: 8C02DBD8 8C02DC2A 8C02DC54; the one that loads it into the block (8C05D9B8) at 8
+  424-T15104N-EXPENDABLE: asked for at 8C0458F2, graphics 2457600; left: no reader 301376, 0x37000 76064, 0x47000 10528
+    the routine that loads a set of pictures through the pool (8C05F25E) is used at 0 places: -; the one that loads it into the block (8C05F334) at 13
+  742-T15101D-50-MILLENNIUM-SOLDIER: asked for at 8C0458FA, graphics 2457600; left: no reader 301408, 0x37000 76096, 0x47000 10560
+    the routine that loads a set of pictures through the pool (8C05F26E) is used at 0 places: -; the one that loads it into the block (8C05F344) at 12

@@ -1,0 +1,174 @@
+ok  HDR-0050 V1.005 J 911140 | retail-native-cdda-y.kui 091554d03891 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T36501M V1.002 J 3556324 | retail-native-cdda-h.kui 74331c5ed4bb runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T9502M V1.002 J 1641376 | retail-native-cdda-j.kui c8cc4d6aa6c2 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-45003D50 V1.002 E 1581356 | retail-native-cdda-v.kui c957e13a1490 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T7005D  50 V1.001 E 9518936 | retail-native-cdda-m.kui 38a776620a43 own build | other program: refused | wrong files refused: everyday, oldm, rows | no file: refused
+ok  T15116N V1.000 U 108344 | retail-native-cdda-us.kui 81bc89e6b7a3 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-9702N V1.020 U 1888290 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | other program: refused | wrong files refused: everyday, i | no file: refused
+ok  T30801M V1.007 J 1071264 | retail-native-cdda-b1.kui f4515fbd0d9d own build | other program: refused | wrong files refused: everyday, vr | no file: refused
+ok  T-8102N V1.000 U 1096412 | retail-native-cdda-b1.kui f4515fbd0d9d own build | other program: refused | wrong files refused: everyday, vr | no file: refused
+ok  T15105D 50 V0.002 E 2399460 | retail-native-cdda-vr.kui 597176e37754 own build | other program: refused | wrong files refused: everyday, b1, r | no file: refused
+ok  T-9701N V1.006 U 6326337 | retail-native-cdda-mk.kui dfd2c53fd015 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-8112D-50 V1.001 E 1184772 | retail-native-cdda-spe.kui d94198d6b3f1 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17704D 09 V1.002 E 1856700 | retail-native-cdda-df.kui 1b6534f3ce23 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T16603M V2.001 J 558756 | retail-native-cdda-pd202.kui 2109d2a0ef78 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17702D 50 V1.004 E 3565030 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T12503N V1.000 U 11454022 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  6107134 V1.002 J 1089504 | retail-native-cdda-t.kui 2d1c156bc592 own build | other program: refused | wrong files refused: everyday, w | no file: refused
+ok  no row: T40902M V1.001 J takes 1897440c59f4 with 0 other files beside it
+ok  no row: T40902M V1.001 J takes 1897440c59f4 with 32 other files beside it
+ok  no row: T2106M V1.001 J takes 1897440c59f4 with 0 other files beside it
+ok  no row: T2106M V1.001 J takes 1897440c59f4 with 32 other files beside it
+ok  no row: T-8109N V1.000 U takes 1897440c59f4 with 0 other files beside it
+ok  no row: T-8109N V1.000 U takes 1897440c59f4 with 32 other files beside it
+ok  T-8110N V1.001 U 1512224 | retail-native-cdda-f.kui 43846b92db87 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T36804N V1.001 U 2510340 | retail-native-cdda-i.kui e2ee7a3bd001 runs build | other program: refused | wrong files refused: everyday, sm | no file: refused
+ok  T9501N V1.000 U 1639040 | retail-native-cdda-j.kui c8cc4d6aa6c2 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  6107181 V1.000 J 9513816 | retail-native-cdda-m.kui 38a776620a43 own build | other program: refused | wrong files refused: everyday, oldm, rows | no file: refused
+ok  T15108D V1.001 E 108344 | retail-native-cdda-s.kui 5708ddc599b8 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T40219N V1.000 U 849824 | retail-native-cdda-us.kui 81bc89e6b7a3 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T40602N V1.004 U 3332420 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | other program: refused | wrong files refused: everyday, i | no file: refused
+ok  T40201D 50 V1.001 E 1066976 | retail-native-cdda-b1.kui f4515fbd0d9d own build | other program: refused | wrong files refused: everyday, vr | no file: refused
+ok  T18805M V1.002 J 1653248 | retail-native-cdda-fp.kui 9f98ffd68fd3 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T44303N V1.001 U 1819524 | retail-native-cdda-b2.kui ff76b427d4c2 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-9701N V1.001 U 6290273 | retail-native-cdda-mk.kui dfd2c53fd015 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17704D 05 V1.002 E 1855868 | retail-native-cdda-df.kui 1b6534f3ce23 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T9105M V1.003 J 1816900 | retail-native-cdda-few.kui cd09ed622edc own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T41201M V1.003 J 2162400 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T17702M V1.005 J 3564678 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T15003M V1.001 J 4932582 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T-8110D-50 V1.002 E 1514304 | retail-native-cdda-f.kui 43846b92db87 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T36809D 50 V1.000 UE 2510468 | retail-native-cdda-i.kui e2ee7a3bd001 runs build | other program: refused | wrong files refused: everyday, sm | no file: refused
+ok  T9501N-50 V1.003 E 1864896 | retail-native-cdda-j.kui c8cc4d6aa6c2 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T1204M V1.002 J 9514072 | retail-native-cdda-m.kui 38a776620a43 own build | other program: refused | wrong files refused: everyday, oldm, rows | no file: refused
+ok  T17713D 50 V1.003 E 506932 | retail-native-cdda-sdo.kui 3e028b33f6ed own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-9702D-50 V1.009 E 1888290 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | other program: refused | wrong files refused: everyday, i | no file: refused
+ok  T22901D 50 V1.010 E 840576 | retail-native-cdda-rd.kui e4f2d9876aca own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T40202N V1.001 U 1066880 | retail-native-cdda-b1.kui f4515fbd0d9d own build | other program: refused | wrong files refused: everyday, vr | no file: refused
+ok  T45002D-05 V1.001 E 169120 | retail-native-cdda-r.kui 1a35e65b2b25 own build | other program: refused | wrong files refused: everyday, b1, vr, oldd | no file: refused
+ok  T13004N V1.000 U 1633612 | retail-native-cdda-b2.kui ff76b427d4c2 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T9701D V1.006 E 6327873 | retail-native-cdda-mke.kui 174f6ed7ddbc own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17705N V1.002 U 1856380 | retail-native-cdda-df.kui 1b6534f3ce23 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-2402M V2.000 J 1480640 | retail-native-cdda-ggx.kui 264290f1b7ce own build | other program: refused | wrong files refused: everyday, oldggx, mk, b1, fp | no file: refused
+ok  T40214D 50 V1.000 E 849824 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T22904D 50 V1.001 E 2290668 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T2201M V1.002 J 1194948 | retail-native-cdda-w.kui f82e93563063 own build | other program: refused | wrong files refused: everyday, t | no file: refused
+ok  T36901M V1.002 J 1360672 | retail-native-cdda-g.kui 85afe0144d57 runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T42401M V1.002 J 1113092 | retail-native-cdda-c.kui 0c291a75ec0c runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T15002M V1.001 J 901280 | retail-native-cdda-l.kui 398ae0c8307d runs build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T1207N V1.001 U 9514104 | retail-native-cdda-m.kui 38a776620a43 own build | other program: refused | wrong files refused: everyday, oldm, rows | no file: refused
+ok  T17718N V1.002 U 506932 | retail-native-cdda-sdu.kui 46dd1d7d0211 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-9702N V1.002 U 1922582 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | other program: refused | wrong files refused: everyday, i | no file: refused
+ok  T22901N V1.007 U 815104 | retail-native-cdda-rd.kui e4f2d9876aca own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-8101D-50 V1.010 E 1100316 | retail-native-cdda-b1.kui f4515fbd0d9d own build | other program: refused | wrong files refused: everyday, vr | no file: refused
+ok  T15110N V1.001 U 2401060 | retail-native-cdda-vr.kui 597176e37754 own build | other program: refused | wrong files refused: everyday, b1, r | no file: refused
+ok  HDR-0040 V1.012 J 2346028 | retail-native-cdda-b2.kui ff76b427d4c2 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T-8116N V1.001 U 1182628 | retail-native-cdda-mk.kui dfd2c53fd015 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17704D 18 V1.001 E 1855868 | retail-native-cdda-df.kui 1b6534f3ce23 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  6107937 V1.001 J 1419392 | retail-native-cdda-ggs.kui 419e4b7611b9 own build | other program: refused | wrong files refused: everyday | no file: refused
+ok  T17702N V1.004 U 3564486 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T40701D-50 V1.002 E 11448614 | retail-native-cdda-rows.kui 1d2c1d1df3ee own build | other program: refused | wrong files refused: everyday, m | no file: refused
+ok  T41301N V1.000 U 1709892 | retail-native-cdda-w.kui f82e93563063 own build | other program: refused | wrong files refused: everyday, t | no file: refused
+
+files:
+  b1 f4515fbd0d9d own build 5 rows
+  b2 ff76b427d4c2 own build 3 rows
+  c 0c291a75ec0c runs build 1 rows
+  df 1b6534f3ce23 own build 4 rows
+  f 43846b92db87 runs build 2 rows
+  few cd09ed622edc own build 1 rows
+  fp 9f98ffd68fd3 own build 1 rows
+  g 85afe0144d57 runs build 1 rows
+  ggs 419e4b7611b9 own build 1 rows
+  ggx 264290f1b7ce own build 1 rows
+  h 74331c5ed4bb runs build 1 rows
+  i e2ee7a3bd001 runs build 2 rows
+  j c8cc4d6aa6c2 runs build 3 rows
+  l 398ae0c8307d runs build 1 rows
+  m 38a776620a43 own build 4 rows
+  mk dfd2c53fd015 own build 3 rows
+  mke 174f6ed7ddbc own build 1 rows
+  pd202 2109d2a0ef78 own build 1 rows
+  r 1a35e65b2b25 own build 1 rows
+  rd e4f2d9876aca own build 2 rows
+  rows 1d2c1d1df3ee own build 9 rows
+  s 5708ddc599b8 runs build 1 rows
+  sdo 3e028b33f6ed own build 1 rows
+  sdu 46dd1d7d0211 own build 1 rows
+  sm 1b8a1fb3dd39 own build 4 rows
+  spe d94198d6b3f1 own build 1 rows
+  t 2d1c156bc592 own build 1 rows
+  us 81bc89e6b7a3 own build 2 rows
+  v c957e13a1490 runs build 1 rows
+  vr 597176e37754 own build 2 rows
+  w f82e93563063 own build 2 rows
+  y 091554d03891 own build 1 rows
+
+texts:
+  65 times: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  18 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off
+  12 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-m.kui, or set CD music Off
+  10 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-b1.kui, or set CD music Off
+  9 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off
+  8 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-sm.kui, or set CD music Off
+  6 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-vr.kui, or set CD music Off
+  5 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-b1.kui, or set CD music Off
+  5 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-ggx.kui, or set CD music Off
+  4 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-m.kui, or set CD music Off
+  4 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-sm.kui, or set CD music Off
+  4 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-df.kui, or set CD music Off
+  4 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-df.kui, or set CD music Off
+  4 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-i.kui, or set CD music Off
+  4 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-r.kui, or set CD music Off
+  4 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-w.kui, or set CD music Off
+  3 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-j.kui, or set CD music Off
+  3 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-j.kui, or set CD music Off
+  3 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-mk.kui, or set CD music Off
+  3 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-mk.kui, or set CD music Off
+  3 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-b2.kui, or set CD music Off
+  3 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-b2.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-us.kui, or set CD music Off
+  2 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-us.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-vr.kui, or set CD music Off
+  2 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-t.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-f.kui, or set CD music Off
+  2 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-f.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-i.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-rd.kui, or set CD music Off
+  2 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-rd.kui, or set CD music Off
+  2 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-w.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-y.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-y.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-h.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-h.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-v.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-v.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-spe.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-spe.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-pd202.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-pd202.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-t.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-s.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-s.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-fp.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-fp.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-few.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-few.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-sdo.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-sdo.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-r.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-mke.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-mke.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-ggx.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-g.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-g.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-c.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-c.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-l.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-l.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-sdu.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-sdu.kui, or set CD music Off
+  1 times: This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-ggs.kui, or set CD music Off
+  1 times: This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-ggs.kui, or set CD music Off
+
+ 71 lines, 0 bad

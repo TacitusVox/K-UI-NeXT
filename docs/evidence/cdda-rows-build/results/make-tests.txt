@@ -1,0 +1,8 @@
+make test-game-vga: exit 0
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+make test-native-viva-stack (now with the route test): exit 0
+      1 PASS trial_rows 4f931ddd3515: nine rows, the programs of the reader's lists
+     10 game memory fit: ok
+      1 test_memory_fit_own_size: ok
+make test-shared-game-launch: exit 0
+27 PASS lines

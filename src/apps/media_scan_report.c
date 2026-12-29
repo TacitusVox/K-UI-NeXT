@@ -307,3 +307,47 @@ enum kui_media_report_result kui_media_report_read_page(unsigned cursor,struct k
     if(state!=KUI_MEDIA_REPORT_OK) memset(out,0,sizeof(*out));
     return state;
 }
+
+#define MARKS_MAGIC "KUISCAN1"
+_Static_assert(sizeof(struct kui_media_mark)==8u,"scan mark");
+unsigned kui_media_marks_load(struct kui_media_mark out[KUI_MEDIA_MARKS_MAX],bool *damaged,kui_log_fn log) {
+    unsigned count=0;
+    *damaged=false;
+    if(kui_games_storage_open_report(log)!=KUI_GAMES_STORAGE_OK) return 0;
+    FIL f;
+    FRESULT r=f_open(&f,KUI_MEDIA_MARKS_PATH,FA_READ);
+    if(r==FR_OK) {
+        char magic[8];
+        struct kui_media_mark page[64];
+        UINT n=0;
+        if(f_read(&f,magic,8,&n)!=FR_OK || n!=8 || memcmp(magic,MARKS_MAGIC,8)) *damaged=true;
+        while(!*damaged && count<KUI_MEDIA_MARKS_MAX) {
+            if(f_read(&f,page,sizeof(page),&n)!=FR_OK) {*damaged=true;break;}
+            for(unsigned i=0;i<n/sizeof(*page) && count<KUI_MEDIA_MARKS_MAX;i++)
+                if((page[i].check&7u) && page[i].check==KUI_MEDIA_MARK_CHECK(page[i].path_crc,page[i].check))
+                    out[count++]=page[i];
+            if(n<sizeof(page)) break;
+        }
+        if(f_close(&f)!=FR_OK) *damaged=true;
+    } else if(!absent(r)) *damaged=true;
+    (void)kui_games_storage_done(!*damaged);
+    return count;
+}
+
+bool kui_media_marks_append(const struct kui_media_mark *marks,unsigned count,bool restart,kui_log_fn log) {
+    if(kui_games_storage_open_report(log)!=KUI_GAMES_STORAGE_OK) return false;
+    FIL f;
+    bool ok=folder("0:/KUI") && folder("0:/KUI/media") &&
+        f_open(&f,KUI_MEDIA_MARKS_PATH,FA_WRITE|(restart?FA_CREATE_ALWAYS:FA_OPEN_ALWAYS))==FR_OK;
+    if(ok) {
+        unsigned size=(unsigned)f_size(&f),records=size<8u?0u:(size-8u)/8u;
+        if(size<8u) ok=seek_to(&f,0) && write_bytes(&f,MARKS_MAGIC,8);
+        if(records>=KUI_MEDIA_MARKS_MAX) count=0;
+        else if(count>KUI_MEDIA_MARKS_MAX-records) count=KUI_MEDIA_MARKS_MAX-records;
+        /* Records start on a multiple of eight: a torn tail is written over. */
+        if(ok && count) ok=seek_to(&f,8u+8u*records) && write_bytes(&f,marks,count*8u);
+        if(f_close(&f)!=FR_OK) ok=false;
+    }
+    if(!kui_games_storage_done(ok)) ok=false;
+    return ok;
+}

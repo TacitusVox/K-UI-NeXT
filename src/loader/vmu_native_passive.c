@@ -1134,7 +1134,10 @@ static bool prepare_sdk_coherence_hook(void) {
 static bool prepare_installed_hooks(void) {
     hook_witness_ready=0u;hook_witness_count=0u;
     /* An arena lease has no allocator, hence no release or initializer entry
-     * to hook; its borrowed literal still holds the low heap hook. */
+     * to hook; its borrowed literal still holds the low heap hook. In reader
+     * R (KUI_NATIVE_ROGUE_SPEAR, docs/cdda-rogue-spear-study.md 6.2) the stage
+     * gives the literal its own target back after arm, so an arena's literal
+     * is not witnessed there. */
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
@@ -1159,8 +1162,14 @@ static bool prepare_installed_hooks(void) {
        /* docs/cdda-h2-spec.md 5.5 (fix H2-A): where the restart block's
         * slot is the startup slot, the stage writes the handler there after
         * arm; that word is witnessed below, not the low heap hook. */
-       (kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
+       (
+#if KUI_NATIVE_ROGUE_SPEAR
+        allocator &&
+#endif
+        kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
         !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
+#elif KUI_NATIVE_ROGUE_SPEAR
+       (allocator && !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
 #else
        !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX) ||
 #endif
@@ -1235,7 +1244,45 @@ static uint8_t *readonly_rx(uint32_t address,unsigned bytes) {
 static void report(void) __attribute__((noreturn));
 static void fail(uint32_t code) __attribute__((noreturn));
 #if KUI_TOY_SUITE_MODE
+#if KUI_TOY_FREEZE_ROWS
+/* docs/cdda-nine-mb-programs-study.md: where the game's main program was when
+ * the report was asked for, for a game that stands still. A completion that
+ * ran with interrupts masked came from the controller DMA's interrupt. The
+ * SDK's interrupt entry stores SSR, SPC, PR, GBR and VBR, in that order, on
+ * the interrupted stack, so the first word above this worker's frame that
+ * holds VBR, with an address in RAM (8C or AC: a disc call's way back is the
+ * reader's own code) three words above it and an SR with IMASK 0 four words
+ * above it, is the main program's. The stack ends at VBR's own address in
+ * these four programs. Any other completion ran from the main program
+ * itself, and this worker's own frame gives PC, SR and SP. */
+struct toy_freeze_at { uint32_t pc,pr,sr,sp,reads,lba; };
+static struct toy_freeze_at toy_freeze_first;
+static const uint32_t *toy_freeze_word(uint32_t address) {
+    return (const uint32_t *)(uintptr_t)((address&UINT32_C(0x1ffffffc))|UINT32_C(0x80000000));
+}
+static uint32_t toy_freeze_vbr(void) {
+    uint32_t vbr;
+    __asm__ volatile("stc vbr,%0":"=r"(vbr));
+    return vbr;
+}
+static void __attribute__((noinline)) toy_freeze_take(struct toy_freeze_at *f) {
+    const uint32_t vbr=toy_freeze_vbr();
+    f->pc=state.frame_pr;f->pr=0u;f->sr=state.frame_sr;f->sp=state.frame_address+80u;
+    const uint32_t *p=toy_freeze_word(f->sp),*const end=toy_freeze_word(vbr);
+    if(f->sr&0xf0u) for(unsigned i=0u;i<8192u && p<end;i++,p++)
+        if(p[0]==vbr && !((p[3]^UINT32_C(0x8c000000))&UINT32_C(0xdf000001)) &&
+           (p[4]&UINT32_C(0xffff7cfc))==UINT32_C(0x40000000)) {
+            f->pc=p[3];f->pr=p[2];f->sr=p[4];f->sp=(uint32_t)(uintptr_t)(p+5);
+            break;
+        }
+    const kui_retail_async_region_type *r=reader_capture_region();
+    if(r) { f->reads=r->shared.service.diag.requests;f->lba=r->shared.service.diag.last_lba; }
+}
+#endif
 static void toy_suite_finish_gesture(bool held) {
+#if KUI_TOY_FREEZE_ROWS
+    if(held && !held_report) toy_freeze_take(&toy_freeze_first);
+#endif
     if(held_report<HELD_REPORT_FRAMES) {
         held_report=held?held_report+1u:0u;
         if(held_report<HELD_REPORT_FRAMES)return;

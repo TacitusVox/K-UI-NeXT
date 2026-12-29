@@ -189,9 +189,11 @@ test-games-native-cache-crt-zero-bss:
 # without the switch; and the resolution cache in K-UI's exit-rule state with
 # Viva's start row, with and without the switch. With KUI_TEST_VIVA (the
 # owner's 1ST_READ.BIN, read in place) the record replays under each pin.
-# The same target runs trial reader S's memory-fit row
-# (docs/cdda-looney-tunes-l1-spec.md 3.4) and reader Y's
-# (docs/cdda-yamazaki-study.md 7.2), synthetic cases only.
+# The same target runs every disc's memory-fit rows, each option alone and all
+# together, synthetic cases only (a new option needs no line here), the
+# stage's hand-over with a row's own size and the rows of the programs that end
+# six bytes past their pool's start (docs/cdda-large-programs-study.md 6.2),
+# and K-UI's routes to the reader file that holds nine discs' lists.
 VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
     -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
     -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 \
@@ -202,9 +204,10 @@ VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES
 test-native-viva-stack:
 	@mkdir -p build
 	python3 tests/test_native_viva_stack.py
-	python3 tests/test_game_memory_fit.py --viva
-	python3 tests/test_game_memory_fit.py --space-race
-	python3 tests/test_game_memory_fit.py --yamazaki
+	python3 tests/test_game_memory_fit.py --each
+	python3 tests/test_memory_fit_own_size.py
+	python3 tests/test_native_direct_tail.py
+	python3 tests/test_games_native_rows_route.py
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
 		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
 		-o build/test-native-viva-stack-cache-off
@@ -237,7 +240,7 @@ test-native-twin-start:
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
 
 .PHONY: test-shared-game-launch
-test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start
+test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start test-native-short-start test-games-native-large-rows
 	python3 tests/test_wince_kernel_read_reuse.py
 	python3 tests/test_game_reader_provenance.py
 	python3 tests/test_native_cold_discovery.py
@@ -578,16 +581,33 @@ test-games-native-route:
 # packaged retail-native-cdda.kui; otherwise a synthetic module is admitted.
 .PHONY: test-games-native-cdda-route
 test-games-native-cdda-route:
+	python3 tests/test_games_cdda_trial_text.py
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
 .PHONY: test-native-direct-start
-test-native-direct-start: build/test-native-direct-start
+test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
 	./build/test-native-direct-start
-build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
+	./build/test-native-direct-start-rogue-spear
+build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
+build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 $(SANITIZERS) -Iinclude $< -o $@
+.PHONY: test-native-short-start
+test-native-short-start: build/test-native-short-start
+	./build/test-native-short-start
+build/test-native-short-start: tests/test_native_short_start.c src/core/native_short_start.c include/kui/native_short_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-games-native-witness
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py
+	python3 tests/test_gui_game_switches.py
+# The reviewed launch records without the owner's programs: which program and
+# which reader may take one, and what refuses it.
+.PHONY: test-games-native-large-rows
+test-games-native-large-rows:
+	python3 tests/test_games_native_large_rows.py
 .PHONY: test-games-native-cache-hint
 test-games-native-cache-hint: build/test-games-native-cache-hint
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hint $(if $(STARTUP),'$(STARTUP)',)
@@ -1183,7 +1203,7 @@ build/games-image-probe: tests/games_image_probe.c $(GAMES_IMAGE_PROBE) $(CORE) 
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast tests/games_image_probe.c $(GAMES_IMAGE_PROBE) $(CORE) $(FATFS) $(GAMES_IMAGE_PROBE_WRAP) -o $@
 
-GAMES_RETAIL = src/core/smash_native_child.c src/core/native_direct_start.c src/core/vmu_launch_package.c src/core/retail_zso.c src/apps/game_launch_report.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/apps/games_retail.c src/core/hash.c src/core/retail_image.c src/core/retail_cursor.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/game_metadata.c src/core/japanese_text.c $(DESTINATION) src/core/runtime_image.c src/core/runtime_file.c src/core/storage_probe.c src/core/vmu_emulation_settings.c
+GAMES_RETAIL = src/core/smash_native_child.c src/core/native_direct_start.c src/core/native_short_start.c src/core/vmu_launch_package.c src/core/retail_zso.c src/apps/game_launch_report.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/apps/games_retail.c src/core/hash.c src/core/retail_image.c src/core/retail_cursor.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/game_metadata.c src/core/japanese_text.c $(DESTINATION) src/core/runtime_image.c src/core/runtime_file.c src/core/storage_probe.c src/core/vmu_emulation_settings.c
 GAMES_RETAIL += $(NATIVE_CACHE_SOURCES)
 GAMES_RETAIL += src/core/smash_menu_collection.c src/core/smash_menu_loader.c src/core/smash_ce_child.c src/core/smash_ce_profile.c src/core/smash_ce_helper.c
 GAMES_RETAIL += src/apps/native_session_prepare.c src/core/native_session.c src/core/native_return.c src/core/storage_policy.c
@@ -1785,7 +1805,7 @@ build/games-image: tests/games_image.c $(GAMES) $(CORE) $(FATFS) include/kui/gam
 
 FILES = src/apps/files.c src/apps/files_picture.c src/core/files_path.c src/core/destination.c src/core/storage_probe.c \
         src/apps/cover_image.c src/core/game_cover.c src/core/pvr_texture.c
-FILES_WRAP = -Wl,--wrap=f_unlink,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read,--wrap=f_mkdir,--wrap=f_rename,--wrap=malloc
+FILES_WRAP = -Wl,--wrap=f_mount,--wrap=f_stat,--wrap=f_unlink,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read,--wrap=f_mkdir,--wrap=f_rename,--wrap=malloc
 build/test-files: tests/test_files.c src/core/files_path.c src/core/destination.c src/core/data.c include/kui/files.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/files_path.c src/core/destination.c src/core/data.c tests/test_files.c -o $@
@@ -1886,6 +1906,7 @@ test-v3-medium: build/test-shell build/test-shell-font build/test-ui-rate build/
 	python3 tests/test_games_letter_step.py
 	python3 tests/test_browser_images.py
 	python3 tests/test_games_library_images.py
+	python3 tests/test_games_scan_reads.py
 	python3 tests/test_games_identity_images.py
 	python3 tests/test_games_covers_images.py
 	python3 tests/test_system_settings_images.py
@@ -2075,6 +2096,8 @@ test: test-game-vga
 .PHONY: test-game-tv60
 test-game-tv60:
 	python3 tests/test_game_tv60.py
+	python3 tests/test_game_tv60.py --speed-devils
+	python3 tests/test_game_tv60.py --rally-europe
 
 test: test-game-tv60
 
@@ -2139,8 +2162,9 @@ build/repair-copy-image: tests/repair_copy_image.c tests/repair_expansion_cases.
 # Runtime identity is independent of application identity and track inventory.
 .PHONY: test-native-cdda-compat test-games-cdda-identity-io
 test-games-cdda-identity-io: build/test-games-cdda-identity-io
+	python3 docs/evidence/cdda-default-on/table.py --check
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-cdda-identity-io
-build/test-games-cdda-identity-io: tests/test_games_cdda_identity_io.c tests/test_games_cdda_status.c src/apps/games.c include/kui/games_cdda_status.h src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/hash.c src/core/data.c src/core/destination.c src/core/game_profile.c src/apps/game_profile_file.c src/core/game_launch_settings.c src/core/game_ram_patches.c include/kui/game_profile.h
+build/test-games-cdda-identity-io: tests/test_games_cdda_identity_io.c tests/test_games_cdda_status.c src/apps/games.c src/apps/games_cdda_works.inc include/kui/games_cdda_status.h src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/hash.c src/core/data.c src/core/destination.c src/core/game_profile.c src/apps/game_profile_file.c src/core/game_launch_settings.c src/core/game_ram_patches.c include/kui/game_profile.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -ffunction-sections -fdata-sections tests/test_games_cdda_identity_io.c src/core/smash_native_child.c src/core/retail_image.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/hash.c src/core/data.c src/core/destination.c src/core/game_profile.c src/apps/game_profile_file.c src/core/game_launch_settings.c src/core/game_ram_patches.c -Wl,--gc-sections -o $@
 

@@ -1,0 +1,12 @@
+K-UI 8a5fbcc53b51 against a4a604100142: 4113552 4113552 bytes
+build label places outside the header: 3
+other differences: 41 bytes in 4 places
+0x21074 16 bytes: b'\xa4CH\x8c8a5fbcc5\xa4\x90S\x8c3b51\x04\xae$\x8c' -> b'\xa4CH\x8ca4a60410\xa4\x90S\x8c0142\x04\xae$\x8c'
+0x21240 16 bytes: b'\xa4CH\x8c8a5fbcc5\xa4\x90S\x8c3b51\x89\x92S\x8c' -> b'\xa4CH\x8ca4a60410\xa4\x90S\x8c0142\x89\x92S\x8c'
+0x27ea4c 12 bytes: b'kui\x009b45e89e94cc\x00\x00\x00\x00' -> b'kui\x00f4515fbd0d9d\x00\x00\x00\x00'
+0x36eee4 8 bytes: b'\x0c\xea(\x8cL\xbb\x05\x00O\xa6\xb6u\x1c\xea(\x8c' -> b'\x0c\xea(\x8c\x90\xbb\x05\x00\xe7\xcc \xca\x1c\xea(\x8c'
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+PASS K-UI build a4a604100142 contains every active line of docs/gui-lines.json
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes

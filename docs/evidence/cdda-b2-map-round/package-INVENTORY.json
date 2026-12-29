@@ -1,0 +1,30 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-B2-RAM-Map-26DEC2026-1501-CST-51494846b661.zip",
+  "prepared": "2026-12-26 15:01 CST (America/Chicago)",
+  "round": "RAM maps with CD music Off: round B2's games and Virtual-On (Japan) (docs/cdda-b2-map-round.md)",
+  "packaged_at": "1958ed43d1775d430398b12e863b6d4429fda272",
+  "gui": {
+    "replaced": false,
+    "build": "a4a604100142",
+    "also_admits": "8a5fbcc53b51"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74192,
+      "sha256": "1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847",
+      "runtime": {
+        "format": 1,
+        "build": "51494846b661",
+        "payload_bytes": 74128,
+        "memory_bytes": 74128,
+        "crc32": "1ece2350"
+      },
+      "status": "for this test only; the owner puts their own file back (expected: 8ba142e721b5, 76,232 bytes)"
+    }
+  ],
+  "retained": "K-UI, the combined reader 5032d31d211d, the CD music readers, every other reader, songs, reports, banks, settings, cards, saves and games",
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "this file made maps on 7 and 19 December 2026; not run on these games"
+}

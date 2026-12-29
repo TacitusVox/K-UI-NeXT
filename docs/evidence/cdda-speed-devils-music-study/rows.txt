@@ -1,0 +1,143 @@
+us: T17702N V1.004 U, 3564486 bytes, CRC-32 5cc79176
+   SHA-256 622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd
+   menus 8c01e19a (file offset 00e19a)  0006 -> 0008  channel 0 asks for 131,072 bytes more
+   menus 8c0157e8 (file offset 0057e8)  e4fa -> 0000  loader A: the buffer is a fixed address
+   menus 8c0157ea (file offset 0057ea)  8c01 -> 8cfe  
+   menus 8c01575c (file offset 00575c)  430b -> 6033  loader A: no request (the address goes to the result register)
+   menus 8c0157c4 (file offset 0057c4)  430b -> 0009  loader A: no release (the file was already loaded)
+   menus 8c015b40 (file offset 005b40)  420b -> 0009  loader A: no release (the end)
+   menus 8c015c38 (file offset 005c38)  e4fa -> 0000  loader B: the buffer is a fixed address
+   menus 8c015c3a (file offset 005c3a)  8c01 -> 8cfe  
+   menus 8c015bd0 (file offset 005bd0)  430b -> 6033  loader B: no request
+   menus 8c015eb0 (file offset 005eb0)  430b -> 0009  loader B: no release
+   menus 8c0b4300 (file offset 0a4300)  8d80 -> a000  the 2D engine: its page block asks for 191,872 bytes less
+   menus 8c0b4302 (file offset 0a4302)  005b -> 0058  
+   races 8c01e19e (file offset 00e19e)  0090 -> 008b  channel 1 asks for 327,680 bytes less
+   races 8c060fee (file offset 050fee)  4c0b -> d0a8  the recorder, mode 1: a fixed address
+   races 8c06117e (file offset 05117e)  4c0b -> d044  the recorder, every other mode: the same address
+   races 8c061290 (file offset 051290)  0009 -> 0000  that address, in padding
+   races 8c061292 (file offset 051292)  0009 -> 8c27  
+   races 8c063800 (file offset 053800)  4c0b -> d02e  the ghost, mode 1: a fixed address
+   races 8c0638bc (file offset 0538bc)  0009 -> 0000  that address, in padding
+   races 8c0638be (file offset 0538be)  0009 -> 8c29  
+  the checks behind them
+   channel 0 size word: read twice, both in the channel routine; value 0x66800                      yes
+   channel 1 size word: read twice, both in the channel routine; value 0x900000                     yes
+   page block size word: read once; value 6,000,000; the only such word in the program              yes
+   loader A: the request routine is loaded once, into r3, and called at 8c01575c                    yes
+   loader A: the delay slot of that call does not use or set r0                                     yes
+   loader B: the request routine is loaded once, into r3, and called at 8c015bd0                    yes
+   loader B: the delay slot of that call does not use or set r0                                     yes
+   release (A, already loaded): the call at 8c0157c4 goes to the release routine                    yes
+   release (A, end): the call at 8c015b40 goes to the release routine                               yes
+   release (B, end): the call at 8c015eb0 goes to the release routine                               yes
+   recorder, mode 1: asks for 96000 bytes, then clears 96000 itself                                 yes
+   recorder, mode 1: the slot after the call is empty, then the result is stored                    yes
+   recorder, mode 1: the new load at 8c060fee reads 8c061290                                        yes
+   recorder, other modes: asks for 480000 bytes, then clears 480000 itself                          yes
+   recorder, other modes: the slot after the call is empty, then the result is stored               yes
+   recorder, other modes: the new load at 8c06117e reads 8c061290                                   yes
+   ghost: asks for 96000 bytes, then clears 96000 itself                                            yes
+   ghost: the slot after the call is empty, then the result is stored                               yes
+   ghost: the new load at 8c063800 reads 8c0638bc                                                   yes
+   recorder padding 8c061290: two empty instructions, no load or branch reaches them                yes
+   ghost padding 8c0638bc: two empty instructions, no load or branch reaches them                   yes
+   the picture standard is written once, when the program starts, and only read after that (3 reads) yes
+   the piece routine is what both race routines call                                                yes
+pal: T17702D 50 V1.004 E, 3565030 bytes, CRC-32 18eb83da
+   SHA-256 4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a
+   menus 8c01e33a (file offset 00e33a)  0006 -> 0008  channel 0 asks for 131,072 bytes more
+   menus 8c0157e8 (file offset 0057e8)  e69a -> 0000  loader A: the buffer is a fixed address
+   menus 8c0157ea (file offset 0057ea)  8c01 -> 8cfe  
+   menus 8c01575c (file offset 00575c)  430b -> 6033  loader A: no request (the address goes to the result register)
+   menus 8c0157c4 (file offset 0057c4)  430b -> 0009  loader A: no release (the file was already loaded)
+   menus 8c015b40 (file offset 005b40)  420b -> 0009  loader A: no release (the end)
+   menus 8c015c38 (file offset 005c38)  e69a -> 0000  loader B: the buffer is a fixed address
+   menus 8c015c3a (file offset 005c3a)  8c01 -> 8cfe  
+   menus 8c015bd0 (file offset 005bd0)  430b -> 6033  loader B: no request
+   menus 8c015eb0 (file offset 005eb0)  430b -> 0009  loader B: no release
+   menus 8c0b6260 (file offset 0a6260)  8d80 -> a000  the 2D engine: its page block asks for 191,872 bytes less
+   menus 8c0b6262 (file offset 0a6262)  005b -> 0058  
+   races 8c01e33e (file offset 00e33e)  0090 -> 008b  channel 1 asks for 327,680 bytes less
+   races 8c06114e (file offset 05114e)  4c0b -> d0a8  the recorder, mode 1: a fixed address
+   races 8c0612de (file offset 0512de)  4c0b -> d044  the recorder, every other mode: the same address
+   races 8c0613f0 (file offset 0513f0)  0009 -> 0000  that address, in padding
+   races 8c0613f2 (file offset 0513f2)  0009 -> 8c27  
+   races 8c063960 (file offset 053960)  4c0b -> d02e  the ghost, mode 1: a fixed address
+   races 8c063a1c (file offset 053a1c)  0009 -> 0000  that address, in padding
+   races 8c063a1e (file offset 053a1e)  0009 -> 8c29  
+   60 Hz 8c07df7e (file offset 06df7e)  6430 -> e401  the main menu asks for 60 Hz, not for the game's stored choice
+  the checks behind them
+   channel 0 size word: read twice, both in the channel routine; value 0x66800                      yes
+   channel 1 size word: read twice, both in the channel routine; value 0x900000                     yes
+   page block size word: read once; value 6,000,000; the only such word in the program              yes
+   loader A: the request routine is loaded once, into r3, and called at 8c01575c                    yes
+   loader A: the delay slot of that call does not use or set r0                                     yes
+   loader B: the request routine is loaded once, into r3, and called at 8c015bd0                    yes
+   loader B: the delay slot of that call does not use or set r0                                     yes
+   release (A, already loaded): the call at 8c0157c4 goes to the release routine                    yes
+   release (A, end): the call at 8c015b40 goes to the release routine                               yes
+   release (B, end): the call at 8c015eb0 goes to the release routine                               yes
+   recorder, mode 1: asks for 96000 bytes, then clears 96000 itself                                 yes
+   recorder, mode 1: the slot after the call is empty, then the result is stored                    yes
+   recorder, mode 1: the new load at 8c06114e reads 8c0613f0                                        yes
+   recorder, other modes: asks for 480000 bytes, then clears 480000 itself                          yes
+   recorder, other modes: the slot after the call is empty, then the result is stored               yes
+   recorder, other modes: the new load at 8c0612de reads 8c0613f0                                   yes
+   ghost: asks for 96000 bytes, then clears 96000 itself                                            yes
+   ghost: the slot after the call is empty, then the result is stored                               yes
+   ghost: the new load at 8c063960 reads 8c063a1c                                                   yes
+   recorder padding 8c0613f0: two empty instructions, no load or branch reaches them                yes
+   ghost padding 8c063a1c: two empty instructions, no load or branch reaches them                   yes
+   the 50/60 Hz routine writes the standard too: 2 writes in the program                            yes
+   the main menu: the choice is loaded into r3, the routine into r2; the row; the call              yes
+   the routine is named twice: by this command and by the options page                              yes
+   the stored choice is read nowhere else: three loads name it, two are the routine's own writes    yes
+   the piece routine is what both race routines call                                                yes
+jp: T17702M V1.005 J, 3564678 bytes, CRC-32 6d8d7037
+   SHA-256 ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7
+   menus 8c01e17a (file offset 00e17a)  0006 -> 0008  channel 0 asks for 131,072 bytes more
+   menus 8c0157e8 (file offset 0057e8)  e4da -> 0000  loader A: the buffer is a fixed address
+   menus 8c0157ea (file offset 0057ea)  8c01 -> 8cfe  
+   menus 8c01575c (file offset 00575c)  430b -> 6033  loader A: no request (the address goes to the result register)
+   menus 8c0157c4 (file offset 0057c4)  430b -> 0009  loader A: no release (the file was already loaded)
+   menus 8c015b40 (file offset 005b40)  420b -> 0009  loader A: no release (the end)
+   menus 8c015c38 (file offset 005c38)  e4da -> 0000  loader B: the buffer is a fixed address
+   menus 8c015c3a (file offset 005c3a)  8c01 -> 8cfe  
+   menus 8c015bd0 (file offset 005bd0)  430b -> 6033  loader B: no request
+   menus 8c015eb0 (file offset 005eb0)  430b -> 0009  loader B: no release
+   menus 8c0b4220 (file offset 0a4220)  8d80 -> a000  the 2D engine: its page block asks for 191,872 bytes less
+   menus 8c0b4222 (file offset 0a4222)  005b -> 0058  
+   races 8c01e17e (file offset 00e17e)  0090 -> 008b  channel 1 asks for 327,680 bytes less
+   races 8c06098e (file offset 05098e)  4c0b -> d0a8  the recorder, mode 1: a fixed address
+   races 8c060b1e (file offset 050b1e)  4c0b -> d044  the recorder, every other mode: the same address
+   races 8c060c30 (file offset 050c30)  0009 -> 0000  that address, in padding
+   races 8c060c32 (file offset 050c32)  0009 -> 8c27  
+   races 8c0631a0 (file offset 0531a0)  4c0b -> d02e  the ghost, mode 1: a fixed address
+   races 8c06325c (file offset 05325c)  0009 -> 0000  that address, in padding
+   races 8c06325e (file offset 05325e)  0009 -> 8c29  
+  the checks behind them
+   channel 0 size word: read twice, both in the channel routine; value 0x66800                      yes
+   channel 1 size word: read twice, both in the channel routine; value 0x900000                     yes
+   page block size word: read once; value 6,000,000; the only such word in the program              yes
+   loader A: the request routine is loaded once, into r3, and called at 8c01575c                    yes
+   loader A: the delay slot of that call does not use or set r0                                     yes
+   loader B: the request routine is loaded once, into r3, and called at 8c015bd0                    yes
+   loader B: the delay slot of that call does not use or set r0                                     yes
+   release (A, already loaded): the call at 8c0157c4 goes to the release routine                    yes
+   release (A, end): the call at 8c015b40 goes to the release routine                               yes
+   release (B, end): the call at 8c015eb0 goes to the release routine                               yes
+   recorder, mode 1: asks for 96000 bytes, then clears 96000 itself                                 yes
+   recorder, mode 1: the slot after the call is empty, then the result is stored                    yes
+   recorder, mode 1: the new load at 8c06098e reads 8c060c30                                        yes
+   recorder, other modes: asks for 480000 bytes, then clears 480000 itself                          yes
+   recorder, other modes: the slot after the call is empty, then the result is stored               yes
+   recorder, other modes: the new load at 8c060b1e reads 8c060c30                                   yes
+   ghost: asks for 96000 bytes, then clears 96000 itself                                            yes
+   ghost: the slot after the call is empty, then the result is stored                               yes
+   ghost: the new load at 8c0631a0 reads 8c06325c                                                   yes
+   recorder padding 8c060c30: two empty instructions, no load or branch reaches them                yes
+   ghost padding 8c06325c: two empty instructions, no load or branch reaches them                   yes
+   the picture standard is written once, when the program starts, and only read after that (3 reads) yes
+   the piece routine is what both race routines call                                                yes
+ALL CHECKS PASS

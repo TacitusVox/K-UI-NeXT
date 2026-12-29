@@ -1,0 +1,25 @@
+K-UI 91586fca9239 against 8a5fbcc53b51: 4113552 4113552 bytes
+build label places outside the header: 3
+other differences: 35 bytes in 4 places
+0x21074 16 bytes: b'\xa4CH\x8c91586fca\xa4\x90S\x8c9239\x04\xae$\x8c' -> b'\xa4CH\x8c8a5fbcc5\xa4\x90S\x8c3b51\x04\xae$\x8c'
+0x21240 16 bytes: b'\xa4CH\x8c91586fca\xa4\x90S\x8c9239\x89\x92S\x8c' -> b'\xa4CH\x8c8a5fbcc5\xa4\x90S\x8c3b51\x89\x92S\x8c'
+0x27e958 12 bytes: b'i\x00\x00\x004f931ddd3515\x00\x00\x00\x00' -> b'i\x00\x00\x001d2c1d1df3ee\x00\x00\x00\x00'
+0x36eea4 8 bytes: b'\x18\xe9(\x8c\xfc\xbf\x05\x00.ay\xb4(\xe9(\x8c' -> b'\x18\xe9(\x8c\x1c\xc0\x05\x00\x92\xcb;I(\xe9(\x8c'
+  "format": 1,
+  "build": "8a5fbcc53b51",
+  "payload_bytes": 4113488,
+  "memory_bytes": 8132932,
+  "crc32": "6ebd7775"
+}
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+ok    main                                 b499e244323b contained
+ok    claude/hopeful-franklin-iw92h9       70b08086fb9b contained
+ok    claude/great-darwin-yjmgfi           2840b07869a9 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build 8a5fbcc53b51 contains every active line of docs/gui-lines.json

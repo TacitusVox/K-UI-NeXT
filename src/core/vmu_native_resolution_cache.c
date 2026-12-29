@@ -6,10 +6,15 @@
 #include "kui/native_airforce.h"
 #endif
 #include "kui/vmu_native_resolution_cache.h"
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK && \
+    !(defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3)
+#error "KUI_NATIVE_RALLY_LOCK needs KUI_NATIVE_EARLY_P2_FORM3"
+#endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
 #include "kui/native_lake13.h"
+#include "kui/native_ggx6.h"
 #include "kui/hash.h"
 #ifndef KUI_NATIVE_TWIN_START
 #define KUI_NATIVE_TWIN_START 0
@@ -310,6 +315,17 @@ static bool early_startup_schema(const struct kui_vmu_native_resolution *r) {
             r->call.entry_begin==first && r->call.entry_bytes==0x8d000000u-first;
     }
 #endif
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+    /* The lease is the reviewed arena; its plan binds the begin and bytes. */
+    const struct kui_native_f3_start *rally=kui_native_rally_start(d);
+    if(rally)
+        return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && d->load_address==0x8c010000u &&
+            d->lock_cell==rally->cell && d->initializer==rally->init && d->submit==rally->submit &&
+            r->layout.initializer==d->initializer && r->layout.initializer_wrapper==rally->wrapper &&
+            r->layout.initializer_call==rally->controller && r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
+            r->heap.family==KUI_VMU_NATIVE_HEAP_ARENA && r->heap.initializer_slot==rally->slot &&
+            r->call.load==rally->heap-2u && r->call.call==rally->heap && r->call.return_pr==rally->heap+4u;
+#endif
     const struct kui_native_split_start *row=kui_native_split_start(d);
     if(row) {
         uint32_t first=0x8c010000u+row->bytes;
@@ -366,12 +382,19 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
          || kui_native_airforce_pair(&r->layout,d)
 #endif
         ) && r->layout.bytes==sizeof(r->layout) &&
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+        ((r->layout.inputs==6u)==kui_native_ggx6_image(d)) &&
+#endif
         #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
         ((r->layout.inputs==13u)==kui_native_lake13_image(d)) &&
-        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u)) ||
+        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u
 #else
-        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && r->layout.inputs==12u) ||
+        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u
 #endif
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+          || r->layout.inputs==6u
+#endif
+          )) ||
          (r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 && r->layout.inputs==1u)) &&
         heap_schema(r) &&
         early_startup_schema(r) &&
@@ -614,7 +637,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     const bool layout_rules=layout_rule && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
     if(!kui_vmu_native_discover_layout_rules(image,n,load,&r->driver,&r->layout,source,
-        layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12|(unaligned?KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u):0u,
+        layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12|(unaligned?KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u)
+#if KUI_NATIVE_B1_BUILDER
+            |(b1_arena?KUI_VMU_NATIVE_LAYOUT_RULES_B2:0u)
+#endif
+            :0u,
         layout_rule)
 #if KUI_NATIVE_EARLY_SDK_DISCOVERY
        /* Only where the layout proof finds nothing, and only when asked:
@@ -654,9 +681,28 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
              * same window and K-UI's rule bits (Fire Pro Wrestling D's exits
              * need it). Never for the deferred start-up, as below. */
             const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
-            return bits &&
-                !kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call) &&
-                kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
+            if(kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
+                return false;
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+            /* Round B2: today's check again for South Park Rally (US), with
+             * its own start-up's load of the boot entry passed by. */
+            if(kui_vmu_native_exit_discover_rally(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+            /* And for Mortal Kombat Gold (US), in the same way. */
+            if(kui_vmu_native_exit_discover_mk_gold(image,n,load,&window,1u,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
+            if(!bits) return false;
+            if(kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits)) return schema(r);
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+            /* And the rules' check for Virtual-On (US), whose data pool is
+             * proved beside an earlier one. */
+            if(kui_vmu_native_exit_discover_half(image,n,load,&window,1u,bits,r->driver.image_sha256,&r->exits))
+                return schema(r);
+#endif
+            return false;
         }
     }
 #endif
@@ -942,6 +988,11 @@ static bool replay_sdk_roles(const void *image,size_t n,const struct kui_vmu_nat
        !kui_vmu_native_heap_call_is_tail(&r->heap,&r->call))return true;
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call))return false;
+#if defined(KUI_NATIVE_RALLY_LOCK) && KUI_NATIVE_RALLY_LOCK
+    /* Schema bound the whole row, an arena's; its call sites were just read
+     * again. There is no allocator call to find. */
+    if(kui_native_rally_start(&r->driver))return true;
+#endif
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u)
         return early_p2_form2_call_valid(image,n,r);

@@ -1,0 +1,38 @@
+SPDX-License-Identifier: GPL-3.0-only
+
+The two places in K-UI for Hydro Thunder (US) of
+docs/cdda-sound-memory-games-study.md, 8.5, as they were tried for
+results/hydro-us-what-if.txt: without the switch that the build puts around
+them. Against d6d839b8. Not applied to the tree.
+
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1591,6 +1591,9 @@
+                0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
+      0x8c01fefeu,0x8c01ff0au,0x8c9b4fa0u,0x0064b060u START_ROW_WHOLE(0u)},
+ #endif
++    /* what-if: Hydro Thunder (US, T-9702N V1.002) */
++    {1922582u,{0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,0x8f,0xb5,0xb4,0xc1,0xb1,0x45,0x07,0x62,0xf7,0x2a,0x58,0xef,0x33,0x7f,0xb1,0xdc},
++     UINT32_C(0x8c0a8970),UINT32_C(0x8c0a897c),UINT32_C(0x8c3f1d00),UINT32_C(0x00c0e300)START_ROW_WHOLE(0u)},
+     /* Hydro Thunder (PAL, T-9702D-50) */
+     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
+                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -1148,6 +1148,16 @@
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
++    if(!found) {
++        /* what-if: the reviewed root after a JSR whose delay slot sets R5 */
++        KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
++            uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
++            if((u16(p+s)&0xf0ffu)!=0x400bu ||
++               !uniform_r5_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
++            r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
++            r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
++        }
++    }
+ #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+     const bool computed=!found && pd109_computed(p,n,d,base+(uint32_t)api_site,&r,&rx,&tx);
+     if(computed)found=1u;

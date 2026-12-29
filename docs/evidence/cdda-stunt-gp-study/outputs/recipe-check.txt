@@ -1,0 +1,8 @@
+switch off: make's 349 command lines are the same as before the patch
+switch on: 47 commands carry the switch: the entry program 1, objects of the start-up stage 46, anything else 0
+every other difference between the two lists: 1 lines, all of the record of switches
+refused with TOY_PORT_SPLIT=0: TOY_R3_ROWS requires TOY_PORT_SPLIT=1.
+refused with TOY_MEMORY_FIT=0: TOY_STUNT_GP is reader GP's: it needs TOY_MEMORY_FIT=1, TOY_PORT_SPLIT=1 and TOY_AIRFORCE=0.
+refused with TOY_STUNT_GP=2: TOY_STUNT_GP must be 0 or 1.
+entry program alone: 56 bytes before the patch, the same with the switch off: yes
+with it on: the same 56 bytes first: yes; then zeros to +0x0F0: yes; then "KUIXRL02", version 1, bits 00000004; it ends at +0x100, where the file's header starts

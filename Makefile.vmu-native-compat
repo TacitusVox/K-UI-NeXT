@@ -239,12 +239,49 @@ native-heap-arena-host-tests:
 
 # Round B1's arena table (docs/cdda-b1-build-spec.md 2). B1_STARTUPS, if given,
 # is a file of ID<TAB>PATH lines for its six programs, in place; HOTD2_STARTUP
-# and CACHE_STARTUPS must be refused.
+# and CACHE_STARTUPS must be refused. Then the table of reader R, with Rogue
+# Spear's row (docs/cdda-rogue-spear-study.md 6.2); its programs are in
+# B1_ROGUE_SPEAR_STARTUPS, the same six and RELEASE.BIN as 1326. Then the table of
+# reader vr with the two V-Rally rows (docs/cdda-v-rally-study.md 7.2); its
+# programs are in B1_VRALLY_STARTUPS, the same six, 1314 and 1393. Then the
+# table of reader b2 (docs/cdda-b2-build.md); its programs are in B2_STARTUPS,
+# the same six, 989, 1204, 1205, 239 and 183. Then the table of reader mk
+# (docs/cdda-mk-gold-study.md): MK_GOLD_STARTUPS, the same six, 757 to 759.
+# Then the table of reader ggx (docs/cdda-unknown-sound-driver-study.md):
+# GGX_STARTUPS, the same six and 524; and of reader ggs: GGS_STARTUPS, the same
+# six and 525. Then the table of reader df (docs/cdda-deep-fighter-build.md):
+# DEEP_FIGHTER_STARTUPS, the same six and dfe, dfu, dfg and dff; and of reader
+# few (docs/cdda-fisheyes-wild-build.md): FISHEYES_STARTUPS, the same six and 454.
+# A list may leave some out.
 native-heap-b1-arena-host-tests:
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 tests/test_vmu_native_heap_b1_arena.c \
 	 src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena $(if $(B1_STARTUPS),'$(B1_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_ROGUE_SPEAR=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-rogue-spear
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-rogue-spear $(if $(B1_ROGUE_SPEAR_STARTUPS),'$(B1_ROGUE_SPEAR_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_VRALLY=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-vrally
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-vrally $(if $(B1_VRALLY_STARTUPS),'$(B1_VRALLY_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_RALLY_EUROPE=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-b2
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-b2 $(if $(B2_STARTUPS),'$(B2_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-mk-gold
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-mk-gold $(if $(MK_GOLD_STARTUPS),'$(MK_GOLD_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_GGX_ARENA=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-ggx
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-ggx $(if $(GGX_STARTUPS),'$(GGX_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_GGS_ARENA=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-ggs
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-ggs $(if $(GGS_STARTUPS),'$(GGS_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_DEEP_FIGHTER=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-df
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-df $(if $(DEEP_FIGHTER_STARTUPS),'$(DEEP_FIGHTER_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_FISHEYES=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-few
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-few $(if $(FISHEYES_STARTUPS),'$(FISHEYES_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
 
 native-lifetime-prepared-host-tests:
 	@mkdir -p $(BUILD)

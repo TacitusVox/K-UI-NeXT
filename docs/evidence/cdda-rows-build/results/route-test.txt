@@ -1,0 +1,17 @@
+tests/test_games_native_rows_route.py with the packaged file and the nine programs:
+PASS trial_rows 4f931ddd3515: nine rows, the programs of the reader's lists; it is this module; 9 programs match
+
+Deliberate mistakes in scratch copies of the routes, the lists and the recipe (13), and what the test says:
+found | a program size | AssertionError: the lists are ['list|T15003M|V1.001|J|4932582|d1f8f4f2
+found | Incoming (E)'s CRC-32 (no --programs) | AssertionError: the reviewed records: {'T22904D 50': 'M', 'T12503N': '
+found | Jet Coaster Dream 2's CRC-32 | AssertionError: the lists are ['list|T15003M|V1.001|J|4932582|d1f8f4f2
+found | Incoming (US)'s area | AssertionError: the 9 rows of trial_rows are not the nine discs
+found | a SHA-256 byte | AssertionError: the 9 rows of trial_rows are not the nine discs
+found | the file's name | AssertionError: trial_rows
+found | the file's size for the payload's | AssertionError: trial_rows is not this module
+found | the payload's CRC-32 | AssertionError: trial_rows is not this module
+found | the build label | AssertionError: trial_rows is not this module
+found | Expendable (J) sent to reader M's file | AssertionError: the 8 rows of trial_rows are not the nine discs
+found | a switch left out of the recipe | AssertionError: the recipe is not the everyday one and seven switches
+found | a list for another version | AssertionError: the lists are ['list|T15003M|V1.001|J|4932582|d1f8f4f2
+found | a record of the wrong kind | AssertionError: the reviewed records: {'T22904D 50': 'M', 'T40701D-50'

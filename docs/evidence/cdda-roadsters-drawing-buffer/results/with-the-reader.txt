@@ -1,0 +1,9 @@
+# run_fix.sh: both programs with the 37 and 38 halfwords of the finished reader e3ad7bb55cfe (the sound routine's among them), 900 million instructions
+us-with-the-reader
+  screens 599, lists sent 394, vertices 167336, frames drawn 196 (23.8 a second from the first on)
+  lists at 8cc10000 (576 bytes at most), 8cd0f320 (185024 bytes at most), 8cdc7fe0 (576 bytes at most), 8cec7300 (185024 bytes at most)
+  writes into the reader's memory: none
+eu-with-the-reader
+  screens 563, lists sent 318, vertices 60984, frames drawn 158 (20.7 a second from the first on)
+  lists at 8cc18000 (576 bytes at most), 8cd14e00 (185024 bytes at most), 8cdcbfe0 (576 bytes at most), 8cec8de0 (185024 bytes at most)
+  writes into the reader's memory: none

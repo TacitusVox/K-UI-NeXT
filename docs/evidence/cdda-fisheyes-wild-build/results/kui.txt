@@ -1,0 +1,12 @@
+K-UI f66f592f2d16, built by docs/evidence/cdda-group-e-round-1/kui_build.sh with NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+{
+  "format": 1,
+  "build": "f66f592f2d16",
+  "payload_bytes": 4121128,
+  "memory_bytes": 8140548,
+  "crc32": "734514d1"
+}
+boot.kui and runtime.kui identical
+a74dfdff0b888b69c60aa92ab70dbaf4ceaed7856eeea4ae66763135fedbcc39  kui-runtime-f66f592f2d16.kui
+4,121,192 bytes, 304 more than K-UI 38f4a2f549a3
+PASS K-UI build f66f592f2d16 contains every active line of docs/gui-lines.json

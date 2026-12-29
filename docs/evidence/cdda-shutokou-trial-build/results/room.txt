@@ -1,0 +1,33 @@
+== everyday recipe (one) against t (two), at t's label
+switches only in one: [] only in two: ['TOY_HEAP_DIRECT=1', 'TOY_TWIN_START=1']
+native-ra-aux.bin: 30720 -> 30720 bytes, the same bytes
+native-worker.bin: 54528 -> 54624 bytes, differs
+resident-legacy.bin: 15124 -> 15124 bytes, the same bytes
+resident-sci.bin: 14304 -> 14304 bytes, the same bytes
+stage.bin: 367152 -> 368380 bytes, differs
+vmu-sd-profile.bin: 4096 -> 4096 bytes, the same bytes
+worker.bin: 5316 -> 5316 bytes, the same bytes
+retail-toy-test-105.kui: 375408 -> 376636 bytes, differs
+122 objects, 4 differ in what they load:
+  entry_asm.o: 371432 -> 372660 bytes
+  native/src/loader/vmu_native_passive.o: 32241 -> 32305 bytes
+  native_passive_hooks.o: 780 -> 804 bytes
+  stage/src/loader/vmu_native_heap_probe_stage.o: 680603 -> 681809 bytes
+one: worker span 69632, free below its stack 1856; stage live end 8CED7E48, spare below 8CFE0000 1081784
+two: worker span 69632, free below its stack 1728; stage live end 8CED8308, spare below 8CFE0000 1080568
+
+== the same recipe with TOY_HEAP_DIRECT=1 alone (one) against t (two), at t's label
+switches only in one: [] only in two: ['TOY_TWIN_START=1']
+native-ra-aux.bin: 30720 -> 30720 bytes, the same bytes
+native-worker.bin: 54624 -> 54624 bytes, the same bytes
+resident-legacy.bin: 15124 -> 15124 bytes, the same bytes
+resident-sci.bin: 14304 -> 14304 bytes, the same bytes
+stage.bin: 368224 -> 368380 bytes, differs
+vmu-sd-profile.bin: 4096 -> 4096 bytes, the same bytes
+worker.bin: 5316 -> 5316 bytes, the same bytes
+retail-toy-test-105.kui: 376480 -> 376636 bytes, differs
+122 objects, 2 differ in what they load:
+  entry_asm.o: 372504 -> 372660 bytes
+  stage/src/loader/vmu_native_heap_probe_stage.o: 681657 -> 681809 bytes
+one: worker span 69632, free below its stack 1728; stage live end 8CED8268, spare below 8CFE0000 1080728
+two: worker span 69632, free below its stack 1728; stage live end 8CED8308, spare below 8CFE0000 1080568

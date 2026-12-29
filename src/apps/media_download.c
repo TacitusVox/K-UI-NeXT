@@ -1543,6 +1543,7 @@ static enum kui_media_result fetch_cover(struct kui_media_game *game,struct tran
         enum kui_media_result prior=prior_media(game,t,selector,KUI_MEDIA_COVER,0);
         if(prior!=KUI_MEDIA_MISSING) return prior;
     }
+    if(game->offline) return KUI_MEDIA_NEEDS_INTERNET;
     /* A transfer invalidates the directory cache and the decoder can use its RAM. */
     kui_games_storage_lookup_discard();
     t->session=connect(t->ctx);
@@ -1709,6 +1710,7 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     }
     if(!t->session && !reuse) {
         if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        if(game->offline) return KUI_MEDIA_NEEDS_INTERNET;
         kui_games_storage_lookup_discard();
         t->session = connect(t->ctx);
         if(!t->session) return KUI_MEDIA_ERROR;

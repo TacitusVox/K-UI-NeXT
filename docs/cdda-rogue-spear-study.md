@@ -8,6 +8,21 @@ Tags: [program] read in the disc's own programs; [code] read in this repository 
 run ([evidence](evidence/cdda-rogue-spear-study/README.md)); [console] the owner's runs; [record] an earlier
 document; [inference]; [estimate].
 
+**Second reader, 25 December 2026 (UTC).** The cause, the design, the recommendation and the odds stand. Nothing
+was found that would stop the disc at its first launch and that this page does not name.
+
+- **Checked:** every script came out the same again. Read again in the programs, with other tools: the relaunch
+  and what can call it, the transfer program, the game's start-up, the restart before each mission, every word the
+  reader changes against the carry's list, the serial route and the cache at the second start, and the sound ports.
+  The spec's places and values were compared with the source, at `d6d839b8` and on the line as it is now
+  (`691b5806`).
+- **Corrected:** one word of the program does name an address in the reader's place, for a routine that never runs
+  (3.2). The relaunch uses an exit in more cases than a missing file (4). The build's base has moved, and K-UI's
+  new switch needs B1's (6.1). Host check 4 now names the tests that count rows; without a change they fail, or
+  miss the new row. Check 2 lacked the reader that has joined the line, and check 11 was inexact (6.5).
+- **Added:** why the serial route and the cache hold at the second start (4), and why two edits are enough to keep
+  sound port 62 free (6.2).
+
 ## In short
 
 - **What is wrong.** Two things.
@@ -118,8 +133,11 @@ above its own data [program, `facts.txt` section 3]:
 - **So the top is the wrong end.** A reader there would sit under the relaunch's own disc read. The low reader
   refuses such a read and stops with page 0x100, as in [Sengoku](cdda-h2a-result.md) [code]. That would be at
   the first mission.
-- **The bottom is clear.** Nothing in the program names an address in `8C3D9500`-`8C420500`. The relaunch reads
-  about 9 MB above it. The variables end below it.
+- **The bottom is clear.** No code that runs names an address in `8C3D9500`-`8C420500`. The relaunch reads about
+  9 MB above it. The variables end below it.
+- One word of the program does lie in that range: `8C24A448` holds `8C3DB4E0`. It is the stack of a second start
+  routine, `8C24A408`. Nothing calls that routine, and its entry is one of the three exits the reader hooks
+  [program, `facts.txt`].
 - The start of the heap is one pointer, at `8C212BB0`, with one user. Pointing it at another word moves the
   heap. The program's own code then never hands out the reader's place. So no memory map from the console is
   needed, unlike the B1 games.
@@ -139,16 +157,17 @@ above its own data [program, `facts.txt` section 3]:
 | Question | Answer |
 |---|---|
 | Where does the reader start? | At the game's own hardware start-up call, `8C212A9A`. Its address word is `8C212BAC` and has one user. B1's rules accept it [host]. That call runs first and sets up the interrupt table; the reader needs the table for its serial route and takes over right after [program, code] |
-| Exits | Four, all known to K-UI's exit rule. Three are hooked, the disc check is left to the game. The relaunch uses one only when a file is missing [host, program] |
+| Exits | Four, all known to K-UI's exit rule. Three are hooked, the disc check is left to the game. The relaunch uses one only when the disc fails it: a file missing, disc errors -23 or -33, eight failed tries, or a wrong transfer program [host, program] |
 | `GINRESET` | Named only in the launcher's script. The game never names or starts it. It is not on the disc and does not matter [program] |
 | The launcher's notes to the game | One path and one track number at `8C0080F0`. Here both are empty. With a direct start the disc library shifts neither folder nor track numbers [host] |
 | The start argument | Empty in the file, so a direct start is a normal first start [host, program] |
-| The second start of the hardware, the controllers, the disc library | The game does it at each relaunch. The reader's rules for it have run on the console in other games: controllers (Speed Devils), serial route (Monaco, three times), a whole start (Boku Doraemon) [record] |
+| The second start of the hardware, the controllers, the disc library | The game does it at each relaunch. The reader's rules for it have run on the console in other games: controllers (Speed Devils), serial route (Monaco, three times), a whole start (Boku Doraemon) [record]. The game clears the serial port's interrupt level before it builds its table again, and the table lies at the same place in both starts, so the reader binds its route again [program, code] |
+| The cache during the relaunch | Nothing the carry writes is lost. It and the transfer program both work through the cache. The fresh copy is started past the cache; every carried word has left it by then, because at least 170,000 bytes more were copied after each. The start then writes the cache back before it clears it [program] |
 | The second start of the heap | It starts above the reader again, because the changed pointer travels with the copy [host] |
 | Interrupts during the relaunch | They are off while 3.2 MB are read. The same routine in the launcher was served that way on kit D [console, inference] |
 | The sound driver | The build that MagForce Racing (E) uses, which plays [console]. It is loaded again at each start, as in Spec Ops (US) [record] |
 | The music's volume | The game sets it itself: full at each start, 100 of 127 after each play [program] |
-| Sound ports | The reader's music uses ports 62 and 63. The game's looping sounds take the first free port from 43 to 62. Twenty loops at once would reach 62. Commit R4 removes that |
+| Sound ports | The reader's music uses ports 62 and 63. The game's looping sounds take the first free port from 43 to 62. Twenty loops at once would reach 62. Commit R4 removes that. A third search over the same ports uses its answer only as a port from 0 to 19 [program] |
 | The reader's sound buffer | At `D040`-`FFFF` of sound memory. The program names no address there [program] |
 | Disc calls | Play and stop, tracks 4 to 95: the main menu and some screens, and in missions the background music and radio lines [program] |
 | A disc read into sound memory (Roadsters' case) | None. The sound library refuses such a buffer [program] |
@@ -157,7 +176,7 @@ above its own data [program, `facts.txt` section 3]:
 | Timers | The game runs one, Sega's clock. The other two are free, so the reader has its spare timer [host] |
 | Serial port | Used only by Sega's crash report [program] |
 | Picture | A VGA box gets 60 Hz. Every TV cable gets 50 Hz [program]. It sits about a third low on the owner's set ([study](pal-50hz-on-tv.md)) |
-| Room in the reader | No new code in the worker. The stage grows by about the B1 table, the long map and 72 small edits: end near `8CED8920`, limit `8CF00000` [estimate from two built readers] |
+| Room in the reader | In the worker only R2's one test is new. The stage grows by about the B1 table, the long map and 72 small edits: end near `8CED8920`, limit `8CF00000` [estimate from two built readers] |
 | K-UI's own memory | It can hold a program of this size [record] |
 
 ## 5. The options
@@ -189,8 +208,11 @@ above its own data [program, `facts.txt` section 3]:
 
 ### 6.1 Base and names
 
-- **Source:** the K-UI line that holds `805766aa1783` (reader Y for Yamazaki); today its head is `8f2bfe5d`.
-  Merge current Main first, as `AGENTS.md` asks for a native reader.
+- **Source:** the K-UI line that holds `805766aa1783` (reader Y for Yamazaki). Its head was `8f2bfe5d` when this
+  page was written, and is `691b5806` now: Cleopatra Fortune's reader and route have joined it. Every place named
+  below is still there, and page code 0x5E is still free. **The line numbers on this page are those of
+  `d6d839b8`**; on `691b5806` they are 3 to 20 higher. Merge current Main first, as `AGENTS.md` asks for a native
+  reader.
 - **Reader recipe:** the everyday reader's, `docs/evidence/cdda-run-fix/recipes/standard`, plus
   `TOY_B1_ARENA=1 TOY_LONG_MAP=1 TOY_ROGUE_SPEAR=1`. `TOY_MEMORY_FIT=1` and `TOY_GAME_STACK=1` are already in
   B1's `build.sh`.
@@ -200,7 +222,8 @@ above its own data [program, `facts.txt` section 3]:
   the worker through `NATIVE_FLAGS`, as `TOY_HEAP_START` does (`Makefile.vmu-native-toy-suite`, lines
   1328-1329). It writes its line into the switch record.
 - **K-UI switch:** `GUI_ROGUE_SPEAR ?= 1`, built like `GUI_B1_ARENA`, on `vmu_native_heap.o`,
-  `native_direct_start.o` and `games_retail.o`.
+  `native_direct_start.o` and `games_retail.o`. It needs `GUI_B1_ARENA=1`, because the seventh row and the route
+  are part of B1's code. It must stop the build without it, as `GUI_VIVA_STACK` does for `GUI_VIVA_START`.
 - Do these fit in one build? Yes. The long map and the B1 table exclude neither each other nor a memory-fit row
   [code]. The stage applies the fit after it has checked the program's hash and set the borrowed call, and
   the three touch no common word [code].
@@ -264,6 +287,10 @@ word moves to `8C010720`. The routine and its list take 132 of the 160 bytes. Th
 the music needed its two ports kept free in the game's own table [record]. It can be left out; I would build it
 in, because a taken port shows only as a silent stretch of music that is hard to explain later.
 
+- These two searches are the only ones that can hand out port 62. There is a third, `8C1324A8`. Its one user takes
+  the answer modulo 43, which gives ports 0 to 19, so it stays as it is [program].
+- The price: with 19 ports the twentieth looping sound at once stays silent. Today that is the twenty-first.
+
 **Recipe commit.** `docs/evidence/cdda-rogue-spear-build/` with `build.sh` and `recipes/r`. Its first 12 digits
 name the build, as for reader Y (`091554d0`).
 
@@ -279,7 +306,8 @@ name the build, as for reader Y (`091554d0`).
   3,215,524 bytes, SHA-256 as in R1.
 - `games_cdda_trials.inc`: the disc's row keeps the size 169,120, takes `RELEASE.BIN`'s CRC-32 and SHA-256, and
   names `trial_r`. Looney Tunes' row has the same form. **K-UI compares the size before the direct start and
-  the hash after it, so its choice by the launcher's size works** [code: `games_retail.c`, about 1310 and 1778].
+  the hash after it, so its choice by the launcher's size works** [code: `games_retail.c`; the size at 1314, the
+  direct start from 1789, the two hash checks at 2128 and 2136].
 - `trial_d` then serves no disc, because Yamazaki already has reader Y: remove the unused descriptor. The old
   file may stay on the card.
 - A test that ties the new row to the built file, as B1's test does. Reader Y's record named that gap.
@@ -301,13 +329,22 @@ K-UI in a folder for going back. Record the K-UI in `docs/gui-lines.json`.
 ### 6.5 Host checks
 
 1. `python3 tools/check_gui_lines.py` from the clean checkout, before the K-UI build.
-2. Switch off: the accepted readers, B1 `9b45e89e94cc` and Y `091554d03891` rebuild to their delivered bytes
-   (`check-run-fix-readers.sh`, `readers15.sh`, each recipe's `build.sh`).
+2. Switch off: the accepted readers, B1 `9b45e89e94cc`, Y `091554d03891` and Cleopatra Fortune's `2109d2a0ef78`
+   rebuild to their delivered bytes (`check-run-fix-readers.sh`, `readers15.sh`, each recipe's `build.sh`).
 3. Reader R against the same recipe with the switch off: only the stage and the worker's check differ. Both low
    readers are equal.
 4. The three rows take this program and refuse all others: another size, one changed byte, another version.
-   Extend `test_native_b1_arena.py`, `test_native_b1_arena_route.py`, `test_games_native_b1_route.py`,
-   `test_game_memory_fit.*`, `test_stage_memory_fit.py`, `test_native_direct_start.c`.
+   The tests to extend, and what stands in the way [code]:
+   - `test_games_native_b1_route.py` fails as soon as the table has a seventh row. It wants exactly six rows, all of
+     them B1's, and it compares the `if` that K1 changes word for word. Its `.c` file lists the six discs.
+   - `test_native_direct_start.c` wants two rows, and its line in the `Makefile` compiles without the new macro.
+     Without a change it passes and never sees the new row.
+   - `test_vmu_native_heap_b1_arena.c` (its line is in `Makefile.vmu-native-compat`) and `test_native_game_stack.py`
+     list the six programs, and miss the new one in the same way.
+   - `test_stage_memory_fit.py` and `test_game_memory_fit.py` want the exact table of each reader. Reader R needs an
+     option of its own there, like `--yamazaki`.
+   - `test_native_b1_arena.py` and `test_native_b1_arena_route.py` build the reader's side with a fixed list of
+     switches. Add the two new ones to it.
 5. **The linked stage's installer on the real program.** Afterwards the borrowed word holds `8C2F90A4`, and the
    lease is `8C3D9500`-`8C420500`. **The words that differ from the file must be exactly the carried ones.** This
    check finds a forgotten place.
@@ -319,7 +356,8 @@ K-UI in a folder for going back. Record the K-UI in `docs/gui-lines.json`.
 9. Routes over the 426 programs (`routes.sh`, `routes_compare.py`): only this disc changes. A missing or wrong
    file refuses the launch, and no other reader steps in (`b1_trial_route.py`, `one_trial_row.sh`).
 10. The map takes 212 slots, and 224; at 225 K-UI shows the slot message.
-11. The stage's end is below `8CF00000` (`stage_frames.py`). The worker does not grow.
+11. The stage's end is below `8CF00000` (`stage_frames.py`). The worker grows by a few bytes at most, for R2's test.
+    With the long map 1,088 bytes are free under its stack.
 12. `make test-game-vga`, `tools/check_native_test_vga.py`, `tools/stage_distribution.py --verify-gui` (there is no
     `make verify-gui`, which earlier specs name), `make test-shared-game-launch`. `boot.kui` and `runtime.kui` are
     identical. The ZIP's inventory matches.

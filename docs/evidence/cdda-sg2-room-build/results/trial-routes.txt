@@ -1,0 +1,54 @@
+rows in the table 46
+ok  HDR-0050 V1.005 J 911140 | retail-native-cdda-y.kui 091554d03891 own build | wrong files refused: everyday
+ok  T36901M V1.002 J 1360672 | retail-native-cdda-g.kui b3ece7eaa825 runs build | wrong files refused: everyday
+ok  T36809D 50 V1.000 UE 2510468 | retail-native-cdda-i.kui 3a739b73687d runs build | wrong files refused: everyday, sm
+ok  T9501N V1.000 U 1639040 | retail-native-cdda-j.kui f9f17ea86b5e runs build | wrong files refused: everyday
+ok  T-45003D50 V1.002 E 1581356 | retail-native-cdda-v.kui 639839a7adba runs build | wrong files refused: everyday
+ok  T1207N V1.001 U 9514104 | retail-native-cdda-m.kui 38a776620a43 own build | wrong files refused: everyday, oldm, m9279, rows
+ok  T-9702D-50 V1.009 E 1888290 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T40602N V1.004 U 3332420 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T30801M V1.007 J 1071264 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T-8101D-50 V1.010 E 1100316 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T45002D-05 V1.001 E 169120 | retail-native-cdda-r.kui 1a35e65b2b25 own build | wrong files refused: everyday, b1, vr, oldd
+ok  T16603M V2.001 J 558756 | retail-native-cdda-pd202.kui 2109d2a0ef78 own build | wrong files refused: everyday
+ok  T17702N V1.004 U 3564486 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T22904D 50 V1.001 E 2290668 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T15003M V1.001 J 4932582 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  6107134 V1.002 J 1089504 | retail-native-cdda-t.kui 2d1c156bc592 own build | wrong files refused: everyday, w
+none T40902M files beside 0 -> 1897440c59f4 refusal None
+none T40902M files beside 19 -> 1897440c59f4 refusal None
+none T2106M files beside 0 -> 1897440c59f4 refusal None
+none T2106M files beside 19 -> 1897440c59f4 refusal None
+none T17713D 50 files beside 0 -> 1897440c59f4 refusal None
+none T17713D 50 files beside 19 -> 1897440c59f4 refusal None
+ok  T-8110N V1.001 U 1512224 | retail-native-cdda-f.kui 0ccfad3329b7 runs build | wrong files refused: everyday
+ok  T36501M V1.002 J 3556324 | retail-native-cdda-h.kui b945d92b2d6a runs build | wrong files refused: everyday
+ok  T42401M V1.002 J 1113092 | retail-native-cdda-c.kui 03257f9f6577 runs build | wrong files refused: everyday
+ok  T9501N-50 V1.003 E 1864896 | retail-native-cdda-j.kui f9f17ea86b5e runs build | wrong files refused: everyday
+ok  6107181 V1.000 J 9513816 | retail-native-cdda-m.kui 38a776620a43 own build | wrong files refused: everyday, oldm, m9279, rows
+ok  T7005D  50 V1.001 E 9518936 | retail-native-cdda-m.kui 38a776620a43 own build | wrong files refused: everyday, oldm, m9279, rows
+ok  T-9702N V1.002 U 1922582 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T22901D 50 V1.010 E 840576 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T40201D 50 V1.001 E 1066976 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T-8102N V1.000 U 1096412 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T15110N V1.001 U 2401060 | retail-native-cdda-vr.kui 597176e37754 own build | wrong files refused: everyday, b1, r
+ok  T41201M V1.003 J 2162400 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T17702D 50 V1.004 E 3565030 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T40701D-50 V1.002 E 11448614 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T2201M V1.002 J 1194948 | retail-native-cdda-w.kui f82e93563063 own build | wrong files refused: everyday, t
+ok  T-8110D-50 V1.002 E 1514304 | retail-native-cdda-f.kui 0ccfad3329b7 runs build | wrong files refused: everyday
+ok  T36804N V1.001 U 2510340 | retail-native-cdda-i.kui 3a739b73687d runs build | wrong files refused: everyday, sm
+ok  T9502M V1.002 J 1641376 | retail-native-cdda-j.kui f9f17ea86b5e runs build | wrong files refused: everyday
+ok  T15002M V1.001 J 901280 | retail-native-cdda-l.kui c40c5bbee67a runs build | wrong files refused: everyday
+ok  T1204M V1.002 J 9514072 | retail-native-cdda-m.kui 38a776620a43 own build | wrong files refused: everyday, oldm, m9279, rows
+ok  T15108D V1.001 E 108344 | retail-native-cdda-s.kui 08d46058a9ed runs build | wrong files refused: everyday
+ok  T-9702N V1.020 U 1888290 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T22901N V1.007 U 815104 | retail-native-cdda-sm.kui 1b8a1fb3dd39 own build | wrong files refused: everyday, i
+ok  T40202N V1.001 U 1066880 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T18805M V1.002 J 1653248 | retail-native-cdda-b1.kui 9b45e89e94cc own build | wrong files refused: everyday, vr
+ok  T15105D 50 V0.002 E 2399460 | retail-native-cdda-vr.kui 597176e37754 own build | wrong files refused: everyday, b1, r
+ok  T40214D 50 V1.000 E 849824 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T17702M V1.005 J 3564678 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T12503N V1.000 U 11454022 | retail-native-cdda-rows.kui 4f931ddd3515 own build | wrong files refused: everyday, m
+ok  T41301N V1.000 U 1709892 | retail-native-cdda-w.kui f82e93563063 own build | wrong files refused: everyday, t
+rows 46

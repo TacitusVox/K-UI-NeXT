@@ -1,0 +1,10 @@
+Every part of the reader: the everyday recipe built at the label 4f931ddd3515, then rows (bytes, CRC-32)
+stage.bin             367152 1D9A4B76    368636 AF8063E1   differs
+native-worker.bin      54528 BF4D33E3     54528 BF4D33E3   same bytes
+native-ra-aux.bin      30720 217287A9     30720 217287A9   same bytes
+resident-sci.bin       14304 17B0E009     14304 17B0E009   same bytes
+resident-legacy.bin    15124 15E5C38F     15124 15E5C38F   same bytes
+vmu-sd-profile.bin      4096 229CDBB2      4096 229CDBB2   same bytes
+worker.bin              5316 D2B442A8      5316 D2B442A8   same bytes
+
+b1 and b2, two builds in empty folders: same bytes

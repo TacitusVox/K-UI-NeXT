@@ -33,6 +33,9 @@ it just hung at the loading screen indefinitely."
   - PAL: the picture goes out.
 - **PAL's menu shows a third low.** This is the 50 Hz picture on the
   owner's TV ([study](pal-50hz-on-tv.md)).
+  *Corrected 25 December 2026:* the game itself switches to 50 Hz at its
+  main menu. It is not a matter of the console alone
+  ([study](cdda-speed-devils-music-study.md)).
   - The TV 60 Hz catalog has two entries, Giga Wing and Monaco [code].
     Speed Devils E is not in it.
   - Its program was not read for this.

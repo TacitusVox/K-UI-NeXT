@@ -173,6 +173,9 @@ window. Nothing leaks outside the switch. Three low notes:
    restart), not the worker's terminal. CD music is not explicitly
    stopped first, so sound may carry on over that page (inference, by
    code). That is the spec's accepted path (section 2), not a new fault.
+   *Corrected 25 December 2026:* this does not hold on the CD music reader.
+   There a game that quits by itself restarts at once, with no page
+   ([study](cdda-sound-memory-games-study.md)).
 
 ## Console result and acceptance (15 December 2026)
 

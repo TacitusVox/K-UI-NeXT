@@ -1,0 +1,12 @@
+K-UI's launch check today for the three discs, CD music On, everyday CD music reader 1897440c59f4 (tree d6d839b8).
+Made with ../cdda-b1-build/routes.sh (games 1218, 1219, 1220); "record" is the SHA-256 of the launch record it builds.
+
+1218-T17702D-50-SPEED-DEVILS   first launch READY, repeat launch READY, layout rule D2, names 3565030 of 3565030 bytes
+                               record 48c3faa339d5858bcef3058ea2855c6fb57b8faf14e28577bd814c4125944e9f
+1219-T17702M-SPEED-DEVILS      first launch READY, repeat launch READY, layout rule D2, names 3564678 of 3564678 bytes
+                               record 8bb6b98d757eed4de01bc352b84c2feb2e1629d4e437ac39a79723b8536a8aaa
+1220-T17702N-SPEED-DEVILS      first launch READY, repeat launch READY, layout rule D2, names 3564486 of 3564486 bytes
+                               record 6aa9a42496c76857a7f72f878708ab3a5431ddb670188989e96bda88783cb1ed
+
+Each record names the whole program, so the reader's start-up part keeps the full size. A memory row needs that in order to
+be applied. K-UI refuses nothing here, and it cannot see the shortage: it checks the pool's size, not what the game asks for.

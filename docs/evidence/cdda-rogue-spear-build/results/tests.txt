@@ -1,0 +1,30 @@
+python3 tests/test_native_rogue_spear.py --build BUILD
+PASS the recipe: 91 objects with the switch, all of the stage, the worker and its read-ahead part; every other line, both low readers among them, unchanged
+PASS the recipe refuses another value, and a reader without the B1 table, the long map or the memory rows
+PASS the stage gives the borrowed call its own target back in an arena launch, or stops on 5E; without the switch, or in another launch, it writes nothing
+PASS the worker checks the literal in every launch as before, but not in an arena launch of this reader
+PASS the memory row: 72 halfwords, the assembled routine with its list and spare word (132 of 160 bytes, 66 of its 66 halfwords new), its call, the word the heap starts from and the two port counts; the list names them all
+PASS the linked stage has the program's place; the resident parts have none of it
+
+python3 tests/test_stage_memory_fit.py --build BUILD --rogue-spear
+PASS memory-fit catalog linked: 4 entries, 77 edits, both line texts, handoff order, identify loads, stage end 8CED8948, Rogue Spear's row
+
+make test-native-direct-start
+Direct start table: 201 checks passed; each of the 2 rows is found for its product, version, area, boot file name and size only, never for the other's disc; the launcher and target checks take exactly the row's own CRC, size and hash
+Direct start table: 581 checks passed; each of the 3 rows is found for its product, version, area, boot file name and size only, never for the other's disc; the launcher and target checks take exactly the row's own CRC, size and hash
+
+python3 tests/test_games_native_b1_route.py --module B1 --module-r R PROGRAMS (the six and RELEASE.BIN)
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 2: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 3: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 4: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 5: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 6: refused without the route (no pool found); with it ready, arena 8C2F9000, and replayed on the next launch
+program 7: refused without the route (no pool found); with it ready, arena 8C3D9500, and replayed on the next launch
+B1 route: 693 checks passed
+PASS trial_b1 9b45e89e94cc; it is this module
+PASS trial_r 1a35e65b2b25; it is this module
+PASS six rows, the arena table's programs; 7 programs match
+PASS round B1's route in K-UI

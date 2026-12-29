@@ -1,0 +1,45 @@
+FFD80000: full game 8C08AD9E, sample 8C07A9FE, the same code
+FFD80000: full game 8C08ADFA, sample 8C07AA5A, the same code
+FFD80000: full game 8C0CB9F8, sample 8C0B6A50, 4 of 25 instructions differ
+FFD80000: full game 8C0CBA90, sample 8C0B6AE8, the same code
+FFD80000: full game 8C0CBB9C, sample 8C0B6BF4, the same code
+FFD80000: full game 8C0CBBFC, sample 8C0B6C54, the same code
+FFD80004: full game 8C08AD9A, sample 8C07A9FA, the same code
+FFD80004: full game 8C08ADF6, sample 8C07AA56, the same code
+FFD80004: full game 8C0CB9FE, sample 8C0B6A56, 4 of 25 instructions differ
+FFD80004: full game 8C0CBA84, sample 8C0B6ADC, the same code
+FFD80004: full game 8C0CBAFE, sample 8C0B6B56, the same code
+FFD80004: full game 8C0CBB54, sample 8C0B6BAC, 4 of 25 instructions differ
+FFD80004: full game 8C0CBB78, sample 8C0B6BD0, the same code
+FFD80004: full game 8C0CBBA2, sample 8C0B6BFA, the same code
+FFD80004: full game 8C0CBBAC, sample 8C0B6C04, the same code
+FFD80004: full game 8C0CBBB8, sample 8C0B6C10, the same code
+FFD80004: full game 8C0CBC22, sample 8C0B6C7A, the same code
+FFD80004: full game 8C0CBC8C, sample 8C0B6CE4, the same code
+FFD80004: full game 8C0CBCA6, sample 8C0B6CFE, the same code
+FFD80008: full game 8C08ADBA, sample 8C07AA1A, the same code
+FFD80008: full game 8C08AE12, sample 8C07AA72, the same code
+FFD80008: full game 8C0CBA0C, sample 8C0B6A64, 2 of 25 instructions differ
+FFD8000C: full game 8C08ADB6, sample 8C07AA16, the same code
+FFD8000C: full game 8C08B060, sample 8C07ACC0, the same code
+FFD8000C: full game 8C0CBA1E, sample 8C0B6A76, the same code
+FFD8000C: full game 8C0D4F9A, sample 8C0BF7DA, the same code
+FFD8000C: full game 8C0E49F2, sample 8C0CF8F2, the same code
+FFD8000C: full game 8C0E4E2A, sample 8C0CFD2A, the same code
+FFD8000C: full game 8C0E5324, sample 8C0D0224, the same code
+FFD8000C: full game 8C0E5562, sample 8C0D0462, the same code
+FFD80010: full game 8C08ADA6, sample 8C07AA06, the same code
+FFD80010: full game 8C08AE08, sample 8C07AA68, the same code
+FFD80010: full game 8C0CBA06, sample 8C0B6A5E, 4 of 25 instructions differ
+FFD80014: full game 8C0CBAD0, sample 8C0B6B28, the same code
+FFD80018: full game 8C0CBAD4, sample 8C0B6B2C, the same code
+FFD8001C: full game 8C0CBA9C, sample 8C0B6AF4, the same code
+FFD8001C: full game 8C0CBB5C, sample 8C0B6BB4, 1 of 25 instructions differ
+FFD80020: full game 8C0CBCB0, sample 8C0B6D08, the same code
+FFD80024: full game 8C0CBCB6, sample 8C0B6D0E, the same code
+FFD80024: full game 8C0CBCC0, sample 8C0B6D18, the same code
+FFD80028: full game 8C0CBB80, sample 8C0B6BD8, the same code
+FFD80028: full game 8C0CBBC0, sample 8C0B6C18, the same code
+FFD80028: full game 8C0CBC2C, sample 8C0B6C84, the same code
+FFD80028: full game 8C0CBC96, sample 8C0B6CEE, the same code
+full game: 44 uses, sample: 44; in the full game alone: none

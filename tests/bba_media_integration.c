@@ -2267,6 +2267,7 @@ int main(int argc,char **argv) {
     }
     if(discs) {
         media_scan_report_card();
+        media_scan_marks_card();
         multidisc_media();
         assert(!fclose(card));
         return 0;

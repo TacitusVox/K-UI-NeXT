@@ -56,6 +56,7 @@ before = r'''
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #define KUI_SD_RUNTIME 1
 #define KUI_UPDATE_ENGINE_CURRENT 3
 #define KUI_IO_WORKER_STACK_BYTES (96u*1024u)
@@ -117,6 +118,9 @@ void vid_flip(int target) {assert(target==-1);}
 void kui_system_settings_default(struct preferences *p) {*p=(struct preferences){true,true,3,false};}
 void kui_music_init(void (*log)(const char *,...)) {assert(log==kui_log);event(3);}
 void kui_disc_identity_init(int *p) {*p=1;}
+void kui_music_first_song(uint32_t seed) {assert(seed);}
+time_t rtc_boot_time(void) {return 1766700000;}
+uint64_t timer_us_gettime64(void) {return 10000;}
 void kui_disc_identity_park(int *p) {assert(*p==1);}
 unsigned controller_buttons(void) {return 0;}
 void kui_settings_default(struct kui_settings *p) {p->marker=2;}

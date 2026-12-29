@@ -1,0 +1,11 @@
+# K-UI's launch check on the real programs, first and second launch, K-UI bb1e4616e537
+# (Reel Fishing Wild, Virtual-On, Roadsters and Fire Pro Wrestling D: every answer and stored file equal those of K-UI 34d0631a92ed)
+mk 1205-T-8116N-SOUTH-PARK-RALLY: READY, again READY (full check again, nothing stored); record 503b003e3f6e94c1; Native reader: controller lock normalized at start-up; Native reader: layout rule D20
+mk 758-T-9701N-MORTAL-KOMBAT-GOLD: READY, again READY (full check again, nothing stored); record 4f0d63fad96e83f3; Native reader: layout rule D15
+mk 759-T-9701N-MORTAL-KOMBAT-GOLD: READY, again READY (full check again, nothing stored); record 5c49c8898b1b938d; Native reader: layout rule D15
+b2 183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM: READY, again READY (stored record replayed); record 3e7a24b0726dd036; Native reader: exit rule family 18; Native reader: layout rule D1
+b2 239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM: READY, again READY (stored record replayed); record 1a24fc2898eb1558; Native reader: exit rule family 18; Native reader: layout rule D1
+b2 989-T44303N-REELFISHINGWILD: READY, again READY (full check again, nothing stored); record 514c1b5be3453222; Native reader: layout rule D14
+rd 1018-T22901D-50-ROADSTERS: READY, again READY (stored record replayed); record 8aed6e060393f5ed; Native reader: data-word proof; Native reader: second heap start, DIRECT32
+rd 1019-T22901N-ROADSTERS-RC7: READY, again READY (stored record replayed); record 4a8c7aa6b8f1323d; Native reader: data-word proof; Native reader: second heap start, DIRECT32
+fp 449-T18805M-FIRE-PROWRESTLING-D: READY, again READY (stored record replayed); record a448538fe3a09732; Native reader: exit rule family 13; Native reader: layout rule D1

@@ -3,12 +3,14 @@
 # CD music study of cause 2 (4 Wheel Thunder): every host run behind the page. TREE is a checkout with its toolchain (.deps);
 # it is only read. WORK is a scratch folder outside the repository, up to about 75 MB: it holds memory images of the games between
 # the model and bind steps; bind deletes them. The answers go to WORK/out.
-# usage: B2_CORPUS=... run.sh TREE WORK [STEP...]     the steps, in this order: lines scan steps launch model bind route short
+# usage: B2_CORPUS=... run.sh TREE WORK [STEP...]     the steps, in this order: lines scan steps launch model cable bind route short
+# BUILT=TREE2, a tree that holds the page's three commits, takes the place of the trials: steps lines launch model bind route (host check 2)
 set -e
-T=$(readlink -f "$1");mkdir -p "$2/out";W=$(readlink -f "$2");shift 2;[ $# -gt 0 ] || set -- lines scan steps launch model bind route short
+T=$(readlink -f "$1");mkdir -p "$2/out";W=$(readlink -f "$2");shift 2;[ $# -gt 0 ] || set -- lines scan steps launch model cable bind route short
 E=$(cd "$(dirname "$0")" && pwd);D=$T/docs/evidence;G=${B2_CORPUS:?}/games;export PYTHONDONTWRITEBYTECODE=1 TMPDIR=$W/tmp;mkdir -p "$TMPDIR"
 PAL=$G/007-T-9706D-50-4WHEELTHUNDER;USA=$G/008-T-9708N-4WHEELTHUNDER;READER=$D/cdda-run-fix/retail-native-cdda-1897440c59f4.kui
 SRC="vmu_native_program vmu_native_cache_seed vmu_native_discovery vmu_native_layout vmu_native_heap vmu_native_exit vmu_native_patch native_sdk_sci_family vmu_native_discovery_pd109 vmu_native_discovery_pd107 hash data native_scan_index"
+[ ! -f "$T/src/core/vmu_native_discovery_pd202.c" ] || SRC="$SRC vmu_native_discovery_pd202"   # in the source since 25 December 2026
 sw() { grep -E " -c src/core/$2\.c " "$1" | head -1 | tr ' ' '\n' | grep -E '^-DKUI_' | grep -v KUI_BUILD_ID | tr '\n' ' '; }
 rsw() { grep -B1 -E " -c src/core/$1\.c " "$W/reader.log" | tail -2 | tr ' ' '\n' | grep -E '^-DKUI_' | grep -v -e KUI_BUILD_ID -e '/' | tr '\n' ' '; }
 objects() { mkdir -p "$3";for s in $SRC;do cc -std=c11 -O1 -w $(sw "$1" $s) -I "$2/include" -c "$2/src/core/$s.c" -o "$3/$s.o";done; }
@@ -19,12 +21,13 @@ cut_() {   # the two programs without their last 32,768 bytes, through pipes: no
   for i in "007 $PAL" "008 $USA";do set_=${i%% *};mkfifo "$d/$set_";(head -c -32768 "${i#* }/4WT.BIN" > "$d/$set_" 2>/dev/null) & printf '%s-cut\t%s\n' "$set_" "$d/$set_" >> "$d/list";done
   "$@" < "$d/list" || true;rm -rf "${d:?}"; }
 
+kui_lines() { ( cd "$1";source .deps/kos/environ.sh >/dev/null 2>&1;nice make -n -B -f Makefile.dc BUILD_ID=000000000000 build/dc/src/apps/games_retail.o $(for s in $SRC vmu_native_resolution_cache native_direct_start;do echo build/dc/src/core/$s.o;done) ) 2>/dev/null; }
 lines() {  # the compile lines of today's K-UI and of the everyday CD music reader, and the two trial trees
-  cd "$T"
-  ( source .deps/kos/environ.sh >/dev/null 2>&1;nice make -n -B -f Makefile.dc BUILD_ID=000000000000 build/dc/src/apps/games_retail.o $(for s in $SRC vmu_native_resolution_cache native_direct_start;do echo build/dc/src/core/$s.o;done) ) > "$W/kui.log" 2>/dev/null
-  sed 's/ -DKUI_NATIVE_VPOINT=1/& -DKUI_NATIVE_POOL_BUFFERS=1/' "$W/kui.log" > "$W/trial.log"
+  cd "$T";kui_lines "$T" > "$W/kui.log"
+  if [ -n "$BUILT" ];then kui_lines "$BUILT" > "$W/trial.log";else sed 's/ -DKUI_NATIVE_VPOINT=1/& -DKUI_NATIVE_POOL_BUFFERS=1/' "$W/kui.log" > "$W/trial.log";fi
   ( export PATH=$T/.deps/sh-elf/bin:$PATH;nice make -n -B -f Makefile.vmu-native-toy-suite-sci3-test $(cat docs/evidence/cdda-edc-study-2026-12-05/switches.txt) TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 TOY_TMU2_RESET=1 $(cat docs/evidence/cdda-run-fix/recipes/standard) BUILD_ID=1897440c59f4 BUILD="$W/reader" KUI_SCI3=1 KUI_CDDA_RUN=1 "$W/reader/retail-toy-test-105.kui" ) > "$W/reader.log" 2>/dev/null
   rm -rf "${W:?}/rows" "${W:?}/short";mkdir -p "$W/rows" "$W/short/build"
+  if [ -n "$BUILT" ];then for d in src include tests;do cp -rs "$(readlink -f "$BUILT")/$d" "$W/rows/$d";done;return;fi
   for d in src include tests;do cp -rs "$T/$d" "$W/rows/$d";cp -rs "$T/$d" "$W/short/$d";done
   for x in "$T"/* "$T"/.deps;do n=$(basename "$x");[ -e "$W/short/$n" ] || ln -s "$x" "$W/short/$n";done
   python3 "$E/trial_rows.py" "$T" "$W/rows";python3 "$E/trial_short.py" "$T" "$W/short"
@@ -72,7 +75,7 @@ run_model() { # NAME e|u SEED STEPS BREAK [VAR=value...]
   local seed=$3 max=$4 at=$5;shift 5
   env EMU_HW=a05f8000=17fd11db,a05f8004=00000011,a05f689c=0000000b,a0710000=00000000,a0710004=00000000 EMU_SEED=$seed EMU_LEASE=$L EMU_ALLOCLOG=$A "$@" \
     nice "$W/model/emu" "$g/IP.BIN" "$g/4WT.BIN" $max $at 0 > "$W/model/out" 2> "$W/model/err" || true
-  python3 -I "$E/model_lines.py" "$n" "$W/model/err" "$W/model/out" >> "$W/out/model.txt"; }
+  python3 -I "$E/model_lines.py" "$n" "$W/model/err" "$W/model/out" >> "$W/out/${OUT:-model.txt}"; }
 model() {  # the games' own start-up code with the reader's memory taken, up to the controller set-up and on into the disc library's wait
   mkdir -p "$W/model";cd "$W/model";: > "$W/out/model.txt"
   python3 -I "$D/cdda-early-sdk-pd107-round-3-step0/make_emu_r3s.py" "$D/cdda-early-sdk-pd107-round-3-spec/make_emu_r3.py" "$D/cdda-early-sdk-pd107-penpen-memory-2026-12-13/make_emu_pd107.py" "$D/cdda-early-sdk-cart-sound-buffer-2026-12-13/make_emu_sound.py" "$D/cdda-f1-study-2026-12-11/emu.c" emu.c
@@ -96,6 +99,12 @@ model() {  # the games' own start-up code with the reader's memory taken, up to 
   run_model "option B, US, 229,376 bytes back" u 0 130000000 8c01b19c EMU_CUT=32768 EMU_POKE=${U}8cfff940 EMU_LEASE=$q,c328e0,47000
   run_model "PAL, memory kept at the controller call's return" e 0 130000000 8c01b1b8 EMU_CUT=32768 EMU_DUMP="$W/model/e.ram"
   run_model "US, memory kept at the controller call's return" u 0 130000000 8c01b1a0 EMU_CUT=32768 EMU_DUMP="$W/model/u.ram"
+}
+cable() {  # second reader: the game's own question about the video cable, with each of the library's three answers; needs the model step's emu
+  : > "$W/out/cable.txt"
+  for x in 0 1 2;do
+    OUT=cable.txt run_model "PAL, video answer $x" e 0 130000000 8c01b1b4 EMU_CUT=32768 EMU_SKIP=8c0b92f6=$x
+    OUT=cable.txt run_model "US, video answer $x" u 0 130000000 8c01b19c EMU_CUT=32768 EMU_SKIP=8c0b9236=$x;done
 }
 bind() {   # the reader's own live check of the controller set-up, on that memory
   cd "$T";cc -std=c11 -O1 -w $(rsw vmu_native_resolution_cache) -I include -I src/core "$E/bind.c" $(list "$W/launch/r") -o "$W/launch/bind"

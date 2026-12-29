@@ -34,6 +34,9 @@ Tags: [code] K-UI source; [program] the game's own code, read on the host;
 - **Next step.** First a check with no launch: the console's Advanced CRC
   scan of the J's folder (section 6). Then, only if that scan is clean, one
   launch of the J on M with a report save at the frozen logo.
+  *Corrected 25 December 2026:* the card scan is no longer the first step.
+  The first step is the build of a new reader file, which says where the
+  game stands when it freezes ([study](cdda-nine-mb-programs-study.md)).
 
 ## 1. What the console shows
 
@@ -91,6 +94,8 @@ Tags: [code] K-UI source; [program] the game's own code, read on the host;
 - **Mode 2 `8C860200`, first frame** [program]. It runs the sound set-up
   `8C85D782`, which stops eight ADX handles. It then picks sub-screen 7 if
   byte 12 of `8C5F19E0` is 1, else sub-screen 2, the logo.
+  *Corrected 25 December 2026:* the eight handles belong to the sound
+  library, not to the logo's tune ([study](cdda-nine-mb-programs-study.md)).
 - **Sub-screen table** [program]: 2 → logo (J `8C861A20`, trial
   `8C861940`); 3 → J `8C861D76`, trial `8C861D72`; 5; 7 → J `8C862254`,
   trial `8C862274`; other → J `8C861E60`, trial `8C861E80`.
@@ -104,6 +109,9 @@ Tags: [code] K-UI source; [program] the game's own code, read on the host;
 - **The logo, state 1** [program]. It calls the overlay at `8C020000` every
   frame. Start leaves through `8C85E040`, `8C8C773A`, `8C862E28` and
   `8C8C65F8`.
+  *Corrected 25 December 2026:* that branch needs A+B+X+Y with Start. It is
+  the reset, not a skip of the logo
+  ([study](cdda-nine-mb-programs-study.md)).
 - **The logo, state 2** [program]. Ninja teardown (`8C8D0A10`,
   `8C8D0ABC`), then sub-screen 3: the first screen after the logo.
 - **The jingle** [inference]. Sound command 0x100 starts `CAPCOM.ADX`
@@ -124,11 +132,16 @@ Tags: [code] K-UI source; [program] the game's own code, read on the host;
 
 - All these files are in the last track (J: LBA 463615 to 549150) [count].
 - Which files sub-screen 3 loads was not read [not established].
+  *Corrected 25 December 2026:* they are read now: `SYU_01.DAT` to
+  `SYU_07.DAT` and one sound bank ([study](cdda-nine-mb-programs-study.md)).
 
 ### 2.4 Waits that can hang with no page
 
 - **The drive-ready wait `8C806AB0`** [program]. It has no time limit. It
   repeats while the drive status (gdFs +84, GD function 4) is 0 (busy):
+  *Corrected 25 December 2026:* this is not the only one. There are five
+  kinds of wait without a limit on this way
+  ([study](cdda-nine-mb-programs-study.md)).
   1. request the drive state (+88: a GD request, then exec);
   2. spin while the status handle's state is 4. The spin only reads the
      handle's state field (`8C8C57A4` reads +80). That field changes only
@@ -239,6 +252,9 @@ Not established. The page holds no LBA, and sub-screen 3's file list was
 not read. Reading it would name the candidate files and their LBAs; that
 step was not taken (section 7).
 
+*Corrected 25 December 2026:* the file list is read now: `SYU_01.DAT` to
+`SYU_07.DAT` and one sound bank ([study](cdda-nine-mb-programs-study.md)).
+
 ## 4. One cause for every route?
 
 ### 4.1 Each route
@@ -283,6 +299,9 @@ ranked causes of the slow run. For the stop:
      Bad user data with good headers reaches the game unseen. A bad overlay
      or screen file would then crash or hang the game with no page
      [inference].
+     *Corrected 25 December 2026:* M's read-ahead does check it, on some
+     sectors. Also, a processor error restarts the console here. It does not
+     freeze it ([study](cdda-nine-mb-programs-study.md)).
    - It fits the J on both routes only with a second cause for the
      Standard page, unless the damage also breaks a header there
      [inference].
@@ -393,6 +412,9 @@ cheapest to test, and it needs no launch.
     follow.
   - **No report can be saved**: the reader's own heartbeat is stopped too,
     which points to a crash rather than a wait [inference].
+    *Corrected 25 December 2026:* a processor error restarts the console
+    here, so a freeze with no report does not point to one
+    ([study](cdda-nine-mb-programs-study.md)).
 - **Controls**: none. Nothing is built or changed, and no other game is
   affected.
 - **Not proposed**: a second Standard launch of the J. It would show

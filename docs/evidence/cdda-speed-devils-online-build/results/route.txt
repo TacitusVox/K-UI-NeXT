@@ -1,0 +1,12 @@
+SDO-LAUNCHER 506932 bytes: before READY, after READY (1 proof) then READY (0) record ee39da9a243fc78b stored 1 | Native reader: allocator syMalloc 2.01
+   every field as before
+SDO-GAME 1523980 bytes: before UNSUPPORTED, after READY (1 proof) then READY (1) record 1cbe6c1a3e0cbfe3 stored 0 | Native reader: exit rule family 19; Native reader: layout rule D19; Native reader: allocator syMalloc 2.01
+   changed
+LT-GAME 2217196 bytes: before READY, after READY (1 proof) then READY (1) record 9ab18b18b0cb7c44 stored 0 | Native reader: exit rule family 19; Native reader: layout rule D13; Native reader: allocator syMalloc 2.01
+   every field as before
+629 841440 bytes: before READY, after READY (1 proof) then READY (0) record bbe5c340283f4088 stored 1 | Native reader: exit rule family 19; Native reader: allocator syMalloc 2.01
+   every field as before
+859 1758340 bytes: before READY, after READY (1 proof) then READY (0) record 963c91723347f309 stored 1 | 
+   every field as before
+1220 3564486 bytes: before READY, after READY (1 proof) then READY (0) record 6aa9a42496c76857 stored 1 | Native reader: layout rule D2
+   every field as before

@@ -75,6 +75,7 @@ static struct {
     char saved_url[64],validator_master[KUI_GAMES_FILE_CAP],etag[24];
     unsigned conditional, bodies;
     enum kui_artwork_mode artwork_mode;
+    bool no_connection;
     FIL *clip_handle;
 #if KUI_MONACO_TEST
     size_t pdf_size,block_size;
@@ -739,7 +740,8 @@ static void page_event(void *ctx,enum kui_media_phase phase,uint32_t done,uint32
     } else if(phase==KUI_MEDIA_MANUAL_PDF) ++test.pdf_messages;
 }
 static enum kui_media_result fetch(enum kui_media_kind kind) {
-    struct kui_media_game selected={.entry=&game,.manual_batch=&test.book,.artwork_mode=test.artwork_mode,.provider_responded=true};
+    struct kui_media_game selected={.entry=&game,.manual_batch=&test.book,.artwork_mode=test.artwork_mode,.provider_responded=true,
+        .offline=test.no_connection};
     enum kui_media_result r=kui_media_fetch_internet(&selected,kind,connect_for_test,NULL,cancel,page_event,NULL);
     test.failed_page=selected.failed_page;
     test.used_us=selected.us_manual;
@@ -1202,6 +1204,18 @@ int main(void) {
     grouped_previews();
     screenshot_preview();
     char path[KUI_GAMES_FILE_CAP];
+    /* A caller without a connection: the card is checked, nothing is asked
+     * for, and a file that is there or has no source ends as with one. */
+    for(enum kui_media_kind k=KUI_MEDIA_COVER;k<=KUI_MEDIA_PREVIEW;++k) {
+        reset();test.no_connection=true;
+        assert(fetch(k)==KUI_MEDIA_NEEDS_INTERNET && !test.connects && !test.gets && !test.saved && test.identities==1);
+        assert(!test.provider_responded && !test.last_reason);
+        test.no_release=true;test.has_url=false;assert(fetch(k)==KUI_MEDIA_UNIDENTIFIED && !test.connects);
+        bool manual=k==KUI_MEDIA_MANUAL;
+        reset();assert(fetch(k)==(manual?KUI_MEDIA_ORIGINAL:KUI_MEDIA_INSTALLED) && test.connects==1);
+        test.no_connection=true;
+        assert(fetch(k)==(manual?KUI_MEDIA_ORIGINAL_EXISTING:KUI_MEDIA_EXISTING) && test.connects==1);
+    }
     reset();assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_INSTALLED && test.commits==1);
     assert(kui_media_file_path(&game,KUI_MEDIA_COVER,path) && !strcmp(path,test.dest));
     assert(test.saved_length==79120 && !memcmp(test.saved_file,"KCT1",4));

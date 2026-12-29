@@ -2,15 +2,38 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 4 (commit 6): K-UI's route to the B1 reader.
 
-usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [PROGRAMS]
+usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [--module-fp retail-native-cdda-fp.kui]
+                                      [--module-r retail-native-cdda-r.kui]
+                                      [--module-vr retail-native-cdda-vr.kui] [--module-b2 retail-native-cdda-b2.kui]
+                                      [--module-mk retail-native-cdda-mk.kui] [--module-mke retail-native-cdda-mke.kui]
+                                      [--module-spe retail-native-cdda-spe.kui] [--module-df retail-native-cdda-df.kui]
+                                      [--module-few retail-native-cdda-few.kui]
+                                      [--module-ggx retail-native-cdda-ggx.kui]
+                                      [--module-ggs retail-native-cdda-ggs.kui] [PROGRAMS]
   PROGRAMS: lines of ID<TAB>PATH, the owner's files, read in place and never committed
 
-- the six trial rows are exactly the B1 arena table's programs (size and SHA-256, src/core/vmu_native_heap.c);
-  the route's flag is cleared wherever the CART and Expendable flags are, and set once, for trial_b1 alone;
-- with --module, trial_b1's build, payload size and CRC-32 are that file's;
+- the six trial rows are exactly the programs of the B1 arena table outside a further switch (size and SHA-256, src/core/vmu_native_heap.c);
+  the route's flag is cleared wherever the CART and Expendable flags are, and set for trial_b1, trial_fp, trial_r, trial_vr,
+  trial_b2, trial_mk, trial_mke, trial_spe, trial_df, trial_few, trial_ggx and trial_ggs alone;
+- Fire Pro Wrestling D is trial_fp's one row, the five others trial_b1's;
+- Rogue Spear (docs/cdda-rogue-spear-study.md 6.3): its place is the table's one row under KUI_NATIVE_ROGUE_SPEAR;
+  its trial row has that program's checksums and its launcher's size, as K-UI's direct start row has both;
+- the two V-Rally discs (docs/cdda-v-rally-study.md 7.3): their trial rows are exactly the table's rows under
+  KUI_NATIVE_VRALLY;
+- round B2's four discs (docs/cdda-b2-build.md) and Mortal Kombat Gold's two (docs/cdda-mk-gold-study.md): the same under
+  KUI_NATIVE_B2_ARENA and KUI_NATIVE_MK_GOLD, with South Park Rally's row on trial_mk (docs/cdda-south-park-lock.md);
+- Mortal Kombat Gold's European disc: the same under KUI_NATIVE_MK_EUROPE, on trial_mke; South Park Rally's: under
+  KUI_NATIVE_RALLY_EUROPE, on trial_spe; Deep Fighter's four (docs/cdda-deep-fighter-build.md): under
+  KUI_NATIVE_DEEP_FIGHTER, on trial_df; Fisheyes Wild (docs/cdda-fisheyes-wild-build.md): under KUI_NATIVE_FISHEYES, on
+  trial_few;
+- Guilty Gear X (docs/cdda-unknown-sound-driver-study.md 5.2) and its sample disc (6): the same under KUI_NATIVE_GGX_ARENA
+  and KUI_NATIVE_GGS_ARENA;
+- with --module, trial_b1's build, payload size and CRC-32 are that file's; --module-fp, --module-r, --module-vr, --module-b2,
+  --module-mk, --module-mke, --module-spe, --module-df, --module-few, --module-ggx and --module-ggs do the same for trial_fp, trial_r, trial_vr, trial_b2, trial_mk, trial_mke, trial_spe, trial_df, trial_few, trial_ggx
+  and trial_ggs;
 - tests/test_games_native_b1_route.c with K-UI's switches: the selector, the repeat key and, with PROGRAMS, each
-  program's launch check with the route (ready with its arena, replayed on the next launch) and without it
-  (refused as before). With PROGRAMS each row's CRC-32 is checked too."""
+  program's launch check with the route (ready with its arena; replayed on the next launch, unless its record is one that is
+  never stored) and without it (refused as before). With PROGRAMS each row's CRC-32 is checked too."""
 import argparse
 import hashlib
 import re
@@ -28,6 +51,16 @@ CORE = ('vmu_native_program vmu_native_cache_seed vmu_native_resolution_cache vm
         'vmu_native_heap vmu_native_exit vmu_native_patch native_sdk_sci_family vmu_native_discovery_pd109 '
         'vmu_native_discovery_pd107 vmu_native_discovery_pd202 vmu_native_stage_placement native_scan_index hash data').split()
 FLAG = '-DKUI_NATIVE_B1_ARENA=1'
+SPEAR = '-DKUI_NATIVE_ROGUE_SPEAR=1'
+VRALLY = '-DKUI_NATIVE_VRALLY=1'
+B2 = '-DKUI_NATIVE_B2_ARENA=1'
+MK = '-DKUI_NATIVE_MK_GOLD=1'
+MKE = '-DKUI_NATIVE_MK_EUROPE=1'
+GGX = ('-DKUI_NATIVE_GGX6=3', '-DKUI_NATIVE_GGX_ARENA=1', '-DKUI_NATIVE_GGS_ARENA=1')
+LOCK = '-DKUI_NATIVE_RALLY_LOCK=1'
+SPE = '-DKUI_NATIVE_RALLY_EUROPE=1'
+DEEP = '-DKUI_NATIVE_DEEP_FIGHTER=1'
+FISH = '-DKUI_NATIVE_FISHEYES=1'
 
 
 def require(condition, message):
@@ -39,34 +72,94 @@ def sha(text):
     return bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})\b', text))
 
 
-def tables(module, programs):
+def tables(module, module_fp, module_r, module_vr, module_b2, module_mk, module_mke, module_spe, module_df, module_few, module_ggx, module_ggs, programs):
     trials = (ROOT / 'src/apps/games_cdda_trials.inc').read_text()
-    rows = {(int(m[1]), sha(m[3])): int(m[2], 16) for m in re.finditer(
-        r'\{"[^"]+","[^"]+","[A-Z]+",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_b1\}', trials)}
+    rows, rally, second, third, europe, south, deep, fish, fourth, fifth = ({(int(m[1]), sha(m[3])): int(m[2], 16) for m in re.finditer(
+        r'\{"[^"]+","[^"]+","[A-Z]+",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&' + x + r'\}', trials)}
+        for x in ('trial_(?:b1|fp)', 'trial_vr', 'trial_b2', 'trial_mk', 'trial_mke', 'trial_spe', 'trial_df', 'trial_few', 'trial_ggx', 'trial_ggs'))
     heap = (ROOT / 'src/core/vmu_native_heap.c').read_text()
     table = heap[heap.index('b1_arena_plans[]'):]
     table = table[:table.index('\n};')]
-    plans = {(int(m[1]), sha(m[2])) for m in re.finditer(r'\{(\d+)u,\s*\{((?:\s*0x[0-9a-f]{2},?)+)\s*\}', table)}
-    require(len(rows) == 6 and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
-    reader = re.search(r'trial_b1=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials)
-    require(reader and reader[1] == '0:/KUI/apps/games/retail-native-cdda-b1.kui', 'trial_b1')
-    if module:
-        data = Path(module).read_bytes()
-        crc = struct.unpack_from('<I', data, 32)[0]
-        require((data[40:52].decode(), len(data) - 64, crc) == (reader[2], int(reader[3]), int(reader[4], 16)) and
-                zlib.crc32(data[64:]) == crc, 'trial_b1 is not this module')
+    # Rows under a switch of their own are another reader's.
+    of = lambda text: {(int(m[1]), sha(m[2])) for m in re.finditer(
+        r'\{(\d+)u,\s*\{((?:\s*0x[0-9a-f]{2},?)+)\s*\}', text)}
+    spear = re.findall(r'\n#if defined\(KUI_NATIVE_ROGUE_SPEAR\) && KUI_NATIVE_ROGUE_SPEAR\n(.*?)\n#endif(?=\n)', table,
+                       flags=re.S)
+    require(len(spear) == 1 and [x[0] for x in of(spear[0])] == [3215524], 'Rogue Spear\'s place')
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_VRALLY\) && KUI_NATIVE_VRALLY\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(rally) == trials.count('&trial_vr}') == 2 and set(rally) == of(places[0]),
+            'the V-Rally rows')
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_B2_ARENA\) && KUI_NATIVE_B2_ARENA\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(second) == trials.count('&trial_b2}') == 3 and len(third) == trials.count('&trial_mk}') == 3 and
+            set(second) | {k for k in third if k[0] == 1182628} == of(places[0]), "round B2's rows")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_MK_GOLD\) && KUI_NATIVE_MK_GOLD\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and {k for k in third if k[0] != 1182628} == of(places[0]) and len(of(places[0])) == 2,
+            "Mortal Kombat Gold's rows")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_MK_EUROPE\) && KUI_NATIVE_MK_EUROPE\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(europe) == trials.count('&trial_mke}') == 1 and set(europe) == of(places[0]),
+            "Mortal Kombat Gold's European row")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_RALLY_EUROPE\) && KUI_NATIVE_RALLY_EUROPE\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(south) == trials.count('&trial_spe}') == 1 and set(south) == of(places[0]),
+            "South Park Rally's European row")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_DEEP_FIGHTER\) && KUI_NATIVE_DEEP_FIGHTER\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(deep) == trials.count('&trial_df}') == 4 and set(deep) == of(places[0]),
+            "Deep Fighter's rows")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_FISHEYES\) && KUI_NATIVE_FISHEYES\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(fish) == trials.count('&trial_few}') == 1 and set(fish) == of(places[0]),
+            "Fisheyes Wild's row")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_GGX_ARENA\) && KUI_NATIVE_GGX_ARENA\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(fourth) == trials.count('&trial_ggx}') == 1 and set(fourth) == of(places[0]),
+            "Guilty Gear X's row")
+    places = re.findall(r'\n#if defined\(KUI_NATIVE_GGS_ARENA\) && KUI_NATIVE_GGS_ARENA\n(.*?)\n#endif(?=\n)', table, flags=re.S)
+    require(len(places) == 1 and len(fifth) == trials.count('&trial_ggs}') == 1 and set(fifth) == of(places[0]),
+            "the row of Guilty Gear X's sample disc")
+    table = re.sub(r'\n#if .*?\n#endif(?=\n)', '', table, flags=re.S)
+    plans = of(table)
+    row = re.search(r'\{"T45002D-05","V1.001","E",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_r\}', trials)
+    direct = (ROOT / 'src/core/native_direct_start.c').read_text()
+    start = re.search(r'\{"T45002D-05","V1.001","E",UINT32_C\(0x61798ecf\),RS_EU_LAUNCHER_BYTES,\s*\{([^}]*)\},\s*'
+                      r'RS_EU_TARGET,RS_EU_TARGET_BYTES,\s*\{([^}]*)\}\}', direct)
+    require(row and start and trials.count('&trial_r}') == 1 and int(row[1]) == 169120 and
+            f'RS_EU_LAUNCHER_BYTES {row[1]}u' in direct and 'RS_EU_TARGET_BYTES 3215524u' in direct and
+            'RS_EU_TARGET "RELEASE.BIN"' in direct and {(3215524, sha(row[3]))} == of(spear[0]) and
+            sha(start[2]) == sha(row[3]), 'Rogue Spear\'s two rows')
+    require(len(rows) == 6 and trials.count('&trial_fp}') == 1 and (1653248, 0xba71a856) in
+            {(k[0], v) for k, v in rows.items()} and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
+    for name, file, given in (('trial_b1', 'b1', module), ('trial_fp', 'fp', module_fp), ('trial_r', 'r', module_r),
+                             ('trial_vr', 'vr', module_vr), ('trial_b2', 'b2', module_b2),
+                             ('trial_mk', 'mk', module_mk), ('trial_mke', 'mke', module_mke), ('trial_spe', 'spe', module_spe), ('trial_df', 'df', module_df), ('trial_few', 'few', module_few), ('trial_ggx', 'ggx', module_ggx),
+                             ('trial_ggs', 'ggs', module_ggs)):
+        reader = re.search(name + r'=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials)
+        require(reader and reader[1] == f'0:/KUI/apps/games/retail-native-cdda-{file}.kui', name)
+        if given:
+            data = Path(given).read_bytes()
+            crc = struct.unpack_from('<I', data, 32)[0]
+            require((data[40:52].decode(), len(data) - 64, crc) == (reader[2], int(reader[3]), int(reader[4], 16)) and
+                    zlib.crc32(data[64:]) == crc, f'{name} is not this module')
+        print(f'PASS {name} {reader[2]}' + ('; it is this module' if given else ''))
     for path in programs:
         data = Path(path).read_bytes()
-        require(rows.get((len(data), hashlib.sha256(data).digest())) == zlib.crc32(data), f'{path}: no row')
+        key = len(data), hashlib.sha256(data).digest()
+        own = {**rows, **rally, **second, **third, **europe, **south, **deep, **fish, **fourth, **fifth, (3215524, sha(row[3])): int(row[2], 16)}
+        require(own.get(key) == zlib.crc32(data), f'{path}: no row')
     retail = (ROOT / 'src/apps/games_retail.c').read_text()
     cleared = re.findall(r'native_cache_cart_route=native_cache_exp_route=false;\n#if defined\(KUI_NATIVE_B1_ARENA\) && '
                          r'KUI_NATIVE_B1_ARENA\n    native_cache_b1_route=false;\n#endif\n', retail)
     require(len(cleared) == 2 and retail.count('native_cache_exp_route=false') == 2 and
-            retail.count('native_cache_b1_route=true') == 1 and
-            'if(trial && trial->reader==&trial_b1) {\n                native_cache_b1_route=true;' in retail,
+            retail.count('native_cache_b1_route=true') == 11 and
+            'if(trial && (trial->reader==&trial_b1 || trial->reader==&trial_fp)) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_r) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_vr) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_b2) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_mk) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_mke) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_spe) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_df) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_few) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_ggx) {\n                native_cache_b1_route=true;' in retail and
+            'if(trial && trial->reader==&trial_ggs) {\n                native_cache_b1_route=true;' in retail,
             'the route flag')
-    print(f'PASS trial_b1 {reader[2]}: six rows, the arena table\'s programs'
-          + ('; it is this module' if module else '') + (f'; {len(programs)} programs match' if programs else ''))
+    print('PASS six rows, the arena table\'s programs' + (f'; {len(programs)} programs match' if programs else ''))
 
 
 def plan():
@@ -82,16 +175,40 @@ def plan():
                 r'-DKUI_(BUILD_ID|NATIVE_CDDA_MANIFEST|SMASH_LAUNCH_TIMING)=', w)]
     require(all(FLAG in found[x] for x in ('vmu_native_heap', 'vmu_native_resolution_cache', 'games_retail')),
             'a K-UI object without the switch')
+    require(all(SPEAR in found[x] for x in ('vmu_native_heap', 'games_retail')), 'a K-UI object without Rogue Spear\'s switch')
+    require(all(VRALLY in found[x] for x in ('vmu_native_heap', 'games_retail')), 'a K-UI object without the V-Rally switch')
+    require(all(B2 in found[x] for x in ('vmu_native_heap', 'vmu_native_layout', 'vmu_native_exit', 'vmu_native_patch',
+                                         'vmu_native_resolution_cache', 'games_retail')), "a K-UI object without round B2's switch")
+    require(all(MK in found[x] and MKE in found[x] for x in ('vmu_native_heap', 'vmu_native_layout', 'vmu_native_exit',
+                                         'vmu_native_resolution_cache', 'games_retail')) and
+            all(LOCK in found[x] and SPE in found[x] for x in ('vmu_native_discovery', 'vmu_native_layout',
+                                                               'vmu_native_resolution_cache', 'games_retail')) and
+            all(SPE in found[x] for x in ('vmu_native_heap', 'vmu_native_exit')), "a K-UI object without the Mortal Kombat Gold round's switches")
+    require(all(DEEP in found[x] for x in ('vmu_native_heap', 'games_retail')), "a K-UI object without Deep Fighter's switch")
+    require(all(FISH in found[x] for x in ('vmu_native_heap', 'vmu_native_layout', 'games_retail')), "a K-UI object without Fisheyes Wild's switch")
+    require(all(x in found[y] for x in GGX for y in ('vmu_native_heap', 'vmu_native_layout', 'vmu_native_resolution_cache',
+                                                     'games_retail')), "a K-UI object without Guilty Gear X's switches")
     return found
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--module')
+    p.add_argument('--module-fp')
+    p.add_argument('--module-r')
+    p.add_argument('--module-vr')
+    p.add_argument('--module-b2')
+    p.add_argument('--module-mk')
+    p.add_argument('--module-mke')
+    p.add_argument('--module-spe')
+    p.add_argument('--module-df')
+    p.add_argument('--module-few')
+    p.add_argument('--module-ggx')
+    p.add_argument('--module-ggs')
     p.add_argument('programs', nargs='?')
     a = p.parse_args()
     programs = [x.split('\t')[1] for x in Path(a.programs).read_text().splitlines() if x] if a.programs else []
-    tables(a.module, programs)
+    tables(a.module, a.module_fp, a.module_r, a.module_vr, a.module_b2, a.module_mk, a.module_mke, a.module_spe, a.module_df, a.module_few, a.module_ggx, a.module_ggs, programs)
     found = plan()
     with tempfile.TemporaryDirectory() as tmp:
         objects = []

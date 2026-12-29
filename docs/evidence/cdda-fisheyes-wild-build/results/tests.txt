@@ -1,0 +1,12 @@
+tv: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8468
+mem: PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED8468
+b1: PASS the linked stage has the B1 table and page and not the old table; the resident parts have none of it
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+toy: PASS toy test switches: 19 resolver cases; 30 shared sources keep their production text
+switches: PASS K-UI's compile lines: 19 switches of named games, each on exactly its objects, of 263 objects
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+text: PASS 29 readers: both refusals name the file, whole in one row of the log page
+stack: PASS round B1 on the host: 24 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (792 stack pointers); a fixed plan's launch still has no window
+heap, with the program: B1 arena table: 91 checks; 1 of the 7 programs given, 0 other programs refused
+layout rules, K-UI's build state: Layout rules: each of round B2's rules asks for its own program; that state's tests all passed (the other 24 states were not run)
+the parts that stay beside the game, against the same recipe without TOY_FISHEYES=1: resident-sci.bin 14,304, resident-legacy.bin 15,124, native-worker.bin 55,584 and native-ra-aux.bin 30,752 bytes, all equal

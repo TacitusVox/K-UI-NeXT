@@ -1000,7 +1000,20 @@ static bool build_catalogue(struct library *out,const char *root,const uint8_t i
      * Keep this large page off the bounded storage-worker stack. */
     struct kui_games_page *page=malloc(sizeof(*page));if(!page)return false;
     bool ok=true;
-    for(unsigned offset=0;;offset+=KUI_GAMES_ROWS) {
+    /* An automatic scan writes nothing before it publishes, so the lookup
+     * memo lasts from page to page, but the scanned folder and KUI/covers do
+     * not both fit in it. Resolve every folder first: the pass below then
+     * finds each page resolved and only reads its titles. A failure or a stop
+     * here ends the scan as the same page would below. A crowded folder, and
+     * a listing that was not kept, are left to the pass below. An explicit
+     * scan saves a breadcrumb for every page, which ends the memo, and keeps
+     * the single pass that those breadcrumbs describe. */
+    for(unsigned offset=0;ok && !scan_trace.active;offset+=KUI_GAMES_ROWS) {
+        if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel) ||
+           (page->has_more && !page->count))ok=false;
+        else if(!page->has_more || page->total>LIBRARY_ROWS || !kui_games_cache_listed(root))break;
+    }
+    for(unsigned offset=0;ok;offset+=KUI_GAMES_ROWS) {
         scan_checkpoint("before-list-page",NULL,out->count,out->count,offset,false);
         if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel) ||
            (page->has_more && !page->count)) {ok=false;break;}

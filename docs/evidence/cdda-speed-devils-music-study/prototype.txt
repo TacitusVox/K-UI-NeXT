@@ -1,0 +1,38 @@
+prototype.patch at 691b5806
+== the memory table, switch off (the rows of 5b)
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit: ok
+== the memory table, switch on
+original T17702N    V1.004: 20 edits, words 550912 and 9109504, applied and refused as specified
+original T17702D 50 V1.004: 20 edits, words 550912 and 9109504, applied and refused as specified
+original T17702M    V1.005: 20 edits, words 550912 and 9109504, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --speed-devils: ok
+== the 60 Hz table, switch off
+original T7008D  50 V1.000: 2 edits, applied and refused as specified
+original T-45006D50 V1.002: 3 edits, applied and refused as specified
+game tv60: ok
+mutant failed as required: cable check dropped
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+test_game_tv60: ok
+== the 60 Hz table, switch on
+original T7008D  50 V1.000: 2 edits, applied and refused as specified
+original T-45006D50 V1.002: 3 edits, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, applied and refused as specified
+game tv60: ok
+mutant failed as required: cable check dropped
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+mutant failed as required: Speed Devils expected value altered
+test_game_tv60 --speed-devils: ok
+== the reader's order at the hand-over, switch on
+  T17702N    V1.004, the reader keeps 3564486 of 3564486 bytes, NTSC console, television cable: 60 Hz row none, memory row used, 20 halfwords changed, CRC-32 5CC79176 -> 0537D641
+  T17702D 50 V1.004, the reader keeps 3565030 of 3565030 bytes, NTSC console, television cable: 60 Hz row used, memory row used, 21 halfwords changed, CRC-32 18EB83DA -> 82AF08F5
+  T17702M    V1.005, the reader keeps 3564678 of 3564678 bytes, NTSC console, television cable: 60 Hz row none, memory row used, 20 halfwords changed, CRC-32 6D8D7037 -> 3E5490C7
+  T17702D 50 V1.004, the reader keeps 3565030 of 3565030 bytes, PAL console: 60 Hz row not used, memory row used, 20 halfwords changed, CRC-32 18EB83DA -> 881337C4

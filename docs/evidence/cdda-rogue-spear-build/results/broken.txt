@@ -1,0 +1,73 @@
+== putback
+armed; the hand-over wrote the row of 72 halfwords
+the game goes on at 8C212A9E after 7176667 instructions; its hardware start-up ran 1 time(s)
+the borrowed word 8C212BAC holds 8C007184
+words that differ from the file: 53, in 10 places (37 of them the row's)
+  8C01069C   34 words
+  8C131F00    1 words
+  8C132390    1 words
+  8C212BAC    2 words
+  8C24A408    3 words
+  8C2CFE8C    4 words
+  8C2F29EC    1 words
+  8C2F2D6C    1 words
+  8C2F4278    3 words
+  8C2F6F50    3 words
+the carry list names 52 words; changed and not in it: 8C212BAC
+in the list and not changed: none
+written on the way, and as in the file now: none
+the heap starts from the word at 8C010720, 8C4204E0; the reader has 8C3D9500-8C420500
+the worker's own check of its 15 words: passes
+the borrowed word is among them: False
+RESULT BROKEN
+(ends with 1)
+== check
+armed; the hand-over wrote the row of 72 halfwords
+the game goes on at 8C212A9E after 7176689 instructions; its hardware start-up ran 1 time(s)
+the borrowed word 8C212BAC holds 8C2F90A4
+words that differ from the file: 52, in 10 places (37 of them the row's)
+  8C01069C   34 words
+  8C131F00    1 words
+  8C132390    1 words
+  8C212BB0    1 words
+  8C24A408    3 words
+  8C2CFE8C    4 words
+  8C2F29EC    1 words
+  8C2F2D6C    1 words
+  8C2F4278    3 words
+  8C2F6F50    3 words
+the carry list names 52 words; changed and not in it: none
+in the list and not changed: none
+written on the way, and as in the file now: 8C212BAC
+the heap starts from the word at 8C010720, 8C4204E0; the reader has 8C3D9500-8C420500
+the worker's own check of its 16 words: REFUSES; not as it wants them: AC212BAC
+the borrowed word is among them: True
+RESULT BROKEN
+(ends with 1)
+== write
+armed; the hand-over wrote the row of 72 halfwords
+the stage stops with its page 9, code 5E
+(ends with 1)
+== second
+armed; the hand-over wrote the row of 72 halfwords
+the game goes on at 8C212A9E after 7176667 instructions; its hardware start-up ran 1 time(s)
+the borrowed word 8C212BAC holds 8C007184
+words that differ from the file: 53, in 10 places (37 of them the row's)
+  8C01069C   34 words
+  8C131F00    1 words
+  8C132390    1 words
+  8C212BAC    2 words
+  8C24A408    3 words
+  8C2CFE8C    4 words
+  8C2F29EC    1 words
+  8C2F2D6C    1 words
+  8C2F4278    3 words
+  8C2F6F50    3 words
+the carry list names 52 words; changed and not in it: 8C212BAC
+in the list and not changed: none
+written on the way, and as in the file now: none
+the heap starts from the word at 8C010720, 8C4204E0; the reader has 8C3D9500-8C420500
+the worker's own check of its 15 words: passes
+the borrowed word is among them: False
+the call made again: the low reader draws its stop page (first value 11110004)
+(ends with 1)

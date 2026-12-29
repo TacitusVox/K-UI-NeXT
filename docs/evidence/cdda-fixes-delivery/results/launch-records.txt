@@ -1,0 +1,51 @@
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+games/1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN (6107181 V1.000 J): 9513816 bytes, CRC 780DCABA, SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+  memory-fit row 6107181 V1.000 J: W 8C922B40, so the pool 8C922B60+7197856
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922B60+7197856
+  NATIVE_LARGE_M, record of 9513816 bytes: digest 5e42e69a9e564ecec928a157178afe4746bf3da2648c0a9937a31608b52e66ba; replay on the unedited program: pass; pool 8C922B60+7197856, driver family 4, heap family 3, exit family 7, initializer slot 8C862DD8
+games/1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN (T1204M V1.002 J): 9514072 bytes, CRC 3235BBF6, SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+  memory-fit row T1204M V1.002 J: W 8C922C40, so the pool 8C922C60+7197600
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922C60+7197600
+  NATIVE_LARGE_M, record of 9514072 bytes: digest 82492be24b4598cc22bd754e81d8eed2de86e28829772c04f7953b2b780edad8; replay on the unedited program: pass; pool 8C922C60+7197600, driver family 4, heap family 3, exit family 7, initializer slot 8C862DB8
+games/891-T1207N-PLASMA-SWORD/1ST_READ.BIN (T1207N V1.001 U): 9514104 bytes, CRC 0B9BD71C, SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+  memory-fit row T1207N V1.001 U: W 8C922C60, so the pool 8C922C80+7197568
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EA0+8368480, B 8C922C80+7197568
+  NATIVE_LARGE_M, record of 9514104 bytes: digest c8ca9c7eb1e13f2abeae25c20fd903869a5596ef76c9d97da08b14c64ce8fc0d; replay on the unedited program: pass; pool 8C922C80+7197568, driver family 4, heap family 3, exit family 7, initializer slot 8C862D98
+games/890-T7005D-50-PLASMA-SWORD/1ST_READ.BIN (T7005D  50 V1.001 E): 9518936 bytes, CRC F28415D1, SHA-256 ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+  memory-fit row T7005D  50 V1.001 E: W 8C923F40, so the pool 8C923F60+7192736
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C805580+8366720, B 8C923F60+7192736
+  NATIVE_LARGE_M, record of 9518936 bytes: digest 884fcf07f453470c9d97f2c504bfe69cc7b1fc6ed3719a857471d22027fc5c02; replay on the unedited program: pass; pool 8C923F60+7192736, driver family 4, heap family 3, exit family 7, initializer slot 8C8636B8
+games/1252-T22904D-50-STUNT-GP/1ST_READ.BIN (T22904D 50 V1.001 E): 2290668 bytes, CRC 350C57B6, SHA-256 41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc
+module docs/evidence/cdda-nine-mb-build/retail-native-cdda-m-9279b5b7d51b.kui: build 9279b5b7d51b, payload 376916 bytes, CRC 7FFE63D9, extension bits 00000004, rule bits 000037FF
+  the copy the reader makes: 7 halfwords, CRC 84F349E3
+  proof copy: READY, 1 capture(s)
+  the record is the unedited program's but for the pool (8C245440+14396352, there 8C23EEE0+14422304) and the send buffer AC23F400
+  NATIVE_LARGE_M, record of 2290668 bytes: digest 2532c9e6a8c348077d76c15c3fb6ca087b8558cdd41128d5c29fce30d462ef35; replay on the unedited program: pass; pool 8C245440+14396352, driver family 1, heap family 1, exit family 4, initializer slot 8C03C7F4
+games/581-T40701D-50-INCOMING/1ST_READ.BIN (T40701D-50 V1.002 E): 11448614 bytes, CRC 03BAB3EF, SHA-256 b94931032736d7c280bcb15a97d0c0a825e64a5aed9f58859a86d30ba108abfe
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_TAIL, record of 11448608 bytes: digest 31da25b7798fe60f088a93eeecbc91bd11f0de7bd545df3994a8b087cc59c806; replay on the unedited program: pass; pool 8CAFB120+5263072, driver family 2, heap family 3, exit family 10, initializer slot 8C050318
+games/582-T12503N-INCOMING/1ST_READ.BIN (T12503N V1.000 U): 11454022 bytes, CRC 2BDD1F10, SHA-256 fec4d04c300664f0ab4d2e1932af126e32daa39eabc07da00d7f015ca1e0fe93
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_TAIL, record of 11454016 bytes: digest f005be521ef0c5f2b3f220b906a0db9f8e39ddc994013c0489ff461a98970c49; replay on the unedited program: pass; pool 8CAFC640+5257664, driver family 2, heap family 3, exit family 10, initializer slot 8C050414
+games/662-T2106M-L-O-L/101.BIN (T2106M V1.001 J): 5502328 bytes, CRC B71E6D11, SHA-256 2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_RULES, record of 5502328 bytes: digest 8b8612a05e905363c21a47ccd4e465a8eeeed96f4b98b79edaa4e90fdcb6dfc3; replay on the unedited program: pass; pool 8C54F580+2296448, driver family 1, heap family 1, exit family 4, initializer slot 8C010350
+8 row(s)
+rows: same as src/apps/games_native_large_rows.inc
+exit 0

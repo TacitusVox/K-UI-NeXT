@@ -4,6 +4,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -66,6 +67,14 @@ class Distribution(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected"):
             dist.checked_inventory(self.root)
 
+    def test_every_cd_music_reader_the_gui_names_is_distributed(self):
+        source = b"".join(path.read_bytes() for folder in ("src/apps", "include/kui")
+                          for path in sorted((ROOT / folder).iterdir()) if path.suffix in (".c", ".h", ".inc"))
+        named = set(re.findall(rb"0:/KUI/(apps/games/retail-native-cdda[a-z0-9-]*\.kui)", source))
+        self.assertGreaterEqual(len(named), 35)
+        files = json.loads((ROOT / dist.CONFIG).read_text())["files"]
+        self.assertEqual(set(), {name.decode() for name in named} - set(files))
+
     def test_user_data_cannot_be_staged(self):
         for name in ("apps/games/vmu-session.bin", "assets/guides/player.kdm",
                      "assets/other.kav", "assets/guides/12345678.kdm.bak"):
@@ -119,7 +128,7 @@ class Distribution(unittest.TestCase):
         manifest = json.loads((music / "manifest.json").read_text())
         tracks = manifest["tracks"]
         classic = [track for track in tracks if "ogg" in track]
-        self.assertEqual((len(classic), len(tracks)), (6, 14))
+        self.assertEqual((len(classic), len(tracks)), (6, 20))
         for track in classic:
             name = track["ogg"]["file"]
             self.write("resources/music/" + name, (music / name).read_bytes())

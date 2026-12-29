@@ -182,4 +182,4 @@ jobs:
           id=$(gh api "$endpoint/tags/$TAG" --jq 'select(.draft == false and .prerelease == true) | .id')
           test -n "$id"
           gh api --method PATCH "$endpoint/$id" -f 'name=K-UI 3.0 RC1 “Muramasa”' \
-            -F body=@docs/release-v3.0.0-notes.md --silent
+            -F body=@docs/releases/3.0.0-rc.1/notes.md --silent

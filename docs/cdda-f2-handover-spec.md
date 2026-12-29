@@ -672,6 +672,9 @@ game program and `GINSU.INI`, made with the bundle helper
    AUDIO64).
 9. **Further hand-overs** in play (a browser, a second program): a known
    limit to write down, not a blocker.
+   *Corrected 25 December 2026:* for Rogue Spear they are the blocker. It
+   restarts itself from the disc before every mission
+   ([study](cdda-rogue-spear-study.md)).
 
 A disc that passes 1 to 6 and 8 gets a row: one K-UI commit and one
 console run. Where 7 finds a restart, the row waits for the reader's

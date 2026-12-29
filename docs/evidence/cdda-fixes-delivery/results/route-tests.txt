@@ -1,0 +1,11 @@
+The builders' route tests on the merged tree 16b7f9e7, with the packed files and the fixed discs' programs
+sm (test_games_native_sm_route.py) rc 0 0 s: PASS trial_sm 1b8a1fb3dd39: six pressings, the programs of the reader's rows, each once in the table; it is this module
+rows (test_games_native_rows_route.py) rc 0 0 s: PASS trial_rows 4f931ddd3515: nine rows, the programs of the reader's lists; it is this module
+w (test_games_native_early_rows_route.py) rc 0 7 s: PASS the early rows reader's route in K-UI
+t (test_games_native_twin_route.py) rc 0 8 s: PASS reader T's route in K-UI
+b1 (test_games_native_b1_route.py) rc 0 6 s: PASS round B1's route in K-UI (no programs given)
+pd202 (test_games_native_pd202_route.py) rc 0 7 s: PASS the pd 2.02 reader's route in K-UI (no programs given)
+large (test_games_native_large_rows.py) rc 0 58 s: test_games_native_large_rows: ok with the tool's check
+arena-rs (test_native_b1_arena_route.py) rc 0 8 s: PASS round B1's arena route: 1 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+arena-vr (test_native_b1_arena_route.py) rc 0 8 s: PASS round B1's arena route: 2 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+cdda (test_games_native_cdda_route.py) rc 0 193 s: PASS CD music reader routes: 158 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged

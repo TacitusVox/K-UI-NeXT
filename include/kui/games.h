@@ -83,6 +83,9 @@ struct kui_games_detail {
     /* The inspected original native GDI is on SCI. This chooses an unsaved
      * launch default only; executable/reader admission still runs at launch. */
     bool background_default;
+    /* A disc whose CD music plays on a console (games_cdda_works.inc), on a
+     * launch that can play it: On until the user chooses otherwise. */
+    bool cdda_default;
     bool smash_native_child; /* Complete source identity admitted for explicit native-child tests. */
     enum kui_game_image_format format;
     bool cover; /* Large box art was loaded for this image. */
@@ -119,6 +122,10 @@ void kui_games_cache_clear(void);
  * discovery/filtering needed a retry, exceeded its cache bound, or a folder
  * still needs a successful resolution. Ordinary browsing stays fail-soft. */
 bool kui_games_cache_complete(const char *root);
+/* True while the whole listing of this normalized folder is kept in memory,
+ * with its folders resolved or not. A listing that was too large or could
+ * not be kept is read from the card again for every page. */
+bool kui_games_cache_listed(const char *root);
 /* Runs while the card is still mounted: after a successful listing, or after
  * an inspection whether or not the image was valid. It may read any file and
  * write under KUI/, and must leave no file or folder open. */
@@ -131,6 +138,12 @@ bool kui_games_single_gdi(const char *root, char selected[KUI_GAMES_FILE_CAP], k
 /* The one visible image selector directly inside a folder. Referenced GDI/CUE
  * payload files are excluded; ambiguous folders remain navigable. */
 bool kui_games_single_image(const char *root, char selected[KUI_GAMES_FILE_CAP], kui_cancel_fn cancel);
+/* True only if folder holds the one game whose image this is, and no folder
+ * except K-UI's own extracted / extracted-2048. Reads the mounted card. */
+bool kui_games_folder_owns(const char *folder, const char *image, kui_cancel_fn cancel);
+/* After it returned false: a read failed or was stopped, so the card did not
+ * say what the folder holds. */
+bool kui_games_folder_unread(void);
 /* Read-only storage-worker visitor while the card is already mounted. Visits
  * immediate visible directories and image selectors using the listing's
  * descriptor-payload filter. Returning false stops and closes the directory. */

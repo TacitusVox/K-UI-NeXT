@@ -1,0 +1,41 @@
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+1205-T-8116N-SOUTH-PARK-RALLY
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+receive cell 8C0DDCAC holds 8C19D6C0, send cell 8C0DDCB0 holds 8C1A9700; hardware sees AC19D6C0 and AC1A9700
+PASS both cells and the SDK's own words as the model leaves them: accepted
+PASS the receive cell 32 bytes off: refused (code 8 at 8C0DDCAC: found 8C19D6E0, expected 8C19D6C0)
+PASS the receive cell zero: refused (code 8 at 8C0DDCAC: found 00000000, expected 8C19D6C0)
+PASS the send cell 32 bytes off: refused (code 8 at 8C0DDCB0: found 8C1A96E0, expected 8C1A9700)
+PASS the send cell zero: refused (code 8 at 8C0DDCB0: found 00000000, expected 8C1A9700)
+PASS the SDK's receive address 32 bytes off: refused (code 17 at 8C0FA174: found AC19D6E0, expected AC19D6C0)
+PASS the SDK's send address 32 bytes off: refused (code 15 at 8C0FA170: found AC1A9720, expected AC1A9700)
+PASS the SDK's last receive slot off: refused (code 19 at 8C0FA250: found AC1A96C0, expected AC1A92C0)
+PASS the SDK not started yet: refused (code 13 at 8C0FA2A8: found 00000000, expected 8C0F91AC)
+758-T-9701N-MORTAL-KOMBAT-GOLD
+  built: layout rule 11, exits family 7 count 2, kind 3
+  6 checks
+receive cell 8C05D7CC holds 8C1806C4, send cell 8C05D7D0 holds 8C18C6E4; hardware sees AC1806E0 and AC18C700
+PASS both cells and the SDK's own words as the model leaves them: accepted
+PASS the receive cell 32 bytes off: refused (code 8 at 8C05D7CC: found 8C1806E4, expected 8C1806C4)
+PASS the receive cell zero: refused (code 8 at 8C05D7CC: found 00000000, expected 8C1806C4)
+PASS the send cell 32 bytes off: refused (code 8 at 8C05D7D0: found 8C18C6C4, expected 8C18C6E4)
+PASS the send cell zero: refused (code 8 at 8C05D7D0: found 00000000, expected 8C18C6E4)
+PASS the SDK's receive address 32 bytes off: refused (code 17 at 8C6043E0: found AC180700, expected AC1806E0)
+PASS the SDK's send address 32 bytes off: refused (code 15 at 8C6043DC: found AC18C720, expected AC18C700)
+PASS the SDK's last receive slot off: refused (code 19 at 8C6044BC: found AC18C6E0, expected AC18C2E0)
+PASS the SDK not started yet: refused (code 13 at 8C604514: found 00000000, expected 8C603418)
+759-T-9701N-MORTAL-KOMBAT-GOLD
+  built: layout rule 11, exits family 7 count 2, kind 3
+  6 checks
+receive cell 8C05D0AC holds 8C17E464, send cell 8C05D0B0 holds 8C18A484; hardware sees AC17E480 and AC18A4A0
+PASS both cells and the SDK's own words as the model leaves them: accepted
+PASS the receive cell 32 bytes off: refused (code 8 at 8C05D0AC: found 8C17E484, expected 8C17E464)
+PASS the receive cell zero: refused (code 8 at 8C05D0AC: found 00000000, expected 8C17E464)
+PASS the send cell 32 bytes off: refused (code 8 at 8C05D0B0: found 8C18A464, expected 8C18A484)
+PASS the send cell zero: refused (code 8 at 8C05D0B0: found 00000000, expected 8C18A484)
+PASS the SDK's receive address 32 bytes off: refused (code 17 at 8C5FB700: found AC17E4A0, expected AC17E480)
+PASS the SDK's send address 32 bytes off: refused (code 15 at 8C5FB6FC: found AC18A4C0, expected AC18A4A0)
+PASS the SDK's last receive slot off: refused (code 19 at 8C5FB7DC: found AC18A480, expected AC18A080)
+PASS the SDK not started yet: refused (code 13 at 8C5FB834: found 00000000, expected 8C5FA738)

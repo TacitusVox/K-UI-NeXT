@@ -1,0 +1,24 @@
+driver 3f6aabe1fc731f4b936b96e74ff25f36a1c6fe5235dde35bce01a15125b4bb5b 36768 version 2.02.05
+split (40, 24, 0)
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 40/24/0, bases 00801400 00802000, counts at 0x12484/8c/94: 40 24 0
+  the output's rule: proved, and no two stream ports (reason 4, detail 1)
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split (38, 24, 2)
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 38/24/2, bases 00801300 00801f00, counts at 0x12484/8c/94: 38 24 2
+  the output's rule: a pair is proved
+  its two records: 13800 13840, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+two commands, as shipped
+  after (48, 8, 8), taken within 8 timer interrupts: split 48/8/8, bases 00801800 00801c00; the output's rule: a pair is proved, records 13980 139c0
+  after (40, 24, 0), taken within 5 timer interrupts: split 40/24/0, bases 00801400 00802000; the output's rule: proved, and no two stream ports
+two commands, with the row
+  after (48, 8, 8), taken within 8 timer interrupts: split 48/8/8, bases 00801800 00801c00; the output's rule: a pair is proved, records 13980 139c0
+  after (38, 24, 2), taken within 5 timer interrupts: split 38/24/2, bases 00801300 00801f00; the output's rule: a pair is proved, records 13800 13840

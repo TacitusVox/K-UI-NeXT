@@ -1,0 +1,28 @@
+RAM maps, 26 December 2026: map build 51494846b661, one launch each. Read from the owner's photos of the GD STOP pages;
+decoded with tools/decode_native_ram_map.py. The photos are not kept here. In Virtual-On the owner played a few
+matches and tried different modes; what was played in the others was not said.
+
+Virtual-On (Japan, HDR-0040, BB79F8CE)
+  RAM 00000000 FE000000 0000007F 3C00003C
+  LOW 00000000 00000000 00000000 00000000
+  never written: 8C720000-8C8E0000 (1792 KiB), 8CC40000-8CCC0000 (512 KiB), 8CF40000-8CFC0000 (512 KiB)
+  places by the rule of the round (4 pages or more): 8C720000-8C8E0000 (14 pages), 8CC40000-8CCC0000 (4 pages), 8CF40000-8CFC0000 (4 pages)
+
+Mortal Kombat Gold (US, T-9701N; which of the two versions was not said). Stopped by itself right after the second bootstrap
+  RAM 00000000 FFFE0000 FFFFFFFF 7FFCFFEF
+  LOW 00000000 00000000 00000000 00000000
+  never written: 8C620000-8CC80000 (6528 KiB), 8CCA0000-8CE00000 (1408 KiB), 8CE40000-8CFE0000 (1664 KiB)
+  no answer: the game had hardly started, so almost all memory still reads free
+
+Reel Fishing Wild (US, T44303N, E83BBCDA)
+  RAM FFC00000 0001819F 00000000 78000000
+  LOW FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF
+  never written: 8C2C0000-8C4A0000 (1920 KiB), 8C4E0000-8C520000 (256 KiB), 8C5E0000-8C620000 (256 KiB), 8CF60000-8CFE0000 (512 KiB)
+  places by the rule of the round (4 pages or more): 8C2C0000-8C4A0000 (15 pages), 8CF60000-8CFE0000 (4 pages)
+
+South Park Rally (US, T-8116N, 0DE05EEF)
+  RAM 1F9F8C00 00000000 FFFFFFF8 7FFCFFFF
+  LOW FFFFFFFF 00000007 00000000 00000000
+  never written: 8C140000-8C180000 (256 KiB), 8C1E0000-8C2A0000 (768 KiB), 8C2E0000-8C3A0000 (768 KiB), 8C860000-8CE00000 (5760 KiB), 8CE40000-8CFE0000 (1664 KiB)
+  places by the rule of the round (4 pages or more): 8C1E0000-8C2A0000 (6 pages), 8C2E0000-8C3A0000 (6 pages), 8C860000-8CE00000 (45 pages), 8CF00000-8CFE0000 (7 pages)
+

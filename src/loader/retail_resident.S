@@ -613,6 +613,9 @@ C_SYMBOL(kui_retail_skies_read_failure):
     nop
 #endif
 
+#ifndef KUI_NATIVE_EXIT_PAGE
+#define KUI_NATIVE_EXIT_PAGE 0
+#endif
 /* Menu command 1 (return to the BIOS menu; A+B+X+Y+Start in most games)
  * shows the reader's counters, then restarts the console so the boot disc
  * starts K-UI again. Other menu functions still forward to firmware. The
@@ -719,7 +722,64 @@ C_SYMBOL(kui_retail_menu_hook):
 #else
 .Lmenu_stack: .long KUI_RETAIL_HOOK_STACK-16
 #endif
+#if KUI_NATIVE_EXIT_PAGE
+/* docs/cdda-sound-memory-games-study.md 8.4: kui_retail_menu_return restarts
+ * the console here without a word. Take the way of the hooked exits to the
+ * 0x100 page instead: PR and R8 to R14 are still the game's. */
+.Lmenu_report: .long C_SYMBOL(kui_vmu_observe_return_hook)
+#else
 .Lmenu_report: .long C_SYMBOL(kui_retail_menu_return)
+#endif
+
+#if KUI_NATIVE_TRAP_PAGE && defined(KUI_RETAIL_ASYNC)
+/* native_trap_page.inc: from the jump at AC000010, which left R0 in DBR.
+ * Every other register is the game's, and SPC and SSR are the event's. */
+    .align 2
+    .global C_SYMBOL(kui_native_trap_entry)
+    .type C_SYMBOL(kui_native_trap_entry),@function
+C_SYMBOL(kui_native_trap_entry):
+    mov.l .Ltrap_saved,r0
+    mov.l r1,@(4,r0)
+    mov.l r2,@(8,r0)
+    mov.l r3,@(12,r0)
+    mov.l r4,@(16,r0)
+    mov.l r5,@(20,r0)
+    mov.l r6,@(24,r0)
+    mov.l r7,@(28,r0)
+    mov.l r8,@(32,r0)
+    mov.l r9,@(36,r0)
+    mov.l r10,@(40,r0)
+    mov.l r11,@(44,r0)
+    mov.l r12,@(48,r0)
+    mov.l r13,@(52,r0)
+    mov.l r14,@(56,r0)
+    mov.l r15,@(60,r0)
+    stc dbr,r1
+    mov.l r1,@r0
+    add #64,r0
+    sts pr,r1
+    mov.l r1,@r0
+    stc spc,r1
+    mov.l r1,@(4,r0)
+    stc ssr,r1
+    mov.l r1,@(8,r0)
+    stc gbr,r1
+    mov.l r1,@(12,r0)
+    stc sr,r0
+    mov.l .Ltrap_mask,r1
+    or r1,r0
+    ldc r0,sr
+    mov.l .Ltrap_stack,r15
+    mov.l .Ltrap_page,r0
+    jmp @r0
+    nop
+    .align 2
+.Ltrap_saved: .long C_SYMBOL(kui_native_trap_saved)
+.Ltrap_mask: .long 0x100000f0
+.Ltrap_stack: .long KUI_RETAIL_HOOK_STACK-16
+.Ltrap_page: .long C_SYMBOL(kui_native_trap_page)
+    .size C_SYMBOL(kui_native_trap_entry),.-C_SYMBOL(kui_native_trap_entry)
+#endif
 
 #if defined(KUI_RETAIL_ASYNC) && defined(KUI_RETAIL_CE)
 /* Windows CE's background reader. CE's interrupt dispatch calls this for

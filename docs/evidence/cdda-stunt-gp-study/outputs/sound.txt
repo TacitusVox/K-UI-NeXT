@@ -1,0 +1,71 @@
+library functions with texts: 57, 8C081328..8C08407C
+8C081328 acDigiPlay                         outside 0  inside 0
+8C0813FA acDigiPlayWithLoopParameters       outside 0  inside 0
+8C081518 acDigiPlayWithParameters           outside 2 8C0605FC 8C060648 inside 0
+8C081818 acSystemRequestArmInterrupt        outside 0  inside 0
+8C08185E acSetMultiPlayMask                 outside 0  inside 0
+8C0818AC acDigiMultiPlay                    outside 0  inside 0
+8C081964 acDigiMultiStop                    outside 0  inside 0
+8C0819D6 acDigiOpen/acDigiSetSampleRate     outside 1 8C060570 inside 0
+8C081B00 acDigiSetSampleRate                outside 0  inside 0
+8C081BEC acDigiSetQSoundAngle               outside 0  inside 0
+8C081C10 acDigiSetQSoundAngle               outside 0  inside 0
+8C081C4E acDspLoadPrograms                  outside 0  inside 0
+8C081CEE acDspLoadOutputMixer               outside 0  inside 0
+8C081D6A acDspSetMixerChannel               outside 0  inside 0
+8C081DE4 acDigiClose                        outside 1 8C0608B4 inside 0
+8C081E2A acDigiSetCurrentPitch/acDigiSetPitch outside 1 8C060456 inside 0
+8C081F64 acDigiSetVolume                    outside 1 8C0604C0 inside 0
+8C081FC6 acDigiSetPan                       outside 1 8C06048A inside 0
+8C082028 acDigiRequestEvent                 outside 0  inside 0
+8C0820AC acDigiRequestEvent                 outside 0  inside 0
+8C0820C0 acDigiStop                         outside 1 8C06089E inside 0
+8C082106 acMidiOpen                         outside 0  inside 0
+8C082210 acMidiSetTonebank                  outside 0  inside 0
+8C082304 acMidiClose                        outside 0  inside 0
+8C08234A acMidiPlay                         outside 0  inside 0
+8C082414 acMidiStop                         outside 0  inside 0
+8C08245A acMidiRequestEvent                 outside 0  inside 0
+8C0824E0 acMidiPause                        outside 0  inside 0
+8C082526 acMidiResume                       outside 0  inside 0
+8C08256C acMidiSetVolume                    outside 0  inside 0
+8C082590 acMidiSetVolume                    outside 0  inside 0
+8C0825F0 acMidiReset                        outside 0  inside 0
+8C082636 acMidiSetTempo                     outside 0  inside 0
+8C08269A acMidiSendMessage/acMidiSetTempo   outside 0  inside 0
+8C082750 acCdSetVolume                      outside 2 8C05F898 8C05FB4C inside 0
+8C0827A2 acCdSetPan                         outside 2 8C05F868 8C05FB20 inside 0
+8C082962 acIntSetMessagingMode              outside 1 8C05FD5E inside 0
+8C082A36 acIntInit                          outside 1 8C05FDAC inside 0
+8C082B7A acSystemShutdown                   outside 1 8C05FD2A inside 0
+8C082BA8 acSystemGetIntArrayStartOffset     outside 0  inside 0
+8C082BDC acSystemGetIntArrayStartOffset     outside 0  inside 0
+8C082C12 acSystemGetIntArrayStartOffset     outside 0  inside 0
+8C082C86 acSystemGetIntArrayStartOffset     outside 0  inside 0
+8C082CBA acSystemGetIntArrayStartOffset     outside 0  inside 0
+8C082CEC acSystemCheckDriverRevision        outside 0  inside 1
+8C082D9C acSystemGetDriverRevision          outside 1 8C05FC26 inside 1
+8C082E26 acSystemInit                       outside 1 8C05FE30 inside 0
+8C082E90 acSystemGetFirstFreeSoundMemory    outside 0  inside 0
+8C082F00 acSystemGetCommandFlag             outside 0  inside 0
+8C082F22 acSystemResetArmInterrupt          outside 0  inside 1
+8C082F3E acSystemInstallDriver              outside 1 8C05FE7C inside 0
+8C0832CC acDigiGetCurrentReadPosition       outside 0  inside 0
+8C083BDE acDmaInstallAlternateTransferManager outside 0  inside 0
+8C083BF2 acDmaInit                          outside 0  inside 0
+8C083C14 acDmaShutdown                      outside 0  inside 0
+8C083C38 acDmaSuspend                       outside 1 8C05F698 inside 9
+8C083C7C acDmaResume                        outside 0  inside 0
+G2 DMA: each step, and the words or branches that lead to it
+  8C0D4504 writes a channel's enable and start registers (8C0D4500 leads only here) <- 8C0D3B2C 8C0D4500
+  8C0D4500 the same function, by its other entry                                    <- nothing
+  8C0D39FC the sd (MANATEE) library, a transfer: the one caller                     <- 8C0C7EAC 8C0D3B30 8C0D4CB8
+  8C0C829C the sd library, set-up: opens the channel that a transfer needs          <- 8C0B8414
+  8C0B83F4 its outer function (8C0B8418 is its own, for an error report)            <- 8C05F354 8C0B8418
+  8C05F236 the game's loader of MANATEE.DRV and a sound bank: calls the set-up      <- nothing
+  named only by 8C0C7EAC and 8C0D4CB8 besides itself, both inside the sd library: 8C0D39FC
+  8C09FD7C the pointer to the name MANATEE.DRV                                      loaded at nothing
+  8C09FD80 the pointer to that bank's name                                          loaded at nothing
+  8C05FF0C the pointer to the name AUDIO64.DRV                                      loaded at 8C05FE4E
+  the start-up table of registers writes to the enable and start registers: A05F7814=0 A05F7818=0 A05F7834=0 A05F7838=0 A05F7854=0 A05F7858=0
+the event interrupt: handler 8C05F624, installed at 8C05FDA0; for each event it calls 8C060960, the stop-one routine

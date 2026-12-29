@@ -310,5 +310,26 @@ bool kui_vmu_native_exit_discover_pair(const void *,size_t,uint32_t load,
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
     struct kui_vmu_native_exit *out);
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2 (docs/cdda-b2-build.md): today's check for South Park Rally (US)
+ * alone, with the one load of the boot entry in its own start-up passed by.
+ * The result is the ordinary early pair's. */
+bool kui_vmu_native_exit_discover_rally(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* The same for Mortal Kombat Gold (US), either version
+ * (docs/cdda-mk-gold-study.md). The result is the ordinary early pair's. */
+bool kui_vmu_native_exit_discover_mk_gold(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+#endif
+/* The rules' check for Virtual-On (US) alone, under rule g's bit and family:
+ * the data pool that refuses it is proved beside the earlier pool that one
+ * apparent load of it comes from. */
+bool kui_vmu_native_exit_discover_half(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+#endif
 #endif
 #endif

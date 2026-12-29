@@ -1,0 +1,103 @@
+== make test-native-exit-rules (every state, on commit 6807dea2)
+off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks store direct entry hook zerobss pd202 pool swap 
+Layout rules: D16's two heap cells for 4 Wheel Thunder's two programs only, found by its own pass alone; 42 changes, each alone, refused
+Layout rules: D19's root, D2's with its loads in the other order, through R0 to R3 only, found by its own pass alone; refused for another load order, no store before it, a wrong register, another target, a mode other than 0, two roots
+PASS layout rule D16 in the launch check: a listed program's row record with its line, one key of its own fresh and stored, no proof the second time; refused without D16, with Virtual VMU On, another reader or the rows' switch off; no other program asks for the key
+PASS layout rule D19 in the launch check: admitted with its line, never stored, no key added
+Start-up pool row: 4 Wheel Thunder's 2 rows hold the page's values and pass on authored files of their shape; 54 changes, each alone, refused
+Exit rules: the host tests passed in each build state
+== make test-games-native-cdda-route CDDA_READER_MODULE=docs/evidence/cdda-run-fix/retail-native-cdda-1897440c59f4.kui
+PASS CD music reader routes: 156 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+direct start cases:
+"DIRECT START 0x801 Virtual VMU Off: the game file is the boot program"
+"DIRECT START RAM patches on: refused by today's earlier rule (text A not reached)"
+"DIRECT START boot sectors not the row's: the launcher starts"
+"DIRECT START game file absent: text B"
+"DIRECT START game file larger: text B"
+"DIRECT START game file smaller: text B"
+"DIRECT START game file with one changed byte: text B after the launch check"
+"DIRECT START launcher not the row's: the launcher starts"
+"DIRECT START no candidate: today's reads"
+"DIRECT START not allowed: Background loading Legacy (Y)"
+"DIRECT START not allowed: Background loading Off (Standard)"
+"DIRECT START not allowed: CD music Off, New (X)"
+"DIRECT START not allowed: Virtual VMU On"
+"DIRECT START switch 0: the launcher starts as today"
+== the rest of make test-shared-game-launch, target by target
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 150093 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1688 checks passed
+PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is read once in pieces and refused, with the SDK message where the Maple code is not in it and as too large where it is
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+Direct start table: 313 checks passed; each of the 3 rows is found for its product, version, area, boot file name and size only, never for another's disc; the launcher and target checks take exactly the row's own CRC, size and hash
+Short start table: 122 checks passed; each of the 2 rows is found for its product, version, area, boot file name and size and boot sectors only; the program check takes exactly the row's own size and hash
+PASS old-source control: real preparation counts two full kernel reads across four profiles/raw/cooked; the one-read regression rejects that behavior
+PASS final reader source provenance: 10 production preparations; 2 old-source CRC failures
+PASS exact original miss chain: 96 successes,16288 refusals, outputs and predicate order identical
+PASS exact original miss chain: 24 successes,16360 refusals, outputs and predicate order identical
+PASS exact original miss chain: 12 successes,16372 refusals, outputs and predicate order identical
+PASS exact original miss chain: 384 successes,16000 refusals, outputs and predicate order identical
+PASS exact original miss chain: 240 successes,16144 refusals, outputs and predicate order identical
+PASS exact original miss chain: 120 successes,16264 refusals, outputs and predicate order identical
+PASS4 unsafe shortcut controls rejected: exit, allocation, early role and live coherence
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+failed: 0
+== make test-gui-launch-preparation (one line for each kind of answer)
+native scan index: OK
+native scan index (shadow): OK
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache
+PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, today's card reads for every other file
+PASS the zero-tail rows in the launch check: bit 26 and the withdraw value 1 admit the prefix with the new line, no record without a listed start row; without bit 26, with the withdraw value 0 and with Virtual VMU On today's answer
+PASS the call rows in the launch check: bit 24 and the withdraw value 1 admit a listed record with the new line, fresh and stored; without bit 24 or with the withdraw value 0 the new refusal, fresh and stored; an unlisted record as before
+PASS the second start-up form in the launch check: bit 23, the withdraw value 1 and the combined reader admit it with the new line, fresh and stored; without bit 23, with the withdraw value 0 or another module refused; first-form and family 2 records as before
+PASS the late programs in the launch check: bit 25, the withdraw value 1 and the combined reader admit a listed record with the new line, fresh and stored; without bit 25 or with the withdraw value 0 the new refusal and the CD music sentence, fresh and stored; another module and an unlisted record as before
+PASS the DIRECT32 restart rows in the launch check: bit 22, the withdraw value 1 and the combined reader admit a listed record with the new line, fresh and stored; without bit 22 or with the withdraw value 0 the new refusal, fresh and stored; another module and an unlisted record as before
+PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and K-UI's value, unaligned records admitted only there
+PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's switch and bits, no record stored for a rule's layout
+PASS pd 1.09 in the launch check: bit 29, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proof's text
+PASS pd 1.07's RAM-end tolerance in the launch check: bits 28 and 27 and the withdraw value 1 admit the pool to 0D000020 with the new line, fresh and stored; without bit 27, with the withdraw value 0, with Virtual VMU On and for the pool to 0D000040 today's answer; such a pool over the program an overlap
+PASS the wrapper form in the launch check: admitted with the new line after the controller's, never stored (built again on each launch); a direct family-7 record stored as today
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 155377 checks passed
+PASS K2's GMCACHE listing: no folder, an empty one, other entries, a hit, upper-case names, a directory named like a key, a wrong size, a non-ASCII name, a listing or close that fails, 1,000 entries and a false hit each give today's answers, names, opens, bytes, log, seed and card; only absent names skip f_stat; one-name routes 
+Start-up pool row: a zero-tail row passed lines 1 to 8 on a syMalloc 2.01 heap
+Start-up pool row: a syMalloc 1.01 heap passed lines 1 to 8 with the authored row's record
+Start-up pool row: 1621 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+PASS S3 disabled: the stored tail key is ignored and discovery runs again
+PASS S3: stored prefix, exact repeat seed, rejection and fallback, full-file key
+PASS layout rule D13 in the launch check: admitted with its line, never stored with or without syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as before
+PASS exit widening E2 in the launch check: a family 19 or 20 record whose clear begins inside the image is admitted and never stored (built again on each launch); Kao's form, begin at the image's end, stored and read back as today
+OK
+PASS shared launch history: checkpoint2->1, identical durable receipt generations, both fresh allocation checks; write/error/reset/identity/cancel/job-end fallback
+PASS frontend job fences: actual automatic117/mounted launch request gates, VMUOff/no prefs, immutable query, stale prefetch/edit/history results
+  "status": "PASS",
+    "program": "Native program extent: 69673 checks passed",
+    "heap": "Authored heap alignment: offsets 0..7, both instruction halfword positions and all RAM aliases preserve exact metadata and reject body damage\nNative heap family / lease checks: 11778 passed; no allocator calls or lifetime authority",
+    "exit": "Native exit/exec family: 13382 checks passed",
+UI timing accounting/sidecar: OK
+exit 0
+== mutations: parts of rule D19 and its launch-check code changed one at a time
+9 changes: 8 caught (target register, R4 = 0, the earlier call, the store, the wrapper's address, a second match, not stored, the log name).
+1 not caught: the bound check at the image's start. The scan starts at byte 10, so only a direct call could reach it.

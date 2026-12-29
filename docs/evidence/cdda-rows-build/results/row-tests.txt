@@ -1,0 +1,152 @@
+$ test_game_memory_fit.py --speed-devils --coaster2 --stunt-gp --large-fit (1220 1218 1219 607 1252 1098)
+original T17702N    V1.004: 20 edits, words 00900000 -> 008B0000, 00090009 -> 8C270000, 00090009 -> 8C290000, 00066800 -> 00086800, 8C01E4FA -> 8CFE0000, 8C01E4FA -> 8CFE0000, 005B8D80 -> 0058A000, applied and refused as specified
+original T17702D 50 V1.004: 20 edits, words 00900000 -> 008B0000, 00090009 -> 8C270000, 00090009 -> 8C290000, 00066800 -> 00086800, 8C01E69A -> 8CFE0000, 8C01E69A -> 8CFE0000, 005B8D80 -> 0058A000, applied and refused as specified
+original T17702M    V1.005: 20 edits, words 00900000 -> 008B0000, 00090009 -> 8C270000, 00090009 -> 8C290000, 00066800 -> 00086800, 8C01E4DA -> 8CFE0000, 8C01E4DA -> 8CFE0000, 005B8D80 -> 0058A000, applied and refused as specified
+original T41201M    V1.003: 1 edits, words 003A9800 -> 00359800, applied and refused as specified
+original T22904D 50 V1.001: 6 edits, words 8C0D500C -> 8C23F0BC, 8C23F3E4 -> 8C245420, 8C19E64C -> 8C23F400, applied and refused as specified
+original T15003M    V1.001: 2 edits, words 00895440 -> 00845440, 00895440 -> 00845440, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --speed-devils --coaster2 --stunt-gp --large-fit: ok
+$ test_game_low_keep.py (464), both forms
+original T40214D 50 V1.000: halfword at 0x09476c 0x410b -> 0x0009, nothing else differs
+game low keep: ok
+original T40214D 50 V1.000: halfword at 0x09476c 0x410b -> 0x0009, nothing else differs
+original T40214D 50 V1.000: halfword at 0x09a350 0x0194 -> 0x0009, nothing else differs
+game low keep: ok
+test_game_low_keep: ok
+495-T7008D-50-GIGA-WING
+496-6107358-GIGAWING
+497-T1208M-GIGAWING
+498-T1209N-GIGAWING
+752-17701N-MONACO-GRAND-PRIX
+753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE
+063-T38702M-BAKURETSUMUTEKI-BANGAIOH
+066-T7011D-50-BANGAI-O
+067-T40217N-BANGAI-O
+095-T41202M-BOKU-NO-TENNIS-JINSEI
+160-T44903D-50-COASTER-WORKS
+161-T15128N-COASTER-WORKS
+697-T40207D-50-MAGFORCE-RACING
+698-T40208N-MAGFORCE-RACING
+714-T2201M-MARIONETTE-HANDLER
+715-T2204M-MARIONETTE-HANDLER2
+== python3 -I tests/test_game_port_split.py 095-T41202M-BOKU-NO-TENNIS-JINSEI/1ST_READ.BIN 095-T41202M-BOKU-NO-TENNIS-JINSEI/IP.BIN 160-T44903D-50-COASTER-WORKS/1ST_READ.BIN 160-T44903D-50-COASTER-WORKS/IP.BIN 161-T15128N-COASTER-WORKS/1ST_READ.BIN 161-T15128N-COASTER-WORKS/IP.BIN 607-T41201M-JETCOASTER-DREAM2/1ST_READ.BIN 607-T41201M-JETCOASTER-DREAM2/IP.BIN 063-T38702M-BAKURETSUMUTEKI-BANGAIOH/1ST_READ.BIN 063-T38702M-BAKURETSUMUTEKI-BANGAIOH/IP.BIN 066-T7011D-50-BANGAI-O/1ST_READ.BIN 066-T7011D-50-BANGAI-O/IP.BIN 067-T40217N-BANGAI-O/1ST_READ.BIN 067-T40217N-BANGAI-O/IP.BIN 715-T2204M-MARIONETTE-HANDLER2/1ST_READ.BIN 715-T2204M-MARIONETTE-HANDLER2/IP.BIN 698-T40208N-MAGFORCE-RACING/1ST_READ.BIN 698-T40208N-MAGFORCE-RACING/IP.BIN 1252-T22904D-50-STUNT-GP/1ST_READ.BIN 1252-T22904D-50-STUNT-GP/IP.BIN
+synthetic: 10 rows matched, applied and refused as specified
+original T41202M    V1.005 J: SHA-256 a029c1281c55d11c..., CRC-32 95b30df7, 3 edits from 003ea2, applied and refused as specified
+original T44903D 50 V1.002 E: SHA-256 edfdc360bda334be..., CRC-32 08724eb5, 3 edits from 010bc6, applied and refused as specified
+original T15128N    V1.002 U: SHA-256 3f88677f5add4044..., CRC-32 dd2a8b75, 3 edits from 01066a, applied and refused as specified
+original T41201M    V1.003 J: SHA-256 461e34e7ce83593c..., CRC-32 9cae595a, 3 edits from 016862, applied and refused as specified
+original T38702M    V1.003 J: SHA-256 22463e951e824e90..., CRC-32 971d106c, 6 edits from 04055c, applied and refused as specified
+original T7011D  50 V1.001 E: SHA-256 299282200c2558be..., CRC-32 c987ea8c, 6 edits from 0415f0, applied and refused as specified
+original T40217N    V1.001 U: SHA-256 8e0dbca43f5e68c2..., CRC-32 9afc1e31, 6 edits from 041430, applied and refused as specified
+original T2204M     V1.004 J: SHA-256 4526090cb9084037..., CRC-32 0c19faea, 1 edits from 038684, applied and refused as specified
+original T40208N    V1.001 U: SHA-256 8daa659f15e1ad90..., CRC-32 ff1143d5, 2 edits from 03875e, applied and refused as specified
+original T22904D 50 V1.001 E: SHA-256 41de18ab9d084b65..., CRC-32 350c57b6, 1 edits from 050538, applied and refused as specified
+original Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+game port split: ok
+test_game_port_split: ok
+exit 0
+== python3 -I tests/test_game_tv60.py --speed-devils 495-T7008D-50-GIGA-WING/1ST_READ.BIN 495-T7008D-50-GIGA-WING/IP.BIN 951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE/1ST_READ.BIN 951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE/IP.BIN 1218-T17702D-50-SPEED-DEVILS/1ST_READ.BIN 1218-T17702D-50-SPEED-DEVILS/IP.BIN
+original T7008D  50 V1.000: 2 edits, applied and refused as specified
+original T-45006D50 V1.002: 3 edits, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, applied and refused as specified
+game tv60: ok
+mutant failed as required: cable check dropped
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+mutant failed as required: Speed Devils expected value altered
+test_game_tv60 --speed-devils: ok
+exit 0
+== python3 -I tests/test_native_direct_tail.py 581-T40701D-50-INCOMING/1ST_READ.BIN 582-T12503N-INCOMING/1ST_READ.BIN 1098-T15003M-EXPENDABLE/1ST_READ.BIN 424-T15104N-EXPENDABLE/1ST_READ.BIN 742-T15101D-50-MILLENNIUM-SOLDIER/1ST_READ.BIN 606-T40902M-JETCOASTER-DREAM/1ST_READ.BIN
+  11448614 bytes: no row
+  11454022 bytes: no row
+  4932582 bytes: both hashes, the six bytes, the literal at 8C014A24 and the call at 8C014946
+  4936230 bytes: both hashes, the six bytes, the literal at 8C014ADC and the call at 8C0149F2
+  4936198 bytes: both hashes, the six bytes, the literal at 8C014ADC and the call at 8C0149F2
+  1035136 bytes: no row
+KUI_NATIVE_LARGE_FIT=1: 5 rows
+  11448614 bytes: both hashes, the six bytes, the literal at 8C050318 and the call at 8C05022C
+  11454022 bytes: both hashes, the six bytes, the literal at 8C050414 and the call at 8C050328
+  4932582 bytes: both hashes, the six bytes, the literal at 8C014A24 and the call at 8C014946
+  4936230 bytes: both hashes, the six bytes, the literal at 8C014ADC and the call at 8C0149F2
+  4936198 bytes: both hashes, the six bytes, the literal at 8C014ADC and the call at 8C0149F2
+  1035136 bytes: no row
+test_native_direct_tail: ok
+exit 0
+== python3 -I tests/test_games_native_large_rows.py --makelog rows/make-k.log --module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui --tail-module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui 662-T2106M-L-O-L/101.BIN 581-T40701D-50-INCOMING/1ST_READ.BIN 1252-T22904D-50-STUNT-GP/1ST_READ.BIN 1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN 582-T12503N-INCOMING/1ST_READ.BIN 1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN 891-T1207N-PLASMA-SWORD/1ST_READ.BIN
+row 0: 6107181 9513816 bytes, CRC 780DCABA, pool 8C922B60+7197856, digest 5e42e69a...
+row 1: T1204M 9514072 bytes, CRC 3235BBF6, pool 8C922C60+7197600, digest 82492be2...
+row 2: T1207N 9514104 bytes, CRC 0B9BD71C, pool 8C922C80+7197568, digest c8ca9c7e...
+row 3: T22904D 50 2290668 bytes, CRC 350C57B6, pool 8C245440+14396352, digest 2532c9e6...
+row 4: T40701D-50 11448614 bytes, CRC 03BAB3EF, pool 8CAFB120+5263072, digest 31da25b7...
+row 5: T12503N 11454022 bytes, CRC 2BDD1F10, pool 8CAFC640+5257664, digest f005be52...
+row 6: T2106M 5502328 bytes, CRC B71E6D11, pool 8C54F580+2296448, digest 8b8612a0...
+N1 rows: each kind only for its own readers
+N1 entry, kind 1: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 2: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 0: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+row 0: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 1: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 2: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 3: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 4: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 5: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 6: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+662-T2106M-L-O-L/101.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+581-T40701D-50-INCOMING/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+1252-T22904D-50-STUNT-GP/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+582-T12503N-INCOMING/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+891-T1207N-PLASMA-SWORD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+7 program(s) with a row
+test_games_native_large_rows: pass
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN (6107181 V1.000 J): 9513816 bytes, CRC 780DCABA, SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+  memory-fit row 6107181 V1.000 J: W 8C922B40, so the pool 8C922B60+7197856
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922B60+7197856
+  NATIVE_LARGE_M, record of 9513816 bytes: digest 5e42e69a9e564ecec928a157178afe4746bf3da2648c0a9937a31608b52e66ba; replay on the unedited program: pass; pool 8C922B60+7197856, driver family 4, heap family 3, exit family 7, initializer slot 8C862DD8
+1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN (T1204M V1.002 J): 9514072 bytes, CRC 3235BBF6, SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+  memory-fit row T1204M V1.002 J: W 8C922C40, so the pool 8C922C60+7197600
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922C60+7197600
+  NATIVE_LARGE_M, record of 9514072 bytes: digest 82492be24b4598cc22bd754e81d8eed2de86e28829772c04f7953b2b780edad8; replay on the unedited program: pass; pool 8C922C60+7197600, driver family 4, heap family 3, exit family 7, initializer slot 8C862DB8
+891-T1207N-PLASMA-SWORD/1ST_READ.BIN (T1207N V1.001 U): 9514104 bytes, CRC 0B9BD71C, SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+  memory-fit row T1207N V1.001 U: W 8C922C60, so the pool 8C922C80+7197568
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EA0+8368480, B 8C922C80+7197568
+  NATIVE_LARGE_M, record of 9514104 bytes: digest c8ca9c7eb1e13f2abeae25c20fd903869a5596ef76c9d97da08b14c64ce8fc0d; replay on the unedited program: pass; pool 8C922C80+7197568, driver family 4, heap family 3, exit family 7, initializer slot 8C862D98
+1252-T22904D-50-STUNT-GP/1ST_READ.BIN (T22904D 50 V1.001 E): 2290668 bytes, CRC 350C57B6, SHA-256 41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc
+module docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+  the copy the reader makes: 7 halfwords, CRC 84F349E3
+  proof copy: READY, 1 capture(s)
+  the record is the unedited program's but for the pool (8C245440+14396352, there 8C23EEE0+14422304) and the send buffer AC23F400
+  NATIVE_LARGE_M, record of 2290668 bytes: digest 2532c9e6a8c348077d76c15c3fb6ca087b8558cdd41128d5c29fce30d462ef35; replay on the unedited program: pass; pool 8C245440+14396352, driver family 1, heap family 1, exit family 4, initializer slot 8C03C7F4
+581-T40701D-50-INCOMING/1ST_READ.BIN (T40701D-50 V1.002 E): 11448614 bytes, CRC 03BAB3EF, SHA-256 b94931032736d7c280bcb15a97d0c0a825e64a5aed9f58859a86d30ba108abfe
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_TAIL, record of 11448608 bytes: digest 31da25b7798fe60f088a93eeecbc91bd11f0de7bd545df3994a8b087cc59c806; replay on the unedited program: pass; pool 8CAFB120+5263072, driver family 2, heap family 3, exit family 10, initializer slot 8C050318
+582-T12503N-INCOMING/1ST_READ.BIN (T12503N V1.000 U): 11454022 bytes, CRC 2BDD1F10, SHA-256 fec4d04c300664f0ab4d2e1932af126e32daa39eabc07da00d7f015ca1e0fe93
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_TAIL, record of 11454016 bytes: digest f005be521ef0c5f2b3f220b906a0db9f8e39ddc994013c0489ff461a98970c49; replay on the unedited program: pass; pool 8CAFC640+5257664, driver family 2, heap family 3, exit family 10, initializer slot 8C050414
+662-T2106M-L-O-L/101.BIN (T2106M V1.001 J): 5502328 bytes, CRC B71E6D11, SHA-256 2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_RULES, record of 5502328 bytes: digest 8b8612a05e905363c21a47ccd4e465a8eeeed96f4b98b79edaa4e90fdcb6dfc3; replay on the unedited program: pass; pool 8C54F580+2296448, driver family 1, heap family 1, exit family 4, initializer slot 8C010350
+7 row(s)
+rows: same as src/apps/games_native_large_rows.inc
+trial table: 3 pressings take reader M 914a28b493c2, the rows' programs; trial_m is this module
+test_games_native_large_rows: ok with the tool's check
+exit 0

@@ -1,0 +1,17 @@
+whole files: 147,904
+  part 0 NJTL 28 -> 64
+  part 0 NJCM 45544 -> 45600
+  part 1 NJTL 32 -> 64
+  part 1 NJCM 16136 -> 16192
+  part 2 NJCM 8064 -> 8096
+  part 3 NJTL 28 -> 64
+  part 3 NJCM 18260 -> 18304
+  part 4 NJCM 7064 -> 7104
+  part 5 NJTL 28 -> 64
+  part 5 NJCM 45544 -> 45600
+  part 6 NJTL 28 -> 64
+  part 6 NJCM 308 -> 352
+trial   room 289,504: -64 to +32; two steps more: +32,704
+J       room 289,248: -320 to -224; two steps more: +32,448
+US      room 289,216: -352 to -256; two steps more: +32,416
+Europe  room 284,384: -5,184 to -5,088; two steps more: +27,584

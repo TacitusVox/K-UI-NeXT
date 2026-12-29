@@ -1,0 +1,19 @@
+trial copies written
+without the arena flag (today's way to its SDK pool): record yes, lease 8C190000+47000, which the game's own heap at 0C190000 fills with zeros
+with the arena flag: record yes
+  driver family 1 submit 8C0DDAF8 | layout rule code 2 (2 is D1), 6 inputs, TX AC114680, two banks of 1800, RX pointer AC0B1780
+  exits family 18, 3 of them | heap family 2 (arena) | borrowed call 8C01014C, return 8C010150, arena 8CF72000-8CFB9000
+  record kind 6, replayed equal yes | lease made yes | clear of the stage yes, K-UI's window yes
+the reader's bind on the game's own memory after its controller start: yes
+the reader's live check of the game's serial-card interrupts: 1 (1 is found), places 8C00F65C and 8C00F660
+the reader's check before a submission from bank 0 at 0C114680: 0 (0 is good), 12 receive places
+the reader's check before a submission from bank 1 at 0C115E80: 0 (0 is good), 12 receive places
+the same interrupt check at the moment of the install, on the edited program in memory (picture buffer at 0CFB9000): 1
+all good
+the reader's gate on the library's lock, without Cleopatra Fortune's switch: window yes, call place yes (8C0CC134), admitted yes
+the reader's gate on the library's lock, with Cleopatra Fortune's switch: window no, call place no, admitted no
+the repository's test of B1's homes (tests/test_vmu_native_b1_arena_route.c) on this program:
+  built: layout rule 2, exits family 18 count 3, kind 6
+  7 checks
+  replayed: arena 8CF72000-8CFB9000, call 8C01014C, 24 protected spans outside it, lease 47000
+  70 checks

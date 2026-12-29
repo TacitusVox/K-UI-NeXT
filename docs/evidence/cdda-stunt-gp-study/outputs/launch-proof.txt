@@ -1,0 +1,102 @@
+== K-UI as it is
+reader 1897440c59f4
+1252       reader as it is      UNSUPPORTED    whole program hashed yes, record stored on the card no
+             log: Native reader: SDK not recognized; the stage would stop
+1252       reader with the bit  UNSUPPORTED    whole program hashed yes, record stored on the card no
+             log: Native reader: SDK not recognized; the stage would stop
+changed    reader with the bit  UNSUPPORTED    whole program hashed yes, record stored on the card no
+             log: Native reader: SDK not recognized; the stage would stop
+1216       reader as it is      READY          whole program hashed yes, record stored on the card yes, record 099bb97d..., stage replays it: yes
+             log: Native reader: reviewed second heap start
+             log: Native reader: second heap call
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1216       reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 099bb97d..., stage replays it: yes
+             log: Native reader: reviewed second heap start
+             log: Native reader: second heap call
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+066        reader as it is      READY          whole program hashed yes, record stored on the card yes, record 0d8eb6e0..., stage replays it: yes
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+066        reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 0d8eb6e0..., stage replays it: yes
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+473        reader as it is      READY          whole program hashed yes, record stored on the card yes, record 3b2853b5..., stage replays it: yes
+             log: Native reader: data-word proof
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+473        reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 3b2853b5..., stage replays it: yes
+             log: Native reader: data-word proof
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1230       reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1230       reader with the bit  POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1231       reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1231       reader with the bit  POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+891        reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+891        reader with the bit  POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+== K-UI with the proposed change
+reader 1897440c59f4
+1252       reader as it is      UNSUPPORTED    whole program hashed yes, record stored on the card no
+             log: Native reader: SDK not recognized; the stage would stop
+1252       reader with the bit  READY          whole program hashed yes, record stored on the card no, record 2532c9e6..., stage replays it: yes
+             log: Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image
+changed    reader with the bit  UNSUPPORTED    whole program hashed yes, record stored on the card no
+             log: Native reader: SDK not recognized; the stage would stop
+1216       reader as it is      READY          whole program hashed yes, record stored on the card yes, record 099bb97d..., stage replays it: yes
+             log: Native reader: reviewed second heap start
+             log: Native reader: second heap call
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1216       reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 099bb97d..., stage replays it: yes
+             log: Native reader: reviewed second heap start
+             log: Native reader: second heap call
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+066        reader as it is      READY          whole program hashed yes, record stored on the card yes, record 0d8eb6e0..., stage replays it: yes
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+066        reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 0d8eb6e0..., stage replays it: yes
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+473        reader as it is      READY          whole program hashed yes, record stored on the card yes, record 3b2853b5..., stage replays it: yes
+             log: Native reader: data-word proof
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+473        reader with the bit  READY          whole program hashed yes, record stored on the card yes, record 3b2853b5..., stage replays it: yes
+             log: Native reader: data-word proof
+             log: Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1230       reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1230       reader with the bit  READY          whole program hashed yes, record stored on the card no, record 5e42e69a..., stage replays it: yes
+             log: Native reader: controller pd 1.09
+             log: Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image
+1231       reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1231       reader with the bit  READY          whole program hashed yes, record stored on the card no, record 82492be2..., stage replays it: yes
+             log: Native reader: controller pd 1.09
+             log: Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image
+891        reader as it is      POOL_OVERLAP   whole program hashed yes, record stored on the card no
+             log: Native reader: controller pd 1.09
+             log: Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+891        reader with the bit  READY          whole program hashed yes, record stored on the card no, record c8ca9c7e..., stage replays it: yes
+             log: Native reader: controller pd 1.09
+             log: Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image
+== the reader's two rows
+  the memory-fit table has this program's row, by product, version, area, size and CRC-32  yes
+  the port-split table has its row                                                         yes
+  every expected halfword is in the program                                                yes
+  another CRC-32 finds no row                                                              yes
+  with any one halfword different the memory-fit row is refused                            yes
+  and the port-split row                                                                   yes
+  a refused row writes nothing                                                             yes
+  both apply, in the stage's order                                                         yes
+  halfwords changed: 7; the program that runs has CRC-32 84F349E3
+  seven, and no other byte                                                                 yes
+  other programs asked: 425
+  none of them gets either row                                                             yes
+every check passed

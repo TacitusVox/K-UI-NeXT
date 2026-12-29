@@ -1,0 +1,24 @@
+program of 3604480 bytes
+1. the drive
+  words that hold the drive vector: 13, from 8C1C8B18 to 8C1C8C08
+  words that hold a drive register: 0; at any other byte: 8C09DC6A
+2. the five entry points
+  8C19F808 play by track  words 0, as an offset 0, branches 0
+  8C19F820 play by sector words 0, as an offset 0, branches 0
+  8C19F838 pause          words 0, as an offset 0, branches 0
+  8C19F850 pause          words 0, as an offset 0, branches 0
+  8C19F872 carry on       words 0, as an offset 0, branches 0
+  8C19EE78 control: size  words 8, as an offset 0, branches 0
+  8C19EF6A control: read  words 11, as an offset 0, branches 0
+  relative calls in the whole file: 856 places could be one, 97 have a distance loaded before them, 0 of those distances end within 24 bytes of one of the five
+3. the walk
+  12570 starts, 764080 halfwords reached of 1802240
+  of the five entry points it reaches 0; of the two controls 2
+  relative jumps in it: 102, of which 85 go through a table; tables with an entry within 24 bytes of one of the five: 0
+4. the library's own entry points, run
+  8C19F808(4, 4, 1), menu flag 0, first track 0: command 20 4 4 1 0
+  8C19F808(4, 4, 1), menu flag 1, first track 4: command 20 4 4 1 0
+  8C19F808(4, 4, 1), menu flag 1, first track 6: command 20 6 6 1 0
+  8C19F808(5, 5, 1), menu flag 1, first track 6: command 20 7 7 1 0
+  8C19F820(7AB00, 7AC00, 1), menu flag 0, first track 0: command 21 7AB00 7AC00 1 0
+  8C19F838(), menu flag 0, first track 0: command 22

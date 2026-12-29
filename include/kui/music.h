@@ -3,7 +3,7 @@
 #define KUI_MUSIC_H
 #include "kui/probe.h"
 #define KUI_MUSIC_CLASSIC 6u
-#define KUI_MUSIC_TRACKS 14u
+#define KUI_MUSIC_TRACKS 20u
 enum kui_music_collection { KUI_MUSIC_NEXT, KUI_MUSIC_ORIGINAL, KUI_MUSIC_ALL };
 enum kui_music_mode { KUI_MUSIC_SEQUENCE, KUI_MUSIC_SHUFFLE, KUI_MUSIC_REPEAT };
 #define KUI_MUSIC_CUSTOM_INDEX KUI_MUSIC_TRACKS
@@ -22,6 +22,9 @@ struct kui_music_status {
     unsigned skipped_mask;
     unsigned collection,mode,next_index;
     uint32_t elapsed_ms,duration_ms;
+    /* How often a WAV or Ogg song has come to its end since it was selected;
+     * each time it starts again by itself. */
+    unsigned loops;
     uint8_t order[KUI_MUSIC_TRACKS];
     char next_title[40];
     uint32_t sample_rate,pcm_bytes,cache_bytes,decoder_bytes;
@@ -39,6 +42,10 @@ struct kui_music_status {
  * serialize with it; only the existing I/O worker may call preload functions.
  * The audio mutex is never held across SD reads or calls to the app logger. */
 void kui_music_init(kui_log_fn log);
+/* The first song after a start is drawn from the songs of the soundtrack
+ * with this number; 0 (the default) starts at the soundtrack's first song.
+ * The songs after it follow in the playlist's order. */
+void kui_music_first_song(uint32_t seed);
 const char *kui_music_track_name(unsigned index);
 const char *kui_music_track_file(unsigned index);
 /* Bare file name. Unrecognized names return KUI_MUSIC_CUSTOM_INDEX. */
@@ -73,6 +80,12 @@ bool kui_music_load(unsigned index,kui_cancel_fn cancel);
  * slot instead of duplicating it as a custom song; matching is ASCII
  * case-insensitive. */
 bool kui_music_load_path(const char *path,const char *title,kui_cancel_fn cancel);
+/* The same for the next song of a folder, through a volume "0:" the calling
+ * worker has already mounted and keeps. Never two songs in RAM: once the file
+ * is open and its size is right, every cached song is freed, and then it is
+ * read. Until then the song that plays goes on; after that a failure leaves
+ * no song. *unplayable: the file is missing or is no song for this player. */
+bool kui_music_load_alone(const char *path,const char *title,kui_cancel_fn cancel,bool *unplayable);
 /* No card I/O, safe while capture owns SD. Returns false if track isn't cached.
  * step_cached traverses bundled songs plus the retained custom song, if any,
  * skipping songs known to be missing; with none left it keeps the current one.

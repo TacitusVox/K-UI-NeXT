@@ -195,6 +195,12 @@
 #ifndef KUI_TOY_CDDA_AUDIO64
 #define KUI_TOY_CDDA_AUDIO64 0
 #endif
+#ifndef KUI_TOY_CDDA_AICADRV
+#define KUI_TOY_CDDA_AICADRV 0
+#endif
+#if KUI_TOY_CDDA_AICADRV && !KUI_TOY_CDDA_AUDIO64
+#error "AICADRV's clock and key-on are AUDIO64's (KUI_TOY_CDDA_AUDIO64)"
+#endif
 #if KUI_TOY_CDDA_AUDIO64 && !KUI_TOY_CDDA_SPARE
 #error "AUDIO64's ring is the driver's spare memory (KUI_TOY_CDDA_SPARE)"
 #endif
@@ -275,6 +281,20 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #define PORTS_HYBRID UINT32_C(0x00801800)
 #define COUNT_AUDIO64 UINT32_C(0x18c)
 #define TMU_SLOW 2483u
+#endif
+#if KUI_TOY_CDDA_AICADRV
+/* AICADRV (docs/cdda-unknown-sound-driver-study.md): its id word at 0x20, its interrupt count, its list of the channels
+ * it may hand out (count, write, read, a spare byte: the fit row's witness) and a place that no set of the game's packs
+ * and no size of its echo memory reaches (music_place.py). */
+#define ID_AICADRV UINT32_C(0x2f324d41)
+#define COUNT_AICADRV UINT32_C(0xb238)
+#define LIST_AICADRV UINT32_C(0xb300)
+#define WITNESS_AICADRV 0x4bu
+#define PLACE_AICADRV UINT32_C(0x1dc400)
+#define END_AICADRV UINT32_C(0x1e0000)
+#define TIMED(family) ((family) == KUI_TOY_CDDA_FAMILY_AUDIO64 || (family) == KUI_TOY_CDDA_FAMILY_AICADRV)
+#else
+#define TIMED(family) ((family) == KUI_TOY_CDDA_FAMILY_AUDIO64)
 #endif
 #define CRI UINT32_C(0x1dfe00)    /* CRI's stream slots begin here */
 #define GUARD_BYTES 32u
@@ -369,6 +389,9 @@ static void sr_write(uint32_t value) {
  * measure (SLOW_BUILD), and such a build is given none. */
 static uint32_t family_of(uint32_t version, uint32_t state) {
     const uint32_t major = version & 255u, minor = version >> 8 & 255u, build = version >> 16 & 255u;
+#if KUI_TOY_CDDA_AICADRV
+    if(version == ID_AICADRV)return KUI_TOY_CDDA_FAMILY_AICADRV;
+#endif
     if(version >> 24)return 0u;
     if(major == 2u)return state == EXEC ? KUI_TOY_CDDA_FAMILY_GEN2 : 0u;
 #if KUI_TOY_CDDA_AUDIO64
@@ -496,6 +519,9 @@ static uint32_t count_at(void) {
     /* (AUDIO64's count of its interrupts: the report's, not the clock.) */
     if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)return COUNT_AUDIO64;
 #endif
+#if KUI_TOY_CDDA_AICADRV
+    if(O.family == KUI_TOY_CDDA_FAMILY_AICADRV)return COUNT_AICADRV;
+#endif
     return O.family == KUI_TOY_CDDA_FAMILY_GEN2 ? COUNT_GEN2 : COUNT_GEN1;
 }
 #if KUI_TOY_CDDA_AUDIO64
@@ -513,7 +539,7 @@ static uint32_t chip_frames(uint32_t ticks) {
  * ten parts in a million), and one faster loses as much of the lead. */
 #define DRIFT_FRAMES 2048u
 static uint32_t ring_room(void) {
-    return O.frames - (O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 ? DRIFT_FRAMES : 0u);
+    return O.frames - (TIMED(O.family) ? DRIFT_FRAMES : 0u);
 }
 #define RING_ROOM ring_room()
 #else
@@ -614,6 +640,14 @@ static __attribute__((noinline)) void slots(void) {
 static int records(struct bus *b, bool busy[2]) {
     uint32_t word, other;
     busy[0] = busy[1] = true;
+#if KUI_TOY_CDDA_AICADRV
+    if(O.family == KUI_TOY_CDDA_FAMILY_AICADRV) {
+        if(!sound(b, LIST_AICADRV, &word))return -1;
+        if(word >> 24 != WITNESS_AICADRV || (word & 255u) < 2u)return 0;
+        busy[0] = busy[1] = false;
+        return 1;
+    }
+#endif
 #if KUI_TOY_CDDA_AUDIO64
     if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
         /* Test 93 (3: AUDIO64's MIDI/DA hybrid, KUI_TOY_CDDA_OUT_PROOF_HYBRID).
@@ -770,6 +804,12 @@ static int place(struct bus *b, uint32_t *detail) {
         end = END_AUDIO64;
     }
 #endif
+#if KUI_TOY_CDDA_AICADRV
+    if(O.family == KUI_TOY_CDDA_FAMILY_AICADRV) {
+        at = PLACE_AICADRV;
+        end = END_AICADRV;
+    }
+#endif
     (void)detail;
     O.spare = 1u;
     return settle(b, at, end - at - 2u * GUARD_BYTES);
@@ -864,7 +904,7 @@ static void key_on(struct bus *b) {
      * port (from 1.80d.2 it ends none whose loop bit is set). No level is
      * written. (A store the bus refuses leaves every later one of the
      * heartbeat refused: the second store's answer is both's.) */
-    if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
+    if(TIMED(O.family)) {
         (void)put(b, CHANNELS + 0x80u * 62u, 0u);
         if(!put(b, CHANNELS + 0x80u * 63u, KEY_EXECUTE))return;
     }
@@ -1590,7 +1630,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             /* Test 93, Rule F1: AUDIO64's key-on reads the chip, and comes
              * at the start of the next heartbeat, ahead of its card visits.
              * (A ring begun again here reads nothing: nothing is keyed.) */
-            if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 && !O.broken)return;
+            if(TIMED(O.family) && !O.broken)return;
 #endif
         }
         if(O.broken) {
@@ -1637,7 +1677,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #if KUI_TOY_CDDA_AUDIO64
     /* (Test 93, Rule F1: an AUDIO64 ring that lost bytes in the last
      * heartbeat's fill begins again here, ahead of this one's card visits.) */
-    if(O.broken && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
+    if(O.broken && TIMED(O.family)) {
         restart(b, busy);
         return;
     }
@@ -1772,7 +1812,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     /* (Test 93: AUDIO64's clock is TMU0, corrected; the count read above is
      * the report's, its interrupts'. TMU0 is then held to itself below, and
      * one that went back or wrapped round begins the ring again.) */
-    const uint32_t margin = MARGIN, counted = O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 ?
+    const uint32_t margin = MARGIN, counted = TIMED(O.family) ?
         chip_frames(O.key_tick - tmu) : frames_counted(chip - O.key_count);
 #else
     const uint32_t margin = MARGIN, counted = frames_counted(chip - O.key_count);
@@ -1849,7 +1889,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #if KUI_TOY_CDDA_AUDIO64
         /* (Test 93, Rule F1: an AUDIO64 ring that lost bytes begins again at
          * the next heartbeat's start, where its key-off reads the chip.) */
-        if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)return;
+        if(TIMED(O.family))return;
 #endif
         if(O.broken)restart(b, busy);
     }

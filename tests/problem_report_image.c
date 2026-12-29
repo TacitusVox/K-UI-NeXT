@@ -36,7 +36,8 @@ static const char *const source_paths[]={
     "0:/KUI/screenshots/KUI-000020.part","0:/KUI/screenshots/private.bmp",
     "0:/KUI/ftp-password.txt","0:/Games/Secret/1ST_READ.BIN",
     "0:/KUI/vmu/private-card.vmd","0:/KUI/backups/system/secret-flash.bin",
-    "0:/KUI/games-library/scan-a.txt","0:/KUI/games-library/scan-b.txt"
+    "0:/KUI/games-library/scan-a.txt","0:/KUI/games-library/scan-b.txt",
+    "0:/KUI/apps/games/retail-native-cdda-rows.kui"
 };
 struct original {uint8_t *bytes;size_t size;};
 static struct original originals[sizeof(source_paths)/sizeof(source_paths[0])];
@@ -70,7 +71,8 @@ static bool module_path(const char *path) {
         "0:/KUI/apps/games/ce-cdda-worms.kui","0:/KUI/apps/games/ce-cdda-wwp.kui",
         "0:/KUI/apps/games/retail-physical.kui","0:/KUI/apps/games/retail-native-cdda.kui"};
     for(unsigned i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(path,allowed[i]))return true;
-    return false;
+    /* The CD music readers made for listed games; test_problem_report_images.py holds the list. */
+    return !strncmp(path,"0:/KUI/apps/games/retail-native-cdda-",37u);
 }
 static struct open_file *opened(FIL *file) {
     for(unsigned i=0;i<open_count;i++)if(open_files[i].file==file)return &open_files[i];
@@ -193,6 +195,7 @@ static void seed(void) {
     module[0]='X';write_file(source_paths[1],module,sizeof(module));module[0]='K';
     memcpy(module+40u,"abcdef123456",12u);put32(module+60u,kui_crc32(0,module,60u));
     write_file(source_paths[2],module,sizeof(module));write_file(source_paths[3],module,60u);
+    write_file(source_paths[18],module,sizeof(module));
     write_file(source_paths[4],"Launch A: preparation only\n",27u);
     write_file(source_paths[5],"Launch B: source bytes are not included\n",39u);
     uint8_t bmp[70]={0};memcpy(bmp,"BM",2u);put32(bmp+2u,sizeof(bmp));put32(bmp+10u,54u);
@@ -248,9 +251,11 @@ static void check_report(const struct kui_problem_report_view *view,bool screens
     assert(strstr((char *)data,"retail-native-dual.kui | build=abcdef123456"));
     assert(strstr((char *)data,"retail-boot.kui | invalid runtime header"));
     assert(strstr((char *)data,"retail-native-dual-a1.kui | not installed"));
-    /* Test 91: the CD music reader's row comes last, after the rows older
-     * reports have. */
+    /* Test 91: the CD music reader's row comes after the rows older reports
+     * have; the readers made for listed games follow it. */
     assert(strstr((char *)data,"retail-physical.kui | not installed\n/KUI/apps/games/retail-native-cdda.kui | not installed\n"));
+    assert(strstr((char *)data,"/KUI/apps/games/retail-native-cdda-rows.kui | build=abcdef123456 payload=16 memory=64 crc32=11223344\n"));
+    assert(strstr((char *)data,"/KUI/apps/games/retail-native-cdda-pd202.kui | not installed\n"));
     assert(strstr((char *)data,"ce-probe.kui | runtime file I/O failed"));
     assert(!strstr((char *)data,"MODULE-PRIVATE"));free(data);
     snprintf(path,sizeof(path),"%s/manifest.json",view->path);data=read_file(path,&size);
@@ -279,7 +284,7 @@ static void check_report(const struct kui_problem_report_view *view,bool screens
 }
 static void normal(BYTE fmt,BYTE expected,const char *label) {
     format_name=label;format(fmt,expected);seed();struct kui_problem_report_view first,second;
-    activate("none");assert(export(true,&first));active=false;assert(!open_count && module_reads==4u && screenshot_reads==1u);
+    activate("none");assert(export(true,&first));active=false;assert(!open_count && module_reads==5u && screenshot_reads==1u);
     assert(!strcmp(first.path,KUI_PROBLEM_REPORT_ROOT "/REPORT-000001"));check_report(&first,true,true);originals_unchanged();
     char path[192];snprintf(path,sizeof(path),"%s/manifest.json",first.path);size_t prior_size;uint8_t *prior=read_file(path,&prior_size);
     remount(expected);activate("none");assert(export(false,&second));active=false;

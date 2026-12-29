@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Fisheyes-Wild-27DEC2026-1224-CST-f66f592f2d16.zip",
+  "prepared": "2026-12-27 12:24 CST (America/Chicago)",
+  "round": "Fisheyes Wild (Japan, T9105M V1.003): CD music (docs/evidence/cdda-fisheyes-wild-build/README.md)",
+  "packaged_at": "dee89012e1ccafaffd2e6f4618a2a0fc39ffa13f",
+  "gui": {
+    "build": "f66f592f2d16",
+    "source": "f66f592f2d16580e0f7bfb32fce5728cfd82a5d4",
+    "replaced": true,
+    "status": "replaces 38f4a2f549a3; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121192,
+      "sha256": "a74dfdff0b888b69c60aa92ab70dbaf4ceaed7856eeea4ae66763135fedbcc39",
+      "runtime": {
+        "format": 1,
+        "build": "f66f592f2d16",
+        "payload_bytes": 4121128,
+        "memory_bytes": 8140548,
+        "crc32": "734514d1"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121192,
+      "sha256": "a74dfdff0b888b69c60aa92ab70dbaf4ceaed7856eeea4ae66763135fedbcc39",
+      "runtime": {
+        "format": 1,
+        "build": "f66f592f2d16",
+        "payload_bytes": 4121128,
+        "memory_bytes": 8140548,
+        "crc32": "734514d1"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-few.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-few.kui",
+      "bytes": 376972,
+      "sha256": "8933807842ce847081db5e3e96e183f128a83ba12138832566c1ba4c7c20a309",
+      "build": "cd09ed622edc",
+      "crc32": "1DF6A63E",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4120888,
+      "sha256": "44ed1cf199a07bfbfc47ea13958c415b04f14fc0b3083fad983351514843b743",
+      "runtime": {
+        "format": 1,
+        "build": "38f4a2f549a3",
+        "payload_bytes": 4120824,
+        "memory_bytes": 8140228,
+        "crc32": "47be14fd"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4120888,
+      "sha256": "44ed1cf199a07bfbfc47ea13958c415b04f14fc0b3083fad983351514843b743",
+      "runtime": {
+        "format": 1,
+        "build": "38f4a2f549a3",
+        "payload_bytes": 4120824,
+        "memory_bytes": 8140228,
+        "crc32": "47be14fd"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, 1b6534f3ce23 for Deep Fighter and d94198d6b3f1 for South Park Rally (Europe) among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

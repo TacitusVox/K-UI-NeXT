@@ -1481,6 +1481,46 @@ static void whose_rule(void) {
     assert(w.mode == 2u && timers.first[0] == (0x80000001u | 1u << 24 | 1u << 27 | 1u << 28) && (timers.state & 15u) == 2u);
     assert(kui_wire_stop(&w));
 
+    /* ---- An entry of zero: the library's "no handler". Off, it is the
+     * title's and the stream goes without a timer, with nothing written.
+     * On, the timer is taken and the zero comes back. As Guilty Gear X
+     * leaves it: both entries zero, timer 2's interrupt bit left set. ---- */
+    for(unsigned end = 0; end < 3u; ++end) {
+        whose_session(412u + end);
+        hw.slots[17] = hw.slots[18] = 0u; hw.tcr[1] = 0u; hw.tcr[2] = 0x0120u;
+        whose_stream(&n);
+#if KUI_TOY_WIRE_TIMER_ZERO
+        assert(w.mode == 1u && w.timer_default == 0u && T_WITH == 1u && !(timers.first[0] & (3u << 24)));
+        wrote(2, A_SLOT(1), CALLBACK, A_IPRA, 0x0100u);
+        whose_cut();
+        wrote(5, A_TSTR, 1u, A_COR(1), 0xffffffffu, A_CNT(1), TICKS, A_CR(1), 0x0022u, A_TSTR, 3u);
+        whose_underflow(1u, true);
+        if(end == 1u) {
+            /* The library sets its table up anew: let go, not barred. */
+            hw.slots[17] = 0u;
+            whose_cut();
+            assert(!w.mode && (timers.state >> 8 & 15u) == KUI_WIRE_LOST_TABLE && !(timers.state & 2u));
+            whose_clock_ends();
+        } else if(end == 2u) {
+            /* A real handler comes in: the title's, and nothing is written. */
+            hw.slots[17] = HANDLER;
+            whose_cut();
+            assert(!w.mode && hw.slots[17] == HANDLER && (timers.state & 2u));
+            whose_clock_ends();
+        } else whose_cut();
+        assert(kui_wire_stop(&w));
+        assert(hw.slots[17] == (end == 2u ? HANDLER : 0u) && !hw.slots[18]);
+        assert(hw.tcor[1] == 0x11110000u && hw.tcnt[1] == 0x00001111u && !hw.tcr[1] && hw.tstr == 1u);
+        if(end != 2u) assert(!hw.ipra);
+        whose_stream(&n2);
+        assert(w.mode == (end == 2u ? 0u : 1u));
+#else
+        assert(!w.mode && T_WITHOUT == 1u && (timers.first[0] >> 24 & 3u) == 3u && (timers.state & 15u) == 6u);
+        wrote(0);
+#endif
+        assert(kui_wire_stop(&w));
+    }
+
     /* ---- Two timers let go in one session: the record is the first's. ---- */
     whose_session(420u);
     whose_stream(&n);

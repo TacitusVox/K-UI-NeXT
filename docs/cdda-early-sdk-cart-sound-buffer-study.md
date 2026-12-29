@@ -337,6 +337,9 @@ Inferred:
   it frees and asks for again later. [inference]
 - Speed Devils 5b loaded races but garbled the menu's textures. The cause
   was not found. [record]
+  *Corrected 25 December 2026:* the cause is found, and it is not 5b's
+  smaller requests. A 128 KB picture block no longer fitted beside the
+  reader ([study](cdda-speed-devils-music-study.md)).
 - Measuring the peak needs the game running with its full arena under a
   reader that can watch the cursor. That needs F1 first. [inference]
 

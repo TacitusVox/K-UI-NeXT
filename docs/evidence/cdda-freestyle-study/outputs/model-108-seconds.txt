@@ -1,0 +1,10 @@
+END at 108000.00 ms: pc 8C05083C pr 8C05086A sp 8C1A4DB8 vbr 8C00F400 sr 60000060; requests 3228 polls 47102 server calls 53550 stops 0; vblanks 6480 maple 6441 TA params 51520 ARM reset writes 2; unknown io r 0 w 12848
+stack from 8C1A4DB8:
+low area 8C004000-8C007FFF: 0 writes from 0 places, 0 reads from 0 places
+reads of the 3 watched places: 442
+the reader's lease 8C1C0D20-8C207D20: 0 writes, 0 reads
+serial port writes 0, first from 00000000
+GETSCD requests 3220
+  mark 8C0A7B80 quit-flag: 0
+  mark 8C0A7E20 leave: 0
+    442 READ of watched 0C056228

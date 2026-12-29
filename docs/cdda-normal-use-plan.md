@@ -16,7 +16,7 @@ table's numbers below are the plan's own, not the delivered tests'.
 The owner answered the decisions the same day (The owner's decisions):
 - a separate CD music reader, Virtual VMU Off first;
 - the menu change;
-- manual-copy only;
+- manual-copy only (until 27 December 2026; now in every release);
 - raw tracks only;
 - AUDIO64 before Virtual VMU On.
 
@@ -546,7 +546,7 @@ The table below is the question as it was put.
 | 1 | The form of step 5: a CD music reader (C) in two parts, Virtual VMU Off first; or C with Virtual VMU On from the start; or the music in the shipped reader (A) | C in two parts. It amends the roadmap's step 5 and means two Background readers until they converge |
 | 2 | The menu: may the Games options page let CD music On go with Background loading New, choose the CD music reader, and show the reason where it cannot? May Diagnostics have a line for it? Needed by build 94 | Yes, as a launch-time reason first. An in-game result needs a reader record and a K-UI read: startup or menu work, later |
 | 3 | The audio's byte repair: one lost byte of an audio block rebuilt from its CRC16; game data through the window only where its parity and EDC agree | Accept it for this reader. Every music and movie test ran so |
-| 4 | The updater: the CD music reader as a manual-copy-only component, or entries in the updater's catalog (an updater change) | Manual-copy only for now |
+| 4 | The updater: the CD music reader as a manual-copy-only component, or entries in the updater's catalog (an updater change) | Manual-copy only until 27 December 2026; since then in every release and full update, by the owner's decision |
 | 5 | Image formats: are the owner's game images raw (2,352-byte) tracks? Cooked images get no read-ahead with CD music On | A question |
 | 6 | After part 1: part 2 (Virtual VMU On) or AUDIO64 first | The owner's choice |
 | 7 | `f8807cb16561` | Unchanged: the CD music Off reader, and the loading baseline. Which file is on the card (`09c1480c…` or Main's VGA `8afd7790…`) shows in `launch-timing.txt` |

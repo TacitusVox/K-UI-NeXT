@@ -1,0 +1,55 @@
+
+== the disc
+STUNT GP, T22904D 50, V1.001, region E, raw2352 gdi
+1ST_READ.BIN    2290668 bytes, CRC-32 350C57B6, SHA-256 41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc, sector 547881
+AUDIO64.DRV       20824 bytes, CRC-32 E6E90572, SHA-256 af8f90440edceacf33a90d094c9b570d8d40c2774a5f6067953277859a6ba413, sector 519639
+IP.BIN            32768 bytes, CRC-32 AB3BBCE7, SHA-256 437f1fac9f105a40a17f52435e9208dc5a7a0fd64cc62075a29177636a2b4a81
+tracks 25: data [1, 3, 25], audio [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+files 361, folders 34; the largest: GAME/WADS/P_CATAL.WAD 3627952, 1ST_READ.BIN 2290668, PADDING 1381396, GAME/MESHDATA/TRACK18.PMD 1068544, GAME/WADS/P_CARSB.WAD 985008, GAME/MESHDATA/TRACK17.PMD 941440
+kinds: .DC 115, .PMD 88, .WAD 59, .CFG 52, .CAM 26, .RPL 8, .TGA 5, .CSV 3, .BIN 1, no ending 1, .PVR 1, .DRV 1, .TXT 1
+files of 2290668 bytes among the owner's 426 programs: ['1252-T22904D-50-STUNT-GP']
+
+== where everything lies
+program file 8C010000..8C23F3EC; memory the start-up zeroes 8C22ACC0..8C23EEC0 (its end word is at 8C0D500C: 8C23EEC0)
+bytes of the file after that end: 1324
+the pool the game asks for: 8C23EEE0, 14422304 bytes; 1292 bytes of the file lie in it
+
+== every way into 8C23EEC0..8C23F3EC from the rest of the program
+a word at 8C05AF4C names 8C23EEC0
+a word at 8C0D5008 names 8C23EEC0
+a word at 8C0D500C names 8C23EEC0
+branches and loads that reach into it: 0
+computed branches (BSRF, BRAF): 44 with its distance in a literal, 163 without; into it: 0
+of those without, the ones for which any literal of the program holds a distance that would land in it: 0
+
+== the two rows
+file 02C7E8, memory 8C03C7E8: expected 500C (there), new F0BC
+file 02C7EA, memory 8C03C7EA: expected 8C0D (there), new 8C23
+file 22F0BC, memory 8C23F0BC: expected F3E4 (there), new 5420
+file 22F0BE, memory 8C23F0BE: expected 8C23 (there), new 8C24
+file 02EB04, memory 8C03EB04: expected E64C (there), new F400
+file 02EB06, memory 8C03EB06: expected 8C19 (there), new 8C23
+file 050538, memory 8C060538: expected E540 (there), new E53E
+literal 8C03C7E8 = 8C0D500C, loaded at 8C03C736 8C03C740
+literal 8C23F0BC = 8C23F3E4, loaded at 8C23F03A
+literal 8C03EB04 = 8C19E64C, loaded at 8C03EA5C
+literal 8C03EB08 = 8C19862C, loaded at 8C03EA5A
+words of the program that hold 8C0D500C: 8C03C7E8 8C0B1328
+words of the program that hold 8C19E64C: 8C03EB04
+words of the program that hold 8C19862C: 8C03EB08
+
+== the controller buffers
+receive 8C19862C, send 8C19E64C, next variable 8C1A466C: 24608 and 24608 bytes; the library is told 49152 for each
+the library uses receive 8C198640..8C1A4640 and send 8C19E660..8C1A4660: they overlap by 24544 bytes
+bytes that are not zero in the file at 8C19862C..8C1A466C: 0
+with the row: send 8C23F400..8C245400, past the file by 20 bytes; receive ends 44 bytes before 8C1A466C
+
+== the pool with the row
+starts 8C245440, 14396352 bytes: 25952 fewer; 64 bytes after the send buffer
+the reader's memory 290848 bytes, then 14105504 are left
+the game's standing blocks 3131760 (8C05AC50, 8C049F48, 8C04E3E8, 8C0342AC); the largest load, P_CATAL.WAD, 7257264 more; 3716480 left before the menu's models
+a race, if TRACK18.PMD, LEVEL2.WAD, OVERLAY.WAD, MISC.WAD and six of the largest car archives CAR19.WAD all stayed in main memory, and the level twice while it loads: 9747320 with the standing blocks, 4358184 left
+
+== the port picker 8C060518
+count, the row's halfword at 8C060538: E540; table 8C1EA558, 64 entries of 16 bytes; next-port cell 8C0AB9B4
+music numbers to CD tracks (8C0AB9D4): 0 0 4 5 6 7 8 9 10 11 12 13 14 15 16 17 1 1 1 1 18 19 20 21 - -

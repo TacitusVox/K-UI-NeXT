@@ -1,0 +1,10 @@
+# The new reader against reader b2 (Reel Fishing Wild and Virtual-On play with it), built under b2's label ff76b427d4c2 from one tree,
+# part by part (bytes, SHA-256's first 16 digits). b2+page is b2 with TOY_GD_STOP_PAGE=1, the page that Hydro Thunder's, Centipede's and
+# Roadsters' accepted readers have.
+native-worker        54592 ef0e4df7aae64955     55584 4e83d87e3d9d24c3     55584 4e83d87e3d9d24c3  same as b2+page
+native-ra-aux        30752 902423fd7cbe7aec     30752 902423fd7cbe7aec     30752 902423fd7cbe7aec  same as b2+page
+resident-sci         14304 4196edb3c853633f     14304 4196edb3c853633f     14304 4196edb3c853633f  same as b2+page
+resident-legacy      15124 fb7e1bd0b2b7d0a6     15124 fb7e1bd0b2b7d0a6     15124 fb7e1bd0b2b7d0a6  same as b2+page
+worker                5316 0ad9f2843012e782      5316 0ad9f2843012e782      5316 0ad9f2843012e782  same as b2+page
+vmu-sd-profile        4096 147eb84a549e91b8      4096 147eb84a549e91b8      4096 147eb84a549e91b8  same as b2+page
+stage               367808 da8f7ad2d6f4cf43    368896 f8a29e4819a9c74a    370268 bd8a3088a0f30005  differs

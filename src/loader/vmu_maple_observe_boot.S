@@ -220,6 +220,20 @@ C(kui_vmu_observe_return_hook):
     or r1,r0
     ldc r0,sr
     mov.l .Lreturn_stack,r15
+#if KUI_NATIVE_TRAP_PAGE
+    /* The 0x100 page takes the game's PR and R14 to R8 from the eight words
+     * above two more on this stack: what the failure routine's prologue
+     * leaves while the display is part of it. The trap page calls the
+     * display too, and the prologue is then those two words alone. */
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    mov.l r10,@-r15
+    mov.l r11,@-r15
+    mov.l r12,@-r15
+    mov.l r13,@-r15
+    mov.l r14,@-r15
+    sts.l pr,@-r15
+#endif
     mov.l .Lfailure,r0
     jmp @r0
     nop

@@ -1,0 +1,10 @@
+kui: vmu_native_resolution_cache.c with KUI_NATIVE_TWIN_START yes, KUI_NATIVE_EARLY_SDK yes
+reader: vmu_native_resolution_cache.c with KUI_NATIVE_TWIN_START no, KUI_NATIVE_EARLY_SDK yes
+K-UI, rules 0x480007ff
+record's bytes, SHA-256: ff52c72de4577640f193c1822038a169a21490a09f68a4b8dff4eb713ec0c827
+driver family 4 submit 8C048E5A resume 8C048E66 | heap family 3 slot 8C010278 initializer 8C0A9784 release 8C0A98E4 | call 8C0101E8 load 8C0101DC return 8C0101EC pool 8C42CAA0+00BD3560 | exits family 7 count 2
+the reader's stage code
+replay: accepted
+driver family 4 submit 8C048E5A resume 8C048E66 | heap family 3 slot 8C010278 initializer 8C0A9784 release 8C0A98E4 | call 8C0101E8 load 8C0101DC return 8C0101EC pool 8C42CAA0+00BD3560 | exits family 7 count 2
+one changed program byte: refused
+one changed record byte: refused

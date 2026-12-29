@@ -216,6 +216,154 @@ static void messages(void) {
     }
     puts("PASS shell primitives: messages are cut and wrapped at the same bytes as by measuring every prefix");
 }
+/* Small text against the shared font. words() cuts and colors a string and
+ * tells its hook what it drew; the shared font then draws that same string on
+ * the other canvas. */
+static struct { bool seen,large;unsigned x,y;uint16_t color;char text[160]; } drawn;
+static void text_seen(void *ctx,unsigned x,unsigned y,uint16_t color,const char *text,bool large) {
+    (void)ctx;
+    drawn.seen=true;drawn.large=large;drawn.x=x;drawn.y=y;drawn.color=color;
+    snprintf(drawn.text,sizeof(drawn.text),"%s",text);
+}
+static void both_words(struct paint *fast,struct paint *plain,unsigned x,unsigned y,unsigned right,
+        uint16_t color,const char *text,bool large) {
+    drawn.seen=false;fast->text=text_seen;
+    words(fast,x,y,right,color,text,large);
+    if(drawn.seen) kui_shell_font_draw_clipped(plain->fb,(int)drawn.x,(int)drawn.y,drawn.color,drawn.text,drawn.large,
+        fast->clip?(int)fast->clip_top:0,fast->clip?(int)fast->clip_bottom:480);
+}
+static void ascii_text(char *out,unsigned length) {
+    for(unsigned i=0;i<length;i++) out[i]=(char)(32u+below(95));
+    out[length]=0;
+}
+static void fill_both(uint16_t color) {
+    for(size_t i=0;i<sizeof(fast_store)/sizeof(fast_store[0]);i++) fast_store[i]=plain_store[i]=color;
+}
+/* A canvas of flat areas, a gradient, noise and boxes that text will cross. */
+static void scenery(const struct paint *p) {
+    fill_both(p->colors[KUI_THEME_PANEL]);
+    for(unsigned y=0;y<480;y++) for(unsigned x=0;x<640;x++) {
+        uint16_t color=p->colors[KUI_THEME_PANEL];
+        if(y<100) color=(uint16_t)(((x*31u/639u)<<11)|((y*63u/99u)<<5)|(31u-x*31u/639u));
+        else if(y>=200 && y<280 && x>=200 && x<330) color=(uint16_t)(next()>>7);
+        else if((x/53u+y/41u)%5u==0) color=p->colors[KUI_THEME_SELECTION];
+        else if(y>=400) color=p->colors[KUI_THEME_BACKGROUND];
+        fast_store[GUARD+y*640u+x]=plain_store[GUARD+y*640u+x]=color;
+    }
+}
+static void small_text(void) {
+    struct kui_shell_view view={0};
+    struct paint fast={.fb=fast_store+GUARD},plain={.fb=plain_store+GUARD};
+    paint_palette(&fast,&view);
+    unsigned step=0;
+    char text[160];
+    /* Every glyph alone at both parities: nothing beside its box is written. */
+    noise();
+    for(unsigned code=32;code<127;code++) for(unsigned x=0;x<2;x++,step++) {
+        text[0]=(char)code;text[1]=0;
+        both_words(&fast,&plain,100+x+below(300),30+below(400),608,(uint16_t)next(),text,false);
+        require(drawn.seen && same(),"glyph",step);
+    }
+    /* Every ink of the palette, black and white over every flat fill, itself
+     * included. One ink over two fills and two inks over one fill meet in
+     * consecutive strings; the frame keeps only four tables. */
+    static const char every[]=" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLM",
+        rest[]="NOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+    uint16_t tones[KUI_THEME_COLOR_COUNT+2u];
+    memcpy(tones,fast.colors,sizeof(fast.colors));
+    tones[KUI_THEME_COLOR_COUNT]=0xffff;tones[KUI_THEME_COLOR_COUNT+1u]=0;
+    const unsigned count=sizeof(tones)/sizeof(tones[0]);
+    for(unsigned order=0;order<2;order++) for(unsigned i=0;i<count;i+=2) {
+        for(unsigned y=0;y<480;y++) for(unsigned x=0;x<640;x++)
+            fast.fb[y*640u+x]=plain.fb[y*640u+x]=tones[(i+(x>=320u))%count];
+        for(unsigned k=0;k<count*2u;k++,step++) {
+            unsigned ink=order?k/2u:k%count,side=order?k&1u:(k/count)&1u;
+            both_words(&fast,&plain,side?330:33,26u+(k%20u)*20u,608,tones[ink],k&1u?every:rest,false);
+            require(same(),"flat fill",step);
+        }
+    }
+    /* Random strings, places, limits and clips; the canvas is renewed only
+     * now and then, so text also lands on text, in the same and other inks. */
+    for(unsigned k=0;k<12000;k++,step++) {
+        if(k%60u==0) {
+            if(k%180u==60u) noise();
+            else if(k%180u==120u) fill_both((uint16_t)next());
+            else scenery(&fast);
+            /* A new frame starts without tables. */
+            if(k%120u==0) {memset(fast.mix,0,sizeof(fast.mix));fast.mix_next=0;}
+        }
+        ascii_text(text,k%9u?below(40):below(159));
+        if(k%4u==0) strcpy(text,k&4u?"GAMES  Title of a game":"B Back  A Open");
+        fast.clip=k%3u==0;
+        fast.clip_top=below(500);fast.clip_bottom=below(8)?fast.clip_top+below(30):below(600);
+        unsigned x=32+below(576),y=24+below(409),right=below(4)?608:x+below(640);
+        if(fast.clip && below(4)) {fast.clip_top=y+below(16);fast.clip_bottom=fast.clip_top+below(16);}
+        uint16_t color=below(4)?fast.colors[below(KUI_THEME_COLOR_COUNT)]:(uint16_t)next();
+        unsigned times=1u+(k%5u==0);
+        while(times--) both_words(&fast,&plain,x,y,right,color,text,false);
+        require(same(),"random text",step);
+        if(k%30u) continue;
+        /* Text that starts on artwork and ends on a panel, and the reverse. */
+        fast.clip=false;scenery(&fast);
+        both_words(&fast,&plain,k&1u?170:300,205+below(60),608,color,"Mmmm half on artwork, half on a panel WWW",false);
+        both_words(&fast,&plain,below(100)+33,90,608,color,"Lying across the edge of a banner",false);
+        require(same(),"text across an edge",step);
+    }
+    /* A character outside printable ASCII, and large text. */
+    fast.clip=false;scenery(&fast);
+    for(unsigned k=0;k<2000;k++,step++) {
+        random_text(text,k%3u?24:sizeof(text));
+        if(k%7u==0) strcpy(text,"Tab\tand \x7f");
+        both_words(&fast,&plain,32+below(500),24+below(400),k%5u?608:200,fast.colors[below(KUI_THEME_COLOR_COUNT)],text,k%4u==0);
+        require(same(),"other text",step);
+    }
+    /* The selected row's ink, when its fill is the panel's own color. */
+    fast.colors[KUI_THEME_SELECTION]=fast.colors[KUI_THEME_PANEL];
+    fast.colors[KUI_THEME_SELECTION_TEXT]=0xf81f;
+    fill_both(fast.colors[KUI_THEME_PANEL]);
+    fast.focus.left=40;fast.focus.top=100;fast.focus.right=600;fast.focus.bottom=124;
+    for(unsigned row=0;row<3;row++) {
+        both_words(&fast,&plain,48,80+24*row,600,0xffff,"Selected row",false);
+        require(drawn.color==(row==1?0xf81fu:0xffffu) && drawn.x==48u && drawn.y==80+24*row &&
+            !strcmp(drawn.text,"Selected row") && !drawn.large && same(),"selected row",row);
+    }
+    printf("PASS shell primitives: %u small texts equal the shared font in all 307200 pixels\n",step);
+}
+/* Every coverage of several inks over all 65536 colors, by the font itself:
+ * one mask row at a time, clipped to it, over one flat color. */
+static void text_blend(void) {
+    static uint16_t row_pixels[PIXELS];
+    static const uint16_t inks[]={0xffff,0,0x07ff,0x9a6d};
+    unsigned done=0;
+    for(unsigned code=33;code<127 && done!=0x7ffeu;code++) {
+        const struct glyph *g=&small_glyphs[code-32u];
+        for(unsigned row=0;row<g->height;row++) {
+            const uint8_t *mask=small_pixels+g->offset+row*g->stride;
+            unsigned covers=0;
+            for(unsigned col=0;col<g->width;col++) covers|=1u<<((mask[col/2]>>(col&1u?0:4))&15u);
+            covers&=0x7ffeu;
+            if(!(covers&~done)) continue;
+            done|=covers;
+            const char text[2]={(char)code,0};
+            int line=(int)(g->y+row);
+            for(unsigned ink=0;ink<4;ink++) for(unsigned under=0;under<65536u;under++) {
+                struct paint p={0};
+                const uint16_t *mix=ink_mix(&p,inks[ink],(uint16_t)under);
+                uint16_t *at=row_pixels+(unsigned)line*640u;
+                for(unsigned col=0;col<g->width;col++) at[col]=(uint16_t)under;
+                kui_shell_font_draw_clipped(row_pixels,0,0,inks[ink],text,false,line,line+1);
+                for(unsigned col=0;col<g->width;col++) {
+                    unsigned alpha=(mask[col/2]>>(col&1u?0:4))&15u;
+                    if(!alpha || alpha==15u) continue;
+                    if(mix[alpha]!=at[col] || ink_blend((uint16_t)under,inks[ink],alpha)!=at[col])
+                        require(false,"blend over color",under);
+                }
+            }
+        }
+    }
+    require(done==0x7ffeu,"coverages found",done);
+    puts("PASS shell primitives: all 14 partial coverages over all 65536 colors blend as the shared font does");
+}
 /* The footer names the buttons of a page, so none may be cut off. First what
  * each page shows, then every text the footer can choose, read from its
  * source: from media_controls() to the end of footer(). */
@@ -287,6 +435,8 @@ int main(void) {
     boxes();
     hints();
     messages();
+    small_text();
+    text_blend();
     artwork();
     panels();
     backgrounds();

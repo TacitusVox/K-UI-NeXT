@@ -1,0 +1,62 @@
+581-T40701D-50-INCOMING
+  product T40701D-50 version V1.002 region E boot 1ST_READ.BIN date 19990906
+  11448614 bytes, 5591 sectors, ends 8CAFB126, CRC-32 03BAB3EF
+  SHA-256 b94931032736d7c280bcb15a97d0c0a825e64a5aed9f58859a86d30ba108abfe
+  tracks 14 (audio 11, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+582-T12503N-INCOMING
+  product T12503N version V1.000 region U boot 1ST_READ.BIN date 19991105
+  11454022 bytes, 5593 sectors, ends 8CAFC646, CRC-32 2BDD1F10
+  SHA-256 fec4d04c300664f0ab4d2e1932af126e32daa39eabc07da00d7f015ca1e0fe93
+  tracks 14 (audio 11, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+662-T2106M-L-O-L
+  product T2106M version V1.001 region J boot 101.BIN date 20000808
+  5502328 bytes, 2687 sectors, ends 8C54F578, CRC-32 B71E6D11
+  SHA-256 2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d
+  tracks 9 (audio 6, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+1098-T15003M-EXPENDABLE
+  product T15003M version V1.001 region J boot 1ST_READ.BIN date 19990524
+  4932582 bytes, 2409 sectors, ends 8C4C43E6, CRC-32 D1F8F4F2
+  SHA-256 a8a0f37353f2f4e38eded816cff7bcc651aa70c3481fca3646029dfd42abbde2
+  tracks 28 (audio 25, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+583-T15001M-INCOMING
+  product T15001M version V2.000 region J boot 1ST_READ.BIN date 19981223
+  740128 bytes, 362 sectors, ends 8C0C4B20, CRC-32 FD435943
+  SHA-256 23da5b94805366e1ef3b710db3d39c67e5b6a9446e3bc1c7e0110d0681b7ac1c
+  tracks 14 (audio 11, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+424-T15104N-EXPENDABLE
+  product T15104N version V1.000 region U boot 1ST_READ.BIN date 19990820
+  4936230 bytes, 2411 sectors, ends 8C4C5226, CRC-32 593BB9E7
+  SHA-256 ee709ef91bf7569159dcdf4d143f1fe691369480eebecaa7d00417839ccd6d93
+  tracks 28 (audio 25, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+742-T15101D-50-MILLENNIUM-SOLDIER
+  product T15101D-50 version V1.000 region E boot 1ST_READ.BIN date 19990715
+  4936198 bytes, 2411 sectors, ends 8C4C5206, CRC-32 BE13080C
+  SHA-256 8e6c987b57e15ed14001a16f80407371ce246e6e27ecb78bce2fefdbac2d9f96
+  tracks 28 (audio 25, data 3)
+  sectors per type: [('0', '2352'), ('4', '2352')]
+
+== runs of zeros of 4,096 bytes or more
+581-T40701D-50-INCOMING 11448614 bytes; 2 runs of zeros of 4096 or more, 10745436 bytes; the rest 703178
+   8C0BD7A0-8CAFB100  10738016
+   8C090FB1-8C092CAD      7420
+582-T12503N-INCOMING 11454022 bytes; 2 runs of zeros of 4096 or more, 10750588 bytes; the rest 703434
+   8C0BD8A0-8CAFC620  10743168
+   8C0910A9-8C092DA5      7420
+662-T2106M-L-O-L 5502328 bytes; 6 runs of zeros of 4096 or more, 4613529 bytes; the rest 888799
+   8C0F26E4-8C54F560   4574844
+   8C0EC0CE-8C0EE4FC      9262
+   8C058B52-8C05A940      7662
+   8C050B70-8C052940      7632
+   8C0EE6E4-8C0F0358      7284
+   8C0F06E4-8C0F21A1      6845
+1098-T15003M-EXPENDABLE 4932582 bytes; 4 runs of zeros of 4096 or more, 3984683 bytes; the rest 947899
+   8C0FD204-8C4C43C0   3961276
+   8C0F6BDE-8C0F901C      9278
+   8C0F9204-8C0FAE78      7284
+   8C0FB204-8C0FCCC1      6845

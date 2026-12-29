@@ -283,6 +283,9 @@ their own RAM maps and a controller-layout rule each. Their study is a
 separate step. Test Drive V-Rally's map showed no home. V-Rally 2 EE's
 map photo never arrived. Deep Fighter needs its start-up fix first.
 
+*Corrected 25 December 2026:* a place can be made in both V-Rally discs, and
+the photo is no longer needed ([study](cdda-v-rally-study.md)).
+
 ## 9. Model and effort
 
 | Step | Effort | Ultracode |

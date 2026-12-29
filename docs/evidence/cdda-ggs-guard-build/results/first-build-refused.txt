@@ -1,0 +1,21 @@
+The same runs, held against the first build's place (LEASE=0cf77000): what the console showed.
+== the program as it is; watched 0CF78000-0D000000
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits; watched 0CFBF000-0D000000, the picture buffer's new home and above
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state 5 (title)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state b (character select)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state c (stage select)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state d (versus)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state e (profile)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state 10 (winner)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ
+== with the edits, scene state 11 (opening)
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000: THE READER REFUSES THIS READ

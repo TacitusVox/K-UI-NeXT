@@ -29,6 +29,11 @@ sys.path[:0] = [str(TREE / "tests"), str(TREE / "tools")]
 import test_native_heap_restart as T  # noqa: E402
 import test_native_heap_routine as R  # noqa: E402
 
+# The tests look for TOY_HEAP_DIRECT=1 in the build's record. Reader g has the
+# replay without that line, and so will the new reader (TOY_HEAP_CALLERS=1).
+if not T.DIRECT:
+    T.DIRECT = True
+    T.FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1")
 T.FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
 T.BLOCK_WORDS = 14
 U32 = ctypes.c_uint32

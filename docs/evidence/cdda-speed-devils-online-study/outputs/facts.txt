@@ -47,9 +47,9 @@ work area for picture mode 3: 1600000 bytes (400000 words, loaded at 8C0BC13E)
 work area for picture modes 5 and 7: 800000 bytes; modes 4 and 6 have none
 
 5. The room (each kept block costs 32 bytes more than its size; the reader's block 0x47000 + 0x40)
-modes 1 and 2  channels 9857120 + work area 3077152 = 12934272 of 13590112: 655840 left alone, 364960 beside the reader
-modes 3        channels 9857120 + work area 1600032 = 11457152 of 13590112: 2132960 left alone, 1842080 beside the reader
-modes 5 and 7  channels 9857120 + work area 800032 = 10657152 of 13590112: 2932960 left alone, 2642080 beside the reader
+modes 1 and 2  channels 9857120 + blocks made at boot 140640 + work area 3077152 = 13074912 of 13590112: 515200 left alone, 224320 beside the reader
+modes 3        channels 9857120 + blocks made at boot 140640 + work area 1600032 = 11597792 of 13590112: 1992320 left alone, 1701440 beside the reader
+modes 5 and 7  channels 9857120 + blocks made at boot 140640 + work area 800032 = 10797792 of 13590112: 2792320 left alone, 2501440 beside the reader
 largest single request: 8388608 bytes
 
 6. SDO.BIN: the controller start-up K-UI does not know (the only refusal)

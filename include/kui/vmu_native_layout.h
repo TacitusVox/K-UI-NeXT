@@ -80,10 +80,41 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 /* Vanishing Point's uniform call after JSR @R1 / MOV #8,R8. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D10 8u
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* Two exact programs with the early server (driver family 2) under a
+ * library K-UI has no table for (docs/cdda-hidden-start-study.md):
+ * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D18 14u
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* D16 (docs/cdda-4-wheel-thunder-study.md, section 5): two cells that the
+ * program fills from its own heap, for the programs of
+ * native_pool_buffers.h only. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D16 12u
+#endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+/* D19 (docs/cdda-speed-devils-online-study.md, 9.3): D2's root with the
+ * three literal loads in the other order. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D19 15u
+#endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2 (docs/cdda-b2-build.md): D14, Reel Fishing Wild (US) alone. D13's
+ * whole function entry with its instructions in another order. D20, South
+ * Park Rally (US) alone: two cells that the program fills from its own heap. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D14 10u
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D20 16u
+#endif
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+/* D15, Mortal Kombat Gold (US) alone, V1.006 and V1.001
+ * (docs/cdda-mk-gold-study.md): D10's call behind another routine. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D15 11u
+#endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
- * binds raw buffers of any alignment). */
+ * binds raw buffers of any alignment); round B2's, on its reader's route. */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
 #define KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED 2u
+#define KUI_VMU_NATIVE_LAYOUT_RULES_B2 4u
 #if defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES
 bool kui_vmu_native_discover_layout_rules(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,

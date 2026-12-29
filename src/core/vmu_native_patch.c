@@ -299,8 +299,16 @@ static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
         s.end=end;
     }
 #endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    /* Mode 3, Virtual-On (US) alone (docs/cdda-b2-build.md). Both pools open
+     * after an RTS, and the apparent instruction is the low half of a
+     * complete, aligned, in-image pointer loaded with MOV.L. */
+    if(mode==3u && (halfword(p+s.t)!=0x000bu || ((load+at)&3u) || at<s.split || at+4u>s.end ||
+       island_read(&s,at)!=ISLAND_LONG || !ram(pointer(p+at),2u) || (pointer(p+at)&1u) ||
+       physical(pointer(p+at))-physical(load)>bytes-2u)) return false;
+#endif
 #if KUI_NATIVE_ISLAND_PAIR
-    if(prior) {
+    if(prior && mode!=3u) {
         /* In both pools the apparent branch is the low half of a
          * complete, aligned, in-image pointer loaded with MOV.L. */
         if(((load+at)&3u) || at<s.split || at+4u>s.end ||
@@ -337,6 +345,11 @@ static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
         } else if((op&0xf000u)==0x9000u) {
             target=pos+4u+2u*(op&255u);
             if(target>=guard && target<s.end) {
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+                /* Mode 3: one apparent MOV.W from earlier in the image may
+                 * name half of a whole word. Its own pool is proved next. */
+                if(mode==3u && target>=s.split && !*prior && pos && pos<s.t) {*prior=pos;continue;}
+#endif
                 if(target<begin || target>=s.split) return false;
                 marks[(target-s.t)/64u]|=UINT32_C(1)<<((target-s.t)/2u%32u);
             }
@@ -346,7 +359,7 @@ static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
 #if KUI_NATIVE_ISLAND_PAIR
             /* Only one apparent BRA from earlier in the image, to a
              * whole word. Defer it until the independent scan below. */
-            if(!prior || *prior || !pos || pos>=s.t || (op&0xf000u)!=0xa000u ||
+            if(!prior || mode==3u || *prior || !pos || pos>=s.t || (op&0xf000u)!=0xa000u ||
                (target&3u) || target<physical(load)+s.split || target+4u>physical(load)+s.end)
                 return false;
             *prior=pos;
@@ -386,6 +399,15 @@ static bool pool_or_island(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_
        island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,0u,&prior) &&
        prior && island_proof(p,bytes,load,prior,graph->begins,graph->ends,graph->windows,&first,&last,0u,&prior) &&
        last<=*pool_begin-2u) return true;
+#endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+    /* The same order for mode 3: the pool that holds the put-aside MOV.W sees
+     * the same windows, may put nothing aside, and ends before the opener. */
+    uint32_t aside=0u,low,high;
+    if(islands==3u &&
+       island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,3u,&aside) &&
+       aside && island_proof(p,bytes,load,aside,graph->begins,graph->ends,graph->windows,&low,&high,3u,&aside) &&
+       high<=*pool_begin-2u) return true;
 #endif
     return false;
 }
@@ -480,6 +502,12 @@ bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t l
 bool kui_vmu_native_patch_no_interiors_pair(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *windows,size_t count) {
     return interiors(image,bytes,load,windows,count,2u);
+}
+#endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+bool kui_vmu_native_patch_no_interiors_half(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *windows,size_t count) {
+    return interiors(image,bytes,load,windows,count,3u);
 }
 #endif
 bool kui_vmu_native_patch_no_interiors_islands(const void *image,size_t bytes,uint32_t load,

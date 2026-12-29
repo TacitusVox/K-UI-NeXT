@@ -28,7 +28,7 @@ Artwork loads separately, after the text rows become usable.
   and rebuilds the list from `/Games`. This includes recovery from damaged
   cache metadata. From a nested folder, verify that the view returns to
   the same game if it still exists.
-- **Scan box art** remains a separate action.
+- **Scan games**, the scan for box art and media, remains a separate action.
 
 Changes made on a computer become visible after a scan. K-UI invalidates its
 saved catalogue before directory-changing rip, file-manager and FTP operations.

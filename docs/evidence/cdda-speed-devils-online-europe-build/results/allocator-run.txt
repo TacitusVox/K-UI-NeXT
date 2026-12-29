@@ -1,0 +1,16 @@
+race block 8388608 bytes, menus: 33500 bytes of small blocks
+  the biggest block left then: about 176223
+  the plain 512 x 256 picture              262144  NO ROOM
+  short by: 85921
+race block 8388608 bytes, a race: 50048 bytes of small blocks
+  the biggest block left then: about 159327
+  the plain 512 x 256 picture              262144  NO ROOM
+  short by: 102817
+race block 8257536 bytes, menus: 33500 bytes of small blocks
+  the biggest block left then: about 307293
+  the plain 512 x 256 picture              262144  8C35C3C0..8C39C3C0
+  left over with it in: 45118
+race block 8257536 bytes, a race: 50048 bytes of small blocks
+  the biggest block left then: about 290400
+  the plain 512 x 256 picture              262144  8C3581C0..8C3981C0
+  left over with it in: 28221

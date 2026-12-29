@@ -68,7 +68,31 @@ B1_ARENAS = [
     ('Shutokou Battle', 0x0C1158A0, 0x8CD59000, BOOT_SP),
     ('Tokyo Highway Challenge', 0x0C1147E0, 0x8CD59000, BOOT_SP),
     ('Tokyo Xtreme Racer', 0x0C114780, 0x8CD59000, BOOT_SP),
-    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP)]
+    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP),
+    # docs/cdda-rogue-spear-study.md 3.1, 6.2: reader R, the same stage form.
+    ('Rogue Spear E', 0x0C3210A4, 0x8C3D9500, BOOT_SP),
+    # docs/cdda-v-rally-study.md: the same reader form, places at the start of the game's own heap.
+    ('Test Drive V-Rally U', 0x0C25A324, 0x8C35FA80, BOOT_SP),
+    ('V-Rally 2 E', 0x0C259CE4, 0x8C35F360, BOOT_SP),
+    # docs/cdda-b2-build.md: the same reader form; three places above the start-up window, where the window ends.
+    ('Reel Fishing Wild U', 0x0C1CC384, 0x8CF99000, BOOT_SP),
+    ('Fisheyes Wild', 0x0C1CB944, 0x8CF99000, BOOT_SP),  # docs/cdda-fisheyes-wild-build.md
+    ('South Park Rally U', 0x0C130BA4, 0x8CF99000, BOOT_SP),
+    ('South Park Rally E', 0x0C131404, 0x8CF99000, BOOT_SP),
+    ('Virtual-On J', 0x0C24CC2C, 0x8CF77000, BOOT_SP),
+    ('Virtual-On U', 0x0C19ED4C, 0x8C1D9000, BOOT_SP),
+    # docs/cdda-mk-gold-study.md: the same reader form.
+    ('Mortal Kombat Gold U V1.006', 0x0C618841, 0x8CDB9000, BOOT_SP),
+    ('Mortal Kombat Gold U V1.001', 0x0C60FB61, 0x8CDB9000, BOOT_SP),
+    ('Mortal Kombat Gold E', 0x0C618E41, 0x8CDB9000, BOOT_SP),
+    # docs/cdda-deep-fighter-build.md: the same reader form; like TrickStyle, the game's stack is its first heap block.
+    ('Deep Fighter E', 0x0C1D517C, 0x8CF99000, (0x0C4236E0, 0x0C42B6E0)),
+    ('Deep Fighter U', 0x0C1D537C, 0x8CF99000, (0x0C423900, 0x0C42B900)),
+    ('Deep Fighter G', 0x0C1D517C, 0x8CF99000, (0x0C4236E0, 0x0C42B6E0)),
+    ('Deep Fighter F', 0x0C1D54BC, 0x8CF99000, (0x0C423A40, 0x0C42BA40)),
+    # docs/cdda-unknown-sound-driver-study.md 4.1: the same reader form, above the start-up window.
+    ('Guilty Gear X', 0x0C1797C0, 0x8CF72000, BOOT_SP),
+    ('Guilty Gear X, sample disc', 0x0C16A880, 0x8CF78000, BOOT_SP)]
 
 HOST = r'''
 #include <stdio.h>
@@ -288,12 +312,13 @@ def host_b1(host):
     count = 0
     for name, e, begin, sps in B1_ARENAS:
         window = w.game_window(e, w.STAGE, begin, B1_BYTES)
-        require(window == (((e + 0x100 + 3) & ~3), begin & w.P), f'{name}: window {window}')
+        require(window == (((e + 0x100 + 3) & ~3), min(begin, STAGE) & w.P), f'{name}: window {window}')
         line = host.ask([f'w {e | 0x80000000:x} {STAGE:x} {begin:x} {B1_BYTES:x} 1 {plan}\n' for plan in (0, 1)])
         got = [tuple(int(x, 16) for x in one.split()[2:]) for one in line]
         require(got == [window, w.NONE], f'{name}: {got}')
         moved = sps != BOOT_SP
-        # The stack at the call; the boot stack; the arena's own start is the window's end, 4 above it is out.
+        # The stack at the call; the boot stack; below the start-up window the arena's own start is the window's
+        # end, 4 above it is out.
         want = [(sp, moved) for sp in sps] + [(sp, False) for sp in BOOT_SP]
         want += [(begin + 4, False), (begin + B1_BYTES // 2, False), (begin + B1_BYTES - 4, False), (e, False),
                  (e + 0x80, False), (window[0], True), (window[0] - 4, False)]
@@ -311,7 +336,7 @@ def host_b1(host):
                         v[2] == (STACK if moved else outcome), f'{name}: {sp:08x}: {line}')
         count += len(asked)
     print(f'PASS round B1 on the host: {len(B1_ARENAS)} arena launches, the window from the file\'s end + 0x100 to '
-          f'the arena; both TrickStyle stacks in it, the boot stack and the arena out of it ({count} stack '
+          f'the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it ({count} stack '
           'pointers); a fixed plan\'s launch still has no window')
 
 

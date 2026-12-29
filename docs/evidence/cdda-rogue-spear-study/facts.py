@@ -123,7 +123,17 @@ for v in sorted(rows):
 print("  %d other loads are not instructions, or numbers: %s" % (sum(pc not in CODE for l in rows.values() for pc in l),
       X(sorted(pc for l in rows.values() for pc in l if pc not in CODE))))
 inside = [v for v in rows if 0x8C3D9500 <= v < 0x8C420500]
-print("  inside the reader's place:", X(inside))
+print("  inside the reader's place, loaded directly:", X(inside))
+# Added at the second read. Code can also read a word through mova, so every aligned word is looked at too. Five of them, read
+# by hand, are no addresses: four are pairs of instructions and one is a number in a table of texts.
+numbers = (0x8C0CE998, 0x8C1CC908, 0x8C1CD468, 0x8C1FE7DC, 0x8C2C64F8)
+named = [a for a in range(BASE, END - 3, 4) if w(a) >> 29 in (0, 4, 5) and 0x0C3D9500 <= w(a) & 0x1FFFFFFF < 0x0C420500]
+print("  inside the reader's place, any aligned word: %s; and %d that are instructions or a number" % (
+    " ".join("%08X at %08X" % (w(a), a) for a in named if a not in numbers), sum(a in numbers for a in named)))
+start, loop = 0x8C24A408, 0x8C24A438                           # the start routine that takes that word as its stack, and its endless loop
+print("  that word is read at %s only; its routine %08X-%08X: words that point into it: %s; branches from outside: %s" % (
+    X([pc for pc in range(BASE, END, 2) if h(pc) & 0xFF00 == 0xC700 and ((pc + 4) & ~3) + 4 * (h(pc) & 255) == 0x8C24A448] + users(0x8C24A448)),
+    start, loop, X([a for v in range(start, loop) for t in (v, v & 0x1FFFFFFF, v | 0x20000000) for a in words(t)]), X(branches(start, loop))))
 print("  loads of an address in 8C004000-8C007E7F (one, a read):", X(sorted(a for v in range(0x8C004000, 0x8C007E80, 4) if v in LOADS for a in loads(v))))
 
 print("4. The relaunch")
@@ -147,6 +157,8 @@ print("  AUDIO64 play 8C2150E6 loaded by %s; open 8C2157BE by %s; play of two po
     X(loads(0x8C2150E6)), X(loads(0x8C2157BE)), X(loads(0x8C21562E))))
 print("  looping sounds: first free of %d and %d ports from port %d on (8C131F02, 8C132392): ports %d-%d" % (
     h(0x8C131F02) & 255, h(0x8C132392) & 255, h(0x8C131F22) & 255, h(0x8C131F22) & 255, (h(0x8C131F22) & 255) + (h(0x8C131F02) & 255) - 1))
+print("  a third search, 8C1324A8 (%d ports from port %d on), is loaded by %s only, which takes the answer modulo %d: ports 0-%d" % (
+    h(0x8C1324AC) & 255, h(0x8C1324BE) & 255, X(loads(0x8C1324A8)), h(0x8C0B4AE4) & 255, (h(0x8C1324AC) & 255) - 1))
 print("  other sounds: a running count modulo %d and %d (8C131F68, 8C1323EC): ports 0-%d" % (h(0x8C131F68) & 255, h(0x8C1323EC) & 255, (h(0x8C131F68) & 255) - 1))
 print("  the movie player's own table starts at port %d and counts down (8C2D5F26)" % (h(0x8C2D5F26) & 255))
 print("  the music's ports in the reader: 62 and 63")

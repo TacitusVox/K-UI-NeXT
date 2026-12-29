@@ -1,0 +1,11 @@
+switch off: stage live end 8CED7F68, limit 8CFE0000, spare 1081496; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+reader vr: stage live end 8CED8128, limit 8CFE0000, spare 1081048; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+stage.bin: 367436 -> 367888 (+452)
+native-worker.bin: 54528 -> 54528 (+0)
+native-ra-aux.bin: 30720 -> 30720 (+0)
+retail-toy-test-105.kui: 375692 -> 376144 (+452)
+stage frames that differ, or are in one build only (file, function, switch off, reader vr):

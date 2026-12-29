@@ -95,6 +95,8 @@ FRESULT f_read(FIL *file,void *out,UINT bytes,UINT *got) {
     if(card.track_fails && !strcmp(card.name,kui_music_track_file(card.track))) {--card.track_fails;return FR_DISK_ERR;}
     *got=(UINT)fread(out,1,bytes,card.file);return FR_OK;
 }
+/* A cancelled read of a bundled song continues from its bytes. */
+FRESULT f_lseek(FIL *file,FSIZE_t at) {(void)file;return fseek(card.file,(long)at,SEEK_SET)?FR_DISK_ERR:FR_OK;}
 FRESULT f_close(FIL *file) {(void)file;fclose(card.file);return FR_OK;}
 void *__real_malloc(size_t bytes);
 void *__wrap_malloc(size_t bytes);
@@ -121,6 +123,11 @@ bool kui_cd_audio_owns_drive(void) {return false;}
 bool kui_games_storage_active(void) {return false;}
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {(void)log;return KUI_GAMES_STORAGE_NO_CARD;}
 bool kui_games_storage_release(void) {return true;}
+/* The folder of the owner's songs has its own test, test_music_folder.py. */
+static struct {int step;bool known;char next[2];} music_folder;
+static bool music_folder_on(void) {return false;}
+static bool music_folder_waiting(void) {return false;}
+static bool music_folder_work(const struct kui_music_status *status) {(void)status;return false;}
 '''
 TESTS = r'''
 static struct kui_music_status state(void) {struct kui_music_status s;kui_music_status_copy(&s);return s;}
@@ -147,8 +154,8 @@ static void check(bool ok,const char *what) {
 }
 #define SONGS(from,count) (((1u<<(count))-1u)<<(from))
 static const struct {unsigned collection,first,songs;const char *name;} sets[]={
-    {KUI_MUSIC_NEXT,KUI_MUSIC_CLASSIC,SONGS(6,8),"NeXT"},{KUI_MUSIC_ORIGINAL,0,SONGS(0,6),"Classic"},
-    {KUI_MUSIC_ALL,0,SONGS(0,14),"All"}};
+    {KUI_MUSIC_NEXT,KUI_MUSIC_CLASSIC,SONGS(6,14),"NeXT"},{KUI_MUSIC_ORIGINAL,0,SONGS(0,6),"Classic"},
+    {KUI_MUSIC_ALL,0,SONGS(0,20),"All"}};
 int main(void) {
     for(unsigned c=0;c<3;c++) {
         char what[96];
@@ -187,7 +194,7 @@ int main(void) {
     card.card_fails=EVER;unsigned before=card.sessions;heard=0;run(60u*60u);
     check(heard==1u<<6 && state().playing && card.sessions==before+4u,"card pulled during the first song");
     card.card_fails=0;heard=0;music_step(1);run(60u*60u);
-    check((heard|1u<<7)==SONGS(6,8) && heard!=(1u<<6),"the rotation returns with the next request");
+    check((heard|1u<<7)==SONGS(6,14) && heard!=(1u<<6),"the rotation returns with the next request");
     /* A press during the pause does not wait for it. */
     boot(KUI_MUSIC_NEXT);card.track=6;card.track_fails=EVER;run(1);music_step(1);run(1);
     check(heard==1u<<7,"a new request does not wait out the old pause");
@@ -205,7 +212,29 @@ int main(void) {
     check(!heard && card.sessions==4 && warmed==1,"RAM short for ever");
     /* A song this card never had is passed over at once, without a pause. */
     boot(KUI_MUSIC_NEXT);card.absent=true;run(30u*60u);
-    check(heard==(SONGS(6,8)&~(1u<<7)) && state().missing_mask==1u<<7,"a missing song");
+    check(heard==(SONGS(6,14)&~(1u<<7)) && state().missing_mask==1u<<7,"a missing song");
+    /* A drawn first song: always one of the soundtrack, every song of it can
+     * come first, the rest of the rotation follows, and 0 draws nothing. */
+    for(unsigned c=0;c<3;c++) {
+        char what[96];
+        unsigned firsts=0,outside=0;
+        for(uint32_t seed=1;seed<=400u;seed++) {
+            kui_music_first_song(seed);boot(sets[c].collection);
+            unsigned first=state().next_index;
+            if(first>=KUI_MUSIC_TRACKS || !(sets[c].songs>>first&1u))++outside;else firsts|=1u<<first;
+        }
+        check(!outside && firsts==sets[c].songs,NAMED("every song can be drawn first, and no other"));
+        kui_music_first_song(12345u);boot(sets[c].collection);
+        unsigned first=state().next_index;run(8);
+        check(heard==1u<<first,NAMED("the drawn song is the first heard"));
+        run(40u*60u);check(heard==sets[c].songs,NAMED("the whole rotation after a drawn first song"));
+        /* A drawn song that cannot be read: the others play. */
+        kui_music_first_song(12345u);boot(sets[c].collection);
+        card.track=first;card.track_fails=EVER;run(40u*60u);
+        check(heard==(sets[c].songs&~(1u<<first)),NAMED("a drawn song that cannot be read"));
+        kui_music_first_song(0);boot(sets[c].collection);
+        check(state().next_index==sets[c].first,NAMED("no draw starts at the first song"));
+    }
     kui_music_shutdown();assert(!card.open);
     if(failures) {printf("%u checks failed\n",failures);return 1;}
     puts("PASS song read failures: NeXT, Classic and All recover from one or two, pass over an unreadable song after three tries, stop after four in a row, warm-up not held back, L/R starts afresh, RAM shortage");

@@ -9,6 +9,14 @@ against the compact Background stage end `0x8cebe748`. Column meanings are in
 [US](library-compat-us.md) and [JPN](library-compat-jpn.md). Static results
 are necessary evidence, not console compatibility.
 
+*Corrected 25 December 2026:* "Fixed RAM; needs a RAM map" is not right for
+the V-Rally discs. The game has a memory manager of its own, and no map is
+needed ([study](cdda-v-rally-study.md)). "Terminal exits not resolved" is
+out of date for L.O.L. (T2106M). K-UI resolves them since 6 December
+([study](cdda-large-programs-study.md)). The row of Speed Devils Online
+judges its launcher, not the game (`SDO.BIN`)
+([study](cdda-speed-devils-online-study.md)).
+
 | Region | Background with virtual VMU | Background only | Neither | Windows CE |
 | --- | ---: | ---: | ---: | ---: |
 | US | 55 | 148 | 28 | 36 |

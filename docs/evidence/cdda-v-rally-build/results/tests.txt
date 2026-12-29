@@ -1,0 +1,135 @@
+On the tree of 4d64fce8. PROGRAMS are the owner's files, read in place; IP is each disc's own.
+
+make -f Makefile.vmu-native-compat native-heap-b1-arena-host-tests (the six; the six and RELEASE.BIN; the six and the two V-Rally programs)
+B1 arena table: 308 checks; 6 of the 6 programs given, 0 other programs refused
+B1 arena table: 367 checks; 7 of the 7 programs given, 0 other programs refused
+B1 arena table: 430 checks; 8 of the 8 programs given, 0 other programs refused
+
+python3 tests/test_native_vrally.py --build BUILD PROGRAMS
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value, a reader without the B1 table and one without the rows
+PASS the stage goes on at either place only with that program's own row, whole (28 cases)
+T15110N: the heap's start 8C35FA80 becomes 8C3A6A80
+T15105D 50: the heap's start 8C35F360 becomes 8C3A6360
+PASS each row on its own program, and on no other
+PASS the linked stage has both places and the page; the resident parts have none of it
+
+python3 tests/test_native_b1_arena.py --build BUILD
+PASS the recipe: 45 stage objects with the switch, all that the stage links; 75 other objects and every other line unchanged
+PASS the recipe refuses another value and a reader without the game window
+PASS the stage goes on only with a replayed arena record; any other launch stops on its page
+PASS native_arena_plan_bind() asks the B1 table with the switch and the old one without
+PASS the linked stage has the B1 table and page and not the old table; the resident parts have none of it
+
+python3 tests/test_stage_memory_fit.py --build BUILD --v-rally
+PASS memory-fit catalog linked: 5 entries, 17 edits, both line texts, handoff order, identify loads, stage end 8CED8128, the two V-Rally rows
+
+python3 tests/test_game_memory_fit.py --each; and --v-rally with the five programs of its table
+test_game_memory_fit: ok (synthetic only)
+test_game_memory_fit --sg2: ok (synthetic only)
+test_game_memory_fit --viva: ok (synthetic only)
+test_game_memory_fit --space-race: ok (synthetic only)
+test_game_memory_fit --yamazaki: ok (synthetic only)
+test_game_memory_fit --rogue-spear: ok (synthetic only)
+test_game_memory_fit --v-rally: ok (synthetic only)
+test_game_memory_fit --sg2 --viva --space-race --yamazaki --rogue-spear --v-rally: ok (synthetic only)
+original T17702N    V1.004: 2 edits, words 00066800 -> 00066000, 00900000 -> 008C0000, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 00066800 -> 00066800, 00900000 -> 008C0000, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 00066800 -> 00066000, 00900000 -> 008C0000, applied and refused as specified
+original T15110N    V1.001: 6 edits, words 0007A100 -> 00021100, 8C35FA80 -> 8C3A6A80, applied and refused as specified
+original T15105D 50 V0.002: 6 edits, words 0007A100 -> 00021100, 8C35F360 -> 8C3A6360, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --v-rally: ok
+
+../cdda-v-rally-study/fit_row.c on the tree's own table
+T15110N V1.001: row found by product, version, area, size and CRC-32 4F65A454; six halfwords checked; 6 bytes changed; edited program 05060CBC; refused with the other disc's header, another CRC-32, another size or any one halfword
+T15105D 50 V0.002: row found by product, version, area, size and CRC-32 9AD00B70; six halfwords checked; 6 bytes changed; edited program 2E87C2B4; refused with the other disc's header, another CRC-32, another size or any one halfw
+
+python3 tests/test_memory_fit_own_size.py
+memory-fit row, own size 0: 3 rows, 18 hand-overs, applied at the whole size only
+memory-fit row, own size 1: 3 rows, 18 hand-overs, applied at every size
+test_memory_fit_own_size: ok
+
+python3 tests/test_native_game_stack.py
+PASS the window on the host: 17 cases (12 of the reference model, two clears, the load address, the other low reader, a reviewed plan), 153 with the aliases of the clear and of the pool
+PASS kui_native_stack_in in MagForce E's window 0C093420..0C600000 at 11 places, 66 with the aliases and an unaligned neighbour
+  MagForce E (697): 100,290 tried, 16,764 differ, 0 outside the rule
+  MagForce U (698): 100,296 tried, 16,770 differ, 0 outside the rule
+  Unreal Tournament E (1388; pool ends 8CFDD000): 100,494 tried, 1,707 differ, 0 outside the rule
+  a pool that ends at the relay stack top: 100,290 tried, 3,171 differ, 0 outside the rule
+  the same pool 32 bytes longer: 100,338 tried, 3,171 differ, 0 outside the rule
+  a pool that begins above the stage: 100,290 tried, 40,035 differ, 0 outside the rule
+  a pool that begins 0x100 above the file: 100,098 tried, 3 differ, 0 outside the rule
+  a pool that begins 0xFC above the file: 100,098 tried, 0 differ, 0 outside the rule
+  a pool that begins inside the file (Centipede, 131): 100,104 tried, 0 differ, 0 outside the rule
+  a pool past the end of RAM: 100,290 tried, 0 differ, 0 outside the rule
+  a pool outside RAM: 100,098 tried, 0 differ, 0 outside the rule
+  a file that ends 2 above a word boundary: 100,482 tried, 3,171 differ, 0 outside the rule
+PASS the sweep on the host: 1,203,168 stack pointers over 12 cases, 84,792 differ from today, each inside the window, from the stop at the hook to going on
+PASS the put-back's choice on the host (12 cases, 72 with the aliases and an unaligned neighbour): a game-window stack is put back in its window (INTACT, or RESTORED with the word back) where today's gives STACK; no window, IP and
+PASS round B1 on the host: 9 arena launches, the window from the file's end + 0x100 to the arena; both TrickStyle stacks in it, the boot stack and the arena out of it (297 stack pointers); a fixed plan's launch still has no window
+
+python3 tests/test_native_rogue_spear.py
+PASS the recipe: 91 objects with the switch, all of the stage, the worker and its read-ahead part; every other line, both low readers among them, unchanged
+PASS the recipe refuses another value, and a reader without the B1 table, the long map or the memory rows
+PASS the stage gives the borrowed call its own target back in an arena launch, or stops on 5E; without the switch, or in another launch, it writes nothing
+PASS the worker checks the literal in every launch as before, but not in an arena launch of this reader
+PASS the memory row: 72 halfwords, the assembled routine with its list and spare word (132 of 160 bytes, 66 of its 66 halfwords new), its call, the word the heap starts from and the two port counts; the list names them all
+
+python3 tests/test_games_native_witness.py
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5
+
+python3 tests/test_games_native_b1_route.py --module B1 --module-r R --module-vr VR PROGRAMS (the six and the two)
+PASS trial_b1 9b45e89e94cc; it is this module
+PASS trial_r 1a35e65b2b25; it is this module
+PASS trial_vr 597176e37754; it is this module
+PASS six rows, the arena table's programs; 8 programs match
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 2: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 3: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 4: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 5: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 6: refused without the route (no pool found); with it ready, arena 8C2F9000, and replayed on the next launch
+program 7: refused without the route (no pool found); with it ready, arena 8C35FA80, and replayed on the next launch
+program 8: refused without the route (no pool found); with it ready, arena 8C35F360, and replayed on the next launch
+B1 route: 786 checks passed
+PASS round B1's route in K-UI
+
+python3 tests/test_games_native_b1_route.py PROGRAMS (the six and RELEASE.BIN)
+program 7: refused without the route (no pool found); with it ready, arena 8C3D9500, and replayed on the next launch
+B1 route: 695 checks passed
+PASS round B1's route in K-UI
+
+python3 tests/test_native_b1_arena_route.py --vrally WORK PROGRAMS (the two)
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+1314
+ K-UI, build
+  built: layout rule 0, exits family 4 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8C35FA80-8C3A6A80, call 8C0B32A4, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8C35FA80-8C3A6A80, call 8C0B32A4, 60 protected spans outside it, lease 47000
+  141 checks
+1393
+ K-UI, build
+  built: layout rule 0, exits family 4 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8C35F360-8C3A6360, call 8C0B2C74, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8C35F360-8C3A6360, call 8C0B2C74, 60 protected spans outside it, lease 47000
+  141 checks
+PASS round B1's arena route: 2 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+
+the same without an option (the six), and with --rogue-spear (the six and RELEASE.BIN)
+PASS round B1's arena route: 6 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+PASS round B1's arena route: 7 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+
+python3 tests/test_games_native_pd202_route.py
+PASS the pd 2.02 reader's route in K-UI (no programs given)

@@ -1,0 +1,14 @@
+758-T-9701N-MORTAL-KOMBAT-GOLD: program ends 8C618840; the last three regions start at 8CA83860, 8CB83A60, 8CC83C60
+  movie player: 2258208 bytes
+  a file in the first 1 MiB region: up to 8CB838C0
+  a file in the second: up to 8CC83AC0
+  the sound driver in the scratch buffer: up to 8CC89C60
+  a movie, from the first region up: up to 8CCAAD80
+  highest 8CCAAD80; below the reader's place at 8CDB9000: 1080 KiB
+759-T-9701N-MORTAL-KOMBAT-GOLD: program ends 8C60FB60; the last three regions start at 8CA7AB80, 8CB7AD80, 8CC7AF80
+  movie player: 2258208 bytes
+  a file in the first 1 MiB region: up to 8CB7ABE0
+  a file in the second: up to 8CC7ADE0
+  the sound driver in the scratch buffer: up to 8CC80F80
+  a movie, from the first region up: up to 8CCA20A0
+  highest 8CCA20A0; below the reader's place at 8CDB9000: 1115 KiB

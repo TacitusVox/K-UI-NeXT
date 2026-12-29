@@ -873,7 +873,7 @@ and are not stored.
 |---|---|---|---|---|---|---|
 | Ms. Pac-Man Maze Madness | 1 (US) | 15 tracks | MANATEE 2.02.04 (unrun) | none known | Likely | Likely |
 | Freestyle Scooter | 1 (PAL) | 8 tracks | AUDIO64 1.90f.2 | none known | Likely | Possible |
-| Speed Devils Online | 1 (PAL) | 9 tracks | AUDIO64 1.90f.2 (MANATEE.DRV also on the disc) | Speed Devils, its forerunner, is shelved: fix 5b cleared the lease at a race load, but its second mode change wiped the reader's SCI entries (no music), and its Select pictures were garbled. This program shows no controller restart; whether it wipes the SCI entries is not read | Uncertain | Possible |
+| Speed Devils Online | 1 (PAL) | 9 tracks | AUDIO64 1.90f.2 (MANATEE.DRV also on the disc)<br>*Corrected 25 December 2026:* the disc that ran was the US one, T17718N. This file is only its launcher. The game itself is `SDO.BIN`, with a pool of 13,590,112 bytes and the MANATEE driver, and K-UI refuses it today ([study](cdda-speed-devils-online-study.md)). | Speed Devils, its forerunner, is shelved: fix 5b cleared the lease at a race load, but its second mode change wiped the reader's SCI entries (no music), and its Select pictures were garbled. This program shows no controller restart; whether it wipes the SCI entries is not read | Uncertain | Possible |
 | Aqua GT | 1 (PAL) | 7 tracks | AUDIO64 1.90f.2 | the whole start runs again (shape 3), with no 2.01 row | Until that start | Possible until then |
 | Soldier of Fortune | 1 (PAL) | 2 tracks (20,780 sectors) | AUDIO64 | its boot names a 1.8 MB `SOF.BIN`: perhaps a loader | Uncertain | Uncertain |
 | Alone in the Dark: The New Nightmare | 3 | one track (78 s; US: spacer) | MANATEE 2.02.04 | none known | Likely | No |

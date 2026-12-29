@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Mortal-Kombat-Gold-Europe-27DEC2026-0243-CST-9c5b7a5da889.zip",
+  "prepared": "2026-12-27 02:43 CST (America/Chicago)",
+  "round": "Mortal Kombat Gold (Europe, T9701D V1.006): CD music (docs/evidence/cdda-mk-gold-europe-build/README.md)",
+  "packaged_at": "4c855e5fe8664da8008032e7a138aff09d7ba0a1",
+  "gui": {
+    "build": "9c5b7a5da889",
+    "source": "9c5b7a5da88912bd2dbf99910053585bc08a042c",
+    "replaced": true,
+    "status": "replaces 486945561b22; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4119836,
+      "sha256": "022f519e8cafe953e45626e4870ec6899298523856c6513c3b4369e17ba37831",
+      "runtime": {
+        "format": 1,
+        "build": "9c5b7a5da889",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "72d410a2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4119836,
+      "sha256": "022f519e8cafe953e45626e4870ec6899298523856c6513c3b4369e17ba37831",
+      "runtime": {
+        "format": 1,
+        "build": "9c5b7a5da889",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "72d410a2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-mke.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-mke.kui",
+      "bytes": 378948,
+      "sha256": "8ebd149cb718c75182096e6a8c1c81d8cdaf4cebe3b9d6be84d0f554a762df2b",
+      "build": "174f6ed7ddbc",
+      "crc32": "29715CA2",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4118384,
+      "sha256": "dbd9ebc224ec5cf01e68102bb45bf6926781b2fe63b76f4a9ebbf983f17d008f",
+      "runtime": {
+        "format": 1,
+        "build": "486945561b22",
+        "payload_bytes": 4118320,
+        "memory_bytes": 8137732,
+        "crc32": "475da1de"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4118384,
+      "sha256": "dbd9ebc224ec5cf01e68102bb45bf6926781b2fe63b76f4a9ebbf983f17d008f",
+      "runtime": {
+        "format": 1,
+        "build": "486945561b22",
+        "payload_bytes": 4118320,
+        "memory_bytes": 8137732,
+        "crc32": "475da1de"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, dfd2c53fd015 for the US discs among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

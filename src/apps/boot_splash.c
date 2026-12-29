@@ -2,9 +2,23 @@
 #include "kui/splash.h"
 #include <stdlib.h>
 #include <string.h>
-#if KUI_BOOT_V4
+#if KUI_BOOT_V4 || KUI_BOOT_V5
 #include <kos/rtc.h>
 #include <kos/timer.h>
+#if KUI_BOOT_V5
+/* Boot disc 5: the owner's four pictures. The smallest is the fallback. */
+#include "../../build/boot5/v5/Lighthouse.inc"
+#include "../../build/boot5/v5/CoastRoad.inc"
+#include "../../build/boot5/v5/RedUmbrella.inc"
+#include "../../build/boot5/v5/NightDesk.inc"
+
+static const struct { const uint8_t *data; size_t size; } scenes[]={
+    {kui_lighthouse,sizeof(kui_lighthouse)},
+    {kui_coast_road,sizeof(kui_coast_road)},
+    {kui_red_umbrella,sizeof(kui_red_umbrella)},
+    {kui_night_desk,sizeof(kui_night_desk)}
+};
+#else
 #include "../../build/boot5/v4/LastTrain.inc"
 #include "../../build/boot5/v4/Afterglow.inc"
 #include "../../build/boot5/v4/NightShift.inc"
@@ -14,6 +28,7 @@ static const struct { const uint8_t *data; size_t size; } scenes[]={
     {kui_afterglow,sizeof(kui_afterglow)},
     {kui_night_shift,sizeof(kui_night_shift)}
 };
+#endif
 
 /* Mix the cached RTC at KOS startup with elapsed microseconds. The latter
  * also varies if the RTC battery is flat. No global PRNG or saved state. */
@@ -38,9 +53,9 @@ static bool boot_art_tried;
 static const uint16_t *art(void) {
     if(!boot_art && !boot_art_tried) {
         boot_art_tried=true;
-#if KUI_BOOT_V4
+#if KUI_BOOT_V4 || KUI_BOOT_V5
         /* This cache survives both countdown initializations and all menu
-         * redraws. Only one scene is inflated. Last Train is the fallback. */
+         * redraws. Only one scene is inflated. The first is the fallback. */
         unsigned i=scene_index((uint32_t)rtc_boot_time(),(uint32_t)timer_us_gettime64());
         boot_art=kui_splash_art_decode(scenes[i].data,scenes[i].size);
         if(!boot_art && i!=0)
@@ -76,3 +91,11 @@ void kui_boot_splash_draw_dimmed(uint16_t *frame) {
     for(unsigned i=0;i<640u*480u;i++)
         frame[i]=pixels?(uint16_t)((pixels[i]&0xe79cu)>>2):0;
 }
+#if KUI_MEASURE_PROGRAM
+#include "../bootmeasure/boot_measure.h"
+const uint8_t *kui_boot_splash_scene(unsigned index,size_t *bytes) {
+    if(index>=sizeof(scenes)/sizeof(scenes[0])) return NULL;
+    *bytes=scenes[index].size;
+    return scenes[index].data;
+}
+#endif

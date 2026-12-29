@@ -101,6 +101,10 @@ the CD music reader sends all three to this page without it:
 3. **Function unsupported:** a disc function this reader does not handle
    (functions 6 and 7, which move stream data; 5 and 11 with a callback;
    12 and above).
+   *Corrected 25 December 2026:* none of the three is needed to explain the
+   stop. No start-up call is refused. The game was writing zeros into the
+   reader's memory at every screen refresh
+   ([study](cdda-freestyle-study.md)).
 
 ### The register rows hold old words [code]
 
@@ -166,6 +170,8 @@ the CD music reader sends all three to this page without it:
   the Windows CE builds do.
 - Whether the game uses them was not traced. A logo movie straight after
   start-up would be a natural first user, but that is a guess.
+  *Corrected 25 December 2026:* nothing in the program streams
+  ([study](cdda-freestyle-study.md)).
 
 ## Not known
 

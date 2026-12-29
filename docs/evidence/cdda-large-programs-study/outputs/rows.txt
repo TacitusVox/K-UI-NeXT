@@ -1,0 +1,36 @@
+module cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN: 9513816 bytes, CRC 780DCABA, SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+  memory-fit row 6107181 V1.000 J: W 8C922B40, so the pool 8C922B60+7197856
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922B60+7197856
+  composed record: digest 5e42e69a9e564ecec928a157178afe4746bf3da2648c0a9937a31608b52e66ba; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862DD8
+1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN: 9514072 bytes, CRC 3235BBF6, SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+  memory-fit row T1204M V1.002 J: W 8C922C40, so the pool 8C922C60+7197600
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922C60+7197600
+  composed record: digest 82492be24b4598cc22bd754e81d8eed2de86e28829772c04f7953b2b780edad8; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862DB8
+891-T1207N-PLASMA-SWORD/1ST_READ.BIN: 9514104 bytes, CRC 0B9BD71C, SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+  memory-fit row T1207N V1.001 U: W 8C922C60, so the pool 8C922C80+7197568
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EA0+8368480, B 8C922C80+7197568
+  composed record: digest c8ca9c7eb1e13f2abeae25c20fd903869a5596ef76c9d97da08b14c64ce8fc0d; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862D98
+581-T40701D-50-INCOMING/1ST_READ.BIN: 11448614 bytes, CRC 03BAB3EF, SHA-256 b94931032736d7c280bcb15a97d0c0a825e64a5aed9f58859a86d30ba108abfe
+  whole: READY, 1 capture(s)
+  record of 11448608 bytes: digest 31da25b7798fe60f088a93eeecbc91bd11f0de7bd545df3994a8b087cc59c806; replay: pass; driver family 2, heap family 3, exit family 10, pool 8CAFB120+5263072
+582-T12503N-INCOMING/1ST_READ.BIN: 11454022 bytes, CRC 2BDD1F10, SHA-256 fec4d04c300664f0ab4d2e1932af126e32daa39eabc07da00d7f015ca1e0fe93
+  whole: READY, 1 capture(s)
+  record of 11454016 bytes: digest f005be521ef0c5f2b3f220b906a0db9f8e39ddc994013c0489ff461a98970c49; replay: pass; driver family 2, heap family 3, exit family 10, pool 8CAFC640+5257664
+662-T2106M-L-O-L/101.BIN: 5502328 bytes, CRC B71E6D11, SHA-256 2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d
+  whole: READY, 1 capture(s)
+  record of 5502328 bytes: digest 8b8612a05e905363c21a47ccd4e465a8eeeed96f4b98b79edaa4e90fdcb6dfc3; replay: pass; driver family 1, heap family 1, exit family 4, pool 8C54F580+2296448
+6 row(s)
+today's 3 rows come out unchanged: True
+  9513816 bytes, CRC-32 780DCABA, NATIVE_LARGE_M
+  9514072 bytes, CRC-32 3235BBF6, NATIVE_LARGE_M
+  9514104 bytes, CRC-32 0B9BD71C, NATIVE_LARGE_M
+  11448614 bytes, CRC-32 03BAB3EF, NATIVE_LARGE_TAIL
+  11454022 bytes, CRC-32 2BDD1F10, NATIVE_LARGE_TAIL
+  5502328 bytes, CRC-32 B71E6D11, NATIVE_LARGE_RULES

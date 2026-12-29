@@ -10,7 +10,9 @@ are written into scratch copies.
 
 ## Inputs
 
-- The source tree at `d6d839b8`, with its toolchain in `.deps`.
+- The source tree at `d6d839b8`, with its toolchain in `.deps`. The
+  scripts also run on newer source: the second reader ran `lines`,
+  `launch`, `route` and `short` on `691b5806`, with the same answers.
 - `B2_CORPUS`: the unpacked CD-audio corpus of 20 November 2026. Folders
   007 (PAL) and 008 (US), each with `4WT.BIN` and `IP.BIN`; 15 other
   programs for the comparison in `route.txt`; all 426 for the two counts
@@ -22,11 +24,19 @@ are written into scratch copies.
 
     B2_CORPUS=... bash run.sh TREE WORK          # every step; a few minutes
     B2_CORPUS=... bash run.sh TREE WORK route    # one step, after lines
+    BUILT=TREE2 B2_CORPUS=... bash run.sh TREE WORK lines launch model bind route
 
 `WORK` is a scratch folder outside the repository, up to about 75 MB.
 Between the steps `model` and `bind` it holds two memory images of the
 games; `bind` deletes them. Delete `WORK` afterwards. The answers go to
 `WORK/out`; `outputs/` is a copy of one full run on 25 December 2026.
+
+The third line is host check 2 of the page, for the build. `TREE` is the
+base and `TREE2` a tree that holds the page's three commits. `TREE2`'s own
+source and its own make lines then take the place of the trials, so the
+new switch must be on in its make file. The four files must be the ones in
+`outputs/`. The second reader tried it with the trials put on `691b5806`:
+all four came out the same.
 
 | Step | What it does | Output |
 |---|---|---|
@@ -35,6 +45,7 @@ games; `bind` deletes them. Delete `WORK` afterwards. The answers go to
 | `steps` | Today's K-UI code, check by check, on the whole files and without the last 32 KiB | `steps.txt` |
 | `launch` | The whole launch record with the trial rows, then replayed by today's K-UI code and by the everyday reader's own switches; with one wrong cell address; and with option B's values | `launch.txt` |
 | `model` | The games' own start-up code with the reader's memory taken: 34 runs | `model.txt` |
+| `cable` | The same start-up with each of the three video-cable answers, both programs: 6 runs. After `model` | `cable.txt` |
 | `bind` | The reader's live check of the controller set-up on that memory: right, wrong and zero cells | `bind.txt` |
 | `route` | K-UI's own launch check, today and with the trial rows; 15 programs beside the new rows | `route.txt` |
 | `short` | The short start in K-UI's real Games launcher, on made-up discs | `short-route.txt` |
@@ -52,7 +63,7 @@ games; `bind` deletes them. Delete `WORK` afterwards. The answers go to
 | `emu_cut.py`, `model_lines.py` | Four more options for the F-1 study's start-up model, and one line for each run |
 | `route_cut.sh` | `../cdda-cl-batch2-failure/real_route_prod.sh` with the program's last bytes left off |
 | `short_route.py` | The launcher test: eight cases beside the unchanged launcher |
-| `outputs/` | The answers of one full run |
+| `outputs/` | The answers of one full run; `cable.txt` was added by the second reader |
 
 It also uses, unchanged: `../cdda-b2-seven-games-study` (which check
 refuses), `../cdda-f1-study-2026-12-11/emu.c` with the later studies' four

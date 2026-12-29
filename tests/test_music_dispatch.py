@@ -74,6 +74,10 @@ static unsigned music_request_generation,music_cache_attempted;
 static uint64_t music_retry_at,now_ms=1000;
 static uint64_t timer_ms_gettime64(void) {return now_ms;}
 static unsigned skips;
+/* The folder of the owner's songs has its own test, test_music_folder.py. */
+static struct {unsigned generation;int step;bool known;char next[2];} music_folder;
+static bool music_folder_on(void) {return false;}
+static bool music_folder_waiting(void) {return false;}
 void kui_music_skip(unsigned index) {assert(!locked);++skips;live.skipped_mask|=1u<<index;}
 const char *kui_music_track_name(unsigned index) {(void)index;return "song";}
 static unsigned requests,request_index,request_number,publishes,status_copies;
@@ -118,6 +122,7 @@ static char system_note[128];
 static bool system_ok,system_loaded,startup_finished=true,write_failed,cd_owned;
 static unsigned system_generation,config_calls,cd_volume,connections;
 static void publish_music(void) {music_snapshot=live;}
+static bool music_folder_work(const struct kui_music_status *status) {(void)status;return false;}
 void kui_music_set_config(bool enabled,unsigned volume) {
     assert(!locked);++config_calls;live.enabled=enabled;live.volume=volume;if(!enabled) live.playing=false;
 }

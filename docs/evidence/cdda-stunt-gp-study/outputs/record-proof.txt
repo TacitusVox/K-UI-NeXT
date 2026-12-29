@@ -1,0 +1,43 @@
+program 2290668 bytes, SHA-256 41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc
+  every expected halfword of the memory-fit row is there                     yes
+  and the port-split row's                                                   yes
+  the proof copy's one halfword is there                                     yes
+K-UI's program extent: found, 2290668 bytes
+1. the record
+  today's K-UI makes no record of the original                               yes
+  nor of the edited copy (the controller call's shape)                       yes
+  nor with the call's shape alone made acceptable (the two buffers overlap)  yes
+  nor with the pool raised as well, the send buffer left where it is         yes
+  it makes one of the proof copy                                             yes
+  layout version 2; layout rule 0, through the proof pass no, exits family 4 count 2, record kind 1
+  the original's controller driver is found                                  yes
+  and is the record's, but for the image hash                                yes
+  the original's allocator is the record's                                   yes
+  the original's start-up call is found                                      yes
+  same load, call and return                                                 yes
+  the original's exits are the record's                                      yes
+  pool the original asks for 8C23EEE0+00DC1120, the record's 8C245440+00DBABC0
+  the record's pool is the start-up's arithmetic from 8C245420               yes
+  controller call 8C03EA5E, wrapper 8C0BA4DC, receive AC198640 (raw 8C19862C), send AC23F400 (raw 8C23F400)
+  the reader reads them again at 8C03EB08 and 8C03EB04
+  receive (C000) ends inside the game's own two buffers (8C1A466C)           yes
+  send (6000) starts past the file and ends below the pool's first word      yes
+2. the pinned form
+  encodes                                                                    yes
+  record digest 2532c9e6a8c348077d76c15c3fb6ca087b8558cdd41128d5c29fce30d462ef35
+  replays on the original (the stage's call), equal                          yes
+  does not replay on the edited copy                                         yes
+  nor on the proof copy                                                      yes
+3. the pool rules, with the reader's 290816-byte memory
+  the original's pool lies over the program (K-UI: POOL_OVERLAP)             yes
+  the stage refuses it too                                                   yes
+  the record's pool does not                                                 yes
+  the stage takes it                                                         yes
+  it is large enough (a quarter covers the reader's memory)                  yes
+  its bottom is clear of the stage                                           yes
+4. the reader's own check at the first controller transfer (RAM from the start-up model)
+  edited: transfer list at AC23F400; first check 0 (0 = valid), layout refusal 0 (none) at 00000000; warm check 0; send AC23F400 receive AC198640 bank 0 slots 48
+  with the record, on the edited program: valid                              yes
+  original: transfer list at AC19E660; first check -1 (0 = valid), layout refusal 10 (BUFFER_CONFLICT) at AC198640
+  with the game's own two buffers: refused (the reader would stop)           yes
+every check passed

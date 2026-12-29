@@ -311,6 +311,9 @@ exactly UT's initializer: family 1, with the same six instructions.
 - Heisei Mahjong and Spec Ops US.
 - Not Marionette Handler. Its initializer is family 3, so UT's replay does
   not fit it, and K-UI refuses it in group D.
+  *Corrected 25 December 2026:* the DIRECT32 replay of 14 December has
+  changed that. The game can be opened now. The five callers named on this
+  page are right ([study](cdda-hidden-start-study.md)).
 
 ### Fix H2: the whole start again
 

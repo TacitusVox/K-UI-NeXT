@@ -42,14 +42,17 @@
 static const char *const titles[KUI_MUSIC_TRACKS]={
     "After Hours","Neon Circuit","Orbital Drift","Midnight Vector","Chrome Horizon","Harbor Lights",
     "Midnight Express","Shibuya Rain","Electric Summer","Last Train Home",
-    "Satellite Dreams","Neon Coast","Circuit Breaker","Blue Hour"};
+    "Satellite Dreams","Neon Coast","Circuit Breaker","Blue Hour",
+    "Breakwater","Player Two","Rain Check","Afterimage","Daybreak Run","Glass Elevator"};
 /* Keep the new files distinct from each older installation. An absent
  * ADPCM file falls back to Ogg, then to the original 1.5 PCM recording. */
 static const char *const adpcm_files[KUI_MUSIC_TRACKS]={
     "menu-aica.wav","neon-circuit-aica.wav","orbital-drift-aica.wav",
     "midnight-vector-aica.wav","chrome-horizon-aica.wav","harbor-lights-aica.wav",
     "midnight-express-aica.wav","shibuya-rain-aica.wav","electric-summer-aica.wav","last-train-home-aica.wav",
-    "satellite-dreams-aica.wav","neon-coast-aica.wav","circuit-breaker-aica.wav","blue-hour-aica.wav"};
+    "satellite-dreams-aica.wav","neon-coast-aica.wav","circuit-breaker-aica.wav","blue-hour-aica.wav",
+    "breakwater-aica.wav","player-two-aica.wav","rain-check-aica.wav","afterimage-aica.wav",
+    "daybreak-run-aica.wav","glass-elevator-aica.wav"};
 static const char *const files[KUI_MUSIC_CLASSIC]={
     "menu.ogg","neon-circuit.ogg","orbital-drift.ogg","midnight-vector.ogg","chrome-horizon.ogg",
     "harbor-lights.ogg"};
@@ -354,15 +357,36 @@ unsigned kui_music_next_index_in(const struct kui_music_status *s,unsigned curre
     if(!s) return current;
     return step(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
 }
+/* Kept over kui_music_init, so the menu music that returns after a program
+ * asks for the same song as this start did. */
+static uint32_t first_seed;
+/* Before anything has played: one of the songs that can play, by the seed. */
+static unsigned first_locked(const struct kui_music_status *s) {
+    unsigned mask=available(s)&~s->skipped_mask,count=0;
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++) count+=mask>>i&1u;
+    if(!first_seed || !count) return step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    unsigned pick=first_seed%count;
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++)
+        if((mask>>i&1u) && !pick--) return i;
+    return KUI_MUSIC_CUSTOM_INDEX;
+}
 static void update_next_locked(void) {
     struct kui_music_status *s=&music.status;
     unsigned next=s->current_index;
     if(music.queued) next=music.feed_index;
-    else if(!s->loaded) next=step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    else if(!s->loaded) next=first_locked(s);
     else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s)&~s->skipped_mask,s->current_index,1);
     s->next_index=next;
     const char *title=next<KUI_MUSIC_TRACKS?titles[next]:s->title;
     memcpy(s->next_title,title,strlen(title)+1u);
+}
+void kui_music_first_song(uint32_t seed) {
+    /* Spread the seed: two starts a second apart must not pick neighbours. */
+    if(seed) {
+        seed^=seed>>16;seed*=0x7feb352du;seed^=seed>>15;seed*=0x846ca68bu;seed^=seed>>16;
+        if(!seed) seed=1u;
+    }
+    lock_audio();first_seed=seed;update_next_locked();unlock_audio();
 }
 bool kui_music_set_playlist(unsigned collection,unsigned mode) {
     if(collection>KUI_MUSIC_ALL || mode>KUI_MUSIC_REPEAT) return false;
@@ -393,7 +417,7 @@ static void describe_locked(unsigned index) {
     s->pcm_bytes=(uint32_t)t->wav.bytes*(s->adpcm?4u:1u);
     uint32_t frames=s->pcm_bytes/(2u*t->wav.channels);
     s->duration_ms=(uint32_t)(((uint64_t)frames*1000u+s->sample_rate/2u)/s->sample_rate);
-    s->elapsed_ms=0;
+    s->elapsed_ms=0;s->loops=0;
     memcpy(s->title,t->title,sizeof(s->title));
     update_next_locked();
 }
@@ -425,7 +449,7 @@ static void clock_locked(void) {
     if(!s->duration_ms) return;
     if(elapsed>=s->duration_ms) {
         if(!s->adpcm) {
-            elapsed%=s->duration_ms;
+            elapsed%=s->duration_ms;++s->loops;
             music.started_ms=(uint32_t)timer_ms_gettime64()-elapsed;
         } else if(music.queued) {
             music.started_ms+=s->duration_ms;
@@ -671,7 +695,7 @@ static void unload_locked(void) {
     memset(&music.loop,0,sizeof(music.loop));
     music.status.loaded=false;music.status.paused=false;music.status.compressed=false;music.status.adpcm=false;
     music.status.current_index=0;music.status.sample_rate=0;music.status.pcm_bytes=0;music.status.title[0]=0;
-    music.status.elapsed_ms=music.status.duration_ms=0;
+    music.status.elapsed_ms=music.status.duration_ms=0;music.status.loops=0;
     update_next_locked();
 }
 static bool pinned_locked(unsigned i) {
@@ -709,6 +733,15 @@ static bool reserve_locked(size_t size,unsigned index) {
         if(!pinned_locked(i) && music.tracks[i].file) evict_locked(i);
     return size<=KUI_MUSIC_CACHE_MAX-music.status.cache_bytes;
 }
+/* Drain the audio, then free every cached song and the decoder arena. */
+static void drop_songs_locked(void) {
+    pause_locked();kui_ogg_close(&music.ogg);
+    for(unsigned i=0;i<MUSIC_SLOTS;i++) {
+        release_file_locked(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));
+    }
+    release_file_locked(music.arena);music.arena=NULL;
+    unload_locked();cache_status_locked();
+}
 static bool stopped(kui_cancel_fn cancel) {return cancel && cancel();}
 static bool select_locked(unsigned index);
 static bool is_ogg_path(const char *path) {
@@ -718,9 +751,10 @@ static bool is_ogg_path(const char *path) {
 }
 /* A missing packaged song can use a previous format on the same mount.
  * A card error, cancellation or corrupt file must preserve current playback.
- * A custom path is always read exactly as requested. */
+ * A custom path is always read exactly as requested. With `unplayable` the
+ * other songs make way before the read: see kui_music_load_alone. */
 static bool cache_path(unsigned index,const char *path,const char *title,
-    size_t limit,bool mounted,kui_cancel_fn cancel) {
+    size_t limit,bool mounted,kui_cancel_fn cancel,bool *unplayable) {
     if(stopped(cancel)) {report("Load cancelled; previous song retained");return false;}
     /* A held partial read belongs to one song; any other load releases it. */
     lock_audio();if(music.partial.file && music.partial.index!=index) drop_partial_locked();unlock_audio();
@@ -763,7 +797,7 @@ static bool cache_path(unsigned index,const char *path,const char *title,
     size_t staging_size=format==MUSIC_VORBIS?MUSIC_ARENA_BYTES:0;
     /* Continue a cancelled read of this same bundled file: same size and same
      * first cluster on the card. The whole-file CRC below still checks it. */
-    lock_audio();
+    lock_audio();if(unplayable) drop_songs_locked();
     if(music.partial.file && format==MUSIC_AICA && music.partial.size==file_size &&
        music.partial.sclust==file.obj.sclust) {
         loaded=music.partial.file;at=music.partial.at;crc=music.partial.crc;
@@ -814,6 +848,7 @@ out:
     }
     if(ok && stopped(cancel)) {ok=false;cancelled=true;problem="Load cancelled; previous song retained";}
     if(!ok) {
+        if(unplayable) *unplayable=missing || invalid;
         lock_audio();
         /* Only a cancelled bundled ADPCM read is kept for later; any other
          * failure frees its bytes and any partial read of this song. */
@@ -856,7 +891,7 @@ static bool cache_menu(unsigned index,bool mounted,kui_cancel_fn cancel) {
     if(cached) return true;
     char path[96];
     snprintf(path,sizeof(path),"0:/KUI/apps/music/%s",adpcm_files[index]);
-    return cache_path(index,path,titles[index],KUI_MUSIC_FILE_MAX,mounted,cancel);
+    return cache_path(index,path,titles[index],KUI_MUSIC_FILE_MAX,mounted,cancel,NULL);
 }
 bool kui_music_cache_menu(unsigned index,kui_cancel_fn cancel) {return cache_menu(index,false,cancel);}
 bool kui_music_cache_menu_mounted(unsigned index,kui_cancel_fn cancel) {return cache_menu(index,true,cancel);}
@@ -899,13 +934,9 @@ bool kui_music_step_cached(int direction,unsigned *wanted) {
     bool ok=select_locked(index);unlock_audio();return ok;
 }
 void kui_music_clear_cache(void) {
-    lock_audio();supersede_request_locked();music.preview_suspended=true;pause_locked();kui_ogg_close(&music.ogg);
-    for(unsigned i=0;i<MUSIC_SLOTS;i++) {
-        release_file_locked(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));
-    }
-    release_file_locked(music.arena);music.arena=NULL;drop_partial_locked();
+    lock_audio();supersede_request_locked();music.preview_suspended=true;drop_partial_locked();drop_songs_locked();
     /* The card may have changed; look for missing songs again. */
-    unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=music.status.skipped_mask=0;update_next_locked();
+    music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=music.status.skipped_mask=0;update_next_locked();
     notice_locked("Music stopped; song cache released");
     unlock_audio();
 }
@@ -941,5 +972,11 @@ bool kui_music_load_path(const char *path,const char *title,kui_cancel_fn cancel
         if(index<KUI_MUSIC_TRACKS && same_card_path(dir,"/KUI/apps/music/")) return kui_music_load(index,cancel);
     }
     char qualified[131];snprintf(qualified,sizeof(qualified),"0:%s",path);
-    return cache_path(KUI_MUSIC_CUSTOM_INDEX,qualified,title,KUI_MUSIC_CUSTOM_MAX,false,cancel);
+    return cache_path(KUI_MUSIC_CUSTOM_INDEX,qualified,title,KUI_MUSIC_CUSTOM_MAX,false,cancel,NULL);
+}
+bool kui_music_load_alone(const char *path,const char *title,kui_cancel_fn cancel,bool *unplayable) {
+    *unplayable=false;
+    if(!path || path[0]!='/' || strlen(path)>127u || !title) {report("Invalid song path");return false;}
+    char qualified[131];snprintf(qualified,sizeof(qualified),"0:%s",path);
+    return cache_path(KUI_MUSIC_CUSTOM_INDEX,qualified,title,KUI_MUSIC_CUSTOM_MAX,true,cancel,unplayable);
 }

@@ -1,0 +1,82 @@
+==== SLOT 093 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== LAUNCH ====
+SURVEY 83 BUILD 81bc89e6b7a3
+PRODUCT T15116N
+TITLE LOONEY TUNES SPACE RACE
+BOOT SPACERACE.BIN REGION U
+IPCRC 6A9B68B1 GDICRC 9404C55B BOOTCRC D530F1A4 BOOTBYTES 0021F4EC
+EXECCRC D530F1A4 EXECBYTES 0021F4EC
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 17 RAW 3 COOKED 0 AUDIO 14 HDAUDIO 13 MAPPED 14 OTHER 0 EXTENTS 25
+SESSION 0000AFC8 BOOTLBA 000677EA
+CLEAR 8C22F4EC 8CE00000 VB 09
+                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 81bc89e6b7a3
+HEX / 781250 HZ
+CD W BL AH CU
+0 AC0000 93908F9
+CD P P2 PA RE END LAP
+1 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+70F0101 0 0 0 0 64
+CD O ST V ID RT N
+502 675A01 3F3E35C2 0 3002F80
+CD O KEY RST UND CLK DRP TK
+1 0 0 0 0 0
+CD O HB KB SKIP
+1459 3AEE 290000
+CD O MX LOST
+B1F0B0F 0
+CD C BLK RB RR PIO WAIT YLD
+7530 BAC AC AD AD 0
+CD C HD HO HX REF DCL ERR
+0 AC 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3FC0 3CCF0A 1455 8D3 177 1AD7D
+CD T ON OFF ST LS COR CNT
+14A 0 24 0 0 0
+CD TF A B
+98000005 200000
+CD E OW ER WT BAD ST SRC
+7A 0 0 1 0 1
+RUN ARM SHORT BLK BAD
+BD 7 153B 0
+                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 094 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID 985EA4B7A8D8743C13F08928258C8EDD ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

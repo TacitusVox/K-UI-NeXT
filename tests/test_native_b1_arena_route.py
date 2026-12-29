@@ -2,7 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
 
-usage: test_native_b1_arena_route.py WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2 | --mk-gold | --mk-europe | --rally-europe | --deep-fighter | --fisheyes | --ggx | --ggs] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+  --rogue-spear: the stage's switches with Rogue Spear's reader's own too (docs/cdda-rogue-spear-study.md 6)
+  --vrally: the stage's switches with TOY_VRALLY=1 too (docs/cdda-v-rally-study.md 7)
+  --b2: the stage's switches with TOY_B2_ARENA=1 too (docs/cdda-b2-build.md)
+  --mk-gold: the stage's switches of the reader for Mortal Kombat Gold and South Park Rally too
+    (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md)
+  --mk-europe: those and the European disc's
+  --rally-europe: those of --mk-gold and South Park Rally's European disc's
+  --deep-fighter: the stage's switches with TOY_DEEP_FIGHTER=1 too (docs/cdda-deep-fighter-build.md)
+  --fisheyes: the stage's switches with TOY_FISHEYES=1 too (docs/cdda-fisheyes-wild-build.md)
+  --ggx, --ggs: the stage's switches with TOY_GGX=1 or 2 too (docs/cdda-unknown-sound-driver-study.md)
 
 tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
 its own make line gives it: K-UI's (Makefile.dc, default GUI) and the B1 reader stage's. K-UI's builds each
@@ -53,11 +63,32 @@ def compile_route(work, name, found, extra):
 
 
 def main():
-    work, programs = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
+    args, extra = sys.argv[1:], []
+    if args[:1] == ['--rogue-spear']:
+        args, extra = args[1:], ['TOY_LONG_MAP=1', 'TOY_ROGUE_SPEAR=1']
+    elif args[:1] == ['--vrally']:
+        args, extra = args[1:], ['TOY_VRALLY=1']
+    elif args[:1] == ['--b2']:
+        args, extra = args[1:], ['TOY_B2_ARENA=1']
+    elif args[:1] == ['--mk-gold']:
+        args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_B2_ARENA=1', 'TOY_RALLY_LOCK=1']
+    elif args[:1] == ['--mk-europe']:
+        args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=1', 'TOY_MK_EUROPE=1', 'TOY_B2_ARENA=1',
+                                 'TOY_RALLY_LOCK=1']
+    elif args[:1] == ['--rally-europe']:
+        args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=1', 'TOY_B2_ARENA=1', 'TOY_RALLY_LOCK=1',
+                                 'TOY_RALLY_EUROPE=1']
+    elif args[:1] == ['--deep-fighter']:
+        args, extra = args[1:], ['TOY_DISC_HEADER=1', 'TOY_DEEP_FIGHTER=1']
+    elif args[:1] == ['--fisheyes']:
+        args, extra = args[1:], ['TOY_FISHEYES=1']
+    elif args[:1] in (['--ggx'], ['--ggs']):
+        args, extra = args[1:], ['TOY_GGX=1' if args[0] == '--ggx' else 'TOY_GGX=2', 'TOY_CDDA_AICADRV=1', 'TOY_PLAY2_FAD24=1']
+    work, programs = Path(args[0]).resolve(), Path(args[1])
     gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
                           *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)
     kui = compile_route(work, 'kui', switches(gui, 'gui'), ['-DB1_BUILD=1'])
-    stage = compile_route(work, 'stage', switches(b1.make('TOY_B1_ARENA=1'), 'stage'), [])
+    stage = compile_route(work, 'stage', switches(b1.make('TOY_B1_ARENA=1', *extra), 'stage'), [])
     rows = [x.split('\t') for x in programs.read_text().splitlines() if x]
     for i, (name, path) in enumerate(rows):
         print(name)

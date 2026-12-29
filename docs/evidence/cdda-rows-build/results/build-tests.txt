@@ -1,0 +1,30 @@
+== python3 -I tests/test_stage_memory_fit.py --build ROWS_BUILD --coaster2 --speed-devils --stunt-gp --large-fit
+PASS memory-fit catalog linked: 6 entries, 69 edits, both line texts, handoff order, identify loads, stage end 8CED8408, extension word KUIXRL02 version 1 bits 00000004, Jet Coaster Dream 2's row, Stunt GP's row, Expendable (J)'s row, Speed Devils' new rows, each row applied with its own size
+exit 0
+== python3 -I tests/test_stage_port_split.py --build ROWS_BUILD
+PASS port-split list linked: 10 profiles, 34 edits, both line texts, main order 955<1029<1111<1163<1215<1226<1278 (list 1232), handoff 5 applies (port split: boot CRC, size, address 8C010000 in _kui_game_vga_apply_profile.constprop.0.isra.0), stage end 8CED8408
+exit 0
+== python3 -I tests/test_stage_tv60.py --build ROWS_BUILD --speed-devils
+PASS TV catalog linked: 3 entries, 6 edits, handoff order, identify loads, stage end 8CED8408
+exit 0
+== python3 -I tests/test_stage_low_keep.py --build ROWS_BUILD
+PASS low-area keep linked: 1 entry, 2 edits, both line texts, main order 955<1029<1111<1163<1215<1226, handoff 5 applies, stage end 8CED8408
+exit 0
+== python3 -I tests/test_native_extension_word.py --m docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui --j docs/evidence/cdda-run-readers/retail-native-cdda-j-4c43369e3437.kui --rows docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui --none docs/evidence/cdda-run-fix/retail-native-cdda-1897440c59f4.kui
+M docs/evidence/cdda-all-tests-19dec/retail-native-cdda-m-914a28b493c2.kui: (1, 4)
+rows docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: (1, 4)
+J docs/evidence/cdda-run-readers/retail-native-cdda-j-4c43369e3437.kui: (1, 1)
+none docs/evidence/cdda-run-fix/retail-native-cdda-1897440c59f4.kui: None (b'\x00\x00\x00\x00\x00\x00\x00\x00')
+PASS extension word: M bits 0x4, J bits 0x1, 1 more with bits 0x4, 1 modules without a word
+exit 0
+== python3 tools/check_native_test_vga.py ROWS_BUILD
+PASS native test reader VGA handoff, catalog and packaged boot stage
+exit 0
+== python3 -I docs/evidence/cdda-cleopatra-build/stage_stack.py REPO EVERYDAY_BUILD ROWS_BUILD
+stage.bin: 367152 -> 368636 (+1484)
+native-worker.bin: 54528 -> 54528 (+0)
+native-ra-aux.bin: 30720 -> 30720 (+0)
+retail-toy-test-105.kui: 375408 -> 376892 (+1484)
+stage frames that differ, or are in one build only (file, function, standard, pd 2.02):
+  src/loader/vmu_native_passive_stage.inc native_resolution_replay [32] [44]
+exit 0

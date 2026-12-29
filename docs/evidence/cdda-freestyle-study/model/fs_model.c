@@ -4,6 +4,7 @@
  * calls. It runs the owner's program in place and prints each disc call. */
 #include "sh4.h"
 #include "kui/retail_gd.h"
+#include "kui/vmu_native_lifetime.h"
 #include <stdarg.h>
 struct cpu C;
 static uint8_t *ram, *vram, *aram, areg[0x11000], holly[0x4000], ocram[0x4000], flash[0x20000], *ip, *boot, *drv;
@@ -15,7 +16,7 @@ static uint32_t dmac[0x44 / 4 + 4];
 static const char *dir;
 static int opt_lowkeep = 1, opt_verbose, opt_cable = 0 /*0 VGA 2 RGB 3 TV*/, opt_stop = 1, opt_quiet_poll = 1, opt_raw; static const char *img; static uint32_t opt_lease, dumps[16]; static int ndump;
 static uint64_t opt_max = 3000000000ull, opt_spc = 400000;
-static uint32_t opt_region = 3, opt_btsp;
+static uint32_t opt_region = 3, opt_btsp; static int opt_frees;
 #define VBL 3333333ull
 static void die(const char *f, ...) { va_list a; va_start(a, f); vfprintf(stdout, f, a); va_end(a); putchar('\n'); fflush(stdout); exit(2); }
 /* ---- symbols of interest (address -> label), printed when reached ---- */
@@ -296,13 +297,27 @@ static void poll_irq(void) {
 }
 static uint8_t *slurp(const char *n, long *len) { char b[1024]; snprintf(b, sizeof b, "%s/%s", dir, n); FILE *f = fopen(b, "rb"); if(!f) die("no %s", b); fseek(f, 0, 2); *len = ftell(f); rewind(f); uint8_t *p = malloc((size_t)*len + 16); if(fread(p, 1, (size_t)*len, f) != (size_t)*len) die("read %s", b); fclose(f); return p; }
 static void add_mark(char *s) { struct mark *m = &marks[nmarks++]; char *e; m->a = (uint32_t)strtoul(s, &e, 16); m->max = 3; if(*e == ':') { snprintf(m->name, sizeof m->name, "%s", e + 1); char *c = strchr(m->name, ','); if(c) { *c = 0; m->max = (uint32_t)atoi(c + 1); } } markmap[(m->a & 0xFFFFFF) >> 1] = 1; }
+/* -frees: the reader's own test of every block that the game gives back (vmu_native_lifetime.h, unchanged), on the
+ * model's memory. The pool and the reader's part of it are the ones that -lease set. Second reader, 25 December 2026. */
+static bool heap_word(void *x, uint32_t at, uint32_t *v) { (void)x; *v = peek(at | 0x80000000u); return true; }
+static void free_check(uint32_t payload) {
+    static const uint32_t cell[3] = {0x8C11F268u, 0x8C11F26Cu, 0x8C11F270u}; /* the pool's start, size and start again */
+    static struct kui_vmu_native_lifetime_plan p; memset(&p, 0, sizeof p);
+    p.self = (uintptr_t)&p; p.ready = KUI_VMU_NATIVE_LIFETIME_READY; p.alias = 0x80000000u; p.sentinel = 0x8C11F244u; p.cursor = 0x8C11F264u;
+    p.begin = p.lease_begin = ls_lo; p.lease_end = ls_lo + ls_n; p.end = (peek(cell[0]) & 0x1FFFFFFFu) + peek(cell[1]);
+    for(int i = 0; i < 8; i++) { p.identity[i].address = cell[i % 3]; p.identity[i].value = peek(cell[i % 3]); }
+    bool ok = kui_vmu_native_lifetime_release_prepared_inline(&p, heap_word, NULL, 1u, payload);
+    bool own = kui_vmu_native_lifetime_release_prepared_inline(&p, heap_word, NULL, 1u, (ls_lo | 0x80000000u) + 32u);
+    printf("%10.2f ms  the game gives back %08X, %u bytes, from %08X; pool %08X-%08X; the reader's test: %s; on a block of the reader's own part: %s\n", C.n / 200000.0, payload,
+           payload ? peek(payload - 28u) * 32u : 0u, C.pr, p.begin | 0x80000000u, p.end | 0x80000000u, ok ? "accepted" : "REFUSED", own ? "ACCEPTED" : "refused");
+}
 int main(int argc, char **argv) {
     ram = calloc(1, 0x1000000); vram = calloc(1, 0x800000); aram = calloc(1, 0x200000); markmap = calloc(1, 0x800000);
     uint32_t pokes[64][2]; int npoke = 0; int hist = 0; const char *layout = NULL; uint32_t stop_at = 0;
     for(int i = 1; i < argc; i++) {
         if(!strcmp(argv[i], "-d")) dir = argv[++i]; else if(!strcmp(argv[i], "-l")) layout = argv[++i]; else if(!strcmp(argv[i], "-nokeep")) opt_lowkeep = 0; else if(!strcmp(argv[i], "-v")) opt_verbose = 1; else if(!strcmp(argv[i], "-btn")) { sscanf(argv[++i], "%lf:%lf:%x", &btn[nbtn].a, &btn[nbtn].b, &btn[nbtn].m); nbtn++; } else if(!strcmp(argv[i], "-every")) sscanf(argv[++i], "%lf:%lf:%x", &btn_from, &btn_every, &btn_mask); else if(!strcmp(argv[i], "-scd")) opt_scd = 1; else if(!strcmp(argv[i], "-rw")) rwatch[nrw++] = (uint32_t)strtoul(argv[++i], NULL, 16) & 0xFFFFFC; else if(!strcmp(argv[i], "-ww")) wwatch[nww++] = (uint32_t)strtoul(argv[++i], NULL, 16) & 0xFFFFFC; else if(!strcmp(argv[i], "-codew")) opt_codew = 1;
         else if(!strcmp(argv[i], "-ret")) { char *e; rmark[nrm] = (uint32_t)strtoul(argv[++i], &e, 16); snprintf(rname[nrm++], 24, "%s", *e == ':' ? e + 1 : ""); markmap[(rmark[nrm-1] & 0xFFFFFF) >> 1] = 1; }
-        else if(!strcmp(argv[i], "-dump")) { dumps[ndump++] = (uint32_t)strtoul(argv[++i], NULL, 16); } else if(!strcmp(argv[i], "-img")) { img = argv[++i]; opt_lowkeep = 0; } else if(!strcmp(argv[i], "-lease")) opt_lease = strtoul(argv[++i], NULL, 0); else if(!strcmp(argv[i], "-polls")) opt_quiet_poll = 0;
+        else if(!strcmp(argv[i], "-dump")) { dumps[ndump++] = (uint32_t)strtoul(argv[++i], NULL, 16); } else if(!strcmp(argv[i], "-img")) { img = argv[++i]; opt_lowkeep = 0; } else if(!strcmp(argv[i], "-lease")) opt_lease = strtoul(argv[++i], NULL, 0); else if(!strcmp(argv[i], "-frees")) opt_frees = 1; else if(!strcmp(argv[i], "-polls")) opt_quiet_poll = 0;
         else if(!strcmp(argv[i], "-go")) opt_stop = 0; else if(!strcmp(argv[i], "-ms")) opt_max = (uint64_t)(atof(argv[++i]) * 200000.0); else if(!strcmp(argv[i], "-cable")) opt_cable = atoi(argv[++i]); else if(!strcmp(argv[i], "-spc")) opt_spc = strtoull(argv[++i], NULL, 0);
         else if(!strcmp(argv[i], "-m")) add_mark(argv[++i]); else if(!strcmp(argv[i], "-poke")) { pokes[npoke][0] = (uint32_t)strtoul(argv[++i], NULL, 16); pokes[npoke++][1] = (uint32_t)strtoul(argv[++i], NULL, 16); } else if(!strcmp(argv[i], "-hist")) hist = 1; else if(!strcmp(argv[i], "-until")) stop_at = (uint32_t)strtoul(argv[++i], NULL, 16);
         else if(!strcmp(argv[i], "-mf")) { FILE *f = fopen(argv[++i], "r"); char l[128]; while(f && fgets(l, sizeof l, f)) { l[strcspn(l, "\n #")] = 0; if(l[0]) add_mark(l); } if(f) fclose(f); }
@@ -330,6 +345,7 @@ int main(int argc, char **argv) {
         while(nret && pc == rets[nret-1].pr && C.r[15] >= rets[nret-1].sp) { printf("%10.2f ms  %s(%u=%X, %X) from %08X -> %08X\n", C.n / 200000.0, rname[rets[nret-1].a], rets[nret-1].r4, rets[nret-1].r4, rets[nret-1].r5, rets[nret-1].pr, C.r[0]); nret--; }
         if(markmap[o >> 1]) { for(int i = 0; i < nrm; i++) if((rmark[i] & 0xFFFFFF) == o && nret < 64) { rets[nret].pr = C.pr; rets[nret].sp = C.r[15]; rets[nret].a = (uint32_t)i; rets[nret].r4 = C.r[4]; rets[nret].r5 = C.r[5]; nret++; } for(int i = 0; i < nmarks; i++) if((marks[i].a & 0xFFFFFF) == o && marks[i].seen++ < marks[i].max) printf("%10.2f ms  @%08X %s r4 %08X r5 %08X r6 %08X r7 %08X r0 %08X pr %08X sp %08X\n", C.n / 200000.0, pc, marks[i].name, C.r[4], C.r[5], C.r[6], C.r[7], C.r[0], C.pr, C.r[15]); }
         if(opt_lease && pc == 0x8C0B11A0u) { printf("%10.2f ms  heap start %08X %u bytes; the reader keeps the first %u\n", C.n / 200000.0, C.r[4], C.r[5], (uint32_t)opt_lease); ls_lo = C.r[4] & 0x1FFFFFFFu; ls_n = opt_lease; C.r[4] += (uint32_t)opt_lease; C.r[5] -= (uint32_t)opt_lease; }
+        if(opt_frees && pc == 0x8C0B1350u && C.pr != 0x8C0B11E2u) free_check(C.r[4]); /* not the pool's own first one */
         if(stop_at && pc == stop_at) { printf("reached %08X\n", pc); break; }
         step();
     }

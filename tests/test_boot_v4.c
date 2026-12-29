@@ -24,14 +24,16 @@ uint64_t timer_us_gettime64(void) {++timer_calls;return micros;}
 static uint16_t full[640*480],frame[640*480];
 
 static void distribution(void) {
-    unsigned a[3]={0},b[3]={0};
+    enum { SCENES=sizeof(scenes)/sizeof(scenes[0]) };
+    unsigned a[SCENES]={0},b[SCENES]={0};
     assert(scene_index(0,0)==0);
     for(unsigned i=0;i<30000;++i) {
         ++a[scene_index(1700000000u+i,20000)];
         ++b[scene_index(0,20000+i)];
     }
-    for(unsigned i=0;i<3;++i) {
-        assert(a[i]>9400 && a[i]<10600 && b[i]>9400 && b[i]<10600);
+    for(unsigned i=0;i<SCENES;++i) {
+        const unsigned share=30000u/SCENES;
+        assert(a[i]>share-600u && a[i]<share+600u && b[i]>share-600u && b[i]<share+600u);
         printf("Scene %u of 30000 per clock: RTC %u, timer only %u\n",i,a[i],b[i]);
     }
 }
@@ -40,7 +42,7 @@ int main(int argc,char **argv) {
     assert(argc==3);
     unsigned pick=(unsigned)atoi(argv[1]);
     failures=(unsigned)atoi(argv[2]);
-    assert(pick<3 && failures<=2);
+    assert(pick<sizeof(scenes)/sizeof(scenes[0]) && failures<=2);
     distribution();
     seconds=1700000000u;
     while(scene_index(seconds,micros)!=pick) { ++micros;assert(micros<100); }
@@ -70,7 +72,7 @@ int main(int argc,char **argv) {
     assert(!memcmp(full,frame,sizeof(full)));
     assert(seconds_calls==1 && timer_calls==1);
     assert(decodes==(failures && pick?2u:1u));
-    printf("PASS V4 scene %u, simulated failures %u, decode calls %u, stable countdown and dimmed menu\n",
+    printf("PASS scene %u, simulated failures %u, decode calls %u, stable countdown and dimmed menu\n",
            pick,failures,decodes);
     return 0;
 }

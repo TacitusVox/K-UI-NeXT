@@ -72,7 +72,7 @@ static unsigned needed_page,mutate_at;
 static struct kui_games_page consumed;
 enum change {
     SAME,PAGE,ORIGIN,EPOCH,QUERY_TEXT,QUERY_REGION,QUERY_DISC,QUERY_ACTIVITY,
-    FILTER,ROOT_PATH,GROUP,LOADING,SCANNING,VIEW,BUSY,PENDING,STOP,VIDEO,
+    FILTER,ROOT_PATH,GROUP,LOADING,VIEW,BUSY,PENDING,STOP,VIDEO,
     QUIET,BOOT,PROBE,CACHE,SPLASH,STARTUP,CHANGE_COUNT
 };
 static enum change change_on_read;
@@ -95,7 +95,6 @@ static void mutate(enum change change){
     case ROOT_PATH:strcpy(shell.games_path,"/Other");break;
     case GROUP:strcpy(shell.games_group,"different-group");break;
     case LOADING:shell.games_loading=true;break;
-    case SCANNING:shell.games_scanning=true;break;
     case VIEW:shell.games_view=KUI_GAMES_VIEW_LIST;break;
     case BUSY:busy=true;break;
     case PENDING:pending=58u;break;
@@ -112,7 +111,7 @@ static void mutate(enum change change){
 }
 bool kui_shell_games_flow_needed(const struct kui_shell *s,unsigned *page,unsigned *epoch){
     assert(held && s==&shell && page && epoch);
-    if(!needed || s->page!=KUI_SHELL_GAMES || s->games_loading || s->games_scanning ||
+    if(!needed || s->page!=KUI_SHELL_GAMES || s->games_loading ||
        s->games_view!=KUI_GAMES_VIEW_FLOW)return false;
     *page=needed_page;*epoch=s->games_flow_epoch;return true;
 }

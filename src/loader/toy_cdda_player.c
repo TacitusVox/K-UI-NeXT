@@ -294,7 +294,14 @@ static void command(struct kui_retail_gd *s) {
         return;
     case KUI_RETAIL_GD_PLAY2:
         ++D.play2s;
+#if defined(KUI_TOY_PLAY2_FAD24) && KUI_TOY_PLAY2_FAD24
+        /* The drive takes the low 24 bits. Guilty Gear X hands over two words
+         * of the table of contents, with the track's type above them
+         * (docs/cdda-unknown-sound-driver-study.md 2.4). */
+        if(!play2_range(s,s->outputs[0]&0xffffffu,s->outputs[1]&0xffffffu,&first,&end,&track))break;
+#else
         if(!play2_range(s,s->outputs[0],s->outputs[1],&first,&end,&track))break;
+#endif
         play_start(first,end,s->outputs[2],s->token,track);
         return;
     case KUI_RETAIL_GD_PAUSE:

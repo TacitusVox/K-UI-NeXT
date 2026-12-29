@@ -1,8 +1,8 @@
 # K-UI for Dreamcast
 
-**3.0 RC1** brings the native and Windows CE loader work into one testing distribution. The full KUP installs the GUI, matching game readers, helpers and factory assets together. The original RC1 SD ZIP installs the same software on the physical card and includes the optional V3 boot disc. Existing games, saves and preferences stay on the card.
+**3.0 RC2** adds CD music to 168 regular discs and 9 Windows CE discs, On by default. **3.0 RC1** brought the native and Windows CE loader work into one testing distribution. The full KUP installs the GUI, matching game readers, helpers and factory assets together. The original RC1 SD ZIP installs the same software on the physical card and includes the optional V3 boot disc. Existing games, saves and preferences stay on the card.
 
-[3.0 RC1 installation](docs/release-v3.0.0.md) · [RC1 loader coverage](docs/release-v3.0.0-notes.md) · [Nightly downloads](https://github.com/TacitusVox/K-UI-NeXT/tree/nightly-channel)
+[3.0 RC2 installation](docs/release-v3.0.0.md) · [RC2 notes](docs/release-v3.0.0-notes.md) · [RC1 loader coverage](docs/releases/3.0.0-rc.1/notes.md) · [Nightly downloads](https://github.com/TacitusVox/K-UI-NeXT/tree/nightly-channel)
 
 ## SCI2 on the menu and boot disc
 
@@ -154,11 +154,12 @@ These new app paths still need physical-console acceptance.
 
 - Select with D-pad or stick and open with A. B returns home while idle.
 - The startup splash is capped at three seconds; B skips the shortened startup cue.
-  Home Y cycles volume/off; L/R on Home and Ripper select songs. The header names the current song.
+  Home X continues with the last game: it opens the game's launch page. Home Y cycles volume/off; L/R on Home and Ripper select songs. The header names the current song.
 - With a VGA cable connected, Games and GD Play’s **A / K-UI boot** apply a matching fix in RAM for 64 native boot-program profiles. **X / Stock boot** in GD Play uses the console BIOS. [Release list and hardware test status](docs/automatic-vga.md)
 - Music Player
   caches PCM16 WAV or Ogg Vorbis songs up to 6 MiB for background playback across apps.
   The developer `sd-update` includes an original one-minute WAV/Ogg sample.
+  A song is followed by the next song of its folder, in order, shuffled or repeated ([details](docs/music-folder.md)).
   Music Player supports custom-song cycling, explicit cache clearing and a separate audio-CD player.
   Since 1.5 the menu songs ship as Ogg Vorbis and share one decoder, and Harbor
   Lights joins the rotation as a sixth song. All six cached use 1.06 MiB of RAM,
@@ -195,8 +196,10 @@ These new app paths still need physical-console acceptance.
 - File Manager browses every folder and file on SD and opens games, music and
   pictures. Copy, move, rename and delete are checked and confirmed first;
   copies are read back and compared before they take their name, nothing is
-  replaced, and the files K-UI needs to start are protected
-  ([details](docs/files.md)). It has not yet been tried on a console.
+  replaced, and the files K-UI needs to start are protected. Card space lists
+  the largest items of a folder and deletes the ones you mark in one job.
+  Games → START has it too, and Delete this game removes the highlighted game's
+  folder ([details](docs/files.md)). It has not yet been tried on a console.
 - Network includes a temporary DHCP/address-conflict/gateway-ping test; it
   does not claim Internet reachability or change saved network settings. With a
   W5500 wired to the SCI port (a modification), Network also finds that adapter
@@ -313,8 +316,10 @@ Launch uses saved options for the selected image. Press **Y Options** to change
 **Background loading** and optional **CD music**; **Advanced** contains boot
 encoding, background speed, image information and developer tests. Options save
 per image, so Original and 2048 copies can keep separate choices. Windows CE
-requires the background SCI reader. New CD music choices default to Off; turn
-it Off to use the ordinary CE loader when an image has no admitted music profile.
+requires the background SCI reader. CD music starts On for the discs it is known
+to play on and Off for all others; a choice you have saved is kept. Virtual VMUs
+work only in the games tested with them; every other game uses your real VMU
+([both lists](docs/game-defaults.md)).
 See the [2.0 launch guide](docs/release-v2.0.md#launch-games).
 
 The native reader stays below the IP image, clearing startup-stack collisions

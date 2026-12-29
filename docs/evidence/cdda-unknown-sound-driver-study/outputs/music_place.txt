@@ -1,0 +1,24 @@
+1. Packs together, scene by scene
+  character select: tune 23, then STD                                          1885164 bytes, end 1dc3ec
+  stage select, profile: the largest of tunes 24, 29, 30, and STD              1770604 bytes, end 1c046c
+  versus: tune 27 alone                                                        1431168 bytes, end 16d680
+  the main menu: STD, the largest voice pack twice                             1513436 bytes, end 1817dc
+  the sound test: STD, the largest voice pack, the largest effects pack        1110760 bytes, end 11f2e8
+  a fight: STD, the largest voice pack twice, the largest effects pack twice   1734500 bytes, end 1b7764
+  (never together: tune 27 and STD)                                            1918188 bytes, end 1e44ec
+  ok: the packs end at 1dc3ec, below the music's place 1dc400
+2. The echo memory, by the first pack's size byte
+  byte 0: 1fc000-200000; after a later pack with byte 1: 1fc000-200000; channels 62 and 63 stay out: True
+  byte 1: 1f8000-200000; after a later pack with byte 2: 1f8000-200000; channels 62 and 63 stay out: True
+  byte 2: 1f0000-200000; after a later pack with byte 3: 1f0000-200000; channels 62 and 63 stay out: True
+  byte 3: 1e0000-200000; after a later pack with byte 0: 1e0000-200000; channels 62 and 63 stay out: True
+  ok: at its largest the echo memory begins at 1e0000, where the music's place ends
+  ok: the first place of the study, 1e8000-1ec000, lies inside it
+3. The character select on the driver
+  byte 2: the moved tune ends at 1dc3ec; accesses from 1DB000 up: 1275, the highest at 1dc3e8; from 1dc400 up: 0; channels stay out: True
+  byte 3: the moved tune ends at 1dc3ec; accesses from 1DB000 up: 1275, the highest at 1dc3e8; from 1dc400 up: 0; channels stay out: True
+  ok: the driver's own move does not reach the music's place
+4. Start-up and 6,400 random commands
+  69 commands without sense stopped the driver, which was then started again
+  ok: accesses in 1dc400-1e0000: 0 (above it, the echo memory: 2293760)
+all good

@@ -1,0 +1,4 @@
+Guilty Gear X, 1480640 bytes: families found 1
+Guilty Gear X sample, 1419392 bytes: families found 1
+What's Shenmue, 2491396 bytes: families found 0
+Idol Janshi, 995184 bytes: families found 1

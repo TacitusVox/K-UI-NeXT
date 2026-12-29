@@ -1,0 +1,9 @@
+All readers built at the branch's last source commit, 04b59beb:
+everyday reader 1897440c59f4: the same bytes
+reader w f82e93563063: the same bytes
+reader y 091554d03891: the same bytes
+reader pd202 2109d2a0ef78: the same bytes
+reader t 2d1c156bc592: the same bytes
+reader g 85afe0144d57: the same bytes
+
+Reader t was also built twice before the K-UI commits, in two new folders: the same bytes.

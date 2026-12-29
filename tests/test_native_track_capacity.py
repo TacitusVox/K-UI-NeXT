@@ -33,7 +33,9 @@ def main():
                            source, image,
                            "src/core/retail_cursor.c", "src/core/retail_gd.c",
                            "-o", str(tmp / f"stage{capacity}")], cwd=ROOT, check=True)
-        for tracks, runs in ((37, 49), (99, 59), (99, 60), (37, 25), (37, 26)):
+        # 37 tracks with 90 pieces: the 160-slot map holds the data files (129), and not every file (163), so
+        # the CD music reader's refusal names the file to copy again.
+        for tracks, runs in ((37, 49), (37, 90), (99, 59), (99, 60), (37, 25), (37, 26)):
             for stride in (2048, 2352):
                 card, wire = tmp / "card.img", tmp / "wire.bin"
                 for cap in (64, 160):

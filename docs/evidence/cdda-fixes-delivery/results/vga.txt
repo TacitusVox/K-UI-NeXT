@@ -1,0 +1,11 @@
+make test-game-vga on the merged tree 16b7f9e7:
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+
+tools/check_native_test_vga.py on each new reader file's build:
+m 9279b5b7d51b: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+rows 4f931ddd3515: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+sm 1b8a1fb3dd39: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+w f82e93563063: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+r 1a35e65b2b25: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+vr 597176e37754: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage
+t 2d1c156bc592: rebuilt from the merged tree, same bytes as the packed file; PASS native test reader VGA handoff, catalog and packaged boot stage

@@ -1,0 +1,37 @@
+alone
+  12 small blocks, the lowest at 8CFFFD20
+  a block made at boot                       8668  8CFFDB20..8CFFFCFC
+  a block made at boot                         12  8CFFDAE0..8CFFDAEC
+  a block made at boot                     131072  8CFDDAC0..8CFFDAC0
+  a channel, kept from boot on             419840  8CF772A0..8CFDDAA0
+  a channel, kept from boot on            8388608  8C777280..8CF77280
+  a channel, kept from boot on            1048576  8C677260..8C777260
+  the picture work area, mode 1           3077120  8C387E40..8C677240
+  the biggest block left after that: about 515166
+  the sound start: a table                     32  8C387E00..8C387E20
+  the sound start: a block                  15360  8C3841E0..8C387DE0
+  the sound driver file, given back         33288  8C37BFA0..8C3841A8
+  the biggest block left after that: about 499711
+  a plain 256 x 256 picture                131072  8C3641C0..8C3841C0
+  a plain 512 x 256 picture                262144  8C3441C0..8C3841C0
+  a plain 512 x 512 picture                524288  NO ROOM
+  a compressed picture, 512 wide            67584  8C3739C0..8C3841C0
+beside the reader
+  the reader's block                       290816  8C30A1C0..8C3511C0
+  12 small blocks, the lowest at 8CFFFD20
+  a block made at boot                       8668  8CFFDB20..8CFFFCFC
+  a block made at boot                         12  8CFFDAE0..8CFFDAEC
+  a block made at boot                     131072  8CFDDAC0..8CFFDAC0
+  a channel, kept from boot on             419840  8CF772A0..8CFDDAA0
+  a channel, kept from boot on            8388608  8C777280..8CF77280
+  a channel, kept from boot on            1048576  8C677260..8C777260
+  the picture work area, mode 1           3077120  8C387E40..8C677240
+  the biggest block left after that: about 224319
+  the sound start: a table                     32  8C387E00..8C387E20
+  the sound start: a block                  15360  8C3841E0..8C387DE0
+  the sound driver file, given back         33288  8C37BFA0..8C3841A8
+  the biggest block left after that: about 208864
+  a plain 256 x 256 picture                131072  8C3641C0..8C3841C0
+  a plain 512 x 256 picture                262144  NO ROOM
+  a plain 512 x 512 picture                524288  NO ROOM
+  a compressed picture, 512 wide            67584  8C3739C0..8C3841C0

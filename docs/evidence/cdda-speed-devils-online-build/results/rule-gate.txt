@@ -1,0 +1,7 @@
+SDO.BIN
+1523980 bytes
+  no rule bit                        no layout
+  the bit of D3 and D4 alone         no layout
+  the bit of D1 and D2               rule 15, call 8C0BBD80, cells 8C0BBE48 8C0BBE44, receive 8C276430, send 8C26A410
+  both bits                          rule 15, call 8C0BBD80, cells 8C0BBE48 8C0BBE44, receive 8C276430, send 8C26A410
+  both bits, last byte changed       rule 15, call 8C0BBD80, cells 8C0BBE48 8C0BBE44, receive 8C276430, send 8C26A410

@@ -56,6 +56,8 @@ delete them.
   lease; the other two take the Expendable reader. The standard reader
   must not publish it. MH2 J does not need it: its only use in reader A
   was to carry MH2's port-split row (`45d8fcdb`).
+  *Corrected 25 December 2026:* it misses by 160 bytes. Changing one number
+  in two places makes it fit ([study](cdda-large-programs-study.md)).
 - **No Viva start (`TOY_VIVA_START`).** Viva Rock Vegas is on hold (race-
   start reset unexplained). Without bit 20, K-UI keeps refusing Viva PAL
   (READER_TOO_OLD), as today.

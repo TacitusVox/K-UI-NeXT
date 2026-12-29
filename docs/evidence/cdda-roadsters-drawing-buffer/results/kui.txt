@@ -1,0 +1,4 @@
+K-UI 51b1fc82c79d against 8e4523f98fcf: 4113720 4113720 bytes (+0)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+PASS K-UI build 8e4523f98fcf contains every active line of docs/gui-lines.json
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes

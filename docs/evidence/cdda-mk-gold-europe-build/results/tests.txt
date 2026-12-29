@@ -1,0 +1,16 @@
+memfit: PASS memory-fit catalog linked: 6 entries, 107 edits, both line texts, handoff order, identify loads, stage end 8CED8C28, Mortal Kombat Gold's rows, its sounds off the music's channels, its European row, each row applied with its own size
+tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8C28
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+heap: B1 arena table: 43 checks; 0 of the 7 programs given, 0 other programs refused
+text: PASS 26 readers: both refusals name the file, whole in one row of the log page
+fit-each: test_game_memory_fit --sg2 --sg2-room --viva --space-race --yamazaki --plasma-e --sound-rows --roadsters-room --rogue-spear --v-rally --mk-gold --mk-channels --mk-europe --ggx --ggs --seventh-cross --coaster2 --stunt-gp --large-fit --speed-devils: ok (synthetic only)
+stack: PASS round B1 on the host: 18 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (594 stack pointers); a fixed plan's launch still has no window
+switches: PASS K-UI's compile lines: 16 switches of named games, each on exactly its objects, of 263 objects
+exit-rules, 25 build states in three parts: Exit rules: the host tests passed in each build state
+PASS the three places: clear of their programs and of the start-up window; each program has its own row
+PASS TOY_MK_GOLD=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS TOY_MK_CHANNELS=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS TOY_MK_EUROPE=1: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without the B1 table, the rows or their own size
+PASS the linked stage has the two rows; the resident parts have none

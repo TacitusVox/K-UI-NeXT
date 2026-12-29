@@ -1,0 +1,81 @@
+# tests/test_native_b1_arena_route.py --b2: each record built by K-UI's code and replayed by K-UI's and by the reader stage's own code
+# 449 Fire Pro Wrestling D, 989 Reel Fishing Wild (U), 1205 South Park Rally (U), 239 Virtual-On (J), 183 Virtual-On (U), 1358 TrickStyle (E)
+449
+ K-UI, build
+  built: layout rule 2, exits family 13 count 3, kind 6
+  6 checks
+ K-UI, replay
+  replayed: arena 8C2F9000-8C340000, call 8C010DC2, 36 protected spans outside it, lease 47000
+  94 checks
+ the stage, replay
+  replayed: arena 8C2F9000-8C340000, call 8C010DC2, 36 protected spans outside it, lease 47000
+  94 checks
+989
+ K-UI, build
+  built: layout rule 10, exits family 2 count 3, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C016C7A, 60 protected spans outside it, lease 47000
+  142 checks
+ the stage, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C016C7A, 60 protected spans outside it, lease 47000
+  142 checks
+1205
+ K-UI, build
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5298, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C0B5298, 60 protected spans outside it, lease 47000
+  141 checks
+239
+ K-UI, build
+  built: layout rule 2, exits family 18 count 3, kind 6
+  8 checks
+ K-UI, replay
+  replayed: arena 8CF77000-8CFBE000, call 8C21E0CE, 36 protected spans outside it, lease 47000
+  94 checks
+ the stage, replay
+  replayed: arena 8CF77000-8CFBE000, call 8C21E0CE, 36 protected spans outside it, lease 47000
+  94 checks
+183
+ K-UI, build
+  built: layout rule 2, exits family 18 count 3, kind 6
+  6 checks
+ K-UI, replay
+  replayed: arena 8C1D9000-8C220000, call 8C1701AE, 36 protected spans outside it, lease 47000
+  94 checks
+ the stage, replay
+  replayed: arena 8C1D9000-8C220000, call 8C1701AE, 36 protected spans outside it, lease 47000
+  94 checks
+1358
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BD39E, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BD39E, 60 protected spans outside it, lease 47000
+  141 checks
+PASS round B1's arena route: 6 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+
+# tests/test_games_native_b1_route.py: K-UI's launch check on the same programs in that order, with the route and without it
+PASS trial_b1 f4515fbd0d9d; it is this module
+PASS trial_fp 9f98ffd68fd3; it is this module
+PASS trial_r 1a35e65b2b25
+PASS trial_vr 597176e37754
+PASS trial_b2 ff76b427d4c2; it is this module
+PASS six rows, the arena table's programs; 6 programs match
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (no pool found); with it ready, arena 8C2F9000, and replayed on the next launch
+program 2: refused without the route (no pool found); with it ready, arena 8CF99000, and checked in full again on the next launch
+program 3: refused without the route (no pool found); with it ready, arena 8CF99000, and checked in full again on the next launch
+program 4: refused without the route (pool small); with it ready, arena 8CF77000, and replayed on the next launch
+program 5: refused without the route (no pool found); with it ready, arena 8C1D9000, and replayed on the next launch
+program 6: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+B1 route: 635 checks passed
+PASS round B1's route in K-UI

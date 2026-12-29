@@ -1,0 +1,37 @@
+== rows: 20 lines, 18 rows of the table; staged with the right file: 18
+  files staged: {'y 091554d03891': 1, 's 08d46058a9ed': 1, 'b1 9b45e89e94cc': 6, 'pd202 2109d2a0ef78': 1, 'rows 4f931ddd3515': 9}
+  A_production_refusal x18: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x18: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x18: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+  other line: {'kit': 'none', 'product': 'T40902M', 'version': 'V1.001', 'region': 'J', 'bytes': 1035136, 'refusal': None, 'prepared': True, 'staged': {'build': '1897440c59f4', 'crc32': 'A06FCA2A', 'payload': 375344}, 'package': '/kui/apps/games/retail-native-cdda.kui', 'trial_line': None}
+  other line: {'kit': 'none', 'product': 'T2106M', 'version': 'V1.001', 'region': 'J', 'bytes': 5502328, 'refusal': None, 'prepared': True, 'staged': {'build': '1897440c59f4', 'crc32': 'A06FCA2A', 'payload': 375344}, 'package': '/kui/apps/games/retail-native-cdda.kui', 'trial_line': None}
+== sound-memory: 8 lines, 8 rows of the table; staged with the right file: 8
+  files staged: {'i e2ee7a3bd001': 2, 'sm 1b8a1fb3dd39': 6}
+  A_production_refusal x8: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x8: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x8: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+== nine-mb: 5 lines, 5 rows of the table; staged with the right file: 5
+  files staged: {'m 9279b5b7d51b': 4, 'pd202 2109d2a0ef78': 1}
+  A_production_refusal x5: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_files.refusal x13: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x5: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+== rogue-spear: 10 lines, 10 rows of the table; staged with the right file: 10
+  files staged: {'y 091554d03891': 1, 's 5708ddc599b8': 1, 'b1 9b45e89e94cc': 6, 'r 1a35e65b2b25': 1, 'pd202 2109d2a0ef78': 1}
+  A_production_refusal x10: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x10: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x10: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+== v-rally: 12 lines, 12 rows of the table; staged with the right file: 12
+  files staged: {'y 091554d03891': 1, 's 5708ddc599b8': 1, 'b1 9b45e89e94cc': 6, 'r 1a35e65b2b25': 1, 'vr 597176e37754': 2, 'pd202 2109d2a0ef78': 1}
+  A_production_refusal x12: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x12: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x12: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+== hidden-start: 4 lines, 4 rows of the table; staged with the right file: 4
+  files staged: {'y 091554d03891': 1, 'pd202 2109d2a0ef78': 1, 'w f82e93563063': 2}
+  A_production_refusal x4: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x4: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x4: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off
+== shutokou-trial: 3 lines, 3 rows of the table; staged with the right file: 3
+  files staged: {'w f82e93563063': 2, 't 2d1c156bc592': 1}
+  A_production_refusal x3: This copy's program is not the one its CD music reader was made for. Set CD music Off to play it
+  C_wrong_reader_refusal x3: This game's own CD music reader does not match this K-UI. Recopy its file to KUI/apps/games, or set CD music Off
+  D_no_file_refusal x3: This game's own CD music reader is missing or unreadable on this card. Copy its file to KUI/apps/games, or set CD music Off

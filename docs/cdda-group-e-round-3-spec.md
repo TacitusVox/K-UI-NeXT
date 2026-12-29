@@ -142,7 +142,7 @@ Each gate on its own (the group E study's `ge_gates.c` on today's tree,
 | 457 | A reader that publishes bit 20 and runs Viva's start (`TOY_VIVA_START`) | Yes, except Viva's start past a race start | This round: build high |
 | 156 | A pd 2.02 driver family; then its layout, call row and a pair witness (exit study: a new PVR-pair arrangement, rule 21's precedent) | Precedents only: pd 1.09 and pd 1.07 were new families, accepted | A driver study, high, then a round of K-UI and reader |
 | 1440 | A layout continuation (an FPSCR save inside the root's window) and a model that reaches the call | No | Per title, last |
-| 007, 008 | The extent, a register-fed layout root, a wrapper on TAIL32, three more exits in a second library | No: new kinds | Max with go-ahead, if ever |
+| 007, 008 | The extent, a register-fed layout root, a wrapper on TAIL32, three more exits in a second library | No: new kinds | Max with go-ahead, if ever<br>*Corrected 25 December 2026:* high effort. It is three K-UI rows for each disc, about 0.65 [estimate] ([study](cdda-4-wheel-thunder-study.md)). |
 
 **K-UI needs nothing more for Viva** [count]. Against the standard reader
 with bit 20 alone set in its word (a host probe, `probe_word.py`), K-UI

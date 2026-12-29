@@ -1,0 +1,34 @@
+# Two trial links of the reader, 25 December 2026, tree d6d839b8, label 000000000000 (../trial_link.sh). Never delivered; both deleted after the measurements.
+# A = kit I's recipe (../cdda-run-fix/recipes/i) + TOY_HEAP_DIRECT=1.
+# B = A + TOY_GD_STOP_PAGE=1 + the three switches of reader-switches.patch with all rows (TOY_MEMORY_FIT_OWN_SIZE, TOY_SOUND_ROWS, TOY_EXIT_PAGE).
+# A comes out the same, byte for byte, from the source without the patch and from the patched source with its three switches off.
+
+                                             A         B
+reader file                            375,340   377,988 bytes
+payload CRC-32                        C4915E91  DFB631D2
+worker                                  54,336    55,328 bytes   (the accepted reader J's worker is 56,032)
+auxiliary part                          30,720    30,720 bytes   the same bytes in A and B
+legacy low part                         15,124    15,124 bytes   the same bytes in A and B
+low part, code and constants            14,304    14,284 bytes   (B drops the old way out of the menu call)
+low part, first free byte             8C007860  8C007860
+low part, bottom of its hook stack    8C007E80  8C007E80         so 1,568 bytes stay free in both
+start-up stage, code                   152,624   152,624 bytes
+start-up stage, constants              141,880   144,608 bytes   (the rows: 198 of 8 bytes, 6 profiles, 5 names)
+start-up stage, room to 8CFE0000                1,079,192 bytes
+tools/check_native_test_vga.py            PASS      PASS
+
+K-UI's launch check (../cdda-b1-build/routes.sh) with file B: the same answer and the same record as with file A for all five programs.
+  1018-T22901D-50-ROADSTERS      READY / READY, 840576 bytes named, record 8aed6e060393f5ed
+  1019-T22901N-ROADSTERS-RC7     READY / READY, 815104 bytes named, record 4a8c7aa6b8f1323d
+  131-T40602N-CENTIPEDE          READY / READY, 3201376 bytes named, record b759332098d86024
+  571-T-9702D-50-HYDRO-THUNDER   READY / READY, 1888290 bytes named, record e5b57fb8a4cce01b
+  573-T-9702N-HYDRO-THUNDER      UNSUPPORTED / UNSUPPORTED without the K-UI change of hydro-us-what-if.patch
+
+The same check with file B for the discs of other causes whose fix is a small change in the reader's start-up part:
+  464-T40214D-50-FREESTYLE-SCOOTER   READY / READY, 849824 bytes named, record 705a068c180f71d7
+  607 Jet Coaster Dream 2 (J)        READY / READY, 2162400 bytes named, record e47fc7302056ab97
+  1252 Stunt GP (E)                  UNSUPPORTED / UNSUPPORTED: it needs its own page's K-UI change
+
+tests/test_stage_memory_fit.py --build: A passes. B stops at "profile table is 396 bytes" (9 profiles, the test knows 3), as it must
+until it learns the six. Its check of the hand-over (which row, which order, which CRC) passes on A and on B.
+start-up stage, end of its memory: A 8CED7E08, B 8CED8868 (the test's limit is 8CF00000).

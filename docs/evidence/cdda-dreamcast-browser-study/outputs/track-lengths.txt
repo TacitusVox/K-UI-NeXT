@@ -23,3 +23,13 @@ nearest tracks of SPEED DEVILS ONLINE (E, 1221), 9 CD tracks
     track 5: track 5 is +9768 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%
     track 6: track 5 is +5403 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.3%
     track 7: track 7 is +75 sectors away; chance of one so near 6.1%, of one at exactly 0, 75 or 150 0.2%
+nearest tracks of SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET (U, 1439), 1 CD tracks
+    track 4: track 4 is -3635 sectors away; chance of one so near 37.6%, of one at exactly 0, 75 or 150 0.0%
+    track 5: track 4 is +4290 sectors away; chance of one so near 83.9%, of one at exactly 0, 75 or 150 0.0%
+    track 6: track 4 is -75 sectors away; chance of one so near 1.1%, of one at exactly 0, 75 or 150 0.0%
+    track 7: track 4 is -7329 sectors away; chance of one so near 66.3%, of one at exactly 0, 75 or 150 0.0%
+nearest tracks of SEGA SMASH PACK VOLUME 1 (U, 1090), 17 CD tracks
+    track 4: track 19 is +2443 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%
+    track 5: track 5 is +125 sectors away; chance of one so near 41.7%, of one at exactly 0, 75 or 150 0.8%
+    track 6: track 13 is +62 sectors away; chance of one so near 16.1%, of one at exactly 0, 75 or 150 0.6%
+    track 7: track 19 is -1251 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%

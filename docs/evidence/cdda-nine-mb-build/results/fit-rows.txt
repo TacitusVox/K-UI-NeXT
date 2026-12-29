@@ -1,0 +1,6 @@
+7 rows in the table with these switches
+6107181 V1.000: row found, 6 halfwords changed; end word 8C922B40 at 8C862DAC (was 8C804EA0 at 8C0A0594); pool from 8C922B60, 8 bytes above the program's end 8C922B58
+T1204M V1.002: row found, 6 halfwords changed; end word 8C922C40 at 8C862D8C (was 8C804EA0 at 8C0A05D4); pool from 8C922C60, 8 bytes above the program's end 8C922C58
+T1207N V1.001: row found, 6 halfwords changed; end word 8C922C60 at 8C862D6C (was 8C804E80 at 8C0A06B4); pool from 8C922C80, 8 bytes above the program's end 8C922C78
+T7005D  50 V1.001: row found, 6 halfwords changed; end word 8C923F40 at 8C86368C (was 8C805560 at 8C0A06B4); pool from 8C923F60, 8 bytes above the program's end 8C923F58
+each row takes its own program and no other: ok

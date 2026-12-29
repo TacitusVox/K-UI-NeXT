@@ -124,9 +124,12 @@ static void check(void) {
         "/Games//Original/disc.gdi","/Games/Original/", "/Games/Original/disc.gdi/"};
     for(unsigned i=0;i<sizeof(unsafe)/sizeof(unsafe[0]);i++)refuses(unsafe[i],KUI_ZSO_LZ4);
     test.cancel_before=true;unsigned opens=test.opens;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);assert(test.opens==opens);test.cancel_before=false;
-    test.cancel_polls=0;test.cancel_after=60;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.cancel_after=0;
-    test.reads=0;test.fail_read=12;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.fail_read=0;
-    test.reads=0;test.short_read=12;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.short_read=0;
+    /* Stop, a failed read and a short read half-way through a whole pass. */
+    test.cancel_polls=test.reads=0;(void)verify("/Games/Original/disc.gdi");
+    unsigned polls=test.cancel_polls/2u,middle=test.reads/2u;assert(polls>1u && middle>1u);
+    test.cancel_polls=0;test.cancel_after=polls;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.cancel_after=0;
+    test.reads=0;test.fail_read=middle;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.fail_read=0;
+    test.reads=0;test.short_read=middle;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.short_read=0;
     test.fail_close=true;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);
     test.fail_connect=true;refuses("/Games/Original/disc.gdi",KUI_ZSO_LZ4);test.fail_connect=false;
     char hex[65];kui_hex(original.digest,32,hex);printf("DIGEST original %s\n",hex);kui_hex(iso.digest,32,hex);printf("DIGEST iso %s\n",hex);

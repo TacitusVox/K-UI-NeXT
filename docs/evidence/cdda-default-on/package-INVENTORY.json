@@ -1,0 +1,74 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip",
+  "prepared": "2026-12-27 15:18 CST (America/Chicago)",
+  "round": "CD music On by default for the discs it plays on; the virtual VMU only for the games tested with it (docs/evidence/cdda-default-on/README.md)",
+  "packaged_at": "1075d566f53d2f86e95977514da943a894a45dd8",
+  "gui": {
+    "build": "d245d546e405",
+    "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
+    "replaced": true,
+    "status": "replaces 1b6339077629"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4134456,
+      "sha256": "f14151e79812eb9c639bcc8415aedcbf520b5792ef1294f104c5782f50591eae",
+      "runtime": {
+        "format": 1,
+        "build": "d245d546e405",
+        "payload_bytes": 4134392,
+        "memory_bytes": 8159428,
+        "crc32": "46576737"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4134456,
+      "sha256": "f14151e79812eb9c639bcc8415aedcbf520b5792ef1294f104c5782f50591eae",
+      "runtime": {
+        "format": 1,
+        "build": "d245d546e405",
+        "payload_bytes": 4134392,
+        "memory_bytes": 8159428,
+        "crc32": "46576737"
+      }
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121872,
+      "sha256": "3ac8fb6d30c2c1773539f844acc5098ee3ee54ca9813a20ab6a0fa7459258079",
+      "runtime": {
+        "format": 1,
+        "build": "1b6339077629",
+        "payload_bytes": 4121808,
+        "memory_bytes": 8141252,
+        "crc32": "d269080e"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121872,
+      "sha256": "3ac8fb6d30c2c1773539f844acc5098ee3ee54ca9813a20ab6a0fa7459258079",
+      "runtime": {
+        "format": 1,
+        "build": "1b6339077629",
+        "payload_bytes": 4121808,
+        "memory_bytes": 8141252,
+        "crc32": "d269080e"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every reader file, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

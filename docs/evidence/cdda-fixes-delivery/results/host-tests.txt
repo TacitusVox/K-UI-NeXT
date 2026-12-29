@@ -1,0 +1,28 @@
+The repository's own tests, 25 December 2026. Runs on the computer only; nothing here ran on a console.
+Built and run in a clean worktree at e842d183, the K-UI's commit. Parts 2 and 3 ran at 1b2ef2a5, which differs in one
+test file. No K-UI or reader source changed afterwards.
+
+1. make -k test, its parts            all pass but one
+     build/test-games-cdda-identity-io did not link. It had already failed at 5f607914, before this round: the menu
+     line's commits 6da2dd36, 8ade34e5 and f7fe8960 use two calls that the test had no stand-ins for.
+     Repaired in 1b2ef2a5: 1,534 checks pass. With two planted mistakes it found one, a lookup that is never ended. It
+     missed the other, a file size asked outside a lookup, because it never asks for one.
+2. make test, its own commands        143 of 143 pass
+     make had skipped them because of the failure in 1. They ran one after another in the Makefile's order.
+3. The Python suite                   1,853 tests: 1,711 pass, 140 skipped, 2 errors (since repaired)
+     python3 -m unittest discover -s tests -p 'test_*.py', 1,001 seconds.
+     The 2 errors: test_music_retry and test_music_folder did not link beside this line's music.c (26589805).
+     Repaired in f1f01552: both pass, and with them the menu merge's one hand-made part, in src/apps/music.c.
+     The 140 skipped need an original game program, a linked reader build or the MAME tools, and were not given them.
+     Those with the originals of Marionette Handler and the Shutokou Battle trial ran when their readers were built:
+     ../../cdda-hidden-start-build/results/heap-tests.txt and ../../cdda-shutokou-trial-build/results/heap-tests.txt.
+     The reader files are the same bytes since.
+4. make test-images                   every part and all 36 scripts pass
+     34 scripts passed on the first run. Two failed because of this machine and passed on the second:
+       test_ftp_images.py: the tool mcopy (mtools) was not installed.
+       test_maintenance_images.py: it keeps 142 cards of 96 MB, about 13 GB, and the disk was full. It ran again with
+       the cards stored without their empty stretches: 142 of 142 cases pass.
+     The scripts ran three at a time, each with a temporary folder of its own.
+
+The tests of 60 Hz on a TV cable, of the kept low area and of the shared controller ports ran on made-up programs only,
+as make test runs them. The runs with the real programs are in the evidence of those pieces.

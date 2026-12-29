@@ -54,6 +54,12 @@ bool kui_vmu_native_patch_no_interiors(const void *,size_t,uint32_t load,
 bool kui_vmu_native_patch_no_interiors_pair(const void *,size_t,uint32_t load,
     const struct kui_vmu_native_patch_window *,size_t count);
 #endif
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2 (docs/cdda-b2-build.md): the same, where the later pool is
+ * refused by one apparent MOV.W of half a word. Virtual-On (US) alone. */
+bool kui_vmu_native_patch_no_interiors_half(const void *,size_t,uint32_t load,
+    const struct kui_vmu_native_patch_window *,size_t count);
+#endif
 bool kui_vmu_native_patch_no_interiors_islands(const void *,size_t,uint32_t load,
     const struct kui_vmu_native_patch_window *,size_t count);
 bool kui_vmu_native_patch_no_interior_islands(const void *,size_t,uint32_t load,

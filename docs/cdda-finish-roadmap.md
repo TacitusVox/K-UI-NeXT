@@ -137,6 +137,9 @@ Left out, with the reason [record]:
   ([record](cdda-f1-later-round-1b-delivery.md)).
 - Incoming (PAL, US): C's short tail, too large; no record shows them
   admitted.
+  *Corrected 25 December 2026:* they are not too large. The reader has room
+  beside them, and K-UI can check them in pieces
+  ([study](cdda-large-programs-study.md)).
 - Seventh Cross Evolution (US): group D's W, work for its own title.
 - Jet Coaster Dream (J): it needs no row, but it has not been run. No
   record says it passes the same rule as a heard disc. It is counted
@@ -257,6 +260,8 @@ Labels: [console] a console result; [count] a host count over the owner's
    music Off too, or run on their own modules. Speed Devils' 3 and Speed
    Devils Online are shelved. L.O.L.'s program is too large. 1 has no allocator K-UI knows,
    and 1 has no card-interrupt family ([Out of reach](#out-of-reach)).
+   *Corrected 25 December 2026:* L.O.L. is not too large. K-UI can check it
+   in pieces ([study](cdda-large-programs-study.md)).
 7. **Before the reset (Opus only),** four steps:
    - one launch by the owner (POD SpeedZone), with no build (done);
    - reading its report;
@@ -488,6 +493,8 @@ three minutes, and save the report while the music plays.
   (PAL, T12501D 50), Speed Devils Online (PAL) and Aqua GT (PAL), each
   with a known risk ([Evidence levels](#evidence-levels)). The US MDK2
   needs no launch: it keeps its own adapter.
+  *Corrected 25 December 2026:* the Speed Devils Online disc that ran on 9
+  December was the US one ([study](cdda-speed-devils-online-study.md)).
 - **No launch needed:** the 10 regional copies, which are expected to
   play by their tested copies, and the discs with nothing to play.
 - **Reading the report:** Opus, medium. A stop: Opus, max. Fable only after
@@ -820,8 +827,8 @@ In sum, 18 December [count]:
 | C | Start-up stack | 3 | The lease above the stack | Fable F-3, then Opus |
 | C | Small pools: the 3 of 9 December and Virtual-On (J) | 4 | Per title | Opus |
 | D | UEFA Dream Soccer (E1's one) | 1 | A register root rule, then exit rule j | Opus |
-| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. AICADRV, which the reader does not play, so they would stay silent | Opus, low value |
-| D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data | Per title |
+| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. AICADRV, which the reader does not play, so they would stay silent<br>*Corrected 25 December 2026:* a layout rule alone would not leave the game merely silent. The game would wipe the reader's memory right after the start ([study](cdda-unknown-sound-driver-study.md)). | Opus, low value |
+| D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data<br>*Corrected 25 December 2026:* both W games openly call their start-up; what was traced is an unused twin ([study](cdda-hidden-start-study.md)). The bytes in S's pool are code that never runs again, not data ([study](cdda-stunt-gp-study.md)). | Per title |
 | D | D5 (DreamOn 1) | 1 | None: a disc menu (F-2, 8) | Out |
 | E | Lack only the pool, after F-1's round 1 | 13 | F-1's later kinds: the late route bind (Suzuki ×2; Dave Mirra ×2 also the zero tail), the zero tail with the top stack (Vigilante 8 Second Offense ×2, Star Wars Demolition ×2), restart rows (Roadsters ×2, Rippin' Riders, Snow Surfers, Spec Ops II) | Opus; the late route bind's study first |
 | E | The pool and another check | 14 | F-1's rows, then rules as in 1.3. Round 1 (Re-Volt PAL, US, J): built and delivered 18 December (K-UI `2dd9a4d6d048`, reader `713ffc33dbcf` unchanged, [record](cdda-group-e-round-1-delivery.md)), console run pending | Opus |
@@ -906,6 +913,8 @@ F's one, it makes the 15 below.
 - **Shelved (4):** Speed Devils US, PAL and J, and Speed Devils Online. Sakatsuku 1 and 2 are
   shelved too, but they have one track each.
 - **Too large (1):** L.O.L.'s 5.5 MB program.
+  *Corrected 25 December 2026:* it is not too large. K-UI can check it in
+  pieces ([study](cdda-large-programs-study.md)).
 - **No allocator or family K-UI knows (2):** Idol Janshi (E1x) and What's
   Shenmue (F0).
 
@@ -928,6 +937,9 @@ F's one, it makes the 15 below.
   as out of reach [record]. Whether a memory plan can reach Seventh Cross
   and Marionette Handler, whose start-up K-UI cannot find by any visible
   route, is not established.
+  *Corrected 25 December 2026:* K-UI can find the start-up of the first two.
+  It is called openly, and each game needs one row in K-UI and one in a reader
+  file ([study](cdda-hidden-start-study.md)).
 
 **Update, 18 December 2026** [console, record]:
 - **27 soundtrack discs are out of reach or shelved.** Was 24. The 24

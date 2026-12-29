@@ -1,0 +1,52 @@
+trial table: 4 pressings take reader M 38a776620a43, the rows' programs; trial_m is this module
+row 0: 6107181 9513816 bytes, CRC 780DCABA, pool 8C922B60+7197856, digest 5e42e69a...
+row 1: T1204M 9514072 bytes, CRC 3235BBF6, pool 8C922C60+7197600, digest 82492be2...
+row 2: T1207N 9514104 bytes, CRC 0B9BD71C, pool 8C922C80+7197568, digest c8ca9c7e...
+row 3: T7005D  50 9518936 bytes, CRC F28415D1, pool 8C923F60+7192736, digest 884fcf07...
+row 4: T22904D 50 2290668 bytes, CRC 350C57B6, pool 8C245440+14396352, digest 2532c9e6...
+row 5: T40701D-50 11448614 bytes, CRC 03BAB3EF, pool 8CAFB120+5263072, digest 31da25b7...
+row 6: T12503N 11454022 bytes, CRC 2BDD1F10, pool 8CAFC640+5257664, digest f005be52...
+row 7: T2106M 5502328 bytes, CRC B71E6D11, pool 8C54F580+2296448, digest 8b8612a0...
+row 8: T-9701N 6326337 bytes, CRC 8FFA4F89, pool 8CDB9000+290816, digest 1184cf1a...
+row 9: T-9701N 6290273 bytes, CRC 556A02EF, pool 8CDB9000+290816, digest 02fc8cab...
+N1 rows: each kind only for its own readers
+N1 entry, kind 1: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 2: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 0: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 3: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer
+row 0: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 1: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 2: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 3: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 4: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 5: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 6: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 7: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 8: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+row 9: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, another reader, or Virtual VMU On
+PLASMA-SWORD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+mk/corpus/games/758-T-9701N-MORTAL-KOMBAT-GOLD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+mk/corpus/games/759-T-9701N-MORTAL-KOMBAT-GOLD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+3 program(s) with a row
+test_games_native_large_rows: pass
+module docs/evidence/cdda-rows-build/retail-native-cdda-rows-4f931ddd3515.kui: build 4f931ddd3515, payload 376828 bytes, CRC B479612E, extension bits 00000004, rule bits 000037FF
+module docs/evidence/cdda-sg2-room-build/retail-native-cdda-m-38a776620a43.kui: build 38a776620a43, payload 376916 bytes, CRC 0F2C7A34, extension bits 00000004, rule bits 000037FF
+PLASMA-SWORD/1ST_READ.BIN (T1207N V1.001 U): 9514104 bytes, CRC 0B9BD71C, SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+module docs/evidence/cdda-sg2-room-build/retail-native-cdda-m-38a776620a43.kui: build 38a776620a43, payload 376916 bytes, CRC 0F2C7A34, extension bits 00000004, rule bits 000037FF
+  memory-fit row T1207N V1.001 U: W 8C922C60, so the pool 8C922C80+7197568
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EA0+8368480, B 8C922C80+7197568
+  NATIVE_LARGE_M, record of 9514104 bytes: digest c8ca9c7eb1e13f2abeae25c20fd903869a5596ef76c9d97da08b14c64ce8fc0d; replay on the unedited program: pass; pool 8C922C80+7197568, driver family 4, heap family 3, exit family 7, initializer slot 8C862D98
+mk/corpus/games/758-T-9701N-MORTAL-KOMBAT-GOLD/1ST_READ.BIN (T-9701N V1.006 U): 6326337 bytes, CRC 8FFA4F89, SHA-256 0518524820d8a24d6978b494cf71a319635bbe6f8ad2c8941cf85bfa41d1e37a
+module docs/evidence/cdda-mk-gold-channels/retail-native-cdda-mk-dfd2c53fd015.kui: build dfd2c53fd015, payload 378484 bytes, CRC E7B48AF8, extension bits 00000000, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_ARENA, record of 6326337 bytes: digest 1184cf1a1a8d54a21727d90b86137d1602f0fd7656fd8e92578dd331810344d9; replay on the unedited program: pass; pool 8CDB9000+290816, driver family 2, heap family 2, exit family 7, initializer slot 8C05D7B4
+mk/corpus/games/759-T-9701N-MORTAL-KOMBAT-GOLD/1ST_READ.BIN (T-9701N V1.001 U): 6290273 bytes, CRC 556A02EF, SHA-256 e2421ea4c502a59380e0ff7b9335aa84878161061471d8505b0c81ed362a998c
+module docs/evidence/cdda-mk-gold-channels/retail-native-cdda-mk-dfd2c53fd015.kui: build dfd2c53fd015, payload 378484 bytes, CRC E7B48AF8, extension bits 00000000, rule bits 000037FF
+  held whole: READY, 1 capture(s)
+  NATIVE_LARGE_ARENA, record of 6290273 bytes: digest 02fc8cabdd282206b180f266cfbaa7d39693468db23cbd4770b2039408d66847; replay on the unedited program: pass; pool 8CDB9000+290816, driver family 2, heap family 2, exit family 7, initializer slot 8C05D094
+3 row(s) of 10
+made again: T1207N V1.001 U, T-9701N V1.006 U, T-9701N V1.001 U; kept as they are: 7
+rows: same as src/apps/games_native_large_rows.inc
+test_games_native_large_rows: ok with the tool's check

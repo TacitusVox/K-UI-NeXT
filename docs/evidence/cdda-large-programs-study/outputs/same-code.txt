@@ -1,0 +1,36 @@
+581 in 424: 27.4% of 222089 windows
+  routine 8c096da0 (174 bytes): 8C0BA720
+  routine 8c096e4e (144 bytes): 8C0BA7CE
+  routine 8c096f00 (128 bytes): 8C0BA880
+  routine 8c0b5c1c (96 bytes): 8C0E4B5C
+  routine 8c050220 (20 bytes): 8C0149E6
+  routine 8c095dbc (32 bytes): 8C0B973C
+  routine 8c095d8c (32 bytes): 8C0B970C
+  routine 8c095dec (32 bytes): 8C0B976C
+  routine 8c095c34 (32 bytes): 8C0B95B4
+  routine 8c095cd6 (64 bytes): 8C0B9656
+  routine 8c095684 (64 bytes): 8C0B9004
+582 in 424: 27.4% of 222309 windows
+582 in 581: 78.9% of 222309 windows
+  routine 8c096ea0 (174 bytes): 8C096DA0
+  routine 8c096f4e (144 bytes): 8C096E4E
+  routine 8c097000 (128 bytes): 8C096F00
+  routine 8c0b5d1c (96 bytes): 8C0B5C1C
+  routine 8c05031c (20 bytes): 8C050220
+  routine 8c0481fe (58 bytes): 8C048102
+  routine 8c048238 (80 bytes): 8C04813C
+1098 in 424: 71.7% of 305109 windows
+  routine 8c0b4c60 (174 bytes): 8C0BA720
+  routine 8c0b4d0e (144 bytes): 8C0BA7CE
+  routine 8c0b4dc0 (128 bytes): 8C0BA880
+  routine 8c0e2cfc (96 bytes): 8C0E4B5C
+  routine 8c01493a (20 bytes): 8C0149E6
+581 in 583: 12.0% of 222089 windows
+582 in 583: 11.8% of 222309 windows
+1098 in 742: 71.7% of 305109 windows
+424 in 742: 81.8% of 296385 windows
+662 in 583: 1.4% of 282440 windows
+== L.O.L.'s heap initializer, release and controller submit in the owner's other programs (same_routines.py)
+8c072d44:0x60  662-T2106M-L-O-L: 175 of 426 programs hold the same 1 routines
+8c072ef4:0x40  662-T2106M-L-O-L: 332 of 426 programs hold the same 1 routines
+8c0ca840:0x30  662-T2106M-L-O-L: 353 of 426 programs hold the same 1 routines

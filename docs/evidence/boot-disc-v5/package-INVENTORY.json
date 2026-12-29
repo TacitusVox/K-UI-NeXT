@@ -1,0 +1,74 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Boot-Disc-5-Visit-1-25DEC2026-1609-CST-dd67953ed0af.zip",
+  "prepared": "2026-12-25 16:09 CST (America/Chicago)",
+  "round": "boot disc version 5, step 1, console visit 1 (docs/boot-disc-plan.md 2.14)",
+  "packaged_at": "dd67953ed0af3d9c5f08d112b474deb670c53b20",
+  "gui": {
+    "replaced": false,
+    "status": "no K-UI file; the K-UI on the card is started as it is (recorded as installed: e842d183f6c4)"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/recovery.kui",
+      "card_path": "KUI/recovery.kui",
+      "bytes": 912128,
+      "sha256": "d68ec1d119f0205b42021012ddcab45b4a359491d2e84c41e817f48a252dbcf3",
+      "what": "the disc program of boot disc 5, in the place of the spare K-UI for this visit",
+      "runtime": {
+        "build": "dd67953ed0af",
+        "payload_bytes": 912064,
+        "memory_bytes": 1069084,
+        "payload_crc32": "de0cd535"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1047284,
+      "sha256": "aa893d9af9638a2459e415329ef0ce944006eb979468ede613a32de21ce24f7b",
+      "what": "the tools program of boot disc 5 (Card tools)",
+      "runtime": {
+        "build": "dd67953ed0af",
+        "payload_bytes": 1047220,
+        "memory_bytes": 3844508,
+        "payload_crc32": "ae32b124"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/bootdisc-test.kui",
+      "card_path": "KUI/bootdisc-test.kui",
+      "bytes": 4404288,
+      "sha256": "2785c0f170a88c919a82e2a596fa67b14f392095e870b0935acd41e9d44ee618",
+      "what": "the disc program padded to 4.2 MiB with header build 7e57dd67953e (tools/make_bootdisc_test.py)",
+      "runtime": {
+        "build": "7e57dd67953e",
+        "payload_bytes": 4404224,
+        "memory_bytes": 4404224,
+        "payload_crc32": "da86a34c"
+      }
+    }
+  ],
+  "included_unchanged": [],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1043160,
+      "sha256": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e",
+      "what": "Card tools of the version 4 boot disc",
+      "runtime": {
+        "build": "f846ecf18e03",
+        "payload_bytes": 1043096,
+        "memory_bytes": 3839748,
+        "payload_crc32": "02b51c36"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "both K-UI files, every reader, banks, settings, cards, saves and games",
+    "KUI/recovery.kui": "an existing spare K-UI is renamed by the owner before the copy and put back after the visit"
+  },
+  "excluded": "K-UI, readers, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

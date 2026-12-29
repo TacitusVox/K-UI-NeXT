@@ -1,8 +1,8 @@
-# Scan from internet on Dreamcast
+# Scan games on Dreamcast
 
-Open **Games**, highlight a game, press **START**, then choose **Scan from internet**. Press **A** on **Start scan** to download its box cover and manual. K-UI contacts the public provider over HTTPS and saves the result to the card. A computer, account and media server are unnecessary.
+Open **Games**, press **START**, then choose **Scan games**. Press **A** on **Start scan** to read the cover and title of every game in `/Games` from its disc image and to download missing box covers and manuals. K-UI contacts the public provider over HTTPS and saves the result to the card. A computer, account and media server are unnecessary.
 
-Change **Scan for** to scan all of `/Games`. **Box art** and **Manuals** start on. Turn off **Box art** for a manual-only scan, or turn off **Manuals** for a smaller first transfer over dial-up. Enable **Previews** to include gameplay video. Press **B** to cancel. A subsequent scan reuses completed files and retries the interrupted asset. Browsing the library and opening installed media work offline.
+**Scan for** starts at **All of /Games**, which checks every game. Change it to **New or unfinished** to check only the games that no earlier scan of all games has finished for the media you switched on: after you stop a scan it goes on with the games that were not reached, and later it finds only the games you added. The result says how many games were skipped. It downloads only what is missing, so **Artwork mode** stays at **Missing only**. K-UI keeps the list of finished games in `/KUI/media/scanned.idx`; a game that failed to download or could not be read is not on it. Change **Scan for** to **Selected game** to scan only the game highlighted in the Games list. Set **Connection** to **Off** to scan the discs only; a scan of all games also does that when no connection can be made, and says how many files it did not download. **Box art** and **Manuals** start on. Turn off **Box art** for a manual-only scan, or turn off **Manuals** for a smaller first transfer over dial-up. Enable **Previews** to include gameplay video. Press **B** to cancel. A subsequent scan reuses completed files and retries the interrupted asset. Browsing the library and opening installed media work offline.
 
 | Media | Source and result |
 | --- | --- |
@@ -55,9 +55,10 @@ scans](gui-sci2-scans.md) and [page recovery](gui-scan-recovery.md).
 
 Choose **Retry failed downloads** to revisit connection failures in
 the last scan using the selected connection. The retry checks the saved
-game path and disc identity and requests only the affected media. A
-change of game or folder may require **Refresh library** and a normal
-scan. Pressing **B** during a retry preserves the previous report.
+game path and disc identity and requests only the affected media. It
+goes on past a game that is gone, which the report then lists as not on
+the card, and past one that changed since the scan, which needs a
+normal scan. Pressing **B** during a retry preserves the previous report.
 
 Use **Start scan** after a catalogue update. An **Unavailable** item
 has no usable source from that scan and is skipped by failed-only
@@ -100,7 +101,7 @@ Manual pages download individually. A ten-second preview occupies 4,160,016 byte
 ## First console test
 
 1. Back up your existing `KUI/boot.kui` and `KUI/runtime.kui`, copy the ZIP's `KUI/` folder to the card root, and cold-boot from your usual boot disc.
-2. Highlight the U.S. **Crazy Taxi**. Leave Box art and Manuals enabled and run the selected-game scan. Press **X** from the results to open the manual, turn a page, then return to Games to see the box.
+2. Highlight the U.S. **Crazy Taxi**. In **Scan games** set **Scan for** to **Selected game**, leave Box art and Manuals enabled and start the scan. Press **X** from the results to open the manual, turn a page, then return to Games to see the box.
 3. Enable Previews and scan again. The completed cover and manual are reused. Return to Games and leave Crazy Taxi highlighted for three seconds. Move away during playback, then come back and check that the three-second wait starts over. Cancel a library scan with **B** and check that you can start another scan.
 4. For a hardware failure, capture the adapter name and the status message. The status distinguishes connection, DNS, certificate, storage and provider failures. On BBA, **Network → Inspect adapter** and **Test network** are separate cable and DHCP checks.
 

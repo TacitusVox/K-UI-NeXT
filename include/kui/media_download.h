@@ -9,6 +9,7 @@ enum kui_media_result {
     KUI_MEDIA_INSTALLED, KUI_MEDIA_EXISTING, KUI_MEDIA_MISSING, KUI_MEDIA_UNIDENTIFIED,
     KUI_MEDIA_STOPPED, KUI_MEDIA_LIMITED, KUI_MEDIA_ERROR, KUI_MEDIA_ORIGINAL, KUI_MEDIA_ORIGINAL_EXISTING,
     KUI_MEDIA_CONNECT_FAILED, KUI_MEDIA_OWNER, KUI_MEDIA_GUIDE,
+    KUI_MEDIA_NEEDS_INTERNET,
     /* Inside the downloader only. The site or the connection failed for this
      * file and no other source may be tried. Callers see CONNECT_FAILED. */
     KUI_MEDIA_TRANSFER_FAILED
@@ -126,6 +127,7 @@ struct kui_media_game {
     struct kui_games_disc_identity identity;
     struct kui_games_disc_identity set_identity;
     enum kui_artwork_mode artwork_mode;
+    bool offline; /* Caller: do not connect. A file that needs the network returns KUI_MEDIA_NEEDS_INTERNET. */
 };
 /* A run shares only completed checks of an identical catalogue artwork in the
  * same verified set. The release name is owned by the static provider catalogue. */

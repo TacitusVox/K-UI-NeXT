@@ -105,10 +105,11 @@ static void reader_pace(uint32_t ticks) {
  * Test 74's to the tick. */
 enum { PHASE_LOOK = 3u };
 static uint32_t phase_spent;
+static uint32_t phase_more; /* ticks more a look, where a scenario gives a wait of the card's its time */
 static unsigned long phase_looks;
 uint32_t kui_toy_wire_test_phase(void) {
     ++phase_looks;
-    phase_spent += PHASE_LOOK;
+    phase_spent += PHASE_LOOK + phase_more;
     return clock_counter - phase_spent;
 }
 #endif
