@@ -1,0 +1,62 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# Windows CE CD music: save the report to the card (spec, 29 December 2026)
+
+**Status: designed, not built.** The owner's request: hold both triggers with A, B, X and Y for three seconds, as with the
+regular games' CD music readers, and find the report in `KUI/SURVEY/STREAM.TXT` instead of photographing the page.
+
+## What the owner sees
+
+- Both triggers with A, B, X and Y, without Start, for three seconds: the game ends, the report is saved, the report
+  page says REPORT SAVED TO SD, and the console restarts as it does now.
+- A+B+X+Y+Start saves too. It is the way out if a game's controller cannot be followed.
+- No blank slot, no `STREAM.TXT`, or a card error: the page appears as today and says why nothing was saved.
+
+## Where it goes
+
+Measured on the 49 modules of `3745ff510b53`:
+
+| Part | Free | Use |
+|---|---|---|
+| Low resident, limit `8C00D800` | 448 bytes (25 modules), 480 (23), 64 (Nightmare Creatures II) | None added, or a few bytes for one call |
+| Upper block, limit `start+18000`h | about 43 KB of its reservation | The button hold, the report text and the card write |
+| Cold stage | far from its limit | The slot search and the launch record |
+
+The upper block's reservation is already taken from the game, so **no game gets less memory**.
+
+## The parts
+
+1. **Stage.** The regular readers' code as it is: `toy_survey.c`, `toy_survey_fat.c` and the claim of
+   `toy_survey_stage.inc`. It writes the launch record and puts the seed (two sectors, their blank CRC-32, the card's
+   identity) into the upper block before Windows CE starts. The same `STREAM.TXT`, the same three sectors a launch.
+2. **The hold.** The player's worker reads the Maple command list that MDSTAR names, through P2 and with the bounds of
+   `probe_maple` (`wce_probe_reader.inc`, console-run on 19 November), finds port A's condition request and reads the
+   answer at its receive address. The test is `held_report_gesture`'s: bits 1, 2, 9 and 10 clear and both triggers at
+   200 or more. Time by Windows CE's millisecond count, 3,000 ms unbroken. Reads only.
+3. **The end.** The worker waits up to one second for a read in progress, then enters the installed menu hook as
+   `armada_ce_maple_traffic.c` does: only if the live vector still holds it.
+4. **The save**, on the terminal path only, interrupts masked: stop the card stream, check the seed and that both sectors
+   still read back blank, write them, read them back. Then the page.
+5. **The text**, at most 1,024 bytes: the page's rows (binding, fault, stream, buffer or driver, cursor, trace, last
+   underrun) and the reader's own counters. `tools/toy_cdda_report.py` gets the names of the new rows.
+
+A switch, `KUI_CE_REPORT_SAVE`, off by default: with it off, every module must build to today's bytes.
+
+## Not covered
+
+- **CD music Off (`ce-boot.kui`).** It has no upper block and 1,248 free bytes. Its page stays a photograph.
+- **Star Trek: Armada with the virtual VMU** (`ce-armada-all-on.kui`): unchanged.
+
+## What is not known
+
+- Whether the worker runs often enough to see the hold in a game that has not asked for music. If not, the hold does
+  nothing there and A+B+X+Y+Start still saves.
+- Whether each game keeps its condition request in the list between polls. The probe saw lists only during disc calls.
+
+## Checks
+
+- Switch off: all 50 files and the 24 accepted recipes, same bytes.
+- Switch on: the layout and stack checkers for every module; the survey's stage tests on the Windows CE stage; host tests of
+  the hold (short, broken, wrong port, a list out of bounds), of the save (no file, full file, changed sector, card
+  error, a stream still running) and of the text's length in its worst case; launch preparation for 49 modules.
+- One independent read of the change.
+- Console: the round of [28 December](evidence/wince-cd-music-rc2/README.md) on these files, with no extra launch.
