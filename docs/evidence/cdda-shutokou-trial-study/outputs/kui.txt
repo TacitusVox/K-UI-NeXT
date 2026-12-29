@@ -1,0 +1,13 @@
+kui-tree against kui-off
+  vmu_native_heap: 83 and 83 loaded sections, 0 differ
+  vmu_native_layout: 76 and 76 loaded sections, 0 differ
+  vmu_native_resolution_cache: 45 and 45 loaded sections, 0 differ
+  games_retail: 270 and 270 loaded sections, 0 differ
+kui-tree against kui-on
+  vmu_native_heap: 83 and 86 loaded sections, 3 differ: .rodata.twin_start_rows 0 -> 68 bytes, .text.kui_vmu_native_heap_twin_start 0 -> 1148 bytes, .text.kui_vmu_native_twin_start_row 0 -> 64 bytes
+  vmu_native_layout: 76 and 76 loaded sections, 1 differ: .text.kui_vmu_native_discover_layout_pd109 3236 -> 3352 bytes
+  vmu_native_resolution_cache: 45 and 45 loaded sections, 1 differ: .text.discover 2004 -> 2264 bytes
+  games_retail: 270 and 273 loaded sections, 101 differ: .bss.refusal.63 128 -> 0 bytes, .bss.refusal.64 0 -> 128 bytes, .rodata.blank.66 16 -> 0 bytes, .rodata.blank.67 0 -> 16 bytes, .rodata.cap.47 16 -> 0 bytes, .rodata.cap.48 0 -> 16 bytes, .rodata.cdda_cart_file.73 135 -> 0 bytes, .rodata.cdda_cart_file.74 0 -> 135 bytes
+kui-tree: the four objects together, bytes of code and constants: 222533
+kui-off: the four objects together, bytes of code and constants: 222533
+kui-on: the four objects together, bytes of code and constants: 224613

@@ -104,6 +104,10 @@ static unsigned long cd_seek_visits;    /* such visits */
 static uint32_t cd_last_have, cd_last_card, cd_last_sink; /* what the heartbeat's last visit answered */
 static uint32_t cd_spoil_sink;          /* a count the next visit leaves in the sink, whatever it read */
 static uint32_t cd_spoil_offset;        /* and bytes the next visit's sink is moved on by */
+#if KUI_TOY_CDDA_AT_ONCE
+static bool cd_ran;                     /* the audio's stream ran when the last visit began */
+static unsigned long cd_searches;       /* visits that searched for a block the stream had just lost */
+#endif
 static bool cd_spoilt;                  /* the bytes in the sink are not where the segment had got to */
 uint32_t kui_toy_cdda_card_window(void) { return cd_unbound ? 0u : cd_window; }
 void kui_toy_cdda_card_tick(void) {
@@ -119,9 +123,25 @@ void kui_toy_cdda_card_tick(void) {
              * start is this one at the first visit's: a look at it costs the
              * fixture's clock the same each time.) */
             CHECK(mail->want_generation && cd_last_have == mail->want_generation);
+#if KUI_TOY_CDDA_AT_ONCE
+            if(cd_last_card == KUI_TOY_CDDA_CARD_SEEKING) {
+                /* Or the last one ended the stream that ran until it: one
+                 * visit more searches for the block, if this heartbeat has
+                 * not searched yet and its window holds a search. */
+                CHECK(cd_ran && mail->seek_ok);
+                CHECK(cd_beat_first - clock_counter + KUI_TOY_CDDA_AT_ONCE_TICKS <= cd_window);
+                ++cd_searches;
+            } else
+#endif
+            {
             CHECK(cd_last_card == KUI_TOY_CDDA_CARD_STREAMING && cd_last_sink);
             CHECK(cd_beat_first - clock_counter + mail->round_longest <= cd_window);
+            }
         }
+#if KUI_TOY_CDDA_AT_ONCE
+        cd_ran = mail->have_generation == mail->want_generation &&
+            (cd_beat_ticks ? cd_last_card : mail->card) == KUI_TOY_CDDA_CARD_STREAMING;
+#endif
         /* A visit is asked for whole blocks, as many as the sink holds at
          * most, with the sink empty. */
         if(mail->want_generation)
@@ -1204,8 +1224,11 @@ static void cd_slices(void) {
     const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
     const uint8_t budget = R.shared.stream.token_budget;
     /* The card takes 600 bytes to answer a read's first block: more slices
-     * than a block is given tries. */
+     * than a block is given tries. (AT_ONCE: a heartbeat's search goes on
+     * for 896 ticks; with looks at the clock 300 apart it has three.) */
     card.nac_first = 600u;
+    const uint32_t slices = KUI_TOY_CDDA_AT_ONCE ? 3u : 1u;
+    if(KUI_TOY_CDDA_AT_ONCE) phase_more = 300u - PHASE_LOOK;
     cd_play(cd_a, cd_a, 15u);
     unsigned beats = 0u;
     while(!cap.bytes) {
@@ -1221,8 +1244,9 @@ static void cd_slices(void) {
     }
     /* Ten slices of 64 bytes for the 600, each visit's bytes within one
      * slice and the commands around it; then the block, and the stream. */
-    CHECK(beats >= 10u && mail->seek_waits == beats - 1u && mail->seek_blocks == 1u && stream_on() && !mail->refused);
-    CHECK(cd_wait_most && cd_wait_most <= KUI_SCI_STREAM_TOKEN_SLICE + 40u);
+    CHECK(beats >= 10u / slices && mail->seek_waits == beats - 1u && mail->seek_blocks == 1u && stream_on() && !mail->refused);
+    CHECK(!KUI_TOY_CDDA_AT_ONCE || beats == 4u);
+    CHECK(cd_wait_most && cd_wait_most <= slices * KUI_SCI_STREAM_TOKEN_SLICE + 40u);
     cd_frames(10u, 3u);
     /* A read of the game's, by the low reader; then the audio's search
      * waits again (the play paused and released: begun afresh). */
@@ -1273,7 +1297,7 @@ static void cd_slices(void) {
      * read ends the audio's stream, and what the audio then asks of the card
      * waits for the card to end its command, in slices too. */
     card.nac_first = 1u;
-    card.busy = 150u;
+    card.busy = 150u * slices;
     halts = mail->data_halts;
     cd_read(45200u, 12u, true);
     CHECK(mail->data_halts == halts + 1u);
@@ -1297,18 +1321,61 @@ static void cd_slices(void) {
 #if KUI_TOY_CDDA_PICKUP
     /* (PICKUP: four plays, three of them with a byte of theirs handed on;
      * the one a read ended in its search had none.) */
-    CHECK(cd_wait_most <= KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 3u && kui_toy_cdda_drive.plays == 4u &&
+    CHECK(cd_wait_most <= slices * KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 3u && kui_toy_cdda_drive.plays == 4u &&
         kui_toy_cdda_drive.reads_in_play == 4u && !stream_on() && !mail->have_generation);
 #else
-    CHECK(cd_wait_most <= KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 2u);
+    CHECK(cd_wait_most <= slices * KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 2u);
 #endif
     CHECK(!R.shared.stream.token_bounded && R.shared.stream.token_budget == budget);
     cd_counts();
     plain_command(KUI_GD_STOP, 0u);
     cd_frames(2u, 0u);
     CHECK(!stream_on() && !mail->refused);
+    phase_more = 0u;
     cd_close();
 }
+#if KUI_TOY_CDDA_AT_ONCE
+/* A block that must be read again, found by a heartbeat with time left: the
+ * same heartbeat searches for it, reads it and has the stream running
+ * behind it, although the card takes 600 bytes to answer. Found by one whose
+ * window no longer holds a search, it waits for the next heartbeat, which
+ * does all of it. Only one search a heartbeat either way, and the consumer
+ * has the image's bytes. */
+static void cd_at_once(uint32_t cost, bool now) {
+    cd_open();
+    const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
+    const unsigned long searches = cd_searches;
+    cd_play(cd_a, cd_a, 0u);
+    cd_frames(4u, 2u);
+    CHECK(stream_on() && mail->seek_blocks == 1u);
+    card.nac_first = 600u;
+    /* The CRC16 of a block to come does not fit, as the stream has it. */
+    card.crc_lba = cd_tracks[cd_a - 1u].first_block + 200u;
+    card.crc_xor = 0x4321u;
+    card.crc_count = 1u;
+    unsigned beats = 0u;
+    while(!mail->rereads) {
+        CHECK(++beats < 60u && mail->wire.starts == 1u);
+        cd_cost = mail->blocks > 150u ? cost : 0u;
+        cd_frames(1u, 0u);
+    }
+    CHECK(!card.crc_count);
+    if(now) CHECK(mail->seek_blocks == 2u && mail->wire.starts == 2u && stream_on() && cd_searches == searches + 1u);
+    else {
+        CHECK(mail->seek_blocks == 1u && !stream_on() && mail->card == KUI_TOY_CDDA_CARD_SEEKING && cd_searches == searches);
+        cd_frames(1u, 0u);
+        CHECK(mail->seek_blocks == 2u && mail->wire.starts == 2u && stream_on() && cd_searches == searches);
+    }
+    /* A search is no part of what a visit of the stream's takes. */
+    CHECK(!mail->seek_waits && mail->rereads == 1u && mail->round_longest < KUI_TOY_CDDA_AT_ONCE_TICKS);
+    cd_cost = 0u;
+    card.nac_first = 1u;
+    cd_frames(100u, 3u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_ENDED && cap.bytes == 120u * 2352u && cap.laps == 1u && !mail->refused);
+    cd_counts();
+    cd_close();
+}
+#endif
 /* The card asked of the reader while the audio's stream runs (the report's
  * save): the loan's quiesce stops the stream, the card's command is ended
  * and the card handed over. Given back, the audio finds its stream ended and
@@ -1348,6 +1415,7 @@ static void cd_lent(void) {
     /* The game reads; behind it the audio searches for its block (the card
      * slow to answer), and says so: it does not think that it still streams. */
     card.nac_first = 300u;
+    if(KUI_TOY_CDDA_AT_ONCE) phase_more = 300u; /* (a search has three slices of it) */
     cd_read(45100u, 10u, true);
 #if KUI_TOY_CDDA_PICKUP
     cd_frames(2u, 0u);
@@ -1356,6 +1424,7 @@ static void cd_lent(void) {
 #endif
     cd_frames(1u, 0u);
     CHECK(R.shared.stream.state == 5u && mail->card == KUI_TOY_CDDA_CARD_SEEKING && cap.bytes == bytes);
+    phase_more = 0u;
     cd_frames(20u, 3u);
     CHECK(cap.bytes > bytes && cap.begun == 1u + KUI_TOY_CDDA_PICKUP && stream_on() && mail->external_halts == 1u);
     /* The game's library writes the interrupt levels for its own devices,
@@ -1683,8 +1752,10 @@ static void cd_stop_failed(bool found) {
         const uint32_t polled = mail->seek_blocks;
         const unsigned long bytes = cap.bytes;
         cd_frames(6u, 0u);
-        CHECK(mail->seek_blocks == polled + 1u && mail->declined >= 5u && mail->wire.starts == streams && !stream_on());
-        CHECK(cap.bytes == bytes + 512u && (m.chcr & 1u) && m.sar == UINT32_C(0x11111111));
+        /* (AT_ONCE: the heartbeat that found it has read the block already.) */
+        const uint32_t later = KUI_TOY_CDDA_AT_ONCE ? 0u : 1u;
+        CHECK(mail->seek_blocks == polled + later && mail->declined >= 5u && mail->wire.starts == streams && !stream_on());
+        CHECK(cap.bytes == bytes + 512u * later && (m.chcr & 1u) && m.sar == UINT32_C(0x11111111));
         plain_command(KUI_GD_STOP, 0u);
         cd_frames(2u, 0u);
     } else {
@@ -1957,6 +2028,12 @@ static void cd_scenarios(void) {
     printf("  segments refused each with its reason and no byte to the card; the card not taken with a read of the "
            "game's in any state, without the bus, with a window, a wait or a loan standing\n");
     cd_slices();
+#if KUI_TOY_CDDA_AT_ONCE
+    cd_at_once(0u, true);
+    cd_at_once(900u, false);
+    printf("  AT_ONCE: a block to be read again searched for, read and followed by the stream in the heartbeat that "
+           "found it, once; in the next one where its window has no room left for a search\n");
+#endif
     cd_lent();
     cd_bounds();
     cd_unable();

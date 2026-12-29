@@ -45,9 +45,19 @@ enum kui_cover_image_status kui_manual_jpeg_decode(const uint8_t *data,size_t si
     struct spread s={.next=data,.left=size};
     JDEC jd;
     void *pool=malloc(16384);
-    if(!pool || jd_prepare(&jd,spread_bytes,pool,16384,&s)!=JDR_OK || jd.width<=KUI_MANUAL_EDGE_MAX) {
+    bool streams=pool && jd_prepare(&jd,spread_bytes,pool,16384,&s)==JDR_OK;
+    if(!streams || jd.width<=KUI_MANUAL_EDGE_MAX) {
         free(pool);
-        return kui_cover_image_decode(data,size,pixels,width,height,channels);
+        enum kui_cover_image_status whole=kui_cover_image_decode(data,size,pixels,width,height,channels);
+        /* The whole-image decoder needs four to six bytes per pixel. A page it
+         * has no memory for can still be read the way a spread is, in two. */
+        if(whole!=KUI_COVER_IMAGE_MEMORY || !streams || !kui_manual_dimensions(jd.width,jd.height)) return whole;
+        s=(struct spread){.next=data,.left=size};
+        pool=malloc(16384);
+        if(!pool || jd_prepare(&jd,spread_bytes,pool,16384,&s)!=JDR_OK) {
+            free(pool);
+            return whole;
+        }
     }
     enum kui_cover_image_status status=KUI_COVER_IMAGE_TOO_LARGE;
     if(kui_manual_dimensions(jd.width,jd.height)) {

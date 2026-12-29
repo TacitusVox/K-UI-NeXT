@@ -1,0 +1,21 @@
+test_other_return (__main__.Tests.test_other_return)
+A return that is none of the five stops at step 2, 0x31. ... ok
+test_record (__main__.Tests.test_record)
+The record K-UI's own discovery gives, and its first call. ... ok
+test_restarts (__main__.Tests.test_restarts)
+Each caller's own code starts the heap again, three times over with ... ok
+test_stage_refusals (__main__.Tests.test_stage_refusals)
+A changed word of the routine or of any caller refuses with 0x5A; ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK
+
+record: family 3 initializer 8C098348 allocate 8C0983F6 release 8C0984A8 pool 8C67C180 + 00983E80 lease 8C67C1A0 + 47000
+
+restarts: game IMASK 0, 15 starts from 5 callers, heap and reader memory as after the first
+
+restarts: game IMASK 15, 15 starts from 5 callers, heap and reader memory as after the first
+
+stage: 43 changed words refused with 0x5A; another image selects no row

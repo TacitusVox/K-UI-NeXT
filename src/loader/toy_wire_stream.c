@@ -769,7 +769,16 @@ FRONT void timer_choose(struct kui_wire_stream *w, uint32_t callback, uint32_t v
         const uint32_t slot = vbr + (slot_of(event) - SDK_VBR), control = rd16(reg + 8u);
         controls |= control << (16u * (k - 1u));
         if(!here) continue;
+#if KUI_TOY_WIRE_TIMER_ZERO
+        /* A title's library may write zero into its table for "no handler"
+         * (docs/evidence/cdda-ggs-gap-study): untouched too. What was found
+         * is what the entry gets back. */
+        const uint32_t found = word_read(slot);
+        const bool untouched = found == fallback || !found;
+#else
+        const uint32_t found = fallback;
         const bool untouched = word_read(slot) == fallback;
+#endif
         if(!untouched) first |= UINT32_C(1) << (23u + k);
         if((running & (1u << k)) || (control & 0x0020u) || ((levels >> shift) & 15u) || !untouched) {
             t->state |= 1u << k;
@@ -779,7 +788,7 @@ FRONT void timer_choose(struct kui_wire_stream *w, uint32_t callback, uint32_t v
         w->timer_reg = reg; w->timer_bit = 1u << k; w->timer_event = event;
         w->timer_slot = slot; w->timer_shift = shift;
         w->timer_callback = callback;
-        w->timer_default = fallback;
+        w->timer_default = found;
         w->mode = k;
     }
     if(!(t->first[0] & KUI_WIRE_TIMERS_FIRST)) {

@@ -98,6 +98,9 @@ models. Those are ChatGPT's results.
 - MagForce may drop an effect in a burst of about 19–20 sounds.
 - Expendable has about 10 KiB of headroom and failed the strict
   single-start check. Expendable J does not fit.
+  *Corrected 25 December 2026:* the block that fails misses by only 160
+  bytes. Changing one number in two places makes it and the later requests
+  fit ([study](cdda-large-programs-study.md)).
 - Groups C to L are not in R3's branch.
 
 ## Delivery

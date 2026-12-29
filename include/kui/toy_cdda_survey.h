@@ -17,7 +17,8 @@ enum kui_toy_cdda_family {
     KUI_TOY_CDDA_FAMILY_NAMIHEI = 4u,  /* 01 00, 'SEGA' */
     KUI_TOY_CDDA_FAMILY_AUDIO64 = 5u,  /* 01 50 or 01 5A, 64 host ports from channel 0 */
     KUI_TOY_CDDA_FAMILY_HYBRID = 6u,   /* the same versions, 16 host ports from channel 48 */
-    KUI_TOY_CDDA_FAMILY_RESET = 7u     /* the sound CPU is held in reset */
+    KUI_TOY_CDDA_FAMILY_RESET = 7u,    /* the sound CPU is held in reset */
+    KUI_TOY_CDDA_FAMILY_AICADRV = 8u   /* 'AM2/': AICADRV */
 };
 /* The 48 KiB from 0x1F4000 to the end of sound memory, where AUDIO64's heap
  * may end; read 256 bytes a survey. */

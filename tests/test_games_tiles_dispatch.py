@@ -130,15 +130,67 @@ int main(void) {
 }
 '''
 
+# The internet scan converts clips in the heap the frame, the tiles and the
+# cover cache leave free. Run the worker's real job block and note the order.
+JOB = SOURCE[SOURCE.index("if(action==KUI_GAMES_MEDIA_DOWNLOAD_JOB) {\n                struct kui_app_status result;"):]
+depth, end = 1, JOB.index("{") + 1
+while depth:
+    depth += (JOB[end] == "{") - (JOB[end] == "}")
+    end += 1
+MEDIA = r'''
+#include "kui/games_covers.h"
+#include "kui/games_media.h"
+#include "kui/media_theme_jobs.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#define KUI_STORAGE_AUTO 0u
+static char order[16];
+static bool passes;
+static void step(char c) {size_t n=strlen(order);assert(n+1<sizeof(order));order[n]=c;}
+static int lock;
+static void mutex_lock(int *m) {(void)m;}
+static void mutex_unlock(int *m) {(void)m;}
+static struct kui_games_media_job games_media_pending;
+static struct kui_app_status games_media_status;
+static bool games_media_readable,games_media_saved;
+static void kui_sd_set_params(unsigned storage,bool crc) {assert(storage==KUI_STORAGE_AUTO && crc);}
+static void kui_log(const char *format,...) {(void)format;}
+static bool kui_cancelled(void) {return false;}
+static void games_media_progress(const struct kui_app_status *s) {(void)s;}
+void kui_games_covers_content_clear(void) {step('c');}
+bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_status *out,
+        kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    assert(job==&games_media_pending && log && cancel && progress);
+    memset(out,0,sizeof(*out));out->passed=passes;step('r');return true;
+}
+static void games_artwork_changed(void) {step('a');}
+static void games_cache_invalidate(void) {step('i');}
+bool kui_media_report_saved(void) {return true;}
+static void job(unsigned action) {
+    memset(order,0,sizeof(order));
+    ''' + JOB[:end] + r'''
+}
+int main(void) {
+    passes=true;job(KUI_GAMES_MEDIA_DOWNLOAD_JOB);
+    assert(!strcmp(order,"cra") && games_media_status.passed && games_media_readable && games_media_saved);
+    passes=false;job(KUI_GAMES_MEDIA_DOWNLOAD_JOB);assert(!strcmp(order,"cri"));
+    job(KUI_GAMES_MEDIA_VIEW_JOB);assert(!order[0]);
+    puts("PASS internet scan: the cover cache is released before the scan starts");
+    return 0;
+}
+'''
+
 with tempfile.TemporaryDirectory(prefix="kui-games-tiles-") as work:
-    source = Path(work) / "tiles.c"
-    source.write_text(PROGRAM)
-    binary = Path(work) / "tiles"
-    subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
-                    "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-fsanitize=address,undefined",
-                    "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
-                    "-I" + str(ROOT / "include"), "-I" + str(ROOT / ".deps/fatfs/source"),
-                    "-I" + str(ROOT / "firmware/kui-wifi/components/kwlink/include"),
-                    str(source), "-o", str(binary)], check=True)
-    subprocess.run([str(binary)], check=True,
-                   env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1"))
+    for name, program in (("tiles", PROGRAM), ("media", MEDIA)):
+        source = Path(work) / f"{name}.c"
+        source.write_text(program)
+        binary = Path(work) / name
+        subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
+                        "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-fsanitize=address,undefined",
+                        "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
+                        "-I" + str(ROOT / "include"), "-I" + str(ROOT / ".deps/fatfs/source"),
+                        "-I" + str(ROOT / "firmware/kui-wifi/components/kwlink/include"),
+                        str(source), "-o", str(binary)], check=True)
+        subprocess.run([str(binary)], check=True,
+                       env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1"))

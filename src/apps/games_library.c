@@ -37,6 +37,7 @@ struct query_row {uint16_t index;char letter;bool start;};
 _Static_assert(LIBRARY_ROWS<=UINT16_MAX && sizeof(struct query_row)==sizeof(uint32_t),"query index budget");
 struct library {
     uint8_t *wire;
+    size_t reserved; /* bytes held at wire while rows are appended; else 0 */
     uint32_t *offsets;
     struct library_group *groups;
     struct library_member *members;
@@ -49,6 +50,9 @@ struct library {
     uint8_t identity[32];
     char root[KUI_DEST_ROOT_CAP];
     bool resource_error;
+    /* library_validate has checked every record and no record byte has
+     * changed since: a read copies the fields without checking them again. */
+    bool admitted;
     uint32_t filtered[2][KUI_GAMES_ACTIVITY_CAP];
     unsigned filtered_count[2];
     bool filtered_ready;
@@ -64,11 +68,15 @@ static struct library saved;
  * folders during one live Games mount. Large catalogues still work normally. */
 #define RECENT_FOLDER_BYTES (512u*1024u)
 static struct library recent_folders[2];
+/* Set when a scan refuses a folder for holding more than LIBRARY_ROWS items. */
+static bool folder_crowded;
 static bool distrust_disk;
+/* Read from the card once. Ready without a table means an empty one: a card
+ * with no history or no edits keeps no memory for them. */
 static struct kui_games_activity *activity;
-static bool activity_attempted;
+static bool activity_attempted,activity_ready;
 static struct kui_games_metadata *edits;
-static bool edits_attempted;
+static bool edits_attempted,edits_ready;
 /* Only the sole worker's explicit scan enables these checkpoints. The small
  * persistent record is closed before descending through discovery/parsers. */
 static struct {
@@ -146,14 +154,29 @@ static void select_folder(struct library *folder) {
     } else library_free(&saved);
     saved=*folder;memset(folder,0,sizeof(*folder));kui_games_cache_clear();
 }
-void kui_games_library_clear(void) {forget_recent_folders();library_free(&saved);free(activity);activity=NULL;activity_attempted=false;free(edits);edits=NULL;edits_attempted=false;}
+/* Take over a complete table, or let go of the resident one with NULL. */
+static void keep_activity(struct kui_games_activity *table) {
+    free(activity);activity=table;
+    if(table && !table->count && !table->clock) {free(table);activity=NULL;}
+}
+static void keep_edits(struct kui_games_metadata *table) {
+    free(edits);edits=table;
+    if(table && !table->count) {free(table);edits=NULL;}
+}
+static void forget_activity(void) {keep_activity(NULL);activity_attempted=activity_ready=false;}
+void kui_games_library_clear(void) {forget_recent_folders();library_free(&saved);forget_activity();keep_edits(NULL);edits_attempted=edits_ready=false;}
 static bool ensure_edits(kui_log_fn log) {
-    if(edits_attempted)return edits!=NULL;
-    edits_attempted=true;edits=calloc(1,sizeof(*edits));
+    if(edits_attempted)return edits_ready;
+    edits_attempted=true;
+    struct kui_games_metadata *table=calloc(1,sizeof(*table));
     bool was_mounted=kui_games_storage_active();
-    bool ok=edits && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_metadata_load(edits,log);
+    bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_metadata_load(table,log);
     if(!was_mounted && !kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(edits);edits=NULL;}
+    if(!ok) {
+        free(table);table=NULL;
+        if(log)log("Games library: custom titles and art are unavailable until the Games data is loaded again");
+    }
+    keep_edits(table);edits_ready=ok;
     return ok;
 }
 bool kui_games_library_ready(const char *root) {return root && saved.wire && !strcmp(saved.root,root);}
@@ -197,6 +220,7 @@ static bool epoch_load(const uint8_t identity[32],uint64_t *sequence,unsigned *s
     if(corrupt)*corrupt=damaged && !*sequence;
     return !damaged || *sequence!=0;
 }
+#define CHECK_READ_CHUNK (32u*1024u)
 static bool write_checked(const char *path,const uint8_t *wire,size_t bytes,kui_cancel_fn cancel) {
     if(stopped(cancel) || bytes>UINT_MAX)return false;
     FIL file;if(f_open(&file,path,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)return false;
@@ -211,12 +235,20 @@ static bool write_checked(const char *path,const uint8_t *wire,size_t bytes,kui_
     if(!ok || stopped(cancel))return false;
     scan_phase("publish-readback");
     if(f_open(&file,path,FA_READ)!=FR_OK)return false;
-    ok=f_size(&file)==bytes;at=0;uint8_t buffer[512];
+    /* One read command per piece. Without the memory for a piece the same
+     * comparison runs one sector at a time. */
+    uint8_t sector[512],*buffer=sector,*piece=NULL;size_t cap=sizeof(sector);
+    ok=f_size(&file)==bytes;at=0;
+    if(ok && bytes>sizeof(sector)) {
+        size_t wanted=bytes<CHECK_READ_CHUNK?bytes:CHECK_READ_CHUNK;
+        piece=malloc(wanted);if(piece) {buffer=piece;cap=wanted;}
+    }
     while(ok && at<bytes) {
         if(stopped(cancel)) {ok=false;break;}
-        UINT count=(UINT)(bytes-at>sizeof(buffer)?sizeof(buffer):bytes-at),done=0;
+        UINT count=(UINT)(bytes-at>cap?cap:bytes-at),done=0;
         ok=f_read(&file,buffer,count,&done)==FR_OK && done==count && !memcmp(buffer,wire+at,count);at+=done;
     }
+    free(piece);
     if(f_close(&file)!=FR_OK)ok=false;
     return ok && !stopped(cancel);
 }
@@ -320,10 +352,8 @@ static bool record_evidence(const struct library *lib,unsigned index,struct kui_
     }
     return kui_games_group_evidence_equal(out,out);
 }
-/* found, when given, receives the edit applied to a decoded record. */
-static bool decode_record_edit(const struct library *lib,unsigned index,struct kui_games_entry *entry,
-    const struct kui_games_metadata_entry **found) {
-    if(index>=lib->count)return false;
+/* The complete check of one record: its lengths, text, paths and IP fields. */
+static bool record_checked(const struct library *lib,unsigned index,struct kui_games_entry *entry) {
     unsigned fields=record_fields(lib),header=record_header(lib),flags=fields*2u;
     size_t at=lib->offsets[index];if(at>lib->bytes || lib->bytes-at<header)return false;
     const uint8_t *p=lib->wire+at;unsigned lengths[5]={0};size_t total=header+(lib->version>=4?GROUP_EVIDENCE_BYTES:0u);
@@ -347,6 +377,29 @@ static bool decode_record_edit(const struct library *lib,unsigned index,struct k
     for(const unsigned char *c=(const unsigned char *)entry->region;*c;c++)if(*c<32 || *c>126)return false;
     struct kui_games_group_evidence evidence;if(!record_evidence(lib,index,&evidence))return false;
     if(evidence.disc) {entry->disc=evidence.disc;if(!entry->region[0])strcpy(entry->region,evidence.region);}
+    return true;
+}
+/* What record_checked gives for a record library_validate has admitted,
+ * with no check repeated: the admitted lengths fit their buffers, and an
+ * IP region is terminated and zero filled within its nine bytes. */
+_Static_assert(sizeof(((struct kui_games_entry *)0)->region)==sizeof(((struct kui_games_group_evidence *)0)->region),"IP region copy");
+static void record_copy(const struct library *lib,unsigned index,struct kui_games_entry *entry) {
+    unsigned fields=record_fields(lib);
+    const uint8_t *record=lib->wire+lib->offsets[index],*p=record+record_header(lib);
+    memset(entry,0,sizeof(*entry));char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};
+    for(unsigned i=0;i<fields;i++) {unsigned length=get16(record+2u*i);memcpy(strings[i],p,length);p+=length;}
+    entry->directory=(record[fields*2u]&1u)!=0;entry->disabled=(record[fields*2u]&2u)!=0;
+    if(lib->version>=4 && record[11]) {
+        entry->disc=record[11];
+        if(!entry->region[0])memcpy(entry->region,p+11u+7u+129u,sizeof(entry->region));
+    }
+}
+/* found, when given, receives the edit applied to a decoded record. */
+static bool decode_record_edit(const struct library *lib,unsigned index,struct kui_games_entry *entry,
+    const struct kui_games_metadata_entry **found) {
+    if(index>=lib->count)return false;
+    if(lib->admitted)record_copy(lib,index,entry);
+    else if(!record_checked(lib,index,entry))return false;
     const struct kui_games_metadata_entry *edit=edits?kui_games_metadata_find(edits,entry->path,""):NULL;
     if(found)*found=edit;
     if(edit) {
@@ -375,6 +428,7 @@ static bool library_header(const uint8_t *p,size_t bytes,const char *root,const 
 }
 static bool library_validate(struct library *lib,const char *root,const uint8_t identity[32],uint64_t epoch) {
     const uint8_t *p=lib->wire;
+    lib->admitted=false; /* every record below gets the complete check */
     if(!library_header(p,lib->bytes,root,identity,epoch) ||
        get32(p+68)!=kui_crc32(0,p+LIBRARY_HEADER,lib->bytes-LIBRARY_HEADER))return false;
     lib->version=get32(p+8);
@@ -392,7 +446,7 @@ static bool library_validate(struct library *lib,const char *root,const uint8_t 
         if(!decode_record(lib,i,&entry))return false;
         at+=record_bytes(lib,p+lib->offsets[i]);
     }
-    return at==lib->bytes;
+    lib->admitted=at==lib->bytes;return lib->admitted;
 }
 static const struct library *sorting;
 static const char *group_title(const struct library *lib,unsigned group) {
@@ -554,21 +608,24 @@ static bool group_candidate_base(const char *name,char base[KUI_DEST_NAME_CAP],u
     *disc=0;
     return kui_games_group_parse(name,base,disc) || kui_games_group_capture_base(name,base);
 }
-static bool group_family_equal(const char *a,const char *b) {
+/* One order for family names: ASCII case is folded, and a run of spaces and
+ * underscores counts as one space. Zero means the same family. */
+static int group_family_order(const char *a,const char *b) {
     while(*a && *b) {
         unsigned char x=(unsigned char)*a++,y=(unsigned char)*b++;
         if(x=='_')x=' ';
         if(y=='_')y=' ';
         if(x>='A' && x<='Z')x+='a'-'A';
         if(y>='A' && y<='Z')y+='a'-'A';
-        if(x!=y)return false;
+        if(x!=y)return x<y?-1:1;
         if(x==' ') {
             while(*a==' ' || *a=='_')++a;
             while(*b==' ' || *b=='_')++b;
         }
     }
-    return !*a && !*b;
+    return *a?1:*b?-1:0;
 }
+static bool group_family_equal(const char *a,const char *b) {return !group_family_order(a,b);}
 static void evidence_key(const char *base,const struct kui_games_group_evidence *e,char key[33]) {
     struct kui_sha256 hash;uint8_t digest[32];static const char domain[]="K-UI capture disc group v1";
     const char *fields[]={base,e->title,e->product,e->version,e->region};
@@ -803,25 +860,71 @@ static enum load_result library_load(struct library *out,const char *root,const 
     }
     return result;
 }
+/* Room for more bytes. The buffer grows by a quarter, so a long list is not
+ * moved once per row; short of memory it asks for exactly this row. */
+#define WIRE_GROW_MIN (16u*1024u)
+static bool wire_reserve(struct library *lib,size_t bytes) {
+    size_t need=lib->bytes+bytes,wanted=lib->bytes/4u;
+    if(need<=lib->reserved)return true;
+    wanted=need+(wanted>WIRE_GROW_MIN?wanted:WIRE_GROW_MIN);
+    if(wanted>LIBRARY_MAX_BYTES)wanted=LIBRARY_MAX_BYTES;
+    uint8_t *grown=realloc(lib->wire,wanted);
+    if(!grown) {wanted=need;grown=realloc(lib->wire,wanted);}
+    if(!grown)return false;
+    lib->wire=grown;lib->reserved=wanted;return true;
+}
+/* A finished list keeps only its own bytes. */
+static void wire_trim(struct library *lib) {
+    uint8_t *exact=lib->reserved>lib->bytes?realloc(lib->wire,lib->bytes):NULL;
+    if(exact)lib->wire=exact;
+    lib->reserved=0;
+}
 static bool append_record(struct library *lib,const struct kui_games_entry *entry) {
     const char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};size_t lengths[5],bytes=RECORD_HEADER+GROUP_EVIDENCE_BYTES;
     for(unsigned i=0;i<5;i++) {lengths[i]=strlen(strings[i]);bytes+=lengths[i];}
     if(bytes>LIBRARY_MAX_BYTES-lib->bytes)return false;
-    uint8_t *grown=realloc(lib->wire,lib->bytes+bytes);if(!grown)return false;lib->wire=grown;
-    uint8_t *p=grown+lib->bytes;memset(p,0,RECORD_HEADER);
+    lib->admitted=false;
+    if(!wire_reserve(lib,bytes))return false;
+    uint8_t *p=lib->wire+lib->bytes;memset(p,0,RECORD_HEADER);
     for(unsigned i=0;i<5;i++)put16(p+2*i,(unsigned)lengths[i]);
     p[10]=(uint8_t)((entry->directory?1u:0u)|(entry->disabled?2u:0u));p+=RECORD_HEADER;
     for(unsigned i=0;i<5;i++) {memcpy(p,strings[i],lengths[i]);p+=lengths[i];}
     memset(p,0,GROUP_EVIDENCE_BYTES);
     lib->bytes+=bytes;++lib->count;return true;
 }
+/* size rows from position first of the sorted order share this row's name. */
+struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;uint16_t first,size;bool unnumbered;};
+static const struct family *sorting_families;
+static int family_order(const void *left,const void *right) {
+    unsigned a=*(const uint16_t *)left,b=*(const uint16_t *)right;
+    int cmp=group_family_order(sorting_families[a].name,sorting_families[b].name);
+    return cmp?cmp:a<b?-1:a>b?1:0;
+}
+/* Sort the named rows once: a family is a run of neighbours in row order. */
+static void families_sort(struct family *families,uint16_t *order,unsigned count) {
+    unsigned used=0;
+    for(unsigned i=0;i<count;i++)if(families[i].name[0])order[used++]=(uint16_t)i;
+    sorting_families=families;qsort(order,used,sizeof(*order),family_order);sorting_families=NULL;
+    for(unsigned first=0,end;first<used;first=end) {
+        bool unnumbered=false;
+        for(end=first;end<used && group_family_equal(families[order[first]].name,families[order[end]].name);end++)
+            if(!families[order[end]].named_disc)unnumbered=true;
+        for(unsigned at=first;at<end;at++) {
+            struct family *family=&families[order[at]];
+            family->first=(uint16_t)first;family->size=(uint16_t)(end-first);family->unnumbered=unnumbered;
+        }
+    }
+}
 /* Capture's " (2)" suffix is only a collision counter. Read one real IP
  * header for each matching name family before considering it a disc set. */
 static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_fn cancel,bool check_numbered) {
-    struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;};
-    struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families));
+    lib->admitted=false; /* IP fields are written into the records below */
+    wire_trim(lib);
+    /* The rows of the table, then their sorted order. */
+    struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families)+sizeof(uint16_t));
     lib->offsets=calloc(lib->count?lib->count:1u,sizeof(*lib->offsets));
     if(!families || !lib->offsets) {free(families);return false;}
+    uint16_t *order=(uint16_t *)(families+lib->count);
     size_t at=LIBRARY_HEADER+strlen(lib->root);bool ok=true;
     for(unsigned i=0;i<lib->count;i++) {
         lib->offsets[i]=(uint32_t)at;at+=record_bytes(lib,lib->wire+at);
@@ -830,16 +933,14 @@ static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_f
         if(!entry.directory && !entry.disabled)
             (void)group_candidate_base(entry.name,families[i].name,&families[i].named_disc);
     }
+    if(ok)families_sort(families,order,lib->count);
     for(unsigned i=0;i<lib->count && ok;i++) {
         if(stopped(cancel)) {ok=false;break;}
         if(!families[i].name[0])continue;
-        unsigned matches=0;bool unnumbered=false;
-        for(unsigned j=0;j<lib->count;j++)if(families[j].name[0] && group_family_equal(families[i].name,families[j].name)) {
-            ++matches;if(!families[j].named_disc)unnumbered=true;
-        }
+        const uint16_t *members=order+families[i].first;bool unnumbered=families[i].unnumbered;
         /* Numbered sets already have a chooser. Only an explicit rescan
          * examines their headers for sharing media across a verified release. */
-        if(matches<2u || (!unnumbered && !check_numbered))continue;
+        if(families[i].size<2u || (!unnumbered && !check_numbered))continue;
         struct kui_games_entry entry;if(!decode_record(lib,i,&entry)) {ok=false;break;}
         if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) {ok=false;break;}
         struct kui_games_group_evidence evidence={0};
@@ -869,7 +970,8 @@ static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_f
         memcpy(fields,evidence.product,11);memcpy(fields+11,evidence.version,7);memcpy(fields+18,evidence.title,129);memcpy(fields+147,evidence.region,9);
         if(log)log("Disc grouping: %.72s: IP disc %u/%u product %s version %s region %s title %.72s",
             entry.name,evidence.disc,evidence.total,evidence.product,evidence.version,evidence.region,evidence.title);
-        for(unsigned j=0;j<i;j++)if(families[j].name[0] && group_family_equal(families[i].name,families[j].name)) {
+        for(;*members<i;members++) {
+            unsigned j=*members;
             struct kui_games_group_evidence previous;if(!record_evidence(lib,j,&previous)) {ok=false;break;}
             if(!previous.disc || !kui_games_group_evidence_equal(&previous,&evidence)) {
                 if(log)log("Disc grouping: %.72s: incomplete or differing release metadata; separate release bucket",families[i].name);
@@ -898,10 +1000,28 @@ static bool build_catalogue(struct library *out,const char *root,const uint8_t i
      * Keep this large page off the bounded storage-worker stack. */
     struct kui_games_page *page=malloc(sizeof(*page));if(!page)return false;
     bool ok=true;
-    for(unsigned offset=0;;offset+=KUI_GAMES_ROWS) {
+    /* An automatic scan writes nothing before it publishes, so the lookup
+     * memo lasts from page to page, but the scanned folder and KUI/covers do
+     * not both fit in it. Resolve every folder first: the pass below then
+     * finds each page resolved and only reads its titles. A failure or a stop
+     * here ends the scan as the same page would below. A crowded folder, and
+     * a listing that was not kept, are left to the pass below. An explicit
+     * scan saves a breadcrumb for every page, which ends the memo, and keeps
+     * the single pass that those breadcrumbs describe. */
+    for(unsigned offset=0;ok && !scan_trace.active;offset+=KUI_GAMES_ROWS) {
+        if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel) ||
+           (page->has_more && !page->count))ok=false;
+        else if(!page->has_more || page->total>LIBRARY_ROWS || !kui_games_cache_listed(root))break;
+    }
+    for(unsigned offset=0;ok;offset+=KUI_GAMES_ROWS) {
         scan_checkpoint("before-list-page",NULL,out->count,out->count,offset,false);
         if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel) ||
-           page->total>LIBRARY_ROWS || (page->has_more && !page->count)) {ok=false;break;}
+           (page->has_more && !page->count)) {ok=false;break;}
+        if(page->total>LIBRARY_ROWS) {
+            folder_crowded=true;ok=false;
+            if(log)log("Games library: %s holds %u items; the limit is %u per folder",root,page->total,LIBRARY_ROWS);
+            break;
+        }
         (void)kui_games_prefetch_titles(page,log,cancel);
         if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel)) {ok=false;break;}
         for(unsigned i=0;i<page->count;i++) {
@@ -1000,7 +1120,7 @@ bool kui_games_library_scan(const char *root,bool rebuild,kui_log_fn log,kui_can
     char normalized[KUI_DEST_ROOT_CAP];
     if(!root || !kui_destination_normalize(normalized,root) || strcmp(root,normalized) || stopped(cancel))return false;
     (void)ensure_edits(log);
-    free(activity);activity=NULL;activity_attempted=false;saved.filtered_ready=false;saved.query_ready=false;
+    forget_activity();saved.filtered_ready=false;saved.query_ready=false;
     /* Explicit scans must discard old FAT/directory windows after host edits. */
     if(kui_games_storage_refresh(log)!=KUI_GAMES_STORAGE_OK)return false;
     uint8_t identity[32];uint64_t epoch=0;unsigned slot=0;bool corrupt=false;
@@ -1107,12 +1227,16 @@ static unsigned active_group(const struct library *lib,unsigned index) {
     return group && lib->groups[group-1].valid?group:0;
 }
 static bool ensure_activity(kui_log_fn log) {
-    if(activity_attempted)return activity!=NULL;
+    if(activity_attempted)return activity_ready;
     activity_attempted=true;
-    activity=calloc(1,sizeof(*activity));
-    bool ok=activity && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_load(activity,log);
+    struct kui_games_activity *table=calloc(1,sizeof(*table));
+    bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_load(table,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(activity);activity=NULL;}
+    if(!ok) {
+        free(table);table=NULL;
+        if(log)log("Games library: favorites and recent history are unavailable until the Games data is loaded again");
+    }
+    keep_activity(table);activity_ready=ok;
     return ok;
 }
 static void merge_activity(struct kui_games_activity_entry *out,const struct kui_games_activity_entry *entry,bool favorite) {
@@ -1399,7 +1523,16 @@ bool kui_games_library_rows_query(const char *root,const char *group,unsigned of
        (group && strlen(group)>32) || filter>=KUI_GAMES_FILTER_COUNT)return false;
     if(group)strcpy(out->group,group);
     if(stopped(cancel)) {snprintf(out->message,sizeof(out->message),"Games library stopped.");return false;}
-    if(!ensure_library(root,log,cancel)) {snprintf(out->message,sizeof(out->message),"Cannot load Games library; scan or check storage.");return false;}
+    folder_crowded=false;
+    if(!ensure_library(root,log,cancel)) {
+        /* The first request scans the folder, and that scan can be stopped.
+         * The folder comes last, so a long path cannot push out the advice. */
+        if(!stopped(cancel) && folder_crowded)snprintf(out->message,sizeof(out->message),
+            "More than %u items. Move some into subfolders of %.70s.",LIBRARY_ROWS,root);
+        else snprintf(out->message,sizeof(out->message),"%s",stopped(cancel)?
+            "Games library stopped.":"Cannot load Games library; scan or check storage.");
+        return false;
+    }
     if(!ensure_activity(log) && filter!=KUI_GAMES_FILTER_ALL) {snprintf(out->message,sizeof(out->message),"Favorites/recent history unavailable. Use Game library for all games.");return false;}
     out->view=kui_games_library_view(view,log,cancel);out->artwork=true;
     return out->view<KUI_GAMES_VIEW_COUNT && fill_page_query(group,offset,query,out,cancel);
@@ -1520,7 +1653,8 @@ bool kui_games_library_save_edit(const char *root,const char *group,const char *
     }
     if(!kui_games_library_edit_valid(&normalized))return false;
     if(!normalized.alias[0] && !normalized.cover_path[0] && !kui_games_metadata_find(edits,key.path,key.group))return true;
-    struct kui_games_metadata *draft=malloc(sizeof(*draft));if(!draft)return false;*draft=*edits;
+    struct kui_games_metadata *draft=calloc(1,sizeof(*draft));if(!draft)return false;
+    if(edits)*draft=*edits;
     const struct kui_games_metadata_entry *old=kui_games_metadata_find(draft,key.path,key.group);
     struct kui_games_metadata_entry record={0};if(old)record=*old;
     else {strcpy(record.path,key.path);strcpy(record.group,key.group);strcpy(record.anchor,key.path);}
@@ -1533,8 +1667,9 @@ bool kui_games_library_save_edit(const char *root,const char *group,const char *
     bool ok=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && checked_cover(normalized.cover_path,cancel) &&
         !stopped(cancel) && kui_games_metadata_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*edits=*draft;edits_changed();}
-    free(draft);return ok;
+    if(ok) {keep_edits(draft);edits_changed();}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_set_edit(const char *root,const char *group,const char *path,const struct kui_games_library_edit *edit,kui_log_fn log,kui_cancel_fn cancel) {
     return kui_games_library_save_edit(root,group,path,edit,log,cancel,NULL);
@@ -1544,7 +1679,7 @@ bool kui_games_library_settings_path(const char *path,char out[KUI_GAMES_FILE_CA
     if(!out || !kui_games_activity_key(&key,path,"") || !ensure_edits(log))return false;
     const struct kui_games_metadata_entry *e=kui_games_metadata_find(edits,key.path,"");
     if(e) {strcpy(out,e->anchor);return true;}
-    for(unsigned i=0;i<edits->count;i++)if(!edits->entries[i].group[0] &&
+    for(unsigned i=0;edits && i<edits->count;i++)if(!edits->entries[i].group[0] &&
         !strcmp(edits->entries[i].anchor,key.path) && strcmp(edits->entries[i].path,key.path))return false;
     strcpy(out,key.path);return true;
 }
@@ -1555,7 +1690,8 @@ bool kui_games_library_verify_identity(const char *root,const char *path,enum ku
     struct kui_games_identity identity;
     if(!kui_games_identity_verify(path,codec,&identity,log,cancel) || stopped(cancel))return false;
     if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK)return false;
-    struct kui_games_metadata *draft=malloc(sizeof(*draft));if(!draft) {(void)kui_games_storage_done(false);return false;}*draft=*edits;
+    struct kui_games_metadata *draft=calloc(1,sizeof(*draft));if(!draft) {(void)kui_games_storage_done(false);return false;}
+    if(edits)*draft=*edits;
     const struct kui_games_metadata_entry *present=kui_games_metadata_find(draft,key.path,"");
     bool ok=!(present && present->verified && (memcmp(present->identity,identity.digest,32) ||
         (present->representation && present->representation!=identity.representation)));
@@ -1589,9 +1725,12 @@ bool kui_games_library_verify_identity(const char *root,const char *path,enum ku
     else if(ok)ok=kui_games_metadata_upsert(draft,&record);
     ok=ok && !stopped(cancel) && kui_games_metadata_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*edits=*draft;strcpy(anchor,record.anchor);edits_changed();if(log)log("Game identity %s; preferences anchor %s",migrated?"followed verified move":"verified",record.anchor);}
-    else if(log)log("Game identity not changed; previous library metadata retained");
-    free(draft);return ok;
+    if(ok) {keep_edits(draft);strcpy(anchor,record.anchor);edits_changed();if(log)log("Game identity %s; preferences anchor %s",migrated?"followed verified move":"verified",record.anchor);}
+    else {
+        free(draft);
+        if(log)log("Game identity not changed; previous library metadata retained");
+    }
+    return ok;
 }
 bool kui_games_library_activity_key(const char *root,const char *path,struct kui_games_activity_entry *out,kui_log_fn log) {
     if(!root || !path || !out || !ensure_library(root,log,NULL))return false;
@@ -1622,7 +1761,8 @@ bool kui_games_library_favorite_toggle(const char *root,const char *group,const 
         for(unsigned i=0;i<saved.group_count;i++)if(saved.groups[i].valid && !strcmp(saved.groups[i].key,group))found=true;
         if(!found || !kui_games_activity_key(&key,root,group))return false;
     } else if(!kui_games_library_activity_key(root,path,&key,log))return false;
-    struct kui_games_activity *draft=malloc(sizeof(*draft));if(!draft)return false;*draft=*activity;
+    struct kui_games_activity *draft=calloc(1,sizeof(*draft));if(!draft)return false;
+    if(activity)*draft=*activity;
     const struct kui_games_activity_entry *old=kui_games_activity_find(draft,key.path,key.group);
     unsigned inherited_group=0;
     for(unsigned i=0;i<saved.group_count;i++)if(saved.groups[i].valid && saved.groups[i].metadata && !strcmp(saved.groups[i].key,key.group))inherited_group=i+1u;
@@ -1646,8 +1786,9 @@ bool kui_games_library_favorite_toggle(const char *root,const char *group,const 
     ok=ok && kui_games_activity_favorite(draft,key.path,key.group,enabled) &&
         kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*activity=*draft;forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
-    free(draft);return ok;
+    if(ok) {keep_activity(draft);forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_record_played(const struct kui_games_activity_entry *key,kui_log_fn log) {
     if(!key)return false;
@@ -1668,8 +1809,9 @@ bool kui_games_library_record_played(const struct kui_games_activity_entry *key,
     }
     ok=ok && kui_games_activity_played(draft,key->path,key->group) && kui_games_activity_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok && activity) {*activity=*draft;forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
-    free(draft);return ok;
+    if(ok && activity_ready) {keep_activity(draft);forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_session_request(const char *root,const char *path,
     struct kui_native_session_request *out,kui_log_fn log,kui_cancel_fn cancel) {

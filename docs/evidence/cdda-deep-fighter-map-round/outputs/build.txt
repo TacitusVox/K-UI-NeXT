@@ -1,0 +1,44 @@
+commit 115dd4e965e9777060ad93ae8181e75a03748d1a, label 115dd4e965e9
+== the package
+{
+  "format": 1,
+  "build": "115dd4e965e9",
+  "payload_bytes": 76236,
+  "memory_bytes": 76236,
+  "crc32": "9a0c234e"
+}
+76300
+20b5c1371ff99b794cbfcb8e2aaddae2a8f4f566f53ea7053f842cfd5af06bb5
+two builds: the same bytes
+== room
+8c008000 A __retail_hook_stack
+8c007ea0 A __retail_hook_stack_bottom
+8c007e30 B __retail_resident_bss_end
+== gates
+ "margin": 64,
+PASS fn2 with SEGA: R0=0, 256 bytes copied to 8C008100, nothing else written, 64 OCBWB over 8 lines, R4-R15/MACH/MACL kept
+PASS fn2 without SEGA: R0=0, no byte changed, no cache operation
+PASS fn1 reaches the stop path at 8C006D2C
+PASS fn0 jumps through kui_retail_original_menu
+PASS fn3 jumps through kui_retail_original_menu
+PASS fn4 jumps through kui_retail_original_menu
+PASS the standalone's flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no disc check: stopped by the switch's #error
+PASS no low resident: stopped by the switch's #error
+PASS no standalone: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS session controls: stopped by the switch's #error
+PASS Smash native menu: stopped by the switch's #error
+PASS Smash CE child: stopped by the switch's #error
+PASS VC2 late: stopped by the switch's #error
+RAM map: 274 checks, 952347156 SH instructions executed from the linked fill and report
+== the everyday reader from this commit
+identical to resources/distribution: retail-native-standalone.kui 0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0
+== VGA
+8ce088b0 r _kui_game_vga_profiles
+8ce00ab0 T _kui_native_vga_handoff
+8ce10a2c b _native_vga_profile
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+== reader inputs
+6a61080f351800e7d025dcc9fe992a56e72211ccc5a7b5d7ac7f6ef2205e0374

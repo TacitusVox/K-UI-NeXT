@@ -1,0 +1,5 @@
+K-UI bb1e4616e537 against 5ea69e1572cb: 4115360 4117624 bytes (+2264)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+PASS K-UI build 5ea69e1572cb contains every active line of docs/gui-lines.json
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes

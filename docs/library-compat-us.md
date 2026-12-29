@@ -9,6 +9,12 @@ the compact Background stage end `0x8cebe748`. Column meanings and the gate
 model are in [the library compatibility table](library-compat-table.md).
 Static results are necessary evidence, not console compatibility.
 
+*Corrected 25 December 2026:* "Fixed RAM; needs a RAM map" is not right for
+the V-Rally discs. The game has a memory manager of its own, and no map is
+needed ([study](cdda-v-rally-study.md)). The row of Speed Devils Online
+judges its launcher, not the game (`SDO.BIN`)
+([study](cdda-speed-devils-online-study.md)).
+
 | Result | Games |
 | --- | ---: |
 | Background reader with virtual VMU admitted | 54 |

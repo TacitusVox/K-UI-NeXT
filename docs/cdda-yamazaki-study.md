@@ -170,7 +170,7 @@ large model it draws today.
 | Risk | What is known |
 |---|---|
 | Dry rings | 16 in 42 s on kit D. One cause may be the game reading the boot ROM for its points every frame, which the fix ends. Another may be the longer map's place in the cache [inference]. The run settles it |
-| The game's own memory moves | Request 3 sits 0x40000 higher and request 4 with it. The game could read memory it never wrote. Speed Devils' menu pictures were garbled after such a change, cause not established [record] |
+| The game's own memory moves | Request 3 sits 0x40000 higher and request 4 with it. The game could read memory it never wrote. Speed Devils' menu pictures were garbled after such a change, cause not established [record]<br>*Corrected 25 December 2026:* that change did not cause them. A 128 KB picture block no longer fitted beside the reader ([study](cdda-speed-devils-music-study.md)). |
 | Movies and music together | `OPENING.SFD` and `ENDING.SFD` are large reads. Not read here |
 | Soft reset | It does not repeat the pool's set-up [program]. A+B+X+Y+Start (`8C0100D6`), like the program's five other shut-downs, closes the SDK (`8C0137F0`) and leaves to the console's menu (`8C06FA78`). `8C012118` and `8C013724` are each called from one place at start-up. The exit beside the reader was not run |
 | Virtual VMU | Not part of this |

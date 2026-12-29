@@ -67,6 +67,8 @@ From the owner's files [count: `outputs/facts.txt`] and earlier reads
   its command is `\RELEASE.BIN`. Its first CD audio track value is 0.
   Its default program is `GINRESET`. `GINRESET.BIN` is not in the root
   [count: the disc's file list].
+  *Corrected 25 December 2026:* the missing `GINRESET.BIN` does not matter
+  ([study](cdda-rogue-spear-study.md)).
 - **Looney Tunes' `GINSU.INI`** was not in the files sent (only its size
   and place are in the file list). So its command was not read. That
   `SPACERACE.BIN` is the game program rests on the triage's file-list
@@ -93,6 +95,9 @@ From the owner's files [count: `outputs/facts.txt`] and earlier reads
   `RELEASE.BIN`, and the size check to compare with the row's target
   size. That pairing was designed in the triage [record]. It is not
   built here.
+  *Corrected 25 December 2026:* the size check needs no change. The row
+  keeps the launcher's size and takes the game's hash
+  ([study](cdda-rogue-spear-study.md)).
 
 ## 3. Each game program's answer from K-UI
 

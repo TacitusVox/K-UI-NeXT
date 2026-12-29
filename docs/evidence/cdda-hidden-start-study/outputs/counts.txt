@@ -1,0 +1,13 @@
+426 programs. Who names which wrapper:
+  330 only the one-buffer wrapper
+   73 neither (or has no such wrapper)
+   14 only the array wrapper
+    9 both
+only the array wrapper, with the driver family: 1208 (family 1), 1209 (family 1), 1382 (family 1), 1384 (family 1), 1385 (family 1), 183 (family 1), 239 (family 1), 265 (family 1), 449 (family 1), 524 (family 1), 525 (family 1), 550 (family 1), 663 (family 1), 714 (family 2)
+of the 127 programs with the early server (family 2): 124 name only the one-buffer wrapper, 2 name both, 1 name only the array wrapper
+library build kd 1.47 Jun 28 1999: 1 programs (1108)
+library build pd 1.50 Jun 17 1999: 48 programs
+library build pd 1.46 Mar 03 1999: 134 programs
+early server under a pd 1.50 library: 1108
+714: driver family 2, pool family 3, exits family 7: 58 other programs with all three, KOF Dream Match 1999 (650, 651) among them
+1108: driver family 2, pool family 1, exits family 4: 0 other programs with all three

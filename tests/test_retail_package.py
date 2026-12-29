@@ -276,10 +276,10 @@ class ReleaseMetadata(unittest.TestCase):
     def test_release_candidate_names_match_artifact_version(self):
         release = release_metadata()
         self.assertEqual(release, {
-            "version": "3.0.0-rc.1",
-            "name": "K-UI 3.0 RC1",
-            "short_name": "K-UI 3.0 RC1",
-            "artifact_prefix": "kui-3.0.0-rc.1",
+            "version": "3.0.0-rc.2",
+            "name": "K-UI 3.0 RC2",
+            "short_name": "K-UI 3.0 RC2",
+            "artifact_prefix": "kui-3.0.0-rc.2",
         })
 
     def test_canonical_fixture_preserves_accent_and_ascii_console_name(self):

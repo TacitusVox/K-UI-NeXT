@@ -21,6 +21,9 @@ from check_vmu_native_worker_gateway import MASK,read_elf,symbol_bytes
 
 GATE_UNIFORM='_kui_vmu_native_sdk_coherence_uniform_gate'
 GATE_VARIABLE='_kui_vmu_native_sdk_coherence_variable_gate'
+# A pd 2.02 reader's third gate (kind 2), in the variable gate's place;
+# tests/test_native_pd202_lock_gate.py runs it.
+GATE_PD202='_kui_vmu_native_sdk_coherence_pd202_gate'
 STATE='_kui_vmu_native_sdk_coherence_state'
 TERMINAL='_kui_vmu_native_runtime_fault_hook'
 READY=0x4e434f31
@@ -29,7 +32,7 @@ MDST=0xa05f6c18
 
 class Gate(Machine):
     def __init__(self,image,kind,seed=0,mask=15,outcome='ok',stack=0x8c2ff000,*,body=None,metadata=None):
-        name=(GATE_UNIFORM,GATE_VARIABLE)[kind]
+        name=(GATE_UNIFORM,GATE_VARIABLE,GATE_PD202)[kind]
         super().__init__(image,name,seed,mask,stack,body=body)
         self.pc=self.base+0x20000000
         self.kind,self.outcome=kind,outcome
@@ -156,7 +159,9 @@ class Gate(Machine):
         assert not self.cached_pointer_valid and not self.cached_flag_valid
         r,pr,mach,macl,gbr,sr,fpscr,fr=self.initial
         expected=r.copy();pushed=[r[i] for i in ((14,13) if not self.kind else (14,13,12,11,10,9))]
-        expected[15]-=4*len(pushed)
+        if self.kind==2:pushed=[pr,r[4],r[5],r[6],r[7]]
+        # Kind 2's frame has one more word, which the driver fills later.
+        expected[15]-=4*len(pushed)+4*(self.kind==2)
         if not self.kind:expected[14],expected[3],expected[2],expected[0]=self.manager_cell,self.manager_initial,self.manager_initial,0xfc4
         else:expected[0]=self.resume  # Dead before the real initializer's first R0 use.
         assert self.r==expected,[(i,hex(a),hex(b)) for i,(a,b) in enumerate(zip(self.r,expected)) if a!=b]

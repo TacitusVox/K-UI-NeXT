@@ -19,7 +19,8 @@ PHASE = {0: 'off', 1: 'priming', 2: 'playing', 3: 'silent'}
 WHY = {0: 'none', 1: 'no admitted driver', 2: 'the sound CPU held', 3: 'another driver came', 4: 'records prove nothing',
        5: 'the ring', 6: 'a channel taken', 7: 'a key dropped too often', 8: 'the timer'}
 RING = {1: 'no place among the table\'s pairs', 2: 'a pair came to lie in it', 3: 'a guard line overwritten'}
-FAMILY = {0: 'none', 1: 'MANATEE 2', 2: 'MANATEE 1 from 1.01.37', 3: 'older MANATEE 1', 4: 'NAMIHEI', 5: 'AUDIO64'}
+FAMILY = {0: 'none', 1: 'MANATEE 2', 2: 'MANATEE 1 from 1.01.37', 3: 'older MANATEE 1', 4: 'NAMIHEI', 5: 'AUDIO64',
+          8: 'AICADRV'}
 # Reason 4's detail (Test 88): the records are proved and leave no pair;
 # (Test 93) the driver is AUDIO64's MIDI/DA hybrid, which is not admitted.
 PROOF = {1: 'the split leaves no two stream ports', 2: 'AUDIO64\'s MIDI/DA hybrid, its ports\' base word 00801800: not admitted'}
@@ -34,7 +35,7 @@ KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of 
 # the frames, its ring running to the DSP ring at 0x10000 less 64 bytes of
 # guards: 12,224 frames at 0xD000 before fix A, 12,160 at 0xD040 after it
 # (docs/cdda-fix-a-spec.md), so reports from either read right.
-SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000}
+SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000, 8: 0x1DC400}
 AUDIO64, AUDIO64_END = 5, 0x10000
 
 

@@ -1,0 +1,19 @@
+== tests/test_native_heap_direct.py (link)
+Ran 7 tests
+OK
+== tests/test_native_heap_call.py (link)
+Ran 5 tests
+OK
+== tests/test_native_heap_start.py (link)
+Ran 4 tests
+OK
+== tests/test_native_heap_routine.py (link)
+Ran 10 tests
+OK
+== tests/test_native_heap_restart.py (link)
+Ran 12 tests
+OK (skipped=10)
+exit 0
+why tests were skipped:
+      9 skipped 'Not run: supply KUI_UT_US_STARTUP'
+      1 skipped 'needs KUI_V201_CONTROL_BUILD (the recipe without TOY_HEAP_V201)'

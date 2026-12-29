@@ -21,7 +21,7 @@ static bool schema(const struct kui_vmu_native_discovery *r) {
         kui_vmu_native_family_valid(r->family) &&
         r->requirements==KUI_VMU_NATIVE_REQUIREMENTS &&
         r->image_bytes>=2u && r->image_bytes<=0xc00000u &&
-        (r->gate_register==12u || r->gate_register==13u);
+        kui_vmu_native_gate_register_valid(r);
 }
 bool kui_vmu_native_cache_encode(const struct kui_vmu_native_discovery *r,
     void *wire,size_t n) {

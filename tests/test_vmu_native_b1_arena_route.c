@@ -57,6 +57,12 @@ static void build(const char *path,const char *record) {
     printf("  built: layout rule %u, exits family %u count %u, kind %u\n",(unsigned)rule,(unsigned)r.exits.family,
         (unsigned)r.exits.count,(unsigned)wire[20]);
     kui_sha256_prefix_free(&marks);
+    /* One changed byte of the program: never an arena. */
+    static uint8_t scratch[sizeof(wire)];struct kui_sha256_prefix changed={0};
+    image[n-1u]^=1u;kui_sha256_prefix_hash(&changed,image,n,whole);
+    if(kui_vmu_native_resolution_cache_build_heap(image,n,BASE,scratch,sizeof(scratch),&without,&changed,
+        rules|KUI_VMU_NATIVE_RESOLUTION_B1_ARENA,&proof,&rule,true)) CHECK(without.heap.family!=KUI_VMU_NATIVE_HEAP_ARENA);
+    image[n-1u]^=1u;kui_sha256_prefix_free(&changed);
     FILE *f=fopen(record,"wb");CHECK(f && fwrite(wire,1,sizeof(wire),f)==sizeof(wire));fclose(f);
 }
 #endif

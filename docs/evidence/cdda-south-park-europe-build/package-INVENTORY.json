@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-South-Park-Rally-Europe-27DEC2026-1052-CST-512ec5825ea2.zip",
+  "prepared": "2026-12-27 10:52 CST (America/Chicago)",
+  "round": "South Park Rally (Europe, T-8112D-50 V1.001): CD music (docs/evidence/cdda-south-park-europe-build/README.md)",
+  "packaged_at": "08147f3d7699cfa73b737e91924e7145505669de",
+  "gui": {
+    "build": "512ec5825ea2",
+    "source": "512ec5825ea2c6a078494b623ce909b8cdd78ef5",
+    "replaced": true,
+    "status": "replaces 280b03a9201e; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4120248,
+      "sha256": "975e51b8f79cb14955bd01b3e30e4f521ea192a8821208f4aa302a7583a921a8",
+      "runtime": {
+        "format": 1,
+        "build": "512ec5825ea2",
+        "payload_bytes": 4120184,
+        "memory_bytes": 8139588,
+        "crc32": "42a5ea38"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4120248,
+      "sha256": "975e51b8f79cb14955bd01b3e30e4f521ea192a8821208f4aa302a7583a921a8",
+      "runtime": {
+        "format": 1,
+        "build": "512ec5825ea2",
+        "payload_bytes": 4120184,
+        "memory_bytes": 8139588,
+        "crc32": "42a5ea38"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-spe.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-spe.kui",
+      "bytes": 378716,
+      "sha256": "c0c08fa9ec8c180aa3994aa2d179c8e7a41dd4a2e51a6e5cf4ad7893515de58d",
+      "build": "f3c4b9c57ef5",
+      "crc32": "E08BCCB2",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4119836,
+      "sha256": "183556bf18a44f53f18b3ffa34abd2809bcd8739e43351a871becf9e64be5a57",
+      "runtime": {
+        "format": 1,
+        "build": "280b03a9201e",
+        "payload_bytes": 4119772,
+        "memory_bytes": 8139204,
+        "crc32": "15fd7684"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, dfd2c53fd015 for the US disc and 419e4b7611b9 for the Taikenban among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -1,0 +1,31 @@
+54 halfwords, 52 of them differ from the program's: vertex pointer 2, tune loader 39, sound_Init 11, timer 0 2
+from outside the edited places: branches into them none; loads of a word inside them: 8c01021c reads 8c010310; words that hold an address inside them: none
+the game's heap start fills all 170000 bytes, header words 00000000 00000014 00000000 00170000 00000000
+tune 23 (BGM23.BIN): loaded and handed over at 0cd0d000, ends 0ce98000; before 0cd0d000, ended 0ce98000
+tune 24 (BGM24.BIN): loaded and handed over at 0ce3d800, ends 0cf77000; before 0ce3d800, ended 0cf77000
+tune 27 (BGM27.BIN): loaded and handed over at 0c190020, ends 0c2ed820; before 0ce3d800, ended 0cf9b000
+tune 27 with one block in the heap: nothing is loaded
+sound_Init before, driver start returns 0: calls 8c024c6e 8c080490, stores to A080B300 none
+sound_Init before, driver start returns ffffffff: calls 8c024c6e 8c080490 8c024a50, stores to A080B300 none
+sound_Init after, driver start returns 0: calls 8c024c6e 8c080490, stores to A080B300 ['4 bytes 4b003e02']
+sound_Init after, driver start returns ffffffff: calls 8c024c6e 8c080490, stores to A080B300 ['4 bytes 4b003e02']
+timer routine before, two frames: stops 2, count set back 2 times, rate 2, reload ffffffff, runs 1
+timer routine after, two frames: stops 0, count set back 0 times, rate 2, reload ffffffff, runs 1
+the reader's place 0CF78000-0CFBF000, the picture buffer 0CFBF000-0CFFF000, 0D000000 is the end
+  BGM24.BIN    0CE3D800-0CF77000
+  PROFILE.BIN  0CE3D800-0CF6E800
+  WINNER.BIN   0CE3D800-0CF24800
+  SELECT.BIN   0CE97A00-0CF4EA00
+  CP.BIN       0CE97A00-0CECC200
+  STD.BIN      0CE3D800-0CEB4800
+  PC2.BIN      0CEF4800-0CF07000
+  PC2.BIN      0CF24800-0CF37000
+  MYSC.BIN     0CE3D800-0CEA4800
+  SLSA.BIN     0CE3D800-0CEA2000
+sound driver e512df3a5762d581653d7ed5a2fc0770b1d50740d07af553ac773e0142de202f
+  character select: tune 23 alone, all packs were taken away before              ends 19aa00
+  profile: tune 24 alone, likewise                                               ends 149600
+  versus: tune 27 alone, likewise                                                ends 16d680
+  start-up: tune 24, taken away, then STD                                        ends 149600
+  a fight: STD, the largest voice pack twice, the largest effects pack twice     ends 18a7b4
+all good

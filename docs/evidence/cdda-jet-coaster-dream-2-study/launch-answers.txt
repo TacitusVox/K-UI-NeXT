@@ -1,0 +1,11 @@
+K-UI's launch check today for the two games, CD music On, everyday CD music reader 1897440c59f4 (tree d6d839b8).
+Made with ../cdda-b1-build/routes.sh; "record" is the SHA-256 of the launch record it builds.
+
+606-T40902M-JETCOASTER-DREAM    first launch READY, repeat launch READY  record f7d8ca655407b65eb15965f086a60b07da633943c94e90f845f89b5449dd9bd6
+607-T41201M-JETCOASTER-DREAM2   first launch READY, repeat launch READY  record e47fc7302056ab97c1bdc9113e1bcd82000de4e778ed3c52088ce9f2941b21fd
+
+Each record names the whole program: 1,035,136 and 2,162,400 bytes. Neither file ends in zero bytes. So the reader's start-up
+stage keeps the full size, which a memory row needs in order to be applied.
+
+So K-UI refuses nothing here, and it has no way to see the short pool: it checks the pool's size (11,794,528 bytes, far
+more than four leases), not what the game asks for.

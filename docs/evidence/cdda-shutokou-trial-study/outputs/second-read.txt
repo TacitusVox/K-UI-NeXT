@@ -1,0 +1,41 @@
+== Which race the player can start
+title menu, line and where it goes: 0 8C041200, 1 8C041224, 2 8C041224, 3 8C041224, 4 8C041224, 5 8C041224
+  8C041224 only plays sound 9
+next screen: a line other than 0 goes to 8C0416B6, which only plays sound 9
+  its line and the race mode set: 0 -> 2, 1 -> 1
+
+== When the battle asks for a CD track
+8C023CDC, only after more than 420 frames, with half the cars' distance under 20 and their speeds within 5; repeat 15
+  until then: the sound chip's sequence bank 1, number 3, which every request for a CD track stops (8C013B60)
+  8C0239E2 sets the car's speed for the first 420 frames; TV pictures to a frame (the start-up's R6): 1
+the title's set-up 8C0406A0 ends with a request to the sound chip too: bank 1, number 0
+every place that asks for a CD track: 8C019B26 8C01A584 8C01A650 8C01A75C 8C023CD6 8C023E92 8C024334 8C02477A
+  8C019B26 is the race's set-up: race modes 0 and 3 only, so not the battle (2) and not the demo (6)
+the pause menu stops the track (called at 8C019CB8), and going on starts it over (called at 8C01A046)
+tracks, in turn: battle 7 14; finish 8 10 12; result menu 4
+
+== The result menu (1 REPLAY, 2 END RACE, 3 FREE RUN, 4 NEXT STAGE, 5 RETRY)
+answer and where it goes: 0 8C01A320, 1 8C01A390, 2 8C01A3C0, 3 8C01A3CA, 4 8C01A460, 5 8C01A4D8
+  race mode 0 offers 3 1 0 0
+  race mode 1 offers 2 1 5 4
+  race mode 2 offers 2 1 5 4
+  race mode 3 offers 2 1 0 0
+  race mode 4 offers 2 1 0 0
+  race mode 5 offers 2 1 0 0
+the loader's second caller 8C0227AE is in 8C0226A0, which is called at 8C01A4A6 (inside answer 4: True)
+answer 5 asks for the battle's track at once, at 8C01A590
+
+== The disc commands behind the music
+play: 8C0A865C, sent by 8C0B8F1A as command 20
+pause: 8C0A8860, sent by 8C0B8F5E as command 22
+the game ends a track with the second one; to go on after the pause menu (8C013AA8) it plays the same track anew
+
+== The drive's state
+read at 8C0104AC 8C0A7A72 8C0A8B7C; the first is the main loop, once a frame, and keeps it at +52
+asked for anew at 8C0104E2 8C0A8B9A; the first is the main loop, once, when it is 0 or 6
+the others are the library's error handling and its tray check 8C0A8B70; calls of the tray check (8C0A9768): nowhere
+the disc library's error call-back 8C012420 sets mask 2 of the game's flags at 8C012432 for the errors -23 and -33;
+  with it the main loop leaves for the console's menu at 8C0104CC
+
+== The sound driver in round 88's run of every driver
+4320e30aed034fba0987c49b9630d953fc6708c671d6846643f65936c51cdc15 1.01.1d 1998.08.31 hash d25d | MANATEE 1 before 1.01.37, mark 00000000 | count 13418 +882 in 3528 interrupts (176 frames a count), reload d4 | channels 62, 63: pool of 16 at 0x12080, bases proved | spare 15000..17fff: highest named 14800, masks 14800:7ff, start-up clears to 17fff | ok

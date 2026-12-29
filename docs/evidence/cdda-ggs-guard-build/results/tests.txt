@@ -1,0 +1,9 @@
+memfit: PASS memory-fit catalog linked: 4 entries, 59 edits, both line texts, handoff order, identify loads, stage end 8CED8768, the row of Guilty Gear X's sample disc
+tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8768
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+heap: B1 arena table: 43 checks; 0 of the 7 programs given, 0 other programs refused
+text: PASS 25 readers: both refusals name the file, whole in one row of the log page
+test_game_memory_fit --sg2 --sg2-room --viva --space-race --yamazaki --plasma-e --sound-rows --roadsters-room --rogue-spear --v-rally --mk-gold --mk-channels --ggx --ggs --seventh-cross --coaster2 --stunt-gp --large-fit --speed-devils: ok (synthetic only)
+PASS round B1 on the host: 17 arena launches, the window from the file's end + 0x100 to the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it (561 stack pointers); a fixed plan's launch still has no window
+PASS K-UI build 486945561b22 contains every active line of docs/gui-lines.json

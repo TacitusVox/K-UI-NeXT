@@ -1,0 +1,12 @@
+  built: layout rule 16, exits family 7 count 2, kind 3
+  6 checks
+receive cell 8C0DDCAC holds 8C19D6C0, send cell 8C0DDCB0 holds 8C1A9700; hardware sees AC19D6C0 and AC1A9700
+PASS both cells and the SDK's own words as the model leaves them: accepted
+PASS the receive cell 32 bytes off: refused (code 8 at 8C0DDCAC: found 8C19D6E0, expected 8C19D6C0)
+PASS the receive cell zero: refused (code 8 at 8C0DDCAC: found 00000000, expected 8C19D6C0)
+PASS the send cell 32 bytes off: refused (code 8 at 8C0DDCB0: found 8C1A96E0, expected 8C1A9700)
+PASS the send cell zero: refused (code 8 at 8C0DDCB0: found 00000000, expected 8C1A9700)
+PASS the SDK's receive address 32 bytes off: refused (code 17 at 8C0FA174: found AC19D6E0, expected AC19D6C0)
+PASS the SDK's send address 32 bytes off: refused (code 15 at 8C0FA170: found AC1A9720, expected AC1A9700)
+PASS the SDK's last receive slot off: refused (code 19 at 8C0FA250: found AC1A96C0, expected AC1A92C0)
+PASS the SDK not started yet: refused (code 13 at 8C0FA2A8: found 00000000, expected 8C0F91AC)

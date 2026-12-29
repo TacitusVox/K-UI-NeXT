@@ -69,6 +69,13 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
         r->exits.family==KUI_VMU_NATIVE_EXIT_PD107_PAIR) &&
        !kui_native_pd107_allowed(module,bytes,dual))return false;
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* A pd 2.02 record (docs/cdda-cleopatra-study.md 4.4): driver family 6
+     * and exit family 26 come together, and that exit was admitted above on
+     * the reader's own route alone. */
+    if((r->driver.family==KUI_VMU_NATIVE_FAMILY_PD202_V1)!=
+       (r->exits.family==KUI_VMU_NATIVE_EXIT_PD202_PAIR))return false;
+#endif
     /* A uniform record whose raw buffers are not both 4-aligned (layout rule
      * D3, docs/cdda-groups-b-d-after-e1-study.md), fresh or stored, only
      * where K-UI allows the rule for this module. */

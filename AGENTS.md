@@ -22,8 +22,10 @@ the component acceptance and delivery requirements below.
   unless separately requested. The owner authorized Background loading
   New with CD music On, the separate CD music reader, explanations for
   unavailable combinations and diagnostics on 29 November 2026. See
-  `docs/cdda-normal-use-plan.md`. That reader remains manual-copy only
-  with no updater catalog entry until the owner says otherwise.
+  `docs/cdda-normal-use-plan.md`. From 27 December 2026 the owner has the
+  accepted CD music readers in every release and full update
+  (`config/distribution.json`), not manual-copy only. When a reader is
+  accepted or replaced, put the delivered bytes there too.
 
 ## Reader integration and acceptance
 
@@ -338,6 +340,14 @@ running a thousand controls each round."
   first and a repeat launch; a timing run is one video per game on the
   baseline and one on the change. Where a change only acts on a repeat
   launch (S3's stored record), ask the owner first.
+
+## Owner's standing request: keep K-UI trim
+
+From 25 December 2026, about the next boot disc, whose loader takes a K-UI
+of up to 8 MiB: "I meant to just keep K-UI pretty trim, or rather not to
+bloat it out of proportion." The larger limit is headroom, not a size to
+grow into. Give K-UI's file size before and after with any K-UI change
+that adds to it.
 
 ## Owner's standing request: a test list with every ZIP
 

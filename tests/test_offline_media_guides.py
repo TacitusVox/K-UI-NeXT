@@ -63,7 +63,8 @@ def build(folder):
         else:
             assert output == "build/bba-media-integration"
             link = v + ["-I" + str(ROOT / "tests"), "-I" + str(folder), "-fno-pie", "-no-pie",
-                        "-fno-sanitize-recover=all", "-Wl,--wrap=kui_media_report_begin,--wrap=kui_media_report_add,--wrap=fwrite"]
+                        "-fno-sanitize-recover=all", "-Wl,--wrap=kui_media_report_begin,--wrap=kui_media_report_add,"
+                        "--wrap=kui_media_marks_append,--wrap=fwrite"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as p:
         list(p.map(lambda v: run(v, cwd=folder), commands))
     run(link, cwd=folder)

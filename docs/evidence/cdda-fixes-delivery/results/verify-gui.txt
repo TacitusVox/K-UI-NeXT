@@ -1,0 +1,2 @@
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+exit 0

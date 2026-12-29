@@ -95,7 +95,7 @@ def programs():
 def need_build():
     if not T.BUILD:
         raise unittest.SkipTest("Not run: supply KUI_HEAP_RESTART_BUILD")
-    if not T.DIRECT:
+    if not T.DIRECT or T.PLASMA_E:     # TOY_PLASMA_E=1 has the replay without these rows
         raise unittest.SkipTest("Not run: the build is not a TOY_HEAP_DIRECT=1 build")
 
 

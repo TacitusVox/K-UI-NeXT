@@ -3154,3 +3154,60 @@ the files of the round: "Okay yeah if these look good, merge the new run reader 
   `check-run-fix-readers.sh` beside it. The readers above stay valid as fallback.
 - Not accepted, not run: the fixed build of S (`5708ddc599b8`, Looney Tunes Space Race EU).
 - The whole line goes to Main with this entry (pull request 45). CD music readers stay manual-copy only.
+
+## Delivered, not accepted: CD music readers of 24 and 25 December 2026
+
+Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a console.** Record:
+[cdda-fixes-delivery.md](cdda-fixes-delivery.md).
+
+- Readers: rows `4f931ddd3515`, sm `1b8a1fb3dd39`, m `9279b5b7d51b`, w `f82e93563063`, t `2d1c156bc592`, r `1a35e65b2b25`,
+  vr `597176e37754`, pd202 `2109d2a0ef78`; and from the ZIPs before it b1 `9b45e89e94cc`, y `091554d03891`, s `5708ddc599b8`.
+- **When the reader-inputs hash moves,** these are rebuilt and compared too, beside the accepted ones:
+  [accepted-readers.txt](evidence/cdda-fixes-delivery/results/accepted-readers.txt) and
+  [new-readers.txt](evidence/cdda-fixes-delivery/results/new-readers.txt) name each folder and SHA-256. The newest full list, 47
+  files: [other-readers.txt](evidence/cdda-b2-build/results/other-readers.txt).
+- The accepted readers above keep their bytes: 32 of 32 rebuilt the same, and 24 of 24 Windows CE recipes.
+- File `m` replaces `914a28b493c2`, on which the Star Gladiator 2 trial played on 19 December. That build stays the way
+  back for the trial.
+- **File `m` again, `38a776620a43` with K-UI `91586fca9239`: console-run on 26 December.** Star Gladiator 2 (J, `3235BBF6`)
+  and Plasma Sword (US `0B9BD71C`, Europe `F28415D1`) run past the Capcom logo with CD music; the owner: "The Star
+  Gladiator fix worked" ([result](cdda-sg2-logo-memory.md#console-result-26-december-2026)). Keep this file for them; `9279b5b7d51b` freezes there.
+- **The shared file of nine discs, `1d2c1d1df3ee` with K-UI `8a5fbcc53b51`:** delivered on 26 December in place of
+  `4f931ddd3515`, for Speed Devils (Europe). **Console-run the same day:** the owner, "Speed Devils Europe is fixed"; the saved
+  report has 43 seconds of music and no dropouts ([record](evidence/cdda-rows-early-shutdown/README.md)). Keep this file.
+- **The B1 file, `f4515fbd0d9d` with K-UI `a4a604100142`:** delivered on 26 December in place of `9b45e89e94cc`, for Fire Pro
+  Wrestling D (Japan)'s silent music. **Console-run the same day:** the music plays, with gaps: its buffer ran dry 61 times in
+  69 s ([result](cdda-fire-pro-wrestling-d.md#console-result-26-december-2026)). The other five discs have not run on it;
+  `9b45e89e94cc` stays their accepted build.
+- **Fire Pro Wrestling D's own file, `9f98ffd68fd3` with K-UI `51b1fc82c79d`: console-run on 26 December.** 162 seconds of music
+  and no gap ([result](cdda-fire-pro-wrestling-d.md)). Keep this file for it; `f4515fbd0d9d` has gaps there.
+- **Roadsters (Europe, US), `e3ad7bb55cfe` with K-UI `8e4523f98fcf`: console-run on 26 December.** Both versions play, 107 and 95
+  seconds of music and no gap ([result](cdda-roadsters-reboot.md#result-26-december-2026)). The same reader without its crash
+  page, `e4f2d9876aca`, took its place and is accepted on 27 December on the owner's word (no report). Keep `e4f2d9876aca`.
+- **The B2 file, `ff76b427d4c2` with K-UI `34d0631a92ed`: console-run on 27 December.** Reel Fishing Wild (US) and Virtual-On (US, Japan)
+  are accepted; their reports show no dropouts. Keep this file for the three. South Park Rally (US) stopped at its first controller transfer
+  ([result](cdda-b2-build.md#console-result-27-december-2026)).
+- **The file `mk`, `8ad13adec18f` with K-UI `bb1e4616e537`: console-run on 27 December.** South Park Rally (US) is accepted on the owner's
+  word, "worked fine". Mortal Kombat Gold (US, V1.006) plays with music and short dropouts, because the game takes the music's two sound channels.
+  V1.001 did not start: K-UI had too little free memory for its check ([result](cdda-mk-gold-study.md)). Keep this file for the three.
+  Its successor `dfd2c53fd015` with K-UI `5ea69e1572cb` has the fix for both and is accepted: both US versions play, no channel taken, no
+  dry buffer. It takes the place of `8ad13adec18f`; keep it for the three.
+- **The file `ggx`, `264290f1b7ce` with K-UI `c720c8237f47`: console-run on 27 December and accepted.** Guilty Gear X (Japan) plays with music in
+  its fights: no start again, no dry buffer, no read error ([result](evidence/cdda-ggx-clock-build/README.md#the-console-round-27-december-2026)).
+  It takes the place of `a0cc89187fe1`; keep it for this disc.
+- **The file `mke`, `174f6ed7ddbc` with K-UI `9c5b7a5da889`: console-run on 27 December and accepted.** Mortal Kombat Gold (Europe) plays with
+  music: 201 s, no dry buffer, no channel taken ([result](evidence/cdda-mk-gold-europe-build/README.md#the-console-round-27-december-2026)). Keep it for this disc.
+- **The file `ggs`, `ed9fb52cc180` with K-UI `486945561b22`: console-run on 27 December.** The sample disc of Guilty Gear X (Japan) starts and plays with music, with nine
+  short gaps in 205 s; the full game's file has none ([result](evidence/cdda-ggs-guard-build/README.md#the-console-round-27-december-2026)). `c7ca9d80b2e7` stops at the start.
+  [Its successor](evidence/cdda-ggs-timer-build/README.md#result-27-december-2026) `419e4b7611b9` with K-UI `280b03a9201e` is accepted the same day: 230 s, no gap. It takes the place of both; keep it for this disc.
+- **The file `spe`, `f3c4b9c57ef5` with K-UI `512ec5825ea2`: console-run on 27 December, not accepted.** South Park Rally (Europe) starts and shows its own
+  "cannot play" page, for a US console on a TV cable ([record](evidence/cdda-south-park-europe-build/README.md)). Its successor `d94198d6b3f1` with K-UI `38f4a2f549a3` has the fix
+  and is console-run the same day: it plays, no gap in 171 s ([result](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026)). Keep `d94198d6b3f1` for this disc.
+- **The file `df`, `1b6534f3ce23` with K-UI `38f4a2f549a3`: console-run on 27 December, counted as done by the owner the same day.** Keep it for these discs. Deep Fighter, disc 1: all four versions start; little
+  music comes, which [is the game's own doing](cdda-deep-fighter-music.md) as far as the program shows ([result](evidence/cdda-deep-fighter-build/README.md#the-console-round-27-december-2026)).
+- **The file `few`, `cd09ed622edc` with K-UI `f66f592f2d16`: built on 27 December for Fisheyes Wild (Japan), console-run the same day:** it plays, no gap in 96 s ([result](evidence/cdda-fisheyes-wild-build/README.md#the-console-round-27-december-2026)). Keep it for this disc.
+- **The file `sdo`, `3e028b33f6ed` with K-UI `fdcf8065eec0`: built on 27 December for Speed Devils Online (Europe), console-run and accepted the same day:** no gap in 194 s; the owner notes input lag, cause not known ([result](evidence/cdda-speed-devils-online-europe-build/README.md#the-console-round-27-december-2026)). Keep it for this disc.
+- **The file `sdu`, `46dd1d7d0211` with K-UI `9c99ac4544a2`: built on 27 December for Speed Devils Online (US), console-run and accepted the same day:** no gap in 89 s; the owner notes input lag, cause not known ([result](evidence/cdda-speed-devils-online-us-build/README.md#the-console-round-27-december-2026)). Keep it for this disc.
+- **The file `us`, `81bc89e6b7a3` with K-UI `1b6339077629`: built on 27 December for Looney Tunes Space Race (US) and Razor Freestyle Scooter (US), console-run and accepted by the owner the same day** ([record](evidence/cdda-us-twins-build/README.md#the-console-round-27-december-2026)).
+- **K-UI `d245d546e405`: built on 27 December, not run on a console yet.** The 177 discs whose CD music plays start with it On, and the virtual VMU works only in the 21 games tested with it ([rules](game-defaults.md), [record](evidence/cdda-default-on/README.md)). No reader changed.
+- **K-UI 3.0 RC2, `a41ab75b56b9`: [public as a prerelease](https://github.com/TacitusVox/K-UI-NeXT/releases/tag/v3.0.0-rc.2) since 27 December, on the owner's word. Console-run the same day: CD music in three games, and Power Stone 2 with the virtual VMU On and Background loading Off; [with both On, K-UI refuses Power Stone 2](evidence/kui-3.0-rc2/README.md), left so for now.** The 35 accepted CD music readers are in the release for the first time ([list](distribution-maintenance.md#cd-music-readers-of-regular-games)). SHA-256: `kui-3.0.0-rc.2-full.kup` `f9938d3ebfd7191b84f1cd968d460cc40369c588656da4a4a7a23159a943dddd`; `kui-3.0.0-rc.2-sd.zip` `d7bb7aa0ae5e1d485406ddffa1849372a188cbb22a3462e7489f3e52adabe1b4`. The published files are pinned in `config/release-acceptance/v3.0.0-rc.2.json`.

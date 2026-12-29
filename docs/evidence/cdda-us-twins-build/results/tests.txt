@@ -1,0 +1,16 @@
+mem: PASS memory-fit catalog linked: 4 entries, 7 edits, both line texts, handoff order, identify loads, stage end 8CED8348, Space Race (US)'s row
+low: PASS low-area keep linked: 2 entries, 2 edits, both line texts, main order 955<1030<1111<1163<1215<1267, handoff 5 applies, stage end 8CED8348
+lowlist: test_game_low_keep: ok (synthetic only)
+tv: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8348
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+toy: PASS toy test switches: 19 resolver cases; 30 shared sources keep their production text
+switches: PASS K-UI's compile lines: 19 switches of named games, each on exactly its objects, of 263 objects
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+text: PASS 32 readers: both refusals name the file, whole in one row of the log page
+direct: Direct start table: 954 checks passed; each of the 6 rows is found for its product, version, area, boot file name and size only, never for another's disc; the launcher and target checks take exactly the row's own CRC, size and hash
+rows: AssertionError: another route of these programs
+fit: test_game_memory_fit --sg2 --sg2-room --viva --space-race --space-race-us --yamazaki --plasma-e --sound-rows --roadsters-room --rogue-spear --v-rally --mk-gold --mk-channels --mk-europe --ggx --ggs --seventh-cross --coaster2 --speed-devils-online --speed-devils-online-us --stunt-gp --large-fit --speed-devils: ok (synthetic only)
+after d83cdcda, rows: PASS trial_rows 1d2c1d1df3ee: nine rows, the programs of the reader's lists
+the parts that stay beside the game, against the same recipe without the rows: resident-sci.bin 14,304, resident-legacy.bin 15,124, native-worker.bin 55,520 and native-ra-aux.bin 30,720 bytes, all equal but for the build ID in them
+TOY_SPACE_RACE_US_FIT=2, and =1 without TOY_MEMORY_FIT, are refused by the makefile
+not run: the exit-rule states (tests/run_native_exit_rules.sh); this round changes none of the files they compile

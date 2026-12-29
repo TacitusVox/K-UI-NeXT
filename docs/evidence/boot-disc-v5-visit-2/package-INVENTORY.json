@@ -1,0 +1,129 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Boot-Disc-5-Visit-2-26DEC2026-2102-CST-3f17d416677a.zip",
+  "prepared": "2026-12-26 21:02 CST (America/Chicago)",
+  "round": "boot disc version 5, step 2, console visit 2 (docs/boot-disc-plan.md 2.14)",
+  "packaged_at": "3f17d416677aa747b9ad1c1dad2ce48db8f1ab59",
+  "gui": {
+    "replaced": false,
+    "status": "no K-UI is copied over the card's; K-UI bb1e4616e537 is inside disc-pack.bin"
+  },
+  "disc_pack": {
+    "schema": "kui.boot-disc-pack.v1",
+    "kui": "bb1e4616e537",
+    "made": "26 Dec 2026 21:01 CST",
+    "source": "7b994dbd51593cf12f03ea89437ea9d5b5d96582e78507f16e8917d57c22cb4b",
+    "bytes": 5619712,
+    "files": 4,
+    "sha256": "0442b3bd36ac55fccde15ecdea8d68ef787b46f6e9164b8618726cf53e55b38d",
+    "zips": [
+      {
+        "name": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip",
+        "sha256": "7b994dbd51593cf12f03ea89437ea9d5b5d96582e78507f16e8917d57c22cb4b"
+      }
+    ],
+    "exchanged": [
+      {
+        "path": "tools.kui",
+        "was": null
+      }
+    ],
+    "contents": [
+      {
+        "path": "apps/games/retail-native-cdda-mk.kui",
+        "bytes": 378524,
+        "sha256": "8559be89c20f1227dbcbab723c5787422cfafdbbeea065910187e57eed060e38",
+        "from": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip"
+      },
+      {
+        "path": "boot.kui",
+        "bytes": 4115360,
+        "sha256": "26d7a02bcc4df5f81383534dc84bc146ba3b20a45944ea861a48ae91b0c98cf2",
+        "from": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip"
+      },
+      {
+        "path": "runtime.kui",
+        "bytes": 4115360,
+        "sha256": "26d7a02bcc4df5f81383534dc84bc146ba3b20a45944ea861a48ae91b0c98cf2",
+        "from": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip"
+      },
+      {
+        "path": "tools.kui",
+        "bytes": 1121864,
+        "sha256": "ec60f4900c0828276a1fae585b5148d95e7641c72ef28ff6ec7718c10e7e09c2",
+        "from": "the tools program built with the disc program"
+      }
+    ]
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/recovery.kui",
+      "card_path": "KUI/recovery.kui",
+      "bytes": 977936,
+      "sha256": "c61bb96cb2842ff6d180b5a62f98162980ebf2971ba59d1f4fd1b30f4f77ba8e",
+      "what": "the disc program of boot disc 5, in the place of the spare K-UI for this visit",
+      "runtime": {
+        "build": "3f17d416677a",
+        "payload_bytes": 977872,
+        "memory_bytes": 1139036,
+        "payload_crc32": "fc16ea3e"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1121864,
+      "sha256": "ec60f4900c0828276a1fae585b5148d95e7641c72ef28ff6ec7718c10e7e09c2",
+      "what": "the tools program of boot disc 5 (Card tools)",
+      "runtime": {
+        "build": "3f17d416677a",
+        "payload_bytes": 1121800,
+        "memory_bytes": 3928540,
+        "payload_crc32": "073db630"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/bootdisc-test.kui",
+      "card_path": "KUI/bootdisc-test.kui",
+      "bytes": 4404288,
+      "sha256": "4fbd892e2b640525c95d011ff8dcddc73878f41203bde0621aca68f702bcf582",
+      "what": "the disc program padded to 4.2 MiB with header build 7e573f17d416 (tools/make_bootdisc_test.py)",
+      "runtime": {
+        "build": "7e573f17d416",
+        "payload_bytes": 4404224,
+        "memory_bytes": 4404224,
+        "payload_crc32": "f02d5f74"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/disc-pack.bin",
+      "card_path": "KUI/disc-pack.bin",
+      "bytes": 5619712,
+      "sha256": "0442b3bd36ac55fccde15ecdea8d68ef787b46f6e9164b8618726cf53e55b38d",
+      "what": "a small K-UI folder, as the disc will carry a whole one; read for KUITEST only",
+      "runtime": null
+    }
+  ],
+  "included_unchanged": [],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1043160,
+      "sha256": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e",
+      "what": "Card tools of the version 4 boot disc",
+      "runtime": {
+        "build": "f846ecf18e03",
+        "payload_bytes": 1043096,
+        "memory_bytes": 3839748,
+        "payload_crc32": "02b51c36"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "both K-UI files, every reader, banks, settings, cards, saves and games",
+    "KUI/recovery.kui": "an existing spare K-UI is renamed by the owner before the copy and put back after the visit"
+  },
+  "excluded": "K-UI, readers, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

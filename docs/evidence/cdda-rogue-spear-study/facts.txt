@@ -1,0 +1,74 @@
+1. The files
+  IP.BIN            32768 bytes  CRC-32 61798ECF  SHA-256 0a5edc0fe68a86d6a5c07869f509cca8ecce7b75c38c881d66525acf920c0ac1
+  1ST_READ.BIN     169120 bytes  CRC-32 6FD4BAEC  SHA-256 0854775733e5b0e5824c382291d8e34c1abf95c6cda482fc2594d1897ee322cc
+  RELEASE.BIN     3215524 bytes  CRC-32 CDA7D79C  SHA-256 d9211e593ed376aa9f655b22069fffdeb884e29223afba2e0180bd07e881121d
+  AUDIO64.DRV       18608 bytes  CRC-32 E88ACECD  SHA-256 9fcdbb82d761157f917a3a0568d2ce5efb185c12a1f5005c11a16c204dc7f947
+  GINXFER.BIN of another disc: 8436 bytes  CRC-32 688C64ED  SHA-256 fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3
+  GINXFER.BIN of another disc: 8436 bytes  CRC-32 688C64ED  SHA-256 fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3
+  the other discs' copies are one file: yes
+  IP.BIN: product T45002D-05, version V1.001, area E, date 20010401, boot file 1ST_READ.BIN
+  disc.gdi: 98 tracks; data 1 3 98; audio 95 (4 to 97 in the game's area)
+  AUDIO64.DRV version bytes at 20h: 1.90 build f
+2. Where the program and its heap lie
+  image 8C010000-8C3210A4; the word the heap's start is made from, at 8C313F54: 8C3D94E0
+  literal 8C212BAC = 8C2F90A4 (borrowed call's address), loaded by 8C212A98
+  literal 8C212BB0 = 8C313F54 (heap start's pointer), loaded by 8C212A9E
+  literal 8C212BBC = 0D000000 (heap end), loaded by 8C212AB0
+  literal 8C01069C = 8C2CFE72 (relaunch helper), loaded by 8C010646
+  literal 8C2F2D6C = 8C2F438E (completion function), loaded by 8C2F2CBC
+  literal 8C2F29EC = 8C2F3D3C (driver initializer), loaded by 8C2F2936
+  8C313F54 is named by 8C212BB0 8C2CFF94
+  heap start-up as on the disc: start 8C3D9500, 00C26B00 bytes, end 8D000000
+  heap start-up with the spare word 8C4204E0: start 8C420500, 00BDFB00 bytes, end 8D000000
+  the borrowed call 8C2F90A4 itself calls the interrupt table's set-up 8C2F9818 (loaded at 8C2F90AC): yes; the vector 8C2F9A28 is loaded only there: yes
+3. The reader's place 8C3D9500-8C420500 and everything the program names above its own data
+  0D000000 loaded at 8C212AB0: the heap's end
+  0D000000 loaded at 8C2F9F02: the memory map set-up
+  8CFE0000 loaded at 8C01032E: the relaunch: disc library's work area
+  8CFE3B28 loaded at 8C06EBDC: the kept state: save
+  8CFE3B28 loaded at 8C06EDEA: the kept state: restore
+  8CFF0000 loaded at 8C01033A: the relaunch: disc library's work area
+  8CFF0000 loaded at 8C2F449A: controller bus: allowed range
+  8CFFFFFF loaded at 8C2FA60C: sound bus: DMA range
+  13 other loads are not instructions, or numbers: 8C0871AC 8C0CDFF4 8C0DBCD0 8C11E848 8C12D780 8C15AAA4 8C221AB0 8C2C61C4 8C2C62C4 8C2C640C 8C2FFD04 8C310FB8 8C316CA6
+  inside the reader's place, loaded directly: none
+  inside the reader's place, any aligned word: 8C3DB4E0 at 8C24A448; and 5 that are instructions or a number
+  that word is read at 8C24A40E only; its routine 8C24A408-8C24A438: words that point into it: none; branches from outside: none
+  loads of an address in 8C004000-8C007E7F (one, a read): 8C217A60
+4. The relaunch
+  the relaunch routine 8C01030A is loaded by 8C21240C only, in the main routine
+  GINXFER.BIN is read to 8CFD0000, the fresh program to 8CCB0000-8CFC1800 (1571 sectors); above the reader's place by 88FB00 bytes
+  the routine that sets the relaunch flag, 8C071D48, is loaded by 8C146162; the plan loader 8C1FB850 by 8C06F460 8C0716D4 8C08E592 8C14616E
+  the briefing's accept routine 8C145FE8 is named by 8C25B440; the quit request 8C070104 is loaded by 8C071C76 8C08AF92 8C0DE036 8C1FB872 8C1FB9CA 8C2126EE 8C23F794
+  the argument text in the file (8C25E100, 100h bytes) is empty: yes; read by 8C010768 (loads 8C010758 8C01077E)
+  free range 8C0106A0-8C010740: words that point into it: none; branches from outside: none
+5. The CD tracks and the sound ports
+  play a track (stub 8C2F123C) loaded by 8C12D028 8C12D036 ; stop (stub 8C2F126C) by 8C12CEB4 8C12CF62 8C12D0C6
+  AUDIO64 play 8C2150E6 loaded by 8C136D24 8C136D3A; open 8C2157BE by 8C136CAE 8C2D525A 8C2D569C; play of two ports at once 8C21562E by 8C2D544C
+  looping sounds: first free of 20 and 20 ports from port 43 on (8C131F02, 8C132392): ports 43-62
+  a third search, 8C1324A8 (20 ports from port 43 on), is loaded by 8C0B4AD8 only, which takes the answer modulo 43: ports 0-19
+  other sounds: a running count modulo 43 and 43 (8C131F68, 8C1323EC): ports 0-42
+  the movie player's own table starts at port 15 and counts down (8C2D5F26)
+  the music's ports in the reader: 62 and 63
+  the disc's level: the driver's CD start (acCdInit, 8C216706) is loaded by 8C12D122 and its level routine (acCdSetVolume, 8C216636) by 8C12D062 8C12D138: 127 of 127 when the music object is made, 100 after every play
+  sound memory named by the sound library and the movie player: 000000 1FBFC0; the reader's ring D040-FFFF: not named
+  serial port registers FFE8000x: loaded by 8C2F95C4 8C2F95C8; that routine (8C2F9578) is named by 8C2F92FC, inside the SDK's trap report 8C2F91BC
+6. The picture and the sound files
+  main's display mode: 31h after a VGA box (8C212374, 8C2123AC: 31h), else 72h (8C212380, 8C2123BE: 72h); both answers other than VGA go there
+  the cable check 8C2F6EFE is loaded by 8C212360 8C212392 in main
+  the test for sound memory 8C21703A (A0800000-A0A00000) is loaded by 8C21464C 8C21473E 8C217754; the sound library's two file reads refuse such a buffer
+7. The Ginsu bytes at 8C0080F0-8C0080FF: does a direct start change the disc library's folder or its track numbers?
+  the launcher's copy routine (8C01064A) equals the game's in 391 of 421 halfwords; the other 30 are address words: yes
+  IP.BIN's bytes F0h-FFh are all spaces: yes
+  8C0080F0 is loaded by 8C2CFE22 8C2F1838; 8C0080FC by 8C010332 8C2CFE66 8C2CFE8E 8C2F6F50; 8C0080FD by 8C2CFE84
+  after the launcher (path the root, first track 0; loop at 8C010960): bytes F0h-FFh still all spaces: yes
+  after the game's own relaunch (path the root, first track 0; loop at 8C010620): bytes F0h-FFh still all spaces: yes
+  the disc library's start with 20h at 8C0080FC: folder and track shift off
+  the disc library's start with 00h at 8C0080FC: folder and track shift off
+  the disc library's start with 01h at 8C0080FC: folder and track shift on
+8. The timers, and the builds of Sega's disc and controller libraries
+  registers of the second and third timer (FFD80014-FFD80028): 11 loads, all inside the timer library 8C2F7DE4-8C2F8060: yes
+  that part is called from outside: words that point into it: none; branches: none
+  the first timer: started by 8C2F7D60, which the hardware start-up loads at 8C2F90C8
+  disc library gdFs 1.09, 25 November 1999: in RELEASE.BIN: yes; in 92 of the 426 programs of the owner's library, UEFA Dream Soccer (E) among them: yes
+  controller library pd 1.50, 30 July 1999: in RELEASE.BIN: yes; in 150 of the 426 programs of the owner's library, UEFA Dream Soccer (E) among them: yes

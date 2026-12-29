@@ -1,0 +1,20 @@
+low area 8C000000-8C007FFF: 88 writes from 2 places, 88607 reads from 16 places
+  write pc 8C003C00 first 8C000068
+  write pc 8C0465A8 first 8C000078
+  read  pc 8C04EF58 first 8C0000B0
+  read  pc 8C04EF80 first 8C0000B0
+  read  pc 8C045308 first 8C000074
+  read  pc 8C04E76A first 8C0000BC
+  read  pc 8C04E72E first 8C0000BC
+  read  pc 8C04E756 first 8C0000BC
+  read  pc 8C04E742 first 8C0000BC
+  read  pc 8C04E77E first 8C0000BC
+  read  pc 8C0454C6 first 8C000072
+  read  pc 8C0524E8 first 8C0000B8
+  read  pc 8C0524FC first 8C0000B8
+  read  pc 8C052524 first 8C0000B8
+  read  pc 8C052510 first 8C0000B8
+  read  pc 8C045508 first 8C00007D
+  read  pc 8C045554 first 8C000073
+  read  pc 8C04547E first 8C00007E
+the reader's lease 8C1C0D20-8C207D20: 0 writes, 0 reads

@@ -20,7 +20,8 @@
 #endif
 
 /* docs/cdda-deep-fighter-fix-a-spec.md: the function 2 answer also leaves
- * the booted disc's header at 8C008100. Standalone reader only for now. */
+ * the booted disc's header at 8C008100. The standalone reader, and the SDK
+ * low reader of a dual reader (docs/cdda-deep-fighter-build.md). */
 #ifndef KUI_RETAIL_NATIVE_DISC_HEADER
 #define KUI_RETAIL_NATIVE_DISC_HEADER 0
 #endif
@@ -28,10 +29,11 @@
 #error "KUI_RETAIL_NATIVE_DISC_HEADER must be 0 or 1"
 #endif
 #if KUI_RETAIL_NATIVE_DISC_HEADER && (!KUI_RETAIL_NATIVE_DISC_CHECK || \
-    !KUI_RETAIL_LOW_RESIDENT || !KUI_NATIVE_STANDALONE_READER || \
+    !KUI_RETAIL_LOW_RESIDENT || \
+    !(KUI_NATIVE_STANDALONE_READER || (KUI_NATIVE_DUAL_READERS && KUI_RETAIL_NATIVE_HYBRID)) || \
     defined(KUI_RETAIL_CE) || KUI_NATIVE_SESSION_CONTROLS || \
     KUI_SMASH_NATIVE_MENU || KUI_SMASH_CE_CHILD || KUI_VC2_VMU_LATE)
-#error "The disc header answer is for the standalone native reader only"
+#error "The disc header answer is for the standalone and the SDK low native reader only"
 #endif
 
 #endif

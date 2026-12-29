@@ -1,0 +1,13 @@
+test_other_return (__main__.StartTests.test_other_return)
+Check 3: a return that is not the row's: 0x31 at the frame word, ... ok
+test_rows (__main__.StartTests.test_rows)
+Check 1: the rows against the originals and K-UI's own discovery. ... ok
+test_stage (__main__.StartTests.test_stage)
+Check 2: each image binds; three refusals, each 0x5B; another ... ok
+test_starts (__main__.StartTests.test_starts)
+Check 3: each program's start through the handler, several in a ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

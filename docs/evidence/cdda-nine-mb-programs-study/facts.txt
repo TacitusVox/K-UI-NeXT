@@ -1,0 +1,88 @@
+1. Loops with no time limit on the way from the logo to the demo
+   (last instruction goes back to the first; nothing in the loop counts or compares sizes)
+   waiting for a free, ready drive
+     T: 8C806AC4-8C806ADC in 8C806AB0, calls 8C8C5AE6 8C8C5A74 8C8C56A4 8C8C5ACE; counts none
+     J: 8C806AC4-8C806ADC in 8C806AB0, calls 8C8C5BE6 8C8C5B74 8C8C57A4 8C8C5BCE; counts none
+     U: 8C806AA4-8C806ABC in 8C806A90, calls 8C8C5C06 8C8C5B94 8C8C57C4 8C8C5BEE; counts none
+     E: 8C807184-8C80719C in 8C807170, calls 8C8C6E26 8C8C6DB4 8C8C69E4 8C8C6E0E; counts none
+   waiting for a free, ready drive: the turn inside, on one disc request
+     T: 8C806ACE-8C806AD4 in 8C806AB0, calls 8C8C56A4; counts none
+     J: 8C806ACE-8C806AD4 in 8C806AB0, calls 8C8C57A4; counts none
+     U: 8C806AAE-8C806AB4 in 8C806A90, calls 8C8C57C4; counts none
+     E: 8C80718E-8C807194 in 8C807170, calls 8C8C69E4; counts none
+   waiting for free picture memory
+     T: 8C8A141A-8C8A1428 in 8C8A1408, calls 8C8C9EE0 8C8C9D28 8C8CA440; counts none
+     J: 8C8A15DA-8C8A15E8 in 8C8A15C8, calls 8C8C9FE0 8C8C9E28 8C8CA540; counts none
+     U: 8C8A14FA-8C8A1508 in 8C8A14E8, calls 8C8CA000 8C8C9E48 8C8CA560; counts none
+     E: 8C8A1E1A-8C8A1E28 in 8C8A1E08, calls 8C8CB220 8C8CB068 8C8CB780; counts none
+   waiting for the end of a picture transfer
+     T: 8C8DA2E6-8C8DA2EC in 8C8DA29C, calls 8C8DD780; counts none
+     J: 8C8DA3E6-8C8DA3EC in 8C8DA39C, calls 8C8DD880; counts none
+     U: 8C8DA406-8C8DA40C in 8C8DA3BC, calls 8C8DD8A0; counts none
+     E: 8C8DB6D2-8C8DB6D8 in 8C8DB688, calls 8C8DEB80; counts none
+   waiting for the end of a picture transfer, in the picture loader
+     T: 8C8DA08C-8C8DA092 in 8C8D9FEC, calls 8C8DD780; counts none
+     J: 8C8DA18C-8C8DA192 in 8C8DA0EC, calls 8C8DD880; counts none
+     U: 8C8DA1AC-8C8DA1B2 in 8C8DA10C, calls 8C8DD8A0; counts none
+     E: 8C8DB478-8C8DB47E in 8C8DB3D8, calls 8C8DEB80; counts none
+   waiting for the end of a picture transfer, in the picture loader, last part
+     T: 8C8DA0E2-8C8DA0E8 in 8C8D9FEC, calls 8C8DD780; counts none
+     J: 8C8DA1E2-8C8DA1E8 in 8C8DA0EC, calls 8C8DD880; counts none
+     U: 8C8DA202-8C8DA208 in 8C8DA10C, calls 8C8DD8A0; counts none
+     E: 8C8DB4CE-8C8DB4D4 in 8C8DB3D8, calls 8C8DEB80; counts none
+   waiting for room on the sound bus
+     T: 8C8BDC40-8C8BDC48 in 8C8BDC34, calls 8C8C18B8; counts none
+     J: 8C8BDD40-8C8BDD48 in 8C8BDD34, calls 8C8C19B8; counts none
+     U: 8C8BDD60-8C8BDD68 in 8C8BDD54, calls 8C8C19D8; counts none
+     E: 8C8BEF80-8C8BEF88 in 8C8BEF74, calls 8C8C2BF8; counts none
+   waiting for the sound bus itself
+     T: 8C8BD8D4-8C8BD8DC in 8C8BD8C8, calls 8C8C1718; counts none
+     J: 8C8BD9D4-8C8BD9DC in 8C8BD9C8, calls 8C8C1818; counts none
+     U: 8C8BD9F4-8C8BD9FC in 8C8BD9E8, calls 8C8C1838; counts none
+     E: 8C8BEC14-8C8BEC1C in 8C8BEC08, calls 8C8C2A58; counts none
+   room on the sound bus: J 8C8C19B8 reads A05F688C and tests 20
+   the sound bus itself: J 8C8C1818 reads A05F688C and tests 01
+   the copy to sound memory (J 8C8B607C) masks interrupts: yes
+2. A CPU error
+   T: the vector table set-up 8C8D2D68 fills it with 8C8E4A08 (load 8C8D2ECA), which jumps to AC000010, the system return
+   J: the vector table set-up 8C8D2E68 fills it with 8C8E4B08 (load 8C8D2FCA), which jumps to AC000010, the system return
+   U: the vector table set-up 8C8D2E88 fills it with 8C8E4B28 (load 8C8D2FEA), which jumps to AC000010, the system return
+   E: the vector table set-up 8C8D4154 fills it with 8C8E5E08 (load 8C8D42B6), which jumps to AC000010, the system return
+3. The controller goes on while the main program stands
+   T: set-up 8C8B5DB8: 0900 8C8B5CD0, 0A00 8C8B5D12, 0A00 8C8B5D26, 0A20 8C8B5D2E
+      0900 (each frame) 8C8B5CD0 starts the controller DMA at 8C8B5EBC; 0A00 (its end) 8C8B5D12 masks interrupts and goes to the server 8C8B6008
+   J: set-up 8C8B6308: 0900 8C8B6220, 0A00 8C8B6262, 0A00 8C8B6276, 0A20 8C8B627E
+      0900 (each frame) 8C8B6220 starts the controller DMA at 8C8B640C; 0A00 (its end) 8C8B6262 masks interrupts and goes to the server 8C8B6558
+   U: set-up 8C8B6328: 0900 8C8B6240, 0A00 8C8B6282, 0A00 8C8B6296, 0A20 8C8B629E
+      0900 (each frame) 8C8B6240 starts the controller DMA at 8C8B642C; 0A00 (its end) 8C8B6282 masks interrupts and goes to the server 8C8B6578
+   E: set-up 8C8B756C: 0900 8C8B7484, 0A00 8C8B74C6, 0A00 8C8B74DA, 0A20 8C8B74E2
+      0900 (each frame) 8C8B7484 starts the controller DMA at 8C8B7670; 0A00 (its end) 8C8B74C6 masks interrupts and goes to the server 8C8B77BC
+4. The memory pool, in bytes. Lease: 290,880, headers included
+   T: the program ends at 8C922B58; pool today 8C804EC0+8,368,448, with the rows 8C922B60+7,197,856
+      drawing lists 2EE00 and 177000 (165000 with the rows), four times: 6,912,384 and 6,617,472
+      left beside them: with no reader 285,472; with the reader, pool moved but no cut -5,408; with the reader and the rows 289,504
+   J: the program ends at 8C922C58; pool today 8C804EC0+8,368,448, with the rows 8C922C60+7,197,600
+      drawing lists 2EE00 and 177000 (165000 with the rows), four times: 6,912,384 and 6,617,472
+      left beside them: with no reader 285,216; with the reader, pool moved but no cut -5,664; with the reader and the rows 289,248
+   U: the program ends at 8C922C78; pool today 8C804EA0+8,368,480, with the rows 8C922C80+7,197,568
+      drawing lists 2EE00 and 177000 (165000 with the rows), four times: 6,912,384 and 6,617,472
+      left beside them: with no reader 285,184; with the reader, pool moved but no cut -5,696; with the reader and the rows 289,216
+   E: the program ends at 8C923F58; pool today 8C805580+8,366,720, with the rows 8C923F60+7,192,736
+      drawing lists 2EE00 and 177000 (165000 with the rows), four times: 6,912,384 and 6,617,472
+      left beside them: with no reader 280,352; with the reader, pool moved but no cut -10,528; with the reader and the rows 284,384
+   E asks for one more block, only at its first start (8C8B4152): 3,147,776 bytes
+5. The files on the way, by first sector (for LBA in the freeze rows), and their bytes
+   file          T       J       U       E       bytes
+   CAP_LOGO.BIN  496867  496440  518515  518513  5,660
+   CAPCOM.ADX    496870  496443  522671  522669  286,938
+   BT_WARN.PVR   -       543841  481384  479503  1,048,608
+   SYU_01.DAT    538828  538401  480485  478604  786,592
+   SYU_02.DAT    539213  538786  509015  509013  786,720
+   SYU_03.DAT    539598  539171  507475  507473  786,592
+   SYU_04.DAT    539983  539556  507860  507858  786,592
+   SYU_05.DAT    540368  539941  508245  508243  786,592
+   SYU_06.DAT    540753  540326  508630  508628  786,592
+   SYU_07.DAT    541138  540711  480870  478989  786,592
+   1ST_READ.BIN  544354  544354  544354  544352  9,513,816 or 9,514,072 or 9,514,104 or 9,518,936
+   CAPLOGO first 464128  463615  451173  449292  11 files, 676,648 bytes together
+   CAPLOGO last  464378  463865  451423  449542  

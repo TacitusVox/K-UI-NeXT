@@ -1,0 +1,217 @@
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -210,6 +210,10 @@
+ # the call rows' reader.
+ TOY_HEAP_DIRECT ?= 0
+ TOY_BURRRN ?= 0
++# docs/cdda-hidden-start-study.md: Marionette Handler (Japan) starts its
++# heap again before every mode: one heap routine row with five callers on a
++# DIRECT32 initializer. Stage and worker; bit 22 stays off, as in TOY_BURRRN.
++TOY_HEAP_CALLERS ?= 0
+ # docs/cdda-sound-memory-read-spec.md 4.5: the CD music reader delivers a
+ # game's disc read into sound memory (the low resident's three edits, the
+ # worker's sound map, the stage's bind); needs TOY_CDDA_SPARE=1 and
+@@ -1636,6 +1640,19 @@
+ else ifneq ($(TOY_BURRRN),0)
+ $(error TOY_BURRRN must be 0 or 1)
+ endif
++ifeq ($(TOY_HEAP_CALLERS),1)
++# docs/cdda-hidden-start-study.md 7.2: the DIRECT32 replay, and Marionette
++# Handler's row in place of Spec Ops' and Heisei's. K-UI sends no other
++# program with a DIRECT32 second start here, so bit 22 is not published.
++ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)
++$(error TOY_HEAP_CALLERS needs TOY_HEAP_ROUTINE=1 and TOY_HEAP_CALL=1, without TOY_HEAP_DIRECT, TOY_BURRRN or TOY_GD_SOUND_READ)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
++$(STAGE_OBJ): include/kui/native_heap_restart.h
++NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
++else ifneq ($(TOY_HEAP_CALLERS),0)
++$(error TOY_HEAP_CALLERS must be 0 or 1)
++endif
+ # Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
+ ifeq ($(TOY_AIRFORCE),1)
+ ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
+@@ -1858,6 +1875,9 @@
+ endif
+ ifeq ($(TOY_LONG_MAP),1)
+ 	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
++endif
++ifeq ($(TOY_HEAP_CALLERS),1)
++	@printf '%s\n' 'TOY_HEAP_CALLERS=1' >> $@.tmp
+ endif
+ ifeq ($(TOY_LAKE13),1)
+ 	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp
+--- a/include/kui/native_heap_restart.h
++++ b/include/kui/native_heap_restart.h
+@@ -24,6 +24,9 @@
+ #if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_HEAP_RESTART_ROUTINE
+ #error "KUI_NATIVE_HEAP_RESTART_DIRECT needs KUI_NATIVE_HEAP_RESTART_ROUTINE (docs/cdda-f1-later-round-2b-spec.md 3.4)"
+ #endif
++#if KUI_NATIVE_HEAP_RESTART_CALLERS && !KUI_NATIVE_HEAP_RESTART_DIRECT
++#error "KUI_NATIVE_HEAP_RESTART_CALLERS needs KUI_NATIVE_HEAP_RESTART_DIRECT (docs/cdda-hidden-start-study.md)"
++#endif
+ #if KUI_NATIVE_HEAP_RESTART_ROUTINE
+ /* docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): a second return address, which
+  * step 2 accepts as well as the first. For UT's rows it is the first again. */
+@@ -35,7 +38,13 @@
+  * DIRECT32 restart row). */
+ #define KUI_NATIVE_HEAP_RESTART_BYTES_CELL 40
+ #define KUI_NATIVE_HEAP_RESTART_PR3 44
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++/* docs/cdda-hidden-start-study.md: a fourth and a fifth return address (the
++ * first again for every other row). */
++#define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 56
++#else
+ #define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 48
++#endif
+ #else
+ #define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 40
+ #endif
+@@ -51,6 +60,9 @@
+ #endif
+ #if KUI_NATIVE_HEAP_RESTART_DIRECT
+     uint32_t bytes_cell,pr3;
++#endif
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++    uint32_t pr4,pr5;
+ #endif
+ };
+ _Static_assert(sizeof(struct kui_native_heap_restart_block)==KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES,
+@@ -76,10 +88,29 @@
+  * through its own word. That word is the slot; the stage points it at the
+  * handler. Keyed by size and SHA-256 as UT's rows. Spec Ops has one caller;
+  * its second is its first again. */
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++#define KUI_NATIVE_HEAP_ROUTINE_ROWS 1u
++#define KUI_NATIVE_HEAP_ROUTINE_CALLERS 5u
++#else
++#define KUI_NATIVE_HEAP_ROUTINE_ROWS 2u
++#define KUI_NATIVE_HEAP_ROUTINE_CALLERS 2u
++#endif
+ struct kui_native_heap_routine_row {
+-    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,routine,cell,load[2],pr[2];
+-};
+-static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[2]={
++    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,routine,cell,
++        load[KUI_NATIVE_HEAP_ROUTINE_CALLERS],pr[KUI_NATIVE_HEAP_ROUTINE_CALLERS];
++};
++static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[KUI_NATIVE_HEAP_ROUTINE_ROWS]={
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++    /* docs/cdda-hidden-start-study.md: Marionette Handler J (T2201M). The
++     * same 26 instructions on a DIRECT32 initializer, from five callers: the
++     * main loop, before every mode, and four mode functions. Two of them load
++     * the routine into R2. */
++    {1194948u,{0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
++               0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02},
++     UINT32_C(0x8c015d5c),UINT32_C(0x8c018d18),UINT32_C(0x8c018cb0),UINT32_C(0x8c11ab28),
++     {UINT32_C(0x8c0154d6),UINT32_C(0x8c02409c),UINT32_C(0x8c02b2d2),UINT32_C(0x8c050716),UINT32_C(0x8c053d88)},
++     {UINT32_C(0x8c0154dc),UINT32_C(0x8c0240a2),UINT32_C(0x8c02b2d8),UINT32_C(0x8c050720),UINT32_C(0x8c053d8e)}},
++#else
+     {1806532u,{0x13,0x8d,0xcd,0xe3,0x0b,0x20,0x38,0x80,0x12,0x60,0x73,0xf7,0xd5,0x52,0x5e,0x1b,
+                0x45,0x5c,0x14,0x3c,0x02,0x68,0xee,0x5c,0x63,0x4a,0x5a,0x9d,0x77,0x6d,0x71,0x49},
+      UINT32_C(0x8c010774),UINT32_C(0x8c014fd0),UINT32_C(0x8c014f4c),UINT32_C(0x8c1a4a54),
+@@ -88,6 +119,7 @@
+               0x90,0x4c,0x99,0x1b,0xdc,0x3c,0x13,0xab,0xcd,0x82,0x8f,0x32,0x1b,0xfa,0xe5,0x37},
+      UINT32_C(0x8c0249ec),UINT32_C(0x8c024ab4),UINT32_C(0x8c024a56),UINT32_C(0x8c0d1a80),
+      {UINT32_C(0x8c02270c),UINT32_C(0x8c02270c)},{UINT32_C(0x8c022712),UINT32_C(0x8c022712)}},
++#endif
+ };
+ /* The routine's 26 instructions, the same in both programs. A PC-relative
+  * load (Dnxx) is compared by opcode and register only. The first call's
+--- a/src/loader/native_heap_restart_stage.inc
++++ b/src/loader/native_heap_restart_stage.inc
+@@ -99,10 +99,19 @@
+     const uint32_t end=native_word(r->cell),base=(end|UINT32_C(0x80000000))&~31u;
+     if(base+32u!=native_call.entry_begin ||
+        ((end&UINT32_C(0xe0000000))|UINT32_C(0x0d000000))-base-32u!=native_call.entry_bytes) return false;
+-    for(unsigned i=0;i<2u;i++) {
++    for(unsigned i=0;i<KUI_NATIVE_HEAP_ROUTINE_CALLERS;i++) {
+         const uint16_t op=native_restart_half(r->load[i]);
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++        /* docs/cdda-hidden-start-study.md: each caller's own register, R2 or
++         * R3. */
++        const unsigned by=(op>>8)&15u;
++        if((by!=2u && by!=3u) || (op&0xf000u)!=0xd000u ||
++           native_word(native_restart_literal(r->load[i],op))!=r->routine ||
++           native_restart_half(r->pr[i]-4u)!=(0x400bu|by<<8)) return false;
++#else
+         if((op&0xff00u)!=0xd300u || native_word(native_restart_literal(r->load[i],op))!=r->routine ||
+            native_restart_half(r->pr[i]-4u)!=0x430bu) return false;
++#endif
+     }
+     return true;
+ }
+@@ -197,6 +206,9 @@
+     /* The third return: a direct row's; every other row takes pr. */
+     uint32_t pr3=0u;
+ #endif
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++    uint32_t pr4=0u,pr5=0u;
++#endif
+     if(row) {
+         /* In RAM, before any patch: native_restart_init_ok; the data word
+          * below the second slot holds 0CFDD000, whose low halfword is a load
+@@ -215,7 +227,7 @@
+     } else {
+ #if KUI_NATIVE_HEAP_RESTART_ROUTINE
+         const struct kui_native_heap_routine_row *r=NULL;
+-        for(unsigned i=0;i<2u;i++)
++        for(unsigned i=0;i<KUI_NATIVE_HEAP_ROUTINE_ROWS;i++)
+             if(native_driver.image_bytes==kui_native_heap_routine_rows[i].bytes &&
+                !memcmp(native_driver.image_sha256,kui_native_heap_routine_rows[i].sha256,32u))
+                 r=&kui_native_heap_routine_rows[i];
+@@ -265,6 +277,9 @@
+         /* 0x5A, so that the page tells the routine's proof from UT's. */
+         if(!native_routine_ok(r)) native_report(9u,0x5au);
+         slot=r->slot;pr=r->pr[0];pr2=r->pr[1];
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++        pr3=r->pr[2];pr4=r->pr[3];pr5=r->pr[4];
++#endif
+         }
+ #else
+         return;
+@@ -294,6 +309,9 @@
+     k->bytes_cell=native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?native_heap.bytes_cell:0u;
+     k->pr3=pr3?pr3:pr;
+ #endif
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++    k->pr4=pr4?pr4:pr;k->pr5=pr5?pr5:pr;
++#endif
+     native_restart_entry=d[2];native_restart_slot=slot;
+ }
+ /* After the release entry and the exits are patched: the handler's entry
+--- a/src/loader/native_heap_restart_worker.inc
++++ b/src/loader/native_heap_restart_worker.inc
+@@ -70,7 +70,14 @@
+          * on a stack the first call would admit; the worker armed, its
+          * hooks (the second slot's included) and its lease intact. */
+         const uint32_t pr=HEAP_RESTART_FRAME_WORD(c,4),sp=c+48u;
+-#if KUI_NATIVE_HEAP_RESTART_DIRECT
++#if KUI_NATIVE_HEAP_RESTART_CALLERS
++        /* docs/cdda-hidden-start-study.md: any of five returns; a stop still
++         * names the first. */
++        uint32_t got=(pr&1u)|physical(pr);
++        if(got==physical(k->pr2) || got==physical(k->pr3) || got==physical(k->pr4) ||
++           got==physical(k->pr5)) got=physical(k->pr);
++        heap_restart_same(c+16u,got,physical(k->pr),0x31u);
++#elif KUI_NATIVE_HEAP_RESTART_DIRECT
+         /* docs/cdda-f1-later-round-2b-spec.md 3.5: any of three returns; a
+          * stop still names the first. */
+         const uint32_t got=(pr&1u)|physical(pr);
+--- a/tests/native_heap_restart/harness.c
++++ b/tests/native_heap_restart/harness.c
+@@ -202,12 +202,12 @@
+ #if KUI_NATIVE_HEAP_RESTART_ROUTINE
+ /* docs/cdda-d1-spec-s-h1.md 3.2: the routine rows, for the H1 tests. */
+ unsigned harness_routine_rows(uint32_t out[][9],uint8_t sha[][32]) {
+-    for(unsigned i=0;i<2u;i++) {
++    for(unsigned i=0;i<KUI_NATIVE_HEAP_ROUTINE_ROWS;i++) {
+         const struct kui_native_heap_routine_row *r=&kui_native_heap_routine_rows[i];
+         const uint32_t w[9]={r->bytes,r->startup_slot,r->slot,r->routine,r->cell,r->load[0],r->load[1],r->pr[0],r->pr[1]};
+         memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+     }
+-    return 2u;
++    return KUI_NATIVE_HEAP_ROUTINE_ROWS;
+ }
+ unsigned harness_routine_ops(uint16_t out[26]) {memcpy(out,kui_native_heap_routine_ops,52);return 26u;}
+ #endif

@@ -1,0 +1,22 @@
+== us Speed Devils T17702N V1.004
+  a CD track is asked for at 2 places: 8c04646c 8c0c726e (the first is the race start's music routine at 8c046418)
+  settings with no save: music level 117 of 127, music switched off: 0
+== pal Speed Devils T17702D 50 V1.004
+  a CD track is asked for at 2 places: 8c0465cc 8c0c746e (the first is the race start's music routine at 8c046578)
+  settings with no save: music level 117 of 127, music switched off: 0
+== jp Speed Devils T17702M V1.005
+  a CD track is asked for at 2 places: 8c045e6c 8c0c718e (the first is the race start's music routine at 8c045e18)
+  settings with no save: music level 117 of 127, music switched off: 0
+== the CD level routine (66 instructions, compared without distances)
+  the same in the three programs: True
+  POD SpeedZone, US T-17713N                     the same, at 8c1550c8
+  Monaco Grand Prix, US 17701N                   the same, at 8c149ac8
+  Racing Simulation 2, PAL 17701D                the same, at 8c149ba8
+  Racing Simulation 2 On-line, PAL T-45006D50    the same, at 8c1ccfa8
+== the reader's serial route: the game's routine that fills the interrupt table, and its words that name a register of
+   the serial ports or of the DMA channels, beside the two Monaco discs on which the reader puts its entries back
+  the routine is at 8c0f9410 (us), 416 bytes; the register words are ffa00020, ffa00024, ffa00028, ffa0002c, ffa00040, ffe00000
+  Speed Devils, pal                              the same routine, at 8c0f9624; the same register words, each as often: True
+  Speed Devils, jp                               the same routine, at 8c0f9490; the same register words, each as often: True
+  Monaco Grand Prix, US 17701N                   the same routine, at 8c13cb94; the same register words, each as often: True
+  Racing Simulation 2, PAL 17701D                the same routine, at 8c13cc74; the same register words, each as often: True

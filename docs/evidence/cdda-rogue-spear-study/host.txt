@@ -1,0 +1,52 @@
+== the launch record with the trial row, exit rules 37ff: made, then replayed with K-UI's own layout and exit code
+RSGAME size 3215524 whole-file yes | layout yes rule 0 | SDK heap answer 0 | B2 placeholder row yes
+  arena 8C3D9500-8C420500 | call 8C212A9A literal 8C212BAC target 8C2F90A4 return 8C212A9E
+  driver family 1 submit 8C2F4278 | exits by the rule pass, family 20, count 4 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC33D660 rx AC331640 inputs from 0C331630 to 0C331630 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C2F9A28 outside the arena
+RSGAME replayed by the production code: yes
+== the launch record with the trial row, exit rules 7ff: made, then replayed with K-UI's own layout and exit code
+RSGAME size 3215524 whole-file yes | layout yes rule 0 | SDK heap answer 0 | B2 placeholder row yes
+  arena 8C3D9500-8C420500 | call 8C212A9A literal 8C212BAC target 8C2F90A4 return 8C212A9E
+  driver family 1 submit 8C2F4278 | exits by the rule pass, family 20, count 4 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC33D660 rx AC331640 inputs from 0C331630 to 0C331630 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C2F9A28 outside the arena
+RSGAME replayed by the production code: yes
+== the exit proof, step by step
+RSGAME
+  today's pass: no, refused at line 910
+  rule bit 1 (family 12): no, line 910
+  rule bit 2 (family 13): no, line 910
+  rule bit 4 (family 14): no, line 910
+  rule bit 8 (family 15): no, line 910
+  rule bit 10 (family 16): no, line 910
+  rule bit 20 (family 17): no, line 910
+  rule bit 40 (family 18): no, line 910
+  rule bit 80 (family 19): no, line 913
+  rule bit 100 (family 20): yes, line 0
+  rule bit 200 (family 21): no, line 910
+  rule bit 400 (family 22): no, line 910
+  rule bit 1000 (family 24): no, line 910
+  rule bit 2000 (family 25): no, line 910
+  data-word pass: no, line 910
+  restart routine prologue at 8C24A408
+  ordinary pair at 8C2F6F50
+  8C24A42C loads 8C008300 from 8C24A43C
+  8C2CFE9E loads 8C0000E0 from 8C2CFEC0
+  8C2CFEA6 loads 8C0000E0 from 8C2CFEC0
+  8C2F6F64 loads 8C008300 from 8C2F6F9C
+  8C2F6F70 loads 8C0000E0 from 8C2F6FA8
+  8C2F6F78 loads 8C0000E0 from 8C2F6FA8
+  8C2F6F88 loads 8C0000E0 from 8C2F6FA8
+== the layout proof, step by step
+RSGAME: driver answer 1 family 1 submit 8C2F4278 initializer 8C2F3D3C manager 8C3C8CF0 cell 8C3C9DEC lock 8C2F598C completion 8C2F2CBE
+  variable initializer yes, uniform initializer yes, gun flag yes 8C3C85A0, timers yes 8C3CC2C0 8C3CC2C8
+  variable pass: refused, line 397, upper wrapper 8C2F5DA8 over wrapper 8C2F2966
+    words holding 8C2F5DA8: 0; loads:
+  uniform pass: found, line 0, upper wrapper 8C2F5CD0 over wrapper 8C2F290C
+    words holding 8C2F5CD0: 1; loads: 8C212B00 into R0 (JSR at 8C212B02)
+  with every rule: found, rule 0
+== the exits
+extent 3215524 of 3215524, exits 1 family 20 count 4: 8C2F6F50 8C2F6F80 8C2CFE8E 8C24A408

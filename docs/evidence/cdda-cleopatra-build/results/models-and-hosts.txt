@@ -1,0 +1,20 @@
+PASS submit hook with three tails: 18 runs of the whole hook equal the drivers' own windows (pd 2.02, pd 1.09, pd 1.50 at six SR values); one DMA start each, at the game's SR
+authored image: PASS the lock gate's shapes: installed; 894 changes refused before any write; 72 wrapper bits not read
+program 156: PASS the lock gate's shapes: installed; 894 changes refused before any write; 72 wrapper bits not read
+PASS the linked lock gate (256 bytes): 48 runs equal the driver's own six instructions, dirty lock lines written back before the first use; 158 refusals of nine kinds; 89 removed instructions seen
+PASS the recipe: 97 of 283 lines get -DKUI_NATIVE_PD202=1 and nothing else changes; another value and a reader without TOY_PD107 are refused
+PASS trial_pd202 2109d2a0ef78: one row, one start-up row; it is this module, bits FFA407FF; the program matches
+selector: one pressing takes the pd 2.02 reader, by product, version and region
+admission: driver family 6 with exit family 26, on the route alone
+repeat key: its own with the route, today's without it
+the program: refused without the route; with it ready, pool 8C18C940 + 00E736C0, and replayed on the next launch
+14 other programs: refused with and without the route
+pd 2.02 route: 832 checks passed
+PASS the pd 2.02 reader's route in K-UI
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+s......
+----------------------------------------------------------------------
+Ran 6 tests in 0.061s
+
+OK (skipped=1)

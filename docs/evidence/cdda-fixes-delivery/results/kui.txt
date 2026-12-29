@@ -1,0 +1,28 @@
+K-UI e842d183f6c4, built from e842d183f6c4 in a clean worktree and an empty build folder:
+SCRATCH=<dir> bash docs/evidence/cdda-group-e-round-1/kui_build.sh WT e842d183f6c4 OUT NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+{
+  "format": 1,
+  "build": "e842d183f6c4",
+  "payload_bytes": 4112572,
+  "memory_bytes": 8131972,
+  "crc32": "346daa15"
+}
+
+963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6  runtime.kui
+963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6  boot.kui
+4112636 bytes runtime.kui
+4112636 bytes boot.kui
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+Running K-UI 3.0 RC1 SD runtime build e842d183f6c4
+
+Switches on K-UI's compile lines (how many source files got each):
+      2 -DKUI_NATIVE_HYDRO_US=1
+      1 -DKUI_NATIVE_LARGE_ROWS=1
+    274 -DKUI_NATIVE_PD202=1
+      9 -DKUI_NATIVE_PD202_DISCOVERY=1
+      4 -DKUI_NATIVE_POOL_BUFFERS=1
+      3 -DKUI_NATIVE_ROGUE_SPEAR=1
+      1 -DKUI_NATIVE_SHORT_START=1
+      4 -DKUI_NATIVE_SWAP_ROOT=1
+
+SHA-256 values of the direct and short starts found in the packaged K-UI: 10 of 10; RELEASE.BIN is in it.

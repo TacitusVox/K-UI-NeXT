@@ -1,0 +1,14 @@
+standard: stage live end 8CED7E48, limit 8CFE0000, spare 1081784; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+pd 2.02: stage live end 8CED8228, limit 8CFE0000, spare 1080792; worker span 11000, stack 1984, free below it 1664; auxiliary stack 1792
+  stage functions 653, largest frame 2472 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+stage.bin: 367152 -> 368136 (+984)
+native-worker.bin: 54528 -> 54720 (+192)
+native-ra-aux.bin: 30720 -> 30720 (+0)
+retail-toy-test-105.kui: 375408 -> 376392 (+984)
+stage frames that differ, or are in one build only (file, function, standard, pd 2.02):
+  src/core/vmu_native_resolution_cache.c schema [20] [24]
+  src/loader/vmu_native_passive_stage.inc native_passive_run [2468] [2472]
+  src/loader/vmu_native_sdk_coherence_stage.inc native_sdk_coherence_slot [168] [180]

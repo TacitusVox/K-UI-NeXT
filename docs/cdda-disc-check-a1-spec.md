@@ -106,7 +106,7 @@ changed since); [record]; [console]; [count] a host count; [estimate];
 | Who | Today (`40a75f064390`) | With A1 |
 |---|---|---|
 | A game that calls its disc check (function 2) through its SDK routine | The routine's first bytes jump to the return hook: the 0x100 page | The routine runs: it purges the operand cache, then jumps through `8C0000E0` with R4 = 2. The resident answers 0, "unchanged". The game goes on |
-| An early-pair game (families 7, 8, 10, 11, 14) that leaves through its function 1 head | The head jumps through the second entry's veneer to the return hook: the 0x100 page | The head jumps through `8C0000E0` with R4 = 1. The resident stops it: its "RET" page for about 15 s, then a restart |
+| An early-pair game (families 7, 8, 10, 11, 14) that leaves through its function 1 head | The head jumps through the second entry's veneer to the return hook: the 0x100 page | The head jumps through `8C0000E0` with R4 = 1. The resident stops it: its "RET" page for about 15 s, then a restart<br>*Corrected 25 December 2026:* this does not hold on the CD music reader. There a game that quits by itself restarts at once, with no page ([study](cdda-sound-memory-games-study.md)). |
 | Any other family's first entry (function 1, and R4 = 3 in the ordinary pair) | Hooked: the 0x100 page | Unchanged |
 | Third and fourth entries (loaders, firmware checks, fatal and restart routines) | Hooked | Unchanged |
 | Initializer, release, submit, completion, restart slots | Hooked | Unchanged |

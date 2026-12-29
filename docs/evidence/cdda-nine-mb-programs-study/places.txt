@@ -1,0 +1,30 @@
+kind  T         J         U         E         place
+W     8C806AB0  8C806AB0  8C806A90  8C807170  the wait for a free, ready drive
+W     8C8A1408  8C8A15C8  8C8A14E8  8C8A1E08  the wait for free picture memory
+W     8C8D9FEC  8C8DA0EC  8C8DA10C  8C8DB3D8  the picture loader: its transfer to picture memory
+W     8C8DA29C  8C8DA39C  8C8DA3BC  8C8DB688  the picture transfer and the wait for its end
+W     8C8DD780  8C8DD880  8C8DD8A0  8C8DEB80  the test for the end of a picture transfer
+W     8C8C18B8  8C8C19B8  8C8C19D8  8C8C2BF8  the wait for room on the sound bus (interrupts are off here)
+W     8C8C1718  8C8C1818  8C8C1838  8C8C2A58  the wait for the sound bus itself (interrupts are off here)
+L     8C8C521E  8C8C531E  8C8C533E  8C8C655E  the game's file read: up to 20,000 tries, then an error
+L     8C8C4FFC  8C8C50FC  8C8C511C  8C8C633C  the game's file read: the wait for the data, 20 seconds without growth
+L     8C8C56D2  8C8C57D2  8C8C57F2  8C8C6A12  the stop of a disc read
+L     8C8C8C42  8C8C8D42  8C8C8D62  8C8C9F82  the end of a frame
+P     8C806BC0  8C806BC0  8C806BA0  8C807280  the main program's own loop
+P     8C866C20  8C866C00  8C866BE0  8C867500  the start-up screens (card check, health screen)
+P     8C8662A0  8C866280  8C866260  8C866B80  the work done every frame
+P     8C8AD2A6* 8C8AD5C6  8C8AD4E6  8C8ADCA6  the memory card check
+P     -         8C8A2280  8C8A21A0* -         the health screen and its load
+P     8C861940  8C861A20  8C861A00  8C8620C0  the Capcom logo
+P     8C861D72  8C861D76  8C861D56  8C862416  the sub-screen after the logo
+P     8C85F840  8C85F8E0  8C85F8C0  8C85FF80  the 5.5 MB load after the logo
+P     8C85CE80  8C85CF20  8C85CF00  8C85D5C0  the load of a sound bank
+P     8C8B35C0  8C8B36C0  8C8B36E0  8C8B3EA0  the load of one file to memory
+P     8C8B350E  8C8B360E  8C8B362E  8C8B3DEE  the load of pictures from memory
+P     8C8B6008  8C8B6558  8C8B6578  8C8B77BC  the controller server
+P     8C8C3CD2  8C8C3DD2  8C8C3DF2  8C8C5012  the disc library's server
+P     8C8C3FBC  8C8C40BC  8C8C40DC  8C8C52FC  the disc library's work every frame
+P     8C8C7C78  8C8C7D78  8C8C7D98  8C8C8FB8  the logo tune's work every frame
+W: no time limit. L: a limit. P: a place on the way. -: no such function in that program.
+*: the function is in the program, but nothing in it leads to it: no branch and no pointer.
+The logo program CAP_LOGO.BIN is at 8C020000-8C02161C in all four.

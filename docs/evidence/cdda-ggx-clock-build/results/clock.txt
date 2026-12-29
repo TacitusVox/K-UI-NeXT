@@ -1,0 +1,6 @@
+the game's own timer routine: the count goes back in every frame:
+  family=0 version=00000000 hash=0000 channels=0,0 ring=00000 starts=00000,00000 frames=0 phase=3 why=0 detail=0 keys=0 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=0 register_stores=0 worst=0 least_lead=0 level=0000->0000 underruns_after_quarter=0 underruns=0 restarts=0
+with the two values: the count runs on:
+  family=8 version=2f324d41 hash=2f5a channels=62,63 ring=1dc400 starts=1dc420,1de200 frames=15296 phase=2 why=0 detail=0 keys=2 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=1328960 register_stores=82 worst=1 least_lead=3019 level=0f1f->071f underruns_after_quarter=0 underruns=1 restarts=1
+samples stored: 0 against 1328960
+as expected: it starves on the game's clock and plays with the two values

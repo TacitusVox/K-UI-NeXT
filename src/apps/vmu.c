@@ -12,6 +12,7 @@
 #include "kui/clock.h"
 #include "kui/hash.h"
 #include "kui/media.h"
+#include "kui/numbered_folder.h"
 #include "kui/vmu_collection.h"
 #include "kui/vmu_library.h"
 #include "kui/vmu_image_subset.h"
@@ -445,8 +446,11 @@ static bool verify_card_files(struct session *s,const char *path,const char *sid
 }
 static bool new_folder_for(struct session *s,char folder[KUI_DEST_JOB_CAP],char letter,char unit) {
     if(!kui_destination_mkdirs(BACKUP_ROOT,s->log)) return fail(s,"Cannot create VMU backup directory");
-    for(unsigned i=1;i<=9999;i++) {
+    uint8_t used[KUI_NUMBERED_FOLDER_BYTES];const char prefix[4]={letter,unit,'-',0};
+    kui_numbered_folder_mark("0:" BACKUP_ROOT,prefix,used,s->cancel);
+    for(unsigned i=1;i<=KUI_NUMBERED_FOLDER_MAX;i++) {
         if(cancelled(s)) return false;
+        if(kui_numbered_folder_used(used,i)) continue;
         snprintf(folder,KUI_DEST_JOB_CAP,"0:%s/%c%c-%04u",BACKUP_ROOT,letter,unit,i);
         FRESULT r=f_mkdir(folder);
         if(r==FR_OK) return true;

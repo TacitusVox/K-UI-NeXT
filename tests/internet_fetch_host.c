@@ -24,6 +24,8 @@ static bool connect_fixture(void *ctx,unsigned slot,uint16_t local,const uint8_t
     pending_init=fixture_port!=0; /* W5500 may briefly report INIT during ARP. */
     return original_connect(ctx,slot,local,ip,fixture_port ? fixture_port : port);
 }
+static bool (*original_close)(void *,unsigned);
+static bool close_fails(void *ctx,unsigned slot) {(void)original_close(ctx,slot);return false;}
 static uint64_t clock_jump;
 static uint64_t millis(void) {
     struct timespec t;
@@ -40,7 +42,8 @@ static void nap(unsigned ms) {
 static bool dns(struct kui_internet *s,const char *host,uint8_t ip[4],const uint8_t avoid[4]) {
     (void)s;
     if(fixture_port) {
-        if(strcmp(host,"media.example.invalid") && strcmp(host,"other.example.invalid")) return false;
+        if(strcmp(host,"media.example.invalid") && strcmp(host,"other.example.invalid") &&
+           strcmp(host,"unlisted.example.invalid")) return false;
         if(getenv("KUI_TEST_DNS_DOWN")) return false;
         const char *delay=getenv("KUI_TEST_HOP_MS");
         if(delay) clock_jump+=strtoul(delay,NULL,10);
@@ -60,7 +63,7 @@ static bool dns(struct kui_internet *s,const char *host,uint8_t ip[4],const uint
 }
 static bool online(struct kui_internet *s) {(void)s; return !link_down;}
 static bool stopped(void) {return cancelled;}
-static unsigned after,done,prefix;
+static unsigned after,done,prefix,full;
 static unsigned jump_at,jump_ms,jumps=1;
 static void page_progress(void *ctx,uint32_t received,uint32_t total) {
     (void)ctx;(void)total;
@@ -74,6 +77,7 @@ static void page_status(void *ctx,enum kui_http_page_phase phase,unsigned second
 }
 static bool complete(void *ctx) {(void)ctx;return done>=prefix;}
 static bool save(void *f,const void *data,size_t size) {
+    if(full && done+size>full) return false; /* The card has no room for this write. */
     done+=(unsigned)size;
     /* The fixture sends a separate TLS record for each delayed fragment. */
     if(jump_at && done>=jump_at && jumps) {clock_jump+=jump_ms;--jumps;}
@@ -95,6 +99,8 @@ int main(int argc,char **argv) {
         if(getenv("KUI_TEST_GAPS")) jumps=(unsigned)strtoul(getenv("KUI_TEST_GAPS"),NULL,10);
     }
     original_connect=s.net.connect;s.net.connect=connect_fixture;
+    if(getenv("KUI_TEST_CLOSE_FAILS")) {original_close=s.net.close;s.net.close=close_fails;}
+    if(getenv("KUI_TEST_CARD_FULL")) full=(unsigned)strtoul(getenv("KUI_TEST_CARD_FULL"),NULL,10);
     original_state=s.net.state;s.net.state=fixture_state;
     FILE *f=fopen(argv[2],"wb");if(!f) return 2;
     uint32_t limit=argc>3 ? (uint32_t)strtoul(argv[3],NULL,10) : UINT32_C(33554432);

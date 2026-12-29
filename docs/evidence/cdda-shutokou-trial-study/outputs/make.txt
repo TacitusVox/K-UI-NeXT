@@ -1,0 +1,12 @@
+switch off, everyday recipe: the same 283 commands as the tree's
+switch off, with TOY_HEAP_DIRECT=1: the same 283 commands as the tree's
+switch on: 46 compile lines change: 41 of the stage's C files and the stage's assembly (stage_asm.s.original stage_asm.o preclear_tail_asm.o native_worker_call.o leftover_clear_asm.o); words added:
+      1 > '%s\n'
+      1 > 'TOY_TWIN_START=1'
+     46 > -DKUI_NATIVE_HEAP_RESTART_TWIN=1
+      1 > >>
+      1 > printf
+alone:
+Makefile.vmu-native-toy-suite:1671: *** TOY_TWIN_START replays a DIRECT32 initializer: it needs TOY_HEAP_DIRECT=1.  Stop.
+with 2:
+Makefile.vmu-native-toy-suite:1676: *** TOY_TWIN_START must be 0 or 1.  Stop.

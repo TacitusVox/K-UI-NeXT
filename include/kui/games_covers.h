@@ -44,13 +44,17 @@ struct kui_games_cover_result {
     enum kui_cover_size size;
     bool cover, stopped;
 };
-/* A selected game's artwork only. Missing records/artwork are successful
- * negative results. I/O/cancel failures are not cached. The result echoes the
+/* A selected game's artwork only. Missing or damaged artwork is a successful
+ * negative result. I/O/cancel failures are not cached. The result echoes the
  * entry identity/size for publication checks; handles close before return.
  * A bounded RAM cache keeps positive and negative results per identity/size. */
 bool kui_games_selected_cover(const struct kui_games_entry *entry, enum kui_cover_size size,
     uint16_t pixels[KUI_COVER_PIXELS], struct kui_games_cover_result *out,
     kui_log_fn log, kui_cancel_fn cancel);
+/* RAM only. True when the cache holds this game's result at this size (a
+ * cover or the knowledge that it has none); that also counts as a use, so it
+ * is among the last to be dropped. Worker only, like the cache itself. */
+bool kui_games_cover_cached(const struct kui_games_entry *entry, enum kui_cover_size size);
 /* Titles of a page's rows from their box-art record headers alone (no
  * pixels), for rows with no cached title or artwork; a later listing of
  * those rows shows them without I/O. True if it read any. Worker only. */
@@ -75,7 +79,8 @@ bool kui_games_inspect_cover_codec(const char *path,enum kui_zso_codec codec,str
     uint16_t pixels[KUI_COVER_PIXELS],kui_log_fn log,kui_cancel_fn cancel);
 
 struct kui_games_scan_counts {
-    unsigned games, disc, user, none, unchanged, failed, duplicates;
+    unsigned games, disc, user, downloaded, none, unchanged, failed, duplicates;
+    unsigned memory; /* Of failed: too little memory, not a card problem. */
 };
 /* Box art for every game below /Games. A record whose GDI and optional owner
  * image are unchanged is kept; others are rebuilt from KUI/covers/<name>.png,

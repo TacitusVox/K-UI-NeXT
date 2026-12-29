@@ -223,8 +223,18 @@ static bool toy_cdda_seek(kui_retail_async_region_type *r,struct kui_toy_cdda_ma
         const uint8_t *data=ops->take(block,&result);
         if(!data && result==KUI_SCI_STREAM_PENDING) {
             stream->token_bounded=1u;
+#if KUI_TOY_CDDA_AT_ONCE
+            /* Slice behind slice for as long as the card may take: a wait
+             * that comes to nothing by then stands, as one slice's does,
+             * for the next heartbeat. */
+            do {
+                stream->token_budget=KUI_SCI_STREAM_TOKEN_SLICE;
+                result=ops->fetch(block,AHEAD_TOKEN_LIMIT,true);
+            } while(result==KUI_SCI_STREAM_PENDING && tick-toy_wire_phase()<KUI_TOY_CDDA_AT_ONCE_WAIT);
+#else
             stream->token_budget=KUI_SCI_STREAM_TOKEN_SLICE;
             result=ops->fetch(block,AHEAD_TOKEN_LIMIT,true);
+#endif
             if(result==KUI_SCI_STREAM_OK)data=ops->take(block,&result);
         }
         stream->token_bounded=bounded;

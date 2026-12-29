@@ -1827,6 +1827,9 @@ static int ce_record(uint32_t source, uint32_t r4, uint32_t r5, uint32_t r6, uin
 #if KUI_VC2_CE_VMU && !KUI_VC2_VMU_WATCH
 #include "vc2_ce_vmu_gate.inc"
 #endif
+#if KUI_NATIVE_TRAP_PAGE
+#include "native_trap_page.inc"
+#endif
 int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
                                     uint32_t r6, uint32_t r7) {
     /* Entry contract as below. The reader delivers what has arrived before
@@ -1841,6 +1844,9 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
 #endif
     if(source>3) return -1;
     if(source!=1 && r6==UINT32_MAX) return 0;
+#if KUI_NATIVE_TRAP_PAGE
+    native_trap_call(r4,r5,r7);
+#endif
 #if KUI_NATIVE_LOADER_TIMELINE && !KUI_NATIVE_STANDALONE_READER
     kui_retail_async_trace(0u,r7);
 #endif

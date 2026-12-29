@@ -1,0 +1,2 @@
+714: kind 1, 3686400 bits a second, 640 x 480, 3 frames: 3410208 bytes (3330 KiB), 35% of the 9459 KiB beside the reader
+1108: kind 1, 3686400 bits a second, 640 x 480, 3 frames: 3410208 bytes (3330 KiB), 41% of the 8199 KiB beside the reader

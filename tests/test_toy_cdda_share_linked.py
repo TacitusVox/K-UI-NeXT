@@ -130,6 +130,13 @@ def reading(elf):
 
     block = symbols.get(BLOCK)
     literals, branches, code = {}, {}, {}
+    # A word with an address relocation is a literal, never code: objdump
+    # shows 0xAC10D5DC as a load through D5DC.
+    data_words = set()
+    for line in run('sh-elf-readelf', '-W', '-r', elf).splitlines():
+        p = line.split()
+        if len(p) > 3 and p[2] == 'R_SH_DIR32':
+            data_words.update((int(p[0], 16), int(p[0], 16) + 2))
     current = None
     for line in run('sh-elf-objdump', '-d', '--no-show-raw-insn', elf).splitlines():
         m = re.match(r'^([0-9a-f]{8}) <([^>]+)>:$', line)
@@ -137,7 +144,7 @@ def reading(elf):
             current = m.group(2) if m.group(2) in functions else None
             continue
         m = INSN.match(line)
-        if not m or current is None:
+        if not m or current is None or int(m.group(1), 16) in data_words:
             continue
         address, op, args = int(m.group(1), 16), m.group(2), m.group(3)
         code.setdefault(current, []).append((address, op, args.split('!')[0].strip()))

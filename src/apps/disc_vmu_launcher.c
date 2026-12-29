@@ -11,6 +11,7 @@
 #include "kui/native_scan_index.h"
 #include "platform.h"
 #include "storage_session.h"
+#include "kui/game_vmu_tested.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -246,6 +247,12 @@ bool kui_disc_launcher_prepare_vmu(const struct kui_vmu_game_selection *selectio
     unsigned slot=KUI_GAME_VMU_SLOT_A2;
     if(!preference(&enabled,&slot,log,cancel))
         return failure(out,"Virtual VMU preference unavailable; see Diagnostics.",cancel,progress);
+    /* The review before this launch named the disc. A game the virtual VMU is
+     * not tested with boots as with the preference Off. */
+    if(enabled && selection && selection->product[0] &&
+       memchr(selection->product,0,sizeof(selection->product)) && !kui_game_vmu_tested(selection->product)) {
+        enabled=false;log("Physical disc virtual VMU: not tested with this game; the real VMU is used");
+    }
     if(!enabled) return kui_disc_launcher_prepare_module(KUI_DISC_LAUNCH_PACKAGE,NULL,
         NULL,&region,image,out,log,cancel,progress);
     const char *package=slot==KUI_GAME_VMU_SLOT_A1?

@@ -42,7 +42,12 @@ static uint64_t now;
 static int lock, held;
 static bool drop, missing, fail_alloc, pause_ui, with_audio;
 static atomic_bool games_hover_audio_cancel;
-static int16_t pcm[6400];
+static int16_t pcm[32000];
+static unsigned clip_frames=4,load_ms,played_offset,fail_read_at=UINT32_MAX;
+static uint64_t loaded_at,played_at,read_at[20];
+static bool muted,load_null,load_cancels,taken_late;
+static char order[64];
+static void step(char c) {size_t n=strlen(order);if(n+1u<sizeof(order))order[n]=c;}
 static bool audio_loaded, playing;
 static unsigned audio_loads, audio_starts, audio_stops;
 static kui_cancel_fn audio_cancel;
@@ -63,14 +68,26 @@ static void frame_free(void *p) {
     if(p==pcm) {assert(audio_loaded && !playing);audio_loaded=false;}
     else if(p) {assert(live);--live;free(p);}
 }
-bool kui_music_preview_enabled(void) {assert(!held);return true;}
+static bool update(const struct kui_shell_games_art_key *);
+bool kui_music_preview_enabled(void) {assert(!held);return !muted;}
 int16_t *kui_preview_load_audio(FIL *file,unsigned count,unsigned rate,bool (*cancel)(void)) {
-    assert(!held && file && count==4 && rate==16000 && !cancel() && !audio_loaded);
-    ++audio_loads;audio_loaded=true;return pcm;
+    assert(!held && file && count==clip_frames && rate==16000 && !cancel() && !audio_loaded);
+    ++audio_loads;step('S');
+    /* The display goes on during this long read. */
+    for(unsigned ms=0;ms<load_ms;ms+=10u) {
+        now+=10u;
+        if(!pause_ui && !taken_late && update(&key) && games_hover_visible) ++frames;
+    }
+    if(load_cancels) {update(NULL);assert(cancel());return NULL;}
+    loaded_at=now;
+    if(load_null)return NULL;
+    audio_loaded=true;return pcm;
 }
 bool kui_music_preview_play(const int16_t *data,size_t count,unsigned rate,kui_cancel_fn cancel) {
     assert(!held && !playing && audio_loaded && rate==16000 && games_hover_visible && !cancel());
-    assert(data>=pcm && data<pcm+1600 && data+count==pcm+6400);
+    assert(data>=pcm && data<pcm+clip_frames*1600u && data+count==pcm+clip_frames*1600u);
+    if(!taken_late)assert(data<pcm+1600);
+    played_offset=(unsigned)(data-pcm);played_at=now;step('P');
     ++audio_starts;playing=true;audio_cancel=cancel;return true;
 }
 void kui_music_preview_stop(void) {
@@ -86,6 +103,8 @@ static bool update(const struct kui_shell_games_art_key *target) {
 static void thd_sleep(unsigned ms) {
     assert(!held && ms<=10u);
     now+=ms;
+    /* A display that takes the first picture 300 ms after the sound is in. */
+    if(taken_late && (!loaded_at || now<loaded_at+300u)) return;
     if(!pause_ui && update(&key) && games_hover_visible) ++frames;
 }
 #define KUI_STORAGE_AUTO 0
@@ -97,12 +116,14 @@ bool kui_hover_clip_open(struct kui_hover_clip *c,const struct kui_games_entry *
     assert(!held && !c->open && !strcmp(e->path,key.path) && l==kui_log && !cancel());
     ++opens;
     if(missing)return false;
-    c->open=true;c->frames=4;c->audio_rate=with_audio?16000:0;
+    c->open=true;c->frames=clip_frames;c->audio_rate=with_audio?16000:0;
     return true;
 }
 bool kui_hover_clip_read(struct kui_hover_clip *c,unsigned frame,uint16_t *p,kui_cancel_fn cancel) {
     assert(!held && c->open && p && p!=games_hover_visible && frame<c->frames && !cancel());
     ++reads;
+    if(frame==fail_read_at) return false;
+    step((char)('0'+frame%10u));if(frame<20u)read_at[frame]=now;
     *p=(uint16_t)frame;
     if(drop && frame==1) {
         busy=true; /* The host controller accepts a launch during an SD read. */
@@ -133,6 +154,60 @@ static void arm(void) {
     now++;
     assert(!update(&key));
 }
+/* One playback of a new dwell, with the counters from zero. */
+static void play(void) {
+    update(NULL);arm();
+    memset(order,0,sizeof(order));memset(read_at,0,sizeof(read_at));
+    reads=opens=closes=frames=audio_loads=audio_starts=audio_stops=played_offset=0;
+    loaded_at=played_at=0;
+    assert(games_hover_idle_work() && opens==1 && closes==1 && !audio_loaded && !playing);
+    assert(audio_starts==audio_stops);
+}
+static void done(void) {(void)update(&key);assert(!live && !games_hover_visible && !games_hover_ready);}
+static void sound_checks(void) {
+    /* The first picture is read and handed over before the sound is read, and
+     * a slow sound read neither skips a picture nor cuts the sound: picture
+     * and sound start together when it is in memory. */
+    clip_frames=8;load_ms=500;
+    play();
+    assert(!strcmp(order,"0SP1234567") && reads==8 && frames==8);
+    assert(audio_loads==1 && audio_starts==1 && played_at==loaded_at && !played_offset);
+    for(unsigned f=1;f<8u;f++) assert(read_at[f]>=loaded_at+100u*f && read_at[f]<loaded_at+100u*f+10u);
+    done();
+    /* The first picture reaches the display 300 ms after the sound is in:
+     * the sound starts on that pass, where the clip's clock then stands. */
+    taken_late=true;play();
+    assert(order[0]=='0' && order[1]=='S' && order[2]=='P' && audio_starts==1);
+    assert(played_at>=loaded_at+300u && played_at<=loaded_at+320u);
+    assert(played_offset==(played_at-loaded_at)*16u && strchr(order,'7'));
+    taken_late=false;done();
+    /* The selection moves on during the sound read. */
+    load_cancels=true;play();
+    assert(!strcmp(order,"0S") && !audio_starts && !games_hover_finished && !live);
+    load_cancels=false;done();
+    /* A silent track, or one that cannot be read: every picture still plays. */
+    load_null=true;play();
+    assert(!strcmp(order,"0S1234567") && frames==8 && audio_loads==1 && !audio_starts);
+    load_null=false;done();
+    /* No first picture, no sound read. */
+    fail_read_at=0;play();
+    assert(!order[0] && reads==1 && !audio_loads && !audio_starts);
+    fail_read_at=UINT32_MAX;done();
+    /* Muted, or without sound: no sound read, the same pictures and times. */
+    for(unsigned kind=0;kind<2u;kind++) {
+        muted=!kind;with_audio=!kind;play();
+        assert(!strcmp(order,"01234567") && frames==8 && !audio_loads && !audio_starts);
+        for(unsigned f=1;f<8u;f++) assert(read_at[f]>=read_at[0]+100u*f && read_at[f]<read_at[0]+100u*f+10u);
+        done();
+    }
+    /* One picture: five seconds without sound, once through with it. */
+    clip_frames=1;play();
+    assert(!strcmp(order,"0") && now-read_at[0]>=5000u && now-read_at[0]<=5020u);done();
+    muted=false;with_audio=true;play();
+    assert(!strcmp(order,"0SP") && audio_starts==1 && now-loaded_at>=100u && now-loaded_at<=110u);done();
+    clip_frames=4;load_ms=0;
+    puts("PASS Games hover sound: first picture before the sound read, one clock for both, cancelled, silent and muted clips");
+}
 int main(void) {
     strcpy(key.path,"/Games/One/disc.gdi");strcpy(key.root,"/Games");
     strcpy(shell.games_listing.entries[0].path,key.path);
@@ -157,6 +232,7 @@ int main(void) {
     assert(audio_loads==1 && audio_starts==1 && audio_stops==1 && !audio_loaded);
     busy=false;drop=false;arm();fail_alloc=true;
     assert(games_hover_idle_work() && !update(&key) && !live && closes==3);
+    assert(audio_loads==1); /* No first frame, so the sound is not read either. */
     fail_alloc=false;update(NULL);arm();
 
     /* A slow renderer retains exactly one unpublished frame, then expires. */
@@ -164,10 +240,11 @@ int main(void) {
     unsigned before=reads;
     assert(games_hover_idle_work() && reads==before+1 && live==1);
     assert(!update(&key) && !live && !games_hover_idle_work());
-    assert(audio_loads==3 && audio_starts==1 && audio_stops==1 && !audio_loaded);
+    assert(audio_loads==2 && audio_starts==1 && audio_stops==1 && !audio_loaded);
     pause_ui=false;update(NULL);arm();assert(games_hover_idle_work());
     assert(audio_starts==2 && audio_stops==2 && !audio_loaded);
     assert(update(&key) && !live);
+    sound_checks();
     puts("PASS Games hover playback, three-second no-I/O dwell, once per title, two frames, cancellation, cache miss, allocation failure and backpressure");
 }
 """

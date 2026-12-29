@@ -1,0 +1,16 @@
+driver family 6, heap 1, exits 26 (2), pool 8C18C940 + 00E736C0, call 8C03B4DA, return 8C03B4DE, data-word proof 1, layout rule 0
+68ae3a0481f9b72148f6fc71bb91537e4e5905707f0750980754b9de9f18a87e  -
+without the route's flag: no record
+7 reads of the game go through the file
+record 68ae3a0481f9b72148f6fc71bb91537e4e5905707f0750980754b9de9f18a87e, stage end 8ced8228
+== at the initializer's entry (8c01459c)
+  model: step 1806563 R4 8c18c940 R5 00e736c0 PR 8c03b4de SP 8c00efd0; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  stage_check: {"source":558756,"zero_tail":false,"executable":558756,"stage_replay":true,"owner_stack":true,"reserve_stack":false,"stack_rule":true,"entry_phases":true,"release_head":true,"placed":true,"tail_call":false,"driver_family":6,"heap_family":1,"heap_layout":1,"exit_family":26,"call":["8c03b4ce","8c03b4da","8c03b4de"],"r4_r5":["8c18c940","00e736c0"],"pool":"8c18c940","coherence":true,"coherence_skipped_by_family":false,"unmapped_reads":0,"budget":0}
+  route admission: {"zero_tail":false,"result":1,"structural":1,"extent":558756,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c01f7a8","eri_slot":"8c00f65c","previous":"8c02c838","live_image_equals_file":false}
+== at the call's return (8c03b4de) and after the stage's three calls
+  call: {"call":1,"r0":"8c1d3980","call_steps":53}
+  call: {"call":2,"r0":"8c18c960","call_steps":48}
+  call: {"call":3,"r0":"600000f0","call_steps":58}
+  the lease: {"zero_tail":false,"executable":558756,"owner_stack_today":true,"reserve_stack":false,"family":1,"allocate":"8c01467e","release":"8c01474c","pool":"8c18c940","pool_bytes":"00e736c0","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00e2c680","placeholder":"8c1d3980","bottom_placeholder":true,"payload":"8c18c960","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c18c940","lease_end":"8c1d3960"}
+  the live windows, ret: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 1d0 2
+  the live windows, ret.3: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 1d0 2

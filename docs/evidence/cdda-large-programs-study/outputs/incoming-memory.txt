@@ -1,0 +1,16 @@
+581-T40701D-50-INCOMING: pool 8CAFB120-8D000000, 5263072 bytes
+  reader 0x0: left at the bank: ENGLISH 558656, FRENCH 476736, SPANISH 454208, GERMAN 278080, ITALIAN 278080
+    after start-up 1367968 bytes free in one piece; with the two text buffers kept 1214304
+  reader 0x37000: left at the bank: ENGLISH 333376, FRENCH 251456, SPANISH 228928, GERMAN 52800, ITALIAN 52800
+    after start-up 1142688 bytes free in one piece; with the two text buffers kept 989024
+  reader 0x47000: left at the bank: ENGLISH 267840, FRENCH 185920, SPANISH 163392, GERMAN REFUSED (12736 short), ITALIAN REFUSED (12736 short)
+    after start-up 1077152 bytes free in one piece; with the two text buffers kept 923488
+  banks: ENGLISH 846080, FRENCH 928128, SPANISH 952064, GERMAN 1126592, ITALIAN 1128064
+582-T12503N-INCOMING: pool 8CAFC640-8D000000, 5257664 bytes
+  reader 0x0: left at the bank: ENGLISH 553248, FRENCH 471328, SPANISH 448800, GERMAN 272672, ITALIAN 272672
+    after start-up 1362560 bytes free in one piece; with the two text buffers kept 1208896
+  reader 0x37000: left at the bank: ENGLISH 327968, FRENCH 246048, SPANISH 223520, GERMAN 47392, ITALIAN 47392
+    after start-up 1137280 bytes free in one piece; with the two text buffers kept 983616
+  reader 0x47000: left at the bank: ENGLISH 262432, FRENCH 180512, SPANISH 157984, GERMAN REFUSED (18144 short), ITALIAN REFUSED (18144 short)
+    after start-up 1071744 bytes free in one piece; with the two text buffers kept 918080
+  banks: ENGLISH 846080, FRENCH 928128, SPANISH 952064, GERMAN 1126592, ITALIAN 1128064

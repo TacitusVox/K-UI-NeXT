@@ -1,0 +1,90 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Fire-Pro-Music-26DEC2026-1457-CST-a4a604100142.zip",
+  "prepared": "2026-12-26 14:57 CST (America/Chicago)",
+  "round": "Fire Pro Wrestling D (Japan): two sound channels for the CD music (docs/cdda-fire-pro-wrestling-d.md)",
+  "packaged_at": "86dbe95dbf33671857ab61c5d6d0225ceb3085ce",
+  "gui": {
+    "build": "a4a604100142",
+    "source": "a4a604100142cbcbbfb54a808079819ad764e7dd",
+    "replaced": true,
+    "status": "replaces 8a5fbcc53b51; its only change is the name of this reader"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113552,
+      "sha256": "1f424664515f89975c5963a25087b7e025cb54ba0aba34448512c0a3b3b11a82",
+      "runtime": {
+        "format": 1,
+        "build": "a4a604100142",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "0f44932b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113552,
+      "sha256": "1f424664515f89975c5963a25087b7e025cb54ba0aba34448512c0a3b3b11a82",
+      "runtime": {
+        "format": 1,
+        "build": "a4a604100142",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "0f44932b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-b1.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-b1.kui",
+      "bytes": 375760,
+      "sha256": "fe2c5021d85316286e66ed0819d4a682dbbf3f929b39147ba046ef10bf83c026",
+      "build": "f4515fbd0d9d",
+      "crc32": "CA20CCE7"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113552,
+      "sha256": "d962597e955ea0938fa88b2bb2d5524be946bb8e2b18b78fdf28719dda2ed654",
+      "runtime": {
+        "format": 1,
+        "build": "8a5fbcc53b51",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "6ebd7775"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113552,
+      "sha256": "d962597e955ea0938fa88b2bb2d5524be946bb8e2b18b78fdf28719dda2ed654",
+      "runtime": {
+        "format": 1,
+        "build": "8a5fbcc53b51",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "6ebd7775"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-b1.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-b1.kui",
+      "bytes": 375692,
+      "sha256": "3a32140ac738528680d1ff1f63bc44545b4e87cd8ec6216bbe03b9172bd88a87",
+      "build": "9b45e89e94cc",
+      "crc32": "75B6A64F"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader (1d2c1d1df3ee and 38a776620a43 among them), songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

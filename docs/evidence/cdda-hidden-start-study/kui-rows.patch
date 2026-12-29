@@ -1,0 +1,281 @@
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -598,6 +598,23 @@
+ 	@printf 'b1-arena=%s\n' '$(GUI_B1_ARENA)' > $@.new
+ 	@cmp -s $@.new $@ || mv -f $@.new $@
+ 	@rm -f $@.new
++# Layout rules D17 and D18 (docs/cdda-hidden-start-study.md): two exact
++# programs with the early server under a library K-UI has no table for, and
++# their route to trial reader W. GUI_EARLY_ROWS=0 withdraws both.
++GUI_EARLY_ROWS ?= 1
++ifeq ($(GUI_EARLY_ROWS),1)
++$(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_ROWS=1
++else ifneq ($(GUI_EARLY_ROWS),0)
++$(error GUI_EARLY_ROWS is 0 or 1)
++endif
++$(GUI_LAYOUT_RULE_OBJECTS): build/dc/early-rows.config
++.PHONY: force-early-rows-config
++force-early-rows-config:
++build/dc/early-rows.config: force-early-rows-config
++	@mkdir -p $(@D)
++	@printf 'early-rows=%s\n' '$(GUI_EARLY_ROWS)' > $@.new
++	@cmp -s $@.new $@ || mv -f $@.new $@
++	@rm -f $@.new
+ # Exit j and its paired late uniform root.
+ GUI_EXIT_J ?= 1
+ ifeq ($(GUI_EXIT_J),1)
+--- a/include/kui/vmu_native_layout.h
++++ b/include/kui/vmu_native_layout.h
+@@ -80,6 +80,14 @@
+ /* Vanishing Point's uniform call after JSR @R1 / MOV #8,R8. */
+ #define KUI_VMU_NATIVE_LAYOUT_RULE_D10 8u
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++/* Two exact programs with the early server (driver family 2) under a
++ * library K-UI has no table for (docs/cdda-hidden-start-study.md):
++ * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). Values 10
++ * to 12 are left to docs/cdda-b2-seven-games-study.md's D14 to D16. */
++#define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
++#define KUI_VMU_NATIVE_LAYOUT_RULE_D18 14u
++#endif
+ /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
+  * binds raw buffers of any alignment). */
+ #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -58,6 +58,28 @@
+ #error "Family 5's layout needs the family-5 record form (KUI_NATIVE_PD107)"
+ #endif
+ 
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++#if !(defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES)
++#error "The early rows are layout rules (KUI_NATIVE_LAYOUT_RULES)"
++#endif
++/* The two programs of rules D17 and D18, by size, load address, driver
++ * family and SHA-256. */
++static bool early_row_image(const struct kui_vmu_native_discovery *d,uint32_t rule) {
++    static const struct {uint32_t rule,bytes;uint8_t sha256[32];} rows[]={
++        /* 714-T2201M-MARIONETTE-HANDLER */
++        {KUI_VMU_NATIVE_LAYOUT_RULE_D17,1194948u,{
++            0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
++            0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02}},
++        /* 1108-T41301N-SEVENTH-CROSS-EVOLUTION */
++        {KUI_VMU_NATIVE_LAYOUT_RULE_D18,1709892u,{
++            0x87,0x6e,0x05,0x89,0x32,0x0d,0xa3,0xde,0x94,0xd6,0xf5,0xe0,0x22,0xe5,0x6a,0xba,
++            0xb5,0x13,0x6a,0x5a,0xfb,0x9d,0xf8,0x8c,0x48,0xef,0xd5,0xc2,0x26,0xcf,0xfc,0x26}}};
++    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) if(rows[i].rule==rule)
++        return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_V1 && d->load_address==0x8c010000u &&
++            d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u);
++    return false;
++}
++#endif
+ struct witness {uint16_t at,word;};
+ static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
+ static uint32_t u32(const uint8_t *p) {return (uint32_t)u16(p)|(uint32_t)u16(p+2)<<16;}
+@@ -281,14 +303,22 @@
+  * `leaf` also admits the leaf root; see layout_from_bound. */
+ static bool variable_from_bound(const void *image,size_t n,
+     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool leaf,bool zero
+-#if KUI_NATIVE_MH2_LAYOUT
++#if KUI_NATIVE_MH2_LAYOUT || (defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS)
+     LAYOUT_RULES_ARG(unsigned after_call)) {
+ #else
+     LAYOUT_RULES_ARG(bool after_call)) {
+ #endif
+     uint32_t base=d->load_address;
+     const uint8_t *p=image;size_t init;
+-    if(!at(d->initializer+0x11cu,base,n,0x148u,&init) || !variable(p,n,base,init,d)) return false;
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++    /* D17's program is pinned whole: its array initializer and wrapper are
++     * pd 1.46's compile, for which there is no table, so they are named by
++     * address. Everything after them is proved as for any program. */
++    const bool row=after_call==KUI_VMU_NATIVE_LAYOUT_RULE_D17;
++#else
++    const bool row=false;
++#endif
++    if(!at(d->initializer+0x11cu,base,n,0x148u,&init) || (!row && !variable(p,n,base,init,d))) return false;
+     struct kui_vmu_native_layout r={0};r.version=1u;r.bytes=sizeof(r);r.initializer=base+(uint32_t)init;r.rx_layout=KUI_VMU_NATIVE_RX_EXPLICIT48;
+     /* The unique wrapper saves four actual argument registers, masks IRQs,
+      * then reloads every argument immediately before its initializer call. */
+@@ -301,6 +331,10 @@
+        word_literal(p,n,base,s+6u,3u,0xff0fu) && target(p,n,base,s+32u,4u,d->lock_cell) &&
+        exact_literal(p,n,base,s+34u,3u,0xa0000000u) && bsr_code(p,n,base,s+40u) &&
+        target(p,n,base,s+46u,3u,r.initializer)) {wrapper=s;++found;}
++    if(row) {
++        if(found || r.initializer!=0x8c0d2abcu || !at(0x8c0b1f76u,base,n,46u,&wrapper)) return false;
++        found=1u;
++    }
+     if(found!=1u) return false;
+     r.initializer_wrapper=base+(uint32_t)wrapper;
+     /* Reviewed upper wrapper transports caller R5/R6/R7 and stack argument
+@@ -357,7 +391,7 @@
+      * standard registers (call through R2, count in R3), mode zero in the
+      * delay slot, straight after a call whose delay slot is a no-op. No
+      * value is forwarded from the caller. */
+-    KUI_SCAN_FOR(size_t,s,16u,after_call==1u && !found && s<n && n-s>=4u,2u,KUI_SCAN_420B,p,n,u16(p+s)==0x420bu) {
++    KUI_SCAN_FOR(size_t,s,16u,(after_call==1u || row) && !found && s<n && n-s>=4u,2u,KUI_SCAN_420B,p,n,u16(p+s)==0x420bu) {
+         uint32_t a,b,c,k;
+         if(!variable_after_call_root(p,n,base,s,base+(uint32_t)upper_site,&a,&b,&c,&k)) continue;
+         input=a;index=b;tx=c;count=k;r.initializer_call=base+(uint32_t)s;
+@@ -670,7 +704,16 @@
+     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5
+     LAYOUT_RULES_ARG(bool store) LAYOUT_RULES_ARG(uint32_t unaligned)) {
+     const uint8_t *p=image;uint32_t base=d->load_address;
+-    if(!uniform_initializer(p,n,base,d)) return false;
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++    /* D18's program has the early server under the pd 1.50 library: read
++     * its initializer, constructor and wrapper with pd 1.50's tables. */
++    struct kui_vmu_native_discovery library=*d;
++    if(unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D18) library.family=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1;
++    const struct kui_vmu_native_discovery *const tables=&library;
++#else
++    const struct kui_vmu_native_discovery *const tables=d;
++#endif
++    if(!uniform_initializer(p,n,base,tables)) return false;
+     static const struct witness wrap[]={
+         {0,0x4f22},{2,0x7ff4},{4,0x0002},{8,0x2f42},{10,0x4009},{12,0x1f51},{14,0x4009},
+         {16,0xc90f},{18,0x1f02},{20,0x0002},{22,0x2039},{24,0xcbf0},{26,0x400e},
+@@ -684,7 +727,7 @@
+         {16,0xc90f},{18,0x1f02},{20,0x0002},{22,0x2039},{24,0xcbf0},{26,0x400e},{30,0x0009},
+         {36,0x66f2},{38,0x6573},{40,0x430b},{42,0x54f1}
+     };
+-    const bool early=kui_vmu_native_early_server(d->family);
++    const bool early=kui_vmu_native_early_server(tables->family);
+     unsigned found=0;size_t wrapper=0;
+     KUI_SCAN_FOR(size_t,s,0,early && s<n && n-s>=44u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
+         uint32_t capacity;
+@@ -989,6 +1032,18 @@
+            KUI_VMU_NATIVE_LAYOUT_RULE_D10)))
+         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++    /* Last of all, two exact programs (docs/cdda-hidden-start-study.md). */
++    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
++       early_row_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D17) &&
++       (variable_found=variable_from_bound(image,n,d,&variable_layout,false,false,KUI_VMU_NATIVE_LAYOUT_RULE_D17)))
++        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D17;
++    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
++       early_row_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D18) &&
++       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
++           KUI_VMU_NATIVE_LAYOUT_RULE_D18)))
++        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D18;
++#endif
+ #endif
+     if(variable_found==uniform_found) return false;
+     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -137,6 +137,11 @@
+  * it takes the ordinary descriptor. */
+ static bool native_cache_b1_route;
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++/* The reader that has the rows of rules D17's and D18's programs
++ * (docs/cdda-hidden-start-study.md), set and cleared where the others are. */
++static bool native_cache_early_rows_route;
++#endif
+ static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
+     return (native_cache_cart_route || native_cache_exp_route)?
+         kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
+@@ -1059,6 +1064,12 @@
+         (!dual || !rows_allowed || !heap_v201 || !proof ||
+          layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++       /* Both programs stop under any reader without their rows: one at its
++        * second heap start, one at the controller driver's lock pointer. */
++       ((layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17 || layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D18) &&
++        !native_cache_early_rows_route) ||
++#endif
+ #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && KUI_NATIVE_EXIT_RULES
+        /* The exact record is valid only on the proved zero-tail path. */
+        (work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J &&
+@@ -1178,6 +1189,9 @@
+ #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D10?"D10":
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17?"D17":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D18?"D18":
++#endif
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
+ #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
+@@ -1300,6 +1314,10 @@
+ #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++           /* Nor D17's or D18's: no read asks for one. */
++           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D17 && layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D18 &&
++#endif
+ #if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+            !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&
+ #endif
+--- a/src/apps/games_retail.c
++++ b/src/apps/games_retail.c
+@@ -1130,6 +1130,9 @@
+ #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+     native_cache_b1_route=false;
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++    native_cache_early_rows_route=false;
++#endif
+     if(!package) return false;
+     *package=(struct kui_runtime_image){0};
+     if(!log || !cancel) return false;
+@@ -1341,6 +1344,12 @@
+                 log("CD music: this program takes the B1 arena reader");
+             }
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++            if(trial && trial->reader==&trial_w) {
++                native_cache_early_rows_route=true;
++                log("CD music: this program takes the early rows reader");
++            }
++#endif
+             if(trial)log("CD music C-L trial: %s %s",metadata.product,trial->reader->build);
+             else if(!cdda_cart && !cdda_exp)
+                 log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
+@@ -2397,6 +2406,9 @@
+ #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+     native_cache_b1_route=false;
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++    native_cache_early_rows_route=false;
++#endif
+     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
+     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);
+     if(stopped(&files)) {ok=false;problem="cancelled before retail handoff";}
+--- a/src/apps/games_cdda_trials.inc
++++ b/src/apps/games_cdda_trials.inc
+@@ -55,6 +55,13 @@
+ static const struct cdda_trial_reader trial_b1={
+     "0:/KUI/apps/games/retail-native-cdda-b1.kui","9b45e89e94cc",375628u,0x75b6a64fu};
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++/* Marionette Handler (Japan) and Seventh Cross Evolution (US)
++ * (docs/cdda-hidden-start-study.md): the standard reader with one heap
++ * restart row and one memory-fit row. It runs no other program. */
++static const struct cdda_trial_reader trial_w={
++    "0:/KUI/apps/games/retail-native-cdda-w.kui","000000000000",0u,0x00000000u};
++#endif
+ /* The same readers with SCI3 and runs (docs/cdda-run-readers.md), and then
+  * with the runs' three fixes (docs/cdda-run-fix.md): the same path takes
+  * each of these files, so an earlier reader goes back on the card
+@@ -215,6 +222,16 @@
+             {0xd5,0x5f,0xa6,0x57,0x4c,0xef,0x56,0xce,0xa4,0xc3,0x11,0xab,0x23,0x4c,0x3a,0xbb,
+              0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},&trial_b1},
+ #endif
++#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
++        /* Marionette Handler, Japan */
++        {"T2201M","V1.002","J",1194948u,0x2a88ba17u,
++            {0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
++             0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02},&trial_w},
++        /* Seventh Cross Evolution, US */
++        {"T41301N","V1.000","U",1709892u,0x84379c0cu,
++            {0x87,0x6e,0x05,0x89,0x32,0x0d,0xa3,0xde,0x94,0xd6,0xf5,0xe0,0x22,0xe5,0x6a,0xba,
++             0xb5,0x13,0x6a,0x5a,0xfb,0x9d,0xf8,0x8c,0x48,0xef,0xd5,0xc2,0x26,0xcf,0xfc,0x26},&trial_w},
++#endif
+     };
+     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
+         const struct cdda_trial *t=&trials[i];

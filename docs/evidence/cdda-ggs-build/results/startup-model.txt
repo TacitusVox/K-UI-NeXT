@@ -1,0 +1,189 @@
+Guilty Gear X, sample disc, 1ST_READ.BIN b9126b5f9a6e906b11eb1c2e644d436c5b44c323007b758e067112264b8fbb70
+edits: 54 halfwords from ggs_edits.py; watched 0CF77000-0CFBE000 (the reader's new home) unless a title says more
+
+== the program as it is; watched 0CF77000-0D000000
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce44
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load title.bin, 1068 sectors, to 0C379000-0C58F000
+  load cockpit.bin, 94 sectors, to 0C300000-0C32F000
+  load efcmnpac.bin, 137 sectors, to 0C32F000-0C373800
+  load DCFONT.BIN, 11 sectors, to 0C373800-0C379000
+  heap start 8c024bcc(0c190000, 00170000, 00000000) from 8c0607ac
+  CD play 8c0b06a4(00000017, 00000017, 0000000f) from 8c0734b0
+  the list of what to draw: 897 frames, at most 992 bytes in one (it has room for 262,080)
+  range reads: 1792, 0cff6000..0cff6008, pcs 8c010708 8c010712
+  range writes: 130572, 0cf9c000..0cff6008, pcs 8c0bd664 8c01039e 8c0103a6 8c01041e 8c010424 8c083a7a 8c083b18 8c083964
+  ended: step limit, 61,766,169 steps, unknown instructions 0
+
+== with the edits
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load title.bin, 1068 sectors, to 0C379000-0C58F000
+  load cockpit.bin, 94 sectors, to 0C300000-0C32F000
+  load efcmnpac.bin, 137 sectors, to 0C32F000-0C373800
+  load DCFONT.BIN, 11 sectors, to 0C373800-0C379000
+  heap start 8c024bcc(0c190000, 00170000, 00000000) from 8c0607ac
+  CD play 8c0b06a4(00000017, 00000017, 0000000f) from 8c0734b0
+  the list of what to draw: 897 frames, at most 992 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 61,766,169 steps, unknown instructions 0
+
+== with the edits; watched 0CFBE000-0D000000, the picture buffer's new home and above
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load title.bin, 1068 sectors, to 0C379000-0C58F000
+  load cockpit.bin, 94 sectors, to 0C300000-0C32F000
+  load efcmnpac.bin, 137 sectors, to 0C32F000-0C373800
+  load DCFONT.BIN, 11 sectors, to 0C373800-0C379000
+  heap start 8c024bcc(0c190000, 00170000, 00000000) from 8c0607ac
+  CD play 8c0b06a4(00000017, 00000017, 0000000f) from 8c0734b0
+  the list of what to draw: 897 frames, at most 992 bytes in one (it has room for 262,080)
+  range reads: 1792, 0cff6000..0cff6008, pcs 8c010708 8c010712
+  range writes: 130572, 0cfbe000..0cff6008, pcs 8c0bd664 8c01039e 8c0103a6 8c01041e 8c010424 8c083a7a 8c083b18 8c083964
+  ended: step limit, 61,766,169 steps, unknown instructions 0
+
+== with the edits, scene state 5 (title)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load title.bin, 1068 sectors, to 0C379000-0C58F000
+  load cockpit.bin, 94 sectors, to 0C300000-0C32F000
+  load efcmnpac.bin, 137 sectors, to 0C32F000-0C373800
+  load DCFONT.BIN, 11 sectors, to 0C373800-0C379000
+  heap start 8c024bcc(0c190000, 00170000, 00000000) from 8c0607ac
+  CD play 8c0b06a4(00000017, 00000017, 0000000f) from 8c0734b0
+  the list of what to draw: 1015 frames, at most 66,432 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state b (character select)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  tune loader 8c06cdf4(00000017, 00000004, 8c112184) from 8c062be8
+  load BGM23.BIN, 790 sectors, to 0CD0D000-0CE98000
+  sound pack upload 8c0806a0(0cd0d000, 00000007, 0cd0d000) from 8c06ce38
+  load SELECT.BIN, 366 sectors, to 0CE97A00-0CF4EA00
+  the list of what to draw: 187 frames, at most 32 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state c (stage select)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load STGSEL.BIN, 292 sectors, to 0CE3D800-0CECF800
+  the list of what to draw: 4931 frames, at most 352 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state d (versus)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  tune loader 8c06cdf4(0000001b, 00000004, 8c112184) from 8c0668a4
+  load BGM27.BIN, 699 sectors, to 0C190020-0C2ED820
+  sound pack upload 8c0806a0(0c190020, 00000007, 0c190020) from 8c06ce38
+  heap start 8c024bcc(0c190000, 00170000, 0c190020) from 8c06ce48
+  load VS.BIN, 329 sectors, to 0CE3D800-0CEE2000
+  the list of what to draw: 7717 frames, at most 32 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state e (profile)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  load PROFILE.BIN, 610 sectors, to 0CE3D800-0CF6E800
+  the list of what to draw: 1 frames, at most 32 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state 10 (winner)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  a file whose name is not text (its table comes from a file that is not on hand)
+  load winner.bin, 462 sectors, to 0CE3D800-0CF24800
+  the list of what to draw: 1 frames, at most 32 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0
+
+== with the edits, scene state 11 (opening)
+borrowed hardware-init call 8c01014c after 1,766,169 steps, stack 8c00f3cc
+  load AICADRV.BIN, 29 sectors, to 0CE3D800-0CE4C000
+  sound store 8c07ff30(4b003e02, a080b300, 0ce3d800) from 8c0103dc
+  heap start 8c024bcc(0c190000, 00170000, 00010000) from 8c010400
+  tune loader 8c06cdf4(00000018, 00000003, 00004000) from 8c06f1ce
+  load BGM24.BIN, 627 sectors, to 0CE3D800-0CF77000
+  sound pack upload 8c0806a0(0ce3d800, 00000007, 0ce3d800) from 8c06ce38
+  load STD.BIN, 238 sectors, to 0CE3D800-0CEB4800
+  sound pack upload 8c0806a0(0ce3d800, 00000000, 0ce3d800) from 8c06cea6
+  CD play 8c0b06a4(00000017, 00000017, 0000000f) from 8c0734b0
+  the list of what to draw: 1025 frames, at most 66,432 bytes in one (it has room for 262,080)
+  range reads: none
+  range writes: none
+  ended: step limit, 101,766,169 steps, unknown instructions 0

@@ -1,0 +1,40 @@
+
+== Jet Coaster Dream 2: T41201M V1.003 J, 1ST_READ.BIN 2162400 bytes, CRC-32 9CAE595A, SHA-256 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad
+literal 8C01022C = 003A9800 (3D vertex table, bytes), loaded at 8C010138; high half at file offset 00022E = 003A
+literal 8C010238 = 000EA600 (vertex buffer, each of two lists), loaded at 8C01014A; high half at file offset 00023A = 000E
+literal 8C010248 = 0000EA60 (3D vertex table, entries), loaded at 8C010170; high half at file offset 00024A = 0000
+pool 8C4C07A0 to 8D000000, 11794528 bytes; the vertex buffer asks 4 * (2 * EA600) + 160 = 753160 bytes
+asked in this order: the table, the vertex buffer, 400
+  no lease:            3A9800 yes; 753160 yes; 400 yes; 273056 bytes left
+  lease 47000:         3A9800 yes; 753160 NO, 16736 bytes short; 400 yes; 7662592 bytes left
+  lease 37000:         3A9800 yes; 753160 yes; 400 yes; 47744 bytes left
+  lease 47000, table 399800: 399800 yes; 753160 yes; 400 yes; 47744 bytes left
+  lease 47000, table 359800: 359800 yes; 753160 yes; 400 yes; 309888 bytes left
+  later requests: 4000 once, 2D0 twice, 800 for a moment: 20032 bytes with their headers
+who can ask the pool (literal loads of the two entries of allocate):
+  8C1A3CDA: 8C010136 8C010158 8C010BE6 8C010BF0 8C1A0620 8C1A0EAA 8C1A7BEE
+  8C1A3CE4: 8C02E820 8C02E934 8C02E95E
+  reallocate stub 8C1A3E56: no load
+  reallocate stub 8C1A3E60: no load
+  zeroed allocate stub 8C1A3FFC: no load
+  zeroed allocate stub 8C1A4006: no load
+the game's own copy of the table's address, 8C2595D8: loaded at 8C01013A 8C010B8A (start-up, and the leave routine)
+tracks 46 (43 audio): 92 of the map's 160 slots if each file is in one piece on the card
+
+== Jet Coaster Dream: T40902M V1.001 J, 1ST_READ.BIN 1035136 bytes, CRC-32 8075A988, SHA-256 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65
+literal 8C010234 = 003A9800 (3D vertex table, bytes), loaded at 8C01012A; high half at file offset 000236 = 003A
+literal 8C010240 = 000EA600 (vertex buffer, each of two lists), loaded at 8C01013C; high half at file offset 000242 = 000E
+literal 8C010250 = 0000EA60 (3D vertex table, entries), loaded at 8C010162; high half at file offset 000252 = 0000
+pool 8C3232C0 to 8D000000, 13487424 bytes; the vertex buffer asks 4 * (2 * EA600) + 160 = 753160 bytes
+asked in this order: the table, the vertex buffer, 400
+  no lease:            3A9800 yes; 753160 yes; 400 yes; 1965952 bytes left
+  lease 47000:         3A9800 yes; 753160 yes; 400 yes; 1675104 bytes left
+  lease 37000:         3A9800 yes; 753160 yes; 400 yes; 1740640 bytes left
+who can ask the pool (literal loads of the two entries of allocate):
+  8C073A02: 8C010128 8C01014A 8C010A96 8C010AA0 8C0202C2 8C02032E 8C0771F6
+  8C073A0C: 8C02540C 8C025520 8C02554A
+  reallocate stub 8C073B7E: no load
+  reallocate stub 8C073B88: no load
+  zeroed allocate stub 8C073CAA: no load
+  zeroed allocate stub 8C073CC4: no load
+tracks 17 (14 audio): 34 of the map's 160 slots if each file is in one piece on the card

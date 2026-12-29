@@ -1,0 +1,23 @@
+== Why K-UI refuses the two today (../cdda-b2-seven-games-study/layout_steps.c; the line numbers are vmu_native_layout.c's)
+714: driver answer 1 family 2 submit 8C0D2EDC initializer 8C0D29A0 manager 8C6358B8 cell 8C6369B4 lock 8C0D45E4 completion 8C0B22AE
+  variable initializer no, uniform initializer yes, gun flag yes 8C6207D0, timers yes 8C62023C 8C620244
+  variable pass: refused, line 291, upper wrapper 00000000 over wrapper 00000000
+  uniform pass: refused, line 830, upper wrapper 8C097C54 over wrapper 8C0B1F24
+    words holding 8C097C54: 0; loads:
+  with every rule: refused, rule 0
+1108: driver answer 1 family 2 submit 8C14C05C initializer 8C14BB20 manager 8C780E04 cell 8C781F00 lock 8C14D75C completion 8C124B4E
+  variable initializer yes, uniform initializer no, gun flag yes 8C7719A8, timers yes 8C757890 8C757898
+  variable pass: refused, line 397, upper wrapper 8C0EDA40 over wrapper 8C124806
+    words holding 8C0EDA40: 0; loads:
+  uniform pass: refused, line 673, upper wrapper 00000000 over wrapper 00000000
+  with every rule: refused, rule 0
+== Controller proof over 426 programs, rule bits 37ff: 302 with a layout today, 304 with the two rows. Every line that differs:
+< 1108	layout=no rule=0
+> 1108	layout=yes rule=14 version=1 form=0 root=8C0100E2 rx=AC1B1760 tx=AC1BD780
+< 714	layout=no rule=0
+> 714	layout=yes rule=13 version=1 form=1 root=8C015C9C rx=AC0740A0 tx=AC4D0BC0
+== Controller proof over 426 programs, rule bits 7ff: 302 with a layout today, 304 with the two rows. Every line that differs:
+< 1108	layout=no rule=0
+> 1108	layout=yes rule=14 version=1 form=0 root=8C0100E2 rx=AC1B1760 tx=AC1BD780
+< 714	layout=no rule=0
+> 714	layout=yes rule=13 version=1 form=1 root=8C015C9C rx=AC0740A0 tx=AC4D0BC0

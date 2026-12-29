@@ -20,6 +20,8 @@ ORIGINAL = 'resources/music/original_generator.py'
 # Harbor Lights joined the rotation after 1.5 from K-UI NeXT's own generator.
 DEMO = 'tools/generate_music_demo.py'
 NEXT = 'tools/generate_next_music.py'
+# Six songs the owner supplied already encoded on 26 December 2026.
+SUPPLIED = 'supplied'
 CLASSIC = 6
 
 class MusicAssets(unittest.TestCase):
@@ -47,9 +49,15 @@ class MusicAssets(unittest.TestCase):
         self.assertEqual(hashlib.sha256(source).hexdigest(), manifest['source_sha256'])
         blob = b'blob ' + str(len(source)).encode() + b'\0' + source
         self.assertEqual(hashlib.sha1(blob).hexdigest(), manifest['source_git_blob'])
-        self.assertEqual([track['generator'] for track in manifest['tracks']], [ORIGINAL] * 5 + [DEMO] + [NEXT] * 8)
+        self.assertEqual([track['generator'] for track in manifest['tracks']], [ORIGINAL] * 5 + [DEMO] + [NEXT] * 8 + [SUPPLIED] * 6)
         for track in manifest['tracks']:
             with self.subTest(track=track['file']):
+                if track['generator'] == SUPPLIED:
+                    # No recording is kept; the card bytes are checked below.
+                    self.assertNotIn('ogg', track)
+                    self.assertNotIn('bytes', track)
+                    self.assertEqual((track['channels'], track['sample_rate']), (1, 22050))
+                    continue
                 if track['generator'] == NEXT:
                     self.assertNotIn('ogg', track)
                     self.assertEqual((track['channels'], track['sample_bits'], track['sample_rate']), (1, 16, 22050))
@@ -84,12 +92,16 @@ class MusicAssets(unittest.TestCase):
                 self.assertEqual(f"{zlib.crc32(data):08x}", entry['crc32'])
                 self.assertLessEqual(len(data), 2 * 1024 * 1024)
                 frames = track['frames'] & ~1
-                self.assertEqual(len(data), 58 + frames // 2)
+                # An odd number of sample bytes is followed by one pad byte.
+                pad = frames // 2 & 1
+                self.assertEqual(len(data), 58 + frames // 2 + pad)
+                if track['generator'] != SUPPLIED:
+                    self.assertEqual(pad, 0)
                 self.assertEqual(struct.unpack('<4sI8sIHHIIHHH4sII4sI', data[:58]), (
                     b'RIFF', len(data) - 8, b'WAVEfmt ', 18, 0x20, 1, 22050, 11025,
                     1, 4, 0, b'fact', 4, frames, b'data', frames // 2))
                 reference = None
-                if track['generator'] != NEXT or self.rebuild_next:
+                if track['generator'] not in (NEXT, SUPPLIED) or self.rebuild_next:
                     self.assertEqual(data, (Path(self.generated.name) / entry['file']).read_bytes())
                     with wave.open(str(Path(self.generated.name) / track['file']), 'rb') as wav:
                         reference = struct.iter_unpack('<h', wav.readframes(frames))
@@ -98,7 +110,7 @@ class MusicAssets(unittest.TestCase):
                 sample, step = 0, 127
                 signal = noise = 0
                 scales = (230, 230, 230, 230, 307, 409, 512, 614)
-                for byte in data[58:]:
+                for byte in data[58:58 + frames // 2]:
                     for nibble in (byte & 15, byte >> 4):
                         magnitude = nibble & 7
                         delta = step * (2 * magnitude + 1) >> 3
@@ -153,8 +165,9 @@ class MusicAssets(unittest.TestCase):
         self.assertIn('#define KUI_MUSIC_TRACKS %du' % len(tracks), header)
         self.assertIn('#define KUI_MUSIC_CLASSIC %du' % CLASSIC, header)
         pins = (ROOT / 'src/apps/music_adpcm.h').read_text()
-        self.assertEqual(re.findall(r'\{\s*(\d+)u,\s*0x([0-9a-f]{8})u', pins),
-                         [(str(t['adpcm']['bytes']), t['adpcm']['crc32']) for t in tracks])
+        self.assertEqual(re.findall(r'\{\s*(\d+)u,\s*0x([0-9a-f]{8})u,([01])u\}', pins),
+                         [(str(t['adpcm']['bytes']), t['adpcm']['crc32'], str(t['frames'] // 2 & 1))
+                          for t in tracks])
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/games_storage.h"
+#include "kui/destination.h"
 #include "platform.h"
 #include "storage_session.h"
 #include "kui/media.h"
 #include "kui/hash.h"
 #include "kui/storage.h"
 #include "diskio.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "games_scan_storage.h"
@@ -17,7 +19,6 @@
 #if KUI_SCI2_SPECIAL_GUI
 #include "sci2_check.h"
 #endif
-#include <stdio.h>
 #endif
 
 /* The mounted work area must outlive each job while the session is open. */
@@ -32,12 +33,18 @@ static uint64_t mount_serial;
 #define LOOKUP_BYTES (LOOKUP_SECTORS*(512u+sizeof(uint32_t)))
 static void *lookup_scratch;
 static struct kui_media_read_cache_saved lookup_saved;
+/* Open scopes. A helper may open its own scope inside its caller's: only
+ * the outermost end puts the sectors away for the next scope. */
+static unsigned lookup_depth;
 void kui_games_storage_lookup_discard(void) {
     struct kui_media_read_cache_saved ignored;
     (void)kui_media_read_cache_suspend(lookup_scratch,&ignored);
     free(lookup_scratch);lookup_scratch=NULL;memset(&lookup_saved,0,sizeof(lookup_saved));
+    lookup_depth=0;
 }
 void kui_games_storage_lookup_begin(void) {
+    /* A write inside a scope ends the memo; any later begin restarts it. */
+    ++lookup_depth;
     if(!open_session || !fs.fs_type || kui_media_read_cache_active()) return;
     if(!lookup_scratch) {
         lookup_scratch=aligned_alloc(32u,LOOKUP_BYTES);
@@ -48,6 +55,9 @@ void kui_games_storage_lookup_begin(void) {
         (void)kui_media_read_cache_begin(lookup_scratch,LOOKUP_BYTES);
 }
 void kui_games_storage_lookup_end(void) {
+    /* The memo runs only inside a counted scope, so the ends of scopes that
+     * a discard already closed have nothing to stop or to save. */
+    if(!lookup_depth || --lookup_depth) return;
     if(lookup_scratch && !kui_media_read_cache_suspend(lookup_scratch,&lookup_saved))
         memset(&lookup_saved,0,sizeof(lookup_saved));
 }
@@ -312,6 +322,15 @@ bool kui_games_storage_done(bool keep) {
     if(!open_session) return true;
     ++jobs;
     return held && keep?true:kui_games_storage_release();
+}
+bool kui_games_storage_absent(const char *path,kui_log_fn log) {
+    char card[KUI_DEST_PATH_CAP+2u];
+    int n=path?snprintf(card,sizeof(card),"0:%s",path):-1;
+    if(n<0 || (size_t)n>=sizeof(card) || kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) return false;
+    FILINFO info;
+    FRESULT r=f_stat(card,&info);
+    bool gone=r==FR_NO_FILE || r==FR_NO_PATH;
+    return kui_games_storage_done(gone || r==FR_OK) && gone;
 }
 void kui_games_storage_hold(bool hold) {held=hold;}
 bool kui_games_storage_active(void) {return open_session;}

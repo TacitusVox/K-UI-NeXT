@@ -1,0 +1,6 @@
+row: T17713D 50
+expected bytes there: 1
+applied: 1
+  8C063F1E: 80 -> 7E
+block size now 8257536
+one changed byte elsewhere: no row

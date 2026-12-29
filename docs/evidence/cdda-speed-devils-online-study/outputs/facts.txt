@@ -1,0 +1,66 @@
+1. The files
+US   SDO.BIN                   1523980 bytes  CRC-32 2520A748  SHA-256 af48ce1ff6d7c982c5d628bf7e9a81a4ac25e8e4a87001f58102fe8aa7c808d5
+US   1ST_READ.BIN               506932 bytes  CRC-32 EF2949E8  SHA-256 6c71116a39ce475d3082f05191fb7aaf454e1ac9afff6b18a2d31e48ce4cfbfb
+US   GINSU.INI                     411 bytes  CRC-32 83AD5223  SHA-256 a16db18739d0b272ed580390ce2ccc6b23f095dbe14b2bd38865fb10084009c7
+US   GINXFER.BIN                  8436 bytes  CRC-32 688C64ED  SHA-256 fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3
+US   GINRESET.BIN               153024 bytes  CRC-32 7BDD60E5  SHA-256 4f2d3acada47ad58d210df97f26e8b2f9821e952cb0886fdfa20a515e2e35db2
+US   AUDIO64.DRV                 18608 bytes  CRC-32 E88ACECD  SHA-256 9fcdbb82d761157f917a3a0568d2ce5efb185c12a1f5005c11a16c204dc7f947
+US   IP.BIN                      32768 bytes  CRC-32 A42E7BA7  SHA-256 68b209d086ee6547311eb690df1d5a1d4985cab557522436f80235359fe597a3
+US   MANATEE.DRV                 33288 bytes  CRC-32 E262C507  SHA-256 8631470a329d0675ff07e2b62ba67c030c628e37d2bbc5fb793e0e5f068e8385
+PAL  1ST_READ.BIN               506932 bytes  CRC-32 EF2949E8  SHA-256 6c71116a39ce475d3082f05191fb7aaf454e1ac9afff6b18a2d31e48ce4cfbfb
+PAL  IP.BIN                      32768 bytes  CRC-32 E37FD8CD  SHA-256 b5aae88d64015880b9d91d333cca9625aa8360dae63383c4af6fc4858d3f0fc9
+the two launchers are the same bytes: True
+US   header: product "T17718N" version "V1.002" area "U" date 20001119 boot file 1ST_READ.BIN; bytes F0..FF all spaces: True
+PAL  header: product "T17713D 50" version "V1.003" area "E" date 20001128 boot file 1ST_READ.BIN; bytes F0..FF all spaces: True
+the same MANATEE.DRV as 859-T-17713N-POD-SPEEDZONE/PWBROWSER/MANATEE.DRV: False
+the same MANATEE.DRV as 859-T-17713N-POD-SPEEDZONE/DATABINDC/SOUND/MANATEE.DRV: True
+the same MANATEE.DRV as 1220-T17702N-SPEED-DEVILS/DATABINDC/SOUND/MANATEE.DRV: True
+the same MANATEE.DRV as 1218-T17702D-50-SPEED-DEVILS/DATABINDC/SOUND/MANATEE.DRV: True
+the same MANATEE.DRV as 1219-T17702M-SPEED-DEVILS/DATABINDC/SOUND/MANATEE.DRV: True
+
+2. The launcher script, described (its text is not copied)
+first program and default program: SDO SDO
+its file is SDO.BIN in the root directory: True
+its first audio track: 4
+the transfer program is GINXFER.BIN in the root directory: True
+programs the script names: ['GINRESET', 'SDO']
+
+3. The hand-over (the launcher's own arithmetic: 8C01C40A)
+GINXFER.BIN at 8CFD0000, the game program staged at 8CE50000, copied to 8C010000..8C184800 (745 sectors)
+launcher's memory pool begins 8C136280; the reader's block there 8C136280..8C17D2C0; inside the copy: True
+Ginsu blocks (magic word) in the launcher: 2, in SDO.BIN: 0
+the name GINXFER    in SDO.BIN: 0
+the name GINRESET   in SDO.BIN: 0
+the name GINSU      in SDO.BIN: 0
+the name 1ST_READ   in SDO.BIN: 0
+the name .SFD       in SDO.BIN: 0
+the name PWBrowser  in SDO.BIN: 2
+
+4. SDO.BIN: the memory pool
+the memory start-up 8C010080 is called at 8C0BBD34
+only while the word 8C122790 is not 0 (it is not 0 in the file)
+pool 8C30A1A0, 13590112 bytes, to 8D000000
+channel sizes: 0 419840, 1 8388608, 2 1048576 (words 8C063EDC, 8C063EE0, 8C063EF4)
+made once at boot: 8C063DDC(0), (1), (2) at 8C063CB2..8C063CC0
+work area for picture mode 1 and 2: 3077120 bytes (769280 words, loaded at 8C0BC0BE)
+work area for picture mode 3: 1600000 bytes (400000 words, loaded at 8C0BC13E)
+work area for picture modes 5 and 7: 800000 bytes; modes 4 and 6 have none
+
+5. The room (each kept block costs 32 bytes more than its size; the reader's block 0x47000 + 0x40)
+modes 1 and 2  channels 9857120 + blocks made at boot 140640 + work area 3077152 = 13074912 of 13590112: 515200 left alone, 224320 beside the reader
+modes 3        channels 9857120 + blocks made at boot 140640 + work area 1600032 = 11597792 of 13590112: 1992320 left alone, 1701440 beside the reader
+modes 5 and 7  channels 9857120 + blocks made at boot 140640 + work area 800032 = 10797792 of 13590112: 2792320 left alone, 2501440 beside the reader
+largest single request: 8388608 bytes
+
+6. SDO.BIN: the controller start-up K-UI does not know (the only refusal)
+call at 8C0BBD80, port 0 in its delay slot
+the call before it (8C0BBD76) stores a register in its delay slot (rule D2's place)
+the loads are R6 (send buffer 8C26A410), R5 (receive buffer 8C276430), then the target 8C13761C
+rule D2 wants target, R5, R6: the same place, another order
+the hardware start-up 8C13A9F0 (interrupt table) runs before the memory start-up
+
+7. SDO.BIN: exits, disc watch, clock
+the start-up and restart routine 8C0120CC fills with zero from the file's end 8C18410C (word 8C012110): Kao the Kangaroo's accepted form
+per-field handler 8C0BBC7C asks the drive state and acts on 6 (open) and 0 (busy)
+its action: 8C0BC2D8 (shut down, leave to the console menu)
+the game's clock uses timer 2 (source word 8C12E178 = 1)

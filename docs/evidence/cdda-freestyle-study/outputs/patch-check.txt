@@ -1,0 +1,11 @@
+original T40214D 50 V1.000: halfword at 0x09476c 0x410b -> 0x0009, nothing else differs
+game low keep: ok
+original T40214D 50 V1.000: halfword at 0x09476c 0x410b -> 0x0009, nothing else differs
+original T40214D 50 V1.000: halfword at 0x09a350 0x0194 -> 0x0009, nothing else differs
+game low keep: ok
+test_game_low_keep: ok
+dry run, switch off: the same 349 commands as the tree without the patch: True
+dry run, switch on: 128 compiler commands, 46 with the switch; the same ones that have the list: True
+and without the switch they are the tree's: True
+TOY_LOW_KEEP_VBLANK=2: TOY_LOW_KEEP_VBLANK must be 0 or 1.  Stop.
+TOY_LOW_KEEP=0 TOY_LOW_KEEP_VBLANK=1: TOY_LOW_KEEP_VBLANK is the low-keep list's: it needs TOY_LOW_KEEP=1.  Stop.

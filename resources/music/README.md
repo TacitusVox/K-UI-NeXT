@@ -23,7 +23,7 @@ and terms. It joined the rotation after 1.5, so it has no legacy PCM fallback.
 
 ## Bundled soundtrack
 
-The 14 menu songs ship in /KUI/apps/music/ as mono 22,050 Hz Yamaha
+The 20 menu songs ship in /KUI/apps/music/ as mono 22,050 Hz Yamaha
 ADPCM. K-UI reads a complete file into RAM before playing it and sends the encoded
 samples to the AICA. The header shows **ADPCM** during playback. No conversion
 step or manual codec selection is needed. The music setting still controls
@@ -52,6 +52,21 @@ Decoded loudness measured between −21.1 and −20.7 LUFS.
 | `neon-coast-aica.wav` | Neon Coast | 115.00 s | 1,267,934 |
 | `circuit-breaker-aica.wav` | Circuit Breaker | 100.00 s | 1,102,558 |
 | `blue-hour-aica.wav` | Blue Hour | 130.00 s | 1,433,308 |
+
+Six more songs joined NeXT on 26 December 2026, 13 minutes 37 seconds
+together. The owner supplied them already encoded; no recording or generator
+is kept in this repository, and their loudness was not measured here. Two
+have an odd number of sample bytes and end in one pad byte, which is not
+played.
+
+| File | Song | Duration | File bytes |
+| --- | --- | ---: | ---: |
+| `breakwater-aica.wav` | Breakwater | 129.00 s | 1,422,284 |
+| `player-two-aica.wav` | Player Two | 128.00 s | 1,411,258 |
+| `rain-check-aica.wav` | Rain Check | 125.00 s | 1,378,184 |
+| `afterimage-aica.wav` | Afterimage | 145.00 s | 1,598,684 |
+| `daybreak-run-aica.wav` | Daybreak Run | 151.00 s | 1,664,834 |
+| `glass-elevator-aica.wav` | Glass Elevator | 139.00 s | 1,532,534 |
 
 ### Classic
 

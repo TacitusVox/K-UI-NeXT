@@ -2,7 +2,7 @@
 # Separate candidates. Never replace a pinned distribution input during a build.
 include Makefile.dc
 .DEFAULT_GOAL := boot-candidates
-.PHONY: boot-candidates boot-ro boot-rw boot-v4 boot-v4-check boot-v4-cdi
+.PHONY: boot-candidates boot-ro boot-rw boot-v4 boot-v4-check boot-v4-cdi boot-measure boot-measure-check
 # Prepare shared art before parallel sub-makes on a clean checkout.
 boot-candidates: boot-ro boot-rw
 boot-ro boot-rw: build/boot_splash_art.inc
@@ -12,11 +12,15 @@ build/boot5/v4/%.inc: resources/branding/boot-v4/%.png tools/build_boot_v4.py to
 boot-v4-check: $(v4_art)
 	bash tests/run_boot_v4.sh
 boot-v4: boot-v4-check
-boot-ro boot-rw boot-v4:
+# Card tools that times a boot disc's own work, docs/boot-disc-measure.md.
+boot-measure-check: boot-v4-check
+	python3 -B tests/test_boot_measure.py
+boot-measure: boot-measure-check
+boot-ro boot-rw boot-v4 boot-measure:
 	$(MAKE) -f config/sci2-bootstrap.mk BOOT_VARIANT=$(@:boot-%=%) boot-image
 
 ifneq ($(BOOT_VARIANT),)
-ifeq ($(filter ro rw v4,$(BOOT_VARIANT)),)
+ifeq ($(filter ro rw v4 measure,$(BOOT_VARIANT)),)
 $(error Invalid BOOT_VARIANT)
 endif
 boot_dir := build/boot5/$(BOOT_VARIANT)
@@ -31,17 +35,28 @@ else
 boot_sources := $(filter-out src/core/report.c $(patsubst build/dc/%.o,%.c,$(BENCH_OBJECTS)),$(boot_sources))
 boot_sources += third_party/miniz/miniz.c
 endif
+ifeq ($(BOOT_VARIANT),measure)
+boot_sources += src/bootmeasure/measure.c src/bootmeasure/disc_table.c src/bootstage/stage1_load.c
+# The starter's own object, so its check is timed as the disc runs it. The
+# link check also wants the whole starter, to compare it with the burned one.
+$(boot_dir)/src/bootstage/stage1_load.o: build/stage1/stage1_load.o build/stage1/stage1.bin
+	@mkdir -p $(@D)
+	cp $< $@
+endif
 boot_objects := $(addprefix $(boot_dir)/,$(boot_sources:.c=.o) $(LWEXT4_SOURCES:.c=.o) ff.o ffunicode.o)
 boot_flags := -DKUI_SCI2_BOOT=1 -DKUI_BOOT_READONLY=$(if $(filter ro,$(BOOT_VARIANT)),1,0) -Isrc/experimental/sci2
 ifeq ($(BOOT_VARIANT),ro)
 boot_flags += -include config/boot-readonly.h
+endif
+ifeq ($(BOOT_VARIANT),measure)
+boot_flags += -DKUI_MEASURE_PROGRAM=1
 endif
 $(addprefix $(boot_dir)/src/dreamcast/,boot_storage.o sci2_session.o sci2_native.o): private boot_flags += -DKUI_SCI2_NATIVE_GUI=1 -DKUI_SCI2_FTP=1 -DKUI_SCI2_STORAGE_GUI=1
 $(boot_dir)/src/core/data.o: private boot_flags += -DKUI_GUI_FAST_CRC32=1
 $(boot_dir)/src/dreamcast/ata_bus.o: private boot_flags += -DKUI_ON_CONSOLE=1
 $(boot_dir)/src/core/ext4_boot.o: private boot_flags += $(LWEXT4_CPPFLAGS)
 $(boot_dir)/third_party/lwext4/src/%.o: private boot_flags += $(LWEXT4_CPPFLAGS)
-ifeq ($(BOOT_VARIANT),v4)
+ifneq ($(filter v4 measure,$(BOOT_VARIANT)),)
 $(boot_dir)/src/apps/boot_splash.o $(boot_dir)/src/dreamcast/boot_draw.o: private boot_flags += -DKUI_BOOT_V4=1
 $(boot_dir)/src/apps/boot_splash.o: $(v4_art)
 else

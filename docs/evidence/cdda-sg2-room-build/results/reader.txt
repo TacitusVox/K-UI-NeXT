@@ -1,0 +1,17 @@
+reader M 38a776620a43: 376980 bytes, payload 376916 , CRC-32 0F2C7A34, SHA-256 2db512aa8c80112a7a2101edbff04906bc306b791563ace9d715b36f2dda25b2
+against the recipe of 9279b5b7d51b built with the label 38a776620a43 (bytes that differ, past the two checksums in the header):
+  at 0x439ff: 50 -> 30
+  at 0x43a2f: 50 -> 30
+  at 0x43a5f: 50 -> 30
+  at 0x43a8f: 50 -> 30
+
+tests/test_stage_memory_fit.py --sg2 --plasma-e --sg2-room on the linked reader:
+PASS memory-fit catalog linked: 7 entries, 29 edits, both line texts, handoff order, identify loads, stage end 8CED8B68, extension word KUIXRL02 version 1 bits 00000004, Plasma Sword (E)'s row, the drawing list two steps smaller
+
+../cdda-nine-mb-programs-study/fit_rows.c with KUI_NATIVE_SG2_ROOM=1 on Plasma Sword (US):
+7 rows in the table with these switches
+T1207N V1.001: row found, 6 halfwords changed; end word 8C922C60 at 8C862D6C (was 8C804E80 at 8C0A06B4); pool from 8C922C80, 8 bytes above the program's end 8C922C78
+each row takes its own program and no other: ok
+
+make test-game-vga: PASS; tools/check_native_test_vga.py on the reader: PASS
+../cdda-yamazaki-build/wince_inputs.py d06259f0: 0 of 24 recipes read a changed file

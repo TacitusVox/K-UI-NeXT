@@ -1,0 +1,30 @@
+# K-UI's own launch check (../cdda-b1-build/routes.sh, tree d6d839b8) on the five programs with four reader files, 25 December 2026.
+# First launch / repeat launch, bytes K-UI names as the program, first 8 digits of the launch record, what K-UI prints about the start.
+
+== everyday reader 1897440c59f4
+1018-T22901D-50-ROADSTERS      UNSUPPORTED  / UNSUPPORTED          - - Native reader: data-word proof; Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+1019-T22901N-ROADSTERS-RC7     UNSUPPORTED  / UNSUPPORTED          - - Native reader: data-word proof; Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+131-T40602N-CENTIPEDE          POOL_OVERLAP / POOL_OVERLAP         - - Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+571-T-9702D-50-HYDRO-THUNDER   READY        / READY          1888290 e5b57fb8 Native reader: reviewed start-up pool
+573-T-9702N-HYDRO-THUNDER      UNSUPPORTED  / UNSUPPORTED          - - Native reader: SDK not recognized; the stage would stop
+
+== kit I, e2ee7a3bd001
+1018-T22901D-50-ROADSTERS      UNSUPPORTED  / UNSUPPORTED          - - Native reader: data-word proof; Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+1019-T22901N-ROADSTERS-RC7     UNSUPPORTED  / UNSUPPORTED          - - Native reader: data-word proof; Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+131-T40602N-CENTIPEDE          READY        / READY          3201376 b7593320 Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes; Native reader: separate heap and controller startup calls
+571-T-9702D-50-HYDRO-THUNDER   READY        / READY          1888290 e5b57fb8 Native reader: reviewed start-up pool
+573-T-9702N-HYDRO-THUNDER      UNSUPPORTED  / UNSUPPORTED          - - Native reader: SDK not recognized; the stage would stop
+
+== trial link: everyday recipe + TOY_HEAP_DIRECT=1
+1018-T22901D-50-ROADSTERS      READY        / READY           840576 8aed6e06 Native reader: data-word proof; Native reader: second heap start, DIRECT32
+1019-T22901N-ROADSTERS-RC7     READY        / READY           815104 4a8c7aa6 Native reader: data-word proof; Native reader: second heap start, DIRECT32
+131-T40602N-CENTIPEDE          POOL_OVERLAP / POOL_OVERLAP         - - Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+571-T-9702D-50-HYDRO-THUNDER   READY        / READY          1888290 e5b57fb8 Native reader: reviewed start-up pool
+573-T-9702N-HYDRO-THUNDER      UNSUPPORTED  / UNSUPPORTED          - - Native reader: SDK not recognized; the stage would stop
+
+== trial link: kit I recipe + TOY_HEAP_DIRECT=1
+1018-T22901D-50-ROADSTERS      READY        / READY           840576 8aed6e06 Native reader: data-word proof; Native reader: second heap start, DIRECT32
+1019-T22901N-ROADSTERS-RC7     READY        / READY           815104 4a8c7aa6 Native reader: data-word proof; Native reader: second heap start, DIRECT32
+131-T40602N-CENTIPEDE          READY        / READY          3201376 b7593320 Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes; Native reader: separate heap and controller startup calls
+571-T-9702D-50-HYDRO-THUNDER   READY        / READY          1888290 e5b57fb8 Native reader: reviewed start-up pool
+573-T-9702N-HYDRO-THUNDER      UNSUPPORTED  / UNSUPPORTED          - - Native reader: SDK not recognized; the stage would stop

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_runtime.h"
 #include "kui/native_lake13.h"
+#include "kui/native_ggx6.h"
 
 struct span {uint32_t begin,bytes;};
 static uint32_t physical(uint32_t a) {return a&UINT32_C(0x1fffffff);}
@@ -75,7 +76,16 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
          returnsite.begin!=callsite.begin+4u)))
         return KUI_VMU_NATIVE_RUNTIME_CONTEXT;
     struct span source,dma;
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+    const bool six=kui_native_ggx6_image(d);
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    const bool lake=kui_native_lake13_image(d);
+#else
+    const bool lake=false;
+#endif
+    if((lake || six) && c->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48) return KUI_VMU_NATIVE_RUNTIME_INVALID;
+    const uint32_t bank_bytes=KUI_NATIVE_TX_STRIDE(lake?13u:six?6u:12u);
+#elif defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     const bool lake=kui_native_lake13_image(d);
     if(lake && c->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48) return KUI_VMU_NATIVE_RUNTIME_INVALID;
     const uint32_t bank_bytes=KUI_NATIVE_TX_STRIDE(lake?13u:12u);
@@ -155,6 +165,10 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
         }
         ++nonzero;
     }
+#if defined(KUI_NATIVE_GGX6) && KUI_NATIVE_GGX6
+    /* Two places for each of the six lists. */
+    if(six && nonzero!=12u) return KUI_VMU_NATIVE_RUNTIME_STATE;
+#endif
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     if(lake && nonzero!=26u) return KUI_VMU_NATIVE_RUNTIME_STATE;
 #endif

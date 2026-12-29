@@ -1,0 +1,5 @@
+Rebuilt from this tree at 1b8a1fb3 with their own recipes and labels, compared with the delivered files:
+kit I e2ee7a3bd001: same bytes
+kit J c8cc4d6aa6c2: same bytes
+everyday reader 1897440c59f4: same bytes
+Reader sm, label 1b8a1fb3dd39: the same bytes in two new folders at 1b8a1fb3 and in a third at 44b5a066, after the K-UI commits.

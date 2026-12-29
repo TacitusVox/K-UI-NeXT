@@ -1,0 +1,46 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Deep-Fighter-RAM-Map-27DEC2026-0032-CST-115dd4e965e9.zip",
+  "prepared": "2026-12-27 00:32 CST (America/Chicago)",
+  "round": "Deep Fighter's RAM map with CD music Off (docs/cdda-deep-fighter-map-round.md)",
+  "source_commit": "115dd4e965e9777060ad93ae8181e75a03748d1a",
+  "packaged_at": "1afc6ba414d129604118910811e85aefcbe23a20",
+  "gui": {
+    "build": "4608641b5551",
+    "replaced": false,
+    "status": "installed; not in this archive; admits both files"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76300,
+      "sha256": "20b5c1371ff99b794cbfcb8e2aaddae2a8f4f566f53ea7053f842cfd5af06bb5",
+      "runtime": {
+        "format": 1,
+        "build": "115dd4e965e9",
+        "payload_bytes": 76236,
+        "memory_bytes": 76236,
+        "crc32": "9a0c234e"
+      },
+      "status": "for this test only"
+    }
+  ],
+  "restore": [
+    {
+      "path": "RESTORE/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "runtime": {
+        "format": 1,
+        "build": "8ba142e721b5",
+        "payload_bytes": 76168,
+        "memory_bytes": 76168,
+        "crc32": "bd31b1e7"
+      },
+      "status": "the everyday reader, to put back after the test"
+    }
+  ],
+  "retained": "K-UI, the CD music readers, every other reader, songs, reports, banks, settings, cards, saves and games",
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

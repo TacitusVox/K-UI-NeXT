@@ -23,6 +23,12 @@ static bool boot_protected;
 static struct kui_ata ata;
 static struct kui_ata_bus ata_bus;
 static struct kui_storage_errors storage_errors;
+#if KUI_BOOT5
+/* Boot disc 5: a failed read in a reading session on the serial adapter
+ * ends that session; the caller starts the card again. IDE keeps the halt. */
+static bool reading,scif_read_failed;
+static unsigned open_transport=KUI_STORAGE_AUTO;
+#endif
 /* Must remain initialized data in the loadable payload, not BSS. */
 static volatile struct kui_storage_boot_marker boot_marker=KUI_STORAGE_BOOT_INITIALIZER;
 extern semaphore_t _g1_ata_sem;
@@ -50,6 +56,12 @@ static int failed(enum kui_storage_error_operation operation,
     storage_errors.last_operation=operation;storage_errors.last_result=result;
     storage_errors.last_transport=transport;
     storage_errors.last_lba=block;storage_errors.last_count=count;
+#if KUI_BOOT5
+    if(reading && transport==KUI_STORAGE_SCIF && operation==KUI_STORAGE_ERROR_READ) {
+        scif_read_failed=true;
+        return -1;
+    }
+#endif
     /* Only SCIF and ATA errors arrive here. A failed transfer or a stuck
      * ATA device cannot be safely retried on the next AUTO candidate. */
     if(operation!=KUI_STORAGE_ERROR_INIT || result==KUI_STORAGE_ERROR_TIMEOUT)
@@ -123,6 +135,9 @@ static int read_blocks(void *ctx,uint32_t block,size_t count,uint8_t *data) {
     (void)ctx;
     if(!connected || !data || !valid_count(count)) return -1;
     if(kui_boot_storage_halted()) return -1;
+#if KUI_BOOT5
+    if(scif_read_failed) return -1;
+#endif
     if(active==KUI_STORAGE_SCIF) {
         int result=sd_read_blocks(block,count,data);
         if(result) (void)failed(KUI_STORAGE_ERROR_READ,KUI_STORAGE_ERROR_IO,
@@ -215,6 +230,10 @@ static bool open_device(unsigned transport) {
 /* A boot probe never publishes a writable filesystem, even on a build
  * with diagnostics. boot_image owns the whole-card partition decision. */
 static bool boot_open(unsigned transport,struct kui_media_ops *raw) {
+#if KUI_BOOT5
+    open_transport=transport;
+    if(!connected) {reading=raw!=NULL;scif_read_failed=false;}
+#endif
     if(connected || transport>=KUI_STORAGE_AUTO || kui_boot_storage_halted()) return false;
 #if KUI_BOOT_READONLY
     if(!raw) return false;
@@ -265,6 +284,21 @@ bool kui_boot_read_open(unsigned transport,struct kui_media_ops *raw) {
     return false;
 }
 
+#if KUI_BOOT5
+enum kui_boot_fault kui_boot_read_open_fault(void) {
+    if(kui_boot_storage_halted()) return KUI_BOOT_FAULT_HALTED;
+    return open_transport==KUI_STORAGE_SCI?kui_boot_sci_open_fault():KUI_BOOT_FAULT_NO_DEVICE;
+}
+enum kui_boot_fault kui_boot_read_close(void) {
+    bool card_port=connected && active==KUI_STORAGE_SCI,failed_read=scif_read_failed;
+    kui_sd_disconnect();
+    scif_read_failed=false;
+    if(kui_boot_storage_halted()) return KUI_BOOT_FAULT_HALTED;
+    if(card_port) return kui_boot_sci_end_fault();
+    return failed_read?KUI_BOOT_FAULT_READ:KUI_BOOT_FAULT_NONE;
+}
+
+#endif
 bool kui_sd_connect(void) {
 #if KUI_BOOT_READONLY
     return false;

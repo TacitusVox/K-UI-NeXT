@@ -14,6 +14,9 @@ hook RESIDENT_ELF
     - R4 = 0, 3 and 4 jump through kui_retail_original_menu, as before.
 
 guards CC FLAGS...
+    FLAGS are the standalone's, or those of a dual reader's SDK low reader
+    (docs/cdda-deep-fighter-build.md), where the legacy low reader is
+    excluded in the standalone's place.
     Preprocessing src/loader/retail_resident.S with the switch and each
     excluded configuration stops with the switch's #error; with the
     standalone's own flags and the switch it does not, and a value other
@@ -171,7 +174,7 @@ EXCLUDED = (
     ("Smash CE child", [], ["-DKUI_SMASH_CE_CHILD=1"]),
     ("VC2 late", [], ["-DKUI_VC2_VMU_LATE=1"]),
 )
-MESSAGE = "The disc header answer is for the standalone native reader only"
+MESSAGE = "The disc header answer is for the standalone and the SDK low native reader only"
 
 
 def preprocess(cc, flags):
@@ -184,12 +187,15 @@ def guards(cc, flags):
     flags = [f for f in flags if not f.startswith(("-MMD", "-MP", "-DKUI_RETAIL_NATIVE_DISC_HEADER="))]
     on = flags + ["-DKUI_RETAIL_NATIVE_DISC_HEADER=1"]
     rc, err = preprocess(cc, on)
-    assert rc == 0, f"the standalone's flags with the switch do not preprocess:\n{err}"
-    print("PASS the standalone's flags with the switch preprocess")
+    assert rc == 0, f"the reader's flags with the switch do not preprocess:\n{err}"
+    print("PASS the reader's flags with the switch preprocess")
     rc, err = preprocess(cc, flags + ["-DKUI_RETAIL_NATIVE_DISC_HEADER=2"])
     assert rc and "must be 0 or 1" in err, err
     print("PASS a switch value of 2 is refused")
+    dual = "-DKUI_NATIVE_DUAL_READERS=1" in flags
     for name, drop, add in EXCLUDED:
+        if dual and name == "no standalone":
+            name, drop, add = "the legacy low reader", ["-DKUI_RETAIL_NATIVE_HYBRID="], ["-DKUI_RETAIL_NATIVE_HYBRID=0"]
         trial = [f for f in on if not any(f.startswith(d) for d in drop)] + add
         assert trial != on or add, name
         rc, err = preprocess(cc, trial)

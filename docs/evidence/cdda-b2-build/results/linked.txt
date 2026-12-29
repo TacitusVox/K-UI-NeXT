@@ -1,0 +1,46 @@
+# reader b2, linked:
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS the four places: clear of their programs, of the start-up window and of the top of RAM
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value and a reader without the B1 table
+PASS the linked stage has the four rows; the resident parts have none
+PASS the stage's memory ends at 8CED80C8, below the places above the start-up window
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED80C8
+PASS room round 2 (SHARE) linked: _issued_chain_storage is 4096 bytes at ac10df20; no _captured or _protected_ranges; its users are exactly chain (+0x0,+0xc), kui_vmu_nat
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+PASS Test 103 PAGE images through the production loader: 224316 checks
+PASS cached gate at 0x8c427290: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 an
+PASS auxiliary stack bound: 1088 bytes deepest with every indirect call charged 352 or the player 664, 1144 with the gate; 1776 usable of 1792 (1.55 x)
+PASS Test 85 output linked: the consumer is the output's gate (the 4 bytes above are the gate and its question); the output behind it is 304 bytes deep, the card's heartb
+PASS Test 85 consumer linked, self-test: all 19 altered readings refused
+PASS the frames' way into the ring as linked: the words stored are the coder's, in their planes and round the ring's end, the write position and both coders in step, the 
+PASS kui_wire_words_true as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 34 instructions, 5 loads and 4 stores for f
+PASS linked cache view: 6096 runs, every line of a run dropped once and nothing else (242409 lines); short runs left uncached; no memory but the stack touched
+PASS the window's state, the context's last three cache lines at 0xac421720, is used at its cached address 0x8c421720 only: 24 constants in the linked code, none at the u
+PASS kui_wire_copy as linked: 3302 copies exact, destinations and sources at every word of a line, nothing outside the destination written; 18797 lines claimed by MOVCA.L
+
+# reader rd4, linked:
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS memory-fit catalog linked: 9 entries, 210 edits, both line texts, handoff order, identify loads, stage end 8CED8888, the sound-memory games' rows, Roadsters' drawing buffer above the lease, each row applied with its own size
+PASS room round 2 (SHARE) linked: _issued_chain_storage is 4096 bytes at ac10e220; no _captured or _protected_ranges; its users are exactly chain (+0x0,+0xc), kui_vmu_nat
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+PASS Test 103 PAGE images through the production loader: 222280 checks
+PASS cached gate at 0x8c42727c: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 an
+PASS auxiliary stack bound: 1088 bytes deepest with every indirect call charged 352 or the player 664, 1144 with the gate; 1776 usable of 1792 (1.55 x)
+PASS Test 85 output linked: the consumer is the output's gate (the 4 bytes above are the gate and its question); the output behind it is 304 bytes deep, the card's heartb
+PASS Test 85 consumer linked, self-test: all 19 altered readings refused
+PASS the frames' way into the ring as linked: the words stored are the coder's, in their planes and round the ring's end, the write position and both coders in step, the 
+PASS kui_wire_words_true as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 34 instructions, 5 loads and 4 stores for f
+PASS linked cache view: 6096 runs, every line of a run dropped once and nothing else (242409 lines); short runs left uncached; no memory but the stack touched
+PASS the window's state, the context's last three cache lines at 0xac421720, is used at its cached address 0x8c421720 only: 24 constants in the linked code, none at the u
+PASS kui_wire_copy as linked: 3302 copies exact, destinations and sources at every word of a line, nothing outside the destination written; 18797 lines claimed by MOVCA.L
+
+# test_toy_route_rebind_linked.py compares four sizes with the reader of 11 December. It says no here, as it does to the parents 9f98ffd68fd3 and 1b8a1fb3dd39, which play on the console. Only the last number differs from theirs (8CED7FE8 and 8CED8868):
+FAIL the serial route re-bind, linked:
+  the record has 12 entries in the front page, not 1
+  the image is 30752 bytes, not 30688
+  the record is 2784 bytes, over 2688
+  the stage ends at 8CED80C8, not 8CED4FC8
+Roadsters' reader: the same lines, and 8CED8888

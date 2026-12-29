@@ -1,0 +1,35 @@
+--- a/tests/native_driver_restart/harness.c
++++ b/tests/native_driver_restart/harness.c
+@@ -42,13 +42,22 @@
+ uint32_t *harness_mmio(void) {return mmio;}
+ unsigned harness_bus_reads(void) {return bus_reads;}
+ 
++/* The hook's assembly has this word (src/loader/vmu_native_passive_hooks.S). */
++uint32_t kui_vmu_native_passive_submit_pd109;
+ static uint32_t layout_rule;
+ uint32_t harness_layout_rule(void) {return layout_rule;}
++/* docs/cdda-shutokou-trial-study.md: the pd 1.09 proof where the ordinary
++ * one finds nothing, as K-UI's record builder does. */
++static bool discover_either(const uint8_t *image,uint32_t n,struct kui_vmu_native_discovery *d,
++    struct kui_vmu_native_layout *l) {
++    return kui_vmu_native_discover_layout_rules(image,n,UINT32_C(0x8c010000),d,l,NULL,true,&layout_rule) ||
++        kui_vmu_native_discover_layout_pd109(image,n,UINT32_C(0x8c010000),d,l,NULL);
++}
+ /* K-UI's proof of a program, without arming: out as harness_setup's. */
+ int harness_discover(const uint8_t *image,uint32_t n,uint32_t *out) {
+     struct kui_vmu_native_discovery d;struct kui_vmu_native_layout l;
+     if(n<0x300u || n>0x5e0000u ||
+-       !kui_vmu_native_discover_layout_rules(image,n,UINT32_C(0x8c010000),&d,&l,NULL,true,&layout_rule))
++       !discover_either(image,n,&d,&l))
+         return 2;
+     const uint32_t values[16]={d.submit,d.resume,d.completion_slot,d.completion_call,d.consumer,
+         d.manager_cell,d.manager_initial,d.lock_cell,l.tx_base,l.rx_base,d.family,0u,0u,
+@@ -63,7 +72,7 @@
+     struct kui_vmu_native_discovery d;struct kui_vmu_native_layout l;
+     if(n<0x300u || n>0x5e0000u) return 1;
+     /* The GUI's proof with round D-1's layout rules, as K-UI builds it. */
+-    if(!kui_vmu_native_discover_layout_rules(image,n,UINT32_C(0x8c010000),&d,&l,NULL,true,&layout_rule))
++    if(!discover_either(image,n,&d,&l))
+         return 2;
+     split_prepare();
+     input.diagnostics=KUI_VMU_NATIVE_DIAGNOSTICS_READER_ONLY;

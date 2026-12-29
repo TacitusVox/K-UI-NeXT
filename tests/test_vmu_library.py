@@ -29,6 +29,7 @@ class VmuLibrary(unittest.TestCase):
     # A subclass (test_vmu_delete.VmuDeletion) builds its own driver by
     # overriding this, never by rebinding the module's SOURCES.
     sources = SOURCES
+    flags = ()
 
     @classmethod
     def setUpClass(cls):
@@ -47,7 +48,7 @@ class VmuLibrary(unittest.TestCase):
             '-fno-pie', '-no-pie', '-ffunction-sections', '-fdata-sections',
             '-Wl,--gc-sections', '-I', str(ROOT/'include'),
             '-I', str(ROOT/'.deps/fatfs/source'),
-            '-include', str(header),
+            '-include', str(header), *cls.flags,
             *[str(ROOT/name) for name in cls.sources], '-o', str(cls.binary),
         ], check=True)
 
@@ -77,6 +78,23 @@ class VmuLibrary(unittest.TestCase):
 
     def test_exfat_128k(self):
         self.check_volume('exfat', '128K')
+
+
+class VmuTitleScan(VmuLibrary):
+    """The box-art lookup behind the card list, over 1,000 records."""
+    flags = ('-DKUI_TEST_TITLE_SCAN=1', '-Wl,--wrap=malloc')
+    test_exfat_128k = None  # 1,000 files do not fit the small volume.
+
+    def check_volume(self, kind, cluster=None):
+        image = self.root/'titles.img'
+        environment = dict(os.environ, ASAN_OPTIONS='detect_leaks=0')
+        subprocess.run([str(self.binary), '--format', kind, '512' if kind == 'fat32' else '4096', str(image)],
+                       check=True, capture_output=True, env=environment)
+        result = subprocess.run([str(self.binary), '--titles', str(image)], capture_output=True,
+                                text=True, timeout=120, env=environment)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertIn('VMU title scan passed', result.stdout)
+        print(result.stdout.strip())
 
 
 if __name__ == '__main__':

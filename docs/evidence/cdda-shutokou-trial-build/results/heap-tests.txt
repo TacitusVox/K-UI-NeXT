@@ -1,0 +1,160 @@
+== tests/test_native_heap_twin.py
+test_first_copy_again (__main__.TwinTests.test_first_copy_again)
+A second entry through the first copy, which the game never makes: ... ok
+test_restarts (__main__.TwinTests.test_restarts)
+Six restarts in a row through the second copy's own code, with the ... ok
+test_row (__main__.TwinTests.test_row)
+The row against the original and K-UI's own discovery: both copies ... ok
+test_stage (__main__.TwinTests.test_stage)
+The stage binds the row and hands the worker the second word; each ... ok
+test_without_the_row (__main__.TwinTests.test_without_the_row)
+The control: with the second word as the game has it, the second ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.373s
+
+OK
+== tests/test_native_heap_direct.py
+test_proof (__main__.ProofTests.test_proof)
+K-UI's routine proof (docs/cdda-f1-later-round-2b-spec.md 3.3) ... ok
+test_family_word (__main__.RestartTests.test_family_word)
+A block whose family word disagrees with the record stops at step ... ok
+test_other_return (__main__.RestartTests.test_other_return)
+Roadsters' start-up return as PR stops at step 2 (0x31) at the ... ok
+test_release_return (__main__.RestartTests.test_release_return)
+Step 3a on an armed block: with the family word set (DIRECT32) a ... ok
+test_restarts (__main__.RestartTests.test_restarts)
+Each program's heap restart through the handler, from its own ... ok
+test_rows (__main__.RowTests.test_rows)
+The reader's rows against the originals. Roadsters: the size and ... ok
+test_stage (__main__.StageTests.test_stage)
+Each image binds: the block's slot (Roadsters: the startup slot; ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 20.447s
+
+OK
+== tests/test_native_heap_call.py
+test_proof (__main__.CallRowTests.test_proof)
+K-UI's reviewed proof with call rows. Each original passes with ... ok
+test_rows (__main__.CallRowTests.test_rows)
+The rows against the originals and K-UI. Each stage row is K-UI's ... ok
+test_calls (__main__.StageTests.test_calls)
+Each program's second call from its routine's entry through the ... ok
+test_other_return (__main__.StageTests.test_other_return)
+The start-up call's return as PR: 0x31 at the frame word, EXPECT ... ok
+test_stage (__main__.StageTests.test_stage)
+Each image binds: the block's slot is the second slot and both ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.942s
+
+OK
+== tests/test_native_heap_start.py
+test_other_return (__main__.StartTests.test_other_return)
+Check 3: a return that is not the row's: 0x31 at the frame word, ... ok
+test_rows (__main__.StartTests.test_rows)
+Check 1: the rows against the originals and K-UI's own discovery. ... ok
+test_stage (__main__.StartTests.test_stage)
+Check 2: each image binds; three refusals, each 0x5B; another ... ok
+test_starts (__main__.StartTests.test_starts)
+Check 3: each program's start through the handler, several in a ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 16.281s
+
+OK
+== tests/test_native_heap_routine.py
+test_claim (__main__.RoutineFreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... ok
+test_cost (__main__.RoutineFreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... ok
+test_layout (__main__.RoutineFreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (__main__.RoutineFreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (__main__.RoutineFreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (__main__.RoutineFreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_other_return (__main__.RoutineTests.test_other_return)
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+test_rows (__main__.RoutineTests.test_rows)
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+test_stage (__main__.RoutineTests.test_stage)
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+test_starts (__main__.RoutineTests.test_starts)
+Each caller of each image: the start, several in a row with ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 154.426s
+
+OK
+
+  Heisei claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+
+  SpecOps claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+
+  Heisei reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+
+  SpecOps reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+== tests/test_native_heap_restart.py
+test_claim (__main__.FreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_cost (__main__.FreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_layout (__main__.FreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_lease_check (__main__.FreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_long_list (__main__.FreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_refusals (__main__.FreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_level_changes (__main__.HeapRestartTests.test_level_changes)
+Five level patterns, each followed by the game's second start. ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_mutations (__main__.HeapRestartTests.test_mutations) ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_rows_match_kui (__main__.HeapRestartTests.test_rows_match_kui)
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+test_stage (__main__.HeapRestartTests.test_stage)
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... skipped 'Not run: supply KUI_UT_US_STARTUP'
+test_control_hook_loses_the_mask (__main__.ReleaseHookV201Tests.test_control_hook_loses_the_mask)
+The control: the hook without mov r0,r5 leaves 2.01 the caller's R5. ... skipped 'needs KUI_V201_CONTROL_BUILD (the recipe without TOY_HEAP_V201)'
+test_release_through_hook (__main__.ReleaseHookV201Tests.test_release_through_hook) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.809s
+
+OK (skipped=10)
+
+  syMalloc 2.01 through the linked hook: 10 frees, mask 0 and 15
+== ut_pal.py (tests/test_native_heap_restart.py, Unreal Tournament PAL)
+test_claim (test_native_heap_restart.FreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... ok
+test_cost (test_native_heap_restart.FreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... ok
+test_layout (test_native_heap_restart.FreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (test_native_heap_restart.FreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (test_native_heap_restart.FreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (test_native_heap_restart.FreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_level_changes (test_native_heap_restart.HeapRestartTests.test_level_changes)
+Five level patterns, each followed by the game's second start. ... ok
+test_mutations (test_native_heap_restart.HeapRestartTests.test_mutations) ... ok
+test_rows_match_kui (test_native_heap_restart.HeapRestartTests.test_rows_match_kui)
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+test_stage (test_native_heap_restart.HeapRestartTests.test_stage)
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 82.258s
+
+OK
+
+  PAL claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+
+  PAL reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+exit 0

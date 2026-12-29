@@ -1,0 +1,18 @@
+first copy, at its heap call: IMASK 15, admission 1; vector base 8C00F400, entries 8C00F65C and 8C00F660 held the default 8C0D0030, the game's common handler 8C0CFD50
+end of the first copy: both entries still hold the reader's handler
+restart 1: vector base the same: True; both entries hold the saved default: True -> the rule binds them again
+restart 2: vector base the same: True; both entries hold the saved default: True -> the rule binds them again
+restart 3: vector base the same: True; both entries hold the saved default: True -> the rule binds them again
+restart 4: vector base the same: True; both entries hold the saved default: True -> the rule binds them again
+restart 5: vector base the same: True; both entries hold the saved default: True -> the rule binds them again
+processor registers that the second copy writes, with TSTR 7 before it (register: values; the graphics, the heap start and the disc library are stand-ins):
+  FF00001C CCR   90D 905 90D
+  FFD00000 ICR   0
+  FFD00004 IPRA  0
+  FFD00008 IPRB  0
+  FFD0000C IPRC  0
+  FFD80000 TOCR  0
+  FFD80004 TSTR  6 7
+  FFD80008 TCOR0 FFFFFFFF
+  FFD8000C TCNT0 FFFFFFFF
+  FFD80010 TCR0  2

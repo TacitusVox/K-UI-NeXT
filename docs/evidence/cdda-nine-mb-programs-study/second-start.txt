@@ -1,0 +1,13 @@
+test_rows (__main__.Tests.test_rows) ... row: 9518936 bytes, slot 8C8636B8, load 8C86361C (the only one), return 8C86362C, R2; heap family 3 (3 is DIRECT32); pool with the fit edits 8C923F60+6DC0A0
+ok
+test_stage (__main__.Tests.test_stage)
+Check 2: each image binds; three refusals, each 0x5B; another ... ok
+test_starts (__main__.Tests.test_starts) ... starts: 2 x 4 in a row pass; lease 8C923F80-8C96AF80 untouched; the pool took 105 blocks of 64 KB beside it; one start makes 88 memory writes; steps [2, 4, 5, 6, 8], releases [1, 2]
+ok
+test_other_return (__main__.Tests.test_other_return)
+Check 3: a return that is not the row's: 0x31 at the frame word, ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

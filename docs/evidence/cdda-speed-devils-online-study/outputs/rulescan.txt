@@ -1,0 +1,2 @@
+sdo/SDO.BIN (1523980 bytes): call 8C0BBD80, upper 8C13761C, send buffer 8C26A410, receive buffer 8C276430
+programs read 448, with the form 1

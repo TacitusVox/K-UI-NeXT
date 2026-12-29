@@ -1,0 +1,61 @@
+tree-everyday.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-everyday.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+programs whose answer differs in any field: 1
+  1146-6107134-SHUTOKOU-BATTLE before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1146-6107134-SHUTOKOU-BATTLE after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: the game restarts through a second start-up copy; this reader does not follow it
+  1147-T30801M-SHUTOKOU-BATTLE before: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  1147-T30801M-SHUTOKOU-BATTLE after: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  243-T37001M-MY-TRACKMAN before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  243-T37001M-MY-TRACKMAN after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+
+tree-everyday.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-switch-off-everyday.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+programs whose answer differs in any field: 0
+
+tree-new.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-new.jsonl: 3 programs, READY 1, POOL_SMALL 1, UNSUPPORTED 1
+programs whose answer differs in any field: 1
+  1146-6107134-SHUTOKOU-BATTLE before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1146-6107134-SHUTOKOU-BATTLE after: READY, record ff52c72de4577640, the next launch READY (stored record used: True)
+       Native reader: two start-up copies
+       Native reader: controller pd 1.09
+  1147-T30801M-SHUTOKOU-BATTLE before: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  1147-T30801M-SHUTOKOU-BATTLE after: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  243-T37001M-MY-TRACKMAN before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  243-T37001M-MY-TRACKMAN after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+
+tree-new.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-switch-off-new.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+programs whose answer differs in any field: 0
+
+tree-combined.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-combined.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+programs whose answer differs in any field: 0
+  1146-6107134-SHUTOKOU-BATTLE before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1146-6107134-SHUTOKOU-BATTLE after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1147-T30801M-SHUTOKOU-BATTLE before: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  1147-T30801M-SHUTOKOU-BATTLE after: POOL_SMALL, record none, the next launch POOL_SMALL (stored record used: False)
+       Native reader: SDK pool 448 KiB cannot spare the 284 KiB lease
+  243-T37001M-MY-TRACKMAN before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  243-T37001M-MY-TRACKMAN after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+
+tree-combined.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+planned-switch-off-combined.jsonl: 3 programs, UNSUPPORTED 2, POOL_SMALL 1
+programs whose answer differs in any field: 0
+

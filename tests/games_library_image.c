@@ -24,13 +24,25 @@ static struct {
     FILE *image;
     uint64_t blocks;
     bool active,connected,cancelled,cancel_directory,cancel_readback,fail_write,fail_read,fail_source,fail_group_ip,cancel_group_ip;
+    bool logged_limit;
     unsigned block_reads,block_writes,opens,game_opens,dir_opens,readdirs,stats,writes,non_trace_writes,trace_writes,unlinks,files,dirs,fail_generation,group_reads,group_bytes;
     struct {FIL *file;bool index,generation,source,ip,trace;} opened[16];
 } test;
 static FATFS fs;
+static unsigned edits_lost,history_lost;
 static void log_line(const char *format,...) {
-    va_list args;va_start(args,format);vprintf(format,args);va_end(args);putchar('\n');
+    char line[512];va_list args;va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
+    if(strstr(line,"/Games/Crowded") && strstr(line,"1025") && strstr(line,"1024"))test.logged_limit=true;
+    if(strstr(line,"custom titles and art are unavailable"))++edits_lost;
+    if(strstr(line,"favorites and recent history are unavailable"))++history_lost;
 }
+/* Refuse one allocation: the nth of exactly this many bytes. */
+static struct {size_t bytes;unsigned nth;} refuse;
+static bool refused(size_t bytes) {return refuse.nth && bytes==refuse.bytes && !--refuse.nth;}
+void *__real_malloc(size_t);
+void *__wrap_malloc(size_t bytes) {return refused(bytes)?NULL:__real_malloc(bytes);}
+void *__real_calloc(size_t,size_t);
+void *__wrap_calloc(size_t count,size_t bytes) {return refused(count*bytes)?NULL:__real_calloc(count,bytes);}
 static uint64_t blocks(void *ctx) {(void)ctx;return test.blocks;}
 static int read_image(void *ctx,uint32_t block,size_t count,uint8_t *data) {
     (void)ctx;if(test.active)++test.block_reads;
@@ -585,6 +597,72 @@ static void editor_check(const char *name) {
     assert(kui_games_library_get_edit("/Games",group.group,group.path,&readback,log_line) && !strcmp(readback.alias,"Air Pirates"));
     puts("EVIDENCE aliases and valid assigned PNG pixels round-tripped without changing real paths; cached queries/art stayed in RAM; invalid art/cancel stayed unpublished; group aliases kept the disc chooser");
 }
+/* A card without history or edits holds no memory for either table; the
+ * first favorite or title brings its table in and removing it lets go. */
+size_t __sanitizer_get_current_allocated_bytes(void); /* from the ASan runtime */
+static size_t held(void) {return __sanitizer_get_current_allocated_bytes();}
+static bool about(size_t bytes,size_t expected) {return bytes+1024u>=expected && bytes<=expected+1024u;}
+static void empty_tables(void) {
+    struct kui_games_page rows;struct kui_games_entry game;char anchor[KUI_GAMES_FILE_CAP];
+    const size_t history=sizeof(struct kui_games_activity),titles=sizeof(struct kui_games_metadata);
+    clear();size_t before=held();
+    assert(kui_games_library_settings_path("/Games/Standalone/selected.iso",anchor,log_line) && !strcmp(anchor,"/games/standalone/selected.iso"));
+    assert(about(held(),before));
+    assert(find("Standalone",&game) && !game.favorite && !game.custom_title);page(0,&rows);
+    before=held();
+    for(unsigned round=0;round<2;round++) {
+        assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line) && about(held(),before+history));
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_FAVORITES,&rows,log_line,cancel));
+        assert(rows.total==1 && rows.entries[0].favorite && !strcmp(rows.entries[0].path,game.path));
+        assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line) && about(held(),before));
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_FAVORITES,&rows,log_line,cancel) && !rows.total);
+        struct kui_games_library_edit edit={0},readback;strcpy(edit.alias,"Named Once");
+        assert(kui_games_library_get_edit("/Games","",game.path,&readback,log_line) && !readback.alias[0] && !readback.cover_path[0]);
+        assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) && about(held(),before+titles));
+        assert(find("Named Once",NULL) && kui_games_library_get_edit("/Games","",game.path,&readback,log_line) && !strcmp(readback.alias,"Named Once"));
+        edit.alias[0]=0;
+        assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) && about(held(),before));
+        assert(!find("Named Once",NULL));
+        /* The second round starts from saved files that hold no entry. */
+        clear();assert(find("Standalone",&game) && !game.favorite && !game.custom_title);page(0,&rows);assert(about(held(),before));
+    }
+    /* A recorded launch starts the history of a list already on screen. */
+    struct kui_games_activity_entry played;
+    assert(kui_games_library_activity_key("/Games",game.path,&played,log_line) && kui_games_library_record_played(&played,log_line));
+    assert(about(held(),before+history));
+    for(unsigned pass=0;pass<2;pass++) {
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_RECENT,&rows,log_line,cancel));
+        assert(rows.total==1 && !strcmp(rows.entries[0].path,game.path));clear();
+    }
+    puts("EVIDENCE no table was held for a card without history or edits; each came with its first entry and went with its last");
+}
+/* Running out of memory for either table says so once and hides no game. */
+static void refused_tables(void) {
+    struct kui_games_page rows;struct kui_games_entry game;struct kui_games_library_edit edit={0},readback;
+    assert(find("Standalone",&game));strcpy(edit.alias,"Named Once");
+    assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel));
+    assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line));
+    const struct {size_t bytes;unsigned count;} edits[]={{sizeof(struct kui_games_metadata),4},{KUI_GAMES_METADATA_WIRE_MAX,1}},
+        history[]={{sizeof(struct kui_games_activity),4},{KUI_GAMES_ACTIVITY_WIRE_MAX,1}};
+    unsigned cases=0;
+    for(unsigned table=0;table<2;table++)for(unsigned at=0;at<2;at++) {
+        /* The table itself, the load's draft and candidate, the decoder's draft; then the file's bytes. */
+        unsigned count=table?history[at].count:edits[at].count;
+        for(unsigned nth=1;nth<=count;nth++,cases++) {
+            clear();edits_lost=history_lost=0;refuse.bytes=table?history[at].bytes:edits[at].bytes;refuse.nth=nth;
+            page(0,&rows);assert(!refuse.nth);page(0,&rows);
+            assert(edits_lost==(table?0u:1u) && history_lost==(table?1u:0u));
+            assert(find(table?"Named Once":"Standalone",&game) && game.favorite==!table && game.custom_title==(table!=0));
+            unsigned writes=test.writes;
+            if(table)assert(!kui_games_library_favorite_toggle("/Games","",game.path,log_line));
+            else assert(!kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) &&
+                !kui_games_library_get_edit("/Games","",game.path,&readback,log_line));
+            assert(test.writes==writes && edits_lost+history_lost==1u);
+        }
+    }
+    clear();edits_lost=history_lost=0;assert(find("Named Once",&game) && game.favorite && !edits_lost && !history_lost);
+    printf("EVIDENCE %u refused allocations each left one log line, every game listed and both files unwritten; the next load had both tables\n",cases);
+}
 static void move_verified(bool change_content) {
     assert(kui_games_library_invalidate("/Games",log_line));
     assert(kui_games_storage_release());test.active=false;mounted(true);
@@ -931,9 +1009,61 @@ static void numbered_media(void) {
     assert(test.game_opens==opens && test.readdirs==dirs);
     puts("EVIDENCE legacy filename groups stayed per-disc; explicit rescan shared the verified numbered set only; cold page and both media lookups opened zero game images");
 }
+/* The first scan runs inside the first request for rows. A stop there must
+ * read as a stop; only a real failure may send the user to the card. */
+static void stopped_first_scan(void) {
+    static const char stop[]="Games library stopped.",failure[]="Cannot load Games library; scan or check storage.";
+    struct kui_games_page rows;
+    test.cancel_directory=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    printf("EVIDENCE stop while reading folders: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,stop) && !rows.count && !strcmp(rows.root,"/Games") && !kui_games_library_ready("/Games"));
+    test.cancel_directory=test.cancelled=false;
+    test.cancel_readback=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    printf("EVIDENCE stop while saving the catalogue: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,stop) && !rows.count && !kui_games_library_ready("/Games"));
+    test.cancel_readback=test.cancelled=false;
+    test.fail_source=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && !test.cancelled);
+    printf("EVIDENCE read error during the scan: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,failure) && !rows.count);
+    test.fail_source=false;clear();
+    page(0,&rows);assert(rows.count && kui_games_library_ready("/Games"));cold_check();
+}
+static void crowded_file(unsigned index,bool add) {
+    char path[64];snprintf(path,sizeof(path),"0:/Games/Crowded/Crowded %04u.iso",index);
+    if(add)write_file(path,"GAME",4);else assert(f_unlink(path)==FR_OK);
+}
+/* One folder holds at most 1,024 listed items. One more must name that limit
+ * and the folder, never suggest a card fault, and lose no saved list. */
+static void crowded_folder(void) {
+    static const char crowded[]="/Games/Crowded",limit[]="More than 1024 items. Move some into subfolders of /Games/Crowded.";
+    struct kui_games_page rows;
+    clear();test.active=false;mounted(true);
+    assert(f_mkdir("0:/Games/Crowded")==FR_OK);for(unsigned i=0;i<1025u;i++)crowded_file(i,true);
+    mounted(false);test.active=true;
+    assert(!kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel));
+    printf("EVIDENCE first scan of 1025 items: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,limit) && !rows.count && test.logged_limit);
+    /* The reason belongs to that request only. */
+    clear();test.fail_read=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel));
+    assert(!strcmp(rows.message,"Cannot load Games library; scan or check storage."));test.fail_read=false;
+    clear();test.cancel_directory=true;
+    assert(!kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    assert(!strcmp(rows.message,"Games library stopped."));test.cancel_directory=test.cancelled=false;
+    clear();test.active=false;mounted(true);crowded_file(1024u,false);mounted(false);test.active=true;
+    assert(kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && rows.total==1024u);
+    clear();test.active=false;mounted(true);crowded_file(1024u,true);mounted(false);test.active=true;test.logged_limit=false;
+    assert(!kui_games_library_scan(crowded,false,log_line,cancel) && test.logged_limit);
+    clear();assert(kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && rows.total==1024u);
+    puts("EVIDENCE 1024 items list; a rescan with one more logs the limit and keeps the saved list");
+}
 static void check(const char *name) {
     test.active=true;
     if(!strcmp(name,"numbered-media")) numbered_media();
+    else if(!strcmp(name,"stopped-first-scan")) stopped_first_scan();
     else if(!strcmp(name,"first-write-fail")) {
         test.fail_write=true;struct kui_games_page result;page(0,&result);assert(result.count && kui_games_library_ready("/Games"));
         unsigned reads=test.block_reads,opens=test.opens;page(0,&result);assert(test.block_reads==reads && test.opens==opens);
@@ -943,11 +1073,14 @@ static void check(const char *name) {
         if(!strncmp(name,"activity",8))activity_check(name);
         else if(!strcmp(name,"rescan-subfolders") || !strcmp(name,"rebuild-subfolders"))rescan_armada("/Games",!strcmp(name,"rebuild-subfolders"));
         else if(!strcmp(name,"refresh-folder"))refresh_folder();
+        else if(!strcmp(name,"crowded-folder"))crowded_folder();
         else if(!strcmp(name,"scan-volume-root"))rescan_armada("/",false);
         else if(!strcmp(name,"extracted-sources"))extracted_sources();
         else if(!strcmp(name,"recent-folders"))recent_folders();
         else if(!strcmp(name,"query"))query_check();
         else if(!strncmp(name,"editor",6))editor_check(name);
+        else if(!strcmp(name,"empty-tables"))empty_tables();
+        else if(!strcmp(name,"refused-tables"))refused_tables();
         else if(!strncmp(name,"identity-",9))identity_check(name);
         else if(!strcmp(name,"catalogue-v2") || !strcmp(name,"catalogue-v3"))catalogue_legacy_check(!strcmp(name,"catalogue-v3")?3u:2u);
         else if(!strncmp(name,"capture-activity",16))capture_activity_check(name);

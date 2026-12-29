@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/freestyle-low-keep-spec.md, check 5: the low-area keep list in a
-linked reader.
+linked reader. A build with TOY_LOW_KEEP_VBLANK=1 has the list's second edit
+(docs/cdda-freestyle-study.md 6.2).
 
 usage: test_stage_low_keep.py --build DIR [--tools PREFIX]
        test_stage_low_keep.py --stage DIR --module FILE [--tools PREFIX]
@@ -32,6 +33,9 @@ from test_startup_fixes_readers import crc_before  # noqa: E402
 
 SPEC = ('T40214D 50', 'V1.000', 'E', 849824, 0xE3BBD1F1, '_kui_low_keep_freestyle_pal',
         [(0x09476C, 0x410B, 0x0009)])
+# TOY_LOW_KEEP_RAZOR_US=1: the US disc, the same program and the same edits.
+RAZOR = ('T40219N', 'V1.000', 'U') + SPEC[3:]
+SECOND = (0x09A350, 0x0194, 0x0009)
 LINES = (b'LOW AREA KEPT: \0', b'LOW AREA KEPT: NOT APPLIED - \0')
 
 
@@ -47,10 +51,13 @@ def main():
     parser.add_argument('--module', type=Path)
     parser.add_argument('--tools', default='sh-elf-')
     args = parser.parse_args()
+    second = razor = False
     if args.build:
         require(not args.stage and not args.module, '--build or --stage/--module, not both')
-        require('TOY_LOW_KEEP=1' in (args.build / 'toy-suite-config').read_text().split(),
-                'not a TOY_LOW_KEEP=1 build')
+        switches = (args.build / 'toy-suite-config').read_text().split()
+        require('TOY_LOW_KEEP=1' in switches, 'not a TOY_LOW_KEEP=1 build')
+        second = 'TOY_LOW_KEEP_VBLANK=1' in switches
+        razor = 'TOY_LOW_KEEP_RAZOR_US=1' in switches
         stage, module = args.build, args.build / 'retail-toy-test-105.kui'
     else:
         require(args.stage and args.module, '--build or --stage and --module')
@@ -62,18 +69,22 @@ def main():
     verify(blob)
     require(blob.count(image) == 1, 'the packaged module does not carry the linked stage once')
 
-    product, version, area, size, crc, edits_name, edits = SPEC
+    entries = [SPEC] + ([RAZOR] if razor else [])
     profiles, psize, _ = table['_kui_game_low_keep_profiles']
-    require(psize == PROFILE, f'profile table is {psize} bytes')
-    (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
-     p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, profiles - STAGE)
-    require(cstring(image, p_product) == product and cstring(image, p_version) == version, 'identity')
-    require(chr(p_area) == area and p_bytes == size and p_crc == crc, 'size/CRC')
-    require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, 'proofs')
-    eaddr, esize, _ = table[edits_name]
-    require(p_edits == eaddr and p_count == len(edits) and esize == 8 * len(edits), 'edits')
-    got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
-    require(got == edits, f'edit values {got}')
+    require(psize == PROFILE * len(entries), f'profile table is {psize} bytes')
+    for n, (product, version, area, size, crc, edits_name, edits) in enumerate(entries):
+        if second:
+            edits = edits + [SECOND]
+        (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
+         p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from(
+            '<IIBxxxIIIIIIII', image, profiles - STAGE + PROFILE * n)
+        require(cstring(image, p_product) == product and cstring(image, p_version) == version, 'identity')
+        require(chr(p_area) == area and p_bytes == size and p_crc == crc, 'size/CRC')
+        require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, 'proofs')
+        eaddr, esize, _ = table[edits_name]
+        require(p_edits == eaddr and p_count == len(edits) and esize == 8 * len(edits), 'edits')
+        got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
+        require(got == edits, f'edit values {got}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
 
@@ -112,7 +123,7 @@ def main():
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
-    print(f'PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order '
+    print(f'PASS low-area keep linked: {len(entries)} entr{"ies" if razor else "y"}, {len(edits)} edit{"s" if second else ""}, both line texts, main order '
           f'{crc_call[-1]}<{leaf}<{"<".join(map(str, marks))}, handoff {len(applies)} applies, '
           f'stage end {end:08X}')
 

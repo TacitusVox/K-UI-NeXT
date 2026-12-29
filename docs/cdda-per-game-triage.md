@@ -78,7 +78,7 @@ The full table, with K-UI's log for each, is
 |---|---|---|---:|---|---|
 | Redline Racer | J, T15002M V1.001 | `48F9DCCB` | 7 | READY on kit L | Fix L1: the stage's family finder gets the loop switch ([diagnosis](cdda-kit-l-redline-diagnosis.md)) |
 | Viva Rock Vegas | E, T-45003D50 V1.002 | `148A42B9` | 9 | READER_TOO_OLD | Trial reader V with `TOY_VIVA_START` ([spec](cdda-group-e-round-3-spec.md)) |
-| Shutokou Battle (trial) | J, 6107134 V1.002 | `8001924A` | 13 | UNSUPPORTED: SDK not recognized (twin start-up) | The twin start-up row ([spec](cdda-early-sdk-leftovers-spec.md)) |
+| Shutokou Battle (trial) | J, 6107134 V1.002 | `8001924A` | 13 | UNSUPPORTED: SDK not recognized (twin start-up) | The twin start-up row ([spec](cdda-early-sdk-leftovers-spec.md))<br>*Corrected 25 December 2026:* that row alone is not enough. The second copy runs in ordinary play, so the reader needs a row too ([study](cdda-shutokou-trial-study.md)). |
 
 ### (a) Batchable (5)
 
@@ -99,10 +99,10 @@ The full table, with K-UI's log for each, is
 | B2: E2 with no layout (7) | South Park Rally (E, T-8112D-50, `5577BBF5`; U, T-8116N, `0DE05EEF`; 9 each); Fisheyes Wild (J, T9105M, `84C1BC63`, 17); Reel Fishing Wild (U, T44303N, `E83BBCDA`, 17); Mortal Kombat Gold (E, T9701D, `5E5E3C93`; U, T-9701N V1.006, `8FFA4F89`; U, T-9701N V1.001, `556A02EF`; 49 each) | E2, and the layout fails too |
 | B3: pd 2.02 driver (1) | Cleopatra Fortune (J, T16603M, `07C9DEEF`, 37) | No controller driver family (pd 2.02) |
 | B4: 9 MB programs (4) | Star Gladiator 2 (J, 6107181, `780DCABA`; J, T1204M, `3235BBF6`); Plasma Sword (E, T7005D 50, `F28415D1`; U, T1207N, `0B9BD71C`); 62 each | POOL_OVERLAP: the pool starts inside the program. On the console, K-UI cannot hold the program whole [record] |
-| B5: W and S layouts (3) | Marionette Handler (J, T2201M, `2A88BA17`, 12); Seventh Cross Evolution (U, T41301N, `84379C0C`, 13); Stunt GP (E, T22904D 50, `350C57B6`, 21) | Layout: no route to the start-up (W); the pool takes program data (S) [record: study 1.3] |
+| B5: W and S layouts (3) | Marionette Handler (J, T2201M, `2A88BA17`, 12); Seventh Cross Evolution (U, T41301N, `84379C0C`, 13); Stunt GP (E, T22904D 50, `350C57B6`, 21) | Layout: no route to the start-up (W); the pool takes program data (S) [record: study 1.3]<br>*Corrected 25 December 2026:* the two W games openly call their start-up ([study](cdda-hidden-start-study.md)). The bytes in Stunt GP's pool are code that never runs again, and its controller buffers overlap ([study](cdda-stunt-gp-study.md)). |
 | B6 (1) | Virtual-On Oratorio Tangram (U, T13004N, `C1D17DBD`, 54) | No exit rule (a second island), and a 64 KiB pool |
-| B7 (2) | 4 Wheel Thunder (E, T-9706D-50, `E20F1DC8`; U, T-9708N, `F2B0FA3C`; 14 each) | Executable extent not proved; layout, call and exits fail too |
-| B8 (1) | Sega Dreamcast Browser 2.62 (U, MK-51142, `B1C8A382`, 4) | Layout and the start-up model |
+| B7 (2) | 4 Wheel Thunder (E, T-9706D-50, `E20F1DC8`; U, T-9708N, `F2B0FA3C`; 14 each) | Executable extent not proved; layout, call and exits fail too<br>*Corrected 25 December 2026:* three K-UI rows for each disc settle all of it. The odd exits lie in 32 KB the game never uses ([study](cdda-4-wheel-thunder-study.md)). |
+| B8 (1) | Sega Dreamcast Browser 2.62 (U, MK-51142, `B1C8A382`, 4) | Layout and the start-up model<br>*Corrected 25 December 2026:* both are real, but the browser never asks for a CD track. No fix would give it music ([study](cdda-dreamcast-browser-study.md)). |
 
 ### (c) Out of reach or shelved (35)
 
@@ -111,10 +111,10 @@ The full table, with K-UI's log for each, is
 | Disc menus start other programs (9) | Sengoku Turb F.I.D, DreamOn 1, DreamOn HW2, Dreamcast Express Extra, Dreamcast Generator (J), Dreamcast Magazine GD Vol 3, 5 and 8, Visual Park | [F-2 study](cdda-f2-handover-spec.md), 8 |
 | Fail with CD music Off too (6) | Dorimaga GD Vol 1, DreamOn 4, Dreamcast Generator (US), Panzer Front, Quake III Arena (E, U) | [roadmap](cdda-finish-roadmap.md), Out of reach |
 | Own modules (1) | Sega Smash Pack | AGENTS.md |
-| Shelved by the owner (6) | Speed Devils (E, J, U), Speed Devils Online, Jet Coaster Dream 2, Freestyle Scooter | [shelved.md](shelved.md) |
+| Shelved by the owner (6) | Speed Devils (E, J, U), Speed Devils Online, Jet Coaster Dream 2, Freestyle Scooter<br>*Corrected 25 December 2026:* the answer for Speed Devils Online is for its launcher. The game itself is `SDO.BIN`, and K-UI refuses it today ([study](cdda-speed-devils-online-study.md)). | [shelved.md](shelved.md) |
 | Need the shelved sound-memory read (5) | Roadsters (E, U), Centipede (U), Hydro Thunder (E, U) | [shelved.md](shelved.md); [batch 2 review](cdda-cl-batch2-review.md), E and K |
-| Too large (4) | L.O.L. (5.5 MB), Incoming (E, U; 11 MB), Expendable (J): it does not fit even the Expendable lease | [code: `native_exp_lease.h`]; [record](cdda-ab-r3-port.md) |
-| No allocator, family or sound driver the reader plays (4) | Idol Janshi wo Tsukuttyaou (E1x), What's Shenmue (F0, AICADRV), Guilty Gear X and its sample (AICADRV) | [roadmap](cdda-finish-roadmap.md) |
+| Too large (4) | L.O.L. (5.5 MB), Incoming (E, U; 11 MB), Expendable (J): it does not fit even the Expendable lease<br>*Corrected 25 December 2026:* none of the four is too large. The reader has room beside all of them, and K-UI can check them in pieces ([study](cdda-large-programs-study.md)). | [code: `native_exp_lease.h`]; [record](cdda-ab-r3-port.md) |
+| No allocator, family or sound driver the reader plays (4) | Idol Janshi wo Tsukuttyaou (E1x), What's Shenmue (F0, AICADRV), Guilty Gear X and its sample (AICADRV)<br>*Corrected 25 December 2026:* for Guilty Gear X the controllers come first, then its own memory manager, the driver and the music request. Idol Janshi uses MANATEE, which the reader knows ([study](cdda-unknown-sound-driver-study.md)). | [roadmap](cdda-finish-roadmap.md) |
 
 ### Copies by evidence (17): no fix
 

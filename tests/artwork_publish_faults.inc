@@ -27,6 +27,7 @@ static void art_power_cut(void) {
     _exit(71);
 }
 FRESULT __wrap_f_open(FIL *f,const TCHAR *path,BYTE mode) {
+    if(refuse_list && (mode & FA_WRITE) && !strncmp(path,"0:/KUI/games-library/",21)) return FR_DENIED;
     FRESULT r=__real_f_open(f,path,mode);
     if(art_fault.path && !strcmp(path,art_fault.path) && r==FR_OK) art_fault.file=f;
     else if(art_fault.file==f) art_fault.file=NULL;

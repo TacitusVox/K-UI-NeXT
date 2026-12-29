@@ -1,0 +1,36 @@
+5:Native CRT cold prearm: 1541 checks; 3 families, each cold and late entry, 96 source mutations, schema/span refusals; every other family left alone
+11:PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+12:PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+13:PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+14:PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+15:PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed a
+16:PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed stat
+17:PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+18:PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+19:PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+20:PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/nati
+21:PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, the line, the row key fresh and stored (one card read, two with D2), the three pool refusal
+22:PASS the zero-tail rows in the launch check: bit 26 and the withdraw value 1 admit the prefix with the new line, no record without a listed start row; without bit 26, with the withdraw value 0 and 
+23:PASS the call rows in the launch check: bit 24 and the withdraw value 1 admit a listed record with the new line, fresh and stored; without bit 24 or with the withdraw value 0 the new refusal, fresh
+24:PASS the second start-up form in the launch check: bit 23, the withdraw value 1 and the combined reader admit it with the new line, fresh and stored; without bit 23, with the withdraw value 0 or an
+25:PASS the late programs in the launch check: bit 25, the withdraw value 1 and the combined reader admit a listed record with the new line, fresh and stored; without bit 25 or with the withdraw value
+26:PASS the DIRECT32 restart rows in the launch check: bit 22, the withdraw value 1 and the combined reader admit a listed record with the new line, fresh and stored; without bit 22 or with the withdr
+27:PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bi
+28:PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, th
+29:PASS layout rule D13 in the launch check: admitted with its line, never stored with or without syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as bef
+30:PASS exit widening E2 in the launch check: a family 19 or 20 record whose clear begins inside the image is admitted and never stored (built again on each launch); Kao's form, begin at the image's e
+31:PASS pd 1.09 in the launch check: bit 29, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, the proo
+32:PASS pd 1.07 in the launch check: bit 28, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rules, syMallo
+33:PASS pd 1.07's RAM-end tolerance in the launch check: bits 28 and 27 and the withdraw value 1 admit the pool to 0D000020 with the new line, fresh and stored; without bit 27, with the withdraw value
+34:PASS the wrapper form in the launch check: admitted with the new line after the controller's, never stored (built again on each launch); a direct family-7 record stored as today
+35:PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothin
+37:PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the
+38:PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publicati
+39:PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+40:PASS the second start-up form on the stored record's path: bit 23, the withdraw value 1 and the combined reader only; first-form and family 2 records as before
+44:  Zero tail: the authored image passes; each condition broken alone refuses
+54:Layout rules: D13's hook entry root through R0 to R3 only, found by its own pass alone, named by one or three words; refused for an interior word or branch, no naming word, R5 before R6, no PR push
+86:Exit rules: 6753664 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+91:PASS mixed-pool guard: 1458 synthetic and original checks
+92:Exit rules: the host tests passed in each build state
+93:rc 0

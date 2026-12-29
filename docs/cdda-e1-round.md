@@ -239,7 +239,7 @@ wires stay in scratch.
 |---|---|---|---|
 | Ms. Pac-Man Maze Madness (US) | 1,375,232 | `fbe1efb3…19a57` | Checks 2 to 4 |
 | Freestyle Scooter (PAL) | 849,824 | `b93aa97d…bec9c` | Checks 1 to 3, routing |
-| Speed Devils Online (PAL) | 506,932 | `6c71116a…cfbfb` | The same |
+| Speed Devils Online (PAL)<br>*Corrected 25 December 2026:* the US disc has the same file. It is only the launcher; the game is `SDO.BIN` ([study](cdda-speed-devils-online-study.md)). | 506,932 | `6c71116a…cfbfb` | The same |
 | Aqua GT (PAL) | 515,276 | `a93944f5…d2e34` | The same |
 | KOF Dream Match 1999 (US, T3101N) | 2,369,764 | `0bb29b1b…98266` | Control row; its record is family 3 (DIRECT32) with a release slot, replayed, and unchanged in check 1 |
 | The 426 programs of the 20 November corpus | | `docs/evidence/cdda-e1-spec-2026-12-09/discs-e1.json` lists the 59 | Checks 1 to 3, routing |

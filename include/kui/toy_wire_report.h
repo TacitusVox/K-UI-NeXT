@@ -424,6 +424,23 @@ enum {
 #if KUI_TOY_CDDA_WAIT_ALL && !(KUI_TOY_CDDA_WAIT && KUI_TOY_WIRE_TITLES)
 #error "The polled fixed wait extends Test 101's WAIT and ends its waits by the game's clock: use TOY_CDDA_WAIT=1 and TOY_WIRE_TITLES=1"
 #endif
+/* A lost block read again at once (docs/cdda-fire-pro-wrestling-d.md), on
+ * Test 101: where a block of the audio's stream must be read again, the
+ * heartbeat that finds it searches the card for it, as long as its window
+ * has room for the search and the block; and a search waits for the card up
+ * to 1.15 ms, not one slice. Otherwise the search, and then the block, each
+ * wait for a frame of the game's. */
+#ifndef KUI_TOY_CDDA_AT_ONCE
+#define KUI_TOY_CDDA_AT_ONCE 0
+#endif
+#if KUI_TOY_CDDA_AT_ONCE != 0 && KUI_TOY_CDDA_AT_ONCE != 1
+#error "KUI_TOY_CDDA_AT_ONCE must be 0 or 1"
+#endif
+#if KUI_TOY_CDDA_AT_ONCE && !KUI_TOY_CDDA_WAIT
+#error "A lost block is read again at once on Test 101's WAIT: use TOY_CDDA_WAIT=1"
+#endif
+#define KUI_TOY_CDDA_AT_ONCE_WAIT 896u   /* TMU0 ticks a search waits for the card: 1.15 ms */
+#define KUI_TOY_CDDA_AT_ONCE_TICKS 1536u /* what the search and its block may take of the window: 1.97 ms */
 /* Test 76's parts (the switch itself is above, with LATER's default):
  *   QUIT   a stream given up while it receives is ended at once, where it
  *          was waited out, with interrupts held off, until its run's next

@@ -1,0 +1,57 @@
+K-UI's launch check on the source of d6d839b8 with the CD music reader 1897440c59f4
+(routes.sh: CD music On; route.sh: with CD music Off and Background loading New,
+does the launch go to the stand-alone New reader)
+1436-MK-51027A-SEGA-DREAMCAST-BROWSER	CD music On: UNSUPPORTED (Native reader: SDK not recognized; the stage would stop)	CD music Off + New goes to the stand-alone New reader: no
+1437-MK-51027-SEGA-DREAMCAST-BROWSER	CD music On: UNSUPPORTED (Native reader: SDK not recognized; the stage would stop)	CD music Off + New goes to the stand-alone New reader: no
+1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0	CD music On: UNSUPPORTED (Native reader: SDK not recognized; the stage would stop)	CD music Off + New goes to the stand-alone New reader: yes
+1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET	CD music On: UNSUPPORTED (Native reader: SDK not recognized; the stage would stop)	CD music Off + New goes to the stand-alone New reader: yes
+1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62	CD music On: UNSUPPORTED (Native reader: SDK not recognized; the stage would stop)	CD music Off + New goes to the stand-alone New reader: yes
+859-T-17713N-POD-SPEEDZONE	CD music On: READY	CD music Off + New goes to the stand-alone New reader: no
+
+== where the controller proof stops (layout_steps)
+1436-MK-51027A-SEGA-DREAMCAST-BROWSER: driver answer 0 family 0 submit 00000000 initializer 00000000 manager 00000000 cell 00000000 lock 00000000 completion 00000000
+1437-MK-51027-SEGA-DREAMCAST-BROWSER: driver answer 0 family 0 submit 00000000 initializer 00000000 manager 00000000 cell 00000000 lock 00000000 completion 00000000
+1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0: driver answer 1 family 1 submit 8C1A67BC initializer 8C1A6280 manager 8C370AFC cell 8C371BF8 lock 8C1A7EBC completion 8C17E8E2
+  variable initializer yes, uniform initializer yes, gun flag yes 8C331E9C, timers yes 8C304D2C 8C304D34
+  variable pass: refused, line 397, upper wrapper 8C1639D0 over wrapper 8C17E58A
+    words holding 8C1639D0: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C1638F8 over wrapper 8C17E530
+    words holding 8C1638F8: 1; loads: 8C06A09C into R3 (JSR at 8C06A0A2)
+  with every rule: refused, rule 0
+1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET: driver answer 1 family 1 submit 8C1B0BFC initializer 8C1B06C0 manager 8C37F85C cell 8C380958 lock 8C1B22FC completion 8C188942
+  variable initializer yes, uniform initializer yes, gun flag yes 8C340BFC, timers yes 8C313A8C 8C313A94
+  variable pass: refused, line 397, upper wrapper 8C16DA30 over wrapper 8C1885EA
+    words holding 8C16DA30: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C16D958 over wrapper 8C188590
+    words holding 8C16D958: 1; loads: 8C06B988 into R3 (JSR at 8C06B98E)
+  with every rule: refused, rule 0
+1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62: driver answer 1 family 1 submit 8C1E8B7C initializer 8C1E8640 manager 8C3CD8BC cell 8C3CE9B8 lock 8C1EA27C completion 8C1C2D22
+  variable initializer yes, uniform initializer yes, gun flag yes 8C392AF4, timers yes 8C360AEC 8C360AF4
+  variable pass: refused, line 397, upper wrapper 8C1A55C0 over wrapper 8C1C29CA
+    words holding 8C1A55C0: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C1A54E8 over wrapper 8C1C2970
+    words holding 8C1A54E8: 1; loads: 8C06DCC4 into R3 (JSR at 8C06DCCA)
+  with every rule: refused, rule 0
+
+== the proofs one by one (admit 37ff)
+1436-MK-51027A-SEGA-DREAMCAST-BROWSER	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0F6A6C slot 8C05B47C allocate 8C0F6B1A release 8C0F6BCC | start-up call proved no
+  the whole launch proof: no record
+1437-MK-51027-SEGA-DREAMCAST-BROWSER	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0F684C slot 8C05B274 allocate 8C0F68FA release 8C0F69AC | start-up call proved no
+  the whole launch proof: no record
+1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C15EB00 slot 8C06A16C allocate 8C15EBE2 release 8C15ECB0 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C168B60 slot 8C06BA58 allocate 8C168C42 release 8C168D10 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C19F8C0 slot 8C06DD94 allocate 8C19F9A2 release 8C19FA70 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass yes (family 9, count 3), rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record

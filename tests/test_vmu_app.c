@@ -1846,6 +1846,39 @@ static void test_wizard_capture(const char *mode) {
     free(captured);
 }
 
+/* The lowest free number is chosen, whatever takes the others, and finding
+ * it does not read the folder once per earlier backup. */
+static unsigned numbered_publish(const char *folder) {
+    struct kui_vmu_view out;uint8_t entry[32],data[1024];char expected[KUI_DEST_PATH_CAP];
+    memcpy(entry,card[253],sizeof(entry));memcpy(data,card[0],sizeof(data));
+    unsigned before=media_reads;
+    assert(kui_vmu_import_publish(entry,data,sizeof(data),&out,log_line,cancelled,progress));
+    snprintf(expected,sizeof(expected),"0:/KUI/backups/vmu/%s/001_SAVE00.vms",folder);
+    assert(!strcmp(out.backup_path,expected));equal_file(expected,data,sizeof(data));
+    return media_reads-before;
+}
+static void test_folder_numbers(void) {
+    FATFS fs;char path[64];mount_image(&fs);
+    unsigned few=numbered_publish("A1-0002");
+    for(unsigned i=3;i<=300;i++) if(i!=57 && i!=120) {
+        snprintf(path,sizeof(path),"0:/KUI/backups/vmu/A1-%04u",i);assert(f_mkdir(path)==FR_OK);
+    }
+    /* A file or a name in small letters takes its number too. */
+    write_file("0:/KUI/backups/vmu/A1-0120",sentinel,sizeof(sentinel));
+    assert(f_mkdir("0:/KUI/backups/vmu/a1-0301")==FR_OK);
+    static const char *const other[]={"B1-0057","VS-0057","A1-0057 old","A1-057","A1-00057","A1-005x"};
+    for(unsigned i=0;i<sizeof(other)/sizeof(other[0]);i++) {
+        snprintf(path,sizeof(path),"0:/KUI/backups/vmu/%s",other[i]);assert(f_mkdir(path)==FR_OK);
+    }
+    (void)numbered_publish("A1-0057");
+    unsigned many=numbered_publish("A1-0302");
+    printf("MEASURE VMU new backup folder, %u media reads after 1 folder, %u after 301\n",few,many);fflush(stdout);
+    /* The save's own files are still found by path. Trying every number as
+     * well took 7,923 reads on FAT32 and 12,512 on exFAT. */
+    assert(many<3000u);
+    assert(f_unlink("0:/KUI/backups/vmu/A1-0300")==FR_OK);(void)numbered_publish("A1-0300");
+    verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
+}
 int main(int argc,char **argv) {
     assert(argc==3);image=fopen(argv[1],"r+b");assert(image);
     struct stat st;assert(!fstat(fileno(image),&st));image_blocks=(uint64_t)st.st_size/512;
@@ -1855,6 +1888,9 @@ int main(int argc,char **argv) {
         assert(kui_destination_mkdirs("/KUI/dumps",log_line));
         write_file(sentinel_path,sentinel,sizeof(sentinel));write_file("0:/KUI/dumps/keep.bin",sentinel,sizeof(sentinel));
         assert(f_mount(NULL,"0:",0)==FR_OK);fclose(image);puts("PASS VMU seed");return 0;
+    }
+    if(!strcmp(mode,"folder-numbers")) {
+        test_folder_numbers();fclose(image);puts("PASS VMU folder-numbers");return 0;
     }
     if(!strncmp(mode,"read-recovery-",14u)) {
         test_read_recovery(mode);assert(!locks);fclose(image);printf("PASS VMU %s\n",mode);return 0;

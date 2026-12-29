@@ -1,0 +1,14 @@
+standard: stage live end 8CED7E48, limit 8CFE0000, spare 1081784; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+reader t: stage live end 8CED8308, limit 8CFE0000, spare 1080568; worker span 11000, stack 1984, free below it 1728; auxiliary stack 1792
+  stage functions 654, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+stage.bin: 367152 -> 368380 (+1228)
+native-worker.bin: 54528 -> 54624 (+96)
+native-ra-aux.bin: 30720 -> 30720 (+0)
+retail-toy-test-105.kui: 375408 -> 376636 (+1228)
+stage frames that differ, or are in one build only (file, function, standard, reader t):
+  src/loader/native_heap_restart_stage.inc native_restart_bind [156] [168]
+  src/loader/native_heap_restart_stage.inc native_restart_init_holds [0] [32]
+  src/loader/native_heap_restart_stage.inc native_restart_literal [] [0]

@@ -631,6 +631,9 @@ once S and H1 have run on the console
 - **Out of scope:**
   - Marionette Handler: group D, with a family 3 initializer; K-UI refuses
     it.
+    *Corrected 25 December 2026:* the DIRECT32 replay of 14 December has
+    changed that. The game can be opened now
+    ([study](cdda-hidden-start-study.md)).
   - The six programs of shape 3 (H2).
   - Group E's four programs.
 

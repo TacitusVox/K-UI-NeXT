@@ -16,12 +16,24 @@ struct spec_entry {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
     const struct spec_edit *edits; size_t count;
 };
-/* 8C0A4760's call of the game's fill routine: jsr @r1 -> nop. */
-static const struct spec_edit spec_freestyle_pal[] = {{0x09476C, 0x410B, 0x0009}};
+/* 8C0A4760's call of the game's fill routine: jsr @r1 -> nop. With
+ * KUI_LOW_KEEP_VBLANK (docs/cdda-freestyle-study.md 6.2) also the V-blank
+ * callback's store at 8C0AA350: mov.b r9,@(r0,r1) -> nop. */
+static const struct spec_edit spec_freestyle_pal[] = {{0x09476C, 0x410B, 0x0009},
+#if KUI_LOW_KEEP_VBLANK
+    {0x09A350, 0x0194, 0x0009},
+#endif
+};
 static const struct spec_entry spec[] = {
     {"T40214D 50", "V1.000", 'E', 849824u, 0xe3bbd1f1u,
         "b93aa97ddd23016fa8b9b9d59e14792e10f38ffa36747e86b381abac4aabec9c",
-        spec_freestyle_pal, 1},
+        spec_freestyle_pal, sizeof spec_freestyle_pal / sizeof spec_freestyle_pal[0]},
+#if KUI_LOW_KEEP_RAZOR_US
+    /* Razor Freestyle Scooter (US): the same program under its own IP. */
+    {"T40219N   ", "V1.000", 'U', 849824u, 0xe3bbd1f1u,
+        "b93aa97ddd23016fa8b9b9d59e14792e10f38ffa36747e86b381abac4aabec9c",
+        spec_freestyle_pal, sizeof spec_freestyle_pal / sizeof spec_freestyle_pal[0]},
+#endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 
@@ -115,8 +127,11 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
     }
     assert(changed == e->count);
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    assert(stage_line(ip, true, line) == 25 && !strcmp(line, "LOW AREA KEPT: T40214D 50"));
-    assert(stage_line(ip, false, line) == 39 && !strcmp(line, "LOW AREA KEPT: NOT APPLIED - T40214D 50"));
+    char want[64];
+    snprintf(want, sizeof want, "LOW AREA KEPT: %s", p->product);
+    assert(stage_line(ip, true, line) == strlen(want) && !strcmp(line, want));
+    snprintf(want, sizeof want, "LOW AREA KEPT: NOT APPLIED - %s", p->product);
+    assert(stage_line(ip, false, line) == strlen(want) && !strcmp(line, want));
 
     /* A non-matching IP field: product, version, area slot. */
     uint8_t other[256];
@@ -203,9 +218,10 @@ static void originals(char **paths) {
         uint32_t crc = crc32(exec, bytes);
         assert(crc == spec[i].crc);
         check_entry(i, ip, exec, crc);
-        printf("original %s %s: halfword at 0x%06x 0x%04x -> 0x%04x, nothing else differs\n",
-            spec[i].product, spec[i].version, spec[i].edits[0].offset,
-            spec[i].edits[0].expected, spec[i].edits[0].replacement);
+        for (size_t k = 0; k < spec[i].count; ++k)
+            printf("original %s %s: halfword at 0x%06x 0x%04x -> 0x%04x, nothing else differs\n",
+                spec[i].product, spec[i].version, spec[i].edits[k].offset,
+                spec[i].edits[k].expected, spec[i].edits[k].replacement);
         free(exec);
         free(ip);
     }

@@ -272,6 +272,96 @@
         "sha256": "091a0ec278fd2df0a6d4fd3880c36cf172757f45d0a352166b74f172ecb31650",
         "crc32": "9203b1ca"
       }
+    },
+    {
+      "file": "breakwater.wav",
+      "title": "Breakwater",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 2844450,
+      "adpcm": {
+        "file": "breakwater-aica.wav",
+        "bytes": 1422284,
+        "sha256": "a815b64c04087ef03338d7463e0d8e9af5fcfb11ca9c43c0010c759848494910",
+        "crc32": "b46a08ad"
+      }
+    },
+    {
+      "file": "player-two.wav",
+      "title": "Player Two",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 2822400,
+      "adpcm": {
+        "file": "player-two-aica.wav",
+        "bytes": 1411258,
+        "sha256": "efef7ddd7348acd7945e0ad97c53b4bf8f2bbc554f6e33b9f2c3bd98a6a7c862",
+        "crc32": "7c69f62e"
+      }
+    },
+    {
+      "file": "rain-check.wav",
+      "title": "Rain Check",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 2756250,
+      "adpcm": {
+        "file": "rain-check-aica.wav",
+        "bytes": 1378184,
+        "sha256": "6b9acc4ffb34230d2b534c18864e0052248f1399a3b15e942bf4cad18d7301bd",
+        "crc32": "746f2101"
+      }
+    },
+    {
+      "file": "afterimage.wav",
+      "title": "Afterimage",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 3197252,
+      "adpcm": {
+        "file": "afterimage-aica.wav",
+        "bytes": 1598684,
+        "sha256": "48a2495cde7ee78b3eff9ec42ba0bfe656e90f7e8b927a358af112e08348f843",
+        "crc32": "6d2e4a69"
+      }
+    },
+    {
+      "file": "daybreak-run.wav",
+      "title": "Daybreak Run",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 3329552,
+      "adpcm": {
+        "file": "daybreak-run-aica.wav",
+        "bytes": 1664834,
+        "sha256": "437af1cc4e0374e6aa8cc9b09a030ec9b6968abfe821fb8c8f398805314b977e",
+        "crc32": "cbf183ec"
+      }
+    },
+    {
+      "file": "glass-elevator.wav",
+      "title": "Glass Elevator",
+      "generator": "supplied",
+      "supplied": "By the owner on 26 December 2026, already encoded. No recording or generator is kept here.",
+      "channels": 1,
+      "sample_rate": 22050,
+      "frames": 3064952,
+      "adpcm": {
+        "file": "glass-elevator-aica.wav",
+        "bytes": 1532534,
+        "sha256": "eb83bd0744b5e783c61809c726f0c32bcd5cf7f92c0151cef87661d47f4739cd",
+        "crc32": "cdaf5b9d"
+      }
     }
   ],
   "ogg_encoding": {

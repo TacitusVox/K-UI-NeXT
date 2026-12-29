@@ -1,0 +1,8 @@
+T17702N V1.004: 0 VGA profile, 0 bytes; 0 of the row's 2 halfwords among them
+T17702D 50 V1.004: 0 VGA profile, 0 bytes; 0 of the row's 1 halfwords among them
+T17702M V1.005: 0 VGA profile, 0 bytes; 0 of the row's 2 halfwords among them
+6107181 V1.000: 1 VGA profile, 526 bytes; 0 of the row's 6 halfwords among them
+T1204M V1.002: 1 VGA profile, 525 bytes; 0 of the row's 6 halfwords among them
+T1207N V1.001: 1 VGA profile, 525 bytes; 0 of the row's 6 halfwords among them
+T7005D  50 V1.001: 1 VGA profile, 525 bytes; 0 of the row's 6 halfwords among them
+no clash

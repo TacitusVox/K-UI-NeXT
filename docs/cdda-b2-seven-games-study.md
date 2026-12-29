@@ -7,6 +7,12 @@ ZIP was built, and nothing ran on a console. It covers the seven discs of
 [round B1](cdda-b1-build-spec.md). Evidence:
 [evidence/cdda-b2-seven-games-study/](evidence/cdda-b2-seven-games-study/README.md).
 
+**26 December 2026: Reel Fishing Wild (U) and South Park Rally (U) are
+[built](cdda-b2-build.md),** after [their maps](cdda-b2-map-round.md), not run
+yet. What this page calls rule D16 is rule D20 there; the number was taken.
+Mortal Kombat Gold's map stopped at a disc read that every reader refuses;
+[its own study](cdda-mk-gold-study.md) has the answer, and needs no map. The other two games' versions still need a map.
+
 Tags: [code] read in the program or in this repository at `9e14ec08`;
 [count] a host run; [record] an earlier document; [design] a proposal;
 [inference]; [estimate].

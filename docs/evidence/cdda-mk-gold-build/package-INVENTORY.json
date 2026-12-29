@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Mortal-Kombat-Gold-South-Park-26DEC2026-2023-CST-bb1e4616e537.zip",
+  "prepared": "2026-12-26 20:23 CST (America/Chicago)",
+  "round": "CD music for Mortal Kombat Gold (US, V1.006 and V1.001) and the fix for South Park Rally (US) (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md)",
+  "packaged_at": "5478b1bf7d789816ac2bea540612bed2f313df48",
+  "gui": {
+    "build": "bb1e4616e537",
+    "source": "bb1e4616e537999ca52df784514d53f0fbd6327d",
+    "replaced": true,
+    "status": "replaces 34d0631a92ed; Mortal Kombat Gold (US) and South Park Rally (US) take the new reader file"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4115360,
+      "sha256": "26d7a02bcc4df5f81383534dc84bc146ba3b20a45944ea861a48ae91b0c98cf2",
+      "runtime": {
+        "format": 1,
+        "build": "bb1e4616e537",
+        "payload_bytes": 4115296,
+        "memory_bytes": 8134724,
+        "crc32": "62f9d1a4"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4115360,
+      "sha256": "26d7a02bcc4df5f81383534dc84bc146ba3b20a45944ea861a48ae91b0c98cf2",
+      "runtime": {
+        "format": 1,
+        "build": "bb1e4616e537",
+        "payload_bytes": 4115296,
+        "memory_bytes": 8134724,
+        "crc32": "62f9d1a4"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-mk.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-mk.kui",
+      "bytes": 378524,
+      "sha256": "8559be89c20f1227dbcbab723c5787422cfafdbbeea065910187e57eed060e38",
+      "build": "8ad13adec18f",
+      "crc32": "9575388A",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4114592,
+      "sha256": "40a84285851ee2c78d1009ab34d54cd4b2715eb04ca58e19620cdf62a895de77",
+      "runtime": {
+        "format": 1,
+        "build": "34d0631a92ed",
+        "payload_bytes": 4114528,
+        "memory_bytes": 8133956,
+        "crc32": "fe5d5fb2"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4114592,
+      "sha256": "40a84285851ee2c78d1009ab34d54cd4b2715eb04ca58e19620cdf62a895de77",
+      "runtime": {
+        "format": 1,
+        "build": "34d0631a92ed",
+        "payload_bytes": 4114528,
+        "memory_bytes": 8133956,
+        "crc32": "fe5d5fb2"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, the b2 file for Reel Fishing Wild and Virtual-On among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

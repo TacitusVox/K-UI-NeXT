@@ -100,6 +100,19 @@ def preview_batch_fixture(folder):
     return source
 
 
+def changed_card_fixture(folder):
+    source = folder / "changed-card"
+    (source / "KUI").mkdir(parents=True)
+    for path in ("Alpha", "Beta", "Middle", "Shelf/One", "Shelf/Two", "Zulu"):
+        game = source / "Games" / path
+        make_fixture(game, b"SKIES OF ARCADIA")
+        with (game / "track03.bin").open("r+b") as data:
+            data.seek(16 + 48)
+            data.write(b"U       0000000 MK-51052  ")
+    write_manifest(source)
+    return source
+
+
 def frogger_fixture(folder):
     source = folder / "frogger"
     # Same title and product. The synthetic non-US disc must never inherit US media.
@@ -245,6 +258,7 @@ def main():
         bmx_source = bmx_fixture(folder)
         loose_source = loose_bin_fixture(folder)
         frogger_source = frogger_fixture(folder)
+        changed_source = changed_card_fixture(folder)
         formatter = private_formatter(folder)
         for kind in ("fat32", "exfat"):
             if kind == "exfat":
@@ -273,6 +287,17 @@ def main():
             run(formatter, kind, preview_card)
             run(ROOT / "build/games-covers-image", preview_card, preview_source, "seed", "network-media")
             run(ROOT / args.binary, preview_card, folder, "-", "preview-batch")
+            failed_card = folder / (kind + "-failed-files.img")
+            run(formatter, kind, failed_card)
+            run(ROOT / "build/games-covers-image", failed_card, preview_source, "seed", "network-media")
+            run(ROOT / args.binary, failed_card, folder, "-", "failed-files")
+            failed_card.unlink()
+            for case in ("changed-card", "old-list", "retry-gone"):
+                changed_card = folder / f"{kind}-{case}.img"
+                run(formatter, kind, changed_card)
+                run(ROOT / "build/games-covers-image", changed_card, changed_source, "seed", "network-media")
+                run(ROOT / args.binary, changed_card, folder, "-", case)
+                changed_card.unlink()
             frogger_card = folder / f"{kind}-frogger.img"
             run(formatter, kind, frogger_card)
             run(ROOT / "build/games-covers-image", frogger_card, frogger_source, "seed", "network-media")

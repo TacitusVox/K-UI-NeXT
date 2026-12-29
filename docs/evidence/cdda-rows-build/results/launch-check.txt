@@ -1,0 +1,223 @@
+== rows reader, held whole
+1098 4932582 READY 95cf94bd0959ca27 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4932576 of 4932582 bytes
+1218 3565030 READY 48c3faa339d5858b | repeat READY | card files 1
+     Native reader: layout rule D2
+1219 3564678 READY 8bb6b98d757eed4d | repeat READY | card files 1
+     Native reader: layout rule D2
+1220 3564486 READY 6aa9a42496c76857 | repeat READY | card files 1
+     Native reader: layout rule D2
+1252 2290668 READY 429b28e3c795f7b7 | repeat READY | card files 0
+424 4936230 READY 812868f60cfa9f43 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4936224 of 4936230 bytes
+     Native reader: data-word proof
+464 849824 READY 705a068c180f71d7 | repeat READY | card files 1
+     Native reader: allocator syMalloc 2.01
+581 11448614 READY 50a961c1c2bf35aa | repeat READY | card files 0
+582 11454022 READY 82b7e8771d3df04d | repeat READY | card files 0
+583 740128 READY 674b8296031f152a | repeat READY | card files 1
+     Native reader: exit rule family 21
+     Native reader: controller pd 1.07
+     Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+606 1035136 READY f7d8ca655407b65e | repeat READY | card files 1
+607 2162400 READY e47fc7302056ab97 | repeat READY | card files 1
+662 5502328 READY 57ec35c0576139e6 | repeat READY | card files 0
+742 4936198 READY 6a981d28318a4bc9 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4936192 of 4936198 bytes
+== rows reader, room for 5,000,000 bytes
+1098 4932582 READY 95cf94bd0959ca27 | repeat READY | card files 1
+     Native VMU mapping: reading 4932582 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native reader: reviewed DIRECT32 suffix; executable 4932576 of 4932582 bytes
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1218 3565030 READY 48c3faa339d5858b | repeat READY | card files 1
+     Native VMU mapping: reading 3565030 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1219 3564678 READY 8bb6b98d757eed4d | repeat READY | card files 1
+     Native VMU mapping: reading 3564678 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1220 3564486 READY 6aa9a42496c76857 | repeat READY | card files 1
+     Native VMU mapping: reading 3564486 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1252 2290668 READY 429b28e3c795f7b7 | repeat READY | card files 0
+     Native VMU mapping: reading 2290668 executable bytes
+     Native VMU mapping: reviewed record; the stage checks the image
+424 4936230 READY 812868f60cfa9f43 | repeat READY | card files 1
+     Native VMU mapping: reading 4936230 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native reader: reviewed DIRECT32 suffix; executable 4936224 of 4936230 bytes
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: data-word proof
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+464 849824 READY 705a068c180f71d7 | repeat READY | card files 1
+     Native VMU mapping: reading 849824 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: allocator syMalloc 2.01
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+581 11448614 READY 50a961c1c2bf35aa | repeat READY | card files 0
+     Native reader: 11448614-byte program is too large to hold; reading in pieces
+     Native VMU mapping: reviewed record; the stage checks the image
+582 11454022 READY 82b7e8771d3df04d | repeat READY | card files 0
+     Native reader: 11454022-byte program is too large to hold; reading in pieces
+     Native VMU mapping: reviewed record; the stage checks the image
+583 740128 READY 674b8296031f152a | repeat READY | card files 1
+     Native VMU mapping: reading 740128 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: exit rule family 21
+     Native reader: controller pd 1.07
+     Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+606 1035136 READY f7d8ca655407b65e | repeat READY | card files 1
+     Native VMU mapping: reading 1035136 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+607 2162400 READY e47fc7302056ab97 | repeat READY | card files 1
+     Native VMU mapping: reading 2162400 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+662 5502328 READY 57ec35c0576139e6 | repeat READY | card files 0
+     Native reader: 5502328-byte program is too large to hold; reading in pieces
+     Native VMU mapping: reviewed record; the stage checks the image
+742 4936198 READY 6a981d28318a4bc9 | repeat READY | card files 1
+     Native VMU mapping: reading 4936198 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native reader: reviewed DIRECT32 suffix; executable 4936192 of 4936198 bytes
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+== everyday reader, held whole
+1098 4932582 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1218 3565030 READY 48c3faa339d5858b | repeat READY | card files 1
+     Native reader: layout rule D2
+1219 3564678 READY 8bb6b98d757eed4d | repeat READY | card files 1
+     Native reader: layout rule D2
+1220 3564486 READY 6aa9a42496c76857 | repeat READY | card files 1
+     Native reader: layout rule D2
+1252 2290668 UNSUPPORTED - | repeat UNSUPPORTED | card files 0
+     Native reader: SDK not recognized; the stage would stop
+424 4936230 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: data-word proof
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+464 849824 READY 705a068c180f71d7 | repeat READY | card files 1
+     Native reader: allocator syMalloc 2.01
+581 11448614 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+582 11454022 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+583 740128 READY 674b8296031f152a | repeat READY | card files 1
+     Native reader: exit rule family 21
+     Native reader: controller pd 1.07
+     Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+606 1035136 READY f7d8ca655407b65e | repeat READY | card files 1
+607 2162400 READY e47fc7302056ab97 | repeat READY | card files 1
+662 5502328 READY 57ec35c0576139e6 | repeat READY | card files 0
+742 4936198 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+== everyday reader, room for 5,000,000 bytes
+1098 4932582 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native VMU mapping: reading 4932582 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1218 3565030 READY 48c3faa339d5858b | repeat READY | card files 1
+     Native VMU mapping: reading 3565030 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1219 3564678 READY 8bb6b98d757eed4d | repeat READY | card files 1
+     Native VMU mapping: reading 3564678 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1220 3564486 READY 6aa9a42496c76857 | repeat READY | card files 1
+     Native VMU mapping: reading 3564486 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: layout rule D2
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+1252 2290668 UNSUPPORTED - | repeat UNSUPPORTED | card files 0
+     Native VMU mapping: reading 2290668 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: SDK not recognized; the stage would stop
+424 4936230 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native VMU mapping: reading 4936230 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: data-word proof
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+464 849824 READY 705a068c180f71d7 | repeat READY | card files 1
+     Native VMU mapping: reading 849824 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: allocator syMalloc 2.01
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+581 11448614 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 11448614-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+582 11454022 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 11454022-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+583 740128 READY 674b8296031f152a | repeat READY | card files 1
+     Native VMU mapping: reading 740128 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: exit rule family 21
+     Native reader: controller pd 1.07
+     Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+606 1035136 READY f7d8ca655407b65e | repeat READY | card files 1
+     Native VMU mapping: reading 1035136 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+607 2162400 READY e47fc7302056ab97 | repeat READY | card files 1
+     Native VMU mapping: reading 2162400 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native VMU mapping: resolved complete executable proof; live ownership remains checked
+662 5502328 READY 57ec35c0576139e6 | repeat READY | card files 0
+     Native reader: 5502328-byte program is too large to hold; reading in pieces
+     Native VMU mapping: reviewed record; the stage checks the image
+742 4936198 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native VMU mapping: reading 4936198 executable bytes
+     Native VMU mapping: validating executable lifetime extent
+     Native VMU mapping: checking saved proof
+     Native VMU mapping: scanning SDK families
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease

@@ -1,0 +1,3 @@
+One disc's program against the new reader file, K-UI's launch check, first and repeat launch; free memory for one block, in bytes, first
+7704576 891-T1207N-PLASMA-SWORD first READY repeat READY | Native reader: 9514104-byte program is too large to hold; reading in pieces | Native reader: controller pd 1.09 | Native VMU mapping: reviewed record; the stage checks the image
+4730880 891-T1207N-PLASMA-SWORD first READY repeat READY | Native reader: 9514104-byte program is too large to hold; reading in pieces | Native reader: controller pd 1.09 | Native VMU mapping: reviewed record; the stage checks the image

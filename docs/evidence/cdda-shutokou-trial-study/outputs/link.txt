@@ -1,0 +1,9 @@
+worker: free below its stack 1728 bytes
+stage: ends at 8CED8308, limit 8CFE0000, spare 1080568 bytes
+native-worker.bin: 54624 bytes
+native-ra-aux.bin: 30720 bytes
+resident-sci.bin: 14304 bytes
+resident-legacy.bin: 15124 bytes
+stage.bin: 368380 bytes
+this reader: 376636 bytes, build 000000000000, published word FFE407FF
+the everyday reader: 375408 bytes, build 1897440c59f4, published word FFA407FF

@@ -1,0 +1,83 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Speed-Devils-Online-US-27DEC2026-1350-CST-9c99ac4544a2.zip",
+  "prepared": "2026-12-27 13:50 CST (America/Chicago)",
+  "round": "Speed Devils Online (US, T17718N V1.002): CD music (docs/evidence/cdda-speed-devils-online-us-build/README.md)",
+  "packaged_at": "44cba4c82221e58983ce174d52f9c8966f3e44a7",
+  "gui": {
+    "build": "9c99ac4544a2",
+    "source": "9c99ac4544a25cd8687a7a4fb75f2a4898c80479",
+    "replaced": true,
+    "status": "replaces fdcf8065eec0; the only one that names this reader build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121588,
+      "sha256": "6e44f00863824722c7f9728784bacd90594606496a35568441913cf29cf5f5ff",
+      "runtime": {
+        "format": 1,
+        "build": "9c99ac4544a2",
+        "payload_bytes": 4121524,
+        "memory_bytes": 8140932,
+        "crc32": "c1e7e4aa"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121588,
+      "sha256": "6e44f00863824722c7f9728784bacd90594606496a35568441913cf29cf5f5ff",
+      "runtime": {
+        "format": 1,
+        "build": "9c99ac4544a2",
+        "payload_bytes": 4121524,
+        "memory_bytes": 8140932,
+        "crc32": "c1e7e4aa"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-sdu.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-sdu.kui",
+      "bytes": 376556,
+      "sha256": "5dd11e5e8f5be2c3a24a4a9bbcd565e2c21314eac1fc7547b59be528eed69f13",
+      "build": "46dd1d7d0211",
+      "crc32": "942397EC",
+      "replaces": null
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4121452,
+      "sha256": "6c1a9675bc37a26c5af3d3b3aa00c6ce75d26225c04b209832dc93d9094a8441",
+      "runtime": {
+        "format": 1,
+        "build": "fdcf8065eec0",
+        "payload_bytes": 4121388,
+        "memory_bytes": 8140804,
+        "crc32": "05988e4a"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4121452,
+      "sha256": "6c1a9675bc37a26c5af3d3b3aa00c6ce75d26225c04b209832dc93d9094a8441",
+      "runtime": {
+        "format": 1,
+        "build": "fdcf8065eec0",
+        "payload_bytes": 4121388,
+        "memory_bytes": 8140804,
+        "crc32": "05988e4a"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, 3e028b33f6ed for the European disc and 1b6534f3ce23 for Deep Fighter among them, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

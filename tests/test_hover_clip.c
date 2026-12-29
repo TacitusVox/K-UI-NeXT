@@ -10,6 +10,8 @@
  * to buffer the entire card file will fail the per-read size assertion. */
 static bool mounted, opened, keep, missing, bad_header, no_card, short_read, fail_close;
 static unsigned frames, mounts, ends, opens, closes, reads, seeks, body_read, cancel_at;
+static bool second_name, press_in_search;
+static unsigned searches;
 static FSIZE_t size, reject_seek;
 static const char *const clip_path = "0:/KUI/media/test.kpv";
 static struct kui_games_entry game = {.path="/Games/Test/disc.gdi"};
@@ -42,14 +44,23 @@ FRESULT f_open(FIL *file, const TCHAR *path, BYTE mode) {
     memset(file, 0, sizeof(*file)); file->obj.objsize = size;
     return FR_OK;
 }
-FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index) {
+FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index,
+        kui_cancel_fn cancel) {
+    ++searches;
+    if(press_in_search) {
+        cancel_at = 0;
+        assert(cancel && cancel());
+        return FR_TIMEOUT;
+    }
     FRESULT r = f_open(file, path, FA_READ);
     if(r != FR_OK || kui_media_container_index(file,false,index)) return r;
     return f_close(file) == FR_OK ? FR_INVALID_OBJECT : FR_DISK_ERR;
 }
 bool kui_media_local_fallback(const struct kui_games_entry *entry, enum kui_media_kind kind,
         char out[KUI_GAMES_FILE_CAP]) {
-    (void)entry; (void)kind; (void)out; return false;
+    (void)entry; (void)kind;
+    if(second_name) strcpy(out,clip_path);
+    return second_name;
 }
 FRESULT f_close(FIL *file) {
     (void)file;
@@ -92,7 +103,8 @@ static void reset(unsigned count) {
     assert(!mounted && !opened);
     frames = count; size = KUI_PREVIEW_HEADER_BYTES + (FSIZE_t)count*KUI_PREVIEW_FRAME_BYTES;
     no_card = missing = bad_header = short_read = fail_close = false;
-    mounts=ends=opens=closes=reads=seeks=body_read=0;
+    second_name = press_in_search = false;
+    mounts=ends=opens=closes=reads=seeks=body_read=searches=0;
     cancel_at = UINT32_MAX; reject_seek = (FSIZE_t)-1;
 }
 static uint16_t pixels[KUI_PREVIEW_FRAME_BYTES / 2];
@@ -162,6 +174,16 @@ int main(void) {
     fail_close=true;
     kui_hover_clip_close(&clip);
     assert(!keep && !clip.open && ends==1);
+
+    /* A game in a disc set has a second name to try. A missing clip tries it.
+     * A press during the first search ends it there, and the mounted card is
+     * kept for the job that was waiting. */
+    reset(1);
+    missing = second_name = true;
+    assert(!kui_hover_clip_open(&clip,&game,NULL,cancelled) && searches==2 && ends==1 && keep);
+    reset(1);
+    second_name = press_in_search = true;
+    assert(!kui_hover_clip_open(&clip,&game,NULL,cancelled) && searches==1 && !opens && ends==1 && keep && !clip.open);
 
     puts("Hover clip: bounded frames, sequential/late seeks, cancel, storage release, missing and invalid KPV passed");
     return 0;

@@ -12,7 +12,7 @@ def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").digest()
 def main():
-    cases = ("inspect", "good", "bios", "bad-layout", "identity-fail", "identity-change",
+    cases = ("inspect", "good", "numbers", "bios", "bad-layout", "identity-fail", "identity-change",
              "source-fail", "source-change", "verify-source-change", "write-fail", "sync-fail",
              "readback-fail", "readback-corrupt", "cancel-before", "cancel-writing", "cancel-verifying")
     with tempfile.TemporaryDirectory(prefix="kui-maintenance-") as temp:

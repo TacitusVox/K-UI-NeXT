@@ -1,0 +1,19 @@
+V1.006 as it is, a sound stays: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 as it is, a sound ends: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 as it is, a sound mix: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 with the reader's edits, a sound stays: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 with the reader's edits, a sound ends: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 with the reader's edits, a sound mix: 1110 plays on 64 channels (0-63), 34 on 62 and 63; 190 not played
+V1.006 with the two channels kept out, a sound stays: 1110 plays on 62 channels (0-61), 0 on 62 and 63; 190 not played
+V1.006 with the two channels kept out, a sound ends: 1110 plays on 62 channels (0-61), 0 on 62 and 63; 190 not played
+V1.006 with the two channels kept out, a sound mix: 1110 plays on 62 channels (0-61), 0 on 62 and 63; 190 not played
+V1.001 as it is, a sound stays: 64 plays on 64 channels (0-63), 2 on 62 and 63; 1236 not played
+V1.001 as it is, a sound ends: 1110 plays on 1 channels (0-0), 0 on 62 and 63; 190 not played
+V1.001 as it is, a sound mix: 1110 plays on 15 channels (0-14), 0 on 62 and 63; 190 not played
+V1.001 with the reader's edits, a sound stays: 64 plays on 64 channels (0-63), 2 on 62 and 63; 1236 not played
+V1.001 with the reader's edits, a sound ends: 1110 plays on 1 channels (0-0), 0 on 62 and 63; 190 not played
+V1.001 with the reader's edits, a sound mix: 1110 plays on 15 channels (0-14), 0 on 62 and 63; 190 not played
+V1.001 with the two channels kept out, a sound stays: 62 plays on 62 channels (0-61), 0 on 62 and 63; 1238 not played
+V1.001 with the two channels kept out, a sound ends: 1110 plays on 1 channels (0-0), 0 on 62 and 63; 190 not played
+V1.001 with the two channels kept out, a sound mix: 1110 plays on 15 channels (0-14), 0 on 62 and 63; 190 not played
+PASS

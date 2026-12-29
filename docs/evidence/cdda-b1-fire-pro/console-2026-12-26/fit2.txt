@@ -1,0 +1,56 @@
+544 loads
+
+d=0.45 cut/s 138.7 full/s   8.0 rr/s 12.69 reb% 16.96 dry/min  48.03 (43.15..52.91) ms/dry  145 vis 3.08 cut/rr  10.9 
+     {'model': 'poisson', 'rate': 650.0, 'single': 0.5, 'mean_n': 4.0, 'cmd_us': 120.0}
+   as delivered       cut/s 138.1 full/s   8.6 rr/s 12.62 reb% 17.03 dry/min  47.73 (44.36..52.49) ms/dry  148 vis 3.07 cut/rr  10.9
+   wait 512           cut/s 237.4 full/s  17.1 rr/s 16.78 reb% 15.73 dry/min 104.79 (90.80..111.99) ms/dry  167 vis 2.74 cut/rr  14.2
+   wait 1024          cut/s 173.5 full/s  14.5 rr/s 13.65 reb% 16.44 dry/min  65.10 (62.44..66.89) ms/dry  155 vis 2.93 cut/rr  12.7
+   wait 4096          cut/s 120.6 full/s   1.5 rr/s 13.88 reb% 17.21 dry/min 107.08 (102.46..110.23) ms/dry  167 vis 2.86 cut/rr   8.7
+   wait 8192          cut/s 110.1 full/s   0.0 rr/s 14.21 reb% 17.28 dry/min 221.60 (215.02..228.08) ms/dry  213 vis 2.46 cut/rr   7.7
+   keep blocks        cut/s 121.7 full/s  10.7 rr/s 10.76 reb% 17.16 dry/min   2.21 ( 1.60.. 2.82) ms/dry  118 vis 2.92 cut/rr  11.3
+   keep + wait 4096   cut/s 101.2 full/s   2.4 rr/s 11.64 reb% 17.33 dry/min  36.40 (34.12..39.67) ms/dry  137 vis 2.87 cut/rr   8.7
+   ring 270 ms        cut/s 134.8 full/s   6.3 rr/s 12.78 reb% 16.95 dry/min  24.64 (22.64..27.50) ms/dry  157 vis 3.21 cut/rr  10.5
+
+d=0.45 cut/s 138.3 full/s   7.9 rr/s 12.85 reb% 17.28 dry/min  45.20 (44.72..45.68) ms/dry  154 vis 3.08 cut/rr  10.8 
+     {'model': 'poisson', 'rate': 500.0, 'single': 0.3, 'mean_n': 2.0, 'cmd_us': 700.0}
+   as delivered       cut/s 136.0 full/s   9.3 rr/s 12.46 reb% 17.09 dry/min  50.14 (49.62..51.08) ms/dry  151 vis 3.05 cut/rr  10.9
+   wait 512           cut/s 564.1 full/s   6.0 rr/s 35.75 reb%  8.99 dry/min 309.36 (305.71..315.91) ms/dry  239 vis 1.91 cut/rr  15.8
+   wait 1024          cut/s 265.0 full/s   6.8 rr/s 23.39 reb% 13.63 dry/min 187.95 (182.34..191.21) ms/dry  192 vis 2.36 cut/rr  11.3
+   wait 4096          cut/s 113.5 full/s   3.0 rr/s 11.64 reb% 17.79 dry/min  75.83 (74.82..76.61) ms/dry  157 vis 3.01 cut/rr   9.7
+   wait 8192          cut/s 105.8 full/s   0.0 rr/s 12.68 reb% 18.11 dry/min 203.88 (200.47..207.06) ms/dry  202 vis 2.54 cut/rr   8.3
+   keep blocks        cut/s 120.6 full/s  10.4 rr/s 10.80 reb% 17.18 dry/min   3.49 ( 3.02.. 4.03) ms/dry  128 vis 2.95 cut/rr  11.2
+   keep + wait 4096   cut/s 100.7 full/s   3.7 rr/s 10.21 reb% 17.90 dry/min  27.65 (25.14..30.04) ms/dry  131 vis 2.97 cut/rr   9.9
+   ring 270 ms        cut/s 133.9 full/s   6.8 rr/s 12.79 reb% 17.11 dry/min  27.47 (24.46..29.81) ms/dry  158 vis 3.20 cut/rr  10.5
+
+d=0.47 cut/s 139.0 full/s   8.7 rr/s 13.11 reb% 16.93 dry/min  56.10 (55.03..57.16) ms/dry  155 vis 3.01 cut/rr  10.6 
+     {'model': 'poisson', 'rate': 650.0, 'single': 0.0, 'mean_n': 2.0, 'cmd_us': 120.0}
+   as delivered       cut/s 142.8 full/s   7.7 rr/s 13.60 reb% 16.84 dry/min  63.49 (59.14..67.59) ms/dry  152 vis 2.98 cut/rr  10.5
+   wait 512           cut/s 225.0 full/s  17.8 rr/s 16.33 reb% 15.96 dry/min  99.27 (95.34..105.00) ms/dry  165 vis 2.77 cut/rr  13.8
+   wait 1024          cut/s 170.5 full/s  15.0 rr/s 13.28 reb% 16.53 dry/min  61.28 (59.13..64.95) ms/dry  150 vis 2.96 cut/rr  12.8
+   wait 4096          cut/s 123.6 full/s   1.4 rr/s 14.50 reb% 17.19 dry/min 119.99 (117.32..121.47) ms/dry  169 vis 2.80 cut/rr   8.5
+   wait 8192          cut/s 112.4 full/s   0.0 rr/s 14.89 reb% 17.26 dry/min 231.79 (225.94..238.27) ms/dry  216 vis 2.42 cut/rr   7.6
+   keep blocks        cut/s 122.5 full/s   9.3 rr/s 11.42 reb% 16.94 dry/min   2.75 ( 2.61.. 2.82) ms/dry  117 vis 2.89 cut/rr  10.7
+   keep + wait 4096   cut/s 101.6 full/s   1.6 rr/s 12.12 reb% 17.05 dry/min  39.80 (38.05..42.06) ms/dry  138 vis 2.85 cut/rr   8.4
+   ring 270 ms        cut/s 137.2 full/s   6.1 rr/s 13.47 reb% 16.78 dry/min  36.51 (32.82..40.28) ms/dry  159 vis 3.14 cut/rr  10.2
+
+d=0.48 cut/s 140.5 full/s   8.5 rr/s 12.80 reb% 17.74 dry/min  49.58 (48.00..51.15) ms/dry  153 vis 3.05 cut/rr  11.0 
+     {'model': 'poisson', 'rate': 650.0, 'single': 0.5, 'mean_n': 2.0, 'cmd_us': 300.0}
+   as delivered       cut/s 143.7 full/s   7.5 rr/s 12.96 reb% 17.84 dry/min  51.39 (47.81..53.33) ms/dry  150 vis 3.06 cut/rr  11.1
+   wait 512           cut/s 214.8 full/s  19.5 rr/s 13.84 reb% 18.52 dry/min  66.41 (65.81..66.91) ms/dry  158 vis 2.92 cut/rr  15.5
+   wait 1024          cut/s 176.5 full/s  14.5 rr/s 13.27 reb% 17.72 dry/min  58.47 (56.24..60.99) ms/dry  153 vis 2.97 cut/rr  13.3
+   wait 4096          cut/s 124.5 full/s   1.3 rr/s 14.06 reb% 18.12 dry/min 116.13 (115.85..116.68) ms/dry  167 vis 2.83 cut/rr   8.9
+   wait 8192          cut/s 113.6 full/s   0.0 rr/s 14.26 reb% 18.53 dry/min 231.68 (227.76..236.14) ms/dry  214 vis 2.44 cut/rr   8.0
+   keep blocks        cut/s 125.7 full/s   9.4 rr/s 11.12 reb% 17.92 dry/min   2.41 ( 1.81.. 3.42) ms/dry  111 vis 2.93 cut/rr  11.3
+   keep + wait 4096   cut/s 103.3 full/s   1.8 rr/s 11.77 reb% 18.11 dry/min  39.46 (36.88..42.40) ms/dry  136 vis 2.88 cut/rr   8.8
+   ring 270 ms        cut/s 138.2 full/s   6.0 rr/s 12.93 reb% 17.82 dry/min  27.98 (26.32..29.97) ms/dry  157 vis 3.20 cut/rr  10.7
+
+d=0.51 cut/s 144.6 full/s   7.3 rr/s 13.67 reb% 16.83 dry/min  64.70 (61.27..68.12) ms/dry  153 vis 2.98 cut/rr  10.6 
+     {'model': 'poisson', 'rate': 650.0, 'single': 0.3, 'mean_n': 2.0, 'cmd_us': 200.0}
+   as delivered       cut/s 143.0 full/s   7.3 rr/s 13.46 reb% 17.07 dry/min  57.78 (55.22..59.38) ms/dry  154 vis 3.02 cut/rr  10.6
+   wait 512           cut/s 247.4 full/s  16.3 rr/s 17.40 reb% 16.55 dry/min 112.67 (104.75..118.16) ms/dry  170 vis 2.70 cut/rr  14.2
+   wait 1024          cut/s 182.6 full/s  13.6 rr/s 14.50 reb% 16.68 dry/min  74.18 (73.90..74.61) ms/dry  160 vis 2.88 cut/rr  12.6
+   wait 4096          cut/s 124.5 full/s   1.0 rr/s 14.77 reb% 17.13 dry/min 122.14 (114.49..126.77) ms/dry  171 vis 2.79 cut/rr   8.4
+   wait 8192          cut/s 115.6 full/s   0.0 rr/s 15.49 reb% 17.54 dry/min 245.60 (240.40..249.83) ms/dry  217 vis 2.37 cut/rr   7.5
+   keep blocks        cut/s 125.0 full/s   9.0 rr/s 11.40 reb% 17.27 dry/min   3.69 ( 2.41.. 4.44) ms/dry  115 vis 2.90 cut/rr  11.0
+   keep + wait 4096   cut/s 102.8 full/s   1.6 rr/s 12.33 reb% 17.33 dry/min  44.44 (42.52..47.16) ms/dry  142 vis 2.82 cut/rr   8.3
+   ring 270 ms        cut/s 138.6 full/s   5.7 rr/s 13.48 reb% 17.06 dry/min  34.94 (29.87..40.52) ms/dry  160 vis 3.16 cut/rr  10.3

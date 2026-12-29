@@ -1,0 +1,200 @@
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -220,6 +220,9 @@
+ # docs/freestyle-low-keep-spec.md: a game's clear of the readers' low area
+ # skipped (stage only).
+ TOY_LOW_KEEP ?= 0
++# docs/cdda-freestyle-study.md: that list's second edit, the byte Freestyle
++# Scooter writes into the same area at every V-blank (stage only).
++TOY_LOW_KEEP_VBLANK ?= 0
+ # docs/cdda-stream-ports-spec.md: games that leave the CD music no stream
+ # port ask their sound driver for two (stage only).
+ TOY_PORT_SPLIT ?= 0
+@@ -1781,6 +1784,16 @@
+ else
+ $(error TOY_LOW_KEEP must be 0 or 1)
+ endif
++ifeq ($(TOY_LOW_KEEP_VBLANK),1)
++# docs/cdda-freestyle-study.md 6.2: the stage alone.
++ifneq ($(TOY_LOW_KEEP),1)
++$(error TOY_LOW_KEEP_VBLANK is the low-keep list's: it needs TOY_LOW_KEEP=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_LOW_KEEP_VBLANK=1
++$(STAGE_OBJ): $(BUILD)/toy-suite-config
++else ifneq ($(TOY_LOW_KEEP_VBLANK),0)
++$(error TOY_LOW_KEEP_VBLANK must be 0 or 1)
++endif
+ ifeq ($(TOY_PORT_SPLIT),1)
+ # docs/cdda-stream-ports-spec.md: the port-split catalog beside the VGA, TV,
+ # memory-fit and low-keep catalogs, identified and applied in the stage only.
+@@ -1866,6 +1879,9 @@
+ ifeq ($(TOY_B1_ARENA),1)
+ 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+ endif
++ifeq ($(TOY_LOW_KEEP_VBLANK),1)
++	@printf '%s\n' 'TOY_LOW_KEEP_VBLANK=1' >> $@.tmp
++endif
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+--- a/include/kui/game_low_keep.h
++++ b/include/kui/game_low_keep.h
+@@ -12,6 +12,12 @@
+ #include <stdint.h>
+ #include "kui/game_vga.h"
+ 
++/* docs/cdda-freestyle-study.md: the second edit of Freestyle Scooter's list,
++ * the zero byte its V-blank callback writes into the same area. Off until a
++ * console run accepts it: every reader that has the list keeps its bytes. */
++#ifndef KUI_LOW_KEEP_VBLANK
++#define KUI_LOW_KEEP_VBLANK 0
++#endif
+ #include "game_low_keep_catalog.inc"
+ 
+ #define KUI_GAME_LOW_KEEP_COUNT \
+--- a/include/kui/game_low_keep_catalog.inc
++++ b/include/kui/game_low_keep_catalog.inc
+@@ -1,5 +1,6 @@
+ /* Freestyle Scooter (PAL): keep the readers' low area. See
+- * docs/freestyle-low-keep-spec.md and docs/freestyle-scooter-reboot.md.
++ * docs/freestyle-low-keep-spec.md, docs/freestyle-scooter-reboot.md and
++ * docs/cdda-freestyle-study.md.
+  * Offsets are in the executable; halfwords little-endian. No game data is
+  * shipped.
+  *
+@@ -8,10 +9,20 @@
+  * 8C0B1994(8C004100, 0, 0x3F00), which clears 8C004100-8C007FFF, where
+  * every native reader lives. The call at 8C0A476C (jsr @r1) becomes a nop;
+  * its delay slot (mov r15,r14) then runs as an ordinary instruction and the
+- * routine returns as before. The game uses that memory for nothing else. */
++ * routine returns as before.
++ *
++ * With KUI_LOW_KEEP_VBLANK the list has a second edit. The library's V-blank
++ * callback 8C0AA320 (TSVsync.c) writes one zero byte at 8C004000 + (a timer's
++ * count & 0x3FFF) at every V-blank, for as long as the word at 8C0DEE9C is 1
++ * (it is 1 in the file, and the program never clears it). The store at
++ * 8C0AA350 (mov.b r9,@(r0,r1)) becomes a nop. The program writes nowhere
++ * else in that memory. */
+ 
+ static const struct kui_game_vga_edit kui_low_keep_freestyle_pal[] = {
+     {0x09476c, 0x410b, 0x0009},
++#if KUI_LOW_KEEP_VBLANK
++    {0x09a350, 0x0194, 0x0009},
++#endif
+ };
+ 
+ static const struct kui_game_vga_profile kui_game_low_keep_profiles[] = {
+--- a/tests/test_game_low_keep.c
++++ b/tests/test_game_low_keep.c
+@@ -16,12 +16,18 @@
+     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
+     const struct spec_edit *edits; size_t count;
+ };
+-/* 8C0A4760's call of the game's fill routine: jsr @r1 -> nop. */
+-static const struct spec_edit spec_freestyle_pal[] = {{0x09476C, 0x410B, 0x0009}};
++/* 8C0A4760's call of the game's fill routine: jsr @r1 -> nop. With
++ * KUI_LOW_KEEP_VBLANK (docs/cdda-freestyle-study.md 6.2) also the V-blank
++ * callback's store at 8C0AA350: mov.b r9,@(r0,r1) -> nop. */
++static const struct spec_edit spec_freestyle_pal[] = {{0x09476C, 0x410B, 0x0009},
++#if KUI_LOW_KEEP_VBLANK
++    {0x09A350, 0x0194, 0x0009},
++#endif
++};
+ static const struct spec_entry spec[] = {
+     {"T40214D 50", "V1.000", 'E', 849824u, 0xe3bbd1f1u,
+         "b93aa97ddd23016fa8b9b9d59e14792e10f38ffa36747e86b381abac4aabec9c",
+-        spec_freestyle_pal, 1},
++        spec_freestyle_pal, sizeof spec_freestyle_pal / sizeof spec_freestyle_pal[0]},
+ };
+ #define SPEC_COUNT (sizeof spec / sizeof spec[0])
+ 
+@@ -203,9 +209,10 @@
+         uint32_t crc = crc32(exec, bytes);
+         assert(crc == spec[i].crc);
+         check_entry(i, ip, exec, crc);
+-        printf("original %s %s: halfword at 0x%06x 0x%04x -> 0x%04x, nothing else differs\n",
+-            spec[i].product, spec[i].version, spec[i].edits[0].offset,
+-            spec[i].edits[0].expected, spec[i].edits[0].replacement);
++        for (size_t k = 0; k < spec[i].count; ++k)
++            printf("original %s %s: halfword at 0x%06x 0x%04x -> 0x%04x, nothing else differs\n",
++                spec[i].product, spec[i].version, spec[i].edits[k].offset,
++                spec[i].edits[k].expected, spec[i].edits[k].replacement);
+         free(exec);
+         free(ip);
+     }
+--- a/tests/test_game_low_keep.py
++++ b/tests/test_game_low_keep.py
+@@ -14,16 +14,19 @@
+     args = sys.argv[1:]
+     if len(args) not in (0, 2):
+         sys.exit(__doc__)
+-    with tempfile.TemporaryDirectory() as tmp:
+-        binary = os.path.join(tmp, "game-low-keep")
+-        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
+-                        "-I", os.path.join(ROOT, "include"),
+-                        os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
+-                        os.path.join(ROOT, "tests/test_game_low_keep.c"), "-o", binary], check=True)
+-        r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+-        sys.stdout.write(r.stdout)
+-        if r.returncode:
+-            sys.exit("FAIL: test_game_low_keep")
++    # The list as every reader has it, and with its second edit
++    # (docs/cdda-freestyle-study.md 6.2).
++    for form in ([], ["-DKUI_LOW_KEEP_VBLANK=1"]):
++        with tempfile.TemporaryDirectory() as tmp:
++            binary = os.path.join(tmp, "game-low-keep")
++            subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror", *form,
++                            "-I", os.path.join(ROOT, "include"),
++                            os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
++                            os.path.join(ROOT, "tests/test_game_low_keep.c"), "-o", binary], check=True)
++            r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
++            sys.stdout.write(r.stdout)
++            if r.returncode:
++                sys.exit("FAIL: test_game_low_keep")
+     print("test_game_low_keep: ok" + ("" if args else " (synthetic only)"))
+ 
+ 
+--- a/tests/test_stage_low_keep.py
++++ b/tests/test_stage_low_keep.py
+@@ -1,7 +1,8 @@
+ #!/usr/bin/env python3
+ # SPDX-License-Identifier: GPL-3.0-only
+ """docs/freestyle-low-keep-spec.md, check 5: the low-area keep list in a
+-linked reader.
++linked reader. A build with TOY_LOW_KEEP_VBLANK=1 has the list's second edit
++(docs/cdda-freestyle-study.md 6.2).
+ 
+ usage: test_stage_low_keep.py --build DIR [--tools PREFIX]
+        test_stage_low_keep.py --stage DIR --module FILE [--tools PREFIX]
+@@ -32,6 +33,7 @@
+ 
+ SPEC = ('T40214D 50', 'V1.000', 'E', 849824, 0xE3BBD1F1, '_kui_low_keep_freestyle_pal',
+         [(0x09476C, 0x410B, 0x0009)])
++SECOND = (0x09A350, 0x0194, 0x0009)
+ LINES = (b'LOW AREA KEPT: \0', b'LOW AREA KEPT: NOT APPLIED - \0')
+ 
+ 
+@@ -47,10 +49,12 @@
+     parser.add_argument('--module', type=Path)
+     parser.add_argument('--tools', default='sh-elf-')
+     args = parser.parse_args()
++    second = False
+     if args.build:
+         require(not args.stage and not args.module, '--build or --stage/--module, not both')
+-        require('TOY_LOW_KEEP=1' in (args.build / 'toy-suite-config').read_text().split(),
+-                'not a TOY_LOW_KEEP=1 build')
++        switches = (args.build / 'toy-suite-config').read_text().split()
++        require('TOY_LOW_KEEP=1' in switches, 'not a TOY_LOW_KEEP=1 build')
++        second = 'TOY_LOW_KEEP_VBLANK=1' in switches
+         stage, module = args.build, args.build / 'retail-toy-test-105.kui'
+     else:
+         require(args.stage and args.module, '--build or --stage and --module')
+@@ -63,6 +67,8 @@
+     require(blob.count(image) == 1, 'the packaged module does not carry the linked stage once')
+ 
+     product, version, area, size, crc, edits_name, edits = SPEC
++    if second:
++        edits = edits + [SECOND]
+     profiles, psize, _ = table['_kui_game_low_keep_profiles']
+     require(psize == PROFILE, f'profile table is {psize} bytes')
+     (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,

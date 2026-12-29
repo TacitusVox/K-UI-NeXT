@@ -1,0 +1,21 @@
+571-T-9702D-50-HYDRO-THUNDER: ok, 58 reads alike, 45 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 1 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 473 sectors straight into sound memory; after 474 reads of one sector, none; own stack at most 2128 bytes before, 2156 after
+131-T40602N-CENTIPEDE: ok, 21 reads alike, 8 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [1, 4, 8] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 3 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 840 sectors straight into sound memory; after 841 reads of one sector, none; own stack at most 2140 bytes before, 2180 after
+1019-T22901N-ROADSTERS-RC7: ok, 32 reads alike, 19 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 1 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 424 sectors straight into sound memory; after 425 reads of one sector, none; own stack at most 2128 bytes before, 2156 after
+1018-T22901D-50-ROADSTERS: ok, 32 reads alike, 19 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only, by acG2Write; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal pointed at acG2Write was loaded 1 time(s), all in the replaced code
+  largest bank: before 2 disc reads, 424 sectors straight into sound memory; after 425 reads of one sector, none; own stack at most 2128 bytes before, 2156 after
+573-T-9702N-HYDRO-THUNDER: ok, 58 reads alike, 45 of them into sound memory; 8 failing reads answered 0
+  into sound memory: longwords only; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code
+  largest bank: before 2 disc reads, 473 sectors straight into sound memory; after 474 reads of one sector, none; own stack at most 2128 bytes before, 2128 after
+exit 0

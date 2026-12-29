@@ -1,0 +1,26 @@
+== exit rules 37ff
+1314-T15110N-TEST-DRIVE-V-RALLY size 2401060 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  arena 8C35FA80-8C3A6A80 | call 8C0B32A4 literal 8C0B3388 target 8C20C484 return 8C0B32A8
+  driver family 1 submit 8C2222AC | exits by today's pass, family 4, count 2, entries 8C207434 8C207464 00000000 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC2DF420 rx AC2D3400 inputs from 0C2D33EC to 0C2D33EC | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C2390A0 outside the arena
+1393-T15105D-50-V-RALLY-2-EXPERT-EDITION size 2399460 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  arena 8C35F360-8C3A6360 | call 8C0B2C74 literal 8C0B2D58 target 8C20BE44 return 8C0B2C78
+  driver family 1 submit 8C221C6C | exits by today's pass, family 4, count 2, entries 8C206DF4 8C206E24 00000000 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC2DED20 rx AC2D2D00 inputs from 0C2D2CE8 to 0C2D2CE8 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C238A60 outside the arena
+== exit rules 0
+1314-T15110N-TEST-DRIVE-V-RALLY size 2401060 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  arena 8C35FA80-8C3A6A80 | call 8C0B32A4 literal 8C0B3388 target 8C20C484 return 8C0B32A8
+  driver family 1 submit 8C2222AC | exits by today's pass, family 4, count 2, entries 8C207434 8C207464 00000000 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC2DF420 rx AC2D3400 inputs from 0C2D33EC to 0C2D33EC | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C2390A0 outside the arena
+1393-T15105D-50-V-RALLY-2-EXPERT-EDITION size 2399460 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  arena 8C35F360-8C3A6360 | call 8C0B2C74 literal 8C0B2D58 target 8C20BE44 return 8C0B2C78
+  driver family 1 submit 8C221C6C | exits by today's pass, family 4, count 2, entries 8C206DF4 8C206E24 00000000 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC2DED20 rx AC2D2D00 inputs from 0C2D2CE8 to 0C2D2CE8 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C238A60 outside the arena

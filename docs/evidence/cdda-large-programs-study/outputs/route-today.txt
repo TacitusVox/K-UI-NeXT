@@ -1,0 +1,46 @@
+== today's K-UI, everyday reader, held whole
+1098 4932582 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+424 4936230 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: data-word proof
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+581 11448614 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+582 11454022 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+583 740128 READY 674b8296031f152a | repeat READY | card files 1
+     Native reader: exit rule family 21
+     Native reader: controller pd 1.07
+     Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+662 5502328 READY 57ec35c0576139e6 | repeat READY | card files 1
+     Native reader: data-word proof
+742 4936198 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+== today's K-UI, everyday reader, room for a program of 4730880 bytes
+1098 4932582 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 4932582-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+581 11448614 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 11448614-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+582 11454022 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 11454022-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+662 5502328 UNCHECKED - | repeat UNCHECKED | card files 0
+     Native reader: 5502328-byte program is too large to hold; reading in pieces
+     Native reader: the SDK's Maple code is in it; the full check needs it whole
+== today's K-UI, the ordinary Background New reader, held whole
+581 11448614 POOL_OVERLAP - | repeat POOL_OVERLAP | card files 0
+     Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+662 5502328 UNSUPPORTED - | repeat UNSUPPORTED | card files 0
+     Native reader: SDK not recognized; the stage would stop
+== today's K-UI, Expendable reader (0x37000), held whole
+1098 4932582 READY 95cf94bd0959ca27 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4932576 of 4932582 bytes
+424 4936230 READY 812868f60cfa9f43 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4936224 of 4936230 bytes
+     Native reader: data-word proof
+581 11448614 UNSUPPORTED - | repeat UNSUPPORTED | card files 0
+582 11454022 UNSUPPORTED - | repeat UNSUPPORTED | card files 0
+742 4936198 READY 6a981d28318a4bc9 | repeat READY | card files 1
+     Native reader: reviewed DIRECT32 suffix; executable 4936192 of 4936198 bytes

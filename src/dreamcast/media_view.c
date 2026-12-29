@@ -173,6 +173,21 @@ static void page_draw(struct page *page, unsigned number, unsigned total, bool z
     present(canvas);
 }
 
+/* A page takes seconds to read and decode, and the pad is not read meanwhile.
+ * Say so first. The page being left stays above the line; without a canvas
+ * the hidden frame holds something older, so it starts black. */
+static void page_loading(unsigned number, unsigned total, bool turning, uint16_t *canvas) {
+    uint16_t *fb = canvas;
+    if(canvas && turning)
+        memset(canvas+(VIEW_TOP+VIEW_H)*SCREEN_W, 0,
+               (SCREEN_H-VIEW_TOP-VIEW_H)*SCREEN_W*sizeof(*canvas));
+    else fb = clear_frame(canvas);
+    char hint[40];
+    snprintf(hint,sizeof(hint),"Loading page %u/%u",number+1u,total);
+    kui_shell_font_draw(fb,32,422,0xffff,hint,false);
+    present(canvas);
+}
+
 static const char *manual_view(FIL *file, struct kui_media_index *index, uint16_t *canvas) {
     unsigned previous = buttons(), number = 0, sx = 0, sy = 0;
     bool zoomed = false, load = true, paint = true;
@@ -181,6 +196,7 @@ static const char *manual_view(FIL *file, struct kui_media_index *index, uint16_
     uint64_t pan_deadline = 0;
     for(;;) {
         if(load) {
+            page_loading(number, index->count, page.rgb!=NULL, canvas);
             kui_cover_image_free(page.rgb);
             page.rgb = NULL;
             error = load_page(file, index, number, &page);
@@ -241,11 +257,11 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
         else {
             FIL file;
             struct kui_media_index index;
-            FRESULT r = manual ? open_manual(&file,path) : kui_media_open_preview(&file, path, &index);
+            FRESULT r = manual ? open_manual(&file,path) : kui_media_open_preview(&file, path, &index, NULL);
             if((r==FR_NO_FILE || r==FR_NO_PATH || (!manual && r==FR_INVALID_OBJECT)) &&
                local_fallback && *local_fallback) {
                 FRESULT local = manual ? open_manual(&file,local_fallback) :
-                                         kui_media_open_preview(&file,local_fallback,&index);
+                                         kui_media_open_preview(&file,local_fallback,&index,NULL);
                 if(local!=FR_NO_FILE && local!=FR_NO_PATH) r = local;
             }
             if(r==FR_NO_FILE || r==FR_NO_PATH) {

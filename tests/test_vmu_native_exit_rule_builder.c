@@ -23,6 +23,9 @@
 #define kui_vmu_native_discover_layout_pd107 fake_layout_pd107
 #define kui_vmu_native_heap_discover_v101 fake_v101
 #endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+#define kui_vmu_native_discover_layout_pd202 fake_layout_pd202
+#endif
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
@@ -34,6 +37,11 @@
 #define kui_vmu_native_heap_arena_plan fake_arena
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
 #define kui_vmu_native_heap_b1_arena_plan fake_b1_arena
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+#define kui_vmu_native_exit_discover_rally fake_rally
+#define kui_vmu_native_exit_discover_mk_gold fake_mk_gold
+#define kui_vmu_native_exit_discover_half fake_half
+#endif
 #endif
 #define kui_vmu_native_heap_metadata_valid fake_metadata
 #define kui_vmu_native_early_p2_calls_valid fake_p2
@@ -136,6 +144,20 @@ bool fake_layout_pd107(const void *image,size_t n,uint32_t address,struct kui_vm
     d->family=KUI_VMU_NATIVE_FAMILY_PD107_V1;return true;
 }
 #endif
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+/* pd 2.02 (docs/cdda-cleopatra-study.md 4.4): how often its discovery was
+ * called, and whether it finds the driver, whose submit is at 2 mod 4. */
+static bool pd202_finds;static unsigned pd202_calls;
+bool fake_layout_pd202(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
+    ++pd202_calls;
+    if(!pd202_finds || !fake_layout(image,n,address,d,l,source))return false;
+    d->family=KUI_VMU_NATIVE_FAMILY_PD202_V1;d->submit=submit+2u;d->gate_register=3u;return true;
+}
+#define SUBMIT (submit+(pd202_calls && pd202_finds?2u:0u))
+#else
+#define SUBMIT submit
 #endif
 static unsigned heap_calls;
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
@@ -269,8 +291,8 @@ bool fake_pool(const void *image,size_t n,const struct kui_vmu_native_exit *e) {
 static void exits(struct kui_vmu_native_exit *out,size_t n,uint32_t family) {
     *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),.family=family,
         .load=load,.image_bytes=(uint32_t)n,.count=3u,
-        .entries={load+0x400u,load+0x400u+(family==12u?54u:48u),load+0x500u,0u},.exec_thunk=load+0x500u+106u};
-    if(family==12u) {out->count=2u;out->entries[2]=out->exec_thunk=0u;}
+        .entries={load+0x400u,load+0x400u+(family==12u?54u:family==26u?58u:48u),load+0x500u,0u},.exec_thunk=load+0x500u+106u};
+    if(family==12u || family==26u) {out->count=2u;out->entries[2]=out->exec_thunk=0u;}
 }
 /* syMalloc 1.01's release (pd 1.07), at 2 mod 4; no other heap has it. */
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
@@ -279,8 +301,8 @@ static void exits(struct kui_vmu_native_exit *out,size_t n,uint32_t family) {
 #define RELEASE_V101 release_at
 #endif
 static void windows_checked(const struct kui_vmu_native_patch_window *w,size_t count) {
-    if(count==1u) {CHECK(w[0].begin==submit && w[0].bytes==12u);return;}
-    CHECK(count==3u && w[0].begin==submit && w[0].bytes==12u && w[1].begin==initializer && w[1].bytes==12u &&
+    if(count==1u) {CHECK(w[0].begin==SUBMIT && w[0].bytes==12u);return;}
+    CHECK(count==3u && w[0].begin==SUBMIT && w[0].bytes==12u && w[1].begin==initializer && w[1].bytes==12u &&
         (w[2].begin==release_at || w[2].begin==RELEASE_V101) && w[2].bytes==20u);
 }
 bool fake_first(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
@@ -313,6 +335,58 @@ bool fake_third(const void *image,size_t n,uint32_t address,const struct kui_vmu
     if(!family)return false;
     exits(out,n,family);return true;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA && defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+/* Round B2's row (docs/cdda-b2-build.md): only after today's check refused,
+ * before any rule, with the submit window and the program's own digest. */
+static bool rally_row;static unsigned rally_calls;
+bool fake_rally(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,const uint8_t sha[32],struct kui_vmu_native_exit *out) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(address==load && count==1u && !memcmp(whole,sha,32u));windows_checked(w,count);
+    CHECK(io.first_calls==1u && !io.second_calls && !io.third_calls);++rally_calls;
+    if(!rally_row)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_FAMILY);return true;
+}
+/* Mortal Kombat Gold's (docs/cdda-mk-gold-study.md): right after it, the same. */
+static bool mk_row;static unsigned mk_calls;
+bool fake_mk_gold(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,const uint8_t sha[32],struct kui_vmu_native_exit *out) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(address==load && count==1u && !memcmp(whole,sha,32u));windows_checked(w,count);
+    CHECK(io.first_calls==1u && rally_calls==1u && !rally_row && !io.second_calls && !io.third_calls);++mk_calls;
+    if(!mk_row)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_FAMILY);return true;
+}
+/* Its other exit check: only after the rule pass refused, with that pass's
+ * bits, window and digest. */
+static bool half_row;static unsigned half_calls;
+bool fake_half(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,uint32_t rules,const uint8_t sha[32],struct kui_vmu_native_exit *out) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(address==load && count==1u && !memcmp(whole,sha,32u));windows_checked(w,count);
+    CHECK(io.first_calls==1u && rally_calls==1u && io.second_calls==1u && rules==io.second_rules && !io.third_calls);
+    ++half_calls;
+    if(!half_row)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);out->exec_thunk=load+0x500u+76u;return true;
+}
+#if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
+#define RALLY_ROWS 3u
+#define MK_ASKED(value) (mk_calls==((value)?1u:0u))
+#else
+#define RALLY_ROWS 2u
+#define MK_ASKED(value) (!mk_calls && !mk_row)
+#endif
+/* 1: South Park Rally's row; 2: Mortal Kombat Gold's. */
+#define RALLY_SET(value) (rally_row=(value)==1u,mk_row=(value)==2u,rally_calls=mk_calls=half_calls=0u)
+#define RALLY_CALLS rally_calls
+#define HALF_CALLS half_calls
+#else
+#define RALLY_ROWS 1u
+#define RALLY_SET(value) ((void)(value))
+#define MK_ASKED(value) true
+#define RALLY_CALLS 0u
+#define HALF_CALLS 0u
+#endif
 static uint8_t image[1024],wire[1024];
 static void program(void) {
     for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
@@ -817,6 +891,42 @@ int main(void) {
     puts("Exit rule builder: the syMalloc 1.01 scan only with the pd 1.07 flag and no allocator found, only its "
         "FOUND taken, with release's save 6503 at 2 mod 4");
 #endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+    /* pd 2.02's driver: its discovery runs only with its flag and only where
+     * the layout proof and the older drivers' (when asked) find nothing. The
+     * flag is no rule bit. Its record needs its own exit pair, family 26. */
+    {
+        const uint32_t E=KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK,F=KUI_VMU_NATIVE_RESOLUTION_PD107,
+            G=KUI_VMU_NATIVE_RESOLUTION_PD202;
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;
+        for(unsigned c=0;c<256u;c++) {
+            const bool flag=c&1u,none=(c>>1)&1u,older=(c>>2)&1u,finds109=(c>>3)&1u,finds107=(c>>4)&1u,finds=(c>>5)&1u,
+                pair=(c>>6)&1u,rules=(c>>7)&1u;
+            layout_finds_none=none;pd109_finds=finds109;pd107_finds=finds107;pd202_finds=finds;
+            pd109_calls=pd107_calls=pd202_calls=0u;
+            io.first_passes=false;io.second_family=pair?26u:12u;
+            io.first_calls=io.second_calls=io.third_calls=0u;io.second_rules=99u;
+            uint32_t rule=99u;bool proof=true;
+            const bool built=kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,(rules?5u:0u)|(older?E|F:0u)|(flag?G:0u),&proof,&rule);
+            const bool before=!none || (older && (finds109 || finds107));
+            CHECK(pd202_calls==(flag && !before?1u:0u));
+            const bool ours=flag && !before && finds,found=before || ours;
+            /* The pair and the driver come together or not at all. */
+            CHECK(built==(found && rules && ours==pair));
+            CHECK(io.first_calls==(found?1u:0u) && io.second_calls==(found && rules?1u:0u));
+            /* Rule 26's bit goes with that driver alone, beside the caller's. */
+            if(io.second_calls)CHECK(io.second_rules==(ours?5u|KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR):5u));
+            if(built)CHECK((out.driver.family==KUI_VMU_NATIVE_FAMILY_PD202_V1)==ours && out.exits.family==(ours?26u:12u));
+        }
+        layout_finds_none=pd109_finds=pd107_finds=pd202_finds=false;pd202_calls=0u;memset(&io,0,sizeof(io));
+        kui_sha256_prefix_free(&marks);
+    }
+    puts("Exit rule builder: pd 2.02's discovery only with its flag where every older driver's finds nothing; its record "
+        "only with exit family 26, and that family only with it");
+#endif
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
     /* Round B1 (docs/cdda-b1-build-spec.md 4): flag off, the table is never
      * asked; flag on with a row, that arena's record and no pool scan; flag
@@ -825,7 +935,8 @@ int main(void) {
         const uint32_t B=KUI_VMU_NATIVE_RESOLUTION_B1_ARENA;
         static const enum kui_vmu_native_heap_result scans[3]={
             KUI_VMU_NATIVE_HEAP_NONE,KUI_VMU_NATIVE_HEAP_AMBIGUOUS,KUI_VMU_NATIVE_HEAP_FOUND};
-        for(unsigned c=0;c<96u;c++) {
+        for(unsigned x=0;x<96u*RALLY_ROWS;x++) {
+            const unsigned c=x%96u;const bool rally=x>=96u;RALLY_SET(x/96u);
             const bool first=c&1u,deferred=(c>>1)&1u;const uint32_t rules=(c>>2)&1u?63u|P:(c>>3)&1u?63u:0u;
             const unsigned scan=(c>>4)%3u;const bool row=c>=48u;
             memset(&io,0,sizeof(io));io.heap=scans[scan];io.first_passes=first;io.deferred=deferred;
@@ -836,10 +947,14 @@ int main(void) {
             const bool was=run(rules,&plain);const unsigned a=io.first_calls,b=io.second_calls,d=io.third_calls;
             const bool proof=proof_out;const uint32_t bits=io.second_rules;
             memcpy(old,wire,sizeof(wire));
-            CHECK(!b1_calls && heap_calls==1u);
+            CHECK(!b1_calls && heap_calls==1u && !RALLY_CALLS);
             heap_calls=0u;memset(&out,0,sizeof(out));
             const bool now=run(rules|B,&out);
             CHECK(b1_calls==1u);
+            /* Round B2's row: asked once, where the table has a row, today's
+             * check refused and the start-up is not the deferred one. */
+            CHECK(RALLY_CALLS==(RALLY_ROWS>=2u && row && !first && !deferred?1u:0u) && !HALF_CALLS);
+            CHECK(MK_ASKED(row && !first && !deferred && x/96u!=1u));
             if(!row) {
                 CHECK(heap_calls==1u && now==was && !memcmp(old,wire,sizeof(wire)) && proof_out==proof);
                 CHECK(io.first_calls==a && io.second_calls==b && io.third_calls==d && io.second_rules==bits);
@@ -849,6 +964,8 @@ int main(void) {
                 CHECK(!io.reviewed_gives && !io.row_calls && !io.routine_calls && !io.v201_calls);
                 if(first) CHECK(now && wire[20]==(deferred?5u:3u) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA &&
                     out.call.entry_begin==UINT32_C(0x8cd59000) && out.call.entry_bytes==0x47000u);
+                else if(rally && !deferred) CHECK(now && !io.second_calls && wire[20]==3u &&
+                    out.exits.family==KUI_VMU_NATIVE_EXIT_FAMILY && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
                 else if(!rules || deferred) CHECK(!now && !io.second_calls);
                 else {
                     /* The rule pass: the submit window alone, the rule bits
@@ -860,8 +977,24 @@ int main(void) {
             }
         }
         /* Both passes refuse: no record, and no proof pass. */
+        RALLY_SET(0u);
         io.first_passes=io.deferred=false;io.second_family=0u;b1_row=true;heap_calls=0u;
         CHECK(!run(63u|P|B,&out) && io.second_calls==1u && !io.third_calls && !heap_calls && !proof_out);
+#if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
+        /* Round B2's second check is asked then, once, and its record is rule
+         * g's; not without a rule bit, for the deferred start-up, where the
+         * table has no row, or off its route. */
+        CHECK(half_calls==1u);half_row=true;
+        for(unsigned c=0;c<16u;c++) {
+            const uint32_t bits=c&1u?63u:0u;const bool route=c&2u,has=c&4u,late=c&8u;
+            memset(&io,0,sizeof(io));io.deferred=late;b1_row=has;heap_calls=0u;RALLY_SET(0u);
+            const bool built=run(bits|P|(route?B:0u),&out),asked=bits && route && has && !late;
+            CHECK(half_calls==(asked?1u:0u) && built==asked);
+            if(built) CHECK(wire[20]==6u && out.exits.family==KUI_VMU_NATIVE_EXIT_PAIR_COMPACT && out.exits.count==3u &&
+                out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA && !io.third_calls && !heap_calls && !proof_out);
+        }
+        half_row=false;
+#endif
         b1_row=false;memset(&io,0,sizeof(io));
     }
     puts("Exit rule builder: round B1's table only with its flag and before any allocator scan; without a row, the "

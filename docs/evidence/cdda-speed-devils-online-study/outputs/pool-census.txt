@@ -1,0 +1,45 @@
+the pool request 8C010150 is called from 2 places: 8C06417E 8C178016
+the allocate-and-clear wrapper 8C064174 is called from 11 places: 8C0191FE 8C019270 8C022CA0 8C05C970 8C063B46 8C063E72 8C0A6AC6 8C0F0140 8C0F024E 8C0F03B4 8C100AD6
+the sound engine's block request 8C0F00F4 is called from 14 places: 8C0ED3C4 8C0ED4D4 8C0EE0AE 8C0EE19E 8C0EE26E 8C0EE32A 8C0EE3F2 8C0EE4CC 8C0EE61C 8C0EE748 8C0EE912 8C0EE9B4 8C0EEF34 8C0EEFB2
+the sound engine's smaller request 8C0F0134 is called from 12 places: 8C0E8B2A 8C0E8D38 8C0EA24E 8C0EA42E 8C0EA592 8C0EB278 8C0EBA6C 8C0EC1DA 8C0EC964 8C0ECBF2 8C0F00FC 8C0F0170
+the C library's request, on the same pool 8C01015A is called from 11 places: 8C0115B6 8C012B16 8C013474 8C0188BC 8C0189D0 8C0189FA 8C0E7CC8 8C0E8082 8C0E81C0 8C0E826A 8C101E4A
+the C library's request for another size 8C0102FA is called from 1 places: 8C0E8060
+pool 13590112; the three channels [419840, 8388608, 1048576] = 9857120 with their headers
+the program's own C and C++ blocks, made at boot and kept: 12 small ones, 8668, 12 and 131072 bytes = 140640 with their headers
+picture mode 1 and 2  work area  3077120; left   515200 alone,   224320 beside the reader (290880)
+picture mode 3        work area  1600000; left  1992320 alone,  1701440 beside the reader (290880)
+picture mode 5 and 7  work area   800000; left  2792320 alone,  2501440 beside the reader (290880)
+picture mode 4 and 6  work area        0; left  3592352 alone,  3301472 beside the reader (290880)
+sound tables BNK_*.DAT: 56 files, the six biggest [48068, 47404, 47208, 46256, 6072, 3768] = 198776, the four biggest 188936; the menus use number 53, 3768
+sound tables by size, biggest first: 1 of 48068, 1 of 47404, 1 of 47208, 1 of 46256, 1 of 6072, 1 of 3768, 1 of 3348, 1 of 3176, 1 of 2496, 1 of 2336, 1 of 2028, 1 of 1732, 1 of 1540, 1 of 1308, 1 of 1044, 1 of 584, 1 of 548, 1 of 488, 26 of 416, 4 of 188, 8 of 24
+sound banks *.OSB: 50 files, the biggest 867968
+picture files *.CHB: 548 files, over 131,072 bytes 397, over 262,144 186, over 524,288 51, the biggest 2181493
+compressed pictures: 3072, 6144, 18432, 67584 bytes for a width of 64, 128, 256, 512
+beside the reader in mode 1: 224320, less 33500 bytes of small blocks (Speed Devils at boot): 190820
+  a plain 256 x 256 picture, 131104 with its header: 59716 to spare beside the reader, 350596 to spare without it
+  a plain 512 x 256 picture, 262176 with its header: 71356 short beside the reader, 219524 to spare without it
+  a plain 512 x 512 picture, 524320 with its header: 333500 short beside the reader, 42620 short without it
+  six sound tables, the six biggest, 199072 with their headers: 8252 short beside the reader
+  six sound tables, the four big ones and two of the commonest size, 416, 190112 with their headers: 708 to spare beside the reader
+  six sound tables, three big ones and the next three, 156160 with their headers: 34660 to spare beside the reader
+  the 8 MB block 32768 smaller: a plain 512 x 256 picture 38588 short, the six biggest tables 24516 to spare
+  the 8 MB block 131072 smaller: a plain 512 x 256 picture 59716 to spare, the six biggest tables 122820 to spare
+beside the reader in mode 1: 224320, less 50048 (the most measured in a race load of Speed Devils): 174272
+  a plain 256 x 256 picture, 131104 with its header: 43168 to spare beside the reader, 334048 to spare without it
+  a plain 512 x 256 picture, 262176 with its header: 87904 short beside the reader, 202976 to spare without it
+  a plain 512 x 512 picture, 524320 with its header: 350048 short beside the reader, 59168 short without it
+  six sound tables, the six biggest, 199072 with their headers: 24800 short beside the reader
+  six sound tables, the four big ones and two of the commonest size, 416, 190112 with their headers: 15840 short beside the reader
+  six sound tables, three big ones and the next three, 156160 with their headers: 18112 to spare beside the reader
+  the 8 MB block 32768 smaller: a plain 512 x 256 picture 55136 short, the six biggest tables 7968 to spare
+  the 8 MB block 131072 smaller: a plain 512 x 256 picture 43168 to spare, the six biggest tables 106272 to spare
+CREDITS3.CHB: 1641106 bytes = 8 + 25 x 26 + 24 x 67584 + 18432: True
+picture files that are neither a car nor a track: 138; compressed pictures only, by their size: 132; the others: ANTONIO.CHB (14444) CORA.CHB (14444) HARCADE.CHB (586488) JAKE.CHB (14444) TEX.CHB (14444) TEXBASE.CHB (1951718)
+picture files of a car: 330; big enough for a plain 512 x 256 picture (262,144 bytes): 128; the biggest 381224
+picture files of a track: 80; big enough for a plain 512 x 256 picture (262,144 bytes): 55; the biggest 2181493
+Speed Devils (US) loads each picture through one buffer of 131072 bytes
+tracks: 16, and 13 of them are on the Speed Devils (US) disc by name; the day pictures of those take 13406850 bytes here and 27964667 there
+the files to ask for: 48, 31616178 bytes, of which ANIM.CHB 4330526; with another size on the US disc: SDO.BIN
+cars: 22; with files big enough for a plain 512 x 256 picture: 10, one size for all colours of a car: True, asked for: 10
+five files of a race, beside the 8 MB block of 8388608: CANADA1 6948238, CANADA2 6694827, CANADA3 6692363; the smallest ASPEN2 3093093; the model of each of 22 cars: 331145 to 461507
+a track's dusk and night files differ from its day file by 3.5 percent at most

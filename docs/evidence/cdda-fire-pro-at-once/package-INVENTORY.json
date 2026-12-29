@@ -1,0 +1,94 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Fire-Pro-Fix-Roadsters-Diag-26DEC2026-1559-CST-51b1fc82c79d.zip",
+  "prepared": "2026-12-26 15:59 CST (America/Chicago)",
+  "round": "Fire Pro Wrestling D: the music's gaps (docs/cdda-fire-pro-wrestling-d.md). Roadsters: a page in place of the reboot (docs/cdda-roadsters-reboot.md)",
+  "packaged_at": "e570834eb2bd4f14af2a66061fbb963e1913608b",
+  "gui": {
+    "build": "51b1fc82c79d",
+    "source": "51b1fc82c79d218c4e84a60def67a2c777dc5036",
+    "replaced": true,
+    "status": "replaces a4a604100142; Fire Pro Wrestling D and Roadsters take a reader file of their own"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113720,
+      "sha256": "f76fdb0e6ed2cc94091cffb0e7eae8f8bf42491b1beec4e55de5ed5bd417f674",
+      "runtime": {
+        "format": 1,
+        "build": "51b1fc82c79d",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "083ef224"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113720,
+      "sha256": "f76fdb0e6ed2cc94091cffb0e7eae8f8bf42491b1beec4e55de5ed5bd417f674",
+      "runtime": {
+        "format": 1,
+        "build": "51b1fc82c79d",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "083ef224"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-fp.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-fp.kui",
+      "bytes": 375824,
+      "sha256": "28657971eb42bdd1fe218d9b27890f6091316859ded6bada9edde535ed3927ef",
+      "build": "9f98ffd68fd3",
+      "crc32": "84A093B3",
+      "new_file": true
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-rd.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rd.kui",
+      "bytes": 381556,
+      "sha256": "2955dca2c0bd34620dd6828b7db2405151b5a70c6faf1440ba8a57fcdead4730",
+      "build": "1f7932f2ca10",
+      "crc32": "0E80C8BF",
+      "new_file": true
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113552,
+      "sha256": "1f424664515f89975c5963a25087b7e025cb54ba0aba34448512c0a3b3b11a82",
+      "runtime": {
+        "format": 1,
+        "build": "a4a604100142",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "0f44932b"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113552,
+      "sha256": "1f424664515f89975c5963a25087b7e025cb54ba0aba34448512c0a3b3b11a82",
+      "runtime": {
+        "format": 1,
+        "build": "a4a604100142",
+        "payload_bytes": 4113488,
+        "memory_bytes": 8132932,
+        "crc32": "0f44932b"
+      }
+    }
+  ],
+  "retained": {
+    "retail-native-cdda-b1.kui": "f4515fbd0d9d, for its other five discs",
+    "retail-native-cdda-sm.kui": "1b8a1fb3dd39, for Hydro Thunder and Centipede",
+    "everything else": "every other reader, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

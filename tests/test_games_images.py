@@ -48,6 +48,7 @@ CASES += ("format-alias-cue", "format-alias-reverse", "format-alias-gdi", "forma
           "format-alias-malformed", "format-alias-read-once", "format-alias-cancel")
 ZSO_INSPECT_CASES = ("inspect-zso-sci", "inspect-zso-scif", "inspect-zso-ce", "inspect-zso-lzo")
 CASES += ZSO_INSPECT_CASES
+CASES += ("folder-owns",)
 ORDERING_CASES = ("sort-cache", "sort-overflow")
 CASES += ORDERING_CASES
 

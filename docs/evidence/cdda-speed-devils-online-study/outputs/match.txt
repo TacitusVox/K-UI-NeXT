@@ -1,0 +1,11 @@
+The launcher against the other launchers
+  start another program (the hand-over)        8C01C40A  Rogue Spear (E) launcher 8C01064A 376 of 405; Looney Tunes (E) launcher 8C0139CA 376 of 405; Looney Tunes FMV.BIN 8C014E0A 386 of 405
+  write the command text and the flag byte     8C07ED20  Rogue Spear (E) launcher 8C01B054 40 of 40; Looney Tunes (E) launcher 8C0202D8 40 of 40; Looney Tunes FMV.BIN 8C07CD20 40 of 40
+  write the first audio track                  8C07ED72  Rogue Spear (E) launcher 8C01B0A6 13 of 13; Looney Tunes (E) launcher 8C02032A 13 of 13; Looney Tunes FMV.BIN 8C07CD72 13 of 13
+  choose the program named in the script       8C01CA44  Rogue Spear (E) launcher 8C010C84 38 of 38; Looney Tunes (E) launcher 8C014004 38 of 38; Looney Tunes FMV.BIN 8C0185CE 7 of 38
+SDO.BIN's SDK parts against three games
+  hardware start-up                            8C13A9F0  POD SpeedZone (US) 8C14A1A0 20 of 20; Looney Tunes SPACERACE.BIN 8C1B7848 20 of 20; Speed Devils (US) 8C0E196C 20 of 20
+  interrupt table installer                    8C13B164  POD SpeedZone (US) 8C158178 48 of 48; Looney Tunes SPACERACE.BIN 8C1B7FBC 48 of 48; Speed Devils (US) 8C0F9410 39 of 48
+  controller start-up, upper wrapper           8C13761C  POD SpeedZone (US) 8C148B78 32 of 32; Looney Tunes SPACERACE.BIN 8C1B49BC 32 of 32; Speed Devils (US) 8C0E0120 32 of 32
+  controller shut-down                         8C137B3C  POD SpeedZone (US) 8C149098 32 of 32; Looney Tunes SPACERACE.BIN 8C1B4EDC 32 of 32; Speed Devils (US) 8C0E0670 32 of 32
+  timer library                                8C139850  POD SpeedZone (US) 8C0D67A4 48 of 48; Looney Tunes SPACERACE.BIN 8C1B66A8 48 of 48; Speed Devils (US) 8C0E0EF8 48 of 48

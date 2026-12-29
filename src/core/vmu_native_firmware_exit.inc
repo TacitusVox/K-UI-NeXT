@@ -182,7 +182,7 @@ static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size
 }
 static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
     size_t pair,bool early,bool pvr,const struct exit_shape *pair_shape,size_t *entry_out
-    EXIT_RULES_PARAM(size_t loader_boot) EXIT_RULES_PARAM(bool islands)) {
+    EXIT_RULES_PARAM(size_t loader_boot) EXIT_RULES_PARAM(bool islands) EXIT_START_PARAM(size_t start)) {
     if(!p || !entry_out || bytes<62u || bytes>UINT32_C(0xc00000) ||
        (load&3u) || !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
        bytes>UINT32_C(0x0d000000)-physical(load) || pair>bytes ||
@@ -218,6 +218,7 @@ static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
                 ++extra;
             }
         } else if(physical(value)==UINT32_C(0x0c008300)) {
+            if(early && EXIT_START_LOAD(at)) continue;
             /* K-UI's second pass, rule d: beside one compact loader, that
              * loader's load of the boot entry stands beside the pair's. */
             if(early || EXIT_RULES_PICK((at!=pair+pair_shape->boot && at!=loader_boot),

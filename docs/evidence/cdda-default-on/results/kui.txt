@@ -1,0 +1,12 @@
+K-UI d245d546e405, built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at d245d546,
+NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+{
+  "format": 1,
+  "build": "d245d546e405",
+  "payload_bytes": 4134392,
+  "memory_bytes": 8159428,
+  "crc32": "46576737"
+}
+4134456 bytes, 12584 more than 1b6339077629 (4121872)
+PASS K-UI build d245d546e405 contains every active line of docs/gui-lines.json

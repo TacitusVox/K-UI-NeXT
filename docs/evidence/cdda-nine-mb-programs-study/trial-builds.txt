@@ -1,0 +1,63 @@
+Trial builds, for measuring only: none was delivered, and none is kept.
+Tree: main line 8f2bfe5d with trial.patch. Recipe: ../cdda-run-fix/recipes/standard and the switches named.
+All carry the label 1897440c59f4, so that only the switches differ.
+
+== standard
+file 375408 bytes; the accepted 1897440c59f4, byte for byte
+told to K-UI: 160 map slots, extension bits 0
+worker: span 11000, stack 1984 bytes, free below the stack 1856 bytes
+auxiliary stack 1792 bytes; stage live end 8CED7E48, 164280 bytes below 8CF00000
+  native-worker.bin    2f9d16e6816122c5
+  native-ra-aux.bin    f9705298320fafb6
+  resident-sci.bin     7b15e3af63b97e57
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  926f3d1556048aa6
+  VGA check in the build: PASS
+
+== + TOY_SG2=1
+file 375684 bytes
+told to K-UI: 160 map slots, extension bits 4
+worker: span 11000, stack 1984 bytes, free below the stack 1856 bytes
+auxiliary stack 1792 bytes; stage live end 8CED7F68, 163992 bytes below 8CF00000
+  native-worker.bin    2f9d16e6816122c5
+  native-ra-aux.bin    f9705298320fafb6
+  resident-sci.bin     7b15e3af63b97e57
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  926f3d1556048aa6
+  VGA check in the build: PASS
+
+== + TOY_LONG_MAP=1
+file 375684 bytes
+told to K-UI: 224 map slots, extension bits 4
+worker: span 10D00, stack 1984 bytes, free below the stack 1088 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8668, 162200 bytes below 8CF00000
+  native-worker.bin    30d4738f33bd543f
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     efcaa7b8921b0fb2
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  194bdb3b28e8995f
+  VGA check in the build: PASS
+
+== + TOY_PLASMA_E=1
+file 376212 bytes
+told to K-UI: 224 map slots, extension bits 4
+worker: span 10D00, stack 1984 bytes, free below the stack 960 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8868, 161688 bytes below 8CF00000
+  native-worker.bin    66b76f55a6782bc0
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     efcaa7b8921b0fb2
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  194bdb3b28e8995f
+  VGA check in the build: PASS
+
+== + TOY_FREEZE_ROWS=1
+file 376980 bytes
+told to K-UI: 224 map slots, extension bits 4
+worker: span 10D00, stack 1984 bytes, free below the stack 288 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8B68, 160920 bytes below 8CF00000
+  native-worker.bin    c7b4379d04143f62
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     efcaa7b8921b0fb2
+  worker.bin           603b8ec86c11afa1
+  resident-legacy.bin  194bdb3b28e8995f
+  VGA check in the build: PASS

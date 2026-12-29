@@ -1,0 +1,15 @@
+emulator source sha256 099939776f9bfca076f32b7c59e2291a0f5a5cc830747e43765f15fb4f06c645
+row: 2290668 bytes, CRC-32 DF57E630, SHA-256 ef5910683b1ed9a287388e4a131356479d2ed57916a1279f670d7a457792a29f
+row: 2290668 bytes, CRC-32 DF57E630, SHA-256 ef5910683b1ed9a287388e4a131356479d2ed57916a1279f670d7a457792a29f
+as it is: 2290668 bytes, CRC-32 350C57B6, SHA-256 41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc
+the pool's start-up (R4 start, R5 size; the call's delay slot adds 20 to R4): at step 2175625, R4 8C245420, R5 00DBABC0, stack 8C00F3B8
+the controllers' start-up (R5 = receive buffer): at step 50484129, R4 8C00F374, R5 8C19862C, stack 8C00F3B4
+  R6 = send buffer: 8C23F400
+original first list at AC19E660, step 50518135, end "calls returned"; unknown operations 0; writes to the reader's low area none
+row      first list at AC23F400, step 50518126, end "calls returned"; unknown operations 0; writes to the reader's low area none
+lease    first list at AC23F400, step 50518285, end "calls returned"; unknown operations 0; writes to the reader's low area none
+receive addresses in it: 0C198640 0C199E40 0C19B640 0C19CE40
+the 12 words: the same in all three
+the reader's memory: 8C245460 (47000 bytes), the borrowed rest 8C28C480 given back
+at the pool's start-up: stack 8C00F3B8; the two allocations answer 8C28C480 and 8C245460; unknown operations 0
+from the file's end 8C23F3EC to the pool 8C245440, bytes changed: 48, all in 8C23F400..8C23F42F

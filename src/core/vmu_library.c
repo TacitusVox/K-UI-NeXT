@@ -27,6 +27,11 @@
 #define NAME_LIMIT 48u
 #define CATALOG_BITMAP_BYTES 1250u
 #define TITLE_SCAN_LIMIT 2000u
+/* Sectors remembered while card titles are looked up: the most diskio.c
+ * takes, enough for a covers folder of about 1,700 ordinary names. A memo
+ * smaller than the folder it walks loses each sector before it is wanted
+ * again. Held only for that lookup. */
+#define TITLE_MEMO_BYTES (512u*(512u+sizeof(uint32_t)))
 enum { OK=KUI_VMU_LIBRARY_OK, ARG=KUI_VMU_LIBRARY_ARGUMENT,
        IO=KUI_VMU_LIBRARY_IO, BAD=KUI_VMU_LIBRARY_INVALID,
        STOP=KUI_VMU_LIBRARY_CANCELLED };
@@ -571,7 +576,9 @@ static void title_want(struct library_titles *titles,const char *key) {
     struct library_title *entry=titles->entries+titles->count++;
     memcpy(entry->key,key,sizeof(entry->key));
 }
-static int titles_load(struct library_titles *titles,kui_cancel_fn cancel) {
+/* memo is the caller's folder-sized sector memo, or NULL. Record headers are
+ * read once each, so they are kept out of it. */
+static int titles_scan(struct library_titles *titles,void *memo,kui_cancel_fn cancel) {
     if(!titles->count) return stopped(cancel)?STOP:OK;
     DIR dir;FILINFO info;FRESULT r=f_opendir(&dir,"0:/KUI/covers");
     if(r!=FR_OK) return stopped(cancel)?STOP:OK; /* Optional cache. */
@@ -585,7 +592,10 @@ static int titles_load(struct library_titles *titles,kui_cancel_fn cancel) {
         if(length<0 || (size_t)length>=sizeof(path)) continue;
         FIL file;UINT got=0;uint8_t header[512];struct kui_cover_record record;
         if(f_open(&file,path,FA_READ)!=FR_OK) continue;
+        struct kui_media_read_cache_saved saved;
+        bool paused=memo && kui_media_read_cache_suspend(memo,&saved);
         bool valid=f_size(&file)>=sizeof(header) && f_read(&file,header,sizeof(header),&got)==FR_OK && got==sizeof(header);
+        if(paused) (void)kui_media_read_cache_resume(&saved);
         if(f_close(&file)!=FR_OK) valid=false;
         char key[KUI_VMU_GAME_CARD_KEY_BYTES];
         if(!valid || !kui_cover_header_decode(&record,header) || !kui_vmu_game_card_key(record.product,key)) continue;
@@ -603,6 +613,17 @@ static int titles_load(struct library_titles *titles,kui_cancel_fn cancel) {
         else memcpy(entry->title,title,sizeof(entry->title));
     }
     (void)f_closedir(&dir);return result;
+}
+/* The scan is display metadata only and runs in a sector memo of its own,
+ * after the last card image was read. Without memory for a folder-sized memo
+ * it borrows image, which holds nothing the caller still needs. */
+static int titles_load(struct library_titles *titles,uint8_t *image,kui_cancel_fn cancel) {
+    void *memo=titles->count?malloc(TITLE_MEMO_BYTES):NULL;
+    bool memoized=memo?kui_media_read_cache_begin(memo,TITLE_MEMO_BYTES):
+        kui_media_read_cache_begin(image,KUI_VMU_IMAGE_BYTES);
+    int result=titles_scan(titles,memo,cancel);
+    if(memoized) kui_media_read_cache_end();
+    free(memo);return result;
 }
 static unsigned get16(const uint8_t *p) {return p[0]|(unsigned)p[1]<<8;}
 /* Locate a display header only after checking the complete directory and
@@ -1113,11 +1134,7 @@ static int library_list(unsigned page,struct kui_vmu_backup_view *out,kui_log_fn
             snprintf(row->games,sizeof(row->games),"Stored snapshot; use Import saves to activate");
         } else if(!row->games[0]) snprintf(row->games,sizeof(row->games),"No game assignments");
     }
-    if(!result) {
-        memoized=browse && kui_media_read_cache_begin(image,KUI_VMU_IMAGE_BYTES);
-        result=titles_load(titles,cancel);
-        if(memoized) {kui_media_read_cache_end();memoized=false;}
-    }
+    if(!result) result=titles_load(titles,image,cancel);
     for(unsigned i=0;!result && i<out->count;i++) {
         struct kui_vmu_backup_entry *row=&out->entries[i];if(!row->readable) continue;
         char first[129]={0};unsigned id=path_pair(row->path);

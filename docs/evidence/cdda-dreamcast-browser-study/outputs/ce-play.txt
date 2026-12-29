@@ -1,0 +1,21 @@
+DC.EXE: 1638439 bytes, CRC-32 6A9FC5A9
+  imports DeviceIoControl: yes; CreateFileW: yes; names CDROM0: yes
+  code 25020 (play tracks) loaded at 0011E0A0 00134CE6
+  code 24008 (stop) loaded at 0011E0FC 00134D88
+  code 2400C (pause) loaded at 00134DEC
+  code 24010 (carry on) loaded at 00134D1E
+  code 24028 (volume) loaded at 00134EFA
+  play code at 0011E0A0, routine 0011E050, called at no place
+  play code at 00134CE6, routine 00134C34, called at 0013437E 00134724 00134BB2
+    call 0013437E in routine 0013422C: number 0
+    call 00134724 in routine 001346CC: track 4, kept in the word at 00190160, whose address the program loads 1 time(s)
+    call 00134BB2 in routine 00134B9C: number 0
+DCMOVIE.EXE: 22590 bytes, CRC-32 49BB040C
+  imports DeviceIoControl: no; CreateFileW: no; names CDROM0: no
+  RESULT: it cannot send the disc driver any code
+GAME.EXE: 955964 bytes, CRC-32 9B892D6A
+  imports DeviceIoControl: no; CreateFileW: no; names CDROM0: no
+  RESULT: it cannot send the disc driver any code
+SWIRLDC.EXE: 340480 bytes, CRC-32 147AFE15
+  imports DeviceIoControl: no; CreateFileW: yes; names CDROM0: no
+  RESULT: it cannot send the disc driver any code

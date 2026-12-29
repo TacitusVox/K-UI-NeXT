@@ -9,7 +9,7 @@ preview on the card. Matching game folders can now use the same files.
 1. With power off, back up and replace the two GUI files together. Cold
    boot from CD and check the build ID. Leave all media in place.
 2. If folders changed, select **Games → START → Refresh library**.
-3. Select **Scan from internet → All of /Games → Missing only**. Enable
+3. Select **Scan games → All of /Games → Missing only**. Enable
    artwork, manuals and previews. No additional rip is needed.
 4. **Reusing** connects a game to available media. **Comparing** reads
    local files. **Requesting** is a network request. **Reclaimed** shows

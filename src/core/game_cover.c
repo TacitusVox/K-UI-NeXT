@@ -189,34 +189,61 @@ void kui_cover_fit(unsigned w, unsigned h, unsigned edge, unsigned *dw, unsigned
     if(!*dw) *dw = 1;
     if(!*dh) *dh = 1;
 }
-/* Source pixel i spans [i*d, (i+1)*d) and destination pixel k spans
- * [k*s, (k+1)*s) in units of 1/(s*d) of the image: overlaps are exact. */
-static uint64_t overlap(uint64_t i, uint64_t k, uint64_t s, uint64_t d) {
-    uint64_t lo = i * d > k * s ? i * d : k * s, hi = (i + 1u) * d < (k + 1u) * s ? (i + 1u) * d : (k + 1u) * s;
-    return hi > lo ? hi - lo : 0;
+/* Shrinking keeps the exact area average of the 64-bit sums above. Source
+ * pixel i covers [i*d, (i+1)*d) and destination pixel k [k*s, (k+1)*s) of a
+ * line cut into s*d equal parts, so k takes `first` parts of source pixel
+ * `start`, all d parts of each of the next `full`, and `last` of one more. */
+struct span { unsigned start, first, full, last; };
+static struct span span_of(unsigned k, unsigned s, unsigned d) {
+    struct span n = {.start = k * s / d};
+    n.first = (n.start + 1u) * d - k * s;
+    if(n.first > s) n.first = s;
+    n.full = (s - n.first) / d;
+    n.last = s - n.first - n.full * d;
+    return n;
 }
-static uint16_t shrink(const uint8_t *px, unsigned w, unsigned h, unsigned ch,
-                       unsigned dx, unsigned dy, unsigned dw, unsigned dh, unsigned first_y) {
-    struct sum s = {0};
-    unsigned x0 = (unsigned)((uint64_t)dx * w / dw), x1 = (unsigned)(((uint64_t)dx + 1u) * w / dw);
-    unsigned y0 = (unsigned)((uint64_t)dy * h / dh), y1 = (unsigned)(((uint64_t)dy + 1u) * h / dh);
-    if(x1 < w) ++x1;
-    if(y1 < h) ++y1;
-    for(unsigned y = y0; y < y1; ++y) {
-        uint64_t wy = overlap(y, dy, h, dh);
-        if(!wy) continue;
-        for(unsigned x = x0; x < x1; ++x) {
-            uint64_t wx = overlap(x, dx, w, dw);
-            if(wx) add(&s, px + ((size_t)(y - first_y) * w + x) * ch, ch, wx * wy);
+/* One source row's part of a destination pixel, `rows` parts high. The parts
+ * across add up to the source width, so a row's sums stay below
+ * 8192 * 255 * 255 and fit 32 bits. Only adding the finished row needs 64:
+ * the SH-4 has no 64-bit multiply, and this inner loop runs per source pixel. */
+static void add_row(struct sum *s, const uint8_t *px, unsigned ch, const struct span *n, unsigned d, unsigned rows) {
+    const uint8_t *next = px + ch, *end = next + (size_t)n->full * ch;
+    uint32_t r = 0, g = 0, b = 0, a = 0;
+    if(ch == 3) {
+        for(; next < end; next += 3) { r += next[0]; g += next[1]; b += next[2]; }
+        r = r * d + n->first * px[0]; g = g * d + n->first * px[1]; b = b * d + n->first * px[2];
+        if(n->last) { r += n->last * end[0]; g += n->last * end[1]; b += n->last * end[2]; }
+        r *= 255u; g *= 255u; b *= 255u;
+        a = 255u * (n->first + n->full * d + n->last);
+    } else {
+        for(; next < end; next += 4) {
+            uint32_t alpha = next[3];
+            r += alpha * next[0]; g += alpha * next[1]; b += alpha * next[2]; a += alpha;
+        }
+        uint32_t alpha = n->first * px[3];
+        r = r * d + alpha * px[0]; g = g * d + alpha * px[1]; b = b * d + alpha * px[2]; a = a * d + alpha;
+        if(n->last) {
+            alpha = n->last * end[3];
+            r += alpha * end[0]; g += alpha * end[1]; b += alpha * end[2]; a += alpha;
         }
     }
-    return finish(&s);
+    s->r += (uint64_t)rows * r; s->g += (uint64_t)rows * g;
+    s->b += (uint64_t)rows * b; s->a += (uint64_t)rows * a;
 }
+/* band starts at the first source row this output row uses. */
 void kui_cover_shrink_row(const uint8_t *band, unsigned w, unsigned h, unsigned ch,
                           unsigned dw, unsigned dh, unsigned dy, uint16_t *out) {
-    unsigned first_y = dy * h / dh;
-    for(unsigned x = 0; x < dw; ++x)
-        out[x] = shrink(band, w, h, ch, x, dy, dw, dh, first_y);
+    const struct span y = span_of(dy, h, dh);
+    const size_t stride = (size_t)w * ch;
+    for(unsigned dx = 0; dx < dw; ++dx) {
+        const struct span x = span_of(dx, w, dw);
+        const uint8_t *px = band + (size_t)x.start * ch;
+        struct sum s = {.total = (uint64_t)w * h};
+        add_row(&s, px, ch, &x, dw, y.first);
+        for(unsigned i = 0; i < y.full; ++i) add_row(&s, px += stride, ch, &x, dw, dh);
+        if(y.last) add_row(&s, px + stride, ch, &x, dw, y.last);
+        out[dx] = finish(&s);
+    }
 }
 /* Pixel centres map to pixel centres; edges clamp. 16-bit fractions. */
 static void place(unsigned k, unsigned src, unsigned dst, unsigned *i0, unsigned *i1, uint64_t *t) {
@@ -248,10 +275,11 @@ bool kui_cover_scale(const uint8_t *px, unsigned w, unsigned h, unsigned ch, uin
     for(unsigned i = 0; i < edge * edge; ++i) out[i] = KUI_COVER_BACKGROUND;
     unsigned ox = (edge - dw) / 2u, oy = (edge - dh) / 2u;
     bool smaller = w >= dw && h >= dh;
-    for(unsigned y = 0; y < dh; ++y)
-        for(unsigned x = 0; x < dw; ++x)
-            out[(oy + y) * edge + ox + x] = smaller ? shrink(px, w, h, ch, x, y, dw, dh, 0) :
-                enlarge(px, w, h, ch, x, y, dw, dh);
+    for(unsigned y = 0; y < dh; ++y) {
+        uint16_t *row = out + (oy + y) * edge + ox;
+        if(smaller) kui_cover_shrink_row(px + (size_t)(y * h / dh) * w * ch, w, h, ch, dw, dh, y, row);
+        else for(unsigned x = 0; x < dw; ++x) row[x] = enlarge(px, w, h, ch, x, y, dw, dh);
+    }
     return true;
 }
 bool kui_cover_can_halve(unsigned w, unsigned h) {

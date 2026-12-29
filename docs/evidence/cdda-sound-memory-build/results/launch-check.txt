@@ -1,0 +1,13 @@
+reader sm: 1018-T22901D-50-ROADSTERS: READY, again READY; record 8aed6e060393f5ed; Native reader: data-word proof; Native reader: second heap start, DIRECT32
+reader sm: 1019-T22901N-ROADSTERS-RC7: READY, again READY; record 4a8c7aa6b8f1323d; Native reader: data-word proof; Native reader: second heap start, DIRECT32
+reader sm: 131-T40602N-CENTIPEDE: READY, again READY; record b759332098d86024; Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes; Native reader: separate heap and controller startup calls
+reader sm: 571-T-9702D-50-HYDRO-THUNDER: READY, again READY; record e5b57fb8a4cce01b; Native reader: reviewed start-up pool
+reader sm: 573-T-9702N-HYDRO-THUNDER: READY, again READY; record 98c5514143553b2c; Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+everyday reader: 1018-T22901D-50-ROADSTERS: UNSUPPORTED -> UNSUPPORTED; every field as before
+everyday reader: 1019-T22901N-ROADSTERS-RC7: UNSUPPORTED -> UNSUPPORTED; every field as before
+everyday reader: 131-T40602N-CENTIPEDE: POOL_OVERLAP -> POOL_OVERLAP; every field as before
+everyday reader: 1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR: POOL_OVERLAP -> POOL_OVERLAP; every field as before
+everyday reader: 1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR: POOL_OVERLAP -> POOL_OVERLAP; every field as before
+everyday reader: 571-T-9702D-50-HYDRO-THUNDER: READY -> READY; every field as before
+everyday reader: 573-T-9702N-HYDRO-THUNDER: UNSUPPORTED -> READY; an answer moved
+PASS

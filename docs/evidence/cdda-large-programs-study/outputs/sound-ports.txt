@@ -1,0 +1,8 @@
+Incoming (E)     opens 8 one-shot ports (loop at 8c047e16); the open routine 8c093638 is named by 2 loads (1 is its own error report)
+Incoming (US)    opens 8 one-shot ports (loop at 8c047f12); the open routine 8c093738 is named by 2 loads (1 is its own error report)
+Expendable (J)   opens 8 one-shot ports (loop at 8c013e50); the open routine 8c0b15ec is named by 2 loads (1 is its own error report)
+Expendable (US)  opens 8 one-shot ports (loop at 8c013e7c); the open routine 8c0b70ac is named by 2 loads (1 is its own error report)
+L.O.L. (J)       gives the library the split 0 MIDI, 48 one-shot, 4 stream (call at 8c028a0c); opens 48 one-shot ports; 4 stream slots
+its driver fecdab296c8bfa78, 36480 bytes, version 2.01.02:
+  after (48, 8, 8), taken within 8 timer interrupts: split 48/8/8, bases 00801800 00801c00; the output's rule: a pair is proved, records 13980 139c0
+  after (0, 48, 4), taken within 5 timer interrupts: split 12/48/4, bases 00800600 00801e00; the output's rule: a pair is proved, records 13880 138c0

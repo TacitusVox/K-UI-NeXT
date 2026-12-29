@@ -1,0 +1,100 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Virtual-On-Fishing-Rally-26DEC2026-1847-CST-34d0631a92ed.zip",
+  "prepared": "2026-12-26 18:47 CST (America/Chicago)",
+  "round": "CD music for Reel Fishing Wild (US), South Park Rally (US) and Virtual-On (US, Japan); Roadsters' reader without the crash page (docs/cdda-b2-build.md)",
+  "packaged_at": "71eb372a0d7c8746e077be4c051710b9446c0a7e",
+  "gui": {
+    "build": "34d0631a92ed",
+    "source": "34d0631a92ed41881aee0847dc4f864021959832",
+    "replaced": true,
+    "status": "replaces 8e4523f98fcf; four more discs take a reader of their own, Roadsters a new build"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4114592,
+      "sha256": "40a84285851ee2c78d1009ab34d54cd4b2715eb04ca58e19620cdf62a895de77",
+      "runtime": {
+        "format": 1,
+        "build": "34d0631a92ed",
+        "payload_bytes": 4114528,
+        "memory_bytes": 8133956,
+        "crc32": "fe5d5fb2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4114592,
+      "sha256": "40a84285851ee2c78d1009ab34d54cd4b2715eb04ca58e19620cdf62a895de77",
+      "runtime": {
+        "format": 1,
+        "build": "34d0631a92ed",
+        "payload_bytes": 4114528,
+        "memory_bytes": 8133956,
+        "crc32": "fe5d5fb2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-b2.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-b2.kui",
+      "bytes": 376064,
+      "sha256": "e999d2b1f36ed0d69f24102bfe12f251f473e4d37991150d047eda4b4e1ec498",
+      "build": "ff76b427d4c2",
+      "crc32": "68F9C006",
+      "replaces": null
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-rd.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rd.kui",
+      "bytes": 378044,
+      "sha256": "72a532495c4704a635c3b78157c358230226ba8dc9e686f4660cf4378cb5bc7a",
+      "build": "e4f2d9876aca",
+      "crc32": "BDED4E10",
+      "replaces": "e3ad7bb55cfe"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4113720,
+      "sha256": "a18c6a23a508484f8b692ff6adb2c8b3ea04ef8119d8235d2f899a196ed87b8c",
+      "runtime": {
+        "format": 1,
+        "build": "8e4523f98fcf",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "874272b6"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4113720,
+      "sha256": "a18c6a23a508484f8b692ff6adb2c8b3ea04ef8119d8235d2f899a196ed87b8c",
+      "runtime": {
+        "format": 1,
+        "build": "8e4523f98fcf",
+        "payload_bytes": 4113656,
+        "memory_bytes": 8133060,
+        "crc32": "874272b6"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-rd.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rd.kui",
+      "bytes": 381612,
+      "sha256": "d751a0bd529144e2def4c3dcaa1a38ba18055627b3fb6194b71cb7f285520013",
+      "build": "e3ad7bb55cfe",
+      "crc32": "9EE90E6D"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -138,6 +138,8 @@ sound driver is MANATEE 1998.08.31; no game heard so far uses that build
   output was not kept].
 - So copy B is never called [inference: a static reading; no model run
   reached a later point, and no console run has].
+  *Corrected 25 December 2026:* copy B runs in ordinary play, each time the
+  game starts its hardware again ([study](cdda-shutokou-trial-study.md)).
 
 **The what-if** [count: `probe-scratch.patch`, `probes.txt`,
 `probe-426-compare.txt`]. Two host-only lines pass over copy B's slot and
@@ -190,6 +192,9 @@ pins it by size and SHA-256 and checks every value.
   fails even with CD music Off, and Roadsters' reboot with that read is
   not diagnosed.
 - So opening its launch would only move its stop. Owner decision 3.
+  *Corrected 25 December 2026:* true then. With the new fix for the sound
+  files it is worth opening, in two places of K-UI alone
+  ([study](cdda-sound-memory-games-study.md)).
 
 ### 2.4 Redline Racer (J)
 
@@ -566,6 +571,9 @@ on MANATEE 1998.08.31, which no heard game uses.
 - Older MANATEE builds and their ports: not read.
 - Whether the full retail Shutokou Battle shares this shape: it is not in
   the corpus.
+  *Corrected 25 December 2026:* it is among the owner's programs
+  (`T30801M`), and it does not have this shape
+  ([study](cdda-shutokou-trial-study.md)).
 - Star Gladiator 2 and Plasma Sword on a console: the large-program
   answer in 2.2 is read from code, not run.
 
@@ -593,6 +601,9 @@ on MANATEE 1998.08.31, which no heard game uses.
   reset (button mask 0x0606, then Start). The second runs when bit 4 of
   a game flag is set, with no button press. Both call the shutdown
   routine 8C0A953E first, so they are start-up restarts.
+  *Corrected 25 December 2026:* the flag is mask 4 (bit 2), not bit 4. It is
+  set at `8C01A1AE` when a race ends
+  ([study](cdda-shutokou-trial-study.md)).
 - **Effect:** with the twin row, the game would stop on the 0x100 page
   at such a restart. K-UI already refuses second starts before launch.
 - **Decision (owner, 19 December):** pull Shutokou out of the round.
@@ -601,3 +612,5 @@ on MANATEE 1998.08.31, which no heard game uses.
 - **A later fix** would treat it as a restart program: a reader that
   publishes the restart bits and copes with the second pd 1.09 API
   call. That needs its own spec.
+  *Corrected 25 December 2026:* that fix is specified now, with a reader
+  file of its own ([study](cdda-shutokou-trial-study.md)).

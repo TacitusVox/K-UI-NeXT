@@ -7,7 +7,11 @@
 #include <string.h>
 static unsigned checks;
 #if KUI_NATIVE_PD107
+#if KUI_NATIVE_PD202
+#define TEST_RULE_LAST 26u
+#else
 #define TEST_RULE_LAST 21u
+#endif
 _Static_assert(KUI_VMU_NATIVE_EXIT_PD107_PAIR==21u && KUI_VMU_NATIVE_EXIT_RULE_BIT(21u)==512u,
     "docs/cdda-early-sdk-pd107-spec.md 3.5: family 21, rule bit 9");
 #else
@@ -58,6 +62,11 @@ static bool reference(const struct kui_vmu_native_exit *e) {
     case 21:return e->count==2u && e->entries[0] && e->entries[1]==e->entries[0]+18u &&
         !e->entries[2] && !e->entries[3] && !e->exec_thunk;
 #endif
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 1.4: the pd 2.02 pair, 58 apart. */
+    case 26:return e->count==2u && e->entries[0] && e->entries[1]==e->entries[0]+58u &&
+        !e->entries[2] && !e->entries[3] && !e->exec_thunk;
+#endif
 #endif
     default:return false;
     }
@@ -96,7 +105,11 @@ int main(void) {
         KUI_VMU_NATIVE_EXIT_RULE_BIT(12u)==1u && KUI_VMU_NATIVE_EXIT_RULE_BIT(17u)==32u &&
         KUI_VMU_NATIVE_EXIT_RULE_BIT(18u)==64u && KUI_VMU_NATIVE_EXIT_RULE_BIT(20u)==256u);
 #if KUI_NATIVE_PD107
-    const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,UINT32_MAX};
+    const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,
+#if KUI_NATIVE_PD202
+        23,24,25,26,27,
+#endif
+        UINT32_MAX};
     const uint32_t starts[]={0,1,UINT32_C(0x8c020000),UINT32_MAX-7u,UINT32_MAX-17u,UINT32_MAX-47u,UINT32_MAX-53u,UINT32_MAX-75u,UINT32_MAX};
 #else
     const uint32_t families[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,UINT32_MAX};
@@ -121,7 +134,11 @@ int main(void) {
 #if KUI_NATIVE_PD107
             e.entries[0]+16u,e.entries[0]+18u,e.entries[0]+20u,
 #endif
-            e.entries[0]+46u,e.entries[0]+48u,e.entries[0]+52u,e.entries[0]+54u,e.entries[0]+56u,UINT32_MAX};
+            e.entries[0]+46u,e.entries[0]+48u,e.entries[0]+52u,e.entries[0]+54u,e.entries[0]+56u,
+#if KUI_NATIVE_PD202
+            e.entries[0]+58u,e.entries[0]+60u,
+#endif
+            UINT32_MAX};
 #else
         const uint32_t seconds[]={0,e.entries[0]+6u,e.entries[0]+8u,e.entries[0]+10u,UINT32_MAX};
 #endif
@@ -142,7 +159,7 @@ int main(void) {
     for(unsigned i=0;i<200000u;i++) {
         uint32_t words[13];for(unsigned j=0;j<13u;j++)words[j]=random_word(&state);
 #if KUI_NATIVE_EXIT_RULE_FORMS
-        memcpy(&e,words,sizeof(e));e.family=random_word(&state)%23u;
+        memcpy(&e,words,sizeof(e));e.family=random_word(&state)%28u;
 #else
         memcpy(&e,words,sizeof(e));e.family=random_word(&state)%14u;
 #endif
@@ -233,10 +250,11 @@ int main(void) {
      * (families 7, 8, 10, 11, 14), whose eight-byte head borrows the second
      * entry's veneer; entries[2] and entries[3] are hooked. */
     for(unsigned family=1;family<=TEST_RULE_LAST;family++) {
+        if(family>21u && family<26u)continue; /* not offered in this build */
         const bool early=family==7u || family==8u || family==10u || family==11u || family==14u;
         const uint32_t pair=early?8u:family==12u||family==13u||family==15u||family==17u?54u:
-            family==16u||(family>=18u&&family<=20u)?48u:family==21u?18u:0x100u;
-        const unsigned count=family==4u||family==7u||family==12u||family==21u?2u:
+            family==16u||(family>=18u&&family<=20u)?48u:family==21u?18u:family==26u?58u:0x100u;
+        const unsigned count=family==4u||family==7u||family==12u||family==21u||family==26u?2u:
             family==6u||family==15u||family==20u?4u:3u;
         const uint32_t thunk=family==5u?64u:family==8u||family==15u||family==18u?76u:
             family==13u||family==14u||family==16u?106u:family==17u?112u:0u;

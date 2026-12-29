@@ -352,12 +352,21 @@ static inline bool kui_native_late_route_allowed(const void *module,size_t bytes
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_LATE_ROUTE_BIT)!=0u;
 }
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202 && !defined(KUI_NATIVE_PD202_ROUTE)
+#define KUI_NATIVE_PD202_ROUTE false
+#endif
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the
  * families before them are not this function's to judge. */
 static inline bool kui_native_exit_rule_admitted(const void *module,size_t bytes,bool dual,
     uint32_t family) {
     if(family<KUI_VMU_NATIVE_EXIT_RULE_FIRST)return true;
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* Rule 26 (docs/cdda-cleopatra-study.md 4.4) has no capability bit: its
+     * own is Lake Masters' in a module. Only the launch of a program listed
+     * for the pd 2.02 reader's own file admits it. */
+    if(family==KUI_VMU_NATIVE_EXIT_PD202_PAIR)return KUI_NATIVE_PD202_ROUTE && dual;
+#endif
     return family<=KUI_VMU_NATIVE_EXIT_RULE_LAST &&
         (kui_native_exit_rules_allowed(module,bytes,dual)&KUI_VMU_NATIVE_EXIT_RULE_BIT(family))!=0u;
 }

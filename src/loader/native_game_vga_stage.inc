@@ -69,6 +69,9 @@ static void native_tv60_identify(const uint8_t *ip) {
 #ifndef KUI_GAME_MEMORY_FIT
 #define KUI_GAME_MEMORY_FIT 0
 #endif
+#ifndef KUI_GAME_MEMORY_FIT_OWN_SIZE
+#define KUI_GAME_MEMORY_FIT_OWN_SIZE 0
+#endif
 #if KUI_GAME_MEMORY_FIT
 #include "kui/game_memory_fit.h"
 /* docs/cdda-speed-devils-5b-spec.md: a matched game asks for less memory
@@ -172,7 +175,14 @@ void kui_native_vga_handoff(void) {
 #if KUI_GAME_MEMORY_FIT
     if (native_memory_fit_profile)
         kui_game_memory_fit_apply(native_memory_fit_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+#if KUI_GAME_MEMORY_FIT_OWN_SIZE
+            /* The whole file was identified above. For a program with a zero or
+             * reviewed tail exec_bytes has since become the shorter size K-UI's
+             * record names, and the apply would refuse it without a word. */
+            native_memory_fit_profile->bytes, boot_crc);
+#else
             exec_bytes, boot_crc);
+#endif
 #endif
 #if KUI_GAME_LOW_KEEP
     if (native_low_keep_profile)

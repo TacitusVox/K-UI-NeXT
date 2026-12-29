@@ -1,0 +1,75 @@
+== no pause, one move
+     3.04 s  YOU: move the music slider to 80
+     4.04 s  DRIVE: PLAY track 14 repeat 15
+     9.16 s  YOU: leave the audio menu
+     9.16 s  DRIVE: stop
+    11.20 s  GAME: game over tune
+    11.22 s  DRIVE: PLAY track 13 repeat 0
+    16.30 s  GAME: stop all music (new level or title)
+    16.30 s  DRIVE: stop
+    18.34 s  YOU: move the music slider to 70
+    19.34 s  DRIVE: PLAY track 14 repeat 15
+   end: manager state 0, remembered 4, track 24, driver state 2 | playing: True level 88
+== paused, then stopped; one move, wait 20 s
+     3.04 s  YOU: move the music slider to 80
+     4.04 s  DRIVE: PLAY track 14 repeat 15
+     9.16 s  YOU: leave the audio menu
+     9.16 s  DRIVE: stop
+    11.20 s  GAME: game over tune
+    11.22 s  DRIVE: PLAY track 13 repeat 0
+    16.30 s  YOU: open the pause menu
+    17.23 s  DRIVE: pause (state 1)
+    17.32 s  GAME: stop all music (new level or title)
+    19.36 s  YOU: move the music slider to 70
+   end: manager state 4, remembered 0, track 0, driver state 0 | playing: False level 88
+== same, second move 20 s later
+     3.04 s  YOU: move the music slider to 80
+     4.04 s  DRIVE: PLAY track 14 repeat 15
+     9.16 s  YOU: leave the audio menu
+     9.16 s  DRIVE: stop
+    11.20 s  GAME: game over tune
+    11.22 s  DRIVE: PLAY track 13 repeat 0
+    16.30 s  YOU: open the pause menu
+    17.23 s  DRIVE: pause (state 1)
+    17.32 s  GAME: stop all music (new level or title)
+    19.36 s  YOU: move the music slider to 70
+    39.76 s  YOU: move the music slider to 60
+    43.77 s  DRIVE: PLAY track 14 repeat 15
+   end: manager state 0, remembered 0, track 24, driver state 2 | playing: True level 75
+== same, twelve moves 1.5 to 3.5 s apart
+     3.04 s  YOU: move the music slider to 80
+     4.04 s  DRIVE: PLAY track 14 repeat 15
+     9.16 s  YOU: leave the audio menu
+     9.16 s  DRIVE: stop
+    11.20 s  GAME: game over tune
+    11.22 s  DRIVE: PLAY track 13 repeat 0
+    16.30 s  YOU: open the pause menu
+    17.23 s  DRIVE: pause (state 1)
+    17.32 s  GAME: stop all music (new level or title)
+    19.36 s  YOU: move the music slider to 70
+    20.89 s  YOU: move the music slider to 69
+    23.44 s  YOU: move the music slider to 70
+    27.01 s  YOU: move the music slider to 69
+    27.45 s  DRIVE: PLAY track 14 repeat 15
+    28.54 s  YOU: move the music slider to 70
+    31.09 s  YOU: move the music slider to 69
+    34.66 s  YOU: move the music slider to 70
+    36.19 s  YOU: move the music slider to 69
+    38.74 s  YOU: move the music slider to 70
+    42.31 s  YOU: move the music slider to 69
+    43.84 s  YOU: move the music slider to 70
+    46.39 s  YOU: move the music slider to 69
+   end: manager state 0, remembered 0, track 24, driver state 2 | playing: True level 87
+== same, then mission music (track 12)
+     3.04 s  YOU: move the music slider to 80
+     4.04 s  DRIVE: PLAY track 14 repeat 15
+     9.16 s  YOU: leave the audio menu
+     9.16 s  DRIVE: stop
+    11.20 s  GAME: game over tune
+    11.22 s  DRIVE: PLAY track 13 repeat 0
+    16.30 s  YOU: open the pause menu
+    17.23 s  DRIVE: pause (state 1)
+    17.32 s  GAME: stop all music (new level or title)
+    19.36 s  GAME: mission music, track number 12
+    19.38 s  DRIVE: PLAY track 5 repeat 0
+   end: manager state 0, remembered 0, track 12, driver state 2 | playing: True level 101

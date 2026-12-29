@@ -1,0 +1,1043 @@
+{
+  "schema": "kui.boot-disc-pack.v1",
+  "kui": "5ea69e1572cb",
+  "made": "26 Dec 2026 22:44 CST",
+  "source": "fe27f2f090c66f8b65b5efe5e578b9d405cbfb5b7b0daefb0437a9a61e75a8af",
+  "bytes": 53469184,
+  "files": 170,
+  "sha256": "88135edf0d8f89067acc78a7dd98371d1025ee1de15618f931f7422d7fa2a40b",
+  "zips": [
+    {
+      "name": "folder.zip",
+      "sha256": "fe27f2f090c66f8b65b5efe5e578b9d405cbfb5b7b0daefb0437a9a61e75a8af"
+    }
+  ],
+  "exchanged": [
+    {
+      "path": "tools.kui",
+      "was": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e"
+    }
+  ],
+  "contents": [
+    {
+      "path": "apps/disc/native-disc-vmu-a1.kui",
+      "bytes": 200588,
+      "sha256": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/disc/native-disc-vmu.kui",
+      "bytes": 200588,
+      "sha256": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/disc/native-disc.kui",
+      "bytes": 39152,
+      "sha256": "f632c30336e52b8a7a2091aba6d9e4958afe5754260559225b07bac6377d2fe0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/cdda-native-mdk2.kui",
+      "bytes": 67396,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/cdda-native-toy-cooked.kui",
+      "bytes": 85408,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/cdda-native-toy-raw.kui",
+      "bytes": 85376,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/cdda-toy-cooked.kui",
+      "bytes": 85408,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/cdda-toy-raw.kui",
+      "bytes": 85376,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-armada-all-on.kui",
+      "bytes": 206428,
+      "sha256": "2e3a79ed891002b43b8c80496f711b89247d99044149d98ef84a6ff1464aa994",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-boot.kui",
+      "bytes": 85300,
+      "sha256": "a75e0ce9010708953b707aad5db975bb83f9ee20f5657ddf4fdea8cf014acabd",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-04f9b8cd872e.kui",
+      "bytes": 135396,
+      "sha256": "54475949844cc920b08944d0dd3a62583f5d300cd7e78cbcc6620c50bc78beb2",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-0974f36c0dfe.kui",
+      "bytes": 136036,
+      "sha256": "5bf8fad80abcccbb8342b3b8f3ec7212ecbfbbd3cc87d68ce176b6c5fd12c061",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-24b52a5953d2.kui",
+      "bytes": 136036,
+      "sha256": "5988a576f413b88175bb28cedf94c4379cdf2a0382439aae9830ecc42e3f8706",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-25e68cedcd08.kui",
+      "bytes": 135396,
+      "sha256": "68011ca1fe73385d8ec31f9f02f0143e133e35087637041376cfcf715c1b6880",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "bytes": 136036,
+      "sha256": "e02bc6cfe1921881e120cb4065bad7b568b8d7828b4da4a64e35d0e1a284a98d",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-3408e1ee7e3f.kui",
+      "bytes": 136036,
+      "sha256": "522a73b6c2d73726d3c5d8c7c65483cfe08676801678b53bce683eeb0fc724ea",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-3b2dd28facb6.kui",
+      "bytes": 136036,
+      "sha256": "0b6510a00876a28470e6ce8307fbe21d059c84b998be81abd495e7cb5fa366ae",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-3c7b808ed105.kui",
+      "bytes": 136036,
+      "sha256": "b988333be643cdf1c26b915a59fdd8fbd21d6e2ddec147152a2e4c189628a9d9",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-41b0fe340c3a.kui",
+      "bytes": 136004,
+      "sha256": "4979cff7a8e005e11a2cd8e6730ed43cc6c8cbc35afb2f828f653517937a7a2b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-4a6246a5f39b.kui",
+      "bytes": 136036,
+      "sha256": "852f042df9cc1fb452e5d9cc1dfdb45d460afaa2241570ba248f311bbb953398",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-5a02ed6b8ad7.kui",
+      "bytes": 136036,
+      "sha256": "3345e1b4406b6192372e670b2f852b64bd1526f2499d0b3a6fdf4e33b9ba8241",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-6c09543a5680.kui",
+      "bytes": 135864,
+      "sha256": "8847122364c7518cb65f0f50d313c76407073695d65f208b32e40dc12e9c8d01",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-76e49e9f4cb7.kui",
+      "bytes": 136036,
+      "sha256": "6e5579fd169e680396ad357cc26c88543139224304157ec5b18e79c6039036b4",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-774e2e170096.kui",
+      "bytes": 136068,
+      "sha256": "757906a8baccd162de9b0444a9132ec1f8046968a0dfa9a8056c0c6254f9d011",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-877c91cd3930.kui",
+      "bytes": 135396,
+      "sha256": "5d0e4470c35bada970efae693522c3ed99a9f72b615d6a983cf9a3f5a2eddab5",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-8cbfba9fc5e4.kui",
+      "bytes": 135396,
+      "sha256": "bea93e8c0400ff3282c5ec360c3ae019098916c13f9b68edd81d5490325415f4",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-9d0ea356bd66.kui",
+      "bytes": 135396,
+      "sha256": "02eb9a0db4e539f4e7041b671731595610dad6ea415bc283933966ab69e1d33b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-ae7b13b52064.kui",
+      "bytes": 135396,
+      "sha256": "c239f982635833370b2a3f8c64d623d23090e83bf00da8f1bc6c4cc06e8f826b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-armada.kui",
+      "bytes": 135412,
+      "sha256": "f39ed7df4863297be4bd2b47cfc52c7fecdd4c14c3ac8cdfc3ab7124789d59c3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-bam4.kui",
+      "bytes": 135396,
+      "sha256": "ac9aa157f0a4a6d64df8d2b6d7ee0becd54e9a5f623843402897519192757025",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-worms.kui",
+      "bytes": 136324,
+      "sha256": "3063469fb42e93fdd7199d5b14ba6a3454ed4722c60a6cbecaa1f941dbe09dfd",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/ce-cdda-wwp.kui",
+      "bytes": 136036,
+      "sha256": "991e4b9ea745cdc849f8de7c783a50ae1811f18f0f5aa8993612e9247a33bbec",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/image-probe.kui",
+      "bytes": 102568,
+      "sha256": "548e6e7b7f3f1d61d2b5235e6cd2236015ab893244cb109ba28dd4bf582425b0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/lzo-boot.kui",
+      "bytes": 63012,
+      "sha256": "c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/probe.dat",
+      "bytes": 56832,
+      "sha256": "d61f6b4c30026542b0746cffd82e72c90c3f468c355af373b9107da8bfd0553f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/probe.kui",
+      "bytes": 32436,
+      "sha256": "a869dd5e72579c7a4ae99472efd3cb2c0f91faba49e0fb0ca09fb9c0664fada6",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-boot.kui",
+      "bytes": 261440,
+      "sha256": "d9490ec629cf2d649e5aff91f3a9830afa01e3973934028e50a1b1b20a015f06",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-cdda-mdk2.kui",
+      "bytes": 67396,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-b1.kui",
+      "bytes": 375760,
+      "sha256": "fe2c5021d85316286e66ed0819d4a682dbbf3f929b39147ba046ef10bf83c026",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-b2.kui",
+      "bytes": 376064,
+      "sha256": "e999d2b1f36ed0d69f24102bfe12f251f473e4d37991150d047eda4b4e1ec498",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-c.kui",
+      "bytes": 374596,
+      "sha256": "d8909ce6880e7573e2b0ae19da1604253c7f5e36bfef488ef32440af9ab6fb30",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-cart.kui",
+      "bytes": 363036,
+      "sha256": "e6f169997bd8ae8a060067b91170d6daa5a622715d5417bdca6dcd4bf685b4d6",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-exp.kui",
+      "bytes": 374128,
+      "sha256": "578decb029173a3de1f94758e0bbbf2c01f0dab64dd11ed2eb1754151926c92f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-f.kui",
+      "bytes": 375268,
+      "sha256": "cc630df9a57fab59ad527f34eae12c91e0cc762282da975b932d0ea863ca506a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-fp.kui",
+      "bytes": 375824,
+      "sha256": "28657971eb42bdd1fe218d9b27890f6091316859ded6bada9edde535ed3927ef",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-g.kui",
+      "bytes": 374048,
+      "sha256": "5122bb7d6a03a32ba74b80894dbf99490fe2f0ed67c23f32a1174bf86f116ab0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-h.kui",
+      "bytes": 373928,
+      "sha256": "81e975e400b69eed15b894ae34f046ea4ef20da2184604c7834ba2ec8e3fbfc0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-i.kui",
+      "bytes": 374332,
+      "sha256": "28247e69965d6da7a9d81b1e2cbf8895e11a119bce2750948d755b737ff3aae7",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-j.kui",
+      "bytes": 375752,
+      "sha256": "1aef9f9141574196e64894652b7d670f4013d01a66f5fd021c960b8991a20dc1",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-l.kui",
+      "bytes": 374232,
+      "sha256": "1369aecba8ae8cb81acb4cbff571cddbcd145d85394b31c34760fce1b5e70e33",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-m.kui",
+      "bytes": 376980,
+      "sha256": "2db512aa8c80112a7a2101edbff04906bc306b791563ace9d715b36f2dda25b2",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-mk.kui",
+      "bytes": 378548,
+      "sha256": "c51f7e57fd9645b62c7ac8a4c8d0b5c84242dca7444265b5e81dbf7cb47fad1d",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-pd202.kui",
+      "bytes": 376392,
+      "sha256": "6681ed9e9cfd5ac976920d38c657257c72e63b9934aa40558e53547c8e73c75a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-r.kui",
+      "bytes": 376448,
+      "sha256": "3b1b9f0d4d4d0104ef98924713272f9abaaaa6a36c1bd45c54d2cf21cd3be050",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-rd.kui",
+      "bytes": 378044,
+      "sha256": "72a532495c4704a635c3b78157c358230226ba8dc9e686f4660cf4378cb5bc7a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-rows.kui",
+      "bytes": 376924,
+      "sha256": "1034bcfe673f7c65ab953d2374cc95dedb18464f85712050e608e1ef34173112",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-s.kui",
+      "bytes": 375476,
+      "sha256": "2aefc249cc0c2c19998a246ff9232c48019a1e22751eb9475c475ed67e482521",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-sm.kui",
+      "bytes": 377988,
+      "sha256": "74c449c0a39cd8618bfbe22c2dfea666efc09e2d5052b66b2801ec1d2ebfcd9a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-t.kui",
+      "bytes": 376636,
+      "sha256": "9d91e1a0b97f874f8ead8788f0d4d5222cd496be8eea7d8cc70f52761d55e0d1",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-v.kui",
+      "bytes": 376104,
+      "sha256": "005f87340c17d1e68afb0cc1d83ae8a43e785a764694e97947aa1187e5fa7692",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-vr.kui",
+      "bytes": 376144,
+      "sha256": "b7d90f4c61ade3da608f708fa4dea8e30579c7e59af5bea87dca266c8ed5311f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-w.kui",
+      "bytes": 376496,
+      "sha256": "4e539f954d0d4e158faacaa5d491411bfdc2dbfa2a2018ed2caf6ecb87ee659b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda-y.kui",
+      "bytes": 375472,
+      "sha256": "a10b32db87e5e4ccd08609c209f817cfa89062f85a0268887ae42fb06eb07d6b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-cdda.kui",
+      "bytes": 375408,
+      "sha256": "873d408ba0f587c51f5496485646e5f266a1c249dcda897126739e92788844f3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-dual-a1.kui",
+      "bytes": 313728,
+      "sha256": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-dual.kui",
+      "bytes": 313696,
+      "sha256": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-native-standalone.kui",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-physical.kui",
+      "bytes": 100284,
+      "sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-smash-menu.kui",
+      "bytes": 103092,
+      "sha256": "e6d0bef744f007a6cae87a10f9e83b7084801fedbdbc15b93b974ab3a3ee9117",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-smash-native-menu.kui",
+      "bytes": 271620,
+      "sha256": "b2d633f5254e5db852382f6e1263f283d6dd00434c7841ed852ca9f15e67de2e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-smash-swirl.kui",
+      "bytes": 139096,
+      "sha256": "5b8f7f1c36983ad4d08ef63f928375201b289e4825635bc7eea1727217a3881b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/retail-smash-vc2.kui",
+      "bytes": 139068,
+      "sha256": "a36421a22e4e3d1da10b82d996816c427f311da90bd5ed633dac7af01e5deca5",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/smash-swirl-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "e125475c098abe25daf97db6b75408a78ae5778f3310e45df0839043c9d01445",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/smash-vc2-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "42f49cd45120ea3b7a4df56d0378e9e7529d56337b779f4cdb077b7f4b1f98a5",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/games/zso-boot.kui",
+      "bytes": 62240,
+      "sha256": "da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/afterimage-aica.wav",
+      "bytes": 1598684,
+      "sha256": "48a2495cde7ee78b3eff9ec42ba0bfe656e90f7e8b927a358af112e08348f843",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/blue-hour-aica.wav",
+      "bytes": 1433308,
+      "sha256": "091a0ec278fd2df0a6d4fd3880c36cf172757f45d0a352166b74f172ecb31650",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/breakwater-aica.wav",
+      "bytes": 1422284,
+      "sha256": "a815b64c04087ef03338d7463e0d8e9af5fcfb11ca9c43c0010c759848494910",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/chrome-horizon-aica.wav",
+      "bytes": 235258,
+      "sha256": "9ed130122ffda3f48e3261899dea99cc5f4b4f83c4cff25c1bad8ce259b48863",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/circuit-breaker-aica.wav",
+      "bytes": 1102558,
+      "sha256": "724d7d9bd7151d927935852de604522966b0d53feda4b0950b5741e40931ca82",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/daybreak-run-aica.wav",
+      "bytes": 1664834,
+      "sha256": "437af1cc4e0374e6aa8cc9b09a030ec9b6968abfe821fb8c8f398805314b977e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/electric-summer-aica.wav",
+      "bytes": 1157682,
+      "sha256": "da27b031aee0bba0e2447caf6151f10de0288015e8b90853a026f56592eab2e8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/glass-elevator-aica.wav",
+      "bytes": 1532534,
+      "sha256": "eb83bd0744b5e783c61809c726f0c32bcd5cf7f92c0151cef87661d47f4739cd",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/harbor-lights-aica.wav",
+      "bytes": 661558,
+      "sha256": "2de238d13aa7ba9ea7452edb7da72d91266019b06a2b7167061d46a49236628d",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/last-train-home-aica.wav",
+      "bytes": 1323058,
+      "sha256": "b619dfab24306b8d49f04ebc9b449a211dba31d3df33ec60351c2f7fbf2f9b7c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/menu-aica.wav",
+      "bytes": 264658,
+      "sha256": "188962a4b6ee8c775803514354648077274ab4990b4a960cf1f1f3be87311e95",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/midnight-express-aica.wav",
+      "bytes": 1323058,
+      "sha256": "664b627e1293bc1443322a89fe9485c802160c310530cb8ab2cd341f72326c5c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/midnight-vector-aica.wav",
+      "bytes": 192494,
+      "sha256": "3882624c9042b4578abbde098d6d747481666ce11aed791583a78a08b7260d2f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/neon-circuit-aica.wav",
+      "bytes": 211738,
+      "sha256": "287d454ebb46d141fc03a72b6d03bb28b33f8fd6fd7120bb0dcd0f50365feab6",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/neon-coast-aica.wav",
+      "bytes": 1267934,
+      "sha256": "f532e7809a7f9c36ad7b60d3b5de7b88f4561450313c50ffc8524c86a20159bc",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/orbital-drift-aica.wav",
+      "bytes": 264658,
+      "sha256": "a11b9a707b7a9f71e36ea6410ff9598b5795f2fe666777020c43fd6d51b914a5",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/player-two-aica.wav",
+      "bytes": 1411258,
+      "sha256": "efef7ddd7348acd7945e0ad97c53b4bf8f2bbc554f6e33b9f2c3bd98a6a7c862",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/rain-check-aica.wav",
+      "bytes": 1378184,
+      "sha256": "6b9acc4ffb34230d2b534c18864e0052248f1399a3b15e942bf4cad18d7301bd",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/satellite-dreams-aica.wav",
+      "bytes": 1488434,
+      "sha256": "8691851713146ef98db83ec4b70e286729c047973d57a78e2b05ad173ee0ef41",
+      "from": "folder.zip"
+    },
+    {
+      "path": "apps/music/shibuya-rain-aica.wav",
+      "bytes": 1212808,
+      "sha256": "481729db6bc3f8821597ffe77af71d2addd8dff7c1251b9f44715904cbf37112",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/0719342c.kdm",
+      "bytes": 66230,
+      "sha256": "055e8d3c36aca1fbf7db5b835fc1905279c6cee086fddd4598b9f14b90103dd8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/07228ef4.kdm",
+      "bytes": 65114,
+      "sha256": "bcb7032f78e47c1d45f655c91f131d020265bc3a12715a0f1078cbf530fb1d56",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/0896170e.kdm",
+      "bytes": 74544,
+      "sha256": "3a0bfe7d7b6481c5a6e4245884d90cd7af154757b6bdf637a3d3c826f7cb2e4f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/1173212a.kdm",
+      "bytes": 130771,
+      "sha256": "a7e6aadb621bb0295057bb11a16eb114815e45948568f837db910dab6a4f1860",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/1d2e7e13.kdm",
+      "bytes": 72608,
+      "sha256": "5817c76fa4e74f1ba60ab4a20e20ff5ef29b8718f48c875ca7cc511368fe2864",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/2215fcae.kdm",
+      "bytes": 72419,
+      "sha256": "fa7fc12a58f0c2a7a00065763f82cc921ea2de04c04209bf6366316e87b44780",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/243273eb.kdm",
+      "bytes": 72475,
+      "sha256": "ddf2b8ba162234b4c15f504ba3a54291fb3b6405e0a247d0d4636205b03b934c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/28ca7a69.kdm",
+      "bytes": 70751,
+      "sha256": "b11285e34db82dff22dbf25e954b1a4cba07bb517bef064100650d2b98bc567d",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/2de599d7.kdm",
+      "bytes": 67110,
+      "sha256": "c46bf2800888dde0e77e227acedc55f516fbc59826f98aa0e0291ef03a59b323",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/2ff264e1.kdm",
+      "bytes": 78398,
+      "sha256": "eb5c8c622fc6e3bf01d1a0965df48c8a38b6cb65b59f5558347a395ffaaf5211",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/350a3c0f.kdm",
+      "bytes": 70179,
+      "sha256": "196d9b9af161253d3ac1f283bf1007ee6f39646d8442f2c734317be468d2de49",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/3a2ba38f.kdm",
+      "bytes": 73110,
+      "sha256": "60ceeed18283f1f547a79994ae918149663ad9015592dd30f0e99ec22befdae3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/423feac5.kdm",
+      "bytes": 72731,
+      "sha256": "9301839bf39303b0744849306fd996cb9095fc0c3f146c882f133b12f1b0290c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/70b27917.kdm",
+      "bytes": 65843,
+      "sha256": "9fa4eb04ba00e99e7919f9cbaa7e51c717cf13275f76b3b1ad154ac848cecc36",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/757125ab.kdm",
+      "bytes": 80632,
+      "sha256": "bfa691b83310c8574b98ea5917868b1c50591ee690c46f040f543ac269fc1ffc",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/75dd29fe.kdm",
+      "bytes": 68691,
+      "sha256": "e74c3c3cba067d5c8244421025007a6aa173fc24b0a37d8c5847b7ee6a6d4c2d",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/8d87b6e8.kdm",
+      "bytes": 81391,
+      "sha256": "9a785d8dcbe4e80ca4407ff2bc7b130d95aad2c3f08ffc2e7f7418960ce40c25",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/ad6b5ea9.kdm",
+      "bytes": 73912,
+      "sha256": "cd157b97398727199c0f3e7658853ce4baacc5f4f84894f6a77da277753ca5b9",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/c70fc669.kdm",
+      "bytes": 81334,
+      "sha256": "4183da2d0b3c8001b575208704464592c0814b5e2f4651b22faa76563d826bbe",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/c97b50d9.kdm",
+      "bytes": 71742,
+      "sha256": "1c1f7d1cb0f99b3a42e439bb6fb50d27a4915739103c28fe509c456ec215dca1",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/ce2e8fb5.kdm",
+      "bytes": 139039,
+      "sha256": "1c2c8dd5ebb01aa714a20bcd74d6334ad6da544a7a6bf53c051d13a1dafbaf75",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/d753fffa.kdm",
+      "bytes": 159587,
+      "sha256": "c0c86acb5b768fc0af0a3310c76c937077abef178b8706a27bbd3d9d70ed1f05",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/d852af6e.kdm",
+      "bytes": 74128,
+      "sha256": "f28c9b9c4dfd537a9ec2493b533d0507288eea6022c72fca720175da75db25ee",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/guides/e358cce4.kdm",
+      "bytes": 64199,
+      "sha256": "9c0ab99211b1e372cba3600cd9b779feca8cd5d1f6c69c406cf7c49061f2ba67",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/preview.kav",
+      "bytes": 1573071,
+      "sha256": "324f0e3863a79a55ad040232df025f9a5678ed57cc8945d5e540cd6d73a2fcf0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/chrome-muramasa/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "c016189176035bfbfe5d4fc6862dfc02c7fd73d5182e99e6abb2a448c142d3c0",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/chrome-muramasa/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "397ce7d5cf0c6349192cb0de27500f6ff3a4e7f1d864055dcf145bed2eb6b3b1",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/chrome-muramasa/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "0fd378e512d6f2f3932918e5c817636cc17ee639a87d03633f41f5f64c9b1d57",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/chrome-muramasa/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "0a1a78195e0735a2b3e3aac9d62bcb30b83ae645ae5fd74070782eaf15314b9a",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/chrome-muramasa/theme.ini",
+      "bytes": 286,
+      "sha256": "7adbc4065f48c1902be39e6ee6d4b571486a17c9df9534ea5fa180017a7aa46b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/gravy-racer/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "b0db5abffc1e50ab6d591408793f41df171ba3a028ff930fc0a4b35095f508af",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/gravy-racer/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "974da33baa0f8034779517eac0fce5ae5dd7c8adf104614c9af39a77b9c43625",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/gravy-racer/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "7d6f688914ceb4cae0c7be461eef516ec920eeb46869b9c4560b31789dfa9de3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/gravy-racer/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "e574858d5bd4df1c8eda0ad29803c30870b719def5b8f48f2ac6b9396fc8a18f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/gravy-racer/theme.ini",
+      "bytes": 282,
+      "sha256": "d102b8cd2ac9eb0d57c006194263ada49d526c9d5298fbfa8233db6ba7669c2b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/index.txt",
+      "bytes": 152,
+      "sha256": "34da26676e88f44cdad8f89371d2d795928fc5c3b54e6dd152a3beb64a8b7a2f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/indigo-waves/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "0983f6d5ceae6efb9ed5da082f044779284571dd722ccd2dc95e875943874ec8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/indigo-waves/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "7a429267bfb0ebc6b26371b3e0fc3994b7ca7c5e16a7e710872a5c9a34f9dc65",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/indigo-waves/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "29c63122ec76e06b61afcd38d86a062aec3f910f0c86841d8ce4f471d1fb1eb3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/indigo-waves/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "2a69a1763d316631b4b64ba89b10554f3ff54b7a2669a7b624710fe5a2b5e9e7",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/indigo-waves/theme.ini",
+      "bytes": 283,
+      "sha256": "1f66efc3f5e6460bae1682f69a49db5c695b2bee28634f84efe575fd9ac20d00",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/midnight-forge/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "cb33b492adce3d7aa0248ac7801849f6b5dac23999f0c347a82bf118fd73802f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/midnight-forge/header.kuiimg.thumb",
+      "bytes": 64032,
+      "sha256": "c511cf00e6bac1b6c4d6af48c3f1bbf8ffd42428cd94dc49fb5429eb64882e90",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/midnight-forge/theme.ini",
+      "bytes": 89,
+      "sha256": "6509528f0d02d40ae5fa953502be4c887ae2be253b496fe1e9b92ae1a7015a87",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/moonlit-muramasa/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "290222dcdc9d862c6e69003295c276e02e2ec37c6e71029fd69c690f12599b69",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/moonlit-muramasa/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "b702aa921dc001241377cb6951cbe7425fe483e8b161da661b2bf35e810504be",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/moonlit-muramasa/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "7a49803d0776882d9fc557c6055e508ed42e5585bbcec102b5a65063548e563c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/moonlit-muramasa/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "c0f13782b101bad636e9a860fde621bce4410e6350eb93f8443cb003bbef21b6",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/moonlit-muramasa/theme.ini",
+      "bytes": 289,
+      "sha256": "7ffffc2119d7904f42b6ea37968b78afb4ca6a66aa80b27f796bdad5c70c05c1",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/neon-eclipse/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "b5e90e65a6cd57c52af27fd2d201eb70f9a9833a92f8aa179a1484ec3db682c4",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/neon-eclipse/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "bdb2e441ed6a2e1ab00eb36e4f9421a464f5822847b6c1a4b5204c47c09b9387",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/neon-eclipse/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "c17e61e934735b7c2e9f4dfecf03ad5b49aced6c22b5c1b011e26d47b79c384f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/neon-eclipse/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "3287bbbb3978575f71666b74d3ff62b768aeff16c8ea09e6762443b57253d6f8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/neon-eclipse/theme.ini",
+      "bytes": 283,
+      "sha256": "213a5204c839e0fc8abe6ac558131b8cfe0046c51d462b21622d44cf393d84b8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-pie/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "3123ec4fc2c4c0fbe7f6a05aa2d502005d6561ec884da7adba8376b30ca5c97c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-pie/header.kuiimg.thumb",
+      "bytes": 64032,
+      "sha256": "361993bf73e911307386a609eb30bcdec29fd07b051f3f0eebed109e012f5b80",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-pie/theme.ini",
+      "bytes": 91,
+      "sha256": "d8fd3977a812a99ff31df37b114ab2fc5aa64532ee383063cb15cda4f0c8c1bf",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-samurai/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "f480005b698d2e7b41c0d20f2c1054e2525de948cb155f36031acb122ab7564e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-samurai/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "5997d1963832bf3551df3cb54f1e809d37a7009b62530f1352cdf8859f3ffff5",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-samurai/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "662ef992f57f54b2348d287feef54749759c3bc4f47ca55b341451b86f97604e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-samurai/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "8c9de7a338fe06224c4d432212b160f1709181667dc68516658fb3784b4a2157",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/thanksgiving-samurai/theme.ini",
+      "bytes": 291,
+      "sha256": "eb19f8b29eeae35a0c65397aabe7899b2c2422fce3e3c2e44361936a8e85b6b8",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/vermilion-sun/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "f72c51fcda4924e361514d004ae560dfe6dae368939b9244ff92f542b838e26b",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/vermilion-sun/header.kuiimg.thumb",
+      "bytes": 64032,
+      "sha256": "6a67aadd72ae27abf5d0628c42f8d5ed85019716c4c9465e23e90248d314e902",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/vermilion-sun/theme.ini",
+      "bytes": 88,
+      "sha256": "69f0ee98fd3e0c728b287471787cf6e05f6c2f821ca2c15e9b9a0488503abc8f",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/zombie-turkey/header.kuiimg",
+      "bytes": 128032,
+      "sha256": "bc66afa97d57a846f69a13f56f5a536416a114f214e5bb90b36486436b17258c",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/zombie-turkey/header.kuiimg.thumb",
+      "bytes": 32032,
+      "sha256": "e589db069549c20351579cf1f0948c0048f127d82f8a3a1987c64cf3dbafa277",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/zombie-turkey/splash.kuiimg",
+      "bytes": 614432,
+      "sha256": "cc9321b41729f4165e6885bf0829065754fd2fd39b0210802d4d84648ea4e698",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/zombie-turkey/splash.kuiimg.thumb",
+      "bytes": 153632,
+      "sha256": "c59a866406875bd6368e02e51b27884801a5efee8756a5f1c81887e5b48f08b7",
+      "from": "folder.zip"
+    },
+    {
+      "path": "assets/themes/zombie-turkey/theme.ini",
+      "bytes": 284,
+      "sha256": "56e96631c4b268f5b28bf9f4bc9b037c5c3f1d8b98bc6587976220dfde369fb3",
+      "from": "folder.zip"
+    },
+    {
+      "path": "boot.kui",
+      "bytes": 4117624,
+      "sha256": "786c9d5ae15084e2744705f7b1c7ac8e795b7172c80cfd801244d67df050355e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "redump.db",
+      "bytes": 131398,
+      "sha256": "1fa595c3c65b2af8f6fb4a89591852c6c75b1e82ceb849064d40b991685c7fd2",
+      "from": "folder.zip"
+    },
+    {
+      "path": "runtime.kui",
+      "bytes": 4117624,
+      "sha256": "786c9d5ae15084e2744705f7b1c7ac8e795b7172c80cfd801244d67df050355e",
+      "from": "folder.zip"
+    },
+    {
+      "path": "tools.kui",
+      "bytes": 1121864,
+      "sha256": "252ed6be0684179c7e2f498e7517d430acf4b33e7ec02a144e55b82ad03ec7de",
+      "from": "the tools program built with the disc program"
+    },
+    {
+      "path": "tosec.db",
+      "bytes": 294346,
+      "sha256": "2d3501bef9b26dac4a897e9cc35a6ffdef18a7615c91e698f353a9a895266e12",
+      "from": "folder.zip"
+    }
+  ]
+}

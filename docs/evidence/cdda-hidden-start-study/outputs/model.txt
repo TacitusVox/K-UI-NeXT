@@ -1,0 +1,47 @@
+== 714 Marionette Handler with the lease: start-up, then the main loop (the graphics set-up is skipped)
+  8c098348 at step 27715094: R4 8c67c180 R5 00983e80 PR 8c015c80 SP 8c00f394, lowest SP 0c00f384; writes into the stage window: none, into the reader's low area: none
+  8c015ca0 at step 61338980: R4 8c606568 R5 00000000 PR 8c015ca0 SP 8c00f390, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c0154d6 at step 61342936: R4 00000000 R5 8c4d6c00 PR 8c0154c4 SP 8c00f3d8, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c018cb0 at step 61342939: R4 00000000 R5 8c4d6c00 PR 8c0154dc SP 8c00f3d8, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c018ce0 at step 61342965: R4 8c67c180 R5 00983e80 PR 8c018cba SP 8c00f3d4, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c098348 at step 61342967: R4 8c67c180 R5 00983e80 PR 8c0154dc SP 8c00f3d8, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c0154dc at step 61343052: R4 8c606634 R5 8c67c180 PR 8c0154dc SP 8c00f3d8, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c015564 at step 61357028: R4 00000000 R5 8c6367cc PR 8c015500 SP 8c00f3d8, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+    ... 22 more breaks at 8c015564
+  the reader's memory: placeholder at 8c6c31c0, lease at 8c67c1a0
+  release 8c67c1a0 from 8c015c80 (step 27715121)
+  allocate 0093ce40 from 8c015c80 -> 8c6c31c0 (step 27715179)
+  allocate 00047000 from 8c015c80 -> 8c67c1a0 (step 27715232)
+  release 8c6c31c0 from 8c015c80 (step 27715280)
+  release 8c67c1a0 from 8c0154dc (step 61342994)
+  end: the hit limit at 8c015566 after 61541979 steps
+
+== 1108 Seventh Cross Evolution with the lease: start-up, then on to its first wait
+  8c0ee8f4 at step 9560359: R4 8c7b7180 R5 00848e80 PR 8c0100cc SP 8c00f394, lowest SP 0c00f36c; writes into the stage window: none, into the reader's low area: none
+  8c0100cc at step 9560625: R4 8c757848 R5 8c7b7180 PR 8c0100cc SP 8c00f394, lowest SP 0c00f36c; writes into the stage window: none, into the reader's low area: none
+  8c0100e6 at step 43183188: R4 8c757764 R5 00000000 PR 8c0100e6 SP 8c00f394, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  8c0102a4 at step 43187120: R4 00000009 R5 8c770110 PR 8c0102a4 SP 8c00f3c0, lowest SP 0c00f128; writes into the stage window: none, into the reader's low area: none
+  the reader's memory: placeholder at 8c7fe1c0, lease at 8c7b71a0
+  release 8c7b71a0 from 8c0100cc (step 9560408)
+  allocate 00801e40 from 8c0100cc -> 8c7fe1c0 (step 9560466)
+  allocate 00047000 from 8c0100cc -> 8c7b71a0 (step 9560519)
+  release 8c7fe1c0 from 8c0100cc (step 9560567)
+  allocate 00287280 from 8c0f1782 -> 8cd78d80 (step 43346908)
+  allocate 0001aa00 from 8c0726b4 -> 8cd5e360 (step 43664541)
+  end: step limit at 8c012914 after 159560359 steps
+
+== 714: the reader's live check after the start-up call (at 8C015CA0)
+  live layout check: accepted | manager 8C6358B8 send AC4D0BC0 receive AC0740A0 slots in use 24
+  lock pointer: in the game 8C0D45E8, family 2 expects 8C0D45E8: same | lock byte 00
+
+== 1108: the same (at 8C0100E6), the program as it is
+  live layout check: accepted | manager 8C780E04 send AC1BD780 receive AC1B1760 slots in use 48
+  lock pointer: in the game AC14D760, family 2 expects 8C14D760: DIFFERENT | lock byte 00
+
+== 1108: the same with the halfword 8C124886 changed from A000 to 0000
+  live layout check: accepted | manager 8C780E04 send AC1BD780 receive AC1B1760 slots in use 48
+  lock pointer: in the game 8C14D760, family 2 expects 8C14D760: same | lock byte 00
+
+== 715 Marionette Handler 2, which plays: the same (at 8C04963E)
+  live layout check: accepted | manager 8C37A4F8 send AC35DC40 receive AC14C460 slots in use 24
+  lock pointer: in the game AC15827C, family 1 expects AC15827C: same | lock byte 00

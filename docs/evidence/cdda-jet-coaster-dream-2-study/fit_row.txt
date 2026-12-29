@@ -1,0 +1,6 @@
+VGA row none, TV 60 Hz row none, low-keep row none
+memory-fit: byte 00022E 3A -> 35
+port-split: halfword 016862
+port-split: halfword 016864
+port-split: halfword 016868
+both rows found by identity, both applied in the reader's order, nothing else changed: ok

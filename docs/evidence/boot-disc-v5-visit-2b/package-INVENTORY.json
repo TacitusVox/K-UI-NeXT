@@ -1,0 +1,61 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Boot-Disc-5-Disc-Check-26DEC2026-2206-CST-d13d6d010fee.zip",
+  "prepared": "2026-12-26 22:06 CST (America/Chicago)",
+  "round": "boot disc version 5, step 2: visit 2's disc check once more (docs/boot-disc-plan.md)",
+  "packaged_at": "d13d6d010fee33eec77c7091343216509aab694b",
+  "gui": {
+    "replaced": false,
+    "status": "no K-UI in this ZIP"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/recovery.kui",
+      "card_path": "KUI/recovery.kui",
+      "bytes": 977936,
+      "sha256": "6903939bcfb5ecd7a7f8574ca977ddd94412ea194ba4eac5ad8c14a55c867183",
+      "what": "the disc program of boot disc 5, in the place of the spare K-UI for this visit",
+      "runtime": {
+        "build": "d13d6d010fee",
+        "payload_bytes": 977872,
+        "memory_bytes": 1139036,
+        "payload_crc32": "b3e79927"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1121864,
+      "sha256": "252ed6be0684179c7e2f498e7517d430acf4b33e7ec02a144e55b82ad03ec7de",
+      "what": "the tools program of boot disc 5 (Card tools)",
+      "runtime": {
+        "build": "d13d6d010fee",
+        "payload_bytes": 1121800,
+        "memory_bytes": 3928572,
+        "payload_crc32": "55a4e1f2"
+      }
+    }
+  ],
+  "included_unchanged": [],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1043160,
+      "sha256": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e",
+      "what": "Card tools of the version 4 boot disc",
+      "runtime": {
+        "build": "f846ecf18e03",
+        "payload_bytes": 1043096,
+        "memory_bytes": 3839748,
+        "payload_crc32": "02b51c36"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "both K-UI files, every reader, banks, settings, cards, saves and games",
+    "KUI/recovery.kui": "an existing spare K-UI is renamed by the owner before the copy and put back after the visit"
+  },
+  "excluded": "K-UI, readers, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

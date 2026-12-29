@@ -1,0 +1,11 @@
+B2 map round: Fisheyes Wild, 27 December 2026. Map reader 115dd4e965e9, K-UI 9c5b7a5da889 (launch-timing.txt of the same day),
+one launch. Read from the owner's photo of the GD STOP page; decoded with tools/decode_native_ram_map.py. The photo is not kept here.
+What was played, and for how long, was not said.
+
+Fisheyes Wild (Japan, T9105M V1.003, 84C1BC63)
+  RAM FFC00000 0011999F 00000000 7C000000
+  no LOW lines on the page
+  never written: 8C2C0000-8C4A0000 (1920 KiB), 8C4E0000-8C520000 (256 KiB), 8C560000-8C5A0000 (256 KiB), 8C5E0000-8C620000 (256 KiB),
+                 8C680000-8C6A0000 (128 KiB), 8CF40000-8CFE0000 (640 KiB)
+  places by the rule of the round (4 pages or more): 8C2C0000-8C4A0000 (15 pages), 8CF40000-8CFE0000 (5 pages)
+  Reel Fishing Wild (US)'s map: 8CF60000-8CFE0000 at the top. This one is free there too, and 128 KiB lower

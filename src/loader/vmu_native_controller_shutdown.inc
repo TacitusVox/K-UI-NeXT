@@ -48,7 +48,13 @@ static bool controller_shutdown_source(void) {
         {98u,0x0080u},{102u,0x10f4u},{114u,0x4268u},{134u,0x10f4u}
     };
     uint32_t entry=config.driver.consumer+0xa2u,value,timers[2];
-    if(config.driver.family!=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 ||
+    if((config.driver.family!=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1
+#if KUI_NATIVE_EARLY_SHUTDOWN
+        /* docs/cdda-speed-devils-pal-stop.md: the early driver has the same
+         * finish routine at the same place; every check below still holds. */
+        && config.driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1
+#endif
+       ) ||
        entry<config.driver.consumer || !controller_shutdown_span(entry,sizeof(body))) return false;
     for(unsigned i=0;i<sizeof(body)/sizeof(body[0]);i++) {
         uint32_t expected=body[i];

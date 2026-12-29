@@ -1,0 +1,4 @@
+No control in these runs. On the computer, K-UI's answer for 426
+programs was compared before and after. It changed only for discs of
+this list. Every reader file you had before still builds to the same
+bytes. So nothing you play now goes another way.

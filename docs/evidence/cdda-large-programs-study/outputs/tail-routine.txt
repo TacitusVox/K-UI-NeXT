@@ -1,0 +1,10 @@
+581-T40701D-50-INCOMING: the file ends at 8CAFB126, the pool starts at 8CAFB120
+  last routine 8CAFB11E: return True, two fillers True, the routine before it is complete True; words that name it: none; near branches to it: none
+582-T12503N-INCOMING: the file ends at 8CAFC646, the pool starts at 8CAFC640
+  last routine 8CAFC63E: return True, two fillers True, the routine before it is complete True; words that name it: none; near branches to it: none
+1098-T15003M-EXPENDABLE: the file ends at 8C4C43E6, the pool starts at 8C4C43E0
+  last routine 8C4C43DE: return True, two fillers True, the routine before it is complete True; words that name it: none; near branches to it: none
+424-T15104N-EXPENDABLE: the file ends at 8C4C5226, the pool starts at 8C4C5220
+  last routine 8C4C521E: return True, two fillers True, the routine before it is complete True; words that name it: none; near branches to it: none
+742-T15101D-50-MILLENNIUM-SOLDIER: the file ends at 8C4C5206, the pool starts at 8C4C5200
+  last routine 8C4C51FE: return True, two fillers True, the routine before it is complete True; words that name it: none; near branches to it: none

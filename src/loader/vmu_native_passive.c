@@ -1098,16 +1098,30 @@ static bool prepare_sdk_coherence_hook(void) {
     if(kui_vmu_native_cached_lock(config.driver.family)) return true;
     const uint32_t *table=kui_vmu_native_trace_exports;
     unsigned kind=config.layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?0u:1u;
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: this file has pd 2.02's gate in the
+     * variable gate's place, and its wrapper loads the call at +0x32. */
+    if(kind) return false;
+    kind=kui_vmu_native_pd202(config.driver.family)?1u:0u;
+    uint32_t pc=config.layout.initializer_wrapper+(kind?50u:
+        config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#else
     uint32_t pc=config.layout.initializer_wrapper+(kind?46u:
         config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#endif
     uint32_t begin=physical(config.driver.load_address),bytes=config.driver.image_bytes;
     if(table[0]!=UINT32_C(0x4b545231) || table[1]!=2u || table[2]!=40u ||
        !ram(pc,10u,2u) || physical(pc)<begin || bytes<10u ||
        physical(pc)-begin>bytes-10u || !read_value(NULL,pc,2u,&op) || (op&0xff00u)!=0xd300u)
         return false;
     const uint16_t uniform[4]={0x66f2u,0x6573u,0x430bu,0x54f1u};
+#if KUI_NATIVE_PD202
+    const uint16_t variable[3]={0x430bu,0x0009u,0x1f01u};
+    for(unsigned i=0;i<(kind?3u:4u);i++)
+#else
     const uint16_t variable[4]={0x67f2u,0x56f1u,0x430bu,0x54f3u};
     for(unsigned i=0;i<4u;i++)
+#endif
         if(!read_value(NULL,pc+2u+2u*i,2u,&word) || word!=(kind?variable[i]:uniform[i]))
             return false;
     uint32_t slot=((pc+4u)&~3u)+4u*(op&255u);
@@ -1120,18 +1134,21 @@ static bool prepare_sdk_coherence_hook(void) {
 static bool prepare_installed_hooks(void) {
     hook_witness_ready=0u;hook_witness_count=0u;
     /* An arena lease has no allocator, hence no release or initializer entry
-     * to hook; its borrowed literal still holds the low heap hook. */
+     * to hook; its borrowed literal still holds the low heap hook. In reader
+     * R (KUI_NATIVE_ROGUE_SPEAR, docs/cdda-rogue-spear-study.md 6.2) the stage
+     * gives the literal its own target back after arm, so an arena's literal
+     * is not witnessed there. */
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
 #if KUI_NATIVE_PD107
     /* docs/cdda-early-sdk-pd107-spec.md 3.8: syMalloc 1.01's release sits
      * at 2 mod 4. */
-    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
        (config.lease.owner.initializer&3u) ||
        (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
 #else
-    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
        (config.lease.owner.release|config.lease.owner.initializer)&3u ||
 #endif
 #else
@@ -1145,8 +1162,14 @@ static bool prepare_installed_hooks(void) {
        /* docs/cdda-h2-spec.md 5.5 (fix H2-A): where the restart block's
         * slot is the startup slot, the stage writes the handler there after
         * arm; that word is witnessed below, not the low heap hook. */
-       (kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
+       (
+#if KUI_NATIVE_ROGUE_SPEAR
+        allocator &&
+#endif
+        kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
         !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
+#elif KUI_NATIVE_ROGUE_SPEAR
+       (allocator && !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
 #else
        !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX) ||
 #endif
@@ -1221,7 +1244,45 @@ static uint8_t *readonly_rx(uint32_t address,unsigned bytes) {
 static void report(void) __attribute__((noreturn));
 static void fail(uint32_t code) __attribute__((noreturn));
 #if KUI_TOY_SUITE_MODE
+#if KUI_TOY_FREEZE_ROWS
+/* docs/cdda-nine-mb-programs-study.md: where the game's main program was when
+ * the report was asked for, for a game that stands still. A completion that
+ * ran with interrupts masked came from the controller DMA's interrupt. The
+ * SDK's interrupt entry stores SSR, SPC, PR, GBR and VBR, in that order, on
+ * the interrupted stack, so the first word above this worker's frame that
+ * holds VBR, with an address in RAM (8C or AC: a disc call's way back is the
+ * reader's own code) three words above it and an SR with IMASK 0 four words
+ * above it, is the main program's. The stack ends at VBR's own address in
+ * these four programs. Any other completion ran from the main program
+ * itself, and this worker's own frame gives PC, SR and SP. */
+struct toy_freeze_at { uint32_t pc,pr,sr,sp,reads,lba; };
+static struct toy_freeze_at toy_freeze_first;
+static const uint32_t *toy_freeze_word(uint32_t address) {
+    return (const uint32_t *)(uintptr_t)((address&UINT32_C(0x1ffffffc))|UINT32_C(0x80000000));
+}
+static uint32_t toy_freeze_vbr(void) {
+    uint32_t vbr;
+    __asm__ volatile("stc vbr,%0":"=r"(vbr));
+    return vbr;
+}
+static void __attribute__((noinline)) toy_freeze_take(struct toy_freeze_at *f) {
+    const uint32_t vbr=toy_freeze_vbr();
+    f->pc=state.frame_pr;f->pr=0u;f->sr=state.frame_sr;f->sp=state.frame_address+80u;
+    const uint32_t *p=toy_freeze_word(f->sp),*const end=toy_freeze_word(vbr);
+    if(f->sr&0xf0u) for(unsigned i=0u;i<8192u && p<end;i++,p++)
+        if(p[0]==vbr && !((p[3]^UINT32_C(0x8c000000))&UINT32_C(0xdf000001)) &&
+           (p[4]&UINT32_C(0xffff7cfc))==UINT32_C(0x40000000)) {
+            f->pc=p[3];f->pr=p[2];f->sr=p[4];f->sp=(uint32_t)(uintptr_t)(p+5);
+            break;
+        }
+    const kui_retail_async_region_type *r=reader_capture_region();
+    if(r) { f->reads=r->shared.service.diag.requests;f->lba=r->shared.service.diag.last_lba; }
+}
+#endif
 static void toy_suite_finish_gesture(bool held) {
+#if KUI_TOY_FREEZE_ROWS
+    if(held && !held_report) toy_freeze_take(&toy_freeze_first);
+#endif
     if(held_report<HELD_REPORT_FRAMES) {
         held_report=held?held_report+1u:0u;
         if(held_report<HELD_REPORT_FRAMES)return;
@@ -2130,6 +2191,12 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
     memcpy(&config,c,sizeof(config));
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.7: the submit hook's tail. */
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: any other word is pd 2.02's manager
+     * cell, which its window loads and its tail replays. */
+    if(kui_vmu_native_pd202(c->driver.family)) kui_vmu_native_passive_submit_pd109=c->driver.manager_cell;
+    else
+#endif
     kui_vmu_native_passive_submit_pd109=kui_vmu_native_pd109(c->driver.family)?1u:0u;
 #endif
 
@@ -2172,11 +2239,11 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
 #if KUI_NATIVE_EARLY_SDK
 #if KUI_NATIVE_PD107
-    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
        (config.lease.owner.initializer&3u) ||
        (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
 #else
-    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+    if((config.driver.submit&3u)!=kui_vmu_native_submit_phase(config.driver.family) ||
        ((config.lease.owner.release|config.lease.owner.initializer)&3u) ||
 #endif
 #else
@@ -2499,6 +2566,8 @@ static bool context_reject(unsigned code,uint32_t address,uint32_t value,uint32_
      * comparison instead of leaving a stale successful chain read on screen. */
     return failure_witness(UINT32_C(0x20000)|code,address,value,expected);
 }
+/* The submit frame's manager cell: R14, or the record's for pd 2.02. */
+#define MANAGER_REGISTER(f) kui_vmu_native_manager_register(f,NATIVE_HOT_CONFIG.driver)
 static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
     unsigned bank,unsigned phase) {
 #if KUI_NATIVE_METADATA_CACHE_ISOLATION
@@ -2528,8 +2597,8 @@ static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
     if(!phase) {
         if(kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u)
             return context_reject(10u,0u,kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family),1u);
-        if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell))
-            return context_reject(11u,0u,f->r14,NATIVE_HOT_CONFIG.driver.manager_cell);
+        if(!ram(MANAGER_REGISTER(f),4u,4u) || physical(MANAGER_REGISTER(f))!=physical(NATIVE_HOT_CONFIG.driver.manager_cell))
+            return context_reject(11u,0u,MANAGER_REGISTER(f),NATIVE_HOT_CONFIG.driver.manager_cell);
     } else if(!ram(f->pr,2u,2u) || physical(f->pr)!=physical(NATIVE_HOT_CONFIG.driver.completion_call)+4u)
         return context_reject(12u,0u,f->pr,NATIVE_HOT_CONFIG.driver.completion_call+4u);
     if(kui_vmu_native_passive_resume!=NATIVE_HOT_CONFIG.driver.resume)
@@ -2893,7 +2962,7 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(!installed_hooks_valid()) fail(0x45u);
 #endif
-    if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) ||
+    if(!ram(MANAGER_REGISTER(f),4u,4u) || physical(MANAGER_REGISTER(f))!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) ||
        kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u) fail(2u);
     if(!poll_lease_valid()) fail(3u);
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE

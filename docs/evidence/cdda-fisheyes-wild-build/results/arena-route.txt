@@ -1,0 +1,13 @@
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+454
+ K-UI, build
+  built: layout rule 10, exits family 2 count 3, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C017086, 60 protected spans outside it, lease 47000
+  142 checks
+ the stage, replay
+  replayed: arena 8CF99000-8CFE0000, call 8C017086, 60 protected spans outside it, lease 47000
+  142 checks
+PASS round B1's arena route: 1 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
