@@ -36,12 +36,12 @@
     }
   ],
   "installed": {
-    "build": "a41ab75b56b9",
-    "source": "a41ab75b56b954831d11034ae3db02a53b9dd5bb",
-    "line": "claude/great-darwin-yjmgfi",
-    "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2, public on GitHub since 27 December (release 500087287, build run 52182732098, publish run 52190384697): kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; console-run the same day, see docs/evidence/kui-3.0-rc2/README.md.",
-    "recipe": "Power off, back up the KUI folder, merge the SD ZIP's KUI folder into the card root, then cold boot from CD. Built by .github/workflows/release-candidate.yml with tools/build_distribution_gui.sh --candidate at a41ab75b (resources/updater-bindings/vga-standard.h).",
+    "build": "fd3df5a0f801",
+    "source": "fd3df5a0f80122a25198eacdffd713b29495bd38",
+    "line": "claude/project-thread-eulyl2",
+    "source_branch": "claude/project-thread-eulyl2",
+    "delivered": "28 December 2026 (CST), a manual-copy ZIP with 49 Windows CE CD music modules and ce-boot.kui of 3745ff510b53. Host checked, not run on a console, see docs/evidence/wince-cd-music-rc2/README.md. The way back is K-UI 3.0 RC2 a41ab75b56b9.",
+    "recipe": "tools/build_distribution_gui.sh --candidate at fd3df5a0, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -93,7 +93,8 @@
       "Speed Devils Online (US) (docs/evidence/cdda-speed-devils-online-us-build/README.md): the race block 99a2f02c, the recipe 46dd1d7d, K-UI's route 41b493c7, the reader-inputs record 9c99ac45.",
       "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907.",
       "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546.",
-      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0."
+      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0.",
+      "K-UI 3.0 RC2 a41ab75b and Main through cc6e7405, merged as fd3df5a0 with the Windows CE CD music line: the 96-slot map for modules that ask for it 465e0a39."
     ],
     "check_gui_lines": "Passes at 7334ef607bf1; only the menu picture check and its recorded pictures differ at a41ab75b56b9.",
     "previous": {

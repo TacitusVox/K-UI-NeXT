@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # WinCE CD music: 49 readers, the regular loader and a K-UI in one test (24 Dec 2026)
 
-**Status: delivered for the console, not run.** The readers and the regular loader
+**Status: replaced on 28 December 2026 by [the same readers with a K-UI on RC2](evidence/wince-cd-music-rc2/README.md);
+do not copy this ZIP's K-UI over RC2. Not run on a console.** The readers and the regular loader
 are built from `3745ff510b53`, the K-UI from `bfebfd03014a`. Everything is host
 checked only. On a console, this reader design has played Star Trek: Armada and
 Worms World Party without a gap (build `42158ee6183e`).
