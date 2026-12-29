@@ -2,7 +2,8 @@
 # Windows CE measuring run: console results (29 December 2026)
 
 Module `053d44333548`. Four sessions, all saved and complete, sampling without gaps, no warnings: Maximum Pool twice (A: 114 s with
-play, B: 50 s of movies), Sno-Cross (124 s), Bust-A-Move 4 (127 s). The owner's words on what was seen are not recorded; KISS was not reported.
+play, B: 50 s of movies), Sno-Cross (124 s), Bust-A-Move 4 (127 s). KISS was not reported.
+**The owner saw:** Maximum Pool's intro was "pretty bad and the audio clipped"; Sno-Cross's frame rate seemed to "chug by pretty bad too".
 The watchdog, the save and the end page worked on the console. `[console]` unless tagged.
 
 ## Where the time goes
@@ -37,18 +38,21 @@ Bust-A-Move 4 lost none. Samples were near a loss in 9 of 3,025 cases, so the me
 
 ## What a lost byte costs (663 reads of 64 KiB, fitted)
 
+The images store 2,352 bytes a sector, so such a read is 147 card blocks.
+**Corrected on 29 December:** this section first divided by 128 and said 97 us a block.
+
 | | Time of the read | Reader's processor time |
 |---|---|---|
-| 64 KiB without a loss | 51.5 ms | 12.4 ms: 97 us a block |
-| Each lost byte | + 1.05 ms | + 0.33 ms in interrupts, 0.3 to 0.6 ms in calls |
+| 64 KiB without a loss | 51.7 ms: 352 us a block | 11.3 ms in interrupts: 77 us a block. About 1.1 ms in calls |
+| Each lost byte | + 1.05 ms | + 0.44 ms in interrupts, 0.46 ms in calls |
 | Each block at half speed | + 0.33 ms | |
 
-In Maximum Pool's movies the losses are about 4 of the 16.5%. **The larger part is the ordinary 97 us a block.**
+In Maximum Pool's movies the losses are about 4 of the 16.5%. **The larger part is the ordinary 77 us a block.**
 
 ## What follows
 
 - **Build the card stream in `ce-boot.kui`** (design A of [the study](../../wince-performance-study.md)). The table's first row applies: no idle time, short of processor.
-- **Its goal is the processor time per block**, not only the losses. Its spec must first say where the 97 us go and what the stream leaves of them.
+- **Its goal is the processor time per block**, not only the losses. Its spec must first say where the 77 us go and what the stream leaves of them. [Written the same day](../../wince-card-stream-spec.md).
 - **Reading on between requests is not needed for these movies.** It can still shorten loading: there the processor idles 50 to 85% with a read open, at 0.7 to 1.0 MiB/s.
 - **Not proposed now:** changing the sound driver's routine. With the stream a loss costs about 14 us, and the driver differs between games.
 
