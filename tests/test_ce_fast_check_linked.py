@@ -80,7 +80,8 @@ def find(elf):
 def tables():
     with tempfile.TemporaryDirectory() as d:
         source, elf = Path(d) / "fill.c", Path(d) / "fill.elf"
-        source.write_text('#include "sci_stream_fast.h"\nvoid fill(uint16_t *t) { kui_sci_fast_fill(t); }\n')
+        source.write_text('#include "sci_stream_fast.h"\nvoid fill(uint16_t *t) { kui_sci_fast_fill(t); }\n'
+                          'uint32_t check(const void *p, const uint16_t *t) { return kui_sci_fast_check(p, t); }\n')
         subprocess.run(["sh-elf-gcc", "-m4-single-only", "-ml", "-Os", "-ffreestanding", "-nostdlib", "-I",
                         str(ROOT / "include"), "-I", str(ROOT / "src/loader"), "-Wl,-Ttext=0x8c008300,-e,_fill",
                         str(source), "-lgcc", "-o", str(elf)], check=True)
@@ -89,14 +90,19 @@ def tables():
         out = m.map(TABLES, bytes(1024))
         m.map(STACK - 256, bytes(256))
         m.call(Machine.symbols(str(elf))["_fill"], TABLES, stack=STACK)
-    want = [swapped(crc16(bytes([i]))) for i in range(256)] + [swapped(crc16(bytes([i, 0]))) for i in range(256)]
-    check(bytes(out) == b"".join(x.to_bytes(2, "little") for x in want), "the tables as filled on the console")
+        want = [swapped(crc16(bytes([i]))) for i in range(256)] + [swapped(crc16(bytes([i, 0]))) for i in range(256)]
+        check(bytes(out) == b"".join(x.to_bytes(2, "little") for x in want), "the tables as filled on the console")
+        # The whole check as a compiled call: its count, its second table and its zero start are the compiler's.
+        area, at = m.map(AREA, bytes(512)), Machine.symbols(str(elf))["_check"]
+        for _ in range(100):
+            area[:] = random.Random(_).randbytes(512)
+            check(m.call(at, AREA, TABLES, stack=STACK) == swapped(crc16(area)), "the check as a compiled call")
     return bytes(out)
 
 
 def main():
     table, rnd = tables(), random.Random(20261229)
-    print("PASS the two tables, filled by the compiled code")
+    print("PASS the two tables, filled by the compiled code; the check as a compiled call, 100 blocks")
     for elf in sys.argv[1:]:
         found = find(elf)
         check(len(found) == 1, f"{elf}: {len(found)} copies of the loop, not one")
