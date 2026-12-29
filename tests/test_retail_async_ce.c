@@ -30,6 +30,13 @@
 #define R kui_retail_async_region
 
 static uint8_t ram[END - BEGIN], vram[VBYTES];
+#if KUI_CE_FILM
+/* The movies' RAM, or none, as before CE runs and on every other disc. */
+#include "kui/ce_film.h"
+static uint8_t film[90u * 2048u + 64u] __attribute__((aligned(32)));
+static bool film_on;
+uint8_t *kui_ce_film_ram(void) { return film_on ? film : NULL; }
+#endif
 static uint8_t image_card[2048u * 512u];
 static uint8_t expected[64u * 2352u];
 static struct kui_retail_manifest manifest;
@@ -1186,6 +1193,251 @@ static void test_cooked_reads(void) {
     test_stress();
     cooked_fixture = false;
 }
+#if KUI_CE_FILM
+/* ---- Movies from RAM (docs/wince-ram-movie-test.md) ---- */
+static uint32_t card_blocks(void) { return R.engine.stats.irq_blocks + R.engine.stats.call_blocks; }
+/* CE's driver at its strictest: one EXEC and CHECK after the request, then
+ * nothing until the drive's interrupt. A wake that is missing fails here. */
+static int32_t driver_waits(int32_t token) {
+    for(unsigned round = 0; round < 100000u; ++round) {
+        unsigned woken = ev.drive;
+        (void)gd(KUI_GD_EXEC, 0, 0);
+        int32_t s = status(token);
+        if(s != KUI_GD_PROCESSING) return s;
+        for(unsigned i = 0; ev.drive == woken; ++i) CHECK(i < 100000u && interrupts(1) == 1u);
+    }
+    CHECK(!"read never finished");
+    return -1;
+}
+static const uint32_t film_ends[KUI_CE_FILM_MOVIES + 1u] = KUI_CE_FILM_AT;
+/* The movie in RAM is the disc's, and nothing lies past it. */
+static void film_checked(void) {
+    const uint32_t first = R.engine.film_first;
+    unsigned i = 0;
+    while(i < KUI_CE_FILM_MOVIES && film_ends[i] != first) ++i;
+    CHECK(i < KUI_CE_FILM_MOVIES);
+    for(uint32_t lba = first, n; lba < film_ends[i + 1u]; lba += n) {
+        n = film_ends[i + 1u] - lba;
+        if(n > KUI_RETAIL_IMAGE_MAX_SECTORS) n = KUI_RETAIL_IMAGE_MAX_SECTORS;
+        reference_read(lba, n);
+        CHECK(!memcmp(film + (lba - first) * 2048u, expected, n * 2048u));
+    }
+}
+static void film_setup(unsigned take_max) {
+    setup(take_max, true);
+    mode(2048);
+    film_on = true;
+    memset(film, 0x5a, sizeof(film));
+}
+/* One read by the strict driver. from_ram: no card block may move. */
+static void film_read(uint32_t command, uint32_t lba, uint32_t count, uint32_t dest, bool from_ram) {
+    const bool virtual = dest < OUTPUT && dest >= VBASE;
+    uint8_t *out = virtual ? vram + (dest - VBASE) : ram + (OUTPUT - BEGIN);
+    memset(out, 0xa5, count * 2048u + 1u);
+    uint32_t blocks = card_blocks(), first = R.engine.film_first;
+    int32_t token = request(command, lba, count, dest);
+    if(from_ram) {untouched(out, count * 2048u); CHECK(R.engine.film_serve && !R.engine.film_fill);}
+    CHECK(driver_waits(token) == KUI_GD_COMPLETED && get(STATUS + 8) == count * 2048u);
+    if(from_ram) CHECK(card_blocks() == blocks && R.engine.film_first == first);
+    CHECK(!kui_sci_stream_busy() && hw.iprb == 0x5a0f && !R.engine.spill_bytes);
+    reference_read(lba, count);
+    CHECK(!memcmp(out, expected, count * 2048u) && out[count * 2048u] == 0xa5);
+}
+static void test_film_loads_first(void) {
+    /* The first read of a movie: the game's buffer stays as it was until
+     * the whole movie is in RAM, brought by the interrupt; then every read
+     * of the movie, in any order and size, moves no card block. */
+    for(unsigned scattered = 0; scattered < 2u; ++scattered) {
+        film_setup(scattered ? 48 : 2000);
+        int32_t token = request(KUI_GD_DMAREAD, 45000, 32, OUTPUT & 0x1fffffffu);
+        CHECK(R.engine.film_fill && R.engine.film_serve);
+        while(R.engine.film_fill) {
+            untouched(ram + (OUTPUT - BEGIN), 33u * 2048u);
+            CHECK(status(token) == KUI_GD_PROCESSING && !get(STATUS + 8));
+            CHECK(interrupts(1) == 1u);
+        }
+        CHECK(R.engine.stats.irq_blocks * 10u > card_blocks() * 9u && !R.engine.stats.waits);
+        CHECK(R.engine.film_first == 45000u);
+        film_checked();
+        CHECK(driver_waits(token) == KUI_GD_COMPLETED);
+        reference_read(45000, 32);
+        CHECK(!memcmp(ram + (OUTPUT - BEGIN), expected, 32u * 2048u) && ram[OUTPUT - BEGIN + 65536u] == 0xa5);
+        film_read(KUI_GD_DMAREAD, 45032, 8, OUTPUT, true);
+        film_read(KUI_GD_PIOREAD, 45007, 1, OUTPUT, true);
+        film_read(KUI_GD_PIOREAD, 45001, 20, VBASE + 0x800u, true); /* CE's own address space */
+        film_read(KUI_GD_DMAREAD, 45000, 40, OUTPUT, true);
+        /* The next movies take its place, the one-sector movie too. */
+        film_read(KUI_GD_DMAREAD, 45060, 32, OUTPUT, false);
+        CHECK(R.engine.film_first == 45040u); film_checked();
+        film_read(KUI_GD_DMAREAD, 45129, 1, OUTPUT, true);
+        film_read(KUI_GD_PIOREAD, 45130, 1, VBASE, false);
+        film_read(KUI_GD_DMAREAD, 45190, 10, OUTPUT, false);
+        film_checked();
+        film_read(KUI_GD_DMAREAD, 45000, 32, OUTPUT, false);
+        film_checked();
+        CHECK(film[sizeof(film) - 1u] == 0x5a);
+    }
+}
+static void test_film_slices(void) {
+    /* A call copies at most eight sectors with interrupts masked, and each
+     * call but the last has the driver woken for the next. */
+    film_setup(2000);
+    film_read(KUI_GD_DMAREAD, 45000, 1, OUTPUT, false);
+    int32_t token = request(KUI_GD_DMAREAD, 45000, 32, OUTPUT);
+    for(uint32_t n = 1; n <= 4u; ++n) {
+        unsigned drive = ev.drive;
+        (void)gd(KUI_GD_EXEC, 0, 0);
+        CHECK(R.engine.piece_filled == n * 8u * 2048u && ev.drive == drive + 1u);
+    }
+    CHECK(status(token) == KUI_GD_COMPLETED);
+}
+static void test_film_other_reads(void) {
+    /* Reads outside a movie, across two, or of whole raw sectors go to the
+     * card, and leave the movie in RAM as it is. */
+    film_setup(48);
+    film_read(KUI_GD_DMAREAD, 45010, 8, OUTPUT, false);
+    static const uint32_t others[3][2] = {{45036, 8}, {45198, 4}, {45250, 20}};
+    for(unsigned i = 0; i < 3u; ++i) {
+        uint32_t blocks = card_blocks();
+        film_read(KUI_GD_DMAREAD, others[i][0], others[i][1], OUTPUT, false);
+        CHECK(card_blocks() > blocks && !R.engine.film_serve && R.engine.film_first == 45000u);
+        film_checked();
+        film_read(KUI_GD_DMAREAD, 45020, 20, OUTPUT, true);
+    }
+    mode(2352);
+    int32_t token = request(KUI_GD_DMAREAD, 45010, 4, OUTPUT);
+    CHECK(!R.engine.film_serve && driver_waits(token) == KUI_GD_COMPLETED);
+    reference_read(45010, 4);
+    CHECK(!memcmp(ram + (OUTPUT - BEGIN), expected, 4u * 2352u));
+}
+static void test_film_streams(void) {
+    /* DMA streams in transfers of any size, by the driver that only waits,
+     * from the first (which loads the movie) on. */
+    static const uint32_t sizes[2][7] = {{32, 4096, 2080, 96, 8192, 512, 1600}, {0x10000u, 0, 0, 0, 0, 0, 0}};
+    for(unsigned k = 0; k < 2u; ++k) {
+        film_setup(48);
+        dma_stream(45040, 32, sizes[k], 3);
+        CHECK(R.engine.film_first == 45040u); film_checked();
+        uint32_t blocks = card_blocks();
+        dma_stream(45072, 32, sizes[k], 3);
+        dma_stream(45104, 26, sizes[k], 3);
+        CHECK(card_blocks() == blocks && !hw.virtual_writes);
+    }
+}
+static void test_film_abort(void) {
+    /* Given up while the movie loads, or while it is copied: nothing more
+     * is written, and the movie is loaded afresh or still there. */
+    for(unsigned how = 0; how < 6u; ++how) {
+        film_setup(2000);
+        const bool copying = how >= 3u;
+        if(copying) film_read(KUI_GD_DMAREAD, 45000, 4, OUTPUT, false);
+        memset(ram + (OUTPUT - BEGIN), 0xa5, 65536u);
+        int32_t token = request(KUI_GD_DMAREAD, 45000, 32, OUTPUT);
+        if(copying) (void)gd(KUI_GD_EXEC, 0, 0);
+        else CHECK(interrupts(41) == 41u && R.engine.film_fill);
+        CHECK(R.shared.service.pending);
+        if(how % 3u == 0) CHECK(gd(KUI_GD_ABORT, (uint32_t)token, 0) == 0);
+        else if(how % 3u == 1) CHECK(gd(KUI_GD_INIT, 0, 0) == 0);
+        else CHECK(gd(KUI_GD_RESET, 0, 0) == 0);
+        hw.frozen = true;
+        (void)interrupts(50);
+        for(unsigned i = 0; i < 10; ++i) {(void)gd(KUI_GD_EXEC, 0, 0); (void)status(token);}
+        CHECK(!kui_sci_stream_busy() && hw.iprb == 0x5a0f && !R.shared.service.pending);
+        hw.frozen = false;
+        CHECK(R.engine.film_first == (copying ? 45000u : 0u));
+        film_read(KUI_GD_DMAREAD, 45250, 8, OUTPUT, false);
+        film_read(KUI_GD_DMAREAD, 45000, 32, OUTPUT, copying);
+        film_checked();
+    }
+}
+static void test_film_after_abort_in_flight(void) {
+    /* Another read given up with its block still on the way: a movie's read
+     * does not wait for that block, nor take it for one of its own, also when
+     * it ends in an error; and the card is read as before afterwards. */
+    for(unsigned lost = 0; lost < 2u; ++lost) {
+        film_setup(48);
+        film_read(KUI_GD_DMAREAD, 45000, 4, OUTPUT, false);
+        int32_t token = request(KUI_GD_DMAREAD, 45250, 20, OUTPUT);
+        CHECK(interrupts(3) == 3u);
+        if(lost) m.overrun_after = 100u;
+        CHECK(gd(KUI_GD_ABORT, (uint32_t)token, 0) == 0);
+        (void)status(token); /* the driver takes the end of its request */
+        CHECK(kui_sci_stream_busy());
+        token = request(KUI_GD_DMAREAD, 45000, 32, OUTPUT);
+        memset(ram + (OUTPUT - BEGIN), 0xa5, 65537u);
+        (void)gd(KUI_GD_EXEC, 0, 0);
+        CHECK(R.engine.piece_filled == 8u * 2048u && !R.engine.failed);
+        CHECK(driver_waits(token) == KUI_GD_COMPLETED);
+        reference_read(45000, 32);
+        CHECK(!memcmp(ram + (OUTPUT - BEGIN), expected, 65536u) && ram[OUTPUT - BEGIN + 65536u] == 0xa5);
+        (void)interrupts(10);
+        m.overrun_after = 0;
+        film_read(KUI_GD_DMAREAD, 45240, 20, OUTPUT, false);
+        film_checked();
+    }
+}
+static void test_film_card_errors(void) {
+    /* A block that fails once is read again as in any read. One that never
+     * passes fails the game's request, with its interrupt, and the movie is
+     * not taken for loaded. */
+    film_setup(2000);
+    const uint32_t bad = manifest.slots[4 + 2].extent.card_lba + 77u;
+    card.corrupt_lba = bad; card.corrupt_count = 1u;
+    film_read(KUI_GD_DMAREAD, 45000, 32, OUTPUT, false);
+    CHECK(kui_sci_stream_stats()->crc_errors == 1u); film_checked();
+    film_setup(2000);
+    card.corrupt_lba = bad; card.corrupt_count = 1000u;
+    int32_t token = request(KUI_GD_DMAREAD, 45000, 32, OUTPUT);
+    CHECK(driver_waits(token) == KUI_GD_FAILED && get(STATUS + 4) == KUI_GD_ERROR_IO);
+    CHECK(!R.engine.film_first && !hw.writes);
+    card.corrupt_count = 0;
+    film_read(KUI_GD_DMAREAD, 45000, 32, OUTPUT, false);
+    film_checked();
+}
+static void test_film_wakes(void) {
+    /* While a movie loads by interrupt, no call waits for blocks, whatever
+     * the request's own destination; and when a call that brings no data of
+     * the driver's (the drive's state) finds the last block, the driver is
+     * woken all the same. */
+    film_setup(2000);
+    int32_t token = request(KUI_GD_PIOREAD, 45000, 32, VBASE);
+    while(R.engine.cursor.count - R.engine.cursor.done > 1u || R.engine.cursor.run > 1u) {
+        CHECK(R.engine.film_fill && status(token) == KUI_GD_PROCESSING && !R.engine.stats.waits);
+        CHECK(interrupts(1) == 1u);
+    }
+    for(unsigned i = 0; R.engine.film_fill; ++i) {
+        CHECK(i < 10u);
+        unsigned drive = ev.drive;
+        elapse();
+        (void)gd(KUI_GD_DRIVE, STATUS, 0);
+        CHECK(R.engine.film_fill || ev.drive == drive + 1u);
+    }
+    CHECK(!kui_sci_stream_busy() && !R.engine.stats.waits);
+    CHECK(driver_waits(token) == KUI_GD_COMPLETED);
+    reference_read(45000, 32);
+    CHECK(!memcmp(vram, expected, 32u * 2048u) && vram[32u * 2048u] == 0xa5);
+}
+static void test_film_before_ce(void) {
+    /* No interrupt installed: the calls alone load and copy it. */
+    film_setup(2000);
+    hw.table[0] = hw.table[1] = 0;
+    int32_t token = request(KUI_GD_PIOREAD, 45000, 32, OUTPUT);
+    CHECK(finish(token, 0) == KUI_GD_COMPLETED && !R.engine.isr);
+    reference_read(45000, 32);
+    CHECK(!memcmp(ram + (OUTPUT - BEGIN), expected, 32u * 2048u));
+    film_checked();
+}
+static void test_film_end(void) {
+    /* The reader's other suites' random reads, streams and faults, with the
+     * movies in RAM. */
+    film_on = true;
+    test_stress();
+    CHECK(R.engine.film_first);
+    film_checked();
+    test_pio_stream();
+    film_on = false;
+}
+#endif
 #if KUI_RETAIL_CE_READAHEAD
 /* ---- Read-ahead into the stage's pool ---- */
 static uint8_t pool[64u * 1024u] __attribute__((aligned(32)));
@@ -1522,6 +1774,21 @@ int main(void) {
     test_level_dropped_in_a_call();
     test_stress();
     test_cooked_reads();
+#if KUI_CE_FILM
+    test_film_loads_first();
+    test_film_slices();
+    test_film_other_reads();
+    test_film_streams();
+    test_film_abort();
+    test_film_after_abort_in_flight();
+    test_film_card_errors();
+    test_film_wakes();
+    test_film_before_ce();
+    cooked_fixture = true;
+    test_film_loads_first();
+    cooked_fixture = false;
+    test_film_end();
+#endif
 #if KUI_RETAIL_CE_READAHEAD
     test_readahead_needs_pool();
     test_readahead_sequential();

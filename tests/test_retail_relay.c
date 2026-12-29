@@ -16,7 +16,11 @@ const uint8_t __retail_ce_vbr[1]={0};
 #endif
 #if KUI_RETAIL_CE_POOL_KIB
 /* The universal pool the relay re-checks, read through its P2 alias. */
+#if KUI_CE_FILM
+#define POOL_BEGIN UINT32_C(0x8cf90000)
+#else
 #define POOL_BEGIN UINT32_C(0x8cfc0000)
+#endif
 #define POOL_P2 (POOL_BEGIN|0x20000000u)
 const uint8_t __retail_stage_bss_end[1]={0};
 #endif
@@ -289,6 +293,44 @@ static void patches_rejected(void) {
     for(unsigned fault=0;fault<6;fault++) patches_rejected_case(fault);
 }
 #endif
+#if KUI_CE_FILM
+/* The RAM movie test's reservation (docs/wince-ram-movie-test.md): CE's RAM
+ * end comes down by the movies' part and the pool; only the pool is cleared.
+ * The movies' part is not mapped here, so one access to it ends this test. */
+static void film_case(uint32_t film,uint32_t ram_free,uint32_t expected_end,uint32_t expected_film) {
+    const uint32_t BODY=0x8c010000u,BYTES=4096u,AT=0x400u;
+    uint8_t *body=(uint8_t *)(uintptr_t)BODY;
+    memset(&calls,0,sizeof(calls));memset(body,0,BYTES);memset(&ce_pool,0,sizeof(ce_pool));ce_pool_reserved=0u;
+    uint32_t h[21]={0};
+    h[2]=BODY;h[3]=BODY+BYTES;h[5]=BODY+BYTES;h[6]=ram_free;h[7]=0x8cfd0000u;h[15]=0x8cfd0000u;h[16]=0x30000u;
+    memcpy(body+AT,h,sizeof(h));
+    memset((void *)(uintptr_t)POOL_BEGIN,0x5a,KUI_RETAIL_CE_POOL_BYTES);
+    ce_film_bytes=film;
+    ce_pool_reserve(body,BYTES,0x12345678u,0x8c800000u,2048u);
+    h[7]=expected_end;
+    assert(!memcmp(body+AT,h,sizeof(h)) && ce_pool_reserved==(expected_end!=0x8cfd0000u));
+    assert(ce_film_bytes==expected_film);
+    if(ce_pool_reserved) {
+        assert(ce_pool.pool_begin==POOL_BEGIN && ce_pool.pool_end==POOL_BEGIN+KUI_RETAIL_CE_POOL_BYTES);
+        assert(ce_pool.pool_begin-ce_film_bytes==expected_end);
+    }
+    const uint8_t *pool=(const uint8_t *)(uintptr_t)POOL_BEGIN;
+    for(uint32_t i=0;i<KUI_RETAIL_CE_POOL_BYTES;i++) assert(pool[i]==(ce_pool_reserved?0u:0x5au));
+    ++cases;
+}
+static void film_cases(void) {
+    void *pool=mmap((void *)(uintptr_t)POOL_BEGIN,KUI_RETAIL_CE_POOL_BYTES,PROT_READ|PROT_WRITE,
+        MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0);
+    assert(pool==(void *)(uintptr_t)POOL_BEGIN);
+    const uint32_t end=POOL_BEGIN-KUI_CE_FILM_BYTES;
+    film_case(KUI_CE_FILM_BYTES,0x8c1bc000u,end,KUI_CE_FILM_BYTES);                    /* Maximum Pool's kernel */
+    film_case(KUI_CE_FILM_BYTES,end-KUI_RETAIL_CE_POOL_KEEP,end,KUI_CE_FILM_BYTES);    /* CE keeps just enough */
+    film_case(KUI_CE_FILM_BYTES,end-KUI_RETAIL_CE_POOL_KEEP+0x1000u,POOL_BEGIN,0u);    /* too little: the pool alone */
+    film_case(KUI_CE_FILM_BYTES,0x8cd00000u,0x8cfd0000u,0u);                           /* nor that: nothing */
+    film_case(0u,0x8c1bc000u,POOL_BEGIN,0u);                                           /* any other disc */
+    memset(&ce_pool,0,sizeof(ce_pool));ce_pool_reserved=0u;ce_film_bytes=0u;
+}
+#endif
 int main(void) {
     /* Dreamcast's P1 RAM lies in AddressSanitizer's own shadow on 64-bit
      * Linux. This fixed-address execution target uses UBSan instead. */
@@ -300,6 +342,9 @@ int main(void) {
     void *pool=mmap((void *)(uintptr_t)POOL_P2,KUI_RETAIL_CE_POOL_BYTES,PROT_READ|PROT_WRITE,
         MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0);
     if(pool==MAP_FAILED) {perror("map the CE pool for relay test");return 1;}
+#endif
+#if KUI_CE_FILM
+    film_cases();
 #endif
     success(false);
 #ifdef KUI_RETAIL_CE

@@ -79,6 +79,8 @@ suite generic-pvr-read tests/test_retail_async_ce.c "$SAN" "-DKUI_RETAIL_CE_VRAM
 FAST="$GENERIC -DKUI_CE_FAST_CHECK=1"
 suite fast tests/test_retail_async_ce.c "$SAN" "" "" "$FAST" &
 suite fast-pvr-read tests/test_retail_async_ce.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1" "" "$FAST" &
+# 5. The RAM movie test (KUI_CE_FILM, docs/wince-ram-movie-test.md): the same suite, then its own.
+suite film tests/test_retail_async_ce.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 -DKUI_CE_FILM=1" "" "$FAST" &
 
 loader() { # old, new or fast: the generic reader's lives on that driver
     flags="$WARN $SAN -fno-pie -no-pie -pthread $GENERIC -DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 $INC"
@@ -129,7 +131,7 @@ for v in new fast late; do
 done
 wait
 echo "-- the Windows CE reader's suites on SCI3 --"
-for name in reader reader-pvr reader-pvr-read boot generic generic-pvr-read fast fast-pvr-read; do
+for name in reader reader-pvr reader-pvr-read boot generic generic-pvr-read fast fast-pvr-read film; do
     if [ "$(cat "$OUT/$name.status")" = ok ]; then echo "PASS  $name: $(tail -n 1 "$OUT/$name.txt")"
     else echo "FAIL  $name: $(tail -n 3 "$OUT/$name.txt" | cut -c1-300)"; status=1; fi
 done
