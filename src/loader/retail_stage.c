@@ -1038,11 +1038,10 @@ static void ce_pool_reserve(uint8_t *body,uint32_t bytes,uint32_t body_crc,uint3
     if(planned!=KUI_CE_RAM_POOL_OK) {retail_display_hex("CE RAM POOL OFF",planned);return;}
     uint8_t *header=(uint8_t *)(uintptr_t)ce_pool.header;
     memcpy(ce_pool_original,header,sizeof(ce_pool_original));
-    const uint32_t ram_end=ce_pool.pool_begin-ce_film_bytes;
-    *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ram_end;
+    *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ce_pool.pool_begin-ce_film_bytes;
     for(unsigned i=0;i<sizeof(ce_pool_original);i++) {
         uint8_t expected=i>=28u && i<32u ?
-            (uint8_t)(ram_end>>((i-28u)*8u)):ce_pool_original[i];
+            (uint8_t)((ce_pool.pool_begin-ce_film_bytes)>>((i-28u)*8u)):ce_pool_original[i];
         if(header[i]!=expected) stopped("CE RAM POOL PATCH CHANGED",i);
     }
     memset((void *)(uintptr_t)ce_pool.pool_begin,0,KUI_RETAIL_CE_POOL_BYTES);
