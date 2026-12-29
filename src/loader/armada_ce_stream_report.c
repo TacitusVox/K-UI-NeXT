@@ -143,16 +143,19 @@ static uint32_t text_at;
  * A line that does not fit is left out whole. */
 static void row(const char *name,const uint32_t *values,unsigned count) {
     uint32_t at=text_at;
-    for(;*name;name++) {if(at==TEXT_END) return;text[at++]=(uint8_t)*name;}
+    for(;*name;name++) {if(at==TEXT_END) goto out;text[at++]=(uint8_t)*name;}
     for(unsigned i=0;i<count;i++) {
         unsigned digits=1u;
         while(digits<8u && values[i]>>(4u*digits)) digits++;
-        if(at+digits+1u>TEXT_END) return;
+        if(at+digits+1u>TEXT_END) goto out;
         text[at++]=' ';
         while(digits--) text[at++]=(uint8_t)"0123456789ABCDEF"[values[i]>>(4u*digits)&15u];
     }
-    if(at==TEXT_END) return;
+    if(at==TEXT_END) goto out;
     text[at++]='\n';text_at=at;
+    return;
+out:
+    memset(text+text_at,' ',TEXT_END-text_at);
 }
 static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
     static const char head[]=KUI_CE_REPORT_HEAD "CE1\n",tail[]=KUI_CE_REPORT_TAIL;
@@ -193,6 +196,7 @@ static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
 #define SCR UINT32_C(0xffe00008)
 #define SSR UINT32_C(0xffe00010)
 #define RDR UINT32_C(0xffe00014)
+#define SPTR UINT32_C(0xffe0001c)
 #define STBCR UINT32_C(0xffc00004)
 #define PDTRA UINT32_C(0xff800030)
 #define CHCR1 UINT32_C(0xffa0001c)
@@ -205,7 +209,9 @@ static uint8_t sector[512] __attribute__((aligned(4)));
 /* The game is over and SCI3 is never entered again: whatever its reception
  * was doing, end it. The receive channel and the port off, the card
  * deselected (which also ends a byte clocked half way), and the module's own
- * reset, which alone clears an overrun's halt (sci3.c, reset_module). */
+ * reset, which alone clears an overrun's halt (sci3.c, reset_module). That
+ * reset keeps the pin register: SCI3 receives with the data output held
+ * high as a port pin, and gives it back before anything is sent. */
 static void quiet_port(void) {
     wr32(CHCR1,0u);
     wr8(SCR,0u);
@@ -215,6 +221,7 @@ static void quiet_port(void) {
     wr8(SSR,status&(uint8_t)~0x78u);
     wr8(STBCR,rd8(STBCR)|1u);(void)rd8(STBCR);settle(64u);
     wr8(STBCR,rd8(STBCR)&(uint8_t)~1u);(void)rd8(STBCR);settle(64u);
+    wr8(SPTR,0u);
 }
 static bool synced(void) {
     /* An error of the read stream stays for the first status, which clears
@@ -280,6 +287,13 @@ static unsigned save(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
     if(kui_sci_sd_acquire()!=KUI_LOADER_SD_OK) return CARD;
     bool blank=false;
     for(unsigned attempt=0;attempt<2u;attempt++) {
+        /* A port that stopped answering refuses everything until it is
+         * taken anew. */
+        if(attempt && !kui_sci_sd_healthy()) {
+            kui_sci_sd_release();
+            quiet_port();
+            if(kui_sci_sd_acquire()!=KUI_LOADER_SD_OK) return CARD;
+        }
         if(!open_card(seed,attempt!=0u)) continue;
         if(!blank) {
             bool read;

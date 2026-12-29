@@ -11,12 +11,14 @@
 #include <stdlib.h>
 
 #define BLOCKS 4096u
+#define CE1 "CE1\n"
 static uint8_t disk[BLOCKS*512u],before[BLOCKS*512u];
 static struct kui_ce_report_seed seed;
 static struct kui_retail_async_region region;
-static uint8_t scr,ssr,rdr=0x55,stbcr;static uint16_t pdtra;static uint32_t chcr;
+static uint8_t scr,ssr,rdr=0x55,stbcr,sptr;static uint16_t pdtra;static uint32_t chcr;
 static unsigned cycles,acquired,rejected_read;
 static uint32_t ended;static bool port_bad;
+static bool port_held_now,port_fault,died_in_block;static unsigned port_dies_at,port_bytes,releases;
 
 /* main memory at the test's few addresses */
 static struct {uint32_t at,value;} words[96];static unsigned word_count;
@@ -43,6 +45,7 @@ uint32_t kui_ce_report_test_read(uint32_t at,unsigned width) {
 void kui_ce_report_test_write(uint32_t at,uint32_t v,unsigned width) {
     if(at==0xffa0001cu) {assert(width==4u);chcr=v;return;}
     if(at==0xffe00008u) {scr=(uint8_t)v;return;}
+    if(at==0xffe0001cu) {assert(!scr);sptr=(uint8_t)v;return;}
     if(at==0xffe00010u) {ssr&=(uint8_t)v|0x07u;return;}
     if(at==0xff800030u) {pdtra=(uint16_t)v;return;}
     assert(at==0xffc00004u && "a register the save must not write");
@@ -56,9 +59,22 @@ const struct kui_ce_report_seed *kui_ce_report_test_seed(void) {return &seed;}
 void kui_ce_report_test_end(uint32_t at) {assert(!ended);ended=at;}
 const struct kui_retail_async_region *kui_armada_ce_stream_transport_region(void) {return &region;}
 
-static const struct kui_loader_sd_bus model={NULL,NULL,NULL,sd_select,sd_transfer,sd_ticks,NULL};
+/* The port as sci_sd_bus.c gives it: held once, and after a wait that ended
+ * nothing more goes out until it is taken anew. Its output is the
+ * transmitter's only if the pin register was given back. */
+static uint8_t port_transfer(void *c,uint8_t in,bool slow) {
+    assert(port_held_now && !(sptr&0x0au));
+    if(port_dies_at && ++port_bytes==port_dies_at) {port_fault=true;died_in_block=sd.writing==2u;}
+    if(port_fault) {sd.work+=8u;return 0xff;}
+    return sd_transfer(c,in,slow);
+}
+static const struct kui_loader_sd_bus model={NULL,NULL,NULL,sd_select,port_transfer,sd_ticks,NULL};
+bool kui_sci_sd_healthy(void) {return port_held_now && !port_fault;}
+void kui_sci_sd_release(void) {assert(port_held_now);port_held_now=false;++releases;sd_select(NULL,false);}
 enum kui_loader_sd_result kui_sci_sd_acquire(void) {
-    assert(!acquired++ && cycles==1u && !scr && !(ssr&0x78u) && !(stbcr&1u) && !chcr);
+    ++acquired;
+    assert(!port_held_now && cycles==acquired && !scr && !(ssr&0x78u) && !(stbcr&1u) && !chcr && !(sptr&0x0au));
+    port_held_now=true;port_fault=false;
     sd_select(NULL,false);
     return port_bad?KUI_LOADER_SD_UNSUPPORTED:KUI_LOADER_SD_OK;
 }
@@ -161,7 +177,8 @@ static void ready(bool high) {
     seed.high_capacity=high;seed.blocks=BLOCKS;seed.partition_start=63u;seed.partition_end=BLOCKS;
     for(unsigned i=0;i<2u;i++) {seed.lba[i]=100u+1u+3u+1u+i;seed.blank_crc[i]=kui_retail_crc32(0u,disk+512u*seed.lba[i],512u);}
     sign();
-    verdict=0;acquired=cycles=0;scr=0x70;ssr=0xe4;stbcr=0;pdtra=0;chcr=0x4911u;port_bad=false;
+    verdict=0;acquired=cycles=0;scr=0x70;ssr=0xe4;stbcr=0;pdtra=0;chcr=0x4911u;port_bad=false;sptr=0x83;
+    port_held_now=port_fault=false;port_dies_at=port_bytes=releases=0;
     memset(&shot,0,sizeof(shot));memset(&region,0,sizeof(region));
     for(unsigned i=0;i<5u;i++) {shot.binding[i]=i+1u;shot.trace.counts[i]=0xabc0u+i;}
 }
@@ -180,6 +197,17 @@ static void report_good(void) {
     assert(!memcmp(r,KUI_CE_REPORT_HEAD,sizeof(KUI_CE_REPORT_HEAD)-1u));
     assert(!memcmp(r+1024u-(sizeof(KUI_CE_REPORT_TAIL)-1u),KUI_CE_REPORT_TAIL,sizeof(KUI_CE_REPORT_TAIL)-1u));
     for(unsigned i=0;i<1024u;i++) assert(r[i]=='\n' || (r[i]>=' ' && r[i]<0x7f));
+    /* Whole rows only, then nothing but spaces to the end. */
+    unsigned i=sizeof(KUI_CE_REPORT_HEAD CE1)-1u,end=1024u-(sizeof(KUI_CE_REPORT_TAIL)-1u);
+    while(i<end && r[i]!=' ') {
+        unsigned values=0,name=0,start=i;
+        while(r[i]>='A' && r[i]<='Z') {++name;++i;}
+        for(;i<end && r[i]!='\n';i++) values+=r[i]==' ';
+        assert(i<end && r[i++]=='\n' && name && name<3u);
+        const char *row=r+start;
+        assert(values==(name==2u && row[1]=='R'?(unsigned)(sizeof(region.shared.stream.stats)/4u-11u):row[0]=='D'?6u:row[0]=='R'?11u:5u));
+    }
+    for(;i<end;i++) assert(r[i]==' ');
 }
 static void saved(void) {
     const char *said=page();
@@ -187,7 +215,7 @@ static void saved(void) {
     assert(changed()==2u);report_good();
     /* The page drawn again asks nothing more of the card. */
     unsigned commands=sd.commands;uint32_t work=sd.work;
-    assert(page()==said && page()==said && sd.commands==commands && sd.work==work && acquired==1u);
+    assert(page()==said && page()==said && sd.commands==commands && sd.work==work && acquired==1u+releases);
 }
 static void refused(const char *why,uint32_t changes) {
     const char *said=page();
@@ -205,6 +233,16 @@ static void saves(const char *leave) {
         /* One write refused, or one lost: both sectors again after the reset. */
         ready(high);sd.refuse_writes=1u;saved();assert(sd.inits==1u);
         ready(high);sd.lose_writes=1u;saved();assert(sd.inits==1u);
+        /* A port that stops, at any point of the save: taken anew, once. */
+        ready(high);saved();
+        for(unsigned at=1;at<=sd.work/8u && at<5000u;at+=7u) {
+            ready(high);port_dies_at=at;
+            const char *said=page();
+            if(!releases) assert(!strcmp(said,verdicts[SAVED]) && port_bytes<at);
+            else if(!strcmp(said,verdicts[SAVED])) {assert(releases==1u && sd.inits==1u && changed()==2u);report_good();}
+            /* This card waits for the rest of a block cut short: no save, and it says so. */
+            else {assert(died_in_block && !strcmp(said,verdicts[CARD]));(void)changed();}
+        }
         /* Writes that never succeed, and a card that is gone. */
         ready(high);sd.refuse_writes=9u;refused("NOT SAVED - CARD ERROR",0u);
         ready(high);sd.lose_writes=9u;refused("NOT SAVED - CARD ERROR",0u);
@@ -229,6 +267,16 @@ static void saves(const char *leave) {
     for(unsigned i=0;i<VERDICTS;i++) assert(strlen(verdicts[i])<=38u);
     /* The longest rows there are: whole rows, and the end in its place. */
     ready(true);memset(&shot,0xff,sizeof(shot));memset(&region,0xff,sizeof(region));saved();
+    /* And every length between. */
+    srand(1u);
+    for(unsigned n=0;n<300u;n++) {
+        ready(true);
+        uint32_t *w=(uint32_t *)(void *)&shot;
+        for(unsigned i=0;i<sizeof(shot)/4u;i++) w[i]=(uint32_t)rand()>>(unsigned)(rand()%31);
+        w=(uint32_t *)(void *)&region.shared.stream.stats;
+        for(unsigned i=0;i<sizeof(region.shared.stream.stats)/4u;i++) w[i]=(uint32_t)rand()>>(unsigned)(rand()%31);
+        saved();
+    }
     /* The rows a usual game leaves, for the tool's own reading. */
     ready(true);
     region.shared.service.diag.read_steps=0x1a2bu;region.shared.service.diag.sectors_read=0x12345u;
