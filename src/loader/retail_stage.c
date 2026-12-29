@@ -212,9 +212,6 @@ const uint32_t kui_armada_ce_maple_hook_stage_contract
 #define KUI_RETAIL_CE_POOL_BYTES ((uint32_t)KUI_RETAIL_CE_POOL_KIB * 1024u)
 /* CE must keep at least this much RAM above ulRAMFree. */
 #define KUI_RETAIL_CE_POOL_KEEP UINT32_C(0x400000)
-#if KUI_CE_FILM
-#include "kui/ce_film.h"
-#endif
 #endif
 #if KUI_RETAIL_CE_READAHEAD
 #if !KUI_RETAIL_CE_POOL_KIB
@@ -1004,29 +1001,12 @@ static uint8_t ce_pool_original[KUI_CE_ROMHDR_BYTES];
 static uint32_t ce_pool_body_crc;
 static uint8_t ce_pool_reserved;
 extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
-#if KUI_CE_FILM
-/* The RAM movie test's part, below the pool: CE's RAM end comes down by both.
- * Nothing is written there while this stage or a bootstrap may still use it
- * and nothing is checked: the reader fills it once CE runs. */
-static uint32_t ce_film_bytes;
-#else
-#define ce_film_bytes 0u
-#endif
 static bool ce_pool_clear_of(uint32_t begin,uint32_t end) {
     return ce_pool.pool_end<=begin || ce_pool.pool_begin>=end;
 }
 static void ce_pool_reserve(uint8_t *body,uint32_t bytes,uint32_t body_crc,uint32_t prefix,uint32_t prefix_bytes) {
     uint32_t planned=(uint32_t)kui_ce_ram_pool_plan(body,(uint32_t)(uintptr_t)body,bytes,
-        KUI_RETAIL_CE_POOL_BYTES+ce_film_bytes,KUI_RETAIL_CE_POOL_KEEP,&ce_pool);
-#if KUI_CE_FILM
-    if(ce_film_bytes) retail_display_hex(planned==KUI_CE_RAM_POOL_OK?"MOVIES FROM RAM":"MOVIES FROM RAM OFF",planned);
-    if(planned!=KUI_CE_RAM_POOL_OK && ce_film_bytes) {
-        ce_film_bytes=0u;
-        planned=(uint32_t)kui_ce_ram_pool_plan(body,(uint32_t)(uintptr_t)body,bytes,
-            KUI_RETAIL_CE_POOL_BYTES,KUI_RETAIL_CE_POOL_KEEP,&ce_pool);
-    }
-    ce_pool.pool_begin+=ce_film_bytes;
-#endif
+        KUI_RETAIL_CE_POOL_BYTES,KUI_RETAIL_CE_POOL_KEEP,&ce_pool);
     /* The pool is cleared now, while this stage still runs: never over the
      * stage (image and BSS, its stack below KUI_RETAIL_STAGE_STACK) or the
      * CE prefix the bootstrap runs. */
@@ -1038,10 +1018,10 @@ static void ce_pool_reserve(uint8_t *body,uint32_t bytes,uint32_t body_crc,uint3
     if(planned!=KUI_CE_RAM_POOL_OK) {retail_display_hex("CE RAM POOL OFF",planned);return;}
     uint8_t *header=(uint8_t *)(uintptr_t)ce_pool.header;
     memcpy(ce_pool_original,header,sizeof(ce_pool_original));
-    *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ce_pool.pool_begin-ce_film_bytes;
+    *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ce_pool.pool_begin;
     for(unsigned i=0;i<sizeof(ce_pool_original);i++) {
         uint8_t expected=i>=28u && i<32u ?
-            (uint8_t)((ce_pool.pool_begin-ce_film_bytes)>>((i-28u)*8u)):ce_pool_original[i];
+            (uint8_t)(ce_pool.pool_begin>>((i-28u)*8u)):ce_pool_original[i];
         if(header[i]!=expected) stopped("CE RAM POOL PATCH CHANGED",i);
     }
     memset((void *)(uintptr_t)ce_pool.pool_begin,0,KUI_RETAIL_CE_POOL_BYTES);
@@ -1388,9 +1368,6 @@ static uint32_t ce_load(const uint8_t *ip) {
         stopped("THE CE BOOT TEST NEEDS SCI MICROSD",manifest.storage_transport);
 #if KUI_RETAIL_CE_POOL_KIB
     /* Only the background reader has services to put in the pool. */
-#if KUI_CE_FILM
-    ce_film_bytes=memcmp(ip+0x40,KUI_CE_FILM_DISC,sizeof(KUI_CE_FILM_DISC)-1u)?0u:KUI_CE_FILM_BYTES;
-#endif
     if(manifest.reader!=KUI_RETAIL_READER_STANDARD)
         ce_pool_reserve(body,plan.body.bytes,body_crc,plan.prefix.address,plan.prefix.bytes);
 #endif

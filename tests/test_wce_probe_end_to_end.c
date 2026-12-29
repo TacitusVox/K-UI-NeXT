@@ -29,9 +29,6 @@
 #define KUI_CE_SCI_SLOW_AFTER_OVERRUN 1
 #define KUI_WCE_PROBE_HOST_TEST 1
 #include "kui/wce_probe.h"
-#if KUI_CE_FILM
-#include "kui/ce_film.h"
-#endif
 #include "kui/gd_service.h"
 #include "sd_reader.h"
 enum {KUI_RETAIL_GD_PLAY=20,KUI_RETAIL_GD_PLAY2=21,KUI_RETAIL_GD_PAUSE=22,KUI_RETAIL_GD_RELEASE=23};
@@ -327,15 +324,7 @@ static void sci(uint32_t pc,uint32_t at,uint32_t took,uint32_t lost) {
 static void call(uint32_t at,uint32_t took) {ticks=at+took;kui_wce_probe_time_call(at);}
 /* What tests/test_wce_probe_end_to_end.py expects back. */
 static void measure_session(void) {
-    probe_measure_on=NULL;R.shared.stream.stats.overruns=40u; /* lost while CE started */
-#if KUI_CE_FILM
-    /* The movies' RAM: only with the stage's word for it, and once the
-     * record above it is the reader's. */
-    const uint32_t flags=kui_wce_probe_seed.flags;
-    mmucr=0u;check(!kui_ce_film_ram(),"no movie before CE runs");
-#else
-    probe_losses=0u;
-#endif
+    probe_measure_on=NULL;probe_losses=0u;R.shared.stream.stats.overruns=40u; /* lost while CE started */
 #if KUI_CE_FAST_CHECK
     fast_room=NULL;
 #endif
@@ -363,13 +352,6 @@ static void measure_session(void) {
     check(TABLE_ENTRY==(uint32_t)(uintptr_t)kui_retail_ce_isr && wtcsr==0x87u && !wtcnt && iprb==0x1030u,"the watchdog runs at level 1");
     iprb&=0x0f0fu;call(3000u,10u);check(iprb==0x1000u,"a held interrupt's level is raised again");iprb=0x1030u;
     struct kui_wce_measure *t=WCE_PROBE_MEASURE;
-#if KUI_CE_FILM
-    kui_wce_probe_seed.flags=flags&~KUI_CE_FILM_SEED_FLAG;
-    check(!kui_ce_film_ram(),"no movie where the stage kept no RAM for one");
-    kui_wce_probe_seed.flags=flags|KUI_CE_FILM_SEED_FLAG;
-    check(kui_ce_film_ram()==(uint8_t *)t-KUI_CE_FILM_BYTES,"the movies lie right below the record");
-    kui_wce_probe_seed.flags=flags;
-#endif
     check(t->starts==1u && t->entry_was==0x8c012344u,"started once over CE's own handler");
     /* 800 reads, 2 ms each, every 10 ms: the last 768 stay; read 799 is open.
      * Reads 700 on lose 2 bytes in an interrupt, 1 in a CHECK. */

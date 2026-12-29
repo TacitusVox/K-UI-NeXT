@@ -693,7 +693,7 @@ test: build/test-w5500 build/test-network-w5500 build/test-network-wifi build/te
 test: build/test-browser
 test: build/test-resident-image build/test-gd-service build/test-image-client
 test: build/test-retail-image build/test-retail-gd build/test-retail-gd-subcode build/test-retail-pace build/test-retail-sd build/test-ce-load-plan build/test-retail-boot
-test: build/test-retail-relay build/test-retail-relay-ce build/test-retail-relay-ce-pool build/test-retail-relay-ce-film build/test-retail-startup-trace build/test-retail-gd-trace build/test-retail-mount-trace build/test-sonic-stack
+test: build/test-retail-relay build/test-retail-relay-ce build/test-retail-relay-ce-pool build/test-retail-startup-trace build/test-retail-gd-trace build/test-retail-mount-trace build/test-sonic-stack
 test: build/test-retail-cursor build/test-sci-stream build/test-sci-stream-ce build/test-retail-gd-async build/test-retail-gd-ce build/test-retail-async build/test-retail-async-native-resume build/test-retail-async-ce
 test: build/test-retail-gd-ce-vram build/test-retail-gd-ce-vram-read build/test-retail-async-ce-vram build/test-retail-async-ce-vram-read
 test: build/test-retail-async-native-bounds build/test-retail-async-native-hybrid
@@ -739,7 +739,6 @@ test: build/test-bench-adapter build/test-storage-errors build/test-cd-audio bui
 	./build/test-retail-relay
 	./build/test-retail-relay-ce
 	./build/test-retail-relay-ce-pool
-	./build/test-retail-relay-ce-film
 	./build/test-retail-startup-trace
 	./build/test-retail-gd-trace
 	./build/test-retail-mount-trace
@@ -1010,10 +1009,6 @@ build/test-retail-relay-ce: $(RETAIL_RELAY_DEPS) include/kui/ce_load_plan.h
 build/test-retail-relay-ce-pool: $(RETAIL_RELAY_DEPS) include/kui/ce_load_plan.h include/kui/ce_ram_pool.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(RETAIL_RELAY_FLAGS) -DKUI_RETAIL_CE=1 -DKUI_RETAIL_CE_POOL_KIB=64 -Iinclude -Isrc/loader tests/test_retail_relay.c src/core/retail_image.c src/core/game_ram_patches.c -Wl,--gc-sections -o $@
-# And with the RAM movie test's part below that pool (Makefile.dc KUI_CE_FILM).
-build/test-retail-relay-ce-film: $(RETAIL_RELAY_DEPS) include/kui/ce_load_plan.h include/kui/ce_ram_pool.h include/kui/ce_film.h
-	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(RETAIL_RELAY_FLAGS) -DKUI_RETAIL_CE=1 -DKUI_RETAIL_CE_POOL_KIB=256 -DKUI_CE_FILM=1 -Iinclude -Isrc/loader tests/test_retail_relay.c src/core/retail_image.c src/core/game_ram_patches.c -Wl,--gc-sections -o $@
 
 build/test-retail-startup-trace: tests/test_retail_startup_trace.c $(RETAIL_RELAY_DEPS)
 	@mkdir -p $(@D)

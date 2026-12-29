@@ -149,7 +149,7 @@ def timing_checks(s0):
           f"ring totals {t}")
 
 
-def measure_checks(data, s0, ram, film=False):
+def measure_checks(data, s0, ram):
     """The measuring session's record for measure_session() in
     tests/test_wce_probe_end_to_end.c: every kept entry, oldest first."""
     pool = s0["terminal"]["seed"]["reserved"]
@@ -168,10 +168,7 @@ def measure_checks(data, s0, ram, film=False):
               and abs(s["before"] - (end - when) * 80e-9) < 1e-9, f"sample {i} {s}")
     # One entry in the interrupt and one in the CHECK for reads 700 to 798,
     # the interrupt's alone for read 799.
-    if film:  # the RAM movie test keeps no list of them
-        check(not losses and h["losses"] == 0, "no list of losses")
-    else:
-        check(len(losses) == 199 and h["losses"] == 299, f"losses {len(losses)} {h['losses']}")
+    check(len(losses) == 199 and h["losses"] == 299, f"losses {len(losses)} {h['losses']}")
     for n, x in enumerate(losses):
         i, irq = 700 + n // 2, n % 2 == 0
         at = 10000 + 125000 * i + (5000 if irq else 25000)
@@ -193,11 +190,8 @@ def measure_checks(data, s0, ram, film=False):
     a = rows[0]["measured"]
     check(a["kept"] == 24576 and a["idle_pct"] == 66.7 and a["blocks"] == {"interrupt": 900, "call": 100}
           and a["pictures_s"] == round(24576 / 4 / (24575 * 65536 * 80e-9), 1), f"report {a}")
-    check(a["warnings"] == [] and a["sampled_pct"] >= 99.9 and a["lost_bytes"]["since_record"] == (0 if film else 299)
+    check(a["warnings"] == [] and a["sampled_pct"] >= 99.9 and a["lost_bytes"]["since_record"] == 299
           and a["lost_bytes"]["all"] == 339, f"no warning; the 40 bytes lost before the record are not in it {a['warnings']}")
-    if film:
-        print("PASS the RAM movie test's record decodes: 24,576 samples and 768 reads, and its report")
-        return
     # A session longer than the clock's round: ages keep growing.
     late = bytearray(ram)
     at = pool - wce_probe_data.RAM_BEGIN + 4096 + 24576 * 8
@@ -219,11 +213,11 @@ def main():
         header = base / "probe-ffconf.h"
         header.write_text(config.replace(marker, "#define FF_USE_MKFS 1"))
         binaries = {}
-        for build in (1, 2, 3, 4, 5):  # 4: the measuring session with the faster block check; 5: that with movies from RAM
+        for build in (1, 2, 3, 4):  # 4: the measuring session with the faster block check
             binaries[build] = base / f"test-wce-probe-end-to-end-{build}"
             subprocess.run([*shlex.split(os.environ.get("HOST_CC", "cc")), "-std=c11", "-O1", "-g",
                             "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", f"-DKUI_WCE_PROBE={min(build, 3)}",
-                            f"-DKUI_CE_FAST_CHECK={int(build >= 4)}", f"-DKUI_CE_FILM={int(build == 5)}",
+                            f"-DKUI_CE_FAST_CHECK={int(build == 4)}",
                             "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-include", str(header),
                             "-I" + str(ROOT / "include"), "-I" + str(ROOT / "src/loader"), "-I" + str(fatfs_source()),
                             str(ROOT / "tests/test_wce_probe_end_to_end.c"), str(ROOT / "src/core/wce_probe_fat.c"),
@@ -232,7 +226,7 @@ def main():
         blank = base / "blank.bin"
         wce_probe_data.blank(blank, 7, "host test")
         for fs, fragment, build in (("exfat", 0, 1), ("fat32", 0, 1), ("exfat", 3, 1), ("fat32", 3, 1),
-                                    ("exfat", 0, 2), ("fat32", 3, 2), ("exfat", 3, 3), ("fat32", 0, 4), ("exfat", 0, 5)):
+                                    ("exfat", 0, 2), ("fat32", 3, 2), ("exfat", 3, 3), ("fat32", 0, 4)):
             binary = binaries[build]
             data, ram, info = base / f"data-{fs}-{fragment}.bin", base / "ram.bin", base / "info.json"
             ring = base / "ring.bin"
@@ -261,7 +255,7 @@ def main():
             c = t["counters"]
             expected = json.loads(info.read_text())
             if build >= 3:
-                measure_checks(data, s0, ram.read_bytes(), build == 5)
+                measure_checks(data, s0, ram.read_bytes())
                 image, original = Path(s0["dump_file"]).read_bytes(), ram.read_bytes()
                 check(image == original and s0["dump_complete"] and t["pages"] <= 768 + 64,
                       "the save: the low 3 MiB and the pool")
