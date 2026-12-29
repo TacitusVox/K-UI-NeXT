@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE CD music, reports saved to the card (28 December 2026, evening)
 
-**Status: delivered for the console, not run.** Host checks only. It takes the place of
+**Status: console-run in part, 28 December 2026** ([results](#console-results-28-december-2026-late-evening)). It takes the place of
 [the ZIP of 28 December 19:03](../wince-cd-music-rc2/README.md), which had not been run either and stays as the comparison.
 
 `KUI-WinCE-CD-Music-Report-Saving-28DEC2026-2029-CST-fd3df5a0f801.zip`, 18,515,944 bytes, SHA-256
@@ -40,12 +40,42 @@
   the console that the first host test could not see); a stopped port is taken anew; no part of a row is left when it does
   not fit; the README no longer says that every fault page is saved. One is left as it is and [written down](../../wince-cdda-report-save-spec.md#what-is-not-known):
   the hold cannot tell an old controller answer from a new one.
-- **Not done:** a console run, and anything with the games' own programs.
+- **Not done before delivery:** a console run, and anything with the games' own programs.
 
 ## The console round
 
 The [19:03 round](../wince-cd-music-rc2/README.md#the-console-round) on these files: six games and one control,
 one launch each ([README of the ZIP](package-README.txt)). Only Greatest Arcade Hits 2 (CD music Off) needs a photo.
 `python3 tools/toy_cdda_report.py STREAM.TXT` prints the saved reports with their values named.
+
+## Console results, 28 December 2026, late evening
+
+K-UI `fd3df5a0f801` (diagnostics log), modules `227448f3f7fa`. [The four saved reports](console-2026-12-28-slots-96-99.txt).
+
+- **Saving works:** four games in a row left whole reports in slots 96 to 99, which filled the owner's file of 100. Which of
+  the two presses saved each is not recorded.
+- **Music:** no gap and no fault counted in any of the four.
+
+| Launch | Music plays | Blocks | Lost bytes per 1,000 blocks | At 6.25 MHz |
+|---|---|---|---|---|
+| Sega Rally 2 (US) | 3 | 51,590 | 46 | 3% |
+| Super Runabout (US) | 12 | 169,646 | 106 | 50% |
+| Spirit of Speed 1937 (PAL) | 1 | 75,773 | 35 | 19% |
+| Spirit of Speed 1937 (JPN) | 1 | 69,130 | 47 | 16% |
+| Greatest Arcade Hits 2, CD music Off (photo) | - | 61,684 | 4 | not on the page |
+
+- **Greatest Arcade Hits 2** started with CD music Off, on `ce-boot.kui` of `3745ff510b53`: guard 0, no CRC errors.
+- **Spirit of Speed 1937:** the PAL and Japanese discs have the US disc's `0WINCEOS.BIN` (`7093D810`), so the US disc uses the same reader.
+- **Worms World Party** (control): PAL and US played as normal [owner]. No report of either: the file was full.
+- **KISS Psycho Circus: not a result for its reader.** The disc was the European T40506D, whose kernel
+  `f75dcac5de8c` (1,202,176 bytes) has no reader; K-UI refused it by name. The US disc T41901N has not been run.
+- **Nightmare Creatures II** did not start. K-UI wrote no launch record, so it stopped before the reader. The disc's region
+  and K-UI's message are not known; PAL (`1955aeed9d30`) has no reader, US has.
+- **K-UI:** "Game launch settings collection full": the store holds 128 games. A new game's choices, CD music among them,
+  are not kept until it has room.
+- **Not told:** how the four games sounded and played.
+
+For runs in the games' own reads (step 4 of the reader plan): a lost byte came every 9 to 29 blocks with music, 228
+without. The plan's limit is 4. This is a bound, not a measured run length.
 
 Packed by [package.py](package.py); [inventory](package-INVENTORY.json), [checksums](package-SHA256SUMS.txt).
