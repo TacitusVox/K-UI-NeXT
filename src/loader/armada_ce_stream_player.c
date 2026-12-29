@@ -12,6 +12,9 @@
 #include "kui/armada_ce_stream_native.h"
 #include "kui/armada_ce_stream_transport.h"
 #include "kui/armada_ce_stream_trace.h"
+#if KUI_ARMADA_CE_STREAM_REPORT
+#include "kui/armada_ce_stream_report.h"
+#endif
 #if KUI_ARMADA_CE_STREAM_MANATEE
 /* KUI_CE_CDDA_OUTPUT=manatee (docs/wince-cdda-manatee.md): the game has no
  * DirectSound. No native buffer is made and no native sound call is sent; the
@@ -1461,6 +1464,9 @@ uint32_t kui_armada_ce_stream_worker(uint32_t argument) {
             }
         }
         if(player.disabled) continue;
+#if KUI_ARMADA_CE_STREAM_REPORT
+        kui_ce_report_visit(player.now_ms);
+#endif
         /* No SD or COM lock is held while this native CE thread yields. */
         uint32_t delay=step_delay();
         kui_armada_ce_stream_trace_sleep(delay);

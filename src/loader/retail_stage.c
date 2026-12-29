@@ -559,6 +559,9 @@ static void startup_gd_install(void);
 #endif
 
 static void stopped(const char *message,uint32_t detail) __attribute__((noreturn));
+#if KUI_ARMADA_CE_STREAM_REPORT
+static bool report_wrote; /* the launch record's write was begun (armada_ce_report_stage.inc) */
+#endif
 #if KUI_SMASH_CARD_SESSION
 #include "smash_card_session_stage.inc"
 #endif
@@ -699,6 +702,8 @@ static void stopped(const char *message,uint32_t detail) {
 #elif defined(KUI_TOY_WIRE_SAVE) && KUI_TOY_WIRE_SAVE
     /* Test 83: the survey may have written its launch record by now. */
     retail_display_line(toy_survey_wrote?"ONLY THE SURVEY FILE WAS WRITTEN":"STORAGE WAS READ ONLY");
+#elif KUI_ARMADA_CE_STREAM_REPORT
+    retail_display_line(report_wrote?"ONLY THE SURVEY FILE WAS WRITTEN":"STORAGE WAS READ ONLY");
 #else
     retail_display_line("STORAGE WAS READ ONLY");
 #endif
@@ -1198,6 +1203,9 @@ void kui_retail_stage_boot2_scratch(void) {
 #endif
 #if KUI_WCE_PROBE
 #include "wce_probe_stage.inc"
+#endif
+#if KUI_ARMADA_CE_STREAM_REPORT
+#include "armada_ce_report_stage.inc"
 #endif
 static uint32_t ce_literal(uint32_t at) {
     uint16_t code=*(const uint16_t *)(uintptr_t)at;
@@ -1830,6 +1838,9 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
     probe_stage_prepare(ip);
+#endif
+#if KUI_ARMADA_CE_STREAM_REPORT
+    report_stage_prepare();
 #endif
 #if KUI_NATIVE_TOY_MOVIE_CAPTURE
     toy_movie_scan();

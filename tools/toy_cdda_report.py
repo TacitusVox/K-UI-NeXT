@@ -473,6 +473,48 @@ def read(rows, v):
             shut(v[label], label != SHUT_ROWS[0])
 
 
+# A Windows CE CD music module's rows (src/loader/armada_ce_stream_report.c):
+# one line each, its name and its values.
+WINCE = {
+    'G': 'music commands|bind status|source bytes|gaps|worker status',
+    'W': 'why|node|value|expected|detail',
+    'X': 'SR (or restarts)|FPSCR (or buffers freed)|current process|owner|device',
+    'P': 'stream status|attempts|plays|refused|last HRESULT',
+    'O': 'buffer|capability flags|buffer bytes|free voices|PCM CRC',
+    'OM': 'sound driver|phase|gap|events|more',
+    'C': 'command|first|last|play cursor|write cursor',
+    'D': 'read steps|sectors the game read|last sector asked for|last error|last result|a read under way',
+    'R': 'card blocks|polled|streams started|kept|lost bytes|CRC errors|token errors|foreign|repaired|ahead|deferred',
+    'RR': 'ended with 0 bytes left|1-128 left|129-384 left|385 or more left|slow receptions|lost bytes when slow|'
+          'token bytes|longest token wait|stops|token searches paused',
+    'N': 'events|samples|longest worker visit ms|longest music job ms|music jobs',
+    'E': 'event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker)|ms|source bytes|bytes ready|detail',
+    'S': 'event (4 one-second sample)|ms|source bytes|bytes ready|flags',
+}
+WINCE_GAP = ('ms|bytes ready|played since|staged|music read ms',
+             'worker away ms|its sleep|since it looked|since source data|since ring data',
+             'read status|owner|bytes read|of|retries',
+             'game blocks|music blocks|game cut in|worker yields|copy retries')
+
+
+def read_wince(rows):
+    """Each row's values in decimal beside what they are."""
+    gap = 0
+    for line in rows:
+        name, *values = line.split()
+        names = WINCE.get(name)
+        if name == 'U' and gap < len(WINCE_GAP):
+            names, gap = WINCE_GAP[gap], gap + 1
+        if not names:
+            continue
+        try:
+            numbers = [int(value, 16) for value in values]
+        except ValueError:
+            continue
+        said = ['%s %s' % (what, 'none' if n == 0xffffffff else n) for what, n in zip(names.split('|'), numbers)]
+        print('   %s%s: %s' % ('last gap, ' if name == 'U' else '', name, '; '.join(said)))
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -503,6 +545,9 @@ def main():
                 except ValueError:
                     pass
         print('-- read:')
+        if rows[0] == 'K-UI WINCE CD MUSIC REPORT':
+            read_wince(rows[2:])
+            continue
         read(rows, v)
 
 

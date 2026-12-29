@@ -280,6 +280,12 @@ test-wince-family7-profiles:
 	python3 tests/test_wince_family7_profiles.py
 test: test-wince-family7-profiles
 
+# The CD music modules' report saved to the card (docs/wince-cdda-report-save-spec.md).
+.PHONY: test-wince-report-save
+test-wince-report-save:
+	HOST_CC="$(CC)" python3 tests/test_ce_report.py
+test: test-wince-report-save
+
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission
 # of a built module is tests/test_wce_probe_admission.py MODULE.

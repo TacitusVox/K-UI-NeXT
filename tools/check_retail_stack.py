@@ -140,7 +140,16 @@ STREAM_NATIVE_PATH = frozenset({
     "kui_armada_ce_stream_trace_event", "kui_armada_ce_stream_trace_sample",
     "kui_armada_ce_stream_trace_source_begin", "kui_armada_ce_stream_trace_source_end",
     "record",
+    "kui_ce_report_visit", "end_game",
 })
+# The saved report (KUI_CE_REPORT_SAVE, src/loader/armada_ce_stream_report.c):
+# the terminal page's save calls the controller's own byte bus, never the low
+# reader's. The hold and the way out of the game run on the worker's stack.
+STREAM_REPORT_VISIT = "kui_ce_report_visit"
+STREAM_REPORT_INDIRECT = {
+    source: ("excerpt:sci_sd_bus.c:select_card", "excerpt:sci_sd_bus.c:transfer",
+             "excerpt:sci_sd_bus.c:loan_ticks", "excerpt:armada_ce_stream_report.c:port_held")
+    for source in ("sd_reader.c", "sci_sd_storage.c", "armada_ce_stream_report.c")}
 # The immutable resident bus descriptor is separately pinned in the linked
 # audit. These indirect targets cross back to that low image only; they may
 # never resolve to an equal-named controller helper or to a native worker.
@@ -245,6 +254,8 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
                 by_function.update({key: tuple("resident:" + n for n in values)
                                     for key, values in bus.items()})
                 narrow_files.add("armada_ce_stream_transport.c")
+                if any(f.startswith("excerpt:") and base(f) == STREAM_REPORT_VISIT for f in frames):
+                    indirect = dict(indirect, **STREAM_REPORT_INDIRECT)
     callbacks = {}
     required_callbacks = {c for targets in list(indirect.values()) + list(by_function.values())
                           for c in targets}
@@ -252,8 +263,11 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
         required_callbacks.add("excerpt:write_audio")
     for callback in sorted(required_callbacks):
         domain, _, target = callback.partition(":")
-        found = ([f for f in frames if base(f) == target and
-                  f.startswith("excerpt:") == (domain == "excerpt")]
+        # A target may name its source: sd_reader.c has a transfer of its own.
+        unit, _, local = target.rpartition(":")
+        found = ([f for f in frames if base(f) == local and
+                  f.startswith("excerpt:") == (domain == "excerpt") and
+                  (not unit or f.rsplit(":", 1)[0].rsplit("/", 1)[-1] == unit)]
                  if domain in ("resident", "excerpt") else
                  [f for f in frames if base(f) == callback])
         if not found:

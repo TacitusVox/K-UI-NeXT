@@ -575,6 +575,11 @@ enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_cancel
     return KUI_ARMADA_CE_STREAM_TRANSPORT_CANCELLED;
 }
 bool kui_armada_ce_stream_transport_attached(void) { return t.stats.attached==1u; }
+#if KUI_ARMADA_CE_STREAM_REPORT
+const struct kui_retail_async_region *kui_armada_ce_stream_transport_region(void) {
+    return t.stats.attached==1u ? t.bus.region : NULL;
+}
+#endif
 #if KUI_ARMADA_CE_MOVIE_TIMING_HIGH
 const struct kui_retail_gd *kui_armada_ce_stream_transport_service(void) {
     return t.stats.attached==1u ? &t.bus.region->shared.service : NULL;
