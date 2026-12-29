@@ -10,6 +10,9 @@ complete dump. Each ring kept the last 190 reads, which cover the last 19 to
 keeps derived values only. An analysis of the rings was checked by two
 reviewers who recomputed its numbers; their corrections are applied here.
 
+**Correction, 29 Dec 2026:** Maximum Pool's "animations" below are its title movies, and its flat-out reading does
+not show that the card was too slow for them ([study](wince-performance-study.md#2-maximum-pool)).
+
 | Slot | Game | Owner's note |
 |---|---|---|
 | 1 | Resident Evil 2 (US), run 1 | "there weren't many issues" |

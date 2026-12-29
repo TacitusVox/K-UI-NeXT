@@ -78,7 +78,8 @@ K-UI `fd3df5a0f801` (`launch-timing.txt`). [The three slots](console-2026-12-29-
 
   All of these had the window of 16 and 2. Slow receptions happen where bytes were just lost, so the two columns are not a fair
   trial of the clocks. But a byte takes 1.28 us at the half clock, and losing it that often points to something that holds the
-  bus for longer than that, and not to a margin the clock could win back. What it is has never been established.
+  bus for longer than that, and not to a margin the clock could win back. [The study of 29 December](../../wince-performance-study.md#what-holds-the-bus)
+  has what October's counters show about it.
 - **The estimate of 9 to 35% is not borne out** by what the owner saw. It took the loss rate at each clock as given and did not ask
   why bytes are lost.
 - **KISS with CD music On has not been seen to start** with either disc. With CD music Off the US disc had "no problems" on the

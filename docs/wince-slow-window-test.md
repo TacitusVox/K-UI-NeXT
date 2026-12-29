@@ -6,7 +6,7 @@ DMA overrun cut from 64 receptions to 16 (Makefile.dc `KUI_CE_SLOW_WINDOW=16`).
 CD music and Virtual VMU Off, no VMU, cold boot; seven launches, every dump
 complete, every stage report naming `9313dad06594`. Compared with the same
 games' rings of 20 Nov ([timing session 1](wince-timing-session-1.md)). Derived
-values only.
+values only. Maximum Pool's "animations" are its title movies ([29 Dec 2026](wince-performance-study.md#2-maximum-pool)).
 
 ## The owner's results
 

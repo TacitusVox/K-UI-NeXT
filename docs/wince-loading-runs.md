@@ -56,6 +56,7 @@ losses follow within 8 blocks. Today it is `16` and `2`: 16, 32, 64.
   Control: Worms World Party. Pass: nothing slower, no gap in the music.
 
 Runs stay possible afterwards. By the same estimate they would then add 0 to 5% at 16 blocks.
+[The performance study](wince-performance-study.md#4-the-designs) proposes the regular games' card stream instead.
 
 ## PAL discs of KISS and Nightmare Creatures II
 

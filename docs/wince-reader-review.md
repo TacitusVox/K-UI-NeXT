@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Review of the Windows CE reader against SCI2, SCI3, SCI4 and the run reader
 
+**29 December 2026: [the performance study](wince-performance-study.md#4-the-designs) replaces steps 4 and 5 of section 6.** Runs that stop
+at each lost byte give way to the regular games' card stream, which goes on and repairs it.
+
 24 December 2026 (CST). A review and a recommended design. **Nothing here is built, and nothing here has run on a
 console.** Asked for by the owner the same day: review the reader before adding more games, apply what SCI2 to SCI4
 and the run reader taught, and use the RAM Windows CE leaves free.
