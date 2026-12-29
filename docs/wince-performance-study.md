@@ -204,3 +204,6 @@ Questions to settle, before anything is built:
 - Windows CE's own share: in Maximum Pool's opening its kernel took 7 to 11% of the processor and its system library 11 to 15% [console]. Can that cost be cut in code which many games share, found by its pattern and not by title?
 - The same for the shared sound driver, whose reads cause most of our lost bytes.
 - What the owner would see, and which result would prove each idea wrong.
+
+**Main direction, the owner, 29 December: "we should look at WinCE itself for improvements".** First step, from the saved sessions alone: which kernel and system library routines take the time, in gameplay as well as movies, and in how many of
+the surveyed games the same code is present. The game's own code took 72 to 75% in Maximum Pool's opening, so Windows CE's part is the most that can be won there.
