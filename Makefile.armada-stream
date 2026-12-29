@@ -353,7 +353,7 @@ endif
 # a kernel record, where K-UI looks for it. The complete map that the music
 # plays from holds 256 slots either way. The kernels whose discs need it have it
 # by default; every other module builds unchanged.
-KUI_CE_CDDA_MAP_SLOTS ?= $(if $(filter NIGHTMARE_CREATURES_2,$(KUI_WINCE_CDDA_WWP_KERNEL)),96,64)
+KUI_CE_CDDA_MAP_SLOTS ?= $(if $(filter NIGHTMARE_CREATURES_2 NIGHTMARE_CREATURES_2_PAL,$(KUI_WINCE_CDDA_WWP_KERNEL)),96,64)
 ifeq ($(KUI_CE_CDDA_MAP_SLOTS),96)
 ifeq ($(findstring -DKUI_WINCE_CDDA_KERNEL_RECORD=1,$(ARMADA_AUDIO_EXTRA_ENTRY_FLAGS)),)
 $(error KUI_CE_CDDA_MAP_SLOTS=96 needs a module for another kernel of a sound group (KUI_WINCE_CDDA_WWP_KERNEL and the like))
@@ -421,9 +421,9 @@ override ARMADA_AUDIO_EXTRA_CHECK := python3 tools/check_armada_ce_excerpt.py --
 # module stays byte-identical; 0 rebuilds Virtua Cop 2's without it, as the
 # layout-only control 0414c2d08b02.
 # With SCI3 and the music by runs any kernel's module may take them: that
-# reader has the room without the small stack. KISS Psycho Circus (US) streams
+# reader has the room without the small stack. KISS Psycho Circus (US and Europe) streams
 # its movies this way (the same record), so its module is built only there.
-KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter KISS_PSYCHO_CIRCUS,$(KUI_WINCE_CDDA_WWP_KERNEL)),1,0)
+KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter KISS_PSYCHO_CIRCUS KISS_PSYCHO_CIRCUS_PAL,$(KUI_WINCE_CDDA_WWP_KERNEL)),1,0)
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 ifneq ($(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1)
 ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)

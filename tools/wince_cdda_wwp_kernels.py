@@ -66,7 +66,7 @@ NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRI
          'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS', 'RAINBOW_SIX', 'KISS_PSYCHO_CIRCUS',
          'NIGHTMARE_CREATURES_2', 'HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION',
          'PRINCESS_MAKER_COLLECTION', 'YUKIGATARI', 'NEKORONDE', 'EVANGELION_TYPE_E',
-         'EVANGELION_TYPE_C')
+         'EVANGELION_TYPE_C', 'KISS_PSYCHO_CIRCUS_PAL', 'NIGHTMARE_CREATURES_2_PAL')
 # No DirectSound: the CD music plays through the game's own MANATEE driver.
 MANATEE_NAMES = ('HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
@@ -74,11 +74,12 @@ RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
 # RAM end and the OEM globals' bytes of the kernels that have their own.
 OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000),
-                  'RAINBOW_SIX': (0x8c500000, 0x30000), 'KISS_PSYCHO_CIRCUS': (0x8cff0000, 0x10000)}
+                  'RAINBOW_SIX': (0x8c500000, 0x30000), 'KISS_PSYCHO_CIRCUS': (0x8cff0000, 0x10000),
+                  'KISS_PSYCHO_CIRCUS_PAL': (0x8cff0000, 0x10000)}
 # The pool ends at RAM end, except where that lies above World Party's: K-UI's
 # stage has its own end and its stack there, so the pool stays World Party's and
 # Windows CE gives up the memory between the two as well.
-POOL_ENDS = {'KISS_PSYCHO_CIRCUS': RAM_END}
+POOL_ENDS = {'KISS_PSYCHO_CIRCUS': RAM_END, 'KISS_PSYCHO_CIRCUS_PAL': RAM_END}
 # The sound builds other than World Party's: the reviewed kernel whose sound DLLs
 # define each, its SHA-256, and the kernels that carry them.
 SOUND_HEADER = ROOT / 'include/kui/wince_cdda_wwp_sound.h'
@@ -88,13 +89,14 @@ SOUND_BUILDS = {
                       ('ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001', 'HELLO_KITTY_COOKIES', 'RAINBOW_SIX',
                        'NIGHTMARE_CREATURES_2')),
     'URBAN_CHAOS': ('10a7d074a1159aa2d235abbbd01801090b6677f8571a40385bab92f50206793c',
-                    ('URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937')),
+                    ('URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937', 'NIGHTMARE_CREATURES_2_PAL')),
     'NET_DE_PARA': ('6f6a72907071088aff4be2db799c5f3ce06a36d2dd1e077780426f9637d4cc8c', ('NET_DE_PARA',)),
     'GUNSHIP_ELITE': ('e6f4e1b3830e72767b5aa359ef888b1b52ec54c4bc02ec489428a22fad32f727',
                       ('GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'PRINCESS_MAKER_COLLECTION', 'YUKIGATARI',
                        'NEKORONDE', 'EVANGELION_TYPE_E', 'EVANGELION_TYPE_C')),
     'SNO_CROSS': ('b68a732a30ce51452873455cd546d7fdb978ab2f1e09f88542a97e039d4dd5a7', ('SNO_CROSS',)),
-    'KISS_PSYCHO_CIRCUS': ('0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4', ('KISS_PSYCHO_CIRCUS',)),
+    'KISS_PSYCHO_CIRCUS': ('0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4',
+                           ('KISS_PSYCHO_CIRCUS', 'KISS_PSYCHO_CIRCUS_PAL')),
 }
 POOL_BYTES, CONTROLLER_OFFSET, STAGE_BEGIN = 0x80000, 0x57000, 0x8ce00000
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b20, 0x8c011aa4
