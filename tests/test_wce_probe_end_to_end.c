@@ -53,6 +53,7 @@ static const struct host_manifest host_map={BLOCKS_FOR_MAP,0u,BLOCKS_FOR_MAP};
 static struct {
     uint32_t opened;const struct host_manifest *manifest;
     struct {uint32_t irq_blocks,call_blocks;} stats;
+    bool isr;
 } e;
 /* CE's kernel words: word 2 is KData + 0x84, CE's millisecond count follows. */
 volatile uint32_t kui_retail_ce_kernel[4]={0x8c1203c0u,0x8c1202a8u,0x8c120084u,0x8c1204c4u};
@@ -71,6 +72,11 @@ static uint8_t *ram;           /* the console's 16 MiB, physical 0x0c000000.. */
 static uint32_t mdstar,rtc_seconds=0x12345678u;
 static jmp_buf rebooted;
 static uint16_t colors[8];static unsigned color_count;
+#if KUI_WCE_PROBE == 3
+#define PADS() (pad_script=0u) /* each end page has the same pads */
+#else
+#define PADS() ((void)0)
+#endif
 static uint32_t slot_first,slot_last;  /* the claimed slot's card sectors */
 static unsigned writes,stream_stops;
 static bool fail_writes,interrupt_claim;
@@ -81,12 +87,47 @@ static unsigned write_attempts;
 static void fail(const char *what) {fprintf(stderr,"FAIL %s\n",what);exit(1);}
 static void check(bool ok,const char *what) {if(!ok) fail(what);}
 
+#if KUI_WCE_PROBE == 3
+/* The measuring session's: the clock TMU2 counts, the interrupt under way,
+ * the watchdog, its level, the picture shown and the pads at the end. */
+static uint32_t ticks,intevt,pteh,shown,spc;
+static uint16_t wtcsr,wtcnt=0x55u,iprb=0x0030u;
+static unsigned wdt_clears,maple_frames,pad_script;
+static const void *host_ram(uint32_t address);
+static void host_set16(uint32_t address,uint16_t value);
+static void host_set(uint32_t address,uint32_t value);
+void kui_retail_ce_isr(void);
+void kui_retail_ce_isr(void) {}
+#define POOL 0x8cfb0000u
+#define WCE_PROBE_REG8(address) ((uint8_t)host_reg(address))
+#define WCE_PROBE_SET16(address,value) host_set16(address,(uint16_t)(value))
+#define WCE_PROBE_SET(address,value) host_set(address,value)
+#define WCE_PROBE_ENTRY(address) (*(uint32_t *)(uintptr_t)host_ram(address))
+#define WCE_PROBE_SPC() spc
+#define WCE_PROBE_MEASURE ((struct kui_wce_measure *)(uintptr_t)(kui_wce_probe_seed.reserved?host_ram(kui_wce_probe_seed.reserved):NULL))
+#define WCE_PROBE_LINE_PURGE(at) ((void)(at))
+#define WCE_PROBE_UNCACHED(at) ((volatile uint32_t *)(void *)(at))
+#endif
 static uint32_t host_reg(uint32_t address) {
     switch(address) {
     case 0xff000010u: return mmucr;
     case 0xffd80008u: return tcor0;
     case 0xffd8000cu: return tcnt0;
     case 0xa05f6c04u: return mdstar;
+#if KUI_WCE_PROBE == 3
+    case 0xff000028u: return intevt;
+    case 0xff000000u: return pteh;
+    case 0xffd80004u: return 7u;
+    case 0xffd80024u: return ~ticks;
+    case 0xffc0000cu: return wtcsr;
+    case 0xffd00008u: return iprb;
+    case 0xa05f8050u: return shown;
+    case 0xffa00018u: return 77u;
+    case 0xffe00004u: return 1u; /* half clock */
+    case 0xffa0002cu: return 0x12c1u;
+    case 0xa05f6900u: return 1u<<19;
+    case 0xa05f6c18u: return 0u;
+#endif
     case 0xa0710000u: return rtc_seconds>>16;
     case 0xa0710004u: return rtc_seconds&0xffffu;
     case 0xa05f80d0u: return 0x00000150u;   /* a recognisable SPG_CONTROL */
@@ -123,6 +164,44 @@ enum kui_loader_sd_result kui_sci_sd_write(struct kui_loader_sd *card,uint32_t l
     ++writes;return KUI_LOADER_SD_OK;
 }
 #include "../src/loader/wce_probe_reader.inc"
+#if KUI_WCE_PROBE == 3
+static void host_set16(uint32_t address,uint16_t value) {
+    if(address==0xffc00008u) {check(value>>8==0x5au,"WTCNT's key");wtcnt=value&0xffu;}
+    else if(address==0xffc0000cu) {
+        check(value>>8==0xa5u && !(value&0x40u),"WTCSR's key, never the watchdog's reset mode");
+        if((wtcsr&8u) && !(value&8u)) ++wdt_clears;
+        wtcsr=value&0xffu;
+    } else if(address==0xffd00008u) iprb=value;
+    else fail("an unexpected 16-bit register write");
+}
+/* The pads at the end page: port B's controller. Start still down from the
+ * game's end, no answer, up, no controller's reply, down; and port A holds
+ * Start all along, which must not end the page. */
+static void host_set(uint32_t address,uint32_t value) {
+    static uint32_t at,on;
+    if(address==0xa05f6c04u) at=value;
+    else if(address==0xa05f6c14u) on=value;
+    else if(address==0xa05f6c10u) check(!value,"Maple started by hand");
+    else if(address==0xa05f6c8cu) check(value==0x6155404fu,"Maple may write main RAM");
+    else if(address==0xa05f6c18u) {
+        uint32_t *list=(uint32_t *)(void *)R.area1,port=list[0]>>16&3u;
+        check(on==1u && value==1u && at==((uint32_t)(uintptr_t)R.area1&0x1fffffffu) && list[1]==at+64u,"Maple list");
+        check(list[0]==(0x80000001u|port<<16) && list[2]==(0x01002009u|port<<14|port<<22) && list[3]==0x01000000u,
+              "one get-condition frame");
+        ++maple_frames;
+        if(port==0u) {list[16]=0x03002008u;list[17]=0x01000000u;list[18]=0xfff7u;return;}
+        if(port!=1u) {list[16]=0xffffffffu;return;}
+        switch(pad_script++) {
+        case 0: list[16]=0x03006008u;list[17]=0x01000000u;list[18]=0xfff7u;return;
+        case 1: list[16]=0xffffffffu;return;
+        case 2: list[16]=0x03006008u;list[17]=0x01000000u;list[18]=0xffffu;return;
+        case 3: list[16]=0x03006008u;list[17]=0x02000000u;list[18]=0xfff7u;return;
+        case 4: list[16]=0x03006008u;list[17]=0x01000000u;list[18]=0xfff7u;return;
+        default: fail("Start pressed, and the page went on");
+        }
+    } else fail("an unexpected register write");
+}
+#endif
 /* The data session's counters are the resident's; the timing session's live
  * in its ring area, which session() takes afresh. */
 #if KUI_WCE_PROBE == 1
@@ -182,7 +261,7 @@ static void stage(struct kui_wce_probe_seed *seed,uint32_t expected_slot,const c
     memcpy(report.r.magic,"KUIWCEST",8u);report.r.version=1u;report.r.bytes=sizeof(report.r);
     memcpy(report.r.build,"0000000000aa",12u);report.r.rtc=rtc_seconds;report.r.slot=c.slot;
     report.r.kernel_bytes=1253376u;report.r.kernel_crc32=0xa5a5a5a5u;report.r.track_count=3u;
-    report.r.flags=KUI_WCE_PROBE==2?2u:0u; /* as wce_probe_stage.inc marks a timing build */
+    report.r.flags=KUI_WCE_PROBE==2?2u:KUI_WCE_PROBE==3?8u:0u; /* as wce_probe_stage.inc marks a timing build */
     memcpy(report.r.ip,"SEGA SEGAKATANA SEGA ENTERPRISES",32u);
     memcpy(report.r.ip+64,product,strlen(product));
     memcpy(report.r.ip+128,"HOST TEST GAME",14u);
@@ -197,9 +276,17 @@ static void stage(struct kui_wce_probe_seed *seed,uint32_t expected_slot,const c
         stage_write(c.stage_runs[i].lba,c.stage_runs[i].sectors,from);from+=c.stage_runs[i].sectors*512u;
     }
     kui_wce_probe_seed_build(&c,rtc_seconds,1u,seed);
+#if KUI_WCE_PROBE == 3
+    /* As wce_probe_stage.inc adds the pool; slot 5's kernel gave none. */
+    if(expected_slot!=5u) {
+        seed->reserved=POOL;
+        seed->crc32=kui_wce_probe_crc32(0u,seed,offsetof(struct kui_wce_probe_seed,crc32));
+    }
+    memset(ram+(POOL-0x8c000000u),0,KUI_WCE_MEASURE_BYTES); /* as the relay has checked */
+#endif
 }
 
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
 static void set_ms(uint32_t ms) {memcpy(ram+CE_MS_OFFSET,&ms,4u);}
 /* The end of a GD call or an interrupt that took `ticks` (TMU0 counts down;
  * an underflow pending now was pending at its start too). */
@@ -207,7 +294,81 @@ static uint32_t pending(void) {return host_tcr0&0x100u?KUI_WCE_PROBE_TMU_PENDING
 static void timed_call(uint32_t function,uint32_t ticks) {(void)function;tcnt0=60000u-ticks;kui_wce_probe_time_call(60000u|pending());}
 static void timed_irq(uint32_t ticks) {tcnt0=60000u-ticks;kui_wce_probe_time_irq(60000u|pending());}
 #endif
+#if KUI_WCE_PROBE == 3
+#define TABLE_ENTRY (*(uint32_t *)(void *)(ram+0x1204c4u+0xacu))
+static void sample(uint32_t pc,uint32_t at) {
+    intevt=0x560u;spc=pc;ticks=at;wtcsr|=8u;
+    unsigned was=wdt_clears;
+    check(kui_wce_probe_irq_begin() && wdt_clears==was+1u && (wtcsr&0xc7u)==0x87u,"the watchdog is answered");
+}
+static void sci(uint32_t pc,uint32_t at,uint32_t took,uint32_t lost) {
+    intevt=0x500u;spc=pc;ticks=at;
+    check(!kui_wce_probe_irq_begin(),"the SCI's interrupt goes to the reader");
+    R.shared.stream.stats.overruns+=lost;
+    ticks=at+took;kui_wce_probe_time_irq(at);
+}
+static void call(uint32_t at,uint32_t took) {ticks=at+took;kui_wce_probe_time_call(at);}
+/* What tests/test_wce_probe_end_to_end.py expects back. */
+static void measure_session(void) {
+    probe_measure_on=NULL;probe_losses=R.shared.stream.stats.overruns;wtcsr=0u;iprb=0x0030u;
+    e.isr=false;e.stats.irq_blocks=900u;e.stats.call_blocks=100u;
+    const uint32_t *pool=(const uint32_t *)(void *)(ram+(POOL-0x8c000000u));
+    /* Bootstrap 2 still runs: nothing is written, nothing started. */
+    mmucr=0u;host_vbr=0x8c0c4000u;kui_retail_hook_caller[1]=0x8c0fff00u;
+    kui_wce_probe_record(KUI_GD_INIT,0u,0);call(100u,10u);sample(0x8c010000u,120u);sci(0x8c010000u,130u,5u,0u);
+    wtcsr=0u;
+    mmucr=0x105u;host_vbr=0x8c00f400u;call(100u,10u);
+    host_vbr=0x8c0c4000u;kui_retail_hook_caller[1]=0x8c00f3f8u;call(100u,10u);
+    kui_retail_hook_caller[1]=0x8c0fff00u;
+    for(uint32_t i=0;i<KUI_WCE_MEASURE_BYTES/4u;i++) check(!pool[i],"the pool waits for CE");
+    check(!probe_measure_on && !(wtcsr&0x80u) && iprb==0x0030u,"no watchdog before CE runs");
+    if(!kui_wce_probe_seed.reserved) {call(100u,10u);check(!probe_measure_on && !(wtcsr&0x80u),"no pool: nothing measured");return;}
+    /* CE runs, but the reader is not in its handler table yet; then the
+     * entry is not a handler of CE's; then it is. */
+    set_ms(5000u);ticks=1000u;TABLE_ENTRY=0x00000000u;
+    kui_wce_probe_record(KUI_GD_INIT,0u,0);
+    check(probe_measure_on && !(wtcsr&0x80u) && !TABLE_ENTRY,"the record begins; no interrupt yet");
+    e.isr=true;call(1000u,10u);
+    check(!TABLE_ENTRY && !(wtcsr&0x80u),"an entry that is no handler of CE's stays");
+    TABLE_ENTRY=0x8c012344u;call(2000u,10u);
+    check(TABLE_ENTRY==(uint32_t)(uintptr_t)kui_retail_ce_isr && wtcsr==0x87u && !wtcnt && iprb==0x1030u,"the watchdog runs at level 1");
+    iprb&=0x0f0fu;call(3000u,10u);check(iprb==0x1000u,"a held interrupt's level is raised again");iprb=0x1030u;
+    struct kui_wce_measure *t=WCE_PROBE_MEASURE;
+    check(t->starts==1u && t->entry_was==0x8c012344u,"started once over CE's own handler");
+    /* 800 reads, 2 ms each, every 10 ms: the last 768 stay; read 799 is open.
+     * Reads 700 on lose 2 bytes in an interrupt, 1 in a CHECK. */
+    for(uint32_t i=0;i<800u;i++) {
+        uint32_t at=10000u+125000u*i;
+        R.shared.service.count=32u;R.shared.service.lba=45000u+i;R.shared.service.token=i+1u;
+        R.shared.service.pending=1u;R.shared.service.error=0u;R.shared.service.status=KUI_GD_PROCESSING;
+        ticks=at;kui_wce_probe_record(KUI_GD_REQUEST,KUI_GD_DMAREAD,(int32_t)(i+1u));call(at,500u);
+        check(t->open==1u,"a read is open");
+        sci(0x8c123400u+i,at+5000u,250u,i>=700u?2u:0u);
+        if(i==799u) break;
+        R.shared.service.pending=0u;R.shared.service.status=i==790u?KUI_GD_FAILED:KUI_GD_COMPLETED;
+        if(i>=700u) ++R.shared.stream.stats.overruns;
+        ticks=at+25000u-100u;kui_wce_probe_record(KUI_GD_CHECK,0u,(int32_t)(i+1u));call(at+25000u-100u,100u);
+        check(!t->open,"the read ended");
+    }
+    R.shared.service.pending=0u;R.shared.service.status=KUI_GD_COMPLETED;call(100100000u,1u);
+    /* 24576 + 100 samples 65536 ticks apart: a new picture every fourth, a
+     * read open in the last 50, process 2 in odd ones. */
+    for(uint32_t i=0;i<KUI_WCE_MEASURE_SAMPLES+100u;i++) {
+        if(i%4u==0u) shown+=0x1000u;
+        pteh=0xabcd0000u|(i&1u?2u:1u);
+        if(i==KUI_WCE_MEASURE_SAMPLES+50u) {
+            R.shared.service.token=9999u;R.shared.service.pending=1u;R.shared.service.status=KUI_GD_PROCESSING;
+            kui_wce_probe_record(KUI_GD_REQUEST,KUI_GD_PIOREAD,9999);
+        }
+        sample(i%3u?0x8c123456u:0x00011000u,200000000u+65536u*i);
+    }
+    set_ms(200000u);
+}
+#endif
 static void session(void) {
+#if KUI_WCE_PROBE == 3
+    measure_session();return;
+#endif
     /* A GD session: init, reads, CD audio, a refused tray command, and enough
      * calls for the Maple sampler. The timing reader also times every read:
      * the ring stays untouched until CE runs (its MMU on, its own VBR and
@@ -345,9 +506,21 @@ int main(int argc,char **argv) {
     check(!fail_once && write_attempts==writes+1u,"a transient write error was retried once");
     uint32_t first_writes=writes;
     /* The dump's expected content, for the decode check. */
+#if KUI_WCE_PROBE == 3
+    /* The save keeps the low 3 MiB and the pool. */
+    {
+        uint8_t *kept=calloc(1u,0x01000000u);if(!kept) return 2;
+        memcpy(kept,ram,KUI_WCE_MEASURE_LOW_PAGES*4096u);
+        memcpy(kept+(POOL-0x8c000000u),ram+(POOL-0x8c000000u),KUI_WCE_MEASURE_BYTES);
+        write_file(argv[5],kept,0x01000000u);free(kept);
+        check(!(wtcsr&0x80u),"the watchdog is off before the save");
+        check(pad_script==5u && maple_frames==4u*4u+2u,"only port B's Start, let go of and pressed, ends the page");
+    }
+#else
     write_file(argv[5],ram,0x01000000u);
+#endif
     /* Session 2: slot 1; the reader's writes fail: red, slot stays CLAIMED. */
-    RESET_COUNTERS();color_count=0u;fail_writes=true;
+    RESET_COUNTERS();color_count=0u;PADS();fail_writes=true;
     stage(&kui_wce_probe_seed,1u,"T42101N");
     session();
     if(!setjmp(rebooted)) {kui_wce_probe_terminal(&display,KUI_WCE_PROBE_FAULT,7u,0u,0u);fail("no restart");}
@@ -359,7 +532,7 @@ int main(int argc,char **argv) {
     const struct kui_wce_probe_seed saved=kui_wce_probe_seed;
     static const struct host_manifest small_map={BLOCKS_FOR_MAP,0u,1024u};
     for(volatile unsigned damage=0;damage<4u;damage++) {
-        kui_wce_probe_seed=saved;color_count=0u;writes=0u;e.manifest=&host_map;
+        kui_wce_probe_seed=saved;color_count=0u;PADS();writes=0u;e.manifest=&host_map;
         if(damage==0u) kui_wce_probe_seed.runs[0].lba^=1u;
         if(damage==1u) kui_wce_probe_seed.version=2u;
         if(damage==2u) e.manifest=&small_map;
@@ -372,7 +545,7 @@ int main(int argc,char **argv) {
     }
     e.manifest=&host_map;
     /* No seed (no data file at launch): yellow, no write at all. */
-    memset(&kui_wce_probe_seed,0,sizeof(kui_wce_probe_seed));color_count=0u;writes=0u;
+    memset(&kui_wce_probe_seed,0,sizeof(kui_wce_probe_seed));color_count=0u;PADS();writes=0u;
     if(!setjmp(rebooted)) {kui_wce_probe_terminal(&display,KUI_WCE_PROBE_MENU,1u,0u,0u);fail("no restart");}
     check(color_count==1u && colors[0]==PROBE_YELLOW && !writes,"yellow, nothing written");
     /* Session 3 claims slot 2: a COMPLETE and a CLAIMED slot are both skipped. */
@@ -384,7 +557,7 @@ int main(int argc,char **argv) {
     stage(&third,4u,"T12509N");
     /* Session 6: slot 5 ends in a reader fault (a refused request), named as
      * the probe's report_fault macro names it: by its message's length. */
-    RESET_COUNTERS();color_count=0u;writes=0u;
+    RESET_COUNTERS();color_count=0u;PADS();writes=0u;
     stage(&kui_wce_probe_seed,5u,"T40601N");
     session();
     if(!setjmp(rebooted)) {kui_wce_probe_terminal(&display,KUI_WCE_PROBE_FAULT,KUI_GD_REQUEST,
@@ -392,7 +565,7 @@ int main(int argc,char **argv) {
     check(color_count==2u && colors[1]==PROBE_GREEN,"a fault's dump completes");
     /* Session 7: slot 6; the card fails part-way through the pages: red,
      * and the slot keeps its report and the pages written so far. */
-    RESET_COUNTERS();color_count=0u;writes=0u;fail_after=6u;
+    RESET_COUNTERS();color_count=0u;PADS();writes=0u;fail_after=6u;
     stage(&kui_wce_probe_seed,6u,"T44102N");
     session();
     if(!setjmp(rebooted)) {kui_wce_probe_terminal(&display,KUI_WCE_PROBE_MENU,1u,0u,0u);fail("no restart");}
@@ -494,6 +667,9 @@ int main(int argc,char **argv) {
     FILE *summary=fopen(argv[6],"w");if(!summary) fail("json");
 #if KUI_WCE_PROBE == 1
     const struct kui_wce_probe_counters *counted=&probe;
+#elif KUI_WCE_PROBE == 3
+    kui_wce_probe_seed.reserved=POOL;probe_measure_on=WCE_PROBE_MEASURE;
+    const struct kui_wce_probe_counters *counted=&probe_measure_on->counters;
 #else
     const struct kui_wce_probe_counters *counted=&WCE_PROBE_TIMING->counters;
 #endif
