@@ -276,6 +276,11 @@ WINCE_CDDA_SCI3_FLAGS := -DKUI_SCI3=1
 else ifneq ($(KUI_CE_SCI3),0)
 $(error KUI_CE_SCI3 must be 0 or 1)
 endif
+# The faster block check (Makefile.dc) is not carried here yet: refused, not
+# passed over.
+ifneq ($(filter-out 0,$(KUI_CE_FAST_CHECK)),)
+$(error KUI_CE_FAST_CHECK is the generic Windows CE module's; the CD music build does not have it)
+endif
 # The music by runs (docs/wince-music-runs.md): while the game is not reading,
 # one reception brings a whole job's blocks into the pool's work bank, and the
 # worker checks and copies them with interrupts enabled. Reader and controller;
