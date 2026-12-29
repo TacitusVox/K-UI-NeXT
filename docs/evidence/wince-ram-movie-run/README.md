@@ -3,7 +3,8 @@
 
 **Status: host-checked, not console-run.** Spec: [RAM movie test](../../wince-ram-movie-test.md). Switch: `KUI_CE_FILM`, default 0.
 
-@ZIP@
+`KUI-WinCE-RAM-Movie-Test-29DEC2026-1515-CST-25716576308a.zip`, 150,974 bytes, SHA-256
+`8d3c7a0e0d9e86f65c5e5e9e81e9171d66fcec74f2cd2640cf0188b43263f619`.
 
 - `1-COPY/`: the measuring `ce-boot.kui` `25716576308a` with the movies from RAM (94,344 bytes, SHA-256 `4ff72e51d710f47a...`) and a blank `WCEDATA.BIN` of 3 slots.
 - `2-BACK/`: the normal `ce-boot.kui` `3745ff510b53`.
