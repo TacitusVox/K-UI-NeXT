@@ -3,7 +3,8 @@
 
 **Status: host-checked, not console-run.** Spec: [section 3](../../wince-card-stream-spec.md#3-step-1-the-faster-check). Switch: `KUI_CE_FAST_CHECK`, default 0.
 
-`@ZIP@`
+`KUI-WinCE-Faster-Check-Test-29DEC2026-1052-CST-b05740c75bb8.zip`, 232,591 bytes, SHA-256
+`f9a5b88af9b3fccb830db349a6a60929ce131fd489b33674eb23e02c7210009d`.
 
 - `1-COPY/`: the measuring `ce-boot.kui` `b05740c75bb8` with the switch on (93,832 bytes, SHA-256 `0deac67595a8cc2c...`) and a blank `WCEDATA.BIN` of 8 slots.
 - `2-BACK/`: the normal `ce-boot.kui` `3745ff510b53`.

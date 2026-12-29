@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-WinCE-Faster-Check-Test-29DEC2026-1052-CST-b05740c75bb8.zip",
+  "prepared": "2026-12-29 10:52 CST (America/Chicago)",
+  "round": "Windows CE card reading, step 1: the faster block check (docs/wince-card-stream-spec.md)",
+  "packaged_at": "9e16f1cbee66a5637158f36632dccc0b02b8dccf",
+  "gui": {
+    "build": "fd3df5a0f801",
+    "replaced": false,
+    "status": "needed on the card; in the ZIP of 28 December 2026 20:29"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 93832,
+      "sha256": "0deac67595a8cc2c589c7ff8fbfda2863631260b3d755c9fe023dfebfd2245dc",
+      "build": "b05740c75bb8",
+      "crc32": "C5030975",
+      "role": "test build: Windows CE games with CD music Off"
+    }
+  ],
+  "new_on_the_card": [
+    {
+      "path": "1-COPY/KUI/WCEDATA/WCEDATA.BIN",
+      "card_path": "KUI/WCEDATA/WCEDATA.BIN",
+      "bytes": 135331840,
+      "sha256": "ede2e867fd4377e35f581d9e094bb1f87aad2c65281b3240746cab2f6329a6fa",
+      "slots": 8
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 84336,
+      "sha256": "4ba598651008b9bb808e5d4e5e85da204cf18a3c60579ec38252a9bd34f66f4b",
+      "build": "3745ff510b53",
+      "crc32": "098B7D99"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI, every CD music and regular-game reader, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
