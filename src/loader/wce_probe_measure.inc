@@ -40,7 +40,7 @@ static inline uint32_t probe_spc(void) {uint32_t v;__asm__ __volatile__("stc spc
 #define PROBE_WTCNT 0xffc00008u
 #define PROBE_WTCSR 0xffc0000cu
 #define PROBE_IPRB 0xffd00008u
-#define PROBE_WTCSR_ON 0x87u          /* TME, interval mode, Pphi's 1/4096: 5.2 ms */
+#define PROBE_WTCSR_ON 0x87u          /* TME, interval mode, the slowest clock: 5.2 ms */
 #define PROBE_ITI_EVENT 0x560u
 #define PROBE_ITI_ENTRY 0xacu         /* the event's word in CE's table: INTEVT / 8 */
 #define PROBE_BOOT_AREA(address) (((address)&0x1fffffffu)-0x0c00e000u<0x2000u)
@@ -80,15 +80,18 @@ static void probe_arm(struct kui_wce_measure *t) {
 /* The pool, once CE runs, for a session the stage prepared: bootstrap 2 is
  * over (its VBR and boot stack are not in use, CE's MMU is on), so the relay
  * has checked that the pool was still zero. */
+static bool probe_seed_ok(const struct kui_wce_probe_seed *s);
 static struct kui_wce_measure *probe_measure(void) {
     if(probe_measure_on) return probe_measure_on;
     if(kui_wce_probe_seed.magic!=KUI_WCE_PROBE_SEED_MAGIC || !kui_wce_probe_seed.reserved ||
        !(WCE_PROBE_REG(0xff000010u)&1u) || PROBE_BOOT_AREA(WCE_PROBE_VBR()) ||
-       PROBE_BOOT_AREA(kui_retail_hook_caller[1])) return NULL;
+       PROBE_BOOT_AREA(kui_retail_hook_caller[1]) || !probe_seed_ok(&kui_wce_probe_seed)) return NULL;
     struct kui_wce_measure *t=WCE_PROBE_MEASURE;
     t->magic=KUI_WCE_MEASURE_MAGIC;t->version=1u;t->bytes=sizeof(*t);
     t->tstr=WCE_PROBE_REG8(PROBE_TSTR);t->tcr2=WCE_PROBE_REG16(0xffd80028u);
     t->first_ms=probe_ms();t->first=kui_wce_probe_clock();
+    t->shown=WCE_PROBE_REG(0xa05f8050u);
+    probe_losses=R.shared.stream.stats.overruns; /* those of CE's own start are not this record's */
     probe_measure_on=t;
     return t;
 }
@@ -152,10 +155,13 @@ void kui_wce_probe_time_call(uint32_t started) {
 bool kui_wce_probe_irq_begin(void) {
     uint32_t pc=WCE_PROBE_SPC();
     if(WCE_PROBE_REG(0xff000028u)!=PROBE_ITI_EVENT) {
-        /* Channel 1's bytes left, channel 2 enabled and ended, the clock. */
+        /* As they stand before the reader acts on it: channel 1's bytes left,
+         * channel 2 enabled and ended, the clock, and the graphics DMA's end
+         * pending (ISTNRM bit 19; CE may have answered it already). */
         uint32_t two=WCE_PROBE_REG(0xffa0002cu);
         probe_pc=pc;
-        probe_dma=(WCE_PROBE_REG(0xffa00018u)&0xfffu)|(two&3u)<<12|(WCE_PROBE_REG8(0xffe00004u)?1u<<14:0u);
+        probe_dma=(WCE_PROBE_REG(0xffa00018u)&0xfffu)|(two&3u)<<12|(WCE_PROBE_REG8(0xffe00004u)?1u<<14:0u)|
+            (WCE_PROBE_REG(0xa05f6900u)>>19&1u)<<15;
         return false;
     }
     (void)WCE_PROBE_REG8(PROBE_WTCSR); /* read, then written with its flag clear */
@@ -177,9 +183,7 @@ void kui_wce_probe_time_irq(uint32_t started) {
     if(!t) return;
     uint32_t now=kui_wce_probe_clock();
     probe_add(&t->irq_ticks,&t->irq_wraps,now-started);
-    /* The graphics DMA's end pending (ISTNRM bit 19), read only for a loss. */
-    if(R.shared.stream.stats.overruns!=probe_losses)
-        probe_lost(t,started,probe_pc,probe_dma|(WCE_PROBE_REG(0xa05f6900u)>>19&1u)<<15);
+    probe_lost(t,started,probe_pc,probe_dma);
     probe_time_check(t);
 }
 /* The end of the session, before anything else changes. */
