@@ -5,7 +5,8 @@
 [24 December](../../wince-cdda-all-games-test.md), whose K-UI `bfebfd03014a` is older than RC2, so its ZIP must not
 be copied over RC2. No console result for it is recorded.
 
-@PACKAGE@
+`KUI-WinCE-CD-Music-RC2-28DEC2026-1903-CST-fd3df5a0f801.zip`, 17,985,576 bytes, SHA-256
+`017cfe2b35ab94e3abff077718dffad133239889522fd7170c77f1b1d3661d52`.
 
 ## What it is
 
