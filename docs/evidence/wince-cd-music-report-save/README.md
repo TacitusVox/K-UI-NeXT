@@ -69,8 +69,8 @@ K-UI `fd3df5a0f801` (diagnostics log), modules `227448f3f7fa`. [The four saved r
 - **Worms World Party** (control): PAL and US played as normal [owner]. No report of either: the file was full.
 - **KISS Psycho Circus: not a result for its reader.** The disc was the European T40506D, whose kernel
   `f75dcac5de8c` (1,202,176 bytes) has no reader; K-UI refused it by name. The US disc T41901N has not been run.
-- **Nightmare Creatures II** did not start. K-UI wrote no launch record, so it stopped before the reader. The disc's region
-  and K-UI's message are not known; PAL (`1955aeed9d30`) has no reader, US has.
+- **Nightmare Creatures II: not a result for its reader.** The disc was the PAL one [owner], whose kernel `1955aeed9d30`
+  has no reader; K-UI wrote no launch record. The US disc T9504M has not been run, so the 96-slot map in K-UI is untested.
 - **K-UI:** "Game launch settings collection full": the store holds 128 games. A new game's choices, CD music among them,
   are not kept until it has room.
 - **Not told:** how the four games sounded and played.
