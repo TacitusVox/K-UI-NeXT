@@ -160,7 +160,7 @@ If they are short of processor time, A helps them; the measuring run includes on
 
 ## 5. The measuring run
 
-`ce-boot.kui` with today's reading unchanged, plus counters. Built on 29 December ([record](wince-measuring-run.md)).
+`ce-boot.kui` with today's reading unchanged, plus counters. Built and run on 29 December ([record](wince-measuring-run.md), [results](evidence/wince-measuring-run/console-results.md): the first row of the table below).
 The watchdog interrupts the game about 190 times a second, and the reader notes:
 
 - where the program was: idle, in the game, in Windows CE or in the reader;

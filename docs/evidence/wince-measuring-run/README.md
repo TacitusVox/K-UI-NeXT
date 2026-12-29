@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE measuring run: delivery (29 December 2026)
 
-**Status: host-checked, not console-run.** What it records and how: [docs/wince-measuring-run.md](../../wince-measuring-run.md).
+**Status: console-run on 29 December: [results](console-results.md).** What it records and how: [docs/wince-measuring-run.md](../../wince-measuring-run.md).
 
 `KUI-WinCE-Measuring-Run-29DEC2026-0042-CST-053d44333548.zip`, 232,859 bytes, SHA-256
 `2b65728dab38a0ff8ce0477fc628e420fe3d47882d2688848e0fb2f97c31284d`.

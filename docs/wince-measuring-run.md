@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE measuring run (29 December 2026)
 
-**Status: host-checked, not console-run. A test build, never a candidate for acceptance.** Step D9 of the
+**Status: console-run on 29 December ([results](evidence/wince-measuring-run/console-results.md)). A test build, never a candidate for acceptance.** Step D9 of the
 [roadmap](wince-roadmap.md); why it exists: [the performance study, section 5](wince-performance-study.md#5-the-measuring-run).
 Built on [the data probe](wince-data-probe.md), whose claimed slots, card safety and save it keeps.
 
