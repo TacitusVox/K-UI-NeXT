@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Runs for the games' own reads on Windows CE: the spec stage's finding (29 December 2026)
 
-**Status: no runs built. The shorter window below is [built, 28 December 2026](evidence/wince-slow-window-2/README.md), and not run on a console.
+**Status: no runs built. The shorter window below is [built and tried, and no improvement was seen](evidence/wince-slow-window-2/README.md#console-results).
 The spec stage says: shorten the half-clock window first; runs add little after that.** The owner
 asked for step 4 of [the reader plan](wince-reader-review.md#6-recommended-design-design), runs for the games' own reads.
 
