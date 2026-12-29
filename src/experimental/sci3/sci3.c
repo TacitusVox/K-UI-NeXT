@@ -74,6 +74,14 @@ __asm__(".global __kui_sci3_resident\n"
 #define KUI_VMU_NATIVE_PERSISTENT_PROBE 0
 #endif
 #define LOAN KUI_VMU_NATIVE_PERSISTENT_PROBE
+/* The byte table behind the port: a lending reader's save worker drives the
+ * card through it, and so does the Windows CE data probe's end-of-game save
+ * (KUI_WCE_PROBE), which lends nothing. */
+#if LOAN || (defined(KUI_WCE_PROBE) && KUI_WCE_PROBE)
+#define BYTE_TABLE 1
+#else
+#define BYTE_TABLE 0
+#endif
 #if defined(KUI_RETAIL_ASYNC) || defined(SCI3_HOST_STREAM)
 #define STREAM 1
 #else
@@ -835,7 +843,7 @@ static bool block512(uint8_t *out, uint32_t *crc_out, bool programmed) {
 
 /* ----------------------------------------------------------- loan face ---- */
 
-#if LOAN
+#if BYTE_TABLE
 /* A reader that carries the virtual VMU lends its port to the save worker,
  * which drives the card itself through this table (vmu_backing.c, its own
  * copy of sd_reader.c). begin and end stay empty: the lease forbids them. */
