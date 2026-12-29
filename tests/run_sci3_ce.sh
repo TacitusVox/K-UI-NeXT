@@ -20,6 +20,8 @@
 #    (tests/test_ce_loader_drivers.c).
 # 3. The music by runs (docs/wince-music-runs.md): the music transport and
 #    SCI3 on that model (tests/test_wince_music_runs.c).
+# SCI3_CE_WINDOW and SCI3_CE_ADAPT: another slow window (KUI_CE_SLOW_WINDOW,
+# KUI_CE_SLOW_ADAPT) than the default 16 and 2.
 # Exits non-zero on any difference, failed check or model stop.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -38,7 +40,7 @@ INC="-Iinclude -Isrc/loader"
 # The reader fixes of the CD music modules (Makefile.armada-stream's defaults).
 READER="-DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 \
  -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 \
- -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_RETAIL_FAST_IO=1 -DKUI_RETAIL_LOW_RESIDENT=0"
+ -DKUI_SCI_STREAM_SLOW_BLOCKS=${SCI3_CE_WINDOW:-16}u -DKUI_SCI_STREAM_SLOW_ADAPT=${SCI3_CE_ADAPT:-2} -DKUI_RETAIL_FAST_IO=1 -DKUI_RETAIL_LOW_RESIDENT=0"
 # The suites' own flags: CE_CDDA_READER_FLAGS of the Makefile.
 SUITE="$READER -DKUI_SCI3=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_ARMADA_CE_STREAM_TRANSPORT_TEST=1 \
  -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 \

@@ -132,6 +132,9 @@ static bool one(unsigned seed, unsigned round) {
     const bool stream = kind == STREAM_RAM || kind == STREAM_VRAM;
     int32_t token = request(stream ? KUI_RETAIL_GD_DMAREAD_STREAM : kind == READ_PIO ? KUI_GD_PIOREAD : KUI_GD_DMAREAD,
         lba, count, stream ? 0 : destination);
+    /* A stream's pieces and a cancel draw from here on; how many before the
+     * cancel is the driver's pace, so the next request starts from this state. */
+    const uint32_t next = state;
     uint32_t given = 0, piece = 0;
     int32_t result = KUI_GD_PROCESSING;
     bool cancelled = false;
@@ -189,6 +192,7 @@ static bool one(unsigned seed, unsigned round) {
         result == KUI_GD_COMPLETED ? sum(out, total) : 0u);
     m.chcr = 0; m.overrun_after = m.overrun_again = m.overrun_every = 0; m.in_flight = m.overrun_fast_only = false;
     card.corrupt_count = card.bad_token_count = 0; card.nac = 1; card.nac_first = 30;
+    state = next;
     return now != CARD_GONE && now != PORT_FAULT;
 }
 int main(int argc, char **argv) {
