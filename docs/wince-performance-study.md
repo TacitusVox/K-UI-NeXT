@@ -207,3 +207,7 @@ Questions to settle, before anything is built:
 
 **Main direction, the owner, 29 December: "we should look at WinCE itself for improvements".** First step, from the saved sessions alone: which kernel and system library routines take the time, in gameplay as well as movies, and in how many of
 the surveyed games the same code is present. The game's own code took 72 to 75% in Maximum Pool's opening, so Windows CE's part is the most that can be won there.
+
+**Also the games' own code, the owner, 29 December: "it seems like it's being wasteful"; breaking things in new ways in a test is no great worry to them.** To settle: how much of it is work, and how much is waiting in a loop or drawing the same
+picture again (Maximum Pool's opening changes the picture 60 times a second whatever it has decoded); and which routines several games carry in the same form (movie decoder, memory copies, arithmetic from the same compiler and libraries).
+Processor time has been sampled in three games only, two of them mostly in movies.
