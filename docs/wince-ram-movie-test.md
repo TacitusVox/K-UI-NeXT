@@ -1,6 +1,8 @@
 # RAM movie test: Maximum Pool's opening without our reader
 
-29 December 2026. The owner: "we have alllll that extra ram. Can't we use it?", then "Build RAM movie test". **Status: built and host-checked, not console-run.**
+29 December 2026. The owner: "we have alllll that extra ram. Can't we use it?", then "Build RAM movie test". **Status: dropped, 29 December.** On the console the game crashed at the SegaNet screen, before the first movie. The cause is
+not known and was not studied. The owner: "This idea seems to be poorly conceived and would not apply across the entire library of WinCE games. I do not want a per-game fix". The code is out of the source again; it is in history at `25716576308a`.
+**Whether our reading spoils these movies stays open. New Windows CE work must serve the whole library, with no table of titles.**
 
 ## The question
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Maximum Pool's opening movies from RAM (29 December 2026)
 
-**Status: host-checked, not console-run.** Spec: [RAM movie test](../../wince-ram-movie-test.md). Switch: `KUI_CE_FILM`, default 0.
+**Status: console-run on 29 December: Maximum Pool crashed at the SegaNet screen, before the first movie. Dropped, and the code removed. The host checks below did not show this fault.** Spec: [RAM movie test](../../wince-ram-movie-test.md). Switch: `KUI_CE_FILM`, default 0.
 
 `KUI-WinCE-RAM-Movie-Test-29DEC2026-1515-CST-25716576308a.zip`, 150,974 bytes, SHA-256
 `8d3c7a0e0d9e86f65c5e5e9e81e9171d66fcec74f2cd2640cf0188b43263f619`.
