@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE CD music on K-UI 3.0 RC2 (28 December 2026)
 
-**Status: delivered for the console, not run.** Host checks only. The round is the one of
+**Status: replaced on 29 December by [readers that save their report](../wince-cd-music-report-save/README.md); not run.** Host checks only. The round is the one of
 [24 December](../../wince-cdda-all-games-test.md), whose K-UI `bfebfd03014a` is older than RC2, so its ZIP must not
 be copied over RC2. No console result for it is recorded.
 

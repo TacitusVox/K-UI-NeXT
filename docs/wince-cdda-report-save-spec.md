@@ -39,7 +39,8 @@ The upper block's reservation is already taken from the game, so **no game gets 
    `armada_ce_maple_traffic.c` does: only if the live vector still holds it.
 4. **The save**, on the terminal path only, interrupts masked: check the seed, reset the serial port
    by its module standby, stop the card's stream, check that both sectors still read back blank, write them, read them
-   back. After a failure once more, from the card's own reset. It is tried once; the page then redraws without the card.
+   back. After a failure once more, from the card's own reset and, if the port
+   itself had stopped, with the port taken anew. It is tried once; the page then redraws without the card.
 5. **The text**, at most 1,024 bytes: the page's rows (binding, fault, stream, buffer or driver, cursor, trace, last
    underrun) and the reader's own counters. `tools/toy_cdda_report.py` gets the names of the new rows.
 
@@ -48,13 +49,16 @@ The save hangs on the page's last call (`kui_armada_ce_stream_underrun_snapshot`
 
 ## Not covered
 
+- **The hold** needs the music worker. It runs from the game's first CD music command, and no longer once the music has
+  stopped on a fault. A+B+X+Y+Start saves in both cases.
+- **The reader's own fault page** (IMAGE READ FAILED, REQ REFUSED and the like) saves nothing, as before. It needs a photo.
 - **CD music Off (`ce-boot.kui`).** It has no upper block and 1,248 free bytes. Its page stays a photograph.
 - **Star Trek: Armada with the virtual VMU** (`ce-armada-all-on.kui`): unchanged.
 
 ## What is not known
 
-- Whether the worker runs often enough to see the hold in a game that has not asked for music. If not, the hold does
-  nothing there and A+B+X+Y+Start still saves.
+- Whether a game that stops asking its controller leaves an answer with all six held. The hold cannot tell an old answer
+  from a new one, so after three seconds the game would end. It takes that exact press in the last answer.
 - Whether each game keeps its condition request in the list between polls. The probe saw lists only during disc calls.
 
 ## Checks
