@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Lighter card reading for the Windows CE reader: spec
 
-29 December 2026. **Step 1 is built and host-checked ([record](evidence/wince-fast-check-run/README.md)). Step 2 is paper only.** It covers design A of [the study](wince-performance-study.md) and starts from the
+29 December 2026. **Step 1 is built and host-checked ([record](evidence/wince-fast-check-run/README.md)). It passed on the console, 77 to 48 us a block, and the owner saw no difference ([results](evidence/wince-fast-check-run/README.md#console-results)). Step 2 is paper only and on hold: first the original discs must be compared.** It covers design A of [the study](wince-performance-study.md) and starts from the
 [console results](evidence/wince-measuring-run/console-results.md). Module: the generic `ce-boot.kui`, CD music Off, on SCI3.
 
 Tags: [console] measured on the owner's console; [code] read in the source; [count] counted on linked code; [modelled] by the cycle model in

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE card reading, step 1: the faster block check (29 December 2026)
 
-**Status: host-checked, not console-run.** Spec: [section 3](../../wince-card-stream-spec.md#3-step-1-the-faster-check). Switch: `KUI_CE_FAST_CHECK`, default 0.
+**Status: console-run on 29 December. The check passed its limit; the owner saw no difference ([results](#console-results)).** Spec: [section 3](../../wince-card-stream-spec.md#3-step-1-the-faster-check). Switch: `KUI_CE_FAST_CHECK`, default 0.
 
 `KUI-WinCE-Faster-Check-Test-29DEC2026-1052-CST-b05740c75bb8.zip`, 232,591 bytes, SHA-256
 `f9a5b88af9b3fccb830db349a6a60929ce131fd489b33674eb23e02c7210009d`.
@@ -49,3 +49,37 @@ The CRC16 is the same, and every block is still checked. The CD music build refu
 One launch each of Maximum Pool, Sno-Cross and Bust-A-Move 4, the control: it was smooth and lost no byte. The file of 29 December is the baseline. [README of the ZIP](package-README.txt).
 
 `tools/wce_measure.py` now gives the cost of a block in reads that lost nothing (`clean_block`). Baseline, in interrupts: **76.6, 77.2, 77.0 and 77.7 us** in the four sessions. **To pass: at most 55.**
+
+## Console results
+
+29 December. Three complete sessions, no warnings. A fourth, the first launch of Maximum Pool, was begun and not ended with the buttons, so it holds nothing. **The owner: "I really didn't notice much of a difference at all".**
+
+**The change does what it should** [console]:
+
+| Processor time a block, reads without a loss | 29 December, before | Now |
+|---|---|---|
+| Maximum Pool | 76.6 and 77.2 us | **47.6** |
+| Sno-Cross | 77.0 | **48.6** |
+| Bust-A-Move 4, the control | 77.7 | **48.3**, still 0 bytes lost |
+
+The limit was 55; the model said about 46.
+
+**It did not change what the games show** [console]. The same stretch of each movie, by its sectors:
+
+| | Before | Now |
+|---|---|---|
+| Sno-Cross, 5,320 sectors | 45.542 s, 1,016 pictures; reader 5.7% | 45.548 s, 1,011 pictures; reader 4.1% |
+| Maximum Pool, four movies | no idle time; reader 16.2 to 18.0% | no idle time; reader 12.9 to 14.6% |
+| their lengths | 7.14, 6.74 and 6.79, 4.58, 4.56 s | 7.07, 6.59, 4.43, 4.58 s |
+
+- **Sno-Cross's movie is not held back by the reader.** The freed time brought no picture. Its decoder takes about 84% and does not wait in a loop: its time is spread over many places, the same during reads and between
+  them. All of the reader's 4% would be worth one picture a second at most.
+- **Maximum Pool's** freed time went into the game's own work. It changes the picture 60 times a second whatever it has decoded, so the record cannot show dropped movie frames.
+- The processor's cache was on, as these games set it, in all three (`CCR` 0x105).
+
+**What follows**
+
+- **Keep the faster check:** it costs nothing the owner saw and saves a third of the reader's time in every game. The everyday module is built, not delivered.
+- **Do not build the card stream for these movies.** It would free about as much again, and the first part showed nothing. It stays a means against lost time in loading.
+- **The open question comes first: what does the original disc look like?** That the disc drive would do better was an inference and has not been seen. If the original clips and stutters too, these movies are done.
+  If it is smooth, the cause is not the time measured here, and a new study has a clear target.
