@@ -1139,7 +1139,7 @@ build/retail/layout-config: force-retail-layout
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 build/retail-ce/layout-config: force-retail-layout
 	@mkdir -p $(@D)
-	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)' > $@.new
+	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2 3,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 # SCI's DMA reader shares the original protected low-memory reservation.
 # Cross-unit optimization and SH call relaxation recover code space without
@@ -1194,12 +1194,14 @@ KUI_CE_READER_FIXES ?= 1
 # The WinCE data probe (docs/wince-data-probe.md): a test build of this module
 # that saves each game's counters and RAM to KUI/WCEDATA/WCEDATA.BIN. 1 adds
 # Maple sampling (the data session); 2 times the reads instead (the timing
-# session). 0, the default, builds the accepted generic module unchanged.
+# session); 3 measures what the game waits for (the measuring session, which
+# fills the pool of KUI_CE_POOL_KIB=256). 0, the default, builds the accepted
+# generic module unchanged.
 KUI_WCE_PROBE ?= 0
-ifneq ($(filter $(KUI_WCE_PROBE),0 1 2),$(KUI_WCE_PROBE))
-$(error KUI_WCE_PROBE must be 0, 1 or 2)
+ifneq ($(filter $(KUI_WCE_PROBE),0 1 2 3),$(KUI_WCE_PROBE))
+$(error KUI_WCE_PROBE must be 0, 1, 2 or 3)
 endif
-RETAIL_CE_PROBE_DEFS := $(if $(filter 1 2,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
+RETAIL_CE_PROBE_DEFS := $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
 # DMA stream transfers into PVR video memory (docs/wince-vram-stream.md):
 # KISS Psycho Circus and Virtua Cop 2 send them, and the reader refused them
 # and stopped the game. The generic module's two CE residents only; the CD
@@ -1262,6 +1264,11 @@ KUI_CE_POOL_KIB ?= 0
 ifneq ($(KUI_CE_POOL_KIB),0)
 ifneq ($(shell [ "$(KUI_CE_POOL_KIB)" -ge 64 ] 2>/dev/null && [ "$(KUI_CE_POOL_KIB)" -le 512 ] 2>/dev/null && [ $$(( $(KUI_CE_POOL_KIB) % 64 )) -eq 0 ] && echo ok),ok)
 $(error KUI_CE_POOL_KIB must be 0 or a multiple of 64 from 64 to 512)
+endif
+endif
+ifeq ($(KUI_WCE_PROBE),3)
+ifneq ($(KUI_CE_POOL_KIB),256)
+$(error KUI_WCE_PROBE=3 fills a pool of KUI_CE_POOL_KIB=256)
 endif
 endif
 RETAIL_CE_POOL_DEFS := $(if $(filter-out 0,$(KUI_CE_POOL_KIB)),-DKUI_RETAIL_CE_POOL_KIB=$(KUI_CE_POOL_KIB))
@@ -1487,7 +1494,7 @@ build/retail-ce/scia/%_asm.o: %.S
 	@mkdir -p $(@D)
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_SCI_FLAGS) $(RETAIL_CE_SCIA_DEFS) -MMD -MP -c $< -o $@
 build/retail-ce/scia/src/loader/retail_display.o: force-build-id
-RETAIL_CE_SCIA_LD := src/loader/retail_resident_ce_async$(if $(filter 1 2,$(KUI_WCE_PROBE)),_probe)$(if $(filter 1,$(KUI_CE_READAHEAD)),_readahead).ld
+RETAIL_CE_SCIA_LD := src/loader/retail_resident_ce_async$(if $(filter 1 2 3,$(KUI_WCE_PROBE)),_probe)$(if $(filter 1,$(KUI_CE_READAHEAD)),_readahead).ld
 build/retail-ce/resident-scia.elf: $(RETAIL_CE_SCIA) $(RETAIL_CE_SCIA_LD)
 	@mkdir -p build/retail-ce/scia/lto
 	rm -f build/retail-ce/resident-scia.elf.ltrans* build/retail-ce/scia/lto/*

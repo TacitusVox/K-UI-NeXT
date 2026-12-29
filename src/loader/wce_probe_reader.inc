@@ -19,6 +19,8 @@
  * TMU0's count, reload, prescaler and underflow flag, MMUCR, VBR, the
  * caller's stack pointer and the reader's own counters.
  *
+ * The measuring session (KUI_WCE_PROBE=3) is in wce_probe_measure.inc.
+ *
  * At the end (the game's BIOS menu call on A+B+X+Y+Start, or a reader fault
  * that stops it): with interrupts masked and the game no longer running, the
  * card stream is stopped and the terminal report and every non-zero 4 KiB
@@ -241,9 +243,17 @@ void kui_wce_probe_time_irq(uint32_t started) {
 }
 #endif
 
+#if KUI_WCE_PROBE == 3
+#include "wce_probe_measure.inc"
+#endif
+
 void kui_wce_probe_record(uint32_t function,uint32_t command,int32_t result) {
 #if KUI_WCE_PROBE == 1
     struct kui_wce_probe_counters *p=&probe;
+#elif KUI_WCE_PROBE == 3
+    struct kui_wce_measure *measure=probe_measure();
+    if(!measure) return;
+    struct kui_wce_probe_counters *p=&measure->counters;
 #else
     /* The timing session's counters live in its ring area. */
     struct kui_wce_probe_timing *timing=probe_timing();
@@ -272,7 +282,7 @@ void kui_wce_probe_record(uint32_t function,uint32_t command,int32_t result) {
             p->read_sectors=total<p->read_sectors?UINT32_MAX:total;
             if(sectors>p->largest_read) p->largest_read=sectors;
             if(!p->rtc_first_read) p->rtc_first_read=probe_rtc();
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
             probe_time_begin(command);
 #endif
         }
@@ -360,6 +370,9 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     __asm__ __volatile__("stc vbr,%0":"=r"(values[1]));
 #endif
     for(unsigned i=0;i<KUI_WCE_PROBE_REGISTERS_READ-2u;i++) values[i+2u]=WCE_PROBE_REG(registers[i]);
+#if KUI_WCE_PROBE == 3
+    probe_measure_end();
+#endif
 #if KUI_WCE_PROBE == 2
     /* The ring's end, before the cache write-back below saves it. */
     if(probe_timing_on) WCE_PROBE_TIMING->end_ms=probe_ms();
@@ -388,6 +401,8 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     t->seed=*s;
 #if KUI_WCE_PROBE == 1
     t->counters=probe;
+#elif KUI_WCE_PROBE == 3
+    if(probe_measure_on) t->counters=probe_measure_on->counters;
 #else
     if(probe_timing_on) t->counters=WCE_PROBE_TIMING->counters;
 #endif
@@ -400,6 +415,11 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     WCE_PROBE_CACHE_PURGE(values[2]);
     uint32_t pages=0u;
     for(uint32_t page=0;page<KUI_WCE_PROBE_PAGES;page++) {
+#if KUI_WCE_PROBE == 3
+        if(page>=KUI_WCE_MEASURE_LOW_PAGES && (!probe_measure_on ||
+           page-(s->reserved-KUI_WCE_PROBE_RAM_BEGIN)/KUI_WCE_PROBE_PAGE_BYTES>=
+               KUI_WCE_MEASURE_BYTES/KUI_WCE_PROBE_PAGE_BYTES)) continue;
+#endif
         const uint32_t *w=(const uint32_t *)WCE_PROBE_RAM(KUI_WCE_PROBE_RAM_BEGIN+page*KUI_WCE_PROBE_PAGE_BYTES);
         for(unsigned i=0;i<KUI_WCE_PROBE_PAGE_BYTES/4u;i++)
             if(w[i]) {map[page/8u]|=(uint8_t)(1u<<(page%8u));++pages;break;}

@@ -840,7 +840,11 @@ C_SYMBOL(kui_retail_ce_isr):
     mov.w @r1,r0 /* the level is down before CE resumes */
     rts
     mov #0,r0
+#if KUI_WCE_PROBE == 3
+.Lce_isr_keep: .word 0x0f0f /* and without the watchdog's (15..12) */
+#else
 .Lce_isr_keep: .word 0xff0f /* IPRB without the SCI's field (bits 7..4) */
+#endif
     .align 2
 .Lce_isr_active: .long C_SYMBOL(kui_retail_hook_active)
 .Lce_isr_sp: .long C_SYMBOL(kui_retail_ce_isr_sp)

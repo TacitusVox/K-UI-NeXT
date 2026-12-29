@@ -1839,6 +1839,8 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
     uint32_t started=*(volatile const uint32_t *)(uintptr_t)TCNT0;
 #if KUI_WCE_PROBE == 2
     uint32_t probe_started=kui_wce_probe_tmu(started);
+#elif KUI_WCE_PROBE == 3
+    uint32_t probe_started=kui_wce_probe_clock();
 #endif
     if(ce_record(source,r4,r5,r6,r7)) return 0;
 #endif
@@ -1936,7 +1938,7 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
     armada_ce_audio_kick(r7);
 #endif
     meter_call(started);
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
     kui_wce_probe_time_call(probe_started);
 #endif
 #endif
@@ -1953,6 +1955,9 @@ uint32_t kui_retail_ce_irq(void) {
     uint32_t started=*(volatile const uint32_t *)(uintptr_t)TCNT0, sysintr=0;
 #if KUI_WCE_PROBE == 2
     uint32_t probe_started=kui_wce_probe_tmu(started);
+#elif KUI_WCE_PROBE == 3
+    uint32_t probe_started=kui_wce_probe_clock();
+    if(kui_wce_probe_irq_begin()) return 0;
 #endif
     if(!kui_retail_async_irq()) {
         uint32_t raised=service.interrupts;
@@ -1964,7 +1969,7 @@ uint32_t kui_retail_ce_irq(void) {
         }
     }
     meter_busy(started);
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
     kui_wce_probe_time_irq(probe_started);
 #endif
     return sysintr;

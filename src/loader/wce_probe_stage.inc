@@ -127,7 +127,7 @@ static void probe_stage_prepare(const uint8_t *ip) {
         memcpy(r->rom_header_bytes,h,sizeof(r->rom_header_bytes));
     }
     r->file_runs=probe_layout.run_count;r->slot=c->slot;r->slot_runs=c->run_count;r->sequence=c->used+1u;
-    r->flags=(manifest.reader!=KUI_RETAIL_READER_STANDARD?1u:0u)|(KUI_WCE_PROBE==2?2u:0u);
+    r->flags=(manifest.reader!=KUI_RETAIL_READER_STANDARD?1u:0u)|(KUI_WCE_PROBE==2?2u:0u)|(KUI_WCE_PROBE==3?8u:0u);
 #if KUI_RETAIL_CE_POOL_KIB
     /* The kernel as admitted, before the pool's word: its CRC and header
      * (found by structure, method 2, also where no ECEC pointer exists).
@@ -166,6 +166,16 @@ static void probe_stage_prepare(const uint8_t *ip) {
         from+=c->stage_runs[i].sectors*KUI_WCE_PROBE_SECTOR;
     }
     kui_wce_probe_seed_build(c,r->rtc,r->flags,&probe_seed);
+#if KUI_WCE_PROBE == 3
+#if KUI_RETAIL_CE_POOL_KIB*1024 != 0x40000
+#error "The measuring session fills a 256 KiB pool (KUI_CE_POOL_KIB=256)"
+#endif
+    /* Where the measuring record goes; 0 on a kernel that gave no pool. */
+    if(ce_pool_reserved) {
+        probe_seed.reserved=ce_pool.pool_begin;
+        probe_seed.crc32=kui_wce_probe_crc32(0u,&probe_seed,offsetof(struct kui_wce_probe_seed,crc32));
+    } else retail_display_line("WCE MEASURING OFF NO POOL");
+#endif
 #if KUI_WCE_PROBE_ZERO
     /* Word stores: the freestanding memset stores bytes (up to 14 MiB here).
      * Every bound is 4 KiB aligned. */
