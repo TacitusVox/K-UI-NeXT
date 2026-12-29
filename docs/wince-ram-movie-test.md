@@ -31,7 +31,7 @@ The ends are exact: each movie's last read on the console stops there.
 2. **Loading.** The game's first read of a movie waits. The reader reads the whole movie as a request of its own: the same blocks, checks, retries and interrupts. The driver gives a request 15 seconds; the longest load takes 3.6.
 3. **Playing.** Every read inside that movie is copied from RAM in the game's own calls, at most 16 KiB with interrupts masked, and the driver is woken for the next part, as for a reader without an interrupt. The card rests.
 4. **Everything else** (other files, reads across a movie's end, raw sectors, other discs) goes the normal way.
-5. The next movie takes the place of the last. An error on the card fails the request as it does today, and the movie is loaded afresh.
+5. The next movie takes the place of the last. A read error on the card that no retry cures ends the launch as it does today, with the reader's stop page.
 
 It is not November's read-ahead: nothing is read that the game has not asked a part of, and nothing is read while the game plays.
 
