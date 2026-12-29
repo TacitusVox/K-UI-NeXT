@@ -4,7 +4,9 @@
 Status: **built and reviewed on 25 December 2026, not delivered, no console
 run.** Checks 1 to 7, the later merge of the Windows CE line and the review
 (check 8, no defect found) are in
-[section 17](#17-build-record-25-december-2026). The delivery (section 9) is
+[section 17](#17-build-record-25-december-2026). **Main was merged on
+28 December ([17.6](#176-the-merge-of-main-28-december-2026)), so the K-UI
+built on 25 December is not the one to deliver.** The delivery (section 9) is
 open, and the test on the owner's transfer file (6.4) must run before it.
 Sections 1 to 16 are the spec as written on 11 December 2026, when nothing
 was built and one existing check was run for the baseline:
@@ -996,3 +998,26 @@ checks. They are not tests in this repository:
 The reviewer could not check: anything on hardware, the launchers'
 routines, and the owner's `GINXFER.BIN`. Neither the launchers nor that
 file were available.
+
+### 17.6 The merge of Main, 28 December 2026
+
+`e5847c51` merges Main `cc6e7405` (K-UI 3.0 RC2 is public; 436 commits). The
+one conflict was the reader-inputs record, recomputed as `b61109f5...`
+because the sound-memory switch of this line is not on Main.
+
+- `python3 tools/check_gui_lines.py`: passes at `e5847c51`.
+- `make test-pack-hook`: passes.
+- **Readers.** Main's version text went from `3.0.0-rc.1` to `3.0.0-rc.2`
+  after its last reader check (`f3d405bb`), and every reader shows it on its
+  launch line. So every reader rebuilt from Main today differs from its kept
+  file in that one character and the checksums over it. With the text set
+  back in a scratch copy, the merge gives the kept bytes for all of these:
+  the 24 Windows CE recipes, the 15 CD music readers without runs, the 12
+  with runs, 29 readers of single games, the two stand-alone readers and
+  this line's reader (`72c1e170...`), 83 in all. Not rebuilt: the Standard reader
+  `9209cc9e1e42`, as before.
+- **Not run:** `make test` at the merge, and any K-UI build.
+
+**What this changes for the delivery (section 9).** The K-UI must be built
+again from the merge. `51230789b2be` lacks RC2's readers and menu work. The
+K-UI to go back to is now RC2, `a41ab75b56b9`, which the owner has.
