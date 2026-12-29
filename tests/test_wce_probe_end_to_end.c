@@ -310,7 +310,8 @@ static void sci(uint32_t pc,uint32_t at,uint32_t took,uint32_t lost) {
 static void call(uint32_t at,uint32_t took) {ticks=at+took;kui_wce_probe_time_call(at);}
 /* What tests/test_wce_probe_end_to_end.py expects back. */
 static void measure_session(void) {
-    probe_measure_on=NULL;probe_losses=R.shared.stream.stats.overruns;wtcsr=0u;iprb=0x0030u;
+    probe_measure_on=NULL;probe_losses=0u;R.shared.stream.stats.overruns=40u; /* lost while CE started */
+    wtcsr=0u;iprb=0x0030u;
     e.isr=false;e.stats.irq_blocks=900u;e.stats.call_blocks=100u;
     const uint32_t *pool=(const uint32_t *)(void *)(ram+(POOL-0x8c000000u));
     /* Bootstrap 2 still runs: nothing is written, nothing started. */

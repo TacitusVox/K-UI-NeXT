@@ -26,6 +26,8 @@ import wce_probe_mine as wm  # noqa: E402
 MAGIC, BYTES = 0x4d454357, 0x40000
 SAMPLES, LOSSES, REQUESTS, HEAD = 24576, 3072, 768, 4096
 TICK_NS = 80
+ROUND = (1 << 32) * TICK_NS / 1e9  # the clock goes round every 343.6 s
+PERIOD = 0.005243  # one sample
 FIELDS = ("magic version bytes starts tstr tcr2 first_ms end_ms first end samples sample_at losses loss_at "
           "requests current open token pictures shown entry_was sample_ticks call_ticks call_wraps irq_ticks "
           "irq_wraps snap0 snap1 snap2 snap3 irq_blocks call_blocks lost_all slow_all").split()
@@ -45,6 +47,14 @@ def decode(image, address):
 
     def before(when):  # up to 343 s back, by 32 bits of 80 ns
         return ((h["end"] - when) & 0xffffffff) * TICK_NS / 1e9
+
+    def unwrap(rows):  # newest first, an age never falls: each fall is a round of the clock
+        turn, last = 0.0, 0.0
+        for row in reversed(rows):
+            if row["before"] + turn < last - 1e-3:
+                turn += ROUND
+            row["before"] += turn
+            last = row["before"]
     kept, first = min(h["samples"], SAMPLES), h["sample_at"] if h["samples"] >= SAMPLES else 0
     samples = []
     for n in range(kept):
@@ -59,6 +69,7 @@ def decode(image, address):
             losses.append({"before": before(when), "pc": pc, "count": state >> 24, "left": state & 0xfff,
                            "channel2": state >> 12 & 3, "half": bool(state >> 14 & 1),
                            "graphics_dma_ended": bool(state >> 15 & 1)})
+    unwrap(losses)
     at, requests, count = at + LOSSES * 12, [], min(h["requests"], REQUESTS)
     for n in range(count):
         i = (h["current"] - count + 1 + n) % REQUESTS
@@ -68,6 +79,7 @@ def decode(image, address):
                          "lba": v[2], "sectors": v[3], "command": wd.COMMANDS.get(v[4], v[4]), "ended": ended,
                          "failed": bool(v[5] & 2), "replaced": bool(v[5] & 4), "call_ms": v[6] * TICK_NS / 1e6,
                          "irq_ms": v[7] * TICK_NS / 1e6, "calls": v[8], "overruns": v[9], "slow_blocks": v[10]})
+    unwrap(requests)
     h["seconds"] = ((h["end"] - h["first"]) & 0xffffffff) * TICK_NS / 1e9
     ms = (h["end_ms"] - h["first_ms"]) & 0xffffffff
     if ms > 300000:  # the 80 ns clock went round: CE's own count stands
@@ -155,7 +167,15 @@ def analyse(record, places, step=5.0, idle=()):
     lost = Counter()
     for x in record["losses"]:
         lost["found by a GD call" if not x["pc"] else places.name(x["pc"], 0)] += x["count"]
-    return {"seconds": round(h["seconds"], 1), "samples": h["samples"], "kept": n, "kept_s": round(length, 1),
+    warnings = []
+    if not h["tstr"] & 4 or h["tcr2"] & 7:
+        warnings.append("Windows CE's timer was not at 80 ns a tick: times are not to be used")
+    ordered = times[::-1]
+    gap = max((a - b for a, b in zip(ordered, ordered[1:])), default=0)
+    covered = share(n * PERIOD, length + PERIOD)
+    if n and (covered < 95 or gap > 0.1):
+        warnings.append("sampling was not continuous: shares are of the samples, not of all the time")
+    return {"warnings": warnings, "sampled_pct": covered, "longest_gap_ms": round(gap * 1000, 1), "seconds": round(h["seconds"], 1), "samples": h["samples"], "kept": n, "kept_s": round(length, 1),
             "watchdog_starts": h["starts"], "pictures": h["pictures"],
             "pictures_s": round(sum(s["picture"] for s in samples) / length, 1) if length else None,
             "reader_pct": {"calls": share(h["call_s"], h["seconds"]), "interrupts": share(h["irq_s"], h["seconds"]),

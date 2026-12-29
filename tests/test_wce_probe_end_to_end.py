@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import shlex
+import struct
 import subprocess
 import sys
 import tempfile
@@ -189,6 +190,14 @@ def measure_checks(data, s0, ram):
     a = rows[0]["measured"]
     check(a["kept"] == 24576 and a["idle_pct"] == 66.7 and a["blocks"] == {"interrupt": 900, "call": 100}
           and a["pictures_s"] == round(24576 / 4 / (24575 * 65536 * 80e-9), 1), f"report {a}")
+    check(a["warnings"] == [] and a["sampled_pct"] >= 99.9 and a["lost_bytes"]["since_record"] == 299
+          and a["lost_bytes"]["all"] == 339, f"no warning; the 40 bytes lost before the record are not in it {a['warnings']}")
+    # A session longer than the clock's round: ages keep growing.
+    late = bytearray(ram)
+    at = pool - wce_probe_data.RAM_BEGIN + 4096 + 24576 * 8
+    struct.pack_into("<I", late, at, (end - 1000) & 0xffffffff)  # the oldest loss, 80 us old by the bare clock
+    struct.pack_into("<I", late, pool - wce_probe_data.RAM_BEGIN + 13 * 4, 199)
+    check(abs(wce_measure.decode(late, pool)["losses"][0]["before"] - wce_measure.ROUND - 80e-6) < 1e-6, "a round of the clock")
     check(rows[5]["error"] == "this kernel gave no pool: nothing measured", "a kernel without a pool says so")
     check("no report" in rows[2]["error"], "a game that was not ended says so")
     print("PASS the measuring record decodes: 24,576 samples, 199 losses and 768 reads, and its report")
