@@ -3,7 +3,8 @@
 
 **Status: host-checked, not console-run.** What it records and how: [docs/wince-measuring-run.md](../../wince-measuring-run.md).
 
-@ZIP@
+`KUI-WinCE-Measuring-Run-29DEC2026-0042-CST-053d44333548.zip`, 232,859 bytes, SHA-256
+`2b65728dab38a0ff8ce0477fc628e420fe3d47882d2688848e0fb2f97c31284d`.
 
 - `1-COPY/`: `ce-boot.kui` `053d44333548` (`KUI_WCE_PROBE=3`, 94,080 bytes, SHA-256 `725a5932f8fed9ee...`) and a blank `WCEDATA.BIN` of 8 slots.
 - `2-BACK/`: the normal `ce-boot.kui` `3745ff510b53` of the ZIP of 28 December 20:29 (slow window 16 to 64).
