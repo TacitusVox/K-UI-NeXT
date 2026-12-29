@@ -3,7 +3,8 @@
 
 **Status: built, not run on a console.** The step proposed in [the study of the games' reads](../../wince-loading-runs.md#proposed-step).
 
-@ZIP@
+`KUI-WinCE-Shorter-Slowdown-28DEC2026-2254-CST-96caf34c4214.zip`, 9,372,032 bytes, SHA-256
+`b5ef1e027d3d32a222321d1903c52a2a0b4a1224daf5a0a024aaa4ab00ab6712`.
 
 ## What it is
 

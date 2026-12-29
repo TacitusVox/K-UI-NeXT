@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # WinCE CD music: 49 readers, the regular loader and a K-UI in one test (24 Dec 2026)
 
-**Status: replaced on 28 December 2026 (20:29 CST) by [readers that save their report](evidence/wince-cd-music-report-save/README.md), and before that (19:03) by [the same readers with a K-UI on RC2](evidence/wince-cd-music-rc2/README.md);
+**Status: a trial of [a shorter slowdown](evidence/wince-slow-window-2/README.md) followed on 28 December 2026 (22:54 CST); replaced that day (20:29 CST) by [readers that save their report](evidence/wince-cd-music-report-save/README.md), and before that (19:03) by [the same readers with a K-UI on RC2](evidence/wince-cd-music-rc2/README.md);
 do not copy this ZIP's K-UI over RC2. Not run on a console.** The readers and the regular loader
 are built from `3745ff510b53`, the K-UI from `bfebfd03014a`. Everything is host
 checked only. On a console, this reader design has played Star Trek: Armada and
