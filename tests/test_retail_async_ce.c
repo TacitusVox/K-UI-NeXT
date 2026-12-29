@@ -226,6 +226,9 @@ static void setup(unsigned take_max, bool mmu) {
     card.nac = 1; card.nac_first = 30; card.busy = 4; card.blocks = 2048; card.high_capacity = true;
     card_content = content;
     memset(&m, 0, sizeof(m));
+#if KUI_CE_FAST_CHECK
+    m.sdir_answer = 1u; /* as the console's receiver does (docs/toy-wire-stream-test-74.md) */
+#endif
     m.smr = 0x80u; m.brr = 0; m.scr = 0x30u; m.ssr = 0x84u; m.sptr = 0; m.cs_high = true; m.healthy = true;
     m.sar = 0x11111111u; m.dar = 0x22222222u; m.tcr = 0x33u; m.chcr = 0; m.dmaor = 0x8201u;
     m.delay = RECEIVE_POLLS; m.late_take = true;

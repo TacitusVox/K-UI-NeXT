@@ -150,6 +150,20 @@ static unsigned cache_purges;
 
 enum kui_sci_stream_result kui_sci_stream_stop(void) {++stream_stops;return KUI_SCI_STREAM_OK;}
 void kui_sci_stream_discard(void) {}
+#if KUI_CE_FAST_CHECK
+/* The faster check's tables: given once, in the record's zero first page,
+ * before anything is measured; the record must not touch them. */
+static uint16_t *fast_room;
+void kui_sci_stream_fast_room(uint16_t *room) {
+    check(!fast_room && !((uintptr_t)room&31u),"the tables' room, once and aligned");
+    for(unsigned i=0;i<512u;i++) {check(!room[i],"the tables' room is free");room[i]=(uint16_t)(0xa000u+i);}
+    fast_room=room;
+}
+static void fast_room_kept(void) {
+    check(fast_room && (uint8_t *)fast_room==WCE_PROBE_MEASURE->page+KUI_WCE_MEASURE_FAST_TABLES,"the tables lie in the first page");
+    for(unsigned i=0;i<512u;i++) check(fast_room[i]==0xa000u+i,"the record leaves the tables alone");
+}
+#endif
 void retail_display_color(const struct retail_display_state *s,uint16_t color) {
     (void)s;if(color_count<8u) colors[color_count++]=color;
 }
@@ -311,6 +325,9 @@ static void call(uint32_t at,uint32_t took) {ticks=at+took;kui_wce_probe_time_ca
 /* What tests/test_wce_probe_end_to_end.py expects back. */
 static void measure_session(void) {
     probe_measure_on=NULL;probe_losses=0u;R.shared.stream.stats.overruns=40u; /* lost while CE started */
+#if KUI_CE_FAST_CHECK
+    fast_room=NULL;
+#endif
     wtcsr=0u;iprb=0x0030u;
     e.isr=false;e.stats.irq_blocks=900u;e.stats.call_blocks=100u;
     const uint32_t *pool=(const uint32_t *)(void *)(ram+(POOL-0x8c000000u));
@@ -364,6 +381,9 @@ static void measure_session(void) {
         sample(i%3u?0x8c123456u:0x00011000u,200000000u+65536u*i);
     }
     set_ms(200000u);
+#if KUI_CE_FAST_CHECK
+    fast_room_kept();
+#endif
 }
 #endif
 static void session(void) {

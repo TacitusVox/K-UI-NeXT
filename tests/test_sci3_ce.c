@@ -78,9 +78,18 @@ static void after(void) {
     say("    wire %s", wire_text());
     wire_reset();
 }
+#if KUI_CE_FAST_CHECK && KUI_WCE_PROBE
+static unsigned lives;
+#endif
 static void fresh(void) {
     model_reset();
     m.areas[0] = area0; m.areas[1] = area1;
+#if KUI_CE_FAST_CHECK && KUI_WCE_PROBE
+    /* The measuring module: every other life begins as Windows CE's own start
+     * does, a byte at a time, and gets its tables on the way (life). */
+    static uint16_t room[512];
+    if(!(++lives & 1u)) kui_sci_stream_fast_room(room);
+#endif
     memset(area0, 0xee, sizeof(area0)); memset(area1, 0xee, sizeof(area1));
     drv_clear();
     resumed = false;
@@ -246,6 +255,43 @@ static void slow_twice(void) {
 }
 #endif
 
+#if !defined(OLD_DRIVER) && KUI_CE_FAST_CHECK
+/* The faster check: a bit changed anywhere in a block or its CRC is found, in
+ * a reception and in a block read by program; and a receiver that ignores the
+ * asked bit order gets no block through, while programmed bytes still do. */
+static void fast_check_own(void) {
+    unsigned found = 0;
+    for(unsigned polled = 0; polled < 2u; ++polled) for(unsigned bit = 0; bit < 514u * 8u; bit += 1u + bit % 3u) {
+        fresh();
+        assert(kui_sci_stream_open(&sd, area0, area1, false) == KUI_SCI_STREAM_OK);
+        kui_sci_stream_token_budget(false);
+        enum kui_sci_stream_result r;
+        CHECK(kui_sci_stream_fetch(700, LIMIT, polled) == KUI_SCI_STREAM_OK, "bit %u", bit);
+        CHECK(kui_sci_stream_wait() == KUI_SCI_STREAM_OK, "bit %u", bit);
+        struct kui_sci_stream_state *s = S();
+        if(bit / 8u < 513u) s->area[s->fill][bit / 8u] ^= (uint8_t)(1u << bit % 8u);
+        else s->rdr[s->fill] ^= (uint8_t)(1u << bit % 8u);
+        CHECK(!kui_sci_stream_take(700, &r) && r == KUI_SCI_STREAM_CRC, "polled %u bit %u: %s", polled, bit, rn(r));
+        ++found;
+    }
+    fresh();
+    m.sdir_ignored = true;
+    assert(kui_sci_stream_open(&sd, area0, area1, false) == KUI_SCI_STREAM_OK);
+    kui_sci_stream_token_budget(false);
+    for(uint32_t lba = 700; lba < 900u; ++lba) {
+        enum kui_sci_stream_result r;
+        CHECK(kui_sci_stream_fetch(lba, LIMIT, false) == KUI_SCI_STREAM_OK, "ignored %u", (unsigned)lba);
+        CHECK(kui_sci_stream_wait() == KUI_SCI_STREAM_OK, "ignored %u", (unsigned)lba);
+        CHECK(!kui_sci_stream_take(lba, &r) && r == KUI_SCI_STREAM_CRC, "ignored %u: %s", (unsigned)lba, rn(r));
+        CHECK(kui_sci_stream_fetch(lba, LIMIT, true) == KUI_SCI_STREAM_OK, "programmed %u", (unsigned)lba);
+        const uint8_t *p = kui_sci_stream_take(lba, &r);
+        CHECK(p != NULL, "programmed %u", (unsigned)lba);
+        if(p) for(unsigned i = 0; i < 512u; ++i) CHECK(p[i] == data_at(lba, i), "programmed %u byte %u", (unsigned)lba, i);
+    }
+    printf("%s the faster check finds %u single changed bits; an ignored bit order lets nothing through\n",
+        failures ? "BAD" : "ok ", found);
+}
+#endif
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "same";
     if(!strcmp(mode, "same")) {
@@ -256,6 +302,9 @@ int main(int argc, char **argv) {
     else if(!strcmp(mode, "own")) {
         loss_everywhere();
         slow_twice();
+#if KUI_CE_FAST_CHECK
+        fast_check_own();
+#endif
     }
 #endif
     else return 2;

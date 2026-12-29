@@ -213,10 +213,11 @@ def main():
         header = base / "probe-ffconf.h"
         header.write_text(config.replace(marker, "#define FF_USE_MKFS 1"))
         binaries = {}
-        for build in (1, 2, 3):
+        for build in (1, 2, 3, 4):  # 4: the measuring session with the faster block check
             binaries[build] = base / f"test-wce-probe-end-to-end-{build}"
             subprocess.run([*shlex.split(os.environ.get("HOST_CC", "cc")), "-std=c11", "-O1", "-g",
-                            "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", f"-DKUI_WCE_PROBE={build}",
+                            "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", f"-DKUI_WCE_PROBE={min(build, 3)}",
+                            f"-DKUI_CE_FAST_CHECK={int(build == 4)}",
                             "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-include", str(header),
                             "-I" + str(ROOT / "include"), "-I" + str(ROOT / "src/loader"), "-I" + str(fatfs_source()),
                             str(ROOT / "tests/test_wce_probe_end_to_end.c"), str(ROOT / "src/core/wce_probe_fat.c"),
@@ -225,7 +226,7 @@ def main():
         blank = base / "blank.bin"
         wce_probe_data.blank(blank, 7, "host test")
         for fs, fragment, build in (("exfat", 0, 1), ("fat32", 0, 1), ("exfat", 3, 1), ("fat32", 3, 1),
-                                    ("exfat", 0, 2), ("fat32", 3, 2), ("exfat", 3, 3)):
+                                    ("exfat", 0, 2), ("fat32", 3, 2), ("exfat", 3, 3), ("fat32", 0, 4)):
             binary = binaries[build]
             data, ram, info = base / f"data-{fs}-{fragment}.bin", base / "ram.bin", base / "info.json"
             ring = base / "ring.bin"
@@ -253,7 +254,7 @@ def main():
                   "registers")
             c = t["counters"]
             expected = json.loads(info.read_text())
-            if build == 3:
+            if build >= 3:
                 measure_checks(data, s0, ram.read_bytes())
                 image, original = Path(s0["dump_file"]).read_bytes(), ram.read_bytes()
                 check(image == original and s0["dump_complete"] and t["pages"] <= 768 + 64,
