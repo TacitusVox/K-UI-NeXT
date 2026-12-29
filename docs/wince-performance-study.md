@@ -192,3 +192,15 @@ KISS Psycho Circus (Europe) with CD music Off can be tried at the same time. It 
 - The 9 to 35% expected from the shorter slowdown was wrong for what the owner sees: it counted card time only.
 - Not known: what the card's byte-by-byte DMA costs a game's own memory accesses. It is the same in every design above.
 - Not checked: the watchdog on the console; the stream's real size and stack in the Windows CE reader; free memory in play.
+
+## For the study of 31 December 2026 (max effort, at the owner's request)
+
+The owner, 29 December: the RAM movie test's crash was "just being frozen at the SegaNet screen". Gameplay "felt about the same, but I feel like we should have BETTER gameplay since WinCE games generally seem to be weaker titles
+and we have more ram available. Arguably this should be an easier question to solve than native CDDA games". One design for the whole library; no per-game fix.
+
+Questions to settle, before anything is built:
+
+- What limits gameplay, not movies, in these games? The reader costs nothing while nothing is read, and spare RAM does not raise a frame rate by itself.
+- Windows CE's own share: in Maximum Pool's opening its kernel took 7 to 11% of the processor and its system library 11 to 15% [console]. Can that cost be cut in code which many games share, found by its pattern and not by title?
+- The same for the shared sound driver, whose reads cause most of our lost bytes.
+- What the owner would see, and which result would prove each idea wrong.
