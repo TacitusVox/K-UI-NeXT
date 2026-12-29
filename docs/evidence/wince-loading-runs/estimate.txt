@@ -1,0 +1,10 @@
+check: the window the fit did not see (losses a read, ms), model against console
+  Super Producers  losses 2.9 / 2.9   ms 68 / 64.8
+  Maximum Pool     losses 5.5 / 5.5   ms 83 / 81.7
+  Resident Evil 2  losses 5.3 / 4.6   ms 73 / 72.9
+
+ms per 64 KiB read      today | slow blocks after a loss: 8    4    2    1 | runs of 16  runs of 119 (clean read 52.3)
+  Super Producers        64.8 |                           65   61   59   58 |         59           53   losses/ms: fast 0.073 slow 0.000
+  Maximum Pool           81.7 |                           75   70   66   64 |         62           56   losses/ms: fast 0.150 slow 0.031
+  Resident Evil 2        72.9 |                           71   66   63   62 |         60           55   losses/ms: fast 0.114 slow 0.036
+  Super Runabout         97.2 |                           72   66   63   61 |         60           54   losses/ms: fast 0.107 slow 0.094
