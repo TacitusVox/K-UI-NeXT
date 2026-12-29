@@ -138,6 +138,28 @@ def share(n, total):
     return round(100 * n / total, 1) if total else None
 
 
+def clean_blocks(record):
+    """What a card block costs in reads that lost nothing and ran at full
+    speed: DMA reads of 8 sectors or more. The stored sector's size comes from
+    the whole launch's blocks a sector (4 for 2,048 bytes, 4.6 for 2,352)."""
+    h, reads = record["head"], [q for q in record["requests"] if q["ended"]]
+    kept = sum(q["sectors"] for q in reads)
+    if not kept or h["requests"] > len(record["requests"]):
+        ratio = None  # reads were dropped from the record: blocks and sectors no longer match
+    else:
+        ratio = (h["irq_blocks"] + h["call_blocks"]) / kept
+    size = 2048 if ratio and ratio < 4.3 else 2352
+    clean = [q for q in reads if not (q["failed"] or q["replaced"] or q["overruns"] or q["slow_blocks"])
+             and q["sectors"] >= 8 and str(q["command"]).startswith("DMAREAD")]
+    blocks = sum(q["sectors"] for q in clean) * size / 512
+    if not blocks:
+        return None
+    return {"reads": len(clean), "sector_bytes": size, "sector_bytes_known": ratio is not None,
+            "interrupt_us": round(1000 * sum(q["irq_ms"] for q in clean) / blocks, 1),
+            "call_us": round(1000 * sum(q["call_ms"] for q in clean) / blocks, 1),
+            "card_us": round(1000 * sum(q["ms"] for q in clean) / blocks, 1)}
+
+
 def analyse(record, places, step=5.0, idle=()):
     h, samples = record["head"], record["samples"]
     n = len(samples)
@@ -193,7 +215,7 @@ def analyse(record, places, step=5.0, idle=()):
                            "by_place": dict(lost.most_common(12)), "within_40us_of_a_sample": near,
                            "graphics_dma_ended": sum(x["graphics_dma_ended"] for x in record["losses"]),
                            "entries": len(record["losses"])},
-            "blocks": {"interrupt": h["irq_blocks"], "call": h["call_blocks"]},
+            "blocks": {"interrupt": h["irq_blocks"], "call": h["call_blocks"]}, "clean_block": clean_blocks(record),
             "timeline": rows}
 
 
