@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Lighter card reading for the Windows CE reader: spec
 
-29 December 2026. **Paper only: nothing here is built.** It covers design A of [the study](wince-performance-study.md) and starts from the
+29 December 2026. **Step 1 is built and host-checked ([record](evidence/wince-fast-check-run/README.md)). Step 2 is paper only.** It covers design A of [the study](wince-performance-study.md) and starts from the
 [console results](evidence/wince-measuring-run/console-results.md). Module: the generic `ce-boot.kui`, CD music Off, on SCI3.
 
 Tags: [console] measured on the owner's console; [code] read in the source; [count] counted on linked code; [modelled] by the cycle model in
@@ -50,7 +50,7 @@ said 97 us a block. It is corrected.)
 3. **The two CRC bytes** (the 513th in memory, the 514th in the receiver) are compared as received, without the reversal.
 4. **Blocks read by program** arrive in the other order. They are turned round once, word by word, after reception, so `take()` finds one order only.
 5. **The tables.** 1,024 bytes in the reader's own memory, filled at `init`. The old table (256 bytes) and loop go. The everyday module has 1,248 bytes free [count];
-   about 450 should stay free [estimate]. The measuring module has 64 bytes free, so there the tables go into the first 1,024 bytes of its pool, and its record moves up.
+   480 stay free as built [count]. The measuring module has 64 bytes free, so there the tables go into its pool. As built: into the unused end of its record's first page, so the record does not move.
 
 **Not in this step:** the copy to the game, which writes past the cache. It may be worth a change of its own later. The CD music readers follow after the console run.
 
