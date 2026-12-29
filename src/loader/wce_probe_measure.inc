@@ -48,7 +48,9 @@ static inline uint32_t probe_spc(void) {uint32_t v;__asm__ __volatile__("stc spc
 extern volatile uint32_t kui_retail_hook_caller[2];
 extern void kui_retail_ce_isr(void);
 static struct kui_wce_measure *probe_measure_on; /* the pool, once it is the reader's */
+#if !KUI_CE_FILM
 static uint32_t probe_pc,probe_dma,probe_losses; /* the SCI interrupt under way */
+#endif
 
 static uint32_t probe_ms(void) {
     uint32_t at=kui_retail_ce_kernel[2];
@@ -91,13 +93,22 @@ static struct kui_wce_measure *probe_measure(void) {
     t->tstr=WCE_PROBE_REG8(PROBE_TSTR);t->tcr2=WCE_PROBE_REG16(0xffd80028u);
     t->first_ms=probe_ms();t->first=kui_wce_probe_clock();
     t->shown=WCE_PROBE_REG(0xa05f8050u);
+#if !KUI_CE_FILM
     probe_losses=R.shared.stream.stats.overruns; /* those of CE's own start are not this record's */
+#endif
 #if KUI_CE_FAST_CHECK
     kui_sci_stream_fast_room((uint16_t *)(void *)(t->page+KUI_WCE_MEASURE_FAST_TABLES));
 #endif
     probe_measure_on=t;
     return t;
 }
+#if KUI_CE_FILM
+/* Where the movies go, once the record beside them is the reader's. */
+static uint8_t *kui_ce_film_ram(void) {
+    const struct kui_wce_measure *t=probe_measure();
+    return t && (kui_wce_probe_seed.flags&KUI_CE_FILM_SEED_FLAG)?(uint8_t *)(uintptr_t)t-KUI_CE_FILM_BYTES:NULL;
+}
+#endif
 static void probe_add(uint32_t *total,uint32_t *wraps,uint32_t ticks) {
     *total+=ticks;
     if(*total<ticks) ++*wraps;
@@ -130,6 +141,10 @@ static void probe_time_begin(uint32_t command) {
     t->snap[2]=R.shared.stream.stats.overruns;t->snap[3]=R.shared.stream.stats.slow_blocks;
     t->token=R.shared.service.token;t->current=i;t->open=1u;++t->requests;
 }
+#if KUI_CE_FILM
+/* No room for the list of losses beside the movies; each request counts its. */
+#define probe_lost(t,now,pc,state) ((void)0)
+#else
 /* Lost bytes counted since the last look: at `pc`, 0 when a GD call found
  * them (it received with interrupts masked, or finished a reception). */
 static void probe_lost(struct kui_wce_measure *t,uint32_t now,uint32_t pc,uint32_t state) {
@@ -142,6 +157,7 @@ static void probe_lost(struct kui_wce_measure *t,uint32_t now,uint32_t pc,uint32
     t->loss_at=i;t->losses+=n;
     l->when=now;l->pc=pc;l->state=state|(n>255u?255u:n)<<24;
 }
+#endif
 void kui_wce_probe_time_call(uint32_t started) {
     struct kui_wce_measure *t=probe_measure();
     if(!t) return;
@@ -158,6 +174,7 @@ void kui_wce_probe_time_call(uint32_t started) {
 bool kui_wce_probe_irq_begin(void) {
     uint32_t pc=WCE_PROBE_SPC();
     if(WCE_PROBE_REG(0xff000028u)!=PROBE_ITI_EVENT) {
+#if !KUI_CE_FILM
         /* As they stand before the reader acts on it: channel 1's bytes left,
          * channel 2 enabled and ended, the clock, and the graphics DMA's end
          * pending (ISTNRM bit 19; CE may have answered it already). */
@@ -165,6 +182,7 @@ bool kui_wce_probe_irq_begin(void) {
         probe_pc=pc;
         probe_dma=(WCE_PROBE_REG(0xffa00018u)&0xfffu)|(two&3u)<<12|(WCE_PROBE_REG8(0xffe00004u)?1u<<14:0u)|
             (WCE_PROBE_REG(0xa05f6900u)>>19&1u)<<15;
+#endif
         return false;
     }
     (void)WCE_PROBE_REG8(PROBE_WTCSR); /* read, then written with its flag clear */

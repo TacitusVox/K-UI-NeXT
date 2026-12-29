@@ -138,6 +138,9 @@ static void probe_stage_prepare(const uint8_t *ip) {
         r->ram_start=ce_pool.ram_start;r->ram_free=ce_pool.ram_free;r->ram_end=ce_pool.ram_end;
         memcpy(r->rom_header_bytes,ce_pool_original,sizeof(r->rom_header_bytes));
         r->flags|=4u;
+#if KUI_CE_FILM
+        if(ce_film_bytes) r->flags|=KUI_CE_FILM_SEED_FLAG;
+#endif
     }
 #endif
     memcpy(r->ip,ip,sizeof(r->ip));

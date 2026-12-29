@@ -278,6 +278,9 @@ $(error KUI_CE_SCI3 must be 0 or 1)
 endif
 # The faster block check (Makefile.dc) is not carried here yet: refused, not
 # passed over.
+ifneq ($(filter-out 0,$(KUI_CE_FILM)),)
+$(error KUI_CE_FILM is a test of the generic Windows CE module; the CD music build does not have it)
+endif
 ifneq ($(filter-out 0,$(KUI_CE_FAST_CHECK)),)
 $(error KUI_CE_FAST_CHECK is the generic Windows CE module's; the CD music build does not have it)
 endif

@@ -1201,7 +1201,19 @@ KUI_WCE_PROBE ?= 0
 ifneq ($(filter $(KUI_WCE_PROBE),0 1 2 3),$(KUI_WCE_PROBE))
 $(error KUI_WCE_PROBE must be 0, 1, 2 or 3)
 endif
-RETAIL_CE_PROBE_DEFS := $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
+# The RAM movie test (docs/wince-ram-movie-test.md): Maximum Pool's four opening
+# movies, each read into RAM before it plays. One disc's test, a mode of the
+# measuring session; 0, the default, builds every module unchanged.
+KUI_CE_FILM ?= 0
+ifneq ($(filter $(KUI_CE_FILM),0 1),$(KUI_CE_FILM))
+$(error KUI_CE_FILM must be 0 or 1)
+endif
+ifeq ($(KUI_CE_FILM),1)
+ifneq ($(KUI_WCE_PROBE),3)
+$(error KUI_CE_FILM=1 is a mode of the measuring session, KUI_WCE_PROBE=3)
+endif
+endif
+RETAIL_CE_PROBE_DEFS := $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_FILM)), -DKUI_CE_FILM=1)
 # DMA stream transfers into PVR video memory (docs/wince-vram-stream.md):
 # KISS Psycho Circus and Virtua Cop 2 send them, and the reader refused them
 # and stopped the game. The generic module's two CE residents only; the CD

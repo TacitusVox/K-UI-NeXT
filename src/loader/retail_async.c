@@ -11,6 +11,13 @@
 #ifdef KUI_RETAIL_CE
 #include "kui/retail_ce_payload_copy.h"
 #endif
+#if KUI_CE_FILM
+#include "kui/ce_film.h"
+/* The request is one of a movie that is in RAM. */
+#define film_ready() (e.film_serve && !e.film_fill)
+#else
+#define film_ready() false
+#endif
 #if KUI_SMASH_MENU_LOADER
 #include "smash_menu_handoff_symbols.h"
 #endif
@@ -595,7 +602,14 @@ static bool writable(void) {
 }
 /* Whether the interrupt fills the current read: its handlers installed and
  * its piece physical. */
+#if KUI_CE_FILM
+/* A movie being loaded needs no piece, one in RAM no interrupt. */
+static bool interrupt_fills(void) {
+    return e.isr && (e.film_serve ? e.film_fill : e.piece_set && e.piece_physical);
+}
+#else
 static bool interrupt_fills(void) { return e.isr && e.piece_set && e.piece_physical; }
+#endif
 /* GD calls top up what the interrupt does not fill (EXEC, CHECK, and a DMA
  * stream's DMA_CHECK). */
 static bool topping(uint32_t function) {
@@ -615,6 +629,49 @@ static void wake(void) {
     else if(s->command == KUI_RETAIL_GD_DMAREAD_STREAM && s->xfer_left)
         s->interrupts |= KUI_RETAIL_GD_IRQ_DMA_END | KUI_RETAIL_GD_IRQ_DRIVE;
 }
+#if KUI_CE_FILM
+/* A movie from RAM (kui/ce_film.h). The whole movie is read as one request
+ * of the reader's own, by the same blocks, checks, retries and interrupts,
+ * into the RAM the stage kept below the measuring record, always through the
+ * cache. The game's request waits meanwhile; then its pieces are copied from
+ * there, in its own GD calls, as for a reader without an interrupt. */
+#ifdef KUI_RETAIL_ASYNC_TEST
+extern uint8_t *kui_ce_film_ram(void);
+#else
+static uint8_t *kui_ce_film_ram(void);
+#endif
+#define FILM_SLICE 8u /* sectors a call copies with interrupts masked */
+static void film_store(void *to, uint32_t offset, const uint8_t *bytes, uint32_t count) {
+    memcpy((uint8_t *)to + offset, bytes, count);
+}
+static void film_begin(void) {
+    static const uint32_t at[KUI_CE_FILM_MOVIES + 1u] = KUI_CE_FILM_AT;
+    const struct kui_retail_gd *s = &R.shared.service;
+    uint8_t *ram = kui_ce_film_ram();
+    if(!ram || s->sector_bytes != 2048u) return;
+    for(unsigned i = 0; i < KUI_CE_FILM_MOVIES; i++) {
+        uint32_t movie = at[i], end = at[i + 1u];
+        if(s->lba < movie || s->lba >= end || s->count > end - s->lba) continue;
+        e.film_serve = 1;
+        if(e.film_first == movie) return;
+        e.film_first = 0; e.film_fill = 1;
+        if(kui_retail_cursor_begin(&e.cursor, e.manifest, movie, end - movie,
+               KUI_GAME_SECTOR_MODE1, film_store, ram) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+        return;
+    }
+}
+/* The next bytes of the piece from RAM: false when there is nothing to do
+ * now (no piece yet, or CE's virtual one during an interrupt). */
+static bool film_copy(void) {
+    const struct kui_retail_gd *s = &R.shared.service;
+    uint32_t n = e.piece_bytes - e.piece_filled, at = e.piece_begin + e.piece_filled;
+    if(!e.piece_set || !n || (e.in_irq && !e.piece_physical)) return false;
+    if(n > 2048u) n = 2048u;
+    place(kui_ce_film_ram() + (s->lba - e.film_first) * 2048u + at, n);
+    if(at + n == s->request_bytes) e.active = 0;
+    return true;
+}
+#endif
 #if KUI_RETAIL_CE_READAHEAD
 /* Read-ahead (the generic module): while no request is active, the stream
  * goes on from where a sequential read stopped into the RAM pool the stage
@@ -950,6 +1007,9 @@ deliver_work(uint32_t wait) {
 #endif
 #ifdef KUI_RETAIL_CE
     uint32_t irq_steps = 0;
+#if KUI_CE_FILM
+    uint32_t film_sectors = 0;
+#endif
 #endif
     for(;;) {
 #if KUI_TOY_SUITE_ASYNC_DEMAND
@@ -996,7 +1056,7 @@ deliver_work(uint32_t wait) {
         if(!stream_event(KUI_ARMADA_CE_STREAM_BUS_DATA_ENTER,delivered<wait)) return;
 #endif
 #ifdef KUI_RETAIL_CE
-        if(kui_sci_stream_token_pending() && R.shared.stream.token_bounded &&
+        if(!film_ready() && kui_sci_stream_token_pending() && R.shared.stream.token_bounded &&
            !R.shared.stream.token_budget) return;
         /* A larger queue must not turn a polled fallback into a long ISR.
          * A paused active read is woken below; an in-flight block supplies
@@ -1008,6 +1068,10 @@ deliver_work(uint32_t wait) {
         enum kui_sci_stream_result r = KUI_SCI_STREAM_OK;
         if(kui_sci_stream_busy()) {
             r = kui_sci_stream_poll(e.in_irq != 0);
+#if KUI_CE_FILM
+            /* What is in RAM waits for no block, and none of them is its. */
+            if(film_ready()) r = KUI_SCI_STREAM_OK;
+#endif
             if(r == KUI_SCI_STREAM_PENDING) {
 #if KUI_RETAIL_CE_READAHEAD
                 /* What the pool holds does not wait for the stream. */
@@ -1034,6 +1098,12 @@ deliver_work(uint32_t wait) {
         }
 #endif
         if(!e.active || e.failed) return;
+#if KUI_CE_FILM
+        if(film_ready()) {
+            if((film_sectors++ >= FILM_SLICE && wait != UINT32_MAX) || !film_copy()) return;
+            continue;
+        }
+#endif
         if(r != KUI_SCI_STREAM_OK) {failure(r); continue;}
         uint32_t lba = e.cursor.block;
 #ifdef KUI_RETAIL_CE
@@ -1120,6 +1190,9 @@ deliver_work(uint32_t wait) {
             else ++e.stats.call_blocks;
 #endif
             if(e.cursor.done == e.cursor.count) {
+#if KUI_CE_FILM
+                if(e.film_fill) {e.film_fill = 0; e.film_first = e.cursor.lba; continue;}
+#endif
                 e.active = 0;
 #if KUI_RETAIL_CE_READAHEAD
                 ra_arm();
@@ -1330,6 +1403,9 @@ static void start(void) {
     e.piece_set = 0; e.piece_begin = e.piece_bytes = e.piece_filled = 0;
     e.spill_from = e.spill_bytes = 0;
     e.early_polled = 0;
+#if KUI_CE_FILM
+    e.film_fill = e.film_serve = 0;
+#endif
 #if KUI_RETAIL_CE_READAHEAD
     e.ra_fill = 0; /* the request's own stream from here, or the pool */
 #endif
@@ -1395,6 +1471,9 @@ static void start(void) {
 #endif
         piece(0, s->request_bytes, physical ? (d & 0x1fffffffu) | 0x80000000u : d, NULL, physical);
     }
+#if KUI_CE_FILM
+    film_begin();
+#endif
 #endif
 }
 #if KUI_VMU_NATIVE_BACKGROUND
@@ -1943,7 +2022,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
         R.shared.stream.toy_suite_kick=1u;
 #endif
         start();
-        if(e.active) {hook(); deliver(0);}
+        /* (What is in RAM waits for the driver's next call, as a drive's data
+         * would: never an interrupt before the request has returned.) */
+        if(e.active && !film_ready()) {hook(); deliver(0);}
 #if KUI_NATIVE_GD_DMA_STREAM
         /* This foreground bridge has no CE SCI ISR. Finish exactly this
          * physical piece before publishing its DMA-end event; otherwise
@@ -1989,6 +2070,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #ifdef KUI_RETAIL_CE
     /* What the interrupt does not fill, CE's driver calls for again at once. */
     if(kui_sci_stream_token_pending() ||
+#if KUI_CE_FILM
+       (film_ready() && e.active && function != KUI_GD_REQUEST) ||
+#endif
        (!interrupt_fills() && (topping(function) || function == KUI_GD_DMA_TRANSFER))) wake();
 #if KUI_ARMADA_CE_STREAM
     (void)stream_event(KUI_ARMADA_CE_STREAM_BUS_IDLE,0);

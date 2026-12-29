@@ -136,6 +136,12 @@ struct kui_retail_async {
     /* A failed overrun uses a polled reread of this block only. Other
      * faults retain the ordinary retry threshold; no session-wide mode. */
     uint8_t piece_set, piece_physical, isr, early_polled;
+#if KUI_CE_FILM
+    /* The movie in RAM, by its first sector (0: none); the request under way
+     * is one of a movie's (film_serve), still waiting for it (film_fill). */
+    uint32_t film_first;
+    uint8_t film_fill, film_serve;
+#endif
 #if KUI_RETAIL_CE_READAHEAD
     /* Read-ahead into the stage's pool (kui_retail_ce_pool): card blocks
      * [ra_first, ra_first + ra_count) are in it, checked, at most ra_limit
