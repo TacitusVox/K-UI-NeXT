@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# Windows CE CD music, reports saved to the card (29 December 2026)
+# Windows CE CD music, reports saved to the card (28 December 2026, evening)
 
 **Status: delivered for the console, not run.** Host checks only. It takes the place of
-[the ZIP of 28 December](../wince-cd-music-rc2/README.md), which had not been run either and stays as the comparison.
+[the ZIP of 28 December 19:03](../wince-cd-music-rc2/README.md), which had not been run either and stays as the comparison.
 
-@ZIP@
+`KUI-WinCE-CD-Music-Report-Saving-28DEC2026-2029-CST-fd3df5a0f801.zip`, 18,515,944 bytes, SHA-256
+`5372e4cc23c1dbebbd74047fab6891d3359a799c7a7cb4cf70f35ce153082857`.
 
 ## What it is
 
@@ -43,7 +44,7 @@
 
 ## The console round
 
-The [28 December round](../wince-cd-music-rc2/README.md#the-console-round) on these files: six games and one control,
+The [19:03 round](../wince-cd-music-rc2/README.md#the-console-round) on these files: six games and one control,
 one launch each ([README of the ZIP](package-README.txt)). Only Greatest Arcade Hits 2 (CD music Off) needs a photo.
 `python3 tools/toy_cdda_report.py STREAM.TXT` prints the saved reports with their values named.
 
