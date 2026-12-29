@@ -195,6 +195,9 @@ _Static_assert(sizeof(struct kui_wce_probe_timing)==KUI_WCE_PROBE_TIMING_BYTES,"
 #define KUI_WCE_MEASURE_SAMPLES 24576u
 #define KUI_WCE_MEASURE_LOSSES 3072u
 #define KUI_WCE_MEASURE_REQUESTS 768u
+/* In the record's first page, behind its fields: 1,024 bytes for the reader's
+ * check tables (KUI_CE_FAST_CHECK), which the measuring reader has no room for. */
+#define KUI_WCE_MEASURE_FAST_TABLES 3072u
 struct kui_wce_measure_sample {
     uint32_t pc;                 /* the interrupted address */
     uint32_t when;               /* time, low 8 bits instead: ASID (0..4), read open (5), new picture (6) */
@@ -229,6 +232,8 @@ struct kui_wce_measure {
     struct kui_wce_measure_request request[KUI_WCE_MEASURE_REQUESTS];
 };
 _Static_assert(sizeof(struct kui_wce_measure)==KUI_WCE_MEASURE_BYTES,"WCE measuring record");
+_Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=
+    KUI_WCE_MEASURE_FAST_TABLES,"WCE measuring record's first page");
 
 /* The stage report, slot sectors +1..+7. */
 struct kui_wce_probe_stage {

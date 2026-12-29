@@ -297,6 +297,11 @@ bool kui_sci_stream_token_pending(void);
 #error "KUI_SCI_STREAM_SLOW_QUICK: one to fifteen receptions"
 #endif
 bool kui_sci_stream_slow_pending(void);
+#if KUI_CE_FAST_CHECK && KUI_WCE_PROBE
+/* The measuring module's room for the faster check's tables, 1,024 bytes:
+ * filled here, used from the next block on. */
+void kui_sci_stream_fast_room(uint16_t *room);
+#endif
 #endif
 /* If the in-flight block has arrived (or reception stopped), end it and hand
  * the SCI back: OK (the block is ready: kui_sci_stream_take), PENDING (still

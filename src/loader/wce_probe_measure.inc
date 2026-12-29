@@ -92,6 +92,9 @@ static struct kui_wce_measure *probe_measure(void) {
     t->first_ms=probe_ms();t->first=kui_wce_probe_clock();
     t->shown=WCE_PROBE_REG(0xa05f8050u);
     probe_losses=R.shared.stream.stats.overruns; /* those of CE's own start are not this record's */
+#if KUI_CE_FAST_CHECK
+    kui_sci_stream_fast_room((uint16_t *)(void *)(t->page+KUI_WCE_MEASURE_FAST_TABLES));
+#endif
     probe_measure_on=t;
     return t;
 }

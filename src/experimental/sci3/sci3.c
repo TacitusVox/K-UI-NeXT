@@ -132,9 +132,21 @@ __asm__(".global __kui_sci3_resident\n"
 #if !KUI_CE_SCI_SLOW_AFTER_OVERRUN || !KUI_CE_SCI_FAST_TAKE
 #error "SCI3's Windows CE form is written for KUI_CE_READER_FIXES=1"
 #endif
+#if KUI_CE_FAST_CHECK
+#include "sci_stream_fast.h"
+#else
 #include "sci_stream_check.h"
+#endif
 #else
 #define CE_FORM 0
+#endif
+/* The faster block check (docs/wince-card-stream-spec.md): the receiver is
+ * asked for a block's bytes as sent, and the check writes nothing. */
+#ifndef KUI_CE_FAST_CHECK
+#define KUI_CE_FAST_CHECK 0
+#endif
+#if KUI_CE_FAST_CHECK && (!CE_FORM || KUI_ARMADA_CE_STREAM)
+#error "KUI_CE_FAST_CHECK belongs to SCI3's Windows CE form without the CD music"
 #endif
 /* The Windows CE music's runs (docs/wince-music-runs.md): one reception of
  * many blocks into the music controller's own buffer, which sorts them. */
@@ -1088,6 +1100,30 @@ static enum kui_sci_stream_result arrived(struct kui_sci_stream_state *s, uint32
 #endif
     return KUI_SCI_STREAM_OK;
 }
+#if KUI_CE_FAST_CHECK
+/* The check's tables. The measuring module has no room for them: until Windows
+ * CE runs and its pool is there (kui_sci_stream_fast_room), its blocks are
+ * checked a byte at a time. */
+#if KUI_WCE_PROBE
+static const uint16_t *fast_table;
+void kui_sci_stream_fast_room(uint16_t *room) {
+    kui_sci_fast_fill(room);
+    fast_table = room;
+}
+#else
+static uint16_t fast_table[KUI_SCI_FAST_ENTRIES] __attribute__((aligned(32)));
+#endif
+static uint32_t fast_check(const uint8_t *area) {
+#if KUI_WCE_PROBE
+    if(!fast_table) {
+        uint32_t crc = 0;
+        for(unsigned i = 0; i < 512u; ++i) crc = kui_sci_fast_byte(crc, area[i]);
+        return crc;
+    }
+#endif
+    return kui_sci_fast_check((const kui_sci_fast_word *)(const void *)area, fast_table);
+}
+#endif
 /* The data token after the card's wait. */
 #if CE_FORM
 /* Once per service entry, shared by its work (retail_async.c and the music's
@@ -1339,7 +1375,7 @@ static bool arm(struct kui_sci_stream_state *s, uint32_t base, uint32_t bytes, u
  * into the other area, the kept block giving way. By channel 1 when it is
  * idle and polled is false, otherwise by programmed bytes (514 of them, so
  * the card's gap byte is left for the next token search). The area holds
- * wire-order bytes either way. */
+ * wire-order bytes either way (with KUI_CE_FAST_CHECK: bytes as sent). */
 static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool polled) {
     struct dmac_registers *dmac = dmac_base();
     uint32_t area = s->fill ^ 1u;
@@ -1358,6 +1394,12 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
         select(false);
         if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
         ++s->stats.polled;
+#if KUI_CE_FAST_CHECK
+        /* Read by program the bytes are in wire order; take knows one order. */
+        for(unsigned w = 0; w < 128u; ++w) ((alias_word *)p)[w] = reverse(((alias_word *)p)[w]);
+        p[512] = (uint8_t)reverse(p[512]);
+        tail = reverse(tail);
+#endif
 #if CE_FORM
         slow_done(s);
 #endif
@@ -1383,6 +1425,9 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
     if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return KUI_SCI_STREAM_RESET;
     for(unsigned j = 0; j < 4u; ++j) s->saved[j] = DMA_IR(dmac, j);
     SCI_W(sci, scr, 0);
+#if KUI_CE_FAST_CHECK
+    SCI_W(sci, scmr, SDIR); /* bytes as sent, for this reception: configure clears it */
+#endif
 #if CE_FORM
     /* 6.25 MHz for this reception only: configure restores 12.5 MHz. */
     s->slow &= SLOW_LEFT;
@@ -1648,7 +1693,9 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
         if(!s->ready[i] || s->ready_lba[i] != lba) continue;
         s->ready[i] = 0;
         uint8_t *area = s->area[i];
-#if CE_FORM
+#if KUI_CE_FAST_CHECK
+        uint32_t crc = fast_check(area);
+#elif CE_FORM
         uint32_t crc = kui_sci_check_words((kui_sci_check_word *)(void *)area, true);
 #else
         uint32_t crc = 0;
@@ -1660,7 +1707,11 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
             }
         }
 #endif
+#if KUI_CE_FAST_CHECK
+        if(crc != ((uint32_t)s->rdr[i] << 8 | area[512])) {
+#else
         if(crc != reverse((uint32_t)area[512] << 8 | s->rdr[i])) {
+#endif
             ++s->stats.crc_errors;
 #if CE_FORM
             /* The block is gone. Its reader must not take it for one that
@@ -1736,6 +1787,9 @@ enum kui_sci_stream_result kui_sci_stream_open(const struct kui_loader_sd *card,
     music_run.bytes = music_run.have = 0;
 #endif
     kui_sci_stream_discard();
+#if KUI_CE_FAST_CHECK && !KUI_WCE_PROBE
+    kui_sci_fast_fill(fast_table);
+#endif
 #if KUI_SCI3_SLICE && !TOY_SLICE
     FLAGS(s) = 0;
 #endif
