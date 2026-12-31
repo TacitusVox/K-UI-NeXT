@@ -259,7 +259,7 @@ static void __attribute__((noinline)) qsk_install(void) {
     *marker=0x314b5351u;
     if(*marker!=0x314b5351u)relay_stopped("SNO SKIP MARK FAILED",*marker);
 #if KUI_WCE_QWT3
-    retail_display_line("SNO WAIT QWT3 ARMED");
+    retail_display_line("SNO CPU QVA1 ARMED");
 #else
     retail_display_line("SNO SKIP QSK1 ARMED");
 #endif

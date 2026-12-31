@@ -28,6 +28,7 @@ struct book {
     uint8_t work[112];
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
+_Static_assert(0x33000u + 109u*sizeof(struct row) == 0x39d00u,"QVA1 rollback boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -136,7 +137,7 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     if(lba!=521212u && lba!=521244u && lba!=521276u)return;
     struct book *h=(void *)(d+0x32800/4);
     if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<3))return;
-    if(h->count>=112) {h->capped=1;return;}
+    if(h->count>=109) {h->capped=1;return;}
     U start=NOW();
     struct row *r=(struct row *)(void *)(d+0x33000/4)+h->count;
     h->last=sample;h->last_lba=lba;
