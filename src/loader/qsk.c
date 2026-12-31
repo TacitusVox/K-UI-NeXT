@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA10. One disc, one physical DMA stream. The DMA hook edits only the
+/* QVA11. One disc, one physical DMA stream. The DMA hook edits only the
  * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
@@ -22,11 +22,13 @@ typedef uint16_t u16;
 #define FIRST 0x44400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
 #define code ((const volatile u16 *)(D9+0x38800u))
-#define NBYTES 3016u
+#define NBYTES 3068u
 _Static_assert(0x38800u + NBYTES <= 0x39400u && 0x39400u + NBYTES <= 0x3a000u, "table or rollback overrun");
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
     {0xda4u,49u},
+    {0xa0b2u,26u},
+    {0xa466u,2u},
     {0xa4d6u,140u},
     {0xa600u,32u},
     {0xaf92u,36u},
@@ -42,7 +44,7 @@ static const struct edit edits[]={
     {0x1ad4cu,3u},
     {0x1ad5au,12u},
     {0x1ad7eu,5u},
-    {0x1ad94u,27u},
+    {0x1ad98u,25u},
     {0x1ba88u,43u},
     {0x1bb58u,24u},
     {0x1bbdau,9u},
@@ -62,7 +64,7 @@ static const struct edit edits[]={
     {0x2942cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA10 data/backup layout");
+_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA11 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -101,11 +103,19 @@ static void __attribute__((noinline)) observe(u32 lba) {
 miss:
     ++H[17];
 }
+/* The same CRC-32 for each 512-byte guard, four bits per step.
+ * Bound the time spent in the completed-transfer hook on rollback. */
 static u32 crc512(u32 addr) {
+    static const u32 nibble[16]={
+        0x00000000u,0x1db71064u,0x3b6e20c8u,0x26d930acu,
+        0x76dc4190u,0x6b6b51f4u,0x4db26158u,0x5005713cu,
+        0xedb88320u,0xf00f9344u,0xd6d6a3e8u,0xcb61b38cu,
+        0x9b64c2b0u,0x86d3d2d4u,0xa00ae278u,0xbdbdf21cu,
+    };
     u32 c=~0u;
     for(u32 i=0;i<512;i+=4) {
         c^=GET(addr+i);
-        for(u32 j=0;j<32;j++)c=(c>>1)^((0u-(c&1u))&0xedb88320u);
+        for(u32 j=0;j<8;j++)c=(c>>4)^nibble[c&15u];
     }
     return ~c;
 }
@@ -116,24 +126,25 @@ static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
     {0x45000u-TARGET,0x50350128u,0x779ea9a4u},
     {0x45200u-TARGET,0x4b226b50u,0xf2098a42u},
-    {0x4e800u-TARGET,0x37d18e8du,0x872e0779u},
+    {0x4e400u-TARGET,0xc255a96bu,0xa3c13e6eu},
+    {0x4e800u-TARGET,0x37d18e8du,0x4f9f2b9fu},
     {0x4ea00u-TARGET,0xfcf2aeb6u,0x19dd704au},
     {0x4f200u-TARGET,0xb02011c8u,0x6290c3b9u},
-    {0x4f400u-TARGET,0x1aff82f5u,0x95b7beb6u},
+    {0x4f400u-TARGET,0x1aff82f5u,0xf531de18u},
     {0x4f600u-TARGET,0x28183ecdu,0xc1fe2069u},
     {0x5e400u-TARGET,0xa3d97871u,0x48078546u},
-    {0x5e600u-TARGET,0xf42359d9u,0x102c30e3u},
-    {0x5e800u-TARGET,0x1fd58d90u,0x76541a04u},
+    {0x5e600u-TARGET,0xf42359d9u,0x83e5d5d4u},
+    {0x5e800u-TARGET,0x1fd58d90u,0xf1edeecdu},
     {0x5ea00u-TARGET,0x0fa2a688u,0xeb8d927du},
     {0x5ec00u-TARGET,0x5e494e7eu,0xe99a8399u},
-    {0x5f000u-TARGET,0x96df1521u,0x981401d0u},
+    {0x5f000u-TARGET,0x96df1521u,0x1fe05853u},
     {0x5fe00u-TARGET,0xaeefa182u,0xacac4ce3u},
     {0x60000u-TARGET,0xff0649dbu,0xd39805feu},
     {0x60200u-TARGET,0x8660d4bdu,0x246d6565u},
     {0x60a00u-TARGET,0x0b02d360u,0x01036560u},
-    {0x6d400u-TARGET,0x00a46e43u,0xee872147u},
-    {0x6d600u-TARGET,0x992d38a9u,0x223b8b6bu},
-    {0x6d800u-TARGET,0xab10bec9u,0x50a41f92u},
+    {0x6d400u-TARGET,0x00a46e43u,0x37fe5d59u},
+    {0x6d600u-TARGET,0x992d38a9u,0x47135c5du},
+    {0x6d800u-TARGET,0xab10bec9u,0xb68005c3u},
 };
 static int __attribute__((noinline)) blocks(u32 p,u32 applied) {
     for(u32 i=0;i<sizeof(guards)/sizeof(*guards);i++)
@@ -164,7 +175,7 @@ static int __attribute__((noinline)) change(u32 p) {
     apply(p,0);
     H[9]=GET(a); H[10]=GET(b); H[11]=GET(c);
     if(blocks(p,1)) {
-        scrub(); H[27]=0xffffffffu; H[31]=0x3u; ++H[7]; return 0;
+        scrub(); H[27]=0xffffffffu; H[31]=0xfu; ++H[7]; return 0;
     }
     ++H[5];
     SET16(a+2,0x518f); SET16(b,0xe400); SET16(c,0xe401);
