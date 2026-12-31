@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QSK1. One disc, one physical DMA stream. No writes to the CE image,
+/* QSK2. One disc, one physical DMA stream. No writes to the CE image,
  * mapped DLL, disc, SD, scheduler, clocks or decoder state. H is inside
- * the existing D9 header. See read_qsk1.py for field names. */
+ * the existing D9 header. See read_qsk2.py for field names. */
 #include <stdint.h>
 typedef uint32_t u32;
 #define D9 0x8cf90000u
@@ -29,7 +29,7 @@ static void __attribute__((noinline)) observe(u32 lba) {
     p|=0x20000000u;
     u32 a=GET(p+0x960),b=GET(p+0x994),c=GET(p+0x9cc);
     H[22]=a; H[23]=b; H[24]=c;
-    if(a==0xe1008902u && b==0xa021e403u && c==0xa005e403u) {
+    if(a==0x518f8902u && b==0xa021e403u && c==0xa005e403u) {
         if(!H[18])H[25]=lba;
         ++H[18]; H[26]=lba;
     } else if(a==0x518f8902u && b==0xa021e400u && c==0xa005e401u)++H[19];
@@ -57,13 +57,15 @@ static int __attribute__((noinline)) change(u32 p) {
     if(H[8]!=0xd04312b7u || GET(a)!=0x518f8902u || GET(b)!=0xa021e400u ||
        GET(c)!=0xa005e401u) { ++H[4]; return 0; }
 #define SET16(x,v) (*(volatile uint16_t *)(uintptr_t)(x)=(v))
-    SET16(a+2,0xe100); SET16(b,0xe403); SET16(c,0xe403);
+    /* Preserve the original lateness threshold at a+2. Only the two
+     * modes that sacrifice reference pictures are redirected. */
+    SET16(b,0xe403); SET16(c,0xe403);
     H[9]=GET(a); H[10]=GET(b); H[11]=GET(c);
-    if(H[9]==0xe1008902u && H[10]==0xa021e403u && H[11]==0xa005e403u) {
+    if(H[9]==0x518f8902u && H[10]==0xa021e403u && H[11]==0xa005e403u) {
         ++H[7]; return 0;
     }
     ++H[5];
-    SET16(a+2,0x518f); SET16(b,0xe400); SET16(c,0xe401);
+    SET16(b,0xe400); SET16(c,0xe401);
     if(GET(a)==0x518f8902u && GET(b)==0xa021e400u && GET(c)==0xa005e401u)return 0;
     ++H[6];
     return 1; /* Do not acknowledge a partial write as a good transfer. */
@@ -71,7 +73,7 @@ static int __attribute__((noinline)) change(u32 p) {
 /* A zero length is a separate observation call from probe_time_begin.
  * Nonzero lengths come only from completed DMA pieces before DMA_END. */
 int __attribute__((section(".entry"))) qsk_entry(u32 dest,u32 begin,u32 n) {
-    if(H[0]!=0x314b5351u || GET(D9)!=0x4d454357u)return 0;
+    if(H[0]!=0x324b5351u || GET(D9)!=0x4d454357u)return 0;
     if(!n) {
         if(!dest && begin-521020u<8836u) observe(begin);
         return 0;

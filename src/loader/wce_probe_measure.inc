@@ -118,8 +118,8 @@ static void probe_time_check(struct kui_wce_measure *t) {
 #if KUI_WCE_SKIP
 int kui_wce_skip(uint32_t dest,uint32_t begin,uint32_t n) {
     extern int qsk_entry(uint32_t,uint32_t,uint32_t);
-    if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==525u &&
-       *(volatile const uint32_t *)0x8cf902c0u==0x314b5351u)
+    if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==1037u &&
+       *(volatile const uint32_t *)0x8cf902c0u==0x324b5351u)
         return qsk_entry(dest,begin,n);
     return 0;
 }
