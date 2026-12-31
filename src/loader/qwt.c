@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QWT3. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA2. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -14,11 +14,11 @@ typedef uint32_t U;
 #define DEVICE 0x8c15e8b4u
 #define NOW() RD(0xffd80024u,0)
 struct key { U p,id,stack,top,first; };
-struct info { U bits,generation,caller,object; };
+struct info { U bits,generation,caller; };
 struct row {
     U sample,lba,run,current,tid,idle,main,queue;
     struct info game[12];
-    U dev[8];
+    U clock[20];
 };
 struct site { U caller,handle,request,object,outer,sample; };
 struct book {
@@ -28,7 +28,7 @@ struct book {
     uint8_t work[112];
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
-_Static_assert(0x33000u + 109u*sizeof(struct row) == 0x39d00u,"QVA1 rollback boundary");
+_Static_assert(0x33000u + 104u*sizeof(struct row) == 0x39800u,"QVA2 code boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -90,8 +90,8 @@ static void __attribute__((noinline)) game(struct row *r,U i,U p,struct book *h)
     if(mode!=1 && mode!=2)return;
     if(mode==2)r->queue=((i+1)<<16)|queue(p);
     U sp=RD(p,172),base=RD(p,28);
-    if((base&65535u) || RD(p,36)!=base+0xff00u || sp-base>0xfe7cu)return;
-    U s=page(sp,132);
+    if((base&65535u) || RD(p,36)!=base+0xff00u || sp-base>(mode==2?0xfe3cu:0xfe7cu))return;
+    U s=page(sp,mode==2?196:132);
     if(!s)return;
     if(mode==2) {
         if(RD(s,84)==4 && !RD(s,92))a->caller=RD(s,100);
@@ -99,20 +99,36 @@ static void __attribute__((noinline)) game(struct row *r,U i,U p,struct book *h)
         if(RD(s,88)!=sp+112)return;
         a->caller=RD(s,104);
     }
+    if(mode==2 && a->caller==0x01c5e2c4u && RD(s,88)==sp+180u &&
+       !RD(s,152) && (!RD(s,160) ||
+        (RD(s,160)==0x7fffffffu && RD(s,156)==0xffffffffu))) {
+        r->clock[10]=RD(s,148);
+        r->clock[11]=RD(s,156);
+        r->clock[12]=RD(s,116);
+        r->clock[13]=RD(s,192);
+        U req=RD(s,96);
+        r->clock[0]|=1u|((req<65535u?req:65535u)<<16);
+    }
+    U object=0;
     U proxy=RD(p,52);
     if(mode==1 && proxy!=RD(p,148))return;
     U q=valid(proxy,32)?proxy:page(proxy,32);
-    if(q && RD(q,24)==p && RD(q,28)==gen)a->object=RD(q,16);
+    if(q && RD(q,24)==p && RD(q,28)==gen)object=RD(q,16);
     /* First occurrence of up to five single-wait signatures per thread.
      * The snapshot keeps the current kernel budget independently. */
     if(mode==1 && a->caller) {
         U handle=RD(s,112),request=RD(s,116);
+        if(a->caller==0x01cba392u && request==0xffffffffu && handle && object) {
+            r->clock[16]=handle;
+            r->clock[17]=object;
+            r->clock[0]|=2u;
+        }
         U outer=a->caller==0x01c07378u?RD(s,128):0;
         /* DDHAL's lock callback is waiting for outstanding render/flip
          * operations to drain. Match its own event in the same process.
          * Record one predicate per row. Bit 7 means a verified reading,
          * 127 clips large values or an incoherent counter difference. */
-        if(a->caller==0x01d5132eu && request==1000u && handle && a->object) {
+        if(a->caller==0x01d5132eu && request==1000u && handle && object) {
             U g=page(0x0dd69500u,68);
             if(g && handle==RD(g,64)) {
                 U n=RD(g,0)-RD(g,4)+RD(g,8)-RD(g,12)+RD(g,16)-RD(g,20);
@@ -123,12 +139,86 @@ static void __attribute__((noinline)) game(struct row *r,U i,U p,struct book *h)
             struct site *z=&h->sites[i][j];
             if(!z->caller) {
                 z->caller=a->caller;z->handle=handle;z->request=request;
-                z->object=a->object;z->outer=outer;z->sample=r->sample;
+                z->object=object;z->outer=outer;z->sample=r->sample;
                 break;
             }
             if(z->caller==a->caller && z->handle==handle && z->outer==outer && z->request==request)break;
         }
     }
+}
+/* Low CE pointers are data, never dereferenced directly. Check the
+ * extent in the game process then sample only the uncached physical page.
+ * Some fields can be stale or unavailable. Never write any CE object. */
+static U __attribute__((noinline)) low(U va,U n) {
+    if(va-0x10000u>=0x1ff0000u)return 0;
+    return page(0x0c000000u+va,n);
+}
+static void __attribute__((noinline)) timing(U *t) {
+    U tick=RD(KD,0x88);
+    t[1]=tick;
+    U down=RD(0xffd8000cu,0);
+    if(down<312500u && RD(0x8c15fba0u,0)==312500u && RD(0x8c15fba0u,4)==5u && tick==RD(KD,0x88)) {
+        t[1]+=((312500u-down)*5u)>>16;
+        t[0]|=4u;
+    }
+    U root=low(0x01c70bc0u,4);
+    if(!root)return;
+    U va=RD(root,0),o=low(va,0x25c);
+    if(!o || RD(o,0)!=0x01bf5d68u || RD(o,4)!=va ||
+       RD(o,28) || RD(o,0x9c) || RD(o,0x258)!=333333u)return;
+    t[3]=RD(o,0x98);
+    t[4]=RD(o,24);
+    U slot=RD(o,0x1bc);
+    t[0]|=8u;
+    U surf=low(0x01c9b348u,0x84);
+    if(surf && slot<=2u && slot==RD(surf,0) && RD(o,0x1c0) &&
+       RD(o,0x1c0)==RD(surf,0x78))t[0]|=16u|(slot<<12);
+    U iface=RD(o,20),c=low(iface-12,148);
+    if(!c || RD(c,0)!=0x01bf3c5cu || RD(c,12)!=0x01bf3c70u || RD(c,44))return;
+    t[6]=RD(c,40);
+    t[7]=RD(c,48);
+    t[8]=RD(c,56);
+    if(!RD(c,60))t[0]|=2048u;
+    /* Never call DirectSound from a watchdog interrupt. Sample the cached
+     * play cursor retained by the verified WaveOut backend, with wraps.
+     * P2 can lag a dirty user mapping. Preserve the last sync position too. */
+    if(RD(c,96)==t[4] && !RD(c,100) && RD(c,144) && !RD(c,140)){
+        t[0]|=16384u;
+        t[2]=RD(c,136);
+    }
+    U av=RD(c,88),a=low(av,112);
+    if(a && RD(a,0)==0x01bf3af0u && RD(a,4)==av && RD(a,108)==iface-12){
+        U out=low(RD(a,88),172);
+        if(out && RD(out,0)==0x01bf3998u && RD(out,8)==av &&
+           RD(out,116)==176448u && RD(out,168)==176448u && RD(out,164)<176448u) {
+            t[5]=RD(out,160)*176448u+RD(out,164);
+            t[9]=RD(out,124);
+            t[0]|=1024u;
+        }
+    }
+    t[0]|=32u;
+    U qva=RD(c,84),q=low(qva,104);
+    if(!q || RD(q,0)!=0x01bf1a40u)return;
+    t[14]=RD(q,76);
+    t[15]=RD(q,100);
+    t[0]|=64u;
+    if((t[0]&1u) && t[13]==t[15]){
+        U g=low(t[12],68);
+        if(g && RD(g,20)==iface && RD(g,48)==iface-12 && RD(g,52)==qva) {
+            t[12]=RD(g,36);
+            t[13]=RD(g,40);
+            t[0]|=128u;
+        }
+    }
+    if(!t[14]){
+        if(RD(q,8)==qva+40 && RD(q,48)==0xffffffffu && RD(q,52)==0x7fffffffu)t[0]|=512u;
+        return;
+    }
+    U head=low(RD(q,8),32);
+    if(!head || RD(head,12) || RD(head,28))return;
+    t[18]=RD(head,8);
+    t[19]=RD(head,24);
+    t[0]|=256u;
 }
 __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     U i=d[60/4];
@@ -136,27 +226,26 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     U lba=d[0x3a000/4+i*8+2];
     if(lba!=521212u && lba!=521244u && lba!=521276u)return;
     struct book *h=(void *)(d+0x32800/4);
-    if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<3))return;
-    if(h->count>=109) {h->capped=1;return;}
+    if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<(lba==521244u?3u:5u)))return;
+    if(h->count>=104) {h->capped=1;return;}
     U start=NOW();
     struct row *r=(struct row *)(void *)(d+0x33000/4)+h->count;
     h->last=sample;h->last_lba=lba;
     r->sample=sample;r->lba=lba;r->run=RD(KD,0x7d64);r->current=RD(KD,0x94);
     r->tid=RD(KD,8);r->idle=RD(KD,0x7d20);r->main=RD(GAME,52);
-    for(U first=0;first<20;first+=12) {
-        U proc=first?DEVICE:GAME,end=first?20:12;
-        if(RD(proc,12)!=(first?0x08000000u:0x0c000000u)) {++h->partial;continue;}
-        U p=RD(proc,16),seen=0;
-        for(U j=first;p && j<end;j++) {
-            if(!high(p) || RD(p,16)!=proc)break;
-            U k=key(h,first,end,p,sample);
-            if(k>=end || (seen&(1u<<k)))break;
+    if(RD(GAME,12)!=0x0c000000u)++h->partial;
+    else {
+        U p=RD(GAME,16),seen=0;
+        for(U j=0;p && j<12;j++) {
+            if(!high(p) || RD(p,16)!=GAME)break;
+            U k=key(h,0,12,p,sample);
+            if(k>=12 || (seen&(1u<<k)))break;
             seen|=1u<<k;
-            if(first)r->dev[k-12]=(RD(p,0)&0xf00u)|(RD(p,320)&255u)|(RD(p,76)<<16)|0x8000u;
-            else game(r,k,p,h);
+            game(r,k,p,h);
             p=RD(p,8);
         }
         if(p || !seen)++h->partial;
+        else timing(r->clock);
     }
     U cost=start-NOW();
     h->ticks+=cost;
