@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA7. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA8. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -29,7 +29,7 @@ struct book {
     U address,eligible,adjusted,seen,count7;
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==2004,"QWT3 packing");
-_Static_assert(0x33000u + 64u*sizeof(struct row) == 0x37000u,"QVA7 wake log boundary");
+_Static_assert(0x33000u + 64u*sizeof(struct row) == 0x37000u,"QVA8 wake log boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -241,7 +241,7 @@ static void __attribute__((noinline)) timing(struct row *r) {
     t[19]=RD(head,24);
     t[0]|=256u;
 }
-/* QVA7. Observe an independently identified worker stack at watchdog time.
+/* QVA8. Observe an independently identified worker stack at watchdog time.
  * Stack pages are never modified by the observer. P2 reads can be stale.
  * Six words per completed observation, retaining the most recent 256. */
 struct trace7 { U sample,number,due,start,stop,observed; };
@@ -271,7 +271,7 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     if(h->magic!=0x33545751u)return;
     if(h->address && lba-521020u<8836u)wake(h,sample);
     if(lba-521052u>224u || ((lba-521052u)&31u))return;
-    
+
     if((h->last_lba==lba && sample-h->last<(lba<521212u?3u:6u)))return;
     if(h->count>=64) {h->capped=1;return;}
     U start=NOW();
