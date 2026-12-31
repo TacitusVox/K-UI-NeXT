@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA5. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA6. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -28,7 +28,7 @@ struct book {
     uint8_t work[112];
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
-_Static_assert(0x33000u + 101u*sizeof(struct row) == 0x39500u,"QVA5 code boundary");
+_Static_assert(0x33000u + 99u*sizeof(struct row) == 0x39300u,"QVA6 code boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -245,7 +245,7 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     if(lba-521052u>224u || ((lba-521052u)&31u))return;
     struct book *h=(void *)(d+0x32800/4);
     if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<(lba<521212u?3u:6u)))return;
-    if(h->count>=101) {h->capped=1;return;}
+    if(h->count>=99) {h->capped=1;return;}
     U start=NOW();
     struct row *r=(struct row *)(void *)(d+0x33000/4)+h->count;
     h->last=sample;h->last_lba=lba;
