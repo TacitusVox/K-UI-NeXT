@@ -353,6 +353,21 @@ endif
 ifeq ($(KUI_CE_CDDA_QUARTZ),1)
 override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-quartz
 endif
+# A private output directory prevents the two pool layouts sharing objects.
+KUI_CE_CDDA_COMPACT ?= 0
+ifeq ($(KUI_CE_CDDA_COMPACT),1)
+ifneq ($(KUI_CE_CDDA_QUARTZ):$(KUI_CE_CDDA_OUTPUT):$(KUI_CE_REPORT_SAVE):$(KUI_WINCE_CDDA_PROFILE),1:dsound:1:wwp)
+$(error The 256 KiB pool requires WWP Quartz, DirectSound and reports)
+endif
+ifeq ($(WINCE_CDDA_WWP_KERNEL_FLAGS),)
+$(error The compact test needs a kernel-keyed stream module)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-256
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_CE_CDDA_COMPACT=1
+WINCE_CDDA_PROFILE_CHECK += --compact
+else ifneq ($(KUI_CE_CDDA_COMPACT),0)
+$(error KUI_CE_CDDA_COMPACT must be 0 or 1)
+endif
 # The background reader's own map holds a disc's tracks and its data tracks'
 # extents, 64 in all. A disc with more tracks needs 96, the generic module's
 # larger map (KUI_RETAIL_CE_ASYNC_SLOTS, Makefile.dc): reader and stage get the
@@ -507,7 +522,7 @@ override ARMADA_AUDIO_EXTRA_STAGE_DEPS += $(ARMADA_AUDIO_DIR)/qsk.bin
 override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
 $(ARMADA_AUDIO_DIR)/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h src/loader/qsk.ld Makefile.armada-stream
 	@mkdir -p $(@D)
-	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 $(if $(filter 1,$(KUI_CE_CDDA_COMPACT)),-DKUI_CE_CDDA_COMPACT=1) -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
 	python3 tools/check_relaxed_calls.py $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/qsk.elf
 $(ARMADA_AUDIO_DIR)/qsk.bin: $(ARMADA_AUDIO_DIR)/qsk.elf

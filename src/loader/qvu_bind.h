@@ -14,7 +14,11 @@ struct qvu_binding {
 #if KUI_CE_CDDA_QUARTZ
 /* After the checked CD controller and before its map. The upper 64 KiB
  * belong to the stream worker. No piece may target the music pool. */
+#if KUI_CE_CDDA_COMPACT
+#define QVU_RAM_LIMIT   0x8cf90000u
+#else
 #define QVU_RAM_LIMIT   0x8cf50000u
+#endif
 #define QVU_BEGIN       0x8cfba000u
 #define QVU_BIND_ADDR   0x8cfbc000u
 #define QVU_STATE_ADDR  0x8cfbcc80u

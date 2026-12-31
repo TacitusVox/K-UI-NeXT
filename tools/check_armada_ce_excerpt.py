@@ -34,11 +34,20 @@ POOL_BEGIN, POOL_END = 0x8cf50000, 0x8cfd0000
 PCM_BYTES, SEED_BYTES, SECTORS, START_LBA = 352800, 64, 150, 149992
 
 
+# Retain the deployed seed and controller locations. Only the start and
+# length of the live CEX2 source area change in the compact configuration.
+COMPACT = False
+
+
 def stream_layout(*, worms=False):
     """Exact independently reserved code/source bank for each kernel."""
     if worms:
         return 0x8cec7000, 0x8cedf000, 0x8ce70000, 0x8cef0000
     move = wwp_pool_move()
+    if COMPACT:
+        if move or not WWP_KERNEL or WWP_KERNEL.get("ram_end", POOL_END) != POOL_END:
+            raise ValueError("Compact pool outside the reviewed WWP layout")
+        return STREAM_BASE, STREAM_LIMIT, 0x8cf90000, POOL_END
     return tuple(address + move for address in (STREAM_BASE, STREAM_LIMIT, POOL_BEGIN, POOL_END))
 
 
@@ -51,6 +60,11 @@ def wwp_pool_move():
 
 def moved_startup_literals(pool):
     """The relay's pool literals: (offset, World Party's or Armada's word, the word for this pool)."""
+    if COMPACT:
+        return ((0x230, 0x8cf50000, 0x8cf90000),
+                (0x334, 0xacf50000, 0xacf90000),
+                (0x344, 0x15888, 0x5888),
+                (0x348, 0xeb3d4010, 0xeb3e4010))
     zero_check = (pool + 0x20000000 + 0x40) >> 2 | 0xc0000000
     return ((0x230, 0x8cf50000, pool),
             (0x248, 0xacfa7000, pool + 0x20057000),
@@ -798,6 +812,9 @@ def stream_stage_offset(offset, *, photo_hold):
 
 def quartz_pool_offset(offset):
     # The no-photo relay loses a padding nop and gains one long literal.
+    # The shorter source zero check changes a long constant to a word.
+    if COMPACT and 0x32c <= offset < 0x340:
+        return offset + 8
     return offset + 4 * (offset >= 0x32c) + 4 * (offset >= 0x36c)
 
 
@@ -812,6 +829,10 @@ def quartz_relay(bodies, relocations, *, wwp, photo_hold, vram, runs, map_slots)
     # jsr @r1, nop. The new literal must point exactly to _qvu_install.
     code = bytearray(old[:0x2ec] + bytes.fromhex('20d10b410900') +
                      old[0x2ec:0x32a] + old[0x32c:0x36c] + bytes(4) + old[0x36c:])
+    if COMPACT:
+        if code[0x344:0x348] != struct.pack('<I', 90656 // 4) or old[0x27c:0x27e] != bytes.fromhex('30d1'):
+            raise ValueError('Unexpected compact source word-count reference')
+        code[0x330:0x348] = struct.pack('<HH', 90656 // 4, 0x0009) + code[0x330:0x344]
     # Re-encode only the PC-relative load displacements from the old pin.
     # Neither the input nor the displacement is taken from the tested ELF.
     for pc in range(0x254, 0x312, 2):
@@ -822,6 +843,11 @@ def quartz_relay(bodies, relocations, *, wwp, photo_hold, vram, runs, map_slots)
         target = ((pc + 4) // width + old[pc]) * width
         moved = pc + 6 * (pc >= 0x2ec)
         literal = quartz_pool_offset(target) if target >= 0x32c else target + 6 * (target >= 0x2ec)
+        if COMPACT and pc == 0x27c:
+            if target != 0x340:
+                raise ValueError('Invalid source count displacement')
+            literal, width = 0x330, 2
+            code[moved+1] = 0x91
         if literal % width:
             raise ValueError('Unaligned Quartz relay literal')
         code[moved] = literal // width - (moved + 4) // width
@@ -1269,7 +1295,7 @@ def audit_stream_contract(image, *, worms=False):
             symbols.get("__armada_stream_contract") != binary_end - STREAM_CONTRACT_BYTES or
             begin != binary_end or end % 4 or not begin <= end <= STREAM_LIMIT or
             image["memory_end"] != end or payload[-STREAM_CONTRACT_BYTES:] != expected or
-            STREAM_BASE < ((POOL_BEGIN + SEED_BYTES + PCM_BYTES + 4095) & ~4095) or
+            STREAM_BASE < ((POOL_BEGIN + SEED_BYTES + (90656 if COMPACT else PCM_BYTES) + 4095) & ~4095) or
             not STREAM_BASE < STREAM_LIMIT <= POOL_END):
         raise ValueError("High stream controller footer/BSS reservation changed")
     return {"base": hex(STREAM_BASE), "limit": hex(STREAM_LIMIT),
@@ -1294,7 +1320,7 @@ def audit_map_guard(image, sizes, *, worms=False, wwp=False, cdda_vmu=False, vra
         # its reviewed physical pool endpoint/begin literals.
         physical = pool & 0x1fffffff
         end_at, begin_at = (220, 236) if vram else (200, 216)
-        for offset, expected, original in ((end_at, physical + 0x7ffff, 0x0cfcffff),
+        for offset, expected, original in ((end_at, physical + (0x3ffff if COMPACT else 0x7ffff), 0x0cfcffff),
                                            (begin_at, physical, 0x0cf50000)):
             if code[offset:offset + 4] != struct.pack('<I', expected):
                 raise ValueError('Moved direct-RAM pool guard literal changed')
@@ -1662,6 +1688,8 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
                                 small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     quartz = '_qvu_install' in stage['symbols']
+    if COMPACT and not quartz:
+        raise ValueError('Compact modules require the checked Quartz relay')
     if quartz:
         quartz_relay(bodies, relocations, wwp=wwp, photo_hold=photo_hold,
                      vram=vram, runs=runs, map_slots=map_slots)
@@ -3047,7 +3075,13 @@ def main():
                              "(include/kui/wince_cdda_armada_kernels.h)")
     parser.add_argument('--wwp-drive-link', type=Path, metavar='ELF',
                         help='Emit one checked WWP scalar linker assignment from the controller ELF')
+    parser.add_argument('--compact', action='store_true', help='Check the 256 KiB WWP DirectSound layout')
     args = parser.parse_args()
+    global COMPACT
+    COMPACT = args.compact
+    if COMPACT and (not args.wwp_kernel or not (args.wwp_drive_link or
+            (args.stream and args.wwp and not args.cdda_vmu and not args.self_test))):
+        parser.error('--compact needs a keyed WWP stream or its drive link')
     global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL, ARMADA_KERNEL
     WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     if args.wwp_drive_link:
