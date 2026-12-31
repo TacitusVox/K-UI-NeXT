@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Isolated, pre-publication video transform. No hooks or disc I/O. */
+/* Isolated, pre-publication Quartz transform. No hooks or disc I/O. */
 #include "qvu_apply.h"
 
 struct qvu_edit { uint32_t offset, length; };
-struct qvu_guard { uint32_t offset, before, after; };
+struct qvu_guard { uint32_t offset, before, after[3]; };
+struct qvu_fix { uint16_t offset; uint8_t eu, evo; };
 #include "qvu_plan.h"
 
 enum { BLOCK = 512, FILE_BYTES = 573522 };
-_Static_assert(QVU_COUNT == 20 && QVU_GUARDS == 8, "expected video plan");
+_Static_assert(QVU_COUNT == 39 && QVU_GUARDS == 22, "expected Quartz plan");
 _Static_assert(sizeof(struct qvu_backup) == QVU_SIZE, "incorrect scratch size");
 _Static_assert(sizeof(qvu_code) == QVU_SIZE, "incorrect payload size");
 
@@ -39,7 +40,8 @@ static int layout(uint32_t first, uint32_t bytes) {
     for (unsigned i=0; i<QVU_GUARDS; ++i) {
         const struct qvu_guard *g = &qvu_guards[i];
         if ((g->offset & (BLOCK-1)) || g->offset < previous ||
-            g->offset > FILE_BYTES - BLOCK || g->before == g->after) return 0;
+            g->offset > FILE_BYTES - BLOCK || g->before == g->after[0] ||
+            g->before == g->after[1] || g->before == g->after[2]) return 0;
         previous = g->offset + BLOCK;
     }
     if (previous > first + bytes) return 0;
@@ -79,7 +81,7 @@ static uint32_t crc512(volatile const uint8_t *p) {
 static int guards(volatile const uint8_t *window, uint32_t first, int after) {
     for (unsigned i=0; i<QVU_GUARDS; ++i) {
         const struct qvu_guard *g = &qvu_guards[i];
-        if (crc512(window + (g->offset - first)) != (after ? g->after : g->before))
+        if (crc512(window + (g->offset - first)) != (after ? g->after[after-1] : g->before))
             return 0;
     }
     return 1;
@@ -87,37 +89,46 @@ static int guards(volatile const uint8_t *window, uint32_t first, int after) {
 enum action { SAVE, WRITE, VERIFY };
 static int visit(volatile uint8_t *window, uint32_t first,
                  volatile const uint8_t *source, volatile uint8_t *save,
-                 enum action op) {
+                 enum action op, unsigned profile) {
+    const struct qvu_fix *fix = qvu_fixes;
+    /* The sorted override list ends at QVU_SIZE. It never indexes the
+     * destination. Profile 0 reads the unmodified US data, as does rollback
+     * from its own snapshot. */
     uint32_t n = 0;
     for (unsigned i=0; i<QVU_COUNT; ++i) {
         const struct qvu_edit *e = &qvu_edits[i];
         volatile uint8_t *p = window + (e->offset - first);
         for (uint32_t j=0; j<e->length; ++j, ++n) {
-            if (op == SAVE) save[n] = p[j];
-            else if (op == WRITE) p[j] = source[n];
-            else if (p[j] != source[n]) return 0;
+            if (op == SAVE) { save[n] = p[j]; continue; }
+            uint8_t value = source[n];
+            if (profile && n == fix->offset) {
+                value = profile == 1 ? fix->eu : fix->evo;
+                ++fix;
+            }
+            if (op == WRITE) p[j] = value;
+            else if (p[j] != value) return 0;
         }
     }
     return 1;
 }
 enum qvu_result qvu_apply(volatile uint8_t *window, uint32_t first,
-                          uint32_t bytes, volatile struct qvu_backup *undo) {
+                          uint32_t bytes, volatile struct qvu_backup *undo, unsigned profile) {
     uintptr_t w = (uintptr_t)window, b = (uintptr_t)undo;
-    if (!layout(first,bytes) || !address_ok(w,bytes) || !address_ok(b,QVU_SIZE) ||
+    if (profile > 2 || !layout(first,bytes) || !address_ok(w,bytes) || !address_ok(b,QVU_SIZE) ||
         (b < w + bytes && w < b + QVU_SIZE) || !guards(window,first,0))
         return QVU_REJECTED;
-    visit(window,first,0,undo->data,SAVE);
+    visit(window,first,0,undo->data,SAVE,0);
     INJECT(1);
     enum qvu_result result = QVU_REJECTED;
-    if (visit(window,first,undo->data,0,VERIFY)) {
-        visit(window,first,qvu_code,0,WRITE);
+    if (visit(window,first,undo->data,0,VERIFY,0)) {
+        visit(window,first,qvu_code,0,WRITE,profile);
         INJECT(2);
-        if (visit(window,first,qvu_code,0,VERIFY) && guards(window,first,1)) {
+        if (visit(window,first,qvu_code,0,VERIFY,profile) && guards(window,first,1+profile)) {
             result = QVU_APPLIED;
         } else {
-            visit(window,first,undo->data,0,WRITE);
+            visit(window,first,undo->data,0,WRITE,0);
             INJECT(3);
-            result = visit(window,first,undo->data,0,VERIFY) &&
+            result = visit(window,first,undo->data,0,VERIFY,0) &&
                      guards(window,first,0) ? QVU_RESTORED : QVU_DISCARD;
         }
     }

@@ -115,11 +115,11 @@ static void probe_time_check(struct kui_wce_measure *t) {
     probe_time_end(t,KUI_WCE_PROBE_TIME_ENDED|(R.shared.service.token!=t->token?KUI_WCE_PROBE_TIME_REPLACED:
         R.shared.service.status!=KUI_GD_COMPLETED?KUI_WCE_PROBE_TIME_FAILED:0u));
 }
-#if KUI_WCE_QVU2
-int kui_wce_qvu2(uint32_t dest,uint32_t begin,uint32_t n,uint32_t lba) {
+#if KUI_WCE_QVU3
+int kui_wce_qvu3(uint32_t dest,uint32_t begin,uint32_t n,uint32_t lba) {
     extern int qsk_entry(uint32_t,uint32_t,uint32_t,uint32_t);
     if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==525u &&
-       *(volatile const uint32_t *)0x8cf902c0u==0x32555651u)
+       *(volatile const uint32_t *)0x8cf902c0u==0x33555651u)
         return qsk_entry(dest,begin,n,lba);
     return 0;
 }
@@ -147,7 +147,7 @@ static void probe_lost(struct kui_wce_measure *t,uint32_t now,uint32_t pc,uint32
     probe_losses+=n;
     uint32_t i=t->loss_at;
     struct kui_wce_measure_loss *l=&t->loss[i];
-#if KUI_WCE_QVU2
+#if KUI_WCE_QVU3
     if(++i>=(kui_wce_probe_seed.flags==525u?256u:KUI_WCE_MEASURE_LOSSES))i=0u;
 #else
     if(++i>=KUI_WCE_MEASURE_LOSSES) i=0u;

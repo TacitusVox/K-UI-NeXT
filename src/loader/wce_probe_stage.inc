@@ -86,14 +86,14 @@ static int probe_write(uint32_t lba,uint32_t count,const uint8_t *data) {
     return result==KUI_LOADER_SD_OK?0:-1;
 }
 
-#if KUI_WCE_QVU2
+#if KUI_WCE_QVU3
 #include "qvu_admit.inc"
 #endif
 /* "WCE DATA ..." on the launch screen says what the probe found. */
 static void probe_stage_prepare(const uint8_t *ip) {
     probe_armed=false;
     memset(&probe_seed,0,sizeof(probe_seed));
-#if KUI_WCE_QVU2
+#if KUI_WCE_QVU3
     if(!qvu_selected)return;
 #endif
     if(manifest.storage_transport!=KUI_STORAGE_SCI) {retail_display_line("WCE DATA OFF NOT SCI");return;}
@@ -146,7 +146,7 @@ static void probe_stage_prepare(const uint8_t *ip) {
         r->flags|=4u;
     }
 #endif
-#if KUI_WCE_QVU2
+#if KUI_WCE_QVU3
     if(ce_pool_reserved && r->flags==13u &&
        r->rom_header==qvu_selected->header && ce_pool.pool_begin==0x8cf90000u &&
        ce_pool.pool_end==0x8cfd0000u && probe_body==0x8c010000u &&
@@ -214,21 +214,21 @@ static void probe_stage_install(size_t resident_bytes_copied) {
     memcpy((void *)(uintptr_t)at,&probe_seed,sizeof(probe_seed));
 }
 
-#if KUI_WCE_QVU2
+#if KUI_WCE_QVU3
 static void relay_stopped(const char *,uint32_t) __attribute__((noreturn));
 extern const uint8_t qsk_start[] __asm__("__qsk_start");
 extern const uint8_t qsk_end[] __asm__("__qsk_end");
 _Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=704u,
-    "QVU2 counters overlap");
+    "QVU3 counters overlap");
 _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure,loss)==0x31000u && sizeof(struct kui_wce_measure_loss)==12u &&
     KUI_WCE_MEASURE_LOSSES==3072u &&
     offsetof(struct kui_wce_measure,requests)==56u && offsetof(struct kui_wce_measure,current)==60u &&
     offsetof(struct kui_wce_measure,request)==0x3a000u && sizeof(struct kui_wce_measure_request)==32u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
-    "QVU2 D9 offsets changed");
+    "QVU3 D9 offsets changed");
 _Static_assert(0x31000u+256u*sizeof(struct kui_wce_measure_loss)==0x31c00u &&
-    704u+17u*4u<=KUI_WCE_MEASURE_FAST_TABLES,"QVU2 record layout");
+    704u+17u*4u<=KUI_WCE_MEASURE_FAST_TABLES,"QVU3 record layout");
 static void __attribute__((noinline)) qsk_install(void) {
     /* The bootstrap relay has checked the complete executable and empty
      * pool. D-cache is disabled. Publish the marker only after readback. */
@@ -246,16 +246,16 @@ static void __attribute__((noinline)) qsk_install(void) {
        kui_retail_crc32(0,(const void *)0x8c016250u,180u)!=p->relay1 ||
        kui_retail_crc32(0,(const void *)0x8c01734cu,902u)!=p->relay2 ||
        kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=p->relay3) {
-        retail_display_line("QVU2 OFF RELAY CHECK");return;
+        retail_display_line("QVU3 OFF RELAY CHECK");return;
     }
     uint8_t *dst=(void *)0x8cfc1c00u;
     memcpy(dst,qsk_start,len);
-    if(memcmp(dst,qsk_start,len))relay_stopped("QVU2 COPY FAILED",len);
+    if(memcmp(dst,qsk_start,len))relay_stopped("QVU3 COPY FAILED",len);
     volatile uint32_t *marker=(void *)0x8cf902c0u;
     marker[16]=p->quartz.lba;
-    if(marker[16]!=p->quartz.lba)relay_stopped("QVU2 LBA FAILED",marker[16]);
-    marker[0]=0x32555651u;
-    if(marker[0]!=0x32555651u)relay_stopped("QVU2 MARK FAILED",*marker);
-    retail_display_line("QVU2 VIDEO ARMED");
+    if(marker[16]!=p->quartz.lba)relay_stopped("QVU3 LBA FAILED",marker[16]);
+    marker[0]=0x33555651u;
+    if(marker[0]!=0x33555651u)relay_stopped("QVU3 MARK FAILED",*marker);
+    retail_display_line("QVU3 QUARTZ ARMED");
 }
 #endif

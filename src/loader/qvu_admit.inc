@@ -40,7 +40,7 @@ static __attribute__((noinline,noclone)) const struct qvu_profile *qvu_admit(con
            bytes+sizeof(ce_prefix)!=p->boot.bytes || p->body_crc!=body_crc ||
            p->head_crc!=prefix_crc || ce_kernel[2]!=p->table+0x84u ||
            ce_kernel[3]!=p->table+0x404u || probe_word(body+0x74c8u)!=p->table)continue;
-        retail_display_line("QVU2 VERIFYING GAME FILES");
+        retail_display_line("QVU3 VERIFYING GAME FILES");
         struct kui_sha256 hash;
         uint8_t sum[32];
         kui_sha256_init(&hash);
@@ -52,6 +52,6 @@ static __attribute__((noinline,noclone)) const struct qvu_profile *qvu_admit(con
             return p;
         break;
     }
-    retail_display_line("QVU2 OFF PROFILE MISMATCH");
+    retail_display_line("QVU3 OFF PROFILE MISMATCH");
     return NULL;
 }
