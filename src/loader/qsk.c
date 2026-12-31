@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA8. One disc, one physical DMA stream. The DMA hook edits only the
+/* QVA9. One disc, one physical DMA stream. The DMA hook edits only the
  * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
@@ -22,11 +22,12 @@ typedef uint16_t u16;
 #define FIRST 0x4e400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
 #define code ((const volatile u16 *)(D9+0x38800u))
-#define NBYTES 2796u
+#define NBYTES 2918u
 _Static_assert(0x38800u + NBYTES <= 0x39400u && 0x39400u + NBYTES <= 0x3a000u, "table or rollback overrun");
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
     {0x4d6u,140u},
+    {0x600u,32u},
     {0xf92u,36u},
     {0x10bcu,170u},
     {0x122au,39u},
@@ -41,10 +42,9 @@ static const struct edit edits[]={
     {0x10d5au,12u},
     {0x10d7eu,5u},
     {0x10d94u,27u},
-    {0x11a88u,5u},
-    {0x11abeu,16u},
+    {0x11a88u,43u},
     {0x11b58u,24u},
-    {0x11bdau,2u},
+    {0x11bdau,9u},
     {0x11d64u,3u},
     {0x11da6u,2u},
     {0x11daeu,11u},
@@ -61,7 +61,7 @@ static const struct edit edits[]={
     {0x1f42cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA8 data/backup layout");
+_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA9 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -114,21 +114,22 @@ static u32 crc512(u32 addr) {
 static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
     {0x4e800u-TARGET,0x37d18e8du,0x872e0779u},
+    {0x4ea00u-TARGET,0xfcf2aeb6u,0x19dd704au},
     {0x4f200u-TARGET,0xb02011c8u,0x6290c3b9u},
     {0x4f400u-TARGET,0x1aff82f5u,0x95b7beb6u},
     {0x4f600u-TARGET,0x28183ecdu,0xc1fe2069u},
     {0x5e400u-TARGET,0xa3d97871u,0x48078546u},
-    {0x5e600u-TARGET,0xf42359d9u,0xd83e2ee1u},
-    {0x5e800u-TARGET,0x1fd58d90u,0x10343a70u},
-    {0x5ea00u-TARGET,0x0fa2a688u,0xc83c730bu},
+    {0x5e600u-TARGET,0xf42359d9u,0x102c30e3u},
+    {0x5e800u-TARGET,0x1fd58d90u,0x76541a04u},
+    {0x5ea00u-TARGET,0x0fa2a688u,0xeb8d927du},
     {0x5ec00u-TARGET,0x5e494e7eu,0xe99a8399u},
     {0x5f000u-TARGET,0x96df1521u,0x981401d0u},
-    {0x5fe00u-TARGET,0xaeefa182u,0x5b27e1a3u},
+    {0x5fe00u-TARGET,0xaeefa182u,0xacac4ce3u},
     {0x60000u-TARGET,0xff0649dbu,0xd39805feu},
     {0x60200u-TARGET,0x8660d4bdu,0x246d6565u},
     {0x60a00u-TARGET,0x0b02d360u,0x01036560u},
-    {0x6d400u-TARGET,0x00a46e43u,0xe5db8e9eu},
-    {0x6d600u-TARGET,0x992d38a9u,0xe7376198u},
+    {0x6d400u-TARGET,0x00a46e43u,0xee872147u},
+    {0x6d600u-TARGET,0x992d38a9u,0x223b8b6bu},
     {0x6d800u-TARGET,0xab10bec9u,0x50a41f92u},
 };
 static int __attribute__((noinline)) blocks(u32 p,u32 applied) {
