@@ -1076,3 +1076,12 @@ __retail_ce_vbr:
 .Lce_stack: .long KUI_RETAIL_STAGE_STACK
 .Lce_report: .long C(kui_retail_stage_exception)
 #endif
+
+#if KUI_WCE_QUARTZ
+    .section .rodata.qvc,"a"
+    .align 2
+    .global __qvc_start, __qvc_end
+__qvc_start:
+    .incbin "build/retail-ce/qvc.bin"
+__qvc_end:
+#endif

@@ -152,9 +152,6 @@ void kui_wce_probe_time_call(uint32_t started) {
     probe_lost(t,now,0u,0u);
     probe_time_check(t);
 }
-#if KUI_WCE_FRAME
-#include "wce_probe_frame.inc"
-#endif
 /* Entering any interrupt the reader takes. The watchdog's is answered here
  * (true): its flag cleared, one sample kept. For the SCI's, the interrupted
  * address and the DMA channels as they stand are kept for its end. */
@@ -181,9 +178,6 @@ bool kui_wce_probe_irq_begin(void) {
     s->pc=pc;
     s->when=(now&~0xffu)|(WCE_PROBE_REG(0xff000000u)&0x1fu)|(t->open?0x20u:0u);
     if(shown!=t->shown) {t->shown=shown;++t->pictures;s->when|=0x40u;}
-#if KUI_WCE_FRAME
-    if(kui_wce_probe_seed.flags&32u) probe_frame_sample(t,s);
-#endif
     t->sample_ticks+=kui_wce_probe_clock()-now;
     return true;
 }
@@ -201,9 +195,6 @@ static void probe_measure_end(void) {
     struct kui_wce_measure *t=probe_measure_on;
     if(!t) return;
     t->end_ms=probe_ms();t->end=kui_wce_probe_clock();
-#if KUI_WCE_FRAME
-    if(kui_wce_probe_seed.flags&32u) probe_frame_end(t);
-#endif
     t->blocks[0]=e.stats.irq_blocks;t->blocks[1]=e.stats.call_blocks;
     t->lost_all=R.shared.stream.stats.overruns;t->slow_all=R.shared.stream.stats.slow_blocks;
 }

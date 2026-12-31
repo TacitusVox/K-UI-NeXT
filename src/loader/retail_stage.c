@@ -2909,6 +2909,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     sonic_stack_arm();
 #endif
 #ifdef KUI_RETAIL_CE
+#if KUI_WCE_QUARTZ
+    qvc_install();
+#endif
     retail_display_line("READER INTACT - ORIGINAL ENTRY RESTORED");
     retail_display_hex("BODY CRC32",crc);
     retail_display_line("ENTERING WINDOWS CE");
