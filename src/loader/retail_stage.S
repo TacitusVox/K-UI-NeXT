@@ -1077,11 +1077,11 @@ __retail_ce_vbr:
 .Lce_report: .long C(kui_retail_stage_exception)
 #endif
 
-#if KUI_WCE_THREADS
-    .section .rodata.qwt,"a"
+#if KUI_WCE_SKIP
+    .section .rodata.qsk,"a"
     .align 2
-    .global __qwt_start, __qwt_end
-__qwt_start:
-    .incbin "build/retail-ce/qwt.bin"
-__qwt_end:
+    .global __qsk_start, __qsk_end
+__qsk_start:
+    .incbin "build/retail-ce/qsk.bin"
+__qsk_end:
 #endif
