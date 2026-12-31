@@ -1139,7 +1139,7 @@ build/retail/layout-config: force-retail-layout
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 build/retail-ce/layout-config: force-retail-layout
 	@mkdir -p $(@D)
-	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2 3,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)$(if $(filter 1,$(KUI_CE_FAST_CHECK)), CE_FAST_CHECK=1)$(if $(filter 1,$(KUI_WCE_WAIT)), WCE_WAIT=1)' > $@.new
+	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2 3,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)$(if $(filter 1,$(KUI_CE_FAST_CHECK)), CE_FAST_CHECK=1)$(if $(filter 1,$(KUI_WCE_FRAME)), WCE_FRAME=1)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 # SCI's DMA reader shares the original protected low-memory reservation.
 # Cross-unit optimization and SH call relaxation recover code space without
@@ -1197,20 +1197,20 @@ KUI_CE_READER_FIXES ?= 1
 # session); 3 measures what the game waits for (the measuring session, which
 # fills the pool of KUI_CE_POOL_KIB=256). 0, the default, builds the accepted
 # generic module unchanged.
-KUI_WCE_WAIT ?= 0
-ifneq ($(filter $(KUI_WCE_WAIT),0 1),$(KUI_WCE_WAIT))
-$(error KUI_WCE_WAIT must be 0 or 1)
+KUI_WCE_FRAME ?= 0
+ifneq ($(filter $(KUI_WCE_FRAME),0 1),$(KUI_WCE_FRAME))
+$(error KUI_WCE_FRAME must be 0 or 1)
 endif
-ifeq ($(KUI_WCE_WAIT),1)
+ifeq ($(KUI_WCE_FRAME),1)
 ifneq ($(KUI_WCE_PROBE):$(KUI_CE_SCI3):$(KUI_CE_FAST_CHECK),3:1:1)
-$(error KUI_WCE_WAIT=1 requires KUI_WCE_PROBE=3 KUI_CE_SCI3=1 KUI_CE_FAST_CHECK=1)
+$(error KUI_WCE_FRAME=1 requires KUI_WCE_PROBE=3 KUI_CE_SCI3=1 KUI_CE_FAST_CHECK=1)
 endif
 endif
 KUI_WCE_PROBE ?= 0
 ifneq ($(filter $(KUI_WCE_PROBE),0 1 2 3),$(KUI_WCE_PROBE))
 $(error KUI_WCE_PROBE must be 0, 1, 2 or 3)
 endif
-RETAIL_CE_PROBE_DEFS := $(if $(filter 1,$(KUI_WCE_WAIT)),-DKUI_WCE_WAIT=1) $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
+RETAIL_CE_PROBE_DEFS := $(if $(filter 1,$(KUI_WCE_FRAME)),-DKUI_WCE_FRAME=1) $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
 # DMA stream transfers into PVR video memory (docs/wince-vram-stream.md):
 # KISS Psycho Circus and Virtua Cop 2 send them, and the reader refused them
 # and stopped the game. The generic module's two CE residents only; the CD
