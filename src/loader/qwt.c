@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA3. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA4. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -28,7 +28,7 @@ struct book {
     uint8_t work[112];
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
-_Static_assert(0x33000u + 104u*sizeof(struct row) == 0x39800u,"QVA3 code boundary");
+_Static_assert(0x33000u + 104u*sizeof(struct row) == 0x39800u,"QVA4 code boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
