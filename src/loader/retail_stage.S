@@ -1077,7 +1077,7 @@ __retail_ce_vbr:
 .Lce_report: .long C(kui_retail_stage_exception)
 #endif
 
-#if KUI_WCE_QVU4
+#if KUI_CE_QUARTZ
     .section .rodata.qsk,"a"
     .align 2
     .global __qsk_start, __qsk_end

@@ -100,6 +100,12 @@ _start:
  * kernel; zero if they were not found. */
     .global C_SYMBOL(kui_retail_ce_kernel)
 C_SYMBOL(kui_retail_ce_kernel): .long 0,0,0,0
+#if KUI_CE_QUARTZ && defined(KUI_RETAIL_ASYNC)
+/* Only the verified relay may publish a file provider, after readback.
+ * Zero at bootstrap, for embedded players and on declined launches. */
+    .global C_SYMBOL(kui_ce_quartz_lba)
+C_SYMBOL(kui_ce_quartz_lba): .long 0
+#endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_ASYNC) && !KUI_ARMADA_CE_STREAM
 /* The WinCE data probe (test ce-boot.kui only): where the stage writes the
  * slot it claimed, at KUI_RETAIL_CE_PROBE_SEED_ENTRY, before init. */

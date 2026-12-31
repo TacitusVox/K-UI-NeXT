@@ -11,7 +11,13 @@ struct qvu_binding {
     uint8_t code[QVU_SIZE];
     uint32_t crc;
 };
-/* In the diagnostic reservation after helper, before the rollback area. */
-#define QVU_BIND_ADDR 0x8cfc3c00u
-_Static_assert(QVU_BIND_ADDR+sizeof(struct qvu_binding)<=0x8cfc9400u,"binding overlaps undo");
+/* Top 64 KiB below the verified CE RAM end, external Quartz only.
+ * No reservation for ROM installs, other players or the standard reader. */
+#define QVU_BEGIN       0x8cfc0000u
+#define QVU_BIND_ADDR   0x8cfc2000u
+#define QVU_STATE_ADDR  0x8cfc2c80u
+#define QVU_UNDO_ADDR   0x8cfc3000u
+#define QVU_END         0x8cfd0000u
+_Static_assert(QVU_BIND_ADDR+sizeof(struct qvu_binding)<=QVU_STATE_ADDR,"binding overlaps state");
+_Static_assert(QVU_STATE_ADDR+4u<=QVU_UNDO_ADDR,"state overlaps undo");
 _Static_assert(offsetof(struct qvu_binding,crc)==sizeof(struct qvu_binding)-4u,"uncovered padding");

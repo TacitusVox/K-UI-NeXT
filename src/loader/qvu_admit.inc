@@ -33,35 +33,35 @@ static bool qvu_name(const uint8_t *s,const char *name) {
     return !*s;
 }
 static bool qvu_rom(struct qvu_profile *p,const uint8_t *body,uint32_t bytes) {
-    uint32_t h=probe_word(body+68u);
-    if(memcmp(body+64u,"ECEC",4) || (h&3u) || h!=probe_word(body+0x1bac) ||
+    uint32_t h=word(body+68u);
+    if(memcmp(body+64u,"ECEC",4) || (h&3u) || h!=word(body+0x1bac) ||
        !qvu_inside(h,84u,QVU_BASE+bytes))return false;
     const uint8_t *hdr=(const void *)(uintptr_t)h;
     if(!kui_ce_romhdr_layout_valid(hdr,QVU_BASE,bytes))return false;
-    uint32_t n=probe_word(hdr+16),end=probe_word(hdr+12);
+    uint32_t n=word(hdr+16),end=word(hdr+12);
     if(!n || n>128u || !qvu_inside(h,84u+32u*n,end))return false;
     p->header=h;
     for(unsigned i=0;i<n;i++) {
         const uint8_t *t=hdr+84u+32u*i;
-        uint32_t s=probe_word(t+16);
+        uint32_t s=word(t+16);
         if(!qvu_inside(s,13u,end))return false;
         const uint8_t *name=(const void *)(uintptr_t)s;
         if(qvu_name(name,"amstream.dll"))return false;
         if(!qvu_name(name,"quartz.dll"))continue;
-        uint32_t e=probe_word(t+20),o=probe_word(t+24);
-        if(p->text || probe_word(t+12)!=573522u || ((e|o)&3u) ||
+        uint32_t e=word(t+20),o=word(t+24);
+        if(p->text || word(t+12)!=573522u || ((e|o)&3u) ||
            !qvu_inside(e,100u,h) || !qvu_inside(o,72u,h))return false;
         const uint8_t *eh=(const void *)(uintptr_t)e,*oh=(const void *)(uintptr_t)o;
-        uint32_t base=probe_word(eh+8),x=probe_word(oh+12);
-        if(probe_word(eh)!=0x210e0003u || probe_word(eh+20)!=0xb9000u ||
+        uint32_t base=word(eh+8),x=word(oh+12);
+        if(word(eh)!=0x210e0003u || word(eh+20)!=0xb9000u ||
            base<0x10000u || base>0x2000000u-0xb9000u || (base&65535u) ||
-           probe_word(oh)!=QVU_TEXT || probe_word(oh+4)!=0x1000u ||
-           probe_word(oh+8)!=0x7bc00u || (x&4095u) || x<QVU_BASE+0x10000u ||
-           !qvu_inside(x,0x7bc00u,h) || probe_word(oh+16)!=base+0x2001000u ||
-           probe_word(oh+20)!=0x60000020u)return false;
+           word(oh)!=QVU_TEXT || word(oh+4)!=0x1000u ||
+           word(oh+8)!=0x7bc00u || (x&4095u) || x<QVU_BASE+0x10000u ||
+           !qvu_inside(x,0x7bc00u,h) || word(oh+16)!=base+0x2001000u ||
+           word(oh+20)!=0x60000020u)return false;
         const uint8_t *text=(const void *)(uintptr_t)x;
-        if(probe_word(text+0x50364u-4096u)!=base+0x8403cu ||
-           probe_word(text+0x5f450u-4096u)!=base+0xab37cu)return false;
+        if(word(text+0x50364u-4096u)!=base+0x8403cu ||
+           word(text+0x5f450u-4096u)!=base+0xab37cu)return false;
         p->text=x;p->base=base;
     }
     return true;
@@ -78,7 +78,7 @@ static bool qvu_compare(const struct qvu_profile *p,uint32_t offset,uint32_t amo
     for(uint32_t j=offset?0:1024u;j<amount;j+=4u) {
         uint32_t i=offset+j-1024u;
         if(i>=QVU_TEXT-1u)return i!=QVU_TEXT-1u || text[i]==raw_boot[j];
-        uint32_t from=probe_word(raw_boot+j),live=probe_word(text+i);
+        uint32_t from=word(raw_boot+j),live=word(text+i);
         if(from==live)continue;
         if(from<0x10000000u || from>=0x100b9000u || live!=from-0x10000000u+p->base)return false;
         qvu_reloc[i>>5]|=(uint8_t)(1u<<((i>>2)&7u));
@@ -148,11 +148,11 @@ static bool qvu_rom_only(struct qvu_profile *p) {
             for(unsigned b=0;mask;b+=4,mask>>=1) {
                 if(!(mask&1u))continue;
                 if(j+b+4u>n)return false;
-                uint8_t *word=raw_boot+j+b;
-                uint32_t value=probe_word(word)-p->base;
+                uint8_t *slot=raw_boot+j+b;
+                uint32_t value=word(slot)-p->base;
                 if(value>=0xb9000u)return false;
                 value+=0x10000000u;
-                memcpy(word,&value,4);
+                memcpy(slot,&value,4);
             }
         }
         kui_sha256_update(&hash,raw_boot,n);
@@ -163,7 +163,7 @@ static bool qvu_rom_only(struct qvu_profile *p) {
     return true;
 }
 static bool qvu_dual(const uint8_t *p,uint32_t *n) {
-    *n=probe_word(p);
+    *n=word(p);
     return *n==(((uint32_t)p[4]<<24)|((uint32_t)p[5]<<16)|((uint32_t)p[6]<<8)|p[7]);
 }
 static bool qvu_extent(const uint8_t *p,struct qvu_file *f) {
@@ -334,19 +334,26 @@ static __attribute__((noinline,noclone)) struct qvu_profile *qvu_admit(const uin
     memset(p,0,sizeof(*p));
     if(!ip_windows_ce(ip) || memcmp(ip+96,"0WINCEOS.BIN    ",16) || manifest.session_lba!=45000u ||
        bytes<0xaa00u || bytes+sizeof(ce_prefix)!=manifest.boot_bytes || (uintptr_t)body!=0x8c010000u ||
-       probe_word(body+0x1914)!=0x8c02cc40u)return NULL;
-    p->table=probe_word(body+0x74c8);
+       word(body+0x1914)!=0x8c02cc40u)return NULL;
+    p->table=word(body+0x74c8);
     if((p->table&3u) || p->table<0x8c010000u || p->table>0x8cf8f000u ||
        ce_kernel[2]!=p->table+0x84u || ce_kernel[3]!=p->table+0x404u)return NULL;
     p->body_crc=body_crc;p->head_crc=prefix_crc;
     p->relay1=kui_retail_crc32(0,body+0x6250,180);
     p->relay2=kui_retail_crc32(0,body+0x734c,902);
     p->relay3=kui_retail_crc32(0,body+0xa974,108);
-    retail_display_line("QVU5 CHECKING QUARTZ");
     if(!qvu_rom(p,body,bytes) || !qvu_ls(p) || !qvu_hash(p->amstream,qvu_amstream_sha,NULL) ||
        !(p->quartz.lba?qvu_hash(p->quartz,qvu_quartz_sha,p->text?p:NULL):qvu_rom_only(p)) ||
        !qvu_pick(&p->binding,!p->quartz.lba)) {
-        retail_display_line("QVU5 OFF UNSUPPORTED");return NULL;
+        return NULL;
+    }
+    if(p->text) {
+        /* No RAM is removed for an embedded provider. Keep the proven
+         * uniqueness and free-memory checks even on this path. */
+        struct kui_ce_ram_pool_plan check;
+        if(kui_ce_ram_pool_plan(body,QVU_BASE,bytes,KUI_RETAIL_CE_POOL_BYTES,
+                KUI_RETAIL_CE_POOL_KEEP,&check)!=KUI_CE_RAM_POOL_OK ||
+           check.header!=p->header || check.ram_end!=QVU_END)return NULL;
     }
     qvu_bind(&p->binding,p->text?0:p->quartz.lba);
     return p;

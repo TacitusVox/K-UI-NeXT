@@ -24,6 +24,8 @@ SECTIONS
     __retail_hook_stack = 0x8c00e000;
     ASSERT(_start == 0x8c008300, "resident entry moved")
     ASSERT(_kui_retail_ce_kernel == 0x8c008324, "CE kernel slot moved")
+    ASSERT(DEFINED(_kui_ce_quartz_lba) ? (_kui_ce_quartz_lba == 0x8c008334) : 1,
+           "CE Quartz activation word moved")
     ASSERT(__retail_resident_bss_end <= 0x8c00d800,
            "retail resident overlaps its guarded service stack")
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }

@@ -1016,6 +1016,12 @@ static void ce_pool_reserve(uint8_t *body,uint32_t bytes,uint32_t body_crc,uint3
         !ce_pool_clear_of(prefix,prefix+prefix_bytes)))
         planned=0x10u;
     if(planned!=KUI_CE_RAM_POOL_OK) {retail_display_hex("CE RAM POOL OFF",planned);return;}
+#if KUI_CE_QUARTZ
+    /* Never change the RAM limit unless the allocator and the verified
+     * module table agree on the same unique header and exact helper area. */
+    if(ce_pool.header!=word(body+68u) || ce_pool.pool_begin!=0x8cfc0000u ||
+       ce_pool.pool_end!=0x8cfd0000u)return;
+#endif
     uint8_t *header=(uint8_t *)(uintptr_t)ce_pool.header;
     memcpy(ce_pool_original,header,sizeof(ce_pool_original));
     *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ce_pool.pool_begin;
@@ -1204,6 +1210,10 @@ void kui_retail_stage_boot2_scratch(void) {
 #if KUI_WCE_PROBE
 #include "wce_probe_stage.inc"
 #endif
+#if KUI_CE_QUARTZ
+#include "qvu_admit.inc"
+#include "qvu_install.inc"
+#endif
 #if KUI_ARMADA_CE_STREAM_REPORT
 #include "armada_ce_report_stage.inc"
 #endif
@@ -1369,13 +1379,13 @@ static uint32_t ce_load(const uint8_t *ip) {
 #if KUI_RETAIL_CE_POOL_KIB
     /* Only the background reader has services to put in the pool. */
     if(manifest.reader!=KUI_RETAIL_READER_STANDARD) {
-#if KUI_WCE_QVU4
+#if KUI_CE_QUARTZ
         qvu_selected=qvu_admit(ip,body,plan.body.bytes,body_crc,prefix_crc);
-        if(qvu_selected)
+        if(qvu_selected && !qvu_selected->text)
 #endif
             ce_pool_reserve(body,plan.body.bytes,body_crc,plan.prefix.address,plan.prefix.bytes);
-#if KUI_WCE_QVU4
-        if(!ce_pool_reserved || (qvu_selected && qvu_selected->header!=ce_pool.header))qvu_selected=NULL;
+#if KUI_CE_QUARTZ
+        if(qvu_selected && !qvu_selected->text && !ce_pool_reserved)qvu_selected=NULL;
 #endif
     }
 #endif
@@ -2917,8 +2927,8 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     sonic_stack_arm();
 #endif
 #ifdef KUI_RETAIL_CE
-#if KUI_WCE_QVU4
-    qsk_install();
+#if KUI_CE_QUARTZ
+    qvu_install();
 #endif
     retail_display_line("READER INTACT - ORIGINAL ENTRY RESTORED");
     retail_display_hex("BODY CRC32",crc);
