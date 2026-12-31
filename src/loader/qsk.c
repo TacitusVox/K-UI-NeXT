@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA2. One disc, one physical DMA stream. No writes to the CE image,
- * mapped DLL, disc, SD, scheduler, clocks or decoder state. H is inside
+/* QVA3. One disc, one physical DMA stream. The DMA hook edits only the
+ * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
 typedef uint32_t u32;
@@ -17,19 +17,23 @@ static int valid(u32 p,u32 n) {
 /* Single completed DMA piece, before DMA_END. QWT3 stops at 104 rows.
  * The loss ring for seed flags 525 stops before the QWT3 log. */
 typedef uint16_t u16;
-#define LAST 0x60400u
+#define LAST 0x6da00u
 #define TEMP ((volatile u16 *)(D9+0x39c00u))
 #define FIRST 0x4f400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
 #define code ((const volatile u16 *)(D9+0x39800u))
-#define NBYTES 706u
+#define NBYTES 942u
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
     {0x248u,25u},
     {0xf366u,80u},
+    {0xf406u,28u},
     {0xf46eu,81u},
+    {0xf510u,28u},
     {0xf57au,52u},
+    {0xf5e2u,26u},
     {0xf646u,51u},
+    {0xf6acu,26u},
     {0x10a88u,5u},
     {0x10abeu,14u},
     {0x10bdau,13u},
@@ -44,9 +48,10 @@ static const struct edit edits[]={
     {0x10e46u,2u},
     {0x10e62u,2u},
     {0x10e6cu,2u},
+    {0x1e42cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=1024u && !(NBYTES&1u) && COUNT<32,"QVA2 data/backup layout");
+_Static_assert(NBYTES<=1024u && !(NBYTES&1u) && COUNT<32,"QVA3 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -100,11 +105,12 @@ static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
     {0x4f600u-TARGET,0x28183ecdu,0xf3855930u},
     {0x5e600u-TARGET,0xf42359d9u,0xf474a2d4u},
-    {0x5e800u-TARGET,0x1fd58d90u,0xe5496bd6u},
-    {0x5ea00u-TARGET,0x0fa2a688u,0x7b23c1e6u},
+    {0x5e800u-TARGET,0x1fd58d90u,0x03ae8257u},
+    {0x5ea00u-TARGET,0x0fa2a688u,0xd6b328bbu},
     {0x5fe00u-TARGET,0xaeefa182u,0x3a7206bdu},
     {0x60000u-TARGET,0xff0649dbu,0xd39805feu},
     {0x60200u-TARGET,0x8660d4bdu,0x246d6565u},
+    {0x6d800u-TARGET,0xab10bec9u,0x50a41f92u},
 };
 static int __attribute__((noinline)) blocks(u32 p,u32 applied) {
     for(u32 i=0;i<sizeof(guards)/sizeof(*guards);i++)

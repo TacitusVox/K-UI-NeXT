@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA2. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA3. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -16,7 +16,7 @@ typedef uint32_t U;
 struct key { U p,id,stack,top,first; };
 struct info { U bits,generation,caller; };
 struct row {
-    U sample,lba,run,current,tid,idle,main,queue;
+    U sample,lba,audio[5],queue;
     struct info game[12];
     U clock[20];
 };
@@ -28,7 +28,7 @@ struct book {
     uint8_t work[112];
 };
 _Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
-_Static_assert(0x33000u + 104u*sizeof(struct row) == 0x39800u,"QVA2 code boundary");
+_Static_assert(0x33000u + 104u*sizeof(struct row) == 0x39800u,"QVA3 code boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -153,7 +153,8 @@ static U __attribute__((noinline)) low(U va,U n) {
     if(va-0x10000u>=0x1ff0000u)return 0;
     return page(0x0c000000u+va,n);
 }
-static void __attribute__((noinline)) timing(U *t) {
+static void __attribute__((noinline)) timing(struct row *r) {
+    U *t=r->clock;
     U tick=RD(KD,0x88);
     t[1]=tick;
     U down=RD(0xffd8000cu,0);
@@ -165,8 +166,15 @@ static void __attribute__((noinline)) timing(U *t) {
     if(!root)return;
     U va=RD(root,0),o=low(va,0x25c);
     if(!o || RD(o,0)!=0x01bf5d68u || RD(o,4)!=va ||
-       RD(o,28) || RD(o,0x9c) || RD(o,0x258)!=333333u)return;
-    t[3]=RD(o,0x98);
+       RD(o,28) || RD(o,0x258)!=333333u)return;
+    /* Audio can start before the first picture. The one known preroll
+     * sentinel has no usable PTS. Keep the clock and backend observations. */
+    U hi=RD(o,0x9c),lo=RD(o,0x98);
+    if(hi) {
+        if(hi!=0xff800000u || lo!=1u)return;
+        t[0]|=0x8000u;
+    }
+    t[3]=lo;
     t[4]=RD(o,24);
     U slot=RD(o,0x1bc);
     t[0]|=8u;
@@ -188,12 +196,22 @@ static void __attribute__((noinline)) timing(U *t) {
     }
     U av=RD(c,88),a=low(av,112);
     if(a && RD(a,0)==0x01bf3af0u && RD(a,4)==av && RD(a,108)==iface-12){
-        U out=low(RD(a,88),172);
+        U bv=RD(a,88),out=low(bv,172);
         if(out && RD(out,0)==0x01bf3998u && RD(out,8)==av &&
            RD(out,116)==176448u && RD(out,168)==176448u && RD(out,164)<176448u) {
-            t[5]=RD(out,160)*176448u+RD(out,164);
-            t[9]=RD(out,124);
-            t[0]|=1024u;
+            /* The writer pair can land in a different CE page from the
+             * play cursor. Verify both mappings before marking the row. */
+            U writer=low(bv+196u,8);
+            if(writer) {
+                r->audio[0]=RD(out,128);
+                r->audio[1]=RD(out,132);
+                r->audio[2]=RD(writer,0);
+                r->audio[3]=RD(writer,4);
+                r->audio[4]=RD(out,56);
+                t[5]=RD(out,160)*176448u+RD(out,164);
+                t[9]=RD(out,124);
+                t[0]|=1024u;
+            }
         }
     }
     t[0]|=32u;
@@ -224,15 +242,14 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     U i=d[60/4];
     if(i>=768 || !d[56/4])return;
     U lba=d[0x3a000/4+i*8+2];
-    if(lba!=521212u && lba!=521244u && lba!=521276u)return;
+    if(lba-521052u>224u || ((lba-521052u)&31u))return;
     struct book *h=(void *)(d+0x32800/4);
-    if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<(lba==521244u?3u:5u)))return;
+    if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<(lba<521212u?3u:6u)))return;
     if(h->count>=104) {h->capped=1;return;}
     U start=NOW();
     struct row *r=(struct row *)(void *)(d+0x33000/4)+h->count;
     h->last=sample;h->last_lba=lba;
-    r->sample=sample;r->lba=lba;r->run=RD(KD,0x7d64);r->current=RD(KD,0x94);
-    r->tid=RD(KD,8);r->idle=RD(KD,0x7d20);r->main=RD(GAME,52);
+    r->sample=sample;r->lba=lba;
     if(RD(GAME,12)!=0x0c000000u)++h->partial;
     else {
         U p=RD(GAME,16),seen=0;
@@ -245,7 +262,7 @@ __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
             p=RD(p,8);
         }
         if(p || !seen)++h->partial;
-        else timing(r->clock);
+        else timing(r);
     }
     U cost=start-NOW();
     h->ticks+=cost;
