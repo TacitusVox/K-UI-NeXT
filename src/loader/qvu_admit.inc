@@ -112,6 +112,56 @@ static bool qvu_hash(struct qvu_file f,const uint8_t expected[32],struct qvu_pro
     }
     return true;
 }
+/* A ROM without a companion PE cannot be compared to a disc file. Use
+ * the same authenticated relocation positions. Restore preferred addresses
+ * only in the existing scratch buffer, then hash every byte of code. */
+#include "qvu_reloc.h"
+static bool qvu_rom_only(struct qvu_profile *p) {
+    if(!p->text || p->quartz.lba)return false;
+    unsigned pos=0;
+    for(unsigned i=0;i<sizeof(qvu_positions);) {
+        unsigned tag=qvu_positions[i++],n=1u+(tag&127u);
+        if(n>sizeof(qvu_reloc)-pos)return false;
+        if(tag&128u)memset(qvu_reloc+pos,0,n);
+        else {
+            if(n>sizeof(qvu_positions)-i)return false;
+            memcpy(qvu_reloc+pos,qvu_positions+i,n);
+            i+=n;
+        }
+        pos+=n;
+    }
+    if(pos!=sizeof(qvu_reloc))return false;
+    struct kui_sha256 hash;
+    uint8_t sum[32];
+    kui_sha256_init(&hash);
+    kui_sha256_update(&hash,qvu_reloc,sizeof(qvu_reloc));
+    kui_sha256_digest(&hash,sum);
+    if(memcmp(qvu_map_sha,sum,32))return false;
+    const uint8_t *text=(const void *)(uintptr_t)p->text;
+    kui_sha256_init(&hash);
+    for(unsigned off=0;off<QVU_TEXT;off+=32768u) {
+        unsigned n=QVU_TEXT-off;
+        if(n>32768u)n=32768u;
+        memcpy(raw_boot,text+off,n);
+        for(unsigned j=0;j<n;j+=32u) {
+            unsigned mask=qvu_reloc[(off+j)>>5];
+            for(unsigned b=0;mask;b+=4,mask>>=1) {
+                if(!(mask&1u))continue;
+                if(j+b+4u>n)return false;
+                uint8_t *word=raw_boot+j+b;
+                uint32_t value=probe_word(word)-p->base;
+                if(value>=0xb9000u)return false;
+                value+=0x10000000u;
+                memcpy(word,&value,4);
+            }
+        }
+        kui_sha256_update(&hash,raw_boot,n);
+    }
+    kui_sha256_digest(&hash,sum);
+    if(memcmp(qvu_text_sha,sum,32))return false;
+    p->text_crc=kui_retail_crc32(0,text,QVU_TEXT);
+    return true;
+}
 static bool qvu_dual(const uint8_t *p,uint32_t *n) {
     *n=probe_word(p);
     return *n==(((uint32_t)p[4]<<24)|((uint32_t)p[5]<<16)|((uint32_t)p[6]<<8)|p[7]);
@@ -174,7 +224,7 @@ static bool qvu_ls(struct qvu_profile *cfg) {
         }
         if(dots!=2)return false;
     }
-    return boots==1 && qvu_nmovies && cfg->quartz.lba && cfg->amstream.lba;
+    return boots==1 && qvu_nmovies && (cfg->quartz.lba || cfg->text) && cfg->amstream.lba;
 }
 /* Only qualify the observed MPEG-1 PS forms. Look for a sequence in the first
  * video PES. Unknown dimensions/rates keep the stock player. */
@@ -212,35 +262,57 @@ static bool qvu_audio(const uint8_t *p,unsigned have,unsigned *format) {
     const uint8_t *b=a+bytes;
     return b[0]==255 && b[1]==253 && (b[2]&0xfcu)==rate && (b[3]&0xc0u)==(a[3]&0xc0u);
 }
-static bool qvu_pick(struct qvu_binding *plan) {
+static bool qvu_format(struct qvu_file selected,unsigned *out) {
+    unsigned format=0;
+    /* A PS can contain a long video lead-in. Scan only at launch.
+     * A 4 KiB overlap keeps the first PES together across a read boundary.
+     * Never skip a malformed first audio packet to match a later one. */
+    const unsigned cap=256u*1024u;
+    const unsigned limit=selected.bytes<cap?selected.bytes:cap;
+    for(unsigned step=0;step*2048u+4u<=limit;step+=14u) {
+        unsigned left=limit-step*2048u,have=left>32768u?32768u:left;
+        if(!qvu_read(selected.lba+step,(have+2047u)/2048u))return false;
+        for(unsigned i=0;i+4<=have;i++) {
+            if(have<left && i>=14u*2048u)break;
+            const uint8_t *p=raw_boot+i;
+            if(p[0] || p[1] || p[2]!=1 || (p[3]&0xe0)!=0xc0)continue;
+            if(p[3]!=0xc0 || !qvu_audio(p,have-i,&format))return false;
+            *out=format;
+            return true;
+        }
+        if(have==left)break;
+    }
+    return false;
+}
+static bool qvu_pick(struct qvu_binding *plan,bool rom_only) {
+    if(rom_only && qvu_nmovies>16u)return false;
     unsigned best=0;
     struct qvu_file selected={0,0};
     for(unsigned i=0;i<qvu_nmovies;i++) {
         struct qvu_file f=qvu_movies[i];
         unsigned fps=qvu_video(f);
-        if(fps<3 || fps>5)return false;
+        if(fps<3 || fps>5 || (rom_only && fps!=4))return false;
         if(fps>best || (fps==best && f.bytes>selected.bytes)) {best=fps;selected=f;}
     }
     unsigned ties=0;
     for(unsigned i=0;i<qvu_nmovies;i++)ties+=qvu_movies[i].bytes==selected.bytes;
     if(ties!=1)return false;
     unsigned format=0;
-    for(unsigned step=0;step<=15;step+=15) {
-        if(!qvu_read(selected.lba+step,16))return false;
-        for(unsigned i=0;i+4<=32768;i++) {
-            const uint8_t *p=raw_boot+i;
-            if(p[0] || p[1] || p[2]!=1 || (p[3]&0xe0)!=0xc0)continue;
-            if(!step && i>=15u*2048u)break;
-            if(p[3]!=0xc0 || !qvu_audio(p,32768u-i,&format))return false;
-            if(best==5 && !format)plan->mode=0;
-            else if(best==4 && format)plan->mode=1;
-            else if(best==3 && !format)plan->mode=2;
-            else return false;
-            plan->movie_bytes=selected.bytes;
-            return true;
-        }
+    if(rom_only) {
+        /* Qualify every movie in this new family. Only the unique largest
+         * graph can also request early PCM delivery or startup correction. */
+        for(unsigned i=0;i<qvu_nmovies;i++)
+            if(!qvu_format(qvu_movies[i],&format) || format)return false;
+        plan->mode=3;
+    } else {
+        if(!qvu_format(selected,&format))return false;
+        if(best==5 && !format)plan->mode=0;
+        else if(best==4 && format)plan->mode=1;
+        else if(best==3 && !format)plan->mode=2;
+        else return false;
     }
-    return false;
+    plan->movie_bytes=selected.bytes;
+    return true;
 }
 static void qvu_bind(struct qvu_binding *b,uint32_t lba) {
     b->lba=lba;
@@ -270,10 +342,11 @@ static __attribute__((noinline,noclone)) struct qvu_profile *qvu_admit(const uin
     p->relay1=kui_retail_crc32(0,body+0x6250,180);
     p->relay2=kui_retail_crc32(0,body+0x734c,902);
     p->relay3=kui_retail_crc32(0,body+0xa974,108);
-    retail_display_line("QVU4 CHECKING QUARTZ");
+    retail_display_line("QVU5 CHECKING QUARTZ");
     if(!qvu_rom(p,body,bytes) || !qvu_ls(p) || !qvu_hash(p->amstream,qvu_amstream_sha,NULL) ||
-       !qvu_hash(p->quartz,qvu_quartz_sha,p->text?p:NULL) || !qvu_pick(&p->binding)) {
-        retail_display_line("QVU4 OFF UNSUPPORTED");return NULL;
+       !(p->quartz.lba?qvu_hash(p->quartz,qvu_quartz_sha,p->text?p:NULL):qvu_rom_only(p)) ||
+       !qvu_pick(&p->binding,!p->quartz.lba)) {
+        retail_display_line("QVU5 OFF UNSUPPORTED");return NULL;
     }
     qvu_bind(&p->binding,p->text?0:p->quartz.lba);
     return p;

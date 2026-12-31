@@ -219,16 +219,16 @@ static void relay_stopped(const char *,uint32_t) __attribute__((noreturn));
 extern const uint8_t qsk_start[] __asm__("__qsk_start");
 extern const uint8_t qsk_end[] __asm__("__qsk_end");
 _Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=704u,
-    "QVU4 counters overlap");
+    "QVU5 counters overlap");
 _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure,loss)==0x31000u && sizeof(struct kui_wce_measure_loss)==12u &&
     KUI_WCE_MEASURE_LOSSES==3072u &&
     offsetof(struct kui_wce_measure,requests)==56u && offsetof(struct kui_wce_measure,current)==60u &&
     offsetof(struct kui_wce_measure,request)==0x3a000u && sizeof(struct kui_wce_measure_request)==32u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
-    "QVU4 D9 offsets changed");
+    "QVU5 D9 offsets changed");
 _Static_assert(0x31000u+256u*sizeof(struct kui_wce_measure_loss)==0x31c00u &&
-    704u+20u*4u<=KUI_WCE_MEASURE_FAST_TABLES,"QVU4 record layout");
+    704u+20u*4u<=KUI_WCE_MEASURE_FAST_TABLES,"QVU5 record layout");
 /* Relay only, before entering NK. The complete boot image including the
  * pool limit has already passed the bootstrap CRC. No persistent writes. */
 static uint8_t qvu_saved[QVU_SIZE];
@@ -265,7 +265,7 @@ static bool qvu_rom_edit(const struct qvu_profile *p) {
             return !pass;
         }
     }
-    relay_stopped("QVU4 ROM RESTORE FAILED",p->text);
+    relay_stopped("QVU5 ROM RESTORE FAILED",p->text);
     return false;
 }
 static void __attribute__((noinline)) qsk_install(void) {
@@ -285,27 +285,27 @@ static void __attribute__((noinline)) qsk_install(void) {
        kui_retail_crc32(0,(const void *)0x8c016250u,180u)!=p->relay1 ||
        kui_retail_crc32(0,(const void *)0x8c01734cu,902u)!=p->relay2 ||
        kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=p->relay3) {
-        retail_display_line("QVU4 OFF RELAY CHECK");return;
+        retail_display_line("QVU5 OFF RELAY CHECK");return;
     }
     uint8_t *dst=(void *)0x8cfc1c00u;
     memcpy(dst,qsk_start,len);
-    if(memcmp(dst,qsk_start,len))relay_stopped("QVU4 COPY FAILED",len);
+    if(memcmp(dst,qsk_start,len))relay_stopped("QVU5 COPY FAILED",len);
     volatile uint32_t *marker=(void *)0x8cf902c0u;
     void *binding=(void *)QVU_BIND_ADDR;
     memcpy(binding,&p->binding,sizeof(p->binding));
-    if(memcmp(binding,&p->binding,sizeof(p->binding)))relay_stopped("QVU4 BIND FAILED",len);
+    if(memcmp(binding,&p->binding,sizeof(p->binding)))relay_stopped("QVU5 BIND FAILED",len);
     marker[17]=p->binding.mode;
     marker[18]=p->binding.movie_bytes;
     marker[19]=p->binding.crc;
     if(p->text) {
-        if(!qvu_rom_edit(p)) {retail_display_line("QVU4 OFF ROM CHECK");return;}
+        if(!qvu_rom_edit(p)) {retail_display_line("QVU5 OFF ROM CHECK");return;}
         marker[7]=1;marker[8]=1;marker[9]=QVU_COUNT;marker[10]=QVU_SIZE;
         marker[13]=QVU_TEXT;marker[14]=p->text;
     }
     marker[16]=p->binding.lba;
-    if(marker[16]!=p->binding.lba)relay_stopped("QVU4 LBA FAILED",marker[16]);
+    if(marker[16]!=p->binding.lba)relay_stopped("QVU5 LBA FAILED",marker[16]);
     marker[0]=0x34555651u;
-    if(marker[0]!=0x34555651u)relay_stopped("QVU4 MARK FAILED",*marker);
-    retail_display_line(p->text?"QVU4 ROM VERIFIED":"QVU4 QUARTZ ARMED");
+    if(marker[0]!=0x34555651u)relay_stopped("QVU5 MARK FAILED",*marker);
+    retail_display_line(p->text?"QVU5 ROM VERIFIED":"QVU5 QUARTZ ARMED");
 }
 #endif
