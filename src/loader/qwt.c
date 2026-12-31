@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA6. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
+/* QVA7. Read-only CE3 observer for the exact Sno-Cross build admitted by QSK1.
  * The entire log is private to D9. Never use an SH virtual load on a CE stack.
  * A missed/stale physical alias yields unknown evidence. No timer changes. */
 #include <stdint.h>
@@ -26,9 +26,10 @@ struct book {
     struct key keys[20];
     struct site sites[12][5];
     uint8_t work[112];
+    U address,eligible,adjusted,seen,count7;
 };
-_Static_assert(sizeof(struct row)==256 && sizeof(struct book)==1984,"QWT3 packing");
-_Static_assert(0x33000u + 99u*sizeof(struct row) == 0x39300u,"QVA6 code boundary");
+_Static_assert(sizeof(struct row)==256 && sizeof(struct book)==2004,"QWT3 packing");
+_Static_assert(0x33000u + 64u*sizeof(struct row) == 0x37000u,"QVA7 wake log boundary");
 static int valid(U p,U n) {
     return !(p&3u) && p-0x8c010000u<=BASE-0x8c010000u-n;
 }
@@ -90,8 +91,8 @@ static void __attribute__((noinline)) game(struct row *r,U i,U p,struct book *h)
     if(mode!=1 && mode!=2)return;
     if(mode==2)r->queue=((i+1)<<16)|queue(p);
     U sp=RD(p,172),base=RD(p,28);
-    if((base&65535u) || RD(p,36)!=base+0xff00u || sp-base>(mode==2?0xfe3cu:0xfe7cu))return;
-    U s=page(sp,mode==2?196:132);
+    if((base&65535u) || RD(p,36)!=base+0xff00u || sp-base>(mode==2?0xfe1cu:0xfe7cu))return;
+    U s=page(sp,mode==2?228:132);
     if(!s)return;
     if(mode==2) {
         if(RD(s,84)==4 && !RD(s,92))a->caller=RD(s,100);
@@ -99,13 +100,15 @@ static void __attribute__((noinline)) game(struct row *r,U i,U p,struct book *h)
         if(RD(s,88)!=sp+112)return;
         a->caller=RD(s,104);
     }
-    if(mode==2 && a->caller==0x01c5e2c4u && RD(s,88)==sp+180u &&
-       !RD(s,152) && (!RD(s,160) ||
-        (RD(s,160)==0x7fffffffu && RD(s,156)==0xffffffffu))) {
-        r->clock[10]=RD(s,148);
-        r->clock[11]=RD(s,156);
+    if(mode==2 && a->caller==0x01c5e2c4u && RD(s,88)==sp+212u &&
+       RD(s,140)==0x37564151u)h->address=sp+140u;
+    if(mode==2 && a->caller==0x01c5e2c4u && RD(s,88)==sp+212u &&
+       !RD(s,184) && (!RD(s,192) ||
+        (RD(s,192)==0x7fffffffu && RD(s,188)==0xffffffffu))) {
+        r->clock[10]=RD(s,180);
+        r->clock[11]=RD(s,188);
         r->clock[12]=RD(s,116);
-        r->clock[13]=RD(s,192);
+        r->clock[13]=RD(s,224);
         U req=RD(s,96);
         r->clock[0]|=1u|((req<65535u?req:65535u)<<16);
     }
@@ -238,14 +241,39 @@ static void __attribute__((noinline)) timing(struct row *r) {
     t[19]=RD(head,24);
     t[0]|=256u;
 }
+/* QVA7. Observe an independently identified worker stack at watchdog time.
+ * Stack pages are never modified by the observer. P2 reads can be stale.
+ * Six words per completed observation, retaining the most recent 256. */
+struct trace7 { U sample,number,due,start,stop,observed; };
+_Static_assert(0x37000+256*sizeof(struct trace7)==0x38800,"wake log end");
+static void __attribute__((noinline)) wake(struct book *h,U sample) {
+    U p=page(h->address,32);
+    if(!p || RD(p,0)!=0x37564151u)return;
+    U seq=RD(p,8),eligible=RD(p,4);
+    if(seq>eligible || eligible>65535u)return;
+    if(eligible>h->eligible)h->eligible=eligible;
+    if(seq>h->adjusted)h->adjusted=seq;
+    if(seq<=h->seen)return;
+    U req=RD(p,16),result=RD(p,28);
+    if(req-26u>39u || result>0x102u)return;
+    struct trace7 *r=(struct trace7 *)(BASE+0x37000u)+(h->count7&255u);
+    r->sample=sample;r->number=seq|(req<<16)|(result<<23);
+    r->due=RD(p,12);r->start=RD(p,20);r->stop=RD(p,24);
+    r->observed=RD(KD,0x88);
+    h->seen=seq;++h->count7;
+}
+
 __attribute__((section(".entry"))) void qwt_entry(U *d,U sample) {
     U i=d[60/4];
     if(i>=768 || !d[56/4])return;
     U lba=d[0x3a000/4+i*8+2];
-    if(lba-521052u>224u || ((lba-521052u)&31u))return;
     struct book *h=(void *)(d+0x32800/4);
-    if(h->magic!=0x33545751u || (h->last_lba==lba && sample-h->last<(lba<521212u?3u:6u)))return;
-    if(h->count>=99) {h->capped=1;return;}
+    if(h->magic!=0x33545751u)return;
+    if(h->address && lba-521020u<8836u)wake(h,sample);
+    if(lba-521052u>224u || ((lba-521052u)&31u))return;
+    
+    if((h->last_lba==lba && sample-h->last<(lba<521212u?3u:6u)))return;
+    if(h->count>=64) {h->capped=1;return;}
     U start=NOW();
     struct row *r=(struct row *)(void *)(d+0x33000/4)+h->count;
     h->last=sample;h->last_lba=lba;
