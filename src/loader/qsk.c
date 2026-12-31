@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA9. One disc, one physical DMA stream. The DMA hook edits only the
+/* QVA10. One disc, one physical DMA stream. The DMA hook edits only the
  * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
@@ -19,49 +19,50 @@ static int valid(u32 p,u32 n) {
 typedef uint16_t u16;
 #define LAST 0x6da00u
 #define TEMP ((volatile u16 *)(D9+0x39400u))
-#define FIRST 0x4e400u
+#define FIRST 0x44400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
 #define code ((const volatile u16 *)(D9+0x38800u))
-#define NBYTES 2918u
+#define NBYTES 3016u
 _Static_assert(0x38800u + NBYTES <= 0x39400u && 0x39400u + NBYTES <= 0x3a000u, "table or rollback overrun");
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
-    {0x4d6u,140u},
-    {0x600u,32u},
-    {0xf92u,36u},
-    {0x10bcu,170u},
-    {0x122au,39u},
-    {0x13aeu,40u},
-    {0x10184u,218u},
-    {0x10362u,110u},
-    {0x1046au,111u},
-    {0x10576u,80u},
-    {0x10642u,79u},
-    {0x10930u,31u},
-    {0x10d4cu,3u},
-    {0x10d5au,12u},
-    {0x10d7eu,5u},
-    {0x10d94u,27u},
-    {0x11a88u,43u},
-    {0x11b58u,24u},
-    {0x11bdau,9u},
-    {0x11d64u,3u},
-    {0x11da6u,2u},
-    {0x11daeu,11u},
-    {0x11deeu,2u},
-    {0x11df8u,2u},
-    {0x11e10u,2u},
-    {0x11e1au,2u},
-    {0x11e3cu,2u},
-    {0x11e46u,2u},
-    {0x11e62u,2u},
-    {0x11e6cu,2u},
-    {0x12770u,22u},
-    {0x1f1acu,186u},
-    {0x1f42cu,10u},
+    {0xda4u,49u},
+    {0xa4d6u,140u},
+    {0xa600u,32u},
+    {0xaf92u,36u},
+    {0xb0bcu,170u},
+    {0xb22au,39u},
+    {0xb3aeu,40u},
+    {0x1a184u,218u},
+    {0x1a362u,110u},
+    {0x1a46au,111u},
+    {0x1a576u,80u},
+    {0x1a642u,79u},
+    {0x1a930u,31u},
+    {0x1ad4cu,3u},
+    {0x1ad5au,12u},
+    {0x1ad7eu,5u},
+    {0x1ad94u,27u},
+    {0x1ba88u,43u},
+    {0x1bb58u,24u},
+    {0x1bbdau,9u},
+    {0x1bd64u,3u},
+    {0x1bda6u,2u},
+    {0x1bdaeu,11u},
+    {0x1bdeeu,2u},
+    {0x1bdf8u,2u},
+    {0x1be10u,2u},
+    {0x1be1au,2u},
+    {0x1be3cu,2u},
+    {0x1be46u,2u},
+    {0x1be62u,2u},
+    {0x1be6cu,2u},
+    {0x1c770u,22u},
+    {0x291acu,186u},
+    {0x2942cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA9 data/backup layout");
+_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA10 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -72,7 +73,7 @@ static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
 static int __attribute__((noinline)) matches(u32 slot) {
     const volatile u16 *check=code;
     for(u32 i=0;i<COUNT;i++) {
-        const volatile u16 *src=(const volatile u16 *)mapped(slot,0x1c3f000+edits[i].pageoff);
+        const volatile u16 *src=(const volatile u16 *)mapped(slot,0x1c35000+edits[i].pageoff);
         if(!src)return 1;
         for(u32 j=0;j<edits[i].words;j++)if(src[j]!=*check++)return 2;
     }
@@ -113,6 +114,8 @@ static u32 crc512(u32 addr) {
  * loops. Check it once in each state, after all stores. */
 static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
+    {0x45000u-TARGET,0x50350128u,0x779ea9a4u},
+    {0x45200u-TARGET,0x4b226b50u,0xf2098a42u},
     {0x4e800u-TARGET,0x37d18e8du,0x872e0779u},
     {0x4ea00u-TARGET,0xfcf2aeb6u,0x19dd704au},
     {0x4f200u-TARGET,0xb02011c8u,0x6290c3b9u},
@@ -161,7 +164,7 @@ static int __attribute__((noinline)) change(u32 p) {
     apply(p,0);
     H[9]=GET(a); H[10]=GET(b); H[11]=GET(c);
     if(blocks(p,1)) {
-        scrub(); H[27]=0xffffffffu; H[31]=0x1u; ++H[7]; return 0;
+        scrub(); H[27]=0xffffffffu; H[31]=0x3u; ++H[7]; return 0;
     }
     ++H[5];
     SET16(a+2,0x518f); SET16(b,0xe400); SET16(c,0xe401);
@@ -180,10 +183,10 @@ int __attribute__((section(".entry"))) qsk_entry(u32 dest,u32 begin,u32 n) {
     }
     ++H[1];
     if(begin>=TOTAL || n>TOTAL-begin) {++H[3];return 0;}
-    if(begin>=TARGET+512u || begin+n<=TARGET)return 0;
+    if(begin>=TARGET+512u || begin+n<=0x45000u)return 0;
     ++H[2];
     H[12]=begin; H[13]=n; H[14]=dest; H[15]=GET(D9+56);
-    if(begin>TARGET || begin+n<LAST || !valid(dest,n) || (begin&3u)) {
+    if(begin>0x45000u || begin+n<LAST || !valid(dest,n) || (begin&3u)) {
         ++H[3];return 0;
     }
     return change(dest+(TARGET-begin));
