@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA4. One disc, one physical DMA stream. The DMA hook edits only the
+/* QVA5. One disc, one physical DMA stream. The DMA hook edits only the
  * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
@@ -14,26 +14,30 @@ static int valid(u32 p,u32 n) {
     return !(p&3u) && p-LO<=D9-LO-n;
 }
 
-/* Single completed DMA piece, before DMA_END. QWT3 stops at 104 rows.
+/* Single completed DMA piece, before DMA_END. QWT3 stops at 101 rows.
  * The loss ring for seed flags 525 stops before the QWT3 log. */
 typedef uint16_t u16;
 #define LAST 0x6da00u
-#define TEMP ((volatile u16 *)(D9+0x39c00u))
+#define TEMP ((volatile u16 *)(D9+0x39a80u))
 #define FIRST 0x4f400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
-#define code ((const volatile u16 *)(D9+0x39800u))
-#define NBYTES 988u
+#define code ((const volatile u16 *)(D9+0x39500u))
+#define NBYTES 1372u
+_Static_assert(0x39500u + NBYTES <= 0x39a80u && 0x39a80u + NBYTES <= 0x3a000u, "table or rollback overrun");
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
     {0x248u,25u},
-    {0xf366u,80u},
-    {0xf406u,28u},
-    {0xf46eu,81u},
-    {0xf510u,28u},
-    {0xf57au,52u},
-    {0xf5e2u,26u},
-    {0xf646u,51u},
-    {0xf6acu,26u},
+    {0xf184u,2u},
+    {0xf28cu,90u},
+    {0xf366u,108u},
+    {0xf46eu,109u},
+    {0xf57au,78u},
+    {0xf646u,77u},
+    {0xf930u,31u},
+    {0xfd4cu,3u},
+    {0xfd5au,12u},
+    {0xfd7eu,5u},
+    {0xfd94u,27u},
     {0x10a88u,5u},
     {0x10abeu,16u},
     {0x10b5eu,21u},
@@ -49,10 +53,11 @@ static const struct edit edits[]={
     {0x10e46u,2u},
     {0x10e62u,2u},
     {0x10e6cu,2u},
+    {0x11770u,22u},
     {0x1e42cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=1024u && !(NBYTES&1u) && COUNT<32,"QVA4 data/backup layout");
+_Static_assert(NBYTES<=1408u && !(NBYTES&1u) && COUNT<32,"QVA5 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -105,12 +110,16 @@ static u32 crc512(u32 addr) {
 static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
     {0x4f600u-TARGET,0x28183ecdu,0xf3855930u},
-    {0x5e600u-TARGET,0xf42359d9u,0xf474a2d4u},
+    {0x5e400u-TARGET,0xa3d97871u,0x3e5ae510u},
+    {0x5e600u-TARGET,0xf42359d9u,0x2ab2a096u},
     {0x5e800u-TARGET,0x1fd58d90u,0x03ae8257u},
     {0x5ea00u-TARGET,0x0fa2a688u,0xd6b328bbu},
+    {0x5ec00u-TARGET,0x5e494e7eu,0xe99a8399u},
+    {0x5f000u-TARGET,0x96df1521u,0x981401d0u},
     {0x5fe00u-TARGET,0xaeefa182u,0x3eac519cu},
     {0x60000u-TARGET,0xff0649dbu,0xd39805feu},
     {0x60200u-TARGET,0x8660d4bdu,0x246d6565u},
+    {0x60a00u-TARGET,0x0b02d360u,0x01036560u},
     {0x6d800u-TARGET,0xab10bec9u,0x50a41f92u},
 };
 static int __attribute__((noinline)) blocks(u32 p,u32 applied) {
