@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Quartz compatibility inventory · K-UI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f7;color:#172f40;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:32px 4% 60px}
+header{border-top:5px solid #087264;padding-top:18px}
+b,.eyebrow{color:#006559}
+.eyebrow{font-size:.78rem;text-transform:uppercase;font-weight:750;letter-spacing:.13em}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(1.75rem,4vw,2.6rem);letter-spacing:-.04em;line-height:1.2}
+h2{font-size:1.23rem;letter-spacing:-.02em;margin-top:25px}
+p{color:#3d5464;max-width:92ch}
+ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;gap:12px;padding:0;margin:15px 0}
+li{background:#e4f3ef;padding:15px;border-radius:9px;font-size:.93rem}li b{display:block;margin-bottom:4px}
+.panel{background:white;border:1px solid #d3dfe2;border-radius:10px;overflow:auto}
+.filters{display:grid;grid-template-columns:1fr 1.2fr auto;gap:12px;align-items:end}
+label{font-weight:650;font-size:.85rem}input,select,button{background:white;border:1px solid #91a6af;color:inherit;font:inherit;border-radius:6px;padding:10px}
+input,select{display:block;width:100%;font-size:1rem;font-weight:400;margin-top:4px;min-width:0}
+button{cursor:pointer}button:hover{background:#e0f5ee}
+:focus-visible{outline:3px solid #065ab1;outline-offset:2px}
+small,#count,.note{font-size:.87rem;color:#435a68}
+#count{margin:10px 0;font-weight:650}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid #e1e9eb;vertical-align:top}
+thead th,tfoot{background:#ecf1f3;color:#284557;font-weight:650;white-space:nowrap}
+thead th{position:sticky;top:0}
+thead button{border:0;background:none;padding:4px 2px;font-weight:650}
+[aria-sort=ascending] button:after{content:' ↑'}[aria-sort=descending] button:after{content:' ↓'}
+tbody tr:last-child>*{border-bottom:0}
+tbody tr:hover{background:#f4fbfa}
+#list{max-height:62vh}
+#list td:first-child{min-width:205px;font-weight:600;overflow-wrap:anywhere}
+#list td:nth-child(6),#list td:nth-child(7),.pairs :is(th,td):nth-child(n+4){text-align:right}
+#list td:nth-child(4),#list td:last-child{font-size:.82rem;min-width:125px;overflow-wrap:anywhere}
+#list td:nth-child(5){color:#006559;font-weight:700}
+.note{margin-top:10px}
+details{margin-top:15px}summary{cursor:pointer;font-weight:600}
+@media(max-width:740px){ol,.filters{grid-template-columns:1fr;gap:8px}li{padding:11px}main{padding-top:15px}th,td{padding:8px}#list td:first-child{min-width:160px}}
+</style></head><body><main>
+<header><p class="eyebrow">K-UI &nbsp; / &nbsp; Dreamcast &nbsp; / &nbsp; QVA12</p>
+<h1>Where to test Quartz next</h1>
+<p>Of <strong>1,482 disc images</strong>, 131 have a standard WinCE boot. Of those, 37 match both SnoCross USA DLLs byte for byte. <b>Seven also have MPEG filenames</b>, including the USA control and a Giant Killers beta.</p></header>
+<ol aria-label="Suggested test order">
+<li><b>01 &nbsp; 4x4 Evo · USA</b>One MPEG file. Trace a different game's playback path first.</li>
+<li><b>02 &nbsp; SnoCross · Europe</b>Five MPEG files. Check whether the regional release uses the same routines.</li>
+<li><b>03 &nbsp; Taxi 2 · France</b>Nineteen MPEG files. Check repeated starts and audio sync across transitions.</li>
+</ol>
+<p class="note">File extensions suggest possible media. They cannot confirm the codec or which DLL runs. Verify loaded code, patch sites and timing per game before enabling changes.</p>
+<p>The public copy omits individual disc filenames.</p><section aria-labelledby="families"><h2 id="families">Five DLL pairs across 89 standard WinCE images</h2>
+<p class="note">Pair A matches SnoCross USA. Groups use both full SHA-256 hashes. The first eight characters are shown. The remaining 42 WinCE images have AMStream alone (6) or neither DLL (36).</p>
+<div class="panel" role="region" aria-label="DLL pair counts" tabindex="0"><table class="pairs" aria-label="Standard WinCE images by DLL pair">
+<thead><tr><th>Pair</th><th>Quartz</th><th>AMStream</th><th>Images</th><th>Prior kernels*</th><th>With MPEG</th><th>SFD only</th><th>Neither</th></tr></thead>
+<tbody><tr><th scope="row">A</th><td><code>be47eea3</code></td><td><code>ee58c33e</code></td><td>37</td><td>25</td><td>7</td><td>23</td><td>7</td></tr><tr><th scope="row">B</th><td><code>252b9958</code></td><td><code>2512b4f1</code></td><td>29</td><td>18</td><td>5</td><td>16</td><td>8</td></tr><tr><th scope="row">C</th><td><code>86c0de3a</code></td><td><code>e1b33ee8</code></td><td>11</td><td>10</td><td>0</td><td>4</td><td>7</td></tr><tr><th scope="row">D</th><td><code>2fb53a28</code></td><td><code>b75ba077</code></td><td>10</td><td>9</td><td>3</td><td>2</td><td>5</td></tr><tr><th scope="row">E</th><td><code>91653fed</code></td><td><code>82d48a88</code></td><td>2</td><td>1</td><td>0</td><td>0</td><td>2</td></tr></tbody><tfoot><tr><th colspan="3">All pairs</th><td>89</td><td>63</td><td>15</td><td>45</td><td>29</td></tr></tfoot></table></div>
+<p class="note">* The earlier GDI survey has one record for each of these 89 images when matched by product, revision and track count. It points to 63 distinct kernel hashes. The seven images on the shortlist alone map to six. The CHD inventory did not hash the kernels, so these are provisional matches.</p>
+<h2>What the other groups tell us</h2>
+<p><b>Pair B</b> has the same two file sizes as A, with different SHA-256 values. Five images have MPEG filenames across Super Runabout and Caesars Palace 2000. Compare code before considering those games.</p>
+<p><b>Maximum Pool USA</b> has four SFD filenames and no external Quartz. Identify its player separately. <b>Sega Smash Pack Volume 1 USA</b> boots 1ST_READ.BIN but carries pair B under /VC2/WINCE/. Check the component that launches the movie.</p>
+<p class="note">Among 1,259 other boot images, eight contain the DLLs (five A, three B). Their presence alone does not establish WinCE playback. Another 92 images were skipped and remain unclassified.</p>
+<details><summary>Why images were skipped</summary><ul><li>61 · Not a supported GD-ROM CHD with a high-density session</li><li>22 · Unexpected GD-ROM length</li><li>5 · Invalid ISO dot entry</li><li>3 · Multiple possible DLL providers</li><li>1 · No Dreamcast GD-ROM IP</li></ul></details></section>
+</main></body></html>

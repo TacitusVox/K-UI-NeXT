@@ -1,0 +1,2 @@
+PASS all eight aligned wrapper slots, cbSize and sentinel, no adjacent writes
+PASS 4320 comparisons against original routine including errors, wraps, unchanged calls and returned position

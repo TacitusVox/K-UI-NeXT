@@ -1,0 +1,91 @@
+[
+  {
+    "game": "evo",
+    "boot_sha256": "76e49e9f4cb78c7e1bee46a2990a4ca9bcbff8e19012f2b00b29845c956c89c3",
+    "executable": "/DC.EXE",
+    "executable_sha256": "0ee395402d7ba67c7cbba2b9125b25a292c406ba20860005dac74a5b3a748c43",
+    "checked_named_imports": {
+      "GlobalMemoryStatus": false,
+      "VirtualAlloc": false,
+      "GetProcAddressW": false,
+      "LoadLibraryW": false,
+      "GetSystemMemoryDivision": false
+    },
+    "unresolved_core_ordinals": [
+      736
+    ],
+    "ddhal_malloc_request_bytes": 262144,
+    "ddhal_malloc_site": "0x1c57d72",
+    "application_sections": {
+      ".text": {
+        "start": "0x11000",
+        "raw_bytes": 1376256,
+        "virtual_bytes": 1375996,
+        "pages": 336
+      },
+      ".rdata": {
+        "start": "0x161000",
+        "raw_bytes": 16384,
+        "virtual_bytes": 16288,
+        "pages": 4
+      },
+      ".data": {
+        "start": "0x165000",
+        "raw_bytes": 199168,
+        "virtual_bytes": 9966109,
+        "pages": 2434
+      },
+      ".pdata": {
+        "start": "0xae7000",
+        "raw_bytes": 37376,
+        "virtual_bytes": 37320,
+        "pages": 10
+      }
+    },
+    "total_section_pages": 2784
+  },
+  {
+    "game": "taxi",
+    "boot_sha256": "1b480b32bcb38f47a130e9386672538da741b5124d7f5efd4403cc9e2cfa2835",
+    "executable": "/TAXI_DREAMCAST.EXE",
+    "executable_sha256": "0f43ed31051d856a2dac0b49e78c866939bfed66dda8eba15b7079057e8a2cfd",
+    "checked_named_imports": {
+      "GlobalMemoryStatus": false,
+      "VirtualAlloc": false,
+      "GetProcAddressW": false,
+      "LoadLibraryW": false,
+      "GetSystemMemoryDivision": false
+    },
+    "unresolved_core_ordinals": [],
+    "ddhal_malloc_request_bytes": 262144,
+    "ddhal_malloc_site": "0x1c27d72",
+    "application_sections": {
+      ".text": {
+        "start": "0x11000",
+        "raw_bytes": 257024,
+        "virtual_bytes": 256930,
+        "pages": 63
+      },
+      ".rdata": {
+        "start": "0x50000",
+        "raw_bytes": 11264,
+        "virtual_bytes": 11070,
+        "pages": 3
+      },
+      ".data": {
+        "start": "0x53000",
+        "raw_bytes": 15872,
+        "virtual_bytes": 43281,
+        "pages": 11
+      },
+      ".pdata": {
+        "start": "0x5e000",
+        "raw_bytes": 3584,
+        "virtual_bytes": 3168,
+        "pages": 1
+      }
+    },
+    "total_section_pages": 78,
+    "local_alloc_request_bytes": 8388608
+  }
+]

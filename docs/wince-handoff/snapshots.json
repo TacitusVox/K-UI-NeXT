@@ -1,0 +1,284 @@
+{
+  "base": "5b96ac29cf6fa42bd85161de2177ce62fe5c680b",
+  "snapshots": [
+    {
+      "id": "cba9ca45c1c2",
+      "stage": "Waits",
+      "tree": "633a900d5ff611804be9ae5281d651e9404ac03b",
+      "sha": "1de575eb52e74936d4ec55aadf20f841edde3b6c",
+      "kit": "KUI-WinCE-SnoCross-Waits-Source-Checks-29DEC2026-1846-CST-cba9ca45c1c2.zip",
+      "patch": "wait-probe.patch",
+      "patch_sha256": "bce22ca9d88049a25b95ace0d1302c809c545ab2a08c29b046b364f55afb4c19"
+    },
+    {
+      "id": "51fd029b1df2",
+      "stage": "Frames",
+      "tree": "4713e02b672ed4636c26a320b35b64e29ad24629",
+      "sha": "6c3ac0f06a7d930279afa6a535345f77cd43bd36",
+      "kit": "KUI-WinCE-SnoCross-Frames-Source-Checks-29DEC2026-1923-CST-51fd029b1df2.zip",
+      "patch": "frame-probe.patch",
+      "patch_sha256": "ccc826b221c940e468fceeaa4d33036ebb390c1b73a847468e029c16e51c7b7c"
+    },
+    {
+      "id": "7a6d777085f0",
+      "stage": "QVC1",
+      "tree": "081dbf6df80741c393ead53fa92a8f5780b95563",
+      "sha": "6ca3b5785199251ed7e276fb40eb41c5aabdd9ac",
+      "kit": "KUI-WinCE-SnoCross-QVC1-Source-Checks-29DEC2026-2013-CST-7a6d777085f0.zip",
+      "patch": "qvc.patch",
+      "patch_sha256": "fda612422f3b7b68f0e076b850b824fea21971dabee2a41091460ba66551c2c4"
+    },
+    {
+      "id": "0c720f6716be",
+      "stage": "QVC2",
+      "tree": "d27d65f16595078614f1a69cc12181179749e434",
+      "sha": "873d391761afb431b0e6626361f378589fe5ddf1",
+      "kit": "KUI-WinCE-SnoCross-QVC2-Source-Checks-29DEC2026-2047-CST-0c720f6716be.zip",
+      "patch": "qvc2.patch",
+      "patch_sha256": "ebce3c7f9bd7fae4b07a223e0f8f929a3d25ef8fc6aa41bfb6cf80f148877ad8"
+    },
+    {
+      "id": "9c58fb98ec7e",
+      "stage": "QWT2",
+      "tree": "9f67c08191a61b6c198aa394792f9c9165d93d7f",
+      "sha": "23e4042278500743355a7134af86f1f96b7c86e0",
+      "kit": "KUI-WinCE-SnoCross-QWT2-Source-Checks-29DEC2026-2137-CST-9c58fb98ec7e.zip",
+      "patch": "qwt2.patch",
+      "patch_sha256": "3589a384ec490b8b64145e965a24753d74f96a784ededd0168ad99b470b97a85"
+    },
+    {
+      "id": "a12a38869ba2",
+      "stage": "QSK1",
+      "tree": "a2dac2a4004d8d03262952e343003cb1a1ccf6b4",
+      "sha": "52559bf7ed8c26f9afa545507471929296e1efe0",
+      "kit": "KUI-WinCE-SnoCross-QSK1-Source-Checks-29DEC2026-2251-CST-a12a38869ba2.zip",
+      "patch": "qsk1.patch",
+      "patch_sha256": "809841c1e8edb166bb42ccb65762957f8daac82a768b229355fd809cc84ead54"
+    },
+    {
+      "id": "625ba7089aad",
+      "stage": "QSK2",
+      "tree": "b411d0371550491dc556b658a6203e71a3e0ed79",
+      "sha": "1fe7344bad821839de43a4ca4f53c7f10d9fb9e6",
+      "kit": "KUI-WinCE-SnoCross-QSK2-Source-Checks-29DEC2026-2318-CST-625ba7089aad.zip",
+      "patch": "qsk2.patch",
+      "patch_sha256": "0fe6731c81d81b6a66d9e0678c57216b97c98c6ca6eef1279a3e19d3965f3b85"
+    },
+    {
+      "id": "7b74930b9f61",
+      "stage": "QWT3",
+      "tree": "aeb8136f0101ed3a59da0a456bfb25552a07ffdb",
+      "sha": "b492cfbb52f7c70c2dec1cc7d5b80f72b415573f",
+      "kit": "KUI-SnoCross-QWT3-Source-Checks-30DEC2026-0931-CST-7b74930b9f61.zip",
+      "patch": "qwt3.patch",
+      "patch_sha256": "152d44c14d6e0ce2f323548471eadea36b160e2cd28924e430330cd6b55a321a"
+    },
+    {
+      "id": "6b2ac710fa93",
+      "stage": "QVA1",
+      "tree": "ebcd69e9d5bf70856805fb84c4c4be8e809944e1",
+      "sha": "542ff8e191fc3aa4049e6236e380bb80ba2bd3ef",
+      "kit": "KUI-SnoCross-QVA1-Source-Checks-30DEC2026-1039-CST-6b2ac710fa93.zip",
+      "patch": "qva1.patch",
+      "patch_sha256": "e1d7ad08b3f86dbf4f87e9baf3e55cd047a5d2b3ec5dcba53f0c355264fe94ef"
+    },
+    {
+      "id": "9cba19a15ef2",
+      "stage": "QVA2",
+      "tree": "a753b8ce9754b01cb2843cacbce1bd750548fd92",
+      "sha": "7e1cc11812659b8dc9319103ff0227a130b26d2f",
+      "kit": "KUI-SnoCross-QVA2-Source-Checks-30DEC2026-1127-CST-9cba19a15ef2.zip",
+      "patch": "qva2.patch",
+      "patch_sha256": "254fad52151492e6f8b94becb3962b2ef644d32040112c5f3a1dbb2b317a4c9f"
+    },
+    {
+      "id": "1212e71483b8",
+      "stage": "QVA3",
+      "tree": "75514bdf89a2af4878cdd71654ebb4fceef1c86d",
+      "sha": "06d10bcfab92962e78585a2e57941f6850e9c9d0",
+      "kit": "KUI-SnoCross-QVA3-Source-Checks-30DEC2026-1216-CST-1212e71483b8.zip",
+      "patch": "qva3.patch",
+      "patch_sha256": "6c09112cef14433ba7cea243656d8bcea760efd0524659628eb757d5060d5bc9"
+    },
+    {
+      "id": "580f61097910",
+      "stage": "QVA4",
+      "tree": "15f56c300e0c9df407dff0d9ab5177cdb0259aca",
+      "sha": "326ba400e516d140daad2a15b6db7acd4b4d01d2",
+      "kit": "KUI-SnoCross-QVA4-Source-Checks-30DEC2026-1249-CST-580f61097910.zip",
+      "patch": "qva4.patch",
+      "patch_sha256": "e5a37879b12e869851697e637fc557fdf6436d9319fd090ae838c2787173f4eb"
+    },
+    {
+      "id": "a6c944656766",
+      "stage": "QVA5",
+      "tree": "9adba1c5662495d0caa1b84148bb5302bfe23dca",
+      "sha": "bb21662dcf59f7c0dc8d3e474ae411c6b4ce0b10",
+      "kit": "KUI-SnoCross-QVA5-Source-Checks-30DEC2026-1312-CST-a6c944656766.zip",
+      "patch": "qva5.patch",
+      "patch_sha256": "03ccf5e761de54dd4c595d9a445f716929f38d53ffd6ea03804e34d4db1cc617"
+    },
+    {
+      "id": "7db268113ea5",
+      "stage": "QVA6",
+      "tree": "50cfe3fea8e0ce6827f91de37c7fb911dc443a6b",
+      "sha": "a2d7e8ec5045259fa3432b0038942946c4be2d1d",
+      "kit": "KUI-SnoCross-QVA6-Source-Checks-30DEC2026-1349-CST-7db268113ea5.zip",
+      "patch": "qva6.patch",
+      "patch_sha256": "859151581279ee31fee20f7a9818fdd0c740b87f94e2c52775de670e5050a70a"
+    },
+    {
+      "id": "12c9427dbb48",
+      "stage": "QVA7",
+      "tree": "2b9688c934aa583690bf6c712569ec8018c0a429",
+      "sha": "ddc7fddb46e3d1a1498262404f6945664599d917",
+      "kit": "KUI-SnoCross-QVA7-Source-Checks-30DEC2026-1434-CST-12c9427dbb48.zip",
+      "patch": "qva7.patch",
+      "patch_sha256": "4e2065000972af8d0a82d806727f3c512f9762ff1b767b850718afa8d0dc8169"
+    },
+    {
+      "id": "caa9ff73ca1a",
+      "stage": "QVA8",
+      "tree": "9e616bbc64f64c9385186999fb70e40ac96a158f",
+      "sha": "db3e2d42eceefe1277281b049038814558698359",
+      "kit": "KUI-SnoCross-QVA8-Source-Checks-30DEC2026-1505-CST-caa9ff73ca1a.zip",
+      "patch": "qva8.patch",
+      "patch_sha256": "ec541d2b11a63604bf91d608b4a0037c7e2a21d81db1e75c865123fe6cdf8209"
+    },
+    {
+      "id": "6923ddc07aea",
+      "stage": "QVA9",
+      "tree": "9db7e06c28b2a8e220b2c5bb2afb0c56792d70dc",
+      "sha": "049e4fbe7acaf11a0be96e592f5c15bb84abba3f",
+      "kit": "KUI-SnoCross-QVA9-Source-Checks-30DEC2026-1545-CST-6923ddc07aea.zip",
+      "patch": "qva9.patch",
+      "patch_sha256": "5902a8aed559a780ce17dfac7d91501f973c0978cf3418b5fed244449b844e23"
+    },
+    {
+      "id": "2c3c3bafdb84",
+      "stage": "QVA10",
+      "tree": "3a432424bccb2df2940a93fbc43170ba9a2c6214",
+      "sha": "e723bebd132f7bb9a286efd9fbaaec1fe9d26f9e",
+      "kit": "KUI-SnoCross-QVA10-Source-Checks-30DEC2026-1637-CST-2c3c3bafdb84.zip",
+      "patch": "qva10.patch",
+      "patch_sha256": "6ad02369bc7d0780b8af16ba6255b9d8d137cff3b11a4adf433a856be8eff00f"
+    },
+    {
+      "id": "a04cea9586c2",
+      "stage": "QVA11",
+      "tree": "65bd2bcabee64e79188b45075f0beb193eb8593f",
+      "sha": "63636875648307f9d35ef0b4b2ab09fabd813b08",
+      "kit": "KUI-SnoCross-QVA11-Source-Checks-30DEC2026-1722-CST-a04cea9586c2.zip",
+      "patch": "qva11.patch",
+      "patch_sha256": "f338490e081cec9b1b7778e81e95fb7c6354e8f389e282e5c6e2004457fb27ed"
+    },
+    {
+      "id": "54e8f2f7577a",
+      "stage": "QVA12",
+      "tree": "a8042beb255da0ab0b94cd8ac1047e9978be4dab",
+      "sha": "1d8e37f7650cf8dc9c9238a54bd03f42c9bf4047",
+      "kit": "KUI-SnoCross-QVA12-Source-Checks-30DEC2026-1800-CST-54e8f2f7577a.zip",
+      "patch": "qva12.patch",
+      "patch_sha256": "c24a7208a8e83dfa993bfdbad70e9f277754e20be294529d4c006b4a2e3c78a9"
+    },
+    {
+      "id": "d7ca9f3af28d",
+      "stage": "QVU2",
+      "tree": "31dd22383f0a2155b11f4db056bcd98e5d1253d5",
+      "sha": "dcc9f57e3322328017c16e6df406f4fbb185ce63",
+      "kit": "KUI-WinCE-QVU2-Source-Checks-30DEC2026-1952-CST-d7ca9f3af28d.zip",
+      "patch": "qvu2.patch",
+      "patch_sha256": "d7ca9f3af28d5d8e54f9c4eaea75757e28d38401c1c75cbf20901f3d3232c8c2"
+    },
+    {
+      "id": "d79baec2277b",
+      "stage": "QVU3",
+      "tree": "d534d97d8e749462f1eb30e3cc171f188d0c45c1",
+      "sha": "eaae1182388f435a034c7321c612dabb5a60bd6b",
+      "kit": "KUI-WinCE-QVU3-Source-Checks-30DEC2026-2118-CST-d79baec2277b.zip",
+      "patch": "qvu3.patch",
+      "patch_sha256": "d79baec2277bf9c1344d7f28ae495775cb1933fa8492ac8afa571c742ba1712e"
+    },
+    {
+      "id": "83ed72cdaae0",
+      "stage": "QVU4",
+      "tree": "3d5b8b734282e81de45317c776f7d13e554a95c9",
+      "sha": "28db0d58557e9cea5749631e6161dbb90e1809f9",
+      "kit": "KUI-WinCE-QVU4-Source-Checks-30DEC2026-2208-CST-83ed72cdaae0.zip",
+      "patch": "qvu4.patch",
+      "patch_sha256": "83ed72cdaae0e37a99dccba6cda2fef24950c92ac6e621fe83fcfccf2dd555f2"
+    },
+    {
+      "id": "008593c93903",
+      "stage": "QVU5",
+      "tree": "90b57d15e88d854fda5998e39d6fd2302bf2a439",
+      "sha": "9a65ed433c0976ed3387df6dc1162eea78003973",
+      "kit": "KUI-WinCE-QVU5-Source-Checks-30DEC2026-2249-CST-008593c93903.zip",
+      "patch": "qvu5.patch",
+      "patch_sha256": "008593c93903b5066ed07d96d310cbbd8b36be37f63205ed672b3ab131ecef8c"
+    },
+    {
+      "id": "27923cdf4ae7",
+      "stage": "Quartz",
+      "tree": "c7136e8607207ad4bdfc44140bff93e48cc91f94",
+      "sha": "a1f5875447b5d34ec7a09036557ee88cbbca6783",
+      "kit": "KUI-WinCE-Quartz-Source-Checks-31DEC2026-0015-CST-27923cdf4ae7.zip",
+      "patch": "ce-quartz.patch",
+      "patch_sha256": "27923cdf4ae781527b5b956ef96fd5044e86a6cf661ca1b83cc73e24b02275d4"
+    },
+    {
+      "id": "a54fbd886e72",
+      "stage": "CD-Quartz",
+      "tree": "fed6f6b92f6d173706be14e98b5fc3ae71a9513c",
+      "sha": "e9b34be1fc0f2275bdb23a2632c79da5ee341003",
+      "kit": "KUI-WinCE-CD-Quartz-Source-Checks-31DEC2026-0841-CST-a54fbd886e72.zip",
+      "patch": "cdda-quartz.patch",
+      "patch_sha256": "a54fbd886e729a4515bd42d4a427563d2be0dd0e23b420679ec3f4c75522f100"
+    },
+    {
+      "id": "cf9c7e21b842",
+      "stage": "CD256",
+      "tree": "ac4fdb2283b129f5f3e79a1f095878136f72fd69",
+      "sha": "40ba6fe75b47cb1bb53a16d9598c1d5b619a0997",
+      "kit": "KUI-WinCE-CD256-Wave2-Source-Checks-31DEC2026-1053-CST-cf9c7e21b842.zip",
+      "patch": "cd256.patch",
+      "patch_sha256": "cf9c7e21b842da61e20707049a6aa88bbe3dee18049c19aaf100d6ef6cdb53bb"
+    },
+    {
+      "id": "f8aeff3c3a14",
+      "stage": "CD256-Intro",
+      "tree": "0c29c77f637629cac7f32688da5fc5dfa4198a8c",
+      "sha": "c1637d4a1bd78d337199534276b90d3467eb844d",
+      "kit": "KUI-WinCE-CD256-Intro-Source-Checks-31DEC2026-1221-CST-f8aeff3c3a14.zip",
+      "patch": "reader.patch",
+      "patch_sha256": "f8aeff3c3a14b93939b56874c380130db823523a788babe6fae36e0a1cda2270"
+    },
+    {
+      "id": "7a221eb9a7b5",
+      "stage": "CD256-Surfer2",
+      "tree": "aaf03830c749b3aed3b123c9d670d54b75a7e88e",
+      "sha": "ee14c6deb3afb9c0633d4df6a64e43cd610f3cf3",
+      "kit": "KUI-WinCE-CD256-Surfer2-Source-Checks-31DEC2026-1259-CST-7a221eb9a7b5.zip",
+      "patch": "reader.patch",
+      "patch_sha256": "7a221eb9a7b5ed36d202a672ab0fcf3ca01c3289faff2405843a565529921282"
+    },
+    {
+      "id": "a743badcc034",
+      "stage": "CD256-Surfer3",
+      "tree": "ae9978c28a87c498268d613412bfd32ae972dd71",
+      "sha": "ab548f9f43d13b4d579d23a465e40327946ac1f5",
+      "kit": "KUI-WinCE-CD256-Surfer3-Source-Checks-31DEC2026-1430-CST-a743badcc034.zip",
+      "patch": "reader.patch",
+      "patch_sha256": "a743badcc03470a4d1694f1b502d8b542ab33f56272852962865bce093fa5aff"
+    },
+    {
+      "id": "e99469d31003",
+      "stage": "CD256-Surfer4",
+      "tree": "47459eb7a3c7d293d23f5f92f12bf1951e663531",
+      "sha": "1100bb6efc277c02994b65922747f111dcc6404d",
+      "kit": "KUI-WinCE-CD256-Surfer4-Source-Checks-31DEC2026-1500-CST-e99469d31003.zip",
+      "patch": "reader.patch",
+      "patch_sha256": "e99469d310035cfab4e1995177270d75ed860b0c76982f5ef5b9bd0d659e17af"
+    }
+  ]
+}

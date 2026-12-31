@@ -1,0 +1,454 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K-UI · WinCE reader study · 30 Dec 2026</title>
+<style>
+:root{--ink:#122f42;--teal:#007568;--line:#c7d9db;--ocean:#0a2739;--sky:#b6ece1}
+*{box-sizing:border-box}html{scroll-padding-top:65px}body{margin:0;background:#f7faf9;color:var(--ink);font:16px/1.62 'Open Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ocean);color:white;border-top:5px solid #38c5a5}header>div,main,nav>div,footer{width:min(100% - 42px,990px);margin:auto}
+header>div{padding:38px 0 36px}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+header .eyebrow{color:var(--sky)}h1,h2,h3,h4{line-height:1.2;letter-spacing:-.035em}h1{font-size:clamp(32px,5vw,51px);max-width:900px;margin:13px 0}header p{font-size:17px;color:#cee1e9;margin:0}
+nav{position:sticky;top:0;background:#fff;border-block:1px solid var(--line);z-index:3}nav>div{display:flex;overflow:auto;gap:24px}nav a{font-weight:700;font-size:14px;padding:14px 0;text-decoration:none;white-space:nowrap}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration:underline}
+main{padding:21px 0 36px}p,li{max-width:850px}main>p:first-child{font-size:19px}main>p:nth-child(2){padding:14px 19px;background:#e4f6ee;border-left:4px solid #07a087}
+h2{font-size:clamp(24px,3vw,32px);margin:45px 0 20px;border-top:1px solid var(--line);padding-top:26px}h2 span{color:var(--teal);font-weight:500;margin-right:14px}h3{margin:30px 0 12px;font-size:22px}h4{font-size:16px;margin:18px 0 6px}
+li{margin:10px 0}li::marker{font-weight:800;color:var(--teal)}ol,ul{padding-left:24px}code{background:#e3eeee;border-radius:4px;padding:1px 4px;font-size:.9em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:white;margin:17px 0}table{border-spacing:0;width:100%;font-size:14px;line-height:1.45;min-width:575px}th,td{padding:11px 13px;text-align:left}thead{color:white;background:#173d52}tbody tr:nth-child(even){background:#eff5f4}td,tbody th{border-top:1px solid #e2eeee}tbody td:first-child{font-weight:700}tbody tr:hover{background:#dcf2ef}
+figure,aside{background:#fff;border:1px solid var(--line);border-radius:12px;margin:23px 0;padding:22px}
+figcaption{font-weight:bold;margin:0 0 15px}figcaption span,small{color:#476476;font-size:13px;font-weight:500}figcaption span{display:block}
+.bar{display:grid;grid-template-columns:80px 1fr 86px;gap:10px;align-items:center;font-size:14px;margin-top:10px}.bar>div{background:#f0f4f4;border-radius:3px}.bar i{display:block;background:#7294a9;height:15px;border-radius:3px}.bar:nth-child(3) i{background:var(--teal)}.bar strong{text-align:right}
+#lab .scroll{margin:8px 0}#lab td,#lab th{text-align:right;white-space:nowrap;padding:5px 8px}#lab th:first-child{text-align:left}#lab thead th{padding-block:12px}#lab svg{vertical-align:middle}#lab tbody tr:first-child{background:#d9f5e9}#lab p{font-size:14px}
+.controls,.rel,.diff .abs{display:none}.diff .rel{display:inline}.enabled .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,label{cursor:pointer}button{padding:8px 15px;border-radius:7px;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:700;background:white}button[aria-pressed=true]{background:var(--teal);color:white}label{font-size:14px;margin-left:5px}input{accent-color:var(--teal)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px}
+@media(max-width:600px){header>div,main,nav>div,footer{width:calc(100% - 30px)}body{font-size:15px}header>div{padding:24px 0}nav>div{gap:17px}aside,figure{padding:14px}.bar{grid-template-columns:62px 1fr 75px;gap:7px;font-size:13px}th,td{padding:9px}button{padding:8px 13px}}
+@media print{body{background:white;color:#142e38;font-size:10pt}nav,.controls,.enabled .controls{display:none}header{background:white;color:#123;border:0}header p,header .eyebrow{color:#234}header>div,main{width:100%;padding:0}h2,h3{break-after:avoid}table,figure,tr,.cost{break-inside:avoid}#lab{padding:0;border:0}.cost[hidden]{display:block}.scroll{overflow:visible}table{font-size:8pt;min-width:0}th,td,#lab td,#lab th{padding:3px 4px;white-space:normal}thead{color:#123;background:#eef}.diff .abs{display:inline}.diff .rel{display:none}svg{width:60px}}
+</style>
+<body id="top"><header><div><div class="eyebrow">K-UI &nbsp; / &nbsp; Dreamcast &nbsp; / &nbsp; 30 DEC 2026</div>
+<h1>A shared WinCE layer for K-UI</h1><p>SCI reader specification &nbsp; · &nbsp; Sno-Cross and Maximum Pool &nbsp; · &nbsp; Hardware trial</p></div></header><nav><div><a href="#01--morning-experiment">Test order</a><a href="#02--what-the-console-already-established">Console</a><a href="#03--what-the-builds-change">Builds</a><a href="#04--flycast-sensitivity-study">Flycast</a><a href="#05--could-one-wince-image-serve-both-games">Shared CE</a><a href="#06--how-to-decide-after-the-next-file">Decisions</a><a href="#07--evidence-and-references">Sources</a></div></nav><main>
+<p>Start with four Sno-Cross launches on one card. They measure the reader change and the decoder changes separately and together. QSK1 keeps the same frame-skipping rules for all four. The new builds still need console testing.</p>
+<p><strong>The strongest route to a common WinCE build is a shared K-UI loader that selects services for the game on the card.</strong> Maximum Pool and Sno-Cross have remarkably similar kernel code. Their differences are concentrated in exactly the places a wholesale replacement would need to get right, including memory layout, drivers, provider selection and external media components.</p>
+<h2 id="01--morning-experiment"><span>01</span>Morning experiment</h2>
+<p>Use the numbered folders in the card ZIP. Back up the recording and reader first. Install a blank only once, then change just <code>KUI/apps/games/ce-boot.kui</code> with the power off between runs. A launch may claim a recording slot even if the save fails. The previous eight-run file is full.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Run</th>
+<th style="text-align: left;">Game</th>
+<th style="text-align: left;">Reader</th>
+<th style="text-align: left;">What it isolates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">01</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: left;">Previous best long-pause result, measured again</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">02</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">SCI-A</td>
+<td style="text-align: left;">Less CPU work per checked block and copy</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">03</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">QMA1</td>
+<td style="text-align: left;">SCI-A plus both Quartz changes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">04</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">QMX1</td>
+<td style="text-align: left;">Both Quartz changes on the control reader</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">05</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">SCI-B</td>
+<td style="text-align: left;">Short periods of slower clocking to space interrupts</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">06</td>
+<td style="text-align: left;">Maximum Pool</td>
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: left;">Control with the Sno-Cross changes inactive</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">07</td>
+<td style="text-align: left;">Maximum Pool</td>
+<td style="text-align: left;">SCI-A</td>
+<td style="text-align: left;">Test whether the reader benefit transfers to another player</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">08</td>
+<td style="text-align: left;">Sno-Cross</td>
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: left;">Estimate repeatability on the same card, if a slot remains</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Four runs are enough for the core comparison.</strong> Run 05 adds an independent timing experiment. Runs 06 and 07 work as a pair. If Pool is unavailable, the closing repeat is still valuable. The two EXTRA builds split the decoder changes if a follow-up is warranted. Neither needs a slot now.</p>
+<p>Use the existing US SCI images. Cold CD boot into physical ROOT on every launch. Confirm Diagnostics <code>fd3df5a0f801</code> or stock RC2 <code>a41ab75b56b9</code>. Keep Background loading <strong>On – New (X)</strong>, CD music, RAM patches and virtual VMU <strong>Off</strong>. Expect WCE DATA ON SLOT and the Sno-Cross ARMED banner on Sno-Cross only. SCI-A and SCI-B both display QSK1 there. The saved reader ID distinguishes them.</p>
+<p>For Sno-Cross, press A at the VMU prompt and watch both logos and the entire movie. For Pool let all four opening clips play. Save at the first menu with <strong>A+B+X+Y+Start</strong> together once. Leave power on through blue. At green release and press Start. Preserve failures, note the order, and stop at FULL. Return one compressed recording privately with picture, sound and menu notes. Restore the everyday reader. The card README covers recovery.</p>
+<h2 id="02--what-the-console-already-established"><span>02</span>What the console already established</h2>
+<p>Measurements below come from the same returned eight-slot file on the Dreamcast. All three selected sessions completed the identical sequence of 292 main-movie requests with 18 game extents. The intervening instrumentation runs are excluded from this comparison. Each row represents one launch.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sno-Cross</th>
+<th style="text-align: right;">Changes</th>
+<th style="text-align: right;">&gt;80 ms</th>
+<th style="text-align: right;">&gt;100 ms</th>
+<th style="text-align: right;">&gt;170 ms</th>
+<th style="text-align: right;">Worst, ms</th>
+<th style="text-align: right;">Pair, ms</th>
+<th style="text-align: right;">Excess, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original decisions · slot 0</td>
+<td style="text-align: right;">1,914</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">304.1</td>
+<td style="text-align: right;">398.5</td>
+<td style="text-align: right;">1,909.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QSK1 · slot 6</td>
+<td style="text-align: right;">1,807</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">125.8</td>
+<td style="text-align: right;">188.7</td>
+<td style="text-align: right;">691.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QSK2 · slot 7</td>
+<td style="text-align: right;">1,796</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">125.8</td>
+<td style="text-align: right;">230.7</td>
+<td style="text-align: right;">1,039.3</td>
+</tr>
+</tbody>
+</table></div>
+<figure><figcaption>Time beyond 80 ms in display gaps <span>Dreamcast · lower is better</span></figcaption><div class="bar"><b>Original</b><div><i style="width:99.985%"></i></div><strong>1,910 ms</strong></div><div class="bar"><b>QSK1</b><div><i style="width:36.200%"></i></div><strong>691 ms</strong></div><div class="bar"><b>QSK2</b><div><i style="width:54.414%"></i></div><strong>1,039 ms</strong></div></figure><p>The D9 sampler checks the display buffer about every 5.24 ms. A change is a presentation proxy. The same picture could occupy several buffers. These counts cannot identify unique decoded frames or measure audible sync. Pair is the longest sum of two consecutive gaps. Excess sums only the portion of each gap above 80 ms. Both limit the incentive to split a severe freeze into several shorter ones.</p>
+<p>QSK1 cut time above 80 ms by <strong>64%</strong> versus the original frame decisions. It also registered 107 fewer display changes and nine more gaps above 80 ms. Smoother motion remains an open problem. QSK2 brought no improvement in the longest gap and added about 348 ms of excess. In the first ten seconds alone, QSK2 recorded 21 long gaps and 291 ms of excess against QSK1's 14 and 149 ms. This is why QSK1 anchors the new tests.</p>
+<h3 id="is-the-reader-still-in-the-way">Is the reader still in the way?</h3>
+<p>On QSK1, reads occupied 20.20 seconds of a 79.32-second window. Measured reader calls and interrupts totaled 3.536 seconds, about 4.5% of that window. Requests can be open while another thread runs. The cumulative service time includes the work recorded by these counters and does not account for every cache or scheduling cost.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">QSK1 interval</th>
+<th style="text-align: right;">Share of time with a movie read open</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">First through last display change</td>
+<td style="text-align: right;">24.84%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Entire gaps longer than 80 ms</td>
+<td style="text-align: right;">20.79%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Portion of those gaps after 80 ms</td>
+<td style="text-align: right;">11.80%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>32 of 70</strong> long gaps had no movie read open at any point in the gap. That remains true for 17 even if the test looks back another 40 ms. The calculation intersects the timestamped request intervals with the display gaps. Boundary precision is limited by sampling. It cannot rule out earlier starvation, interrupt bursts, queue depth or a decoder already behind schedule. It does make more bandwidth alone a weak first bet.</p>
+<h3 id="where-the-cpu-samples-lead">Where the CPU samples lead</h3>
+<p>Of 15,128 interrupted program-counter samples, 12,568 landed inside Quartz and 9,309 in the inferred video region. A sample can land where the guest re-enables interrupts. Sample shares and reader timers overlap and should never be added as separate CPU categories.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Observed region</th>
+<th style="text-align: right;">QSK1 samples</th>
+<th style="text-align: left;">Implication</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Quartz code</td>
+<td style="text-align: right;">12,568</td>
+<td style="text-align: left;">83.1% of observations, including sound</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Likely audio synthesis and conversion</td>
+<td style="text-align: right;">2,385</td>
+<td style="text-align: left;">Leave the audio path untouched</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Variable-length coefficient decode</td>
+<td style="text-align: right;">1,825</td>
+<td style="text-align: left;">Best larger follow-up target</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Transform and final butterflies</td>
+<td style="text-align: right;">1,662</td>
+<td style="text-align: left;">Preserve signed arithmetic and rounding</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Clamp and reconstruction</td>
+<td style="text-align: right;">1,397</td>
+<td style="text-align: left;">Candidate after output equivalence tests</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bit refill plus block transfer</td>
+<td style="text-align: right;">763</td>
+<td style="text-align: left;">Bounded first experiment, 5.04% in total</td>
+</tr>
+</tbody>
+</table></div>
+<p>The current video path already uses hardware YUV transfers. The observer saw 5,760 queue writes per upload, with about 0.94 ms median from first to last on normal QSK1. That interval includes interruptions and excludes later display work. Replacing a presumed software RGB conversion would miss the observed path.</p>
+<h2 id="03--what-the-builds-change"><span>03</span>What the builds change</h2>
+<p><strong>Common baseline.</strong> QSK1 diverts two aggressive skip modes to the mode that retains reference I and P pictures. It allows B pictures to be discarded earlier when adjusted lateness is positive, subject to the existing history exception. The intro contains 268 I, 521 P and 1,573 B pictures. Keeping references limits how far a miss can propagate. The experiment retains this trade-off throughout, with no changes to audio clock, timestamps, CE timeouts, thread priorities or VMU behavior.</p>
+<p><strong>SCI-A.</strong> Preserve full SD integrity checking, retries and the VRAM-safe sink. Reduce a four-byte check loop from 26 to 23 SH-4 instructions and group aligned integer copies. The modeled 512-byte aligned copy went from 793 to 386 instructions. The model covered 302 integrity blocks, 100 compiled calls and 896 copy cases per implementation. These are instruction counts. The actual savings depend on cache, stalls and how often the reader takes this path.</p>
+<p><strong>SCI-B.</strong> Test the cost of bursty service without changing the decoder. Only after successful QSK1 transfer and a matching code observation, offer 64 half-speed blocks on selected 32-sector reads from LBA 521244 through 529820. That excludes the initial fill and short tail. An uninterrupted offer could add about 21 ms of serial payload time compared with all-fast reception. The existing adaptation and retry logic can shorten it. Check request flag bit 6 for the expected 269 offers, then inspect actual slow blocks and losses independently. A repeated LBA could share the last-match marker. Exclude any run with incomplete mapping evidence.</p>
+<p><strong>Quartz.</strong> QBR1 replaces a 32-byte bit-buffer refill. QCP1 replaces a 60-byte block transfer to the SH-4 store queues. QMX1 combines them. QMA1 adds SCI-A. The comparison model checked 2,704 refill calls, 26 short-buffer faults and 640 transfer cases. The block routine goes from 74 to 62 guest instructions with source order, queue addresses and PREF order unchanged. The two sites together accounted for just 5.04% of QSK1 samples. A 20% reduction there would save about one percentage point at unchanged call rates. This is an experiment in meeting deadlines, with limited expected average gain.</p>
+<h3 id="safety-and-telemetry-contract">Safety and telemetry contract</h3>
+<ol type="1">
+<li>Gate the movie change on T40207N V1.000, expected boot layout, header and body CRCs, async SCI, reservation, recorder seed, observed kernel windows and installation readback. Full US 0WINCEOS.BIN CRC-32 is <code>EEF7C104</code>. Maximum Pool T11010N V1.004 uses <code>AE900B00</code>. Both are disc 1/1. The optional SCI-A loops belong to the reader itself. Limit this diagnostic package to the specified trials.</li>
+<li>Match the 248-sector Quartz transfer at LBA 541089. Require one completed, aligned physical piece covering the chosen sites before DMA completion is reported. Check every affected 512-byte input block and original chooser words before writing. If prerequisites fail, leave the transfer unmodified. Edits are made to the RAM transfer buffer only.</li>
+<li>Verify the three chooser words and the edited routine block CRCs. On a failed write, restore the originals, clear temporary storage and report a disc error if rollback verification fails. Later movie reads inspect the mapped code without writing into executable pages. An ARMED banner shows readiness only.</li>
+<li>Require one verified transfer and matching observations on all 292 movie reads, including all selected secondary sites. Require D9 flags 525 on Sno-Cross and 13 on Pool, intact sample coverage and no failed or replaced reads. Code presence alone cannot establish execution. Additional observation cost on the decoder builds is a measurement confound.</li>
+<li>Stay within the existing 256 KiB reservation at <code>0x8CF90000</code>. The largest helper uses 1,748 of 2,048 available bytes. SCI-A leaves 32 bytes below the protected code boundary. SCI-B reaches it exactly. The stack analysis estimates 384 bytes against 528 available. Retain the guard and recheck every toolchain change. Standard bare-metal RWX and cross-section linker warnings remain. No run establishes production readiness.</li>
+</ol>
+<h2 id="04--flycast-sensitivity-study"><span>04</span>Flycast sensitivity study</h2>
+<p>The study scored 22 new full launches against four existing QSK1 configurations in an instrumented Flycast build. The base is a direct US CHD boot with HLE, WinCE MMU, 200 MHz guest timing and a matching high-memory reservation. Guest edits occur before mapping. The SD card, K-UI bootstrap, SCI interrupts and physical recorder are absent. <strong>The emulator tests the Quartz changes. Only the console can rank the SCI readers.</strong></p>
+<p>The multiplier changes the guest cycles charged for recompiled blocks beginning in a two-page decoder region. COPY is inside it and BIT is outside. The pressure levels are deliberately artificial. No multiplier is a calibrated Dreamcast equivalent.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Trial</th>
+<th style="text-align: right;">Cost</th>
+<th style="text-align: right;">Uploads</th>
+<th style="text-align: right;">&gt;80 ms</th>
+<th style="text-align: right;">Excess, ms</th>
+<th style="text-align: right;">Median lag, ms</th>
+<th style="text-align: right;">P95 lag, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">2,357</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">1,578</td>
+<td style="text-align: right;">15.4</td>
+<td style="text-align: right;">48.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Both routines</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">2,357</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">1,647</td>
+<td style="text-align: right;">15.9</td>
+<td style="text-align: right;">49.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2,279</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">519</td>
+<td style="text-align: right;">19.1</td>
+<td style="text-align: right;">53.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Half history</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2,297</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">411</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: right;">54.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">1,760</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">682</td>
+<td style="text-align: right;">33.4</td>
+<td style="text-align: right;">71.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Both routines</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">1,754</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">71.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Short grace</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">1,757</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">553</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">71.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Half history</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">1,767</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">709</td>
+<td style="text-align: right;">55.2</td>
+<td style="text-align: right;">96.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QSK1</td>
+<td style="text-align: right;">4×</td>
+<td style="text-align: right;">1,282</td>
+<td style="text-align: right;">301</td>
+<td style="text-align: right;">3,810</td>
+<td style="text-align: right;">56.8</td>
+<td style="text-align: right;">104.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Half history</td>
+<td style="text-align: right;">4×</td>
+<td style="text-align: right;">1,291</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">4,055</td>
+<td style="text-align: right;">94.1</td>
+<td style="text-align: right;">143.6</td>
+</tr>
+</tbody>
+</table></div>
+<aside id="lab"><div class="eyebrow">Explore all 26 configurations</div><p>Choose the decoder cost multiplier. Uploads and gap counts are totals. The other columns are in milliseconds. Each line shows median picture lag over six successive 12-second windows. Grid lines mark 0, 50 and 100 ms. Hover for values.</p><div class="controls"><button type="button" data-n="1">1×</button><button type="button" data-n="2">2×</button><button type="button" data-n="3">3×</button><button type="button" data-n="4">4×</button><label><input id="delta" type="checkbox"> Difference from QSK1</label></div><div class="cost" id="cost1"><h4>Guest cost ×1</h4><div class="scroll" tabindex="0"><table><thead><tr><th>Trial</th><th>Uploads</th><th>&gt;80</th><th>&gt;100</th><th>Excess</th><th>Pair</th><th>Lag</th><th>P95 lag</th><th>Lag over time</th></tr></thead><tbody><tr><th scope="row">QSK1</th><td><span class="abs">2,357</span><span class="rel">+0</span></td><td><span class="abs">201</span><span class="rel">+0</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,578.0</span><span class="rel">+0.0</span></td><td><span class="abs">141.6</span><span class="rel">+0.0</span></td><td><span class="abs">15.4</span><span class="rel">+0.0</span></td><td><span class="abs">48.8</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms"><title>16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,32.59 26,32.81 46,32.81 66,33.56 86,33.01 106,33.61"/></svg></td></tr><tr><th scope="row">Copy only</th><td><span class="abs">2,357</span><span class="rel">+0</span></td><td><span class="abs">201</span><span class="rel">+0</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,578.0</span><span class="rel">+0.0</span></td><td><span class="abs">141.6</span><span class="rel">+0.0</span></td><td><span class="abs">15.4</span><span class="rel">+0.0</span></td><td><span class="abs">48.8</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms"><title>16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,32.59 26,32.81 46,32.81 66,33.56 86,33.01 106,33.61"/></svg></td></tr><tr><th scope="row">Bit refill</th><td><span class="abs">2,357</span><span class="rel">+0</span></td><td><span class="abs">203</span><span class="rel">+2</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,646.9</span><span class="rel">+68.9</span></td><td><span class="abs">143.5</span><span class="rel">+1.9</span></td><td><span class="abs">15.9</span><span class="rel">+0.5</span></td><td><span class="abs">49.7</span><span class="rel">+0.9</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="12.8 / 16.9 / 15.9 / 16.6 / 15.2 / 17.0 ms"><title>12.8 / 16.9 / 15.9 / 16.6 / 15.2 / 17.0 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,33.90 26,32.58 46,32.90 66,32.68 86,33.15 106,32.56"/></svg></td></tr><tr><th scope="row">Both routines</th><td><span class="abs">2,357</span><span class="rel">+0</span></td><td><span class="abs">203</span><span class="rel">+2</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,646.9</span><span class="rel">+68.9</span></td><td><span class="abs">143.5</span><span class="rel">+1.9</span></td><td><span class="abs">15.9</span><span class="rel">+0.5</span></td><td><span class="abs">49.7</span><span class="rel">+0.9</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="12.8 / 16.9 / 15.9 / 16.6 / 15.2 / 17.0 ms"><title>12.8 / 16.9 / 15.9 / 16.6 / 15.2 / 17.0 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,33.90 26,32.58 46,32.90 66,32.68 86,33.15 106,32.56"/></svg></td></tr><tr><th scope="row">Raw lateness</th><td><span class="abs">2,360</span><span class="rel">+3</span></td><td><span class="abs">199</span><span class="rel">-2</span></td><td><span class="abs">10</span><span class="rel">-1</span></td><td><span class="abs">1,633.5</span><span class="rel">+55.4</span></td><td><span class="abs">147.2</span><span class="rel">+5.6</span></td><td><span class="abs">16.8</span><span class="rel">+1.3</span></td><td><span class="abs">50.7</span><span class="rel">+1.8</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="13.3 / 17.8 / 17.6 / 15.2 / 16.8 / 18.7 ms"><title>13.3 / 17.8 / 17.6 / 15.2 / 16.8 / 18.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,33.74 26,32.29 46,32.38 66,33.15 86,32.64 106,32.02"/></svg></td></tr><tr><th scope="row">Short grace</th><td><span class="abs">2,357</span><span class="rel">+0</span></td><td><span class="abs">201</span><span class="rel">+0</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,578.0</span><span class="rel">+0.0</span></td><td><span class="abs">141.6</span><span class="rel">+0.0</span></td><td><span class="abs">15.4</span><span class="rel">+0.0</span></td><td><span class="abs">48.8</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms"><title>16.9 / 16.2 / 16.2 / 13.9 / 15.6 / 13.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,32.59 26,32.81 46,32.81 66,33.56 86,33.01 106,33.61"/></svg></td></tr><tr><th scope="row">Half history</th><td><span class="abs">2,359</span><span class="rel">+2</span></td><td><span class="abs">198</span><span class="rel">-3</span></td><td><span class="abs">11</span><span class="rel">+0</span></td><td><span class="abs">1,529.7</span><span class="rel">-48.4</span></td><td><span class="abs">136.0</span><span class="rel">-5.6</span></td><td><span class="abs">16.0</span><span class="rel">+0.6</span></td><td><span class="abs">48.6</span><span class="rel">-0.2</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="14.9 / 17.3 / 16.2 / 18.1 / 15.6 / 15.6 ms"><title>14.9 / 17.3 / 16.2 / 18.1 / 15.6 / 15.6 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,33.24 26,32.46 46,32.81 66,32.20 86,33.01 106,33.02"/></svg></td></tr><tr><th scope="row">No grace</th><td><span class="abs">2,149</span><span class="rel">-208</span></td><td><span class="abs">251</span><span class="rel">+50</span></td><td><span class="abs">7</span><span class="rel">-4</span></td><td><span class="abs">1,866.5</span><span class="rel">+288.5</span></td><td><span class="abs">150.8</span><span class="rel">+9.2</span></td><td><span class="abs">12.9</span><span class="rel">-2.5</span></td><td><span class="abs">50.4</span><span class="rel">+1.6</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="11.4 / 15.9 / 13.2 / 13.5 / 12.4 / 12.3 ms"><title>11.4 / 15.9 / 13.2 / 13.5 / 12.4 / 12.3 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,34.34 26,32.92 46,33.76 66,33.69 86,34.02 106,34.06"/></svg></td></tr></tbody></table></div></div><div class="cost" id="cost2"><h4>Guest cost ×2</h4><div class="scroll" tabindex="0"><table><thead><tr><th>Trial</th><th>Uploads</th><th>&gt;80</th><th>&gt;100</th><th>Excess</th><th>Pair</th><th>Lag</th><th>P95 lag</th><th>Lag over time</th></tr></thead><tbody><tr><th scope="row">QSK1</th><td><span class="abs">2,279</span><span class="rel">+0</span></td><td><span class="abs">67</span><span class="rel">+0</span></td><td><span class="abs">5</span><span class="rel">+0</span></td><td><span class="abs">518.6</span><span class="rel">+0.0</span></td><td><span class="abs">159.6</span><span class="rel">+0.0</span></td><td><span class="abs">19.1</span><span class="rel">+0.0</span></td><td><span class="abs">53.0</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="21.8 / 19.7 / 15.6 / 17.4 / 17.0 / 21.0 ms"><title>21.8 / 19.7 / 15.6 / 17.4 / 17.0 / 21.0 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,31.01 26,31.69 46,33.02 66,32.44 86,32.55 106,31.28"/></svg></td></tr><tr><th scope="row">Raw lateness</th><td><span class="abs">2,260</span><span class="rel">-19</span></td><td><span class="abs">72</span><span class="rel">+5</span></td><td><span class="abs">3</span><span class="rel">-2</span></td><td><span class="abs">623.2</span><span class="rel">+104.6</span></td><td><span class="abs">159.6</span><span class="rel">+0.0</span></td><td><span class="abs">18.6</span><span class="rel">-0.5</span></td><td><span class="abs">54.6</span><span class="rel">+1.6</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="21.6 / 17.7 / 18.8 / 17.4 / 16.0 / 20.7 ms"><title>21.6 / 17.7 / 18.8 / 17.4 / 16.0 / 20.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,31.09 26,32.33 46,31.99 66,32.42 86,32.87 106,31.39"/></svg></td></tr><tr><th scope="row">Short grace</th><td><span class="abs">2,264</span><span class="rel">-15</span></td><td><span class="abs">65</span><span class="rel">-2</span></td><td><span class="abs">3</span><span class="rel">-2</span></td><td><span class="abs">553.5</span><span class="rel">+34.9</span></td><td><span class="abs">156.8</span><span class="rel">-2.8</span></td><td><span class="abs">18.6</span><span class="rel">-0.4</span></td><td><span class="abs">53.1</span><span class="rel">+0.1</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="22.9 / 18.2 / 16.4 / 19.8 / 17.0 / 17.2 ms"><title>22.9 / 18.2 / 16.4 / 19.8 / 17.0 / 17.2 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,30.68 26,32.18 46,32.74 66,31.65 86,32.57 106,32.49"/></svg></td></tr><tr><th scope="row">Half history</th><td><span class="abs">2,297</span><span class="rel">+18</span></td><td><span class="abs">54</span><span class="rel">-13</span></td><td><span class="abs">5</span><span class="rel">+0</span></td><td><span class="abs">410.9</span><span class="rel">-107.7</span></td><td><span class="abs">159.6</span><span class="rel">+0.0</span></td><td><span class="abs">21.9</span><span class="rel">+2.9</span></td><td><span class="abs">54.8</span><span class="rel">+1.8</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="30.2 / 23.3 / 17.0 / 20.8 / 21.4 / 21.1 ms"><title>30.2 / 23.3 / 17.0 / 20.8 / 21.4 / 21.1 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,28.33 26,30.55 46,32.57 66,31.34 86,31.15 106,31.23"/></svg></td></tr><tr><th scope="row">No grace</th><td><span class="abs">2,183</span><span class="rel">-96</span></td><td><span class="abs">81</span><span class="rel">+14</span></td><td><span class="abs">4</span><span class="rel">-1</span></td><td><span class="abs">665.7</span><span class="rel">+147.1</span></td><td><span class="abs">159.6</span><span class="rel">+0.0</span></td><td><span class="abs">14.8</span><span class="rel">-4.3</span></td><td><span class="abs">48.8</span><span class="rel">-4.2</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="19.8 / 12.6 / 13.7 / 16.1 / 12.9 / 14.3 ms"><title>19.8 / 12.6 / 13.7 / 16.1 / 12.9 / 14.3 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,31.67 26,33.97 46,33.62 66,32.83 86,33.89 106,33.43"/></svg></td></tr></tbody></table></div></div><div class="cost" id="cost3"><h4>Guest cost ×3</h4><div class="scroll" tabindex="0"><table><thead><tr><th>Trial</th><th>Uploads</th><th>&gt;80</th><th>&gt;100</th><th>Excess</th><th>Pair</th><th>Lag</th><th>P95 lag</th><th>Lag over time</th></tr></thead><tbody><tr><th scope="row">QSK1</th><td><span class="abs">1,760</span><span class="rel">+0</span></td><td><span class="abs">86</span><span class="rel">+0</span></td><td><span class="abs">5</span><span class="rel">+0</span></td><td><span class="abs">682.3</span><span class="rel">+0.0</span></td><td><span class="abs">178.9</span><span class="rel">+0.0</span></td><td><span class="abs">33.4</span><span class="rel">+0.0</span></td><td><span class="abs">71.8</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="43.8 / 31.5 / 32.1 / 30.3 / 32.8 / 29.1 ms"><title>43.8 / 31.5 / 32.1 / 30.3 / 32.8 / 29.1 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,23.98 26,27.93 46,27.71 66,28.32 86,27.52 106,28.70"/></svg></td></tr><tr><th scope="row">Copy only</th><td><span class="abs">1,760</span><span class="rel">+0</span></td><td><span class="abs">86</span><span class="rel">+0</span></td><td><span class="abs">5</span><span class="rel">+0</span></td><td><span class="abs">682.3</span><span class="rel">+0.0</span></td><td><span class="abs">178.9</span><span class="rel">+0.0</span></td><td><span class="abs">33.4</span><span class="rel">+0.0</span></td><td><span class="abs">71.8</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="43.8 / 31.5 / 32.1 / 30.3 / 32.8 / 29.1 ms"><title>43.8 / 31.5 / 32.1 / 30.3 / 32.8 / 29.1 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,23.98 26,27.93 46,27.71 66,28.32 86,27.52 106,28.70"/></svg></td></tr><tr><th scope="row">Bit refill</th><td><span class="abs">1,754</span><span class="rel">-6</span></td><td><span class="abs">86</span><span class="rel">+0</span></td><td><span class="abs">7</span><span class="rel">+2</span></td><td><span class="abs">648.2</span><span class="rel">-34.1</span></td><td><span class="abs">191.9</span><span class="rel">+13.0</span></td><td><span class="abs">33.6</span><span class="rel">+0.2</span></td><td><span class="abs">71.9</span><span class="rel">+0.2</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="42.2 / 32.7 / 31.4 / 31.1 / 33.9 / 30.4 ms"><title>42.2 / 32.7 / 31.4 / 31.1 / 33.9 / 30.4 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,24.50 26,27.55 46,27.94 66,28.04 86,27.15 106,28.26"/></svg></td></tr><tr><th scope="row">Both routines</th><td><span class="abs">1,754</span><span class="rel">-6</span></td><td><span class="abs">86</span><span class="rel">+0</span></td><td><span class="abs">7</span><span class="rel">+2</span></td><td><span class="abs">648.2</span><span class="rel">-34.1</span></td><td><span class="abs">191.9</span><span class="rel">+13.0</span></td><td><span class="abs">33.6</span><span class="rel">+0.2</span></td><td><span class="abs">71.9</span><span class="rel">+0.2</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="42.2 / 32.7 / 31.4 / 31.1 / 33.9 / 30.4 ms"><title>42.2 / 32.7 / 31.4 / 31.1 / 33.9 / 30.4 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,24.50 26,27.55 46,27.94 66,28.04 86,27.15 106,28.26"/></svg></td></tr><tr><th scope="row">Raw lateness</th><td><span class="abs">1,759</span><span class="rel">-1</span></td><td><span class="abs">86</span><span class="rel">+0</span></td><td><span class="abs">4</span><span class="rel">-1</span></td><td><span class="abs">638.3</span><span class="rel">-44.1</span></td><td><span class="abs">182.8</span><span class="rel">+3.9</span></td><td><span class="abs">37.1</span><span class="rel">+3.7</span></td><td><span class="abs">74.5</span><span class="rel">+2.7</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="45.1 / 36.2 / 37.4 / 34.1 / 37.1 / 33.3 ms"><title>45.1 / 36.2 / 37.4 / 34.1 / 37.1 / 33.3 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,23.57 26,26.42 46,26.02 66,27.08 86,26.13 106,27.33"/></svg></td></tr><tr><th scope="row">Short grace</th><td><span class="abs">1,757</span><span class="rel">-3</span></td><td><span class="abs">72</span><span class="rel">-14</span></td><td><span class="abs">4</span><span class="rel">-1</span></td><td><span class="abs">553.1</span><span class="rel">-129.3</span></td><td><span class="abs">191.9</span><span class="rel">+13.0</span></td><td><span class="abs">33.7</span><span class="rel">+0.3</span></td><td><span class="abs">71.3</span><span class="rel">-0.5</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="42.5 / 33.7 / 30.1 / 29.5 / 35.2 / 30.2 ms"><title>42.5 / 33.7 / 30.1 / 29.5 / 35.2 / 30.2 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,24.39 26,27.22 46,28.38 66,28.57 86,26.75 106,28.35"/></svg></td></tr><tr><th scope="row">Half history</th><td><span class="abs">1,767</span><span class="rel">+7</span></td><td><span class="abs">85</span><span class="rel">-1</span></td><td><span class="abs">7</span><span class="rel">+2</span></td><td><span class="abs">709.4</span><span class="rel">+27.1</span></td><td><span class="abs">175.6</span><span class="rel">-3.2</span></td><td><span class="abs">55.2</span><span class="rel">+21.8</span></td><td><span class="abs">96.5</span><span class="rel">+24.7</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="72.6 / 53.3 / 49.0 / 46.5 / 55.2 / 53.7 ms"><title>72.6 / 53.3 / 49.0 / 46.5 / 55.2 / 53.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,14.75 26,20.93 46,22.32 66,23.13 86,20.33 106,20.82"/></svg></td></tr><tr><th scope="row">No grace</th><td><span class="abs">1,752</span><span class="rel">-8</span></td><td><span class="abs">81</span><span class="rel">-5</span></td><td><span class="abs">10</span><span class="rel">+5</span></td><td><span class="abs">762.9</span><span class="rel">+80.6</span></td><td><span class="abs">206.6</span><span class="rel">+27.8</span></td><td><span class="abs">32.6</span><span class="rel">-0.8</span></td><td><span class="abs">69.9</span><span class="rel">-1.9</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="42.6 / 33.3 / 32.1 / 27.1 / 31.9 / 28.7 ms"><title>42.6 / 33.3 / 32.1 / 27.1 / 31.9 / 28.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,24.38 26,27.35 46,27.73 66,29.33 86,27.80 106,28.82"/></svg></td></tr></tbody></table></div></div><div class="cost" id="cost4"><h4>Guest cost ×4</h4><div class="scroll" tabindex="0"><table><thead><tr><th>Trial</th><th>Uploads</th><th>&gt;80</th><th>&gt;100</th><th>Excess</th><th>Pair</th><th>Lag</th><th>P95 lag</th><th>Lag over time</th></tr></thead><tbody><tr><th scope="row">QSK1</th><td><span class="abs">1,282</span><span class="rel">+0</span></td><td><span class="abs">301</span><span class="rel">+0</span></td><td><span class="abs">74</span><span class="rel">+0</span></td><td><span class="abs">3,810.4</span><span class="rel">+0.0</span></td><td><span class="abs">231.0</span><span class="rel">+0.0</span></td><td><span class="abs">56.8</span><span class="rel">+0.0</span></td><td><span class="abs">104.5</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="66.6 / 56.0 / 48.9 / 55.6 / 63.0 / 55.9 ms"><title>66.6 / 56.0 / 48.9 / 55.6 / 63.0 / 55.9 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,16.70 26,20.08 46,22.36 66,20.20 86,17.84 106,20.10"/></svg></td></tr><tr><th scope="row">Raw lateness</th><td><span class="abs">1,284</span><span class="rel">+2</span></td><td><span class="abs">309</span><span class="rel">+8</span></td><td><span class="abs">70</span><span class="rel">-4</span></td><td><span class="abs">3,995.3</span><span class="rel">+184.9</span></td><td><span class="abs">217.5</span><span class="rel">-13.4</span></td><td><span class="abs">60.6</span><span class="rel">+3.8</span></td><td><span class="abs">110.4</span><span class="rel">+6.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="69.8 / 59.6 / 54.6 / 60.9 / 64.1 / 55.4 ms"><title>69.8 / 59.6 / 54.6 / 60.9 / 64.1 / 55.4 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,15.67 26,18.92 46,20.53 66,18.50 86,17.48 106,20.26"/></svg></td></tr><tr><th scope="row">Short grace</th><td><span class="abs">1,282</span><span class="rel">+0</span></td><td><span class="abs">301</span><span class="rel">+0</span></td><td><span class="abs">74</span><span class="rel">+0</span></td><td><span class="abs">3,810.4</span><span class="rel">+0.0</span></td><td><span class="abs">231.0</span><span class="rel">+0.0</span></td><td><span class="abs">56.8</span><span class="rel">+0.0</span></td><td><span class="abs">104.5</span><span class="rel">+0.0</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="66.6 / 56.0 / 48.9 / 55.6 / 63.0 / 55.9 ms"><title>66.6 / 56.0 / 48.9 / 55.6 / 63.0 / 55.9 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,16.70 26,20.08 46,22.36 66,20.20 86,17.84 106,20.10"/></svg></td></tr><tr><th scope="row">Half history</th><td><span class="abs">1,291</span><span class="rel">+9</span></td><td><span class="abs">318</span><span class="rel">+17</span></td><td><span class="abs">79</span><span class="rel">+5</span></td><td><span class="abs">4,054.6</span><span class="rel">+244.2</span></td><td><span class="abs">244.5</span><span class="rel">+13.6</span></td><td><span class="abs">94.1</span><span class="rel">+37.3</span></td><td><span class="abs">143.6</span><span class="rel">+39.2</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="110.4 / 93.7 / 88.0 / 90.6 / 91.7 / 89.7 ms"><title>110.4 / 93.7 / 88.0 / 90.6 / 91.7 / 89.7 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,2.67 26,8.02 46,9.85 66,9.00 86,8.64 106,9.29"/></svg></td></tr><tr><th scope="row">No grace</th><td><span class="abs">1,283</span><span class="rel">+1</span></td><td><span class="abs">313</span><span class="rel">+12</span></td><td><span class="abs">66</span><span class="rel">-8</span></td><td><span class="abs">4,072.5</span><span class="rel">+262.1</span></td><td><span class="abs">259.9</span><span class="rel">+29.0</span></td><td><span class="abs">56.7</span><span class="rel">-0.1</span></td><td><span class="abs">103.0</span><span class="rel">-1.5</span></td><td><svg viewBox="0 0 112 42" width="100" height="38" role="img" aria-label="64.8 / 60.7 / 51.8 / 54.5 / 56.4 / 55.0 ms"><title>64.8 / 60.7 / 51.8 / 54.5 / 56.4 / 55.0 ms</title><path d="M0 38H112 M0 22H112 M0 6H112" stroke="#c4d5d9" stroke-width="1"/><polyline fill="none" stroke="#00766a" stroke-width="2.5" stroke-linejoin="round" points="6,17.27 26,18.59 46,21.41 66,20.56 86,19.96 106,20.39"/></svg></td></tr></tbody></table></div></div><small>Lines always show absolute lag. BIT and COPY were tested at 1× and 3× only. A positive lag means the picture came later.</small></aside><p><strong>No convincing policy winner.</strong> Half history added 18 uploads at 2× but added 21.8 ms of median picture lag at 3× and 37.3 ms at 4×. Removing the exemption lost 208 uploads at normal cost. Using raw lateness gained three there but increased the maximum gap. Shortening the history exemption to one period cut 14 long gaps at 3×, while the worst adjacent pair grew from 179 to 192 ms. At 2× it lost 15 uploads and at 4× it tied QSK1. Keep it as a later candidate if supported by console evidence.</p>
+<p>The copy-only experiment tied QSK1 on these metrics at both tested costs. Bit-only and the combined version matched each other. The combined change showed <strong>no demonstrated throughput gain in Flycast</strong>. The console comparison remains worthwhile because the recompiler does not price real SH-4 instructions, store-queue stalls and SCI work accurately.</p>
+<p>Across 61,412 verified decisions, the skip model accounted for all <strong>10,991 omissions</strong> as deliberate B-picture skips. None required loss of a reference picture to explain it. All 50,421 uploads matched the expected active-image signatures. These are hashes of the YUV input compared at the expected media timestamps. Missing pictures contribute no hash. Intro PCM matched the normal reference per channel after alignment, including six runs needing a one-sample left-channel adjustment. The right channel matched without adjustment within the aligned movie. The first logo matched, while 11 runs had some second-logo difference. Eight included about 10.5 ms of zero-valued replacements on the right, including stressed QSK1. None of the six new loop trials showed this logo discrepancy.</p>
+<p>For picture lag, use only uniquely identifiable images at source seconds 1 through 73 and measure the first corresponding buffer switch against the audio fit. A positive value places video later. This is a relative guest measure, excluding speaker and panel latency. Identical PCM can accompany video drift. The hardware recording contains no comparable soundtrack.</p>
+<h2 id="05--could-one-wince-image-serve-both-games"><span>05</span>Could one WinCE image serve both games?</h2>
+<p>The two supplied discs and prior live loader snapshots provide a more useful test than names alone. Each startup image loads from file offset 2,048 and enters at <code>0x0C010000</code>. The first executable NK section has 30,464 stored 32-bit words. <strong>29,453 match exactly.</strong> One difference points to the respective ROM header. All 1,010 others fit a shift of <code>0x5C000</code> between corresponding reserved RAM addresses. These patterns are consistent with relocation. The shared COREDLL export table has 910 matching nonzero entries.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Maximum Pool</th>
+<th style="text-align: left;">Sno-Cross</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Startup image size</td>
+<td style="text-align: left;">1,697,792 bytes</td>
+<td style="text-align: left;">1,323,008 bytes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">First free at boot</td>
+<td style="text-align: left;">0x8C1BC000</td>
+<td style="text-align: left;">0x8C160000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">End before driver globals</td>
+<td style="text-align: left;">0x8CFD0000</td>
+<td style="text-align: left;">0x8CFD0000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ROM modules</td>
+<td style="text-align: left;">28</td>
+<td style="text-align: left;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">External files under /WINCE</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">96</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observed loader base 0x03BF0000</td>
+<td style="text-align: left;">MMTIMER in ROM</td>
+<td style="text-align: left;">QUARTZ from disc</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Observed loader base 0x03CE0000</td>
+<td style="text-align: left;">WSEGACD</td>
+<td style="text-align: left;">MAPLEDEV</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">K-UI disc driver / Maple families</td>
+<td style="text-align: left;">3 / 4</td>
+<td style="text-align: left;">1 / 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The shared implementation makes <strong>one inspection algorithm</strong> plausible. None of the 20 shared ROM module names produced a complete stored-payload match. In a static substitution test, retaining Pool's file tree while taking Sno-Cross's ROM removed the only observed providers for 14 WINSOCK imports and one MMTIMER import. The reverse name check passed, leaving initialization, dynamic loading and calling conventions untested. A separate simplistic export check even flags 14 ordinal slots in Pool's working original. These are warnings for investigation, not boot results.</p>
+<p>Five file-backed providers appeared in the Sno-Cross snapshot, including QUARTZ, AMSTREAM, MSACMCE, ICM and MMTIMER. All 19 observed Pool records were ROM-backed. A startup-image swap alone would leave Sno-Cross reading its own external decoder. Moving identical boot bytes to another location on the SD card offers no direct saving during that work. The missing providers and differing driver layouts also explain why replacing the whole runtime is a far larger compatibility project.</p>
+<p>The pinned K-UI survey covers 127 images, 94 distinct kernel hashes and 73 hashes appearing only once. It groups them into six NK labels, six disc-driver lines, 12 Maple families and nine RAM-end values. Grouping those dimensions with sound produces <strong>28 candidate test groups</strong>. Two discs were rescanned here. The other results are a recount of existing metadata. CE3-B is a project label, not a Microsoft version assertion.</p>
+<h3 id="proposed-interface-and-rollout">Proposed interface and rollout</h3>
+<ol type="1">
+<li><strong>Collect at launch.</strong> Record product, region, disc, version, format, track geometry, IP and executable digests, startup hash, load bounds, ROM header, RAM extent and known driver identities. Bind them to the selected reader's full hash, build and ABI. Version the record independently of the GUI. Collect during preparation, outside the real-time block service path.</li>
+<li><strong>Resolve a plan.</strong> Require one exact profile and an explicit list of enabled services. Keep SCI CPU improvements independent from video, save redirection and sound. Validate ROM versus file origin, module digest, required imports, code sites and transfer ranges independently. Ambiguity leaves the original game path in place.</li>
+<li><strong>Recheck live state.</strong> Establish one bounded reservation with checked ownership. Validate the active service and code location after bootstrap. Stage optional edits as one transaction with readback and verified rollback. Never infer free runtime RAM from the startup boundary. The two games reserve the upper 192 KiB for drivers. Virtual VMU work needs a separate budget, lifetime study and persistence tests.</li>
+<li><strong>Record decisions.</strong> Log game and reader digests, chosen revision, exact rejection reason, checked sites, writes, readback and observed mappings. Require a clean baseline using a passive catalog first, including gameplay, sound, save and exit. Then test one service on the same-NK pair, another driver family, a different NK and an unusual RAM layout.</li>
+<li><strong>Keep distribution local to K-UI.</strong> Deliver the loader, original adapters and matching metadata. Read each user's own game files in place. A replacement OS would also need loader and process semantics, kernel services, interrupts, exception handling, driver initialization, sound, video, Maple and title-specific compatibility. Treat that as a separate project with its own regression suite.</li>
+</ol>
+<p>The supplied <strong>host-only selector</strong> accepted seven synthetic plans and rejected 545 single-field changes or omissions, 35 substitutions of a different compiled reader and all 127 survey-only proposals. It detected both address collisions above. Its positive GDI observations combine CHD-derived identities and surveyed geometry. A real GDI collector must verify those inputs independently. The diagnostic readers do not run this selector.</p>
+<h2 id="06--how-to-decide-after-the-next-file"><span>06</span>How to decide after the next file</h2>
+<p>Before comparing, inspect game, reader, flags, request sequence, extent count, mapped pages, sample coverage and end state. Preserve failures as data. Exclude failed, incomplete or unmapped trials from performance ranking. A visible corruption, sound cut, growing mismatch, new severe hold or broken menu transition blocks promotion regardless of the counts.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Differences to inspect</th>
+<th style="text-align: left;">Follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Does SCI-A help?</td>
+<td style="text-align: left;">02 minus 01, then 03 minus 04</td>
+<td style="text-align: left;">Look for lower reader CPU in both pairs. Check read P95, recovery, display and audio. Confirm separately in 07 minus 06.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Do the two routines help?</td>
+<td style="text-align: left;">04 minus 01, then 03 minus 02</td>
+<td style="text-align: left;">Require less excess without trading away motion or sync. If material, split with QBR1 and QCP1 on a fresh file.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Do they interact?</td>
+<td style="text-align: left;">(03 minus 04) minus (02 minus 01)</td>
+<td style="text-align: left;">A gain only in combination needs another matched run in reverse order.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Does burst spacing help?</td>
+<td style="text-align: left;">05 minus 01</td>
+<td style="text-align: left;">Check 269 offers, actual slow blocks, losses, CPU, open duration and hitches. Fewer overruns alone are insufficient.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Is the change repeatable?</td>
+<td style="text-align: left;">08 minus 01</td>
+<td style="text-align: left;">Treat differences inside control variation as unresolved. One repeat gives a rough scale only.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Sno-Cross, prioritize absence of &gt;170 ms holds, then excess above 80 ms, adjacent-pair maximum, &gt;100 ms count and display changes. Review the first ten seconds separately. A reduction in reader CPU with flat video is still useful as a reader result. Pool has four different SFD streams totaling 226 requests and frequently switches buffers on refresh. Compare it to its own control and prioritize call plus interrupt time, full-read P95 and audible playback.</p>
+<p>If no change clears this screen, the next high-value probe is the variable-length coefficient routine at <code>0x01C50A64</code>. Count common symbols, escapes and end-of-block paths first. A fast path must reproduce the original bit position, signed coefficients, reference order and output images. Preserve the original uncommon paths. Defer transform arithmetic changes until fixed-point boundary tests exist. Revisit scheduler changes only with measured runnable-to-dispatch delay at those same events.</p>
+<h2 id="07--evidence-and-references"><span>07</span>Evidence and references</h2>
+<p>The source ZIP contains the seven rebuild instructions, code patches, manual copy inventory, host checks, recording decoders, Flycast observer and aggregate measurements. No game images, ROM payloads, RAM captures, soundtrack or decoded pictures are distributed. See <code>proof/cadence.json</code>, <code>mpeg/profile.json</code>, <code>fly/scored.json</code>, <code>shared-ce/comparison.json</code> and <code>profile-selector/results.json</code>.</p>
+<ul>
+<li><a href="https://github.com/TacitusVox/K-UI-NeXT/tree/5b96ac29cf6fa42bd85161de2177ce62fe5c680b">K-UI study revision</a> · <a href="https://github.com/TacitusVox/K-UI-NeXT/blob/5b96ac29cf6fa42bd85161de2177ce62fe5c680b/docs/evidence/wince-universal-scope-2026-11-17.json">kernel survey</a> · <a href="https://github.com/TacitusVox/K-UI-NeXT/blob/5b96ac29cf6fa42bd85161de2177ce62fe5c680b/docs/wince-unified-runtime.md">runtime plan</a>. These anchor the measurements to the existing reader and memory model.</li>
+<li><a href="https://news.microsoft.com/source/1999/03/16/microsoft-announces-windows-ce-toolkit-for-dreamcast/">Microsoft Dreamcast toolkit announcement</a> and <a href="https://gamesurge.com/dreamcast/technical_pages/directx.shtml">archived Dreamcast technical paper</a>. These describe disc-supplied CE components and developer selection.</li>
+<li><a href="https://github.com/flyinghead/flycast/tree/fca27f0acddac84e997ecf4bfb2e6e12a8df8ecc">Flycast source used for the observer</a> and <a href="https://github.com/flyinghead/flycast/blob/fca27f0acddac84e997ecf4bfb2e6e12a8df8ecc/core/hw/pvr/pvr_mem.cpp">PVR memory path</a>. The host scripts record the controlled differences.</li>
+<li><a href="https://www.renesas.com/en/document/mas/sh-4-software-manual?language=en#page=103">Renesas SH-4 software manual, section 4.6.5</a>. The queue-transfer study checks PREF spacing and delay slots. It cannot model every interrupt handler or bus stall.</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/desktop/DirectShow/reference-clocks">DirectShow reference clocks</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/directshow/quality-control-management">quality control</a>. These provide conceptual background. The specific Dreamcast decisions and thresholds come from the guest traces.</li>
+</ul>
+</main><footer><a href="#top">Back to top</a> &nbsp; · &nbsp; K-UI / Diagnostic study &nbsp; · &nbsp; af5a1834e4a3</footer>
+<script>
+const lab=document.getElementById('lab'),buttons=document.querySelectorAll('button[data-n]');
+function loadCost(n){document.querySelectorAll('.cost').forEach(el=>{el.hidden=el.id!=='cost'+n});buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===n)))}
+buttons.forEach(b=>b.onclick=()=>loadCost(b.dataset.n));document.getElementById('delta').onchange=e=>lab.classList.toggle('diff',e.target.checked);loadCost('3');lab.classList.add('enabled');
+</script></body></html>

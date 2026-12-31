@@ -1,0 +1,110 @@
+{
+  "kdata": "0x8c1c5800",
+  "page_size": 4096,
+  "pages": 3582,
+  "ram_matches": [
+    360,
+    720,
+    1080,
+    1440,
+    1800,
+    2160,
+    2520,
+    2880,
+    3240,
+    3600,
+    3960,
+    4320,
+    4680
+  ],
+  "stages": {
+    "startup": {
+      "first": 150,
+      "last": 1079,
+      "ce_ms": 15500,
+      "free_min_pages": 1036,
+      "free_min_step": 647,
+      "free_max_pages": 3395,
+      "free_end_pages": 1076,
+      "free_min_KiB": 4144,
+      "nonzero_sample_pairs": 0
+    },
+    "intro": {
+      "first": 1080,
+      "last": 1260,
+      "ce_ms": 3000,
+      "free_min_pages": 483,
+      "free_min_step": 1149,
+      "free_max_pages": 1076,
+      "free_end_pages": 920,
+      "free_min_KiB": 1932,
+      "nonzero_sample_pairs": 56215
+    },
+    "menus": {
+      "first": 1261,
+      "last": 2199,
+      "ce_ms": 15650,
+      "free_min_pages": 891,
+      "free_min_step": 1533,
+      "free_max_pages": 926,
+      "free_end_pages": 926,
+      "free_min_KiB": 3564,
+      "nonzero_sample_pairs": 536559
+    },
+    "m1_cutscene": {
+      "first": 2200,
+      "last": 2459,
+      "ce_ms": 4325,
+      "free_min_pages": 476,
+      "free_min_step": 2330,
+      "free_max_pages": 950,
+      "free_end_pages": 915,
+      "free_min_KiB": 1904,
+      "nonzero_sample_pairs": 26644
+    },
+    "m1_loading": {
+      "first": 2460,
+      "last": 3239,
+      "ce_ms": 13000,
+      "free_min_pages": 877,
+      "free_min_step": 3211,
+      "free_max_pages": 915,
+      "free_end_pages": 902,
+      "free_min_KiB": 3508,
+      "nonzero_sample_pairs": 2142
+    },
+    "m1_play": {
+      "first": 3300,
+      "last": 3840,
+      "ce_ms": 9025,
+      "free_min_pages": 902,
+      "free_min_step": 3300,
+      "free_max_pages": 902,
+      "free_end_pages": 902,
+      "free_min_KiB": 3608,
+      "nonzero_sample_pairs": 398011
+    },
+    "timeout_return": {
+      "first": 3841,
+      "last": 4519,
+      "ce_ms": 11325,
+      "free_min_pages": 873,
+      "free_min_step": 4161,
+      "free_max_pages": 909,
+      "free_end_pages": 908,
+      "free_min_KiB": 3492,
+      "nonzero_sample_pairs": 280968
+    },
+    "retry": {
+      "first": 4520,
+      "last": 4860,
+      "ce_ms": 5675,
+      "free_min_pages": 474,
+      "free_min_step": 4846,
+      "free_max_pages": 946,
+      "free_end_pages": 474,
+      "free_min_KiB": 1896,
+      "nonzero_sample_pairs": 27183
+    }
+  }
+}

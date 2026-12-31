@@ -1,0 +1,243 @@
+{
+  "title": "4x4 Evo USA",
+  "reader": "stock CHD, no overlays",
+  "host": "b4cc9a2fcfe28e2ffa4c633616a57a5ff42c28f2cb2820876e91544d53c50a78",
+  "inputs": "da4fc0de020d1df667af4f4b49427744702db47566337e5ace352867c5f9c64e",
+  "room": "Dreamcast system RAM, WinCE page counters only. not VRAM, sound RAM, or unallocated space within game heaps.",
+  "caveat": "Samples are at specific iterations only. This run does not establish a continuous minimum. Count 120 omitted before page initialization.",
+  "samples": [
+    {
+      "iteration": 240,
+      "tick": 1950,
+      "pages": 3602,
+      "free": 2997,
+      "free_kib": 11988,
+      "in_use_kib": 2420
+    },
+    {
+      "iteration": 360,
+      "tick": 3950,
+      "pages": 3602,
+      "free": 2570,
+      "free_kib": 10280,
+      "in_use_kib": 4128
+    },
+    {
+      "iteration": 480,
+      "tick": 5950,
+      "pages": 3602,
+      "free": 2570,
+      "free_kib": 10280,
+      "in_use_kib": 4128
+    },
+    {
+      "iteration": 600,
+      "tick": 7950,
+      "pages": 3602,
+      "free": 275,
+      "free_kib": 1100,
+      "in_use_kib": 13308
+    },
+    {
+      "iteration": 720,
+      "tick": 9975,
+      "pages": 3602,
+      "free": 409,
+      "free_kib": 1636,
+      "in_use_kib": 12772
+    },
+    {
+      "iteration": 960,
+      "tick": 13975,
+      "pages": 3602,
+      "free": 409,
+      "free_kib": 1636,
+      "in_use_kib": 12772
+    },
+    {
+      "iteration": 1200,
+      "tick": 17975,
+      "pages": 3602,
+      "free": 408,
+      "free_kib": 1632,
+      "in_use_kib": 12776
+    },
+    {
+      "iteration": 1440,
+      "tick": 21975,
+      "pages": 3602,
+      "free": 408,
+      "free_kib": 1632,
+      "in_use_kib": 12776
+    },
+    {
+      "iteration": 1680,
+      "tick": 25975,
+      "pages": 3602,
+      "free": 406,
+      "free_kib": 1624,
+      "in_use_kib": 12784
+    },
+    {
+      "iteration": 1920,
+      "tick": 29975,
+      "pages": 3602,
+      "free": 406,
+      "free_kib": 1624,
+      "in_use_kib": 12784
+    },
+    {
+      "iteration": 2160,
+      "tick": 34000,
+      "pages": 3602,
+      "free": 401,
+      "free_kib": 1604,
+      "in_use_kib": 12804
+    },
+    {
+      "iteration": 2400,
+      "tick": 38000,
+      "pages": 3602,
+      "free": 319,
+      "free_kib": 1276,
+      "in_use_kib": 13132
+    },
+    {
+      "iteration": 2640,
+      "tick": 42000,
+      "pages": 3602,
+      "free": 256,
+      "free_kib": 1024,
+      "in_use_kib": 13384
+    },
+    {
+      "iteration": 2880,
+      "tick": 46000,
+      "pages": 3602,
+      "free": 221,
+      "free_kib": 884,
+      "in_use_kib": 13524
+    },
+    {
+      "iteration": 3120,
+      "tick": 50000,
+      "pages": 3602,
+      "free": 272,
+      "free_kib": 1088,
+      "in_use_kib": 13320
+    },
+    {
+      "iteration": 3360,
+      "tick": 54000,
+      "pages": 3602,
+      "free": 272,
+      "free_kib": 1088,
+      "in_use_kib": 13320
+    },
+    {
+      "iteration": 3600,
+      "tick": 58000,
+      "pages": 3602,
+      "free": 272,
+      "free_kib": 1088,
+      "in_use_kib": 13320
+    },
+    {
+      "iteration": 3840,
+      "tick": 62025,
+      "pages": 3602,
+      "free": 272,
+      "free_kib": 1088,
+      "in_use_kib": 13320
+    },
+    {
+      "iteration": 4080,
+      "tick": 66025,
+      "pages": 3602,
+      "free": 272,
+      "free_kib": 1088,
+      "in_use_kib": 13320
+    },
+    {
+      "iteration": 4320,
+      "tick": 70025,
+      "pages": 3602,
+      "free": 271,
+      "free_kib": 1084,
+      "in_use_kib": 13324
+    },
+    {
+      "iteration": 4560,
+      "tick": 74025,
+      "pages": 3602,
+      "free": 268,
+      "free_kib": 1072,
+      "in_use_kib": 13336
+    },
+    {
+      "iteration": 4800,
+      "tick": 78025,
+      "pages": 3602,
+      "free": 267,
+      "free_kib": 1068,
+      "in_use_kib": 13340
+    },
+    {
+      "iteration": 5040,
+      "tick": 82025,
+      "pages": 3602,
+      "free": 254,
+      "free_kib": 1016,
+      "in_use_kib": 13392
+    },
+    {
+      "iteration": 5280,
+      "tick": 86025,
+      "pages": 3602,
+      "free": 253,
+      "free_kib": 1012,
+      "in_use_kib": 13396
+    },
+    {
+      "iteration": 5520,
+      "tick": 90050,
+      "pages": 3602,
+      "free": 253,
+      "free_kib": 1012,
+      "in_use_kib": 13396
+    },
+    {
+      "iteration": 5760,
+      "tick": 94050,
+      "pages": 3602,
+      "free": 253,
+      "free_kib": 1012,
+      "in_use_kib": 13396
+    },
+    {
+      "iteration": 6000,
+      "tick": 98050,
+      "pages": 3602,
+      "free": 253,
+      "free_kib": 1012,
+      "in_use_kib": 13396
+    }
+  ],
+  "visual": {
+    "360": "24f587d38a9d8e027797708c24e78e35cb604be3c6c9dbc08b4be7179124deb2",
+    "480": "f3d840d01923efa9b9d0a96477e16565bb5730bf482fe28c7bfcfc8b075b379a",
+    "2880": "a6087ec5178c7619d8136de2aa159dde7161d56f9e4c3b899b7165935d0353d8",
+    "5280": "5882c9f70d2c072178cd97ba04bbc7815fabf09a0b27a94b228c175fbe0a869f",
+    "5520": "d06f76aa80a4098344aba96f0b8af01f624ff1423fad07ae2a38e5ff24073136",
+    "5760": "2fe5d09e8964469a90a62550289fbe007c07d0cc810f87439500c1c102a4a181",
+    "6000": "3eaf4fc0106bd56614bc672160ccf09bb3e6ec7e877f6bc4c9f60b86a7519340"
+  },
+  "minimum": {
+    "iteration": 2880,
+    "tick": 46000,
+    "pages": 3602,
+    "free": 221,
+    "free_kib": 884,
+    "in_use_kib": 13524
+  }
+}

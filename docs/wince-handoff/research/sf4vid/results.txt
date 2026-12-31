@@ -1,0 +1,8 @@
+MATTEL
+bytes=294912 S3=1474656 candidate=1445542 reduction=2.0%
+KROME_LOGO
+bytes=294912 S3=1474800 candidate=659870 reduction=55.3%
+INTRO
+bytes=311296 S3=1556664 candidate=1072151 reduction=31.1%
+cases=4233372 bytes_consumed=86217756 classifier_entries=574764 mismatches=0
+synthetic loop instructions stock=1295113292 candidate=434859542
