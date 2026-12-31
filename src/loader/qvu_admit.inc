@@ -1,57 +1,280 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Stage only. Use the existing mapped reader before CE owns the card. */
+/* Boot-only discovery. No file system traversal in the resident or the game. */
 #include "kui/hash.h"
 #include "qvu_profiles.h"
-static const struct qvu_profile *qvu_selected;
-static bool qvu_media(const struct qvu_file *file) {
-    if(!file->bytes)return true;
-    uint32_t left=file->bytes,lba=file->lba;
-    struct kui_sha256 hash;
-    uint8_t sum[32];
-    kui_sha256_init(&hash);
-    while(left) {
-        uint32_t count=(left+2047u)/2048u;
-        if(count>BOOT_CHUNK_SECTORS)count=BOOT_CHUNK_SECTORS;
-        last_card_result=kui_retail_storage_acquire(&card);
-        if(last_card_result!=KUI_LOADER_SD_OK)return false;
-        enum kui_game_result read=kui_retail_image_read(&image,lba,count,KUI_GAME_SECTOR_MODE1,
+static struct qvu_profile qvu_launch;
+static struct qvu_profile *qvu_selected;
+static struct qvu_file qvu_dirs[128], qvu_movies[48];
+static unsigned qvu_ndirs, qvu_nmovies;
+static bool qvu_read(uint32_t lba,uint32_t count) {
+    if(!count || count>BOOT_CHUNK_SECTORS || lba<manifest.session_lba || lba>719850u-count)return false;
+    last_card_result=kui_retail_storage_acquire(&card);
+    if(last_card_result!=KUI_LOADER_SD_OK)return false;
+    enum kui_game_result r=kui_retail_image_read(&image,lba,count,KUI_GAME_SECTOR_MODE1,
             raw_boot,(size_t)count*2048u);
-        enum kui_loader_sd_result stop=kui_retail_storage_stop(&card);
-        kui_retail_storage_release(&card);
-        if(read!=KUI_GAME_OK || last_card_result!=KUI_LOADER_SD_OK || stop!=KUI_LOADER_SD_OK) {
-            image.cache_valid=0;
-            return false;
-        }
-        uint32_t bytes=count*2048u;
-        if(bytes>left)bytes=left;
-        kui_sha256_update(&hash,raw_boot,bytes);
-        left-=bytes;
-        lba+=count;
+    enum kui_loader_sd_result stop=kui_retail_storage_stop(&card);
+    kui_retail_storage_release(&card);
+    if(r!=KUI_GAME_OK || stop!=KUI_LOADER_SD_OK) {image.cache_valid=0;return false;}
+    return true;
+}
+/* A CE ROM module can shadow its ISO file. Read the directory by address
+ * within the loaded image. Unknown, ambiguous or compressed layouts decline. */
+#define QVU_BASE 0x8c010000u
+#define QVU_TEXT 0x7bbf9u
+static bool qvu_inside(uint32_t x,uint32_t n,uint32_t end) {
+    return x>=QVU_BASE && x<=end && n<=end-x;
+}
+static bool qvu_name(const uint8_t *s,const char *name) {
+    while(*name) {
+        unsigned c=*s++;
+        if(c>='A' && c<='Z')c+=32u;
+        if(c!=(unsigned)*name++)return false;
+    }
+    return !*s;
+}
+static bool qvu_rom(struct qvu_profile *p,const uint8_t *body,uint32_t bytes) {
+    uint32_t h=probe_word(body+68u);
+    if(memcmp(body+64u,"ECEC",4) || (h&3u) || h!=probe_word(body+0x1bac) ||
+       !qvu_inside(h,84u,QVU_BASE+bytes))return false;
+    const uint8_t *hdr=(const void *)(uintptr_t)h;
+    if(!kui_ce_romhdr_layout_valid(hdr,QVU_BASE,bytes))return false;
+    uint32_t n=probe_word(hdr+16),end=probe_word(hdr+12);
+    if(!n || n>128u || !qvu_inside(h,84u+32u*n,end))return false;
+    p->header=h;
+    for(unsigned i=0;i<n;i++) {
+        const uint8_t *t=hdr+84u+32u*i;
+        uint32_t s=probe_word(t+16);
+        if(!qvu_inside(s,13u,end))return false;
+        const uint8_t *name=(const void *)(uintptr_t)s;
+        if(qvu_name(name,"amstream.dll"))return false;
+        if(!qvu_name(name,"quartz.dll"))continue;
+        uint32_t e=probe_word(t+20),o=probe_word(t+24);
+        if(p->text || probe_word(t+12)!=573522u || ((e|o)&3u) ||
+           !qvu_inside(e,100u,h) || !qvu_inside(o,72u,h))return false;
+        const uint8_t *eh=(const void *)(uintptr_t)e,*oh=(const void *)(uintptr_t)o;
+        uint32_t base=probe_word(eh+8),x=probe_word(oh+12);
+        if(probe_word(eh)!=0x210e0003u || probe_word(eh+20)!=0xb9000u ||
+           base<0x10000u || base>0x2000000u-0xb9000u || (base&65535u) ||
+           probe_word(oh)!=QVU_TEXT || probe_word(oh+4)!=0x1000u ||
+           probe_word(oh+8)!=0x7bc00u || (x&4095u) || x<QVU_BASE+0x10000u ||
+           !qvu_inside(x,0x7bc00u,h) || probe_word(oh+16)!=base+0x2001000u ||
+           probe_word(oh+20)!=0x60000020u)return false;
+        const uint8_t *text=(const void *)(uintptr_t)x;
+        if(probe_word(text+0x50364u-4096u)!=base+0x8403cu ||
+           probe_word(text+0x5f450u-4096u)!=base+0xab37cu)return false;
+        p->text=x;p->base=base;
+    }
+    return true;
+}
+/* Authenticate the complete code section against its full, hashed PE.
+ * Pin every moved word by a bitmap, independently of the ROM load base.
+ * The last byte is outside the last complete word. */
+static uint8_t qvu_reloc[15840];
+static const uint8_t qvu_map_sha[32]={
+    0x02,0x47,0xf5,0x58,0x6e,0xb3,0x61,0x24,0x3b,0xa8,0x8a,0xf8,0xd5,0xfd,0x26,0xc8,
+    0x0b,0x50,0x4e,0xc0,0x69,0xaf,0x14,0x07,0x0d,0x6b,0x8c,0xfd,0x06,0xe9,0xac,0xb0};
+static bool qvu_compare(const struct qvu_profile *p,uint32_t offset,uint32_t amount) {
+    const uint8_t *text=(const void *)(uintptr_t)p->text;
+    for(uint32_t j=offset?0:1024u;j<amount;j+=4u) {
+        uint32_t i=offset+j-1024u;
+        if(i>=QVU_TEXT-1u)return i!=QVU_TEXT-1u || text[i]==raw_boot[j];
+        uint32_t from=probe_word(raw_boot+j),live=probe_word(text+i);
+        if(from==live)continue;
+        if(from<0x10000000u || from>=0x100b9000u || live!=from-0x10000000u+p->base)return false;
+        qvu_reloc[i>>5]|=(uint8_t)(1u<<((i>>2)&7u));
+    }
+    return true;
+}
+static bool qvu_hash(struct qvu_file f,const uint8_t expected[32],struct qvu_profile *rom) {
+    uint32_t offset=0;
+    if(rom)memset(qvu_reloc,0,sizeof(qvu_reloc));
+    struct kui_sha256 hash;uint8_t sum[32];
+    kui_sha256_init(&hash);
+    while(f.bytes) {
+        uint32_t sectors=(f.bytes+2047u)/2048u;
+        if(sectors>BOOT_CHUNK_SECTORS)sectors=BOOT_CHUNK_SECTORS;
+        if(!qvu_read(f.lba,sectors))return false;
+        uint32_t amount=sectors*2048u;
+        if(amount>f.bytes)amount=f.bytes;
+        if(rom && !qvu_compare(rom,offset,amount))return false;
+        offset+=amount;
+        kui_sha256_update(&hash,raw_boot,amount);
+        f.bytes-=amount;f.lba+=sectors;
     }
     kui_sha256_digest(&hash,sum);
-    return !memcmp(file->sha,sum,32);
-}
-static __attribute__((noinline,noclone)) const struct qvu_profile *qvu_admit(const uint8_t *ip,const uint8_t *body,
-        uint32_t bytes,uint32_t body_crc,uint32_t prefix_crc) {
-    for(unsigned i=0;i<sizeof(qvu_profiles)/sizeof(qvu_profiles[0]);++i) {
-        const struct qvu_profile *p=qvu_profiles+i;
-        if(memcmp(ip+64,p->product,16u) || manifest.track_count!=p->tracks ||
-           manifest.boot_lba!=p->boot.lba || manifest.boot_bytes!=p->boot.bytes ||
-           bytes+sizeof(ce_prefix)!=p->boot.bytes || p->body_crc!=body_crc ||
-           p->head_crc!=prefix_crc || ce_kernel[2]!=p->table+0x84u ||
-           ce_kernel[3]!=p->table+0x404u || probe_word(body+0x74c8u)!=p->table)continue;
-        retail_display_line("QVU3 VERIFYING GAME FILES");
-        struct kui_sha256 hash;
-        uint8_t sum[32];
+    if(memcmp(expected,sum,32))return false;
+    if(rom) {
         kui_sha256_init(&hash);
-        kui_sha256_update(&hash,ce_prefix,sizeof(ce_prefix));
-        kui_sha256_update(&hash,body,bytes);
+        kui_sha256_update(&hash,qvu_reloc,sizeof(qvu_reloc));
         kui_sha256_digest(&hash,sum);
-        if(!memcmp(p->boot.sha,sum,32) && qvu_media(&p->quartz) &&
-           qvu_media(&p->amstream) && qvu_media(&p->player) && qvu_media(&p->extra))
-            return p;
-        break;
+        if(memcmp(qvu_map_sha,sum,32))return false;
+        rom->text_crc=kui_retail_crc32(0,(const void *)(uintptr_t)rom->text,QVU_TEXT);
     }
-    retail_display_line("QVU3 OFF PROFILE MISMATCH");
-    return NULL;
+    return true;
+}
+static bool qvu_dual(const uint8_t *p,uint32_t *n) {
+    *n=probe_word(p);
+    return *n==(((uint32_t)p[4]<<24)|((uint32_t)p[5]<<16)|((uint32_t)p[6]<<8)|p[7]);
+}
+static bool qvu_extent(const uint8_t *p,struct qvu_file *f) {
+    return !p[1] && !(p[25]&~3u) && !p[26] && !p[27] &&
+        p[28]==1 && !p[29] && !p[30] && p[31]==1 &&
+        qvu_dual(p+2,&f->lba) && qvu_dual(p+10,&f->bytes) &&
+        f->lba>=manifest.session_lba && f->lba<719850u && f->bytes &&
+        f->bytes<=(719850u-f->lba)*2048u;
+}
+static bool qvu_same(struct qvu_file a,struct qvu_file b) {return a.lba==b.lba && a.bytes==b.bytes;}
+static bool qvu_ls(struct qvu_profile *cfg) {
+    qvu_nmovies=0;qvu_ndirs=1;
+    if(!qvu_read(manifest.session_lba+16u,1) || memcmp(raw_boot,"\1CD001\1",7) ||
+       memcmp(raw_boot+128,"\0\10\10\0",4) ||
+       raw_boot[156]!=34 || raw_boot[181]!=2 || raw_boot[188]!=1 || raw_boot[189] ||
+       !qvu_extent(raw_boot+156,qvu_dirs))return false;
+    unsigned budget=256,boots=0;
+    for(unsigned d=0;d<qvu_ndirs;d++) {
+        struct qvu_file dir=qvu_dirs[d];
+        if(dir.bytes>65536u || (dir.bytes&2047u))return false;
+        unsigned dots=0;
+        for(uint32_t i=0;i<dir.bytes/2048u;i++) {
+            if(!budget-- || !qvu_read(dir.lba+i,1))return false;
+            for(unsigned pos=0;pos<2048u;) {
+                const uint8_t *p=raw_boot+pos;
+                unsigned n=*p;
+                if(!n) {
+                    for(;pos<2048u;pos++)if(raw_boot[pos])return false;
+                    break;
+                }
+                if(n<34 || n>2048u-pos || !p[32] || p[32]>n-33u)return false;
+                pos+=n;
+                const uint8_t *s=p+33;unsigned z=p[32];
+                struct qvu_file f;
+                if(dots<2) {
+                    if(i || z!=1 || s[0]!=dots || !(p[25]&2) || !qvu_extent(p,&f) ||
+                       (!dots && !qvu_same(f,dir)))return false;
+                    dots++;continue;
+                }
+                if(p[25]&2) {
+                    if(!qvu_extent(p,&f) || qvu_ndirs>=128)return false;
+                    for(unsigned j=0;j<qvu_ndirs;j++)if(qvu_dirs[j].lba==f.lba)return false;
+                    qvu_dirs[qvu_ndirs++]=f;continue;
+                }
+                if(z>2 && s[z-2]==';' && s[z-1]=='1')z-=2;
+                if(z==12 && !memcmp(s,"0WINCEOS.BIN",12)) {
+                    if(d || boots++ || !qvu_extent(p,&f) || f.lba!=manifest.boot_lba ||
+                       f.bytes!=manifest.boot_bytes)return false;
+                } else if(z==10 && !memcmp(s,"QUARTZ.DLL",10)) {
+                    if(cfg->quartz.lba || !qvu_extent(p,&cfg->quartz) || cfg->quartz.bytes!=573522u)return false;
+                } else if(z==12 && !memcmp(s,"AMSTREAM.DLL",12)) {
+                    if(cfg->amstream.lba || !qvu_extent(p,&cfg->amstream) || cfg->amstream.bytes!=94806u)return false;
+                } else if((z>=4 && !memcmp(s+z-4,".MPG",4)) || (z>=5 && !memcmp(s+z-5,".MPEG",5))) {
+                    if(qvu_nmovies>=48 || !qvu_extent(p,&f) || f.bytes<65536u)return false;
+                    qvu_movies[qvu_nmovies++]=f;
+                }
+            }
+        }
+        if(dots!=2)return false;
+    }
+    return boots==1 && qvu_nmovies && cfg->quartz.lba && cfg->amstream.lba;
+}
+/* Only qualify the observed MPEG-1 PS forms. Look for a sequence in the first
+ * video PES. Unknown dimensions/rates keep the stock player. */
+static unsigned qvu_video(struct qvu_file f) {
+    if(!qvu_read(f.lba,3u) || memcmp(raw_boot,"\0\0\1\272",4) || (raw_boot[4]&0xf0u)!=0x20u)return 0;
+    for(unsigned j=12;j+32u<=6144u;j++) {
+        const uint8_t *p=raw_boot+j;
+        if(p[0] || p[1] || p[2]!=1 || p[3]!=0xe0)continue;
+        if(((unsigned)p[4]*256u+p[5])<26u)return 0;
+        for(unsigned t=7;t<=23;t++) {
+            const uint8_t *v=p+t;
+            if(v[0] || v[1] || v[2]!=1 || v[3]!=0xb3)continue;
+            if(v[4]!=0x14 || v[5] || v[6]!=0xf0)return 0;
+            return v[7]&15u;
+        }
+        return 0;
+    }
+    return 0;
+}
+/* Two contiguous MPEG-1 Layer II frame headers at the computed spacing.
+ * The accepted profiles all fit in the first packet. */
+static bool qvu_audio(const uint8_t *p,unsigned have,unsigned *format) {
+    if(have<32 || ((p[4]<<8)|p[5])<16 || p[6]!=0x40 || (p[8]>>4)!=2)return false;
+    unsigned len=((unsigned)p[4]<<8)+p[5]+6u;
+    if(len>have)return false;
+    const uint8_t *a=p+13;
+    if(a[0]!=255 || a[1]!=253 || (a[3]&3u)==2)return false;
+    unsigned rate=a[2]&0xfcu,bytes;
+    if(rate==0x88u && (a[3]>>6)==3) {bytes=576;*format=1;}
+    else if((rate==0xa0u || rate==0xb0u) && (a[3]>>6)!=3) {
+        bytes=rate==0xa0u?626u:731u;*format=0;
+    } else return false;
+    bytes+=(a[2]>>1)&1u;
+    if(17u+bytes>len)return false;
+    const uint8_t *b=a+bytes;
+    return b[0]==255 && b[1]==253 && (b[2]&0xfcu)==rate && (b[3]&0xc0u)==(a[3]&0xc0u);
+}
+static bool qvu_pick(struct qvu_binding *plan) {
+    unsigned best=0;
+    struct qvu_file selected={0,0};
+    for(unsigned i=0;i<qvu_nmovies;i++) {
+        struct qvu_file f=qvu_movies[i];
+        unsigned fps=qvu_video(f);
+        if(fps<3 || fps>5)return false;
+        if(fps>best || (fps==best && f.bytes>selected.bytes)) {best=fps;selected=f;}
+    }
+    unsigned ties=0;
+    for(unsigned i=0;i<qvu_nmovies;i++)ties+=qvu_movies[i].bytes==selected.bytes;
+    if(ties!=1)return false;
+    unsigned format=0;
+    for(unsigned step=0;step<=15;step+=15) {
+        if(!qvu_read(selected.lba+step,16))return false;
+        for(unsigned i=0;i+4<=32768;i++) {
+            const uint8_t *p=raw_boot+i;
+            if(p[0] || p[1] || p[2]!=1 || (p[3]&0xe0)!=0xc0)continue;
+            if(!step && i>=15u*2048u)break;
+            if(p[3]!=0xc0 || !qvu_audio(p,32768u-i,&format))return false;
+            if(best==5 && !format)plan->mode=0;
+            else if(best==4 && format)plan->mode=1;
+            else if(best==3 && !format)plan->mode=2;
+            else return false;
+            plan->movie_bytes=selected.bytes;
+            return true;
+        }
+    }
+    return false;
+}
+static void qvu_bind(struct qvu_binding *b,uint32_t lba) {
+    b->lba=lba;
+    memcpy(b->code,qvu_template,QVU_SIZE);
+    for(unsigned i=0;i<sizeof(qvu_modes)/sizeof(qvu_modes[0]);i++)
+        b->code[qvu_modes[i].at]=qvu_modes[i].byte[b->mode];
+    memcpy(b->code+QVU_SIZE_PACKED,&b->movie_bytes,4);
+    memcpy(b->after,qvu_after[b->mode],sizeof(b->after));
+    /* Equal-length CRC32s are affine. Apply just the new movie length delta
+     * to the one precomputed 512-byte postimage containing this literal. */
+    memset(raw_boot,0,512);
+    memcpy(raw_boot+QVU_SIZE_BYTE,&b->movie_bytes,4);
+    b->after[QVU_SIZE_BLOCK]^=kui_retail_crc32(0,raw_boot,512)^QVU_512_ZERO_CRC;
+    b->crc=kui_retail_crc32(0,b,offsetof(struct qvu_binding,crc));
+}
+static __attribute__((noinline,noclone)) struct qvu_profile *qvu_admit(const uint8_t *ip,const uint8_t *body,
+        uint32_t bytes,uint32_t body_crc,uint32_t prefix_crc) {
+    struct qvu_profile *p=&qvu_launch;
+    memset(p,0,sizeof(*p));
+    if(!ip_windows_ce(ip) || memcmp(ip+96,"0WINCEOS.BIN    ",16) || manifest.session_lba!=45000u ||
+       bytes<0xaa00u || bytes+sizeof(ce_prefix)!=manifest.boot_bytes || (uintptr_t)body!=0x8c010000u ||
+       probe_word(body+0x1914)!=0x8c02cc40u)return NULL;
+    p->table=probe_word(body+0x74c8);
+    if((p->table&3u) || p->table<0x8c010000u || p->table>0x8cf8f000u ||
+       ce_kernel[2]!=p->table+0x84u || ce_kernel[3]!=p->table+0x404u)return NULL;
+    p->body_crc=body_crc;p->head_crc=prefix_crc;
+    p->relay1=kui_retail_crc32(0,body+0x6250,180);
+    p->relay2=kui_retail_crc32(0,body+0x734c,902);
+    p->relay3=kui_retail_crc32(0,body+0xa974,108);
+    retail_display_line("QVU4 CHECKING QUARTZ");
+    if(!qvu_rom(p,body,bytes) || !qvu_ls(p) || !qvu_hash(p->amstream,qvu_amstream_sha,NULL) ||
+       !qvu_hash(p->quartz,qvu_quartz_sha,p->text?p:NULL) || !qvu_pick(&p->binding)) {
+        retail_display_line("QVU4 OFF UNSUPPORTED");return NULL;
+    }
+    qvu_bind(&p->binding,p->text?0:p->quartz.lba);
+    return p;
 }

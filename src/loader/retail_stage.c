@@ -1369,11 +1369,14 @@ static uint32_t ce_load(const uint8_t *ip) {
 #if KUI_RETAIL_CE_POOL_KIB
     /* Only the background reader has services to put in the pool. */
     if(manifest.reader!=KUI_RETAIL_READER_STANDARD) {
-#if KUI_WCE_QVU3
+#if KUI_WCE_QVU4
         qvu_selected=qvu_admit(ip,body,plan.body.bytes,body_crc,prefix_crc);
         if(qvu_selected)
 #endif
             ce_pool_reserve(body,plan.body.bytes,body_crc,plan.prefix.address,plan.prefix.bytes);
+#if KUI_WCE_QVU4
+        if(!ce_pool_reserved || (qvu_selected && qvu_selected->header!=ce_pool.header))qvu_selected=NULL;
+#endif
     }
 #endif
 #if KUI_ARMADA_CE_EXCERPT_STAGE
@@ -2914,7 +2917,7 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     sonic_stack_arm();
 #endif
 #ifdef KUI_RETAIL_CE
-#if KUI_WCE_QVU3
+#if KUI_WCE_QVU4
     qsk_install();
 #endif
     retail_display_line("READER INTACT - ORIGINAL ENTRY RESTORED");
