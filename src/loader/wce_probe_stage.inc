@@ -140,6 +140,19 @@ static void probe_stage_prepare(const uint8_t *ip) {
         r->flags|=4u;
     }
 #endif
+#if KUI_WCE_WAIT
+    /* D9 stores CRCs of the 2048-byte prefix and unmodified body separately.
+     * Keep the ordinary D9 path intact on every other disc and layout. */
+    if(ce_pool_reserved && r->flags==13u && r->kernel_bytes==1320960u &&
+       r->kernel_crc32==0x13182ebcu && r->kernel_head_crc32==0x2a362353u &&
+       r->rom_header==0x8c15211cu && ce_pool.pool_begin==0x8cf90000u &&
+       probe_body==0x8c010000u && ce_kernel[2]==0x8c155884u &&
+       probe_word(body+0x74c8u)==0x8c155800u &&
+       !memcmp(ip+64,"T40207N   V1.000",16u)) {
+        r->flags|=16u;
+        retail_display_line("SNO WAIT TRACE QWT1");
+    }
+#endif
     memcpy(r->ip,ip,sizeof(r->ip));
 #if KUI_WCE_PROBE_ZERO
     /* Nothing the launch still needs lives here: firmware, IP.BIN and the
