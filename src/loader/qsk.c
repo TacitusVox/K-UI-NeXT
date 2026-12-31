@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* QVA11. One disc, one physical DMA stream. The DMA hook edits only the
+/* QVA12. One disc, one physical DMA stream. The DMA hook edits only the
  * incoming buffer. The Quartz gate can postpone one due start node. H is inside
  * the existing D9 header. See read_qsk1.py for field names. */
 #include <stdint.h>
@@ -22,7 +22,7 @@ typedef uint16_t u16;
 #define FIRST 0x44400u
 /* Read-only copy in the same private D9 area, loaded and checked before arming. */
 #define code ((const volatile u16 *)(D9+0x38800u))
-#define NBYTES 3068u
+#define NBYTES 3066u
 _Static_assert(0x38800u + NBYTES <= 0x39400u && 0x39400u + NBYTES <= 0x3a000u, "table or rollback overrun");
 struct edit { u32 pageoff, words; };
 static const struct edit edits[]={
@@ -50,7 +50,7 @@ static const struct edit edits[]={
     {0x1bbdau,9u},
     {0x1bd64u,3u},
     {0x1bda6u,2u},
-    {0x1bdaeu,11u},
+    {0x1bdb0u,10u},
     {0x1bdeeu,2u},
     {0x1bdf8u,2u},
     {0x1be10u,2u},
@@ -64,7 +64,7 @@ static const struct edit edits[]={
     {0x2942cu,10u},
 };
 #define COUNT (sizeof(edits)/sizeof(*edits))
-_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA11 data/backup layout");
+_Static_assert(NBYTES<=3072u && !(NBYTES&1u) && COUNT<=64,"QVA12 data/backup layout");
 static u32 __attribute__((noinline)) mapped(u32 slot,u32 va) {
     u32 blk=GET(slot+4*(va>>16));
     if(!valid(blk,76) || !(GET(blk)&32u))return 0;
@@ -124,7 +124,7 @@ static u32 crc512(u32 addr) {
  * loops. Check it once in each state, after all stores. */
 static const u32 guards[][3]={
     {0x49c00u-TARGET,0xd04312b7u,0x0cccbc97u},
-    {0x45000u-TARGET,0x50350128u,0x779ea9a4u},
+    {0x45000u-TARGET,0x50350128u,0xb89f8188u},
     {0x45200u-TARGET,0x4b226b50u,0xf2098a42u},
     {0x4e400u-TARGET,0xc255a96bu,0xa3c13e6eu},
     {0x4e800u-TARGET,0x37d18e8du,0x4f9f2b9fu},
@@ -138,8 +138,8 @@ static const u32 guards[][3]={
     {0x5ea00u-TARGET,0x0fa2a688u,0xeb8d927du},
     {0x5ec00u-TARGET,0x5e494e7eu,0xe99a8399u},
     {0x5f000u-TARGET,0x96df1521u,0x1fe05853u},
-    {0x5fe00u-TARGET,0xaeefa182u,0xacac4ce3u},
-    {0x60000u-TARGET,0xff0649dbu,0xd39805feu},
+    {0x5fe00u-TARGET,0xaeefa182u,0x610f6ec6u},
+    {0x60000u-TARGET,0xff0649dbu,0x2b83025du},
     {0x60200u-TARGET,0x8660d4bdu,0x246d6565u},
     {0x60a00u-TARGET,0x0b02d360u,0x01036560u},
     {0x6d400u-TARGET,0x00a46e43u,0x37fe5d59u},

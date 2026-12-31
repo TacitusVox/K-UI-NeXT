@@ -225,9 +225,9 @@ _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
     "QSK1 D9 offsets changed");
 #if !KUI_WCE_QWT3
-#error QVA11 needs the private QWT3 region
+#error QVA12 needs the private QWT3 region
 #endif
-#include "qva11_words.h"
+#include "qva12_words.h"
 static void __attribute__((noinline)) qsk_install(void) {
     /* The relay has verified the original entry, complete boot CRC, empty
      * reservation and unmodified reader. D-cache is disabled. Publish the
@@ -256,9 +256,9 @@ static void __attribute__((noinline)) qsk_install(void) {
     memcpy(t,qwt_start,n);
     if(memcmp(t,qwt_start,n))relay_stopped("QWT3 COPY FAILED",n);
     uint8_t *words=(void *)0x8cfc8800u;
-    memcpy(words,qva11_words,sizeof qva11_words);
-    if(memcmp(words,qva11_words,sizeof qva11_words))
-        relay_stopped("QVA11 DATA FAILED",sizeof qva11_words);
+    memcpy(words,qva12_words,sizeof qva12_words);
+    if(memcmp(words,qva12_words,sizeof qva12_words))
+        relay_stopped("QVA12 DATA FAILED",sizeof qva12_words);
     volatile uint32_t *book=(void *)0x8cfc2800u;
     *book=0x33545751u;
     if(*book!=0x33545751u)relay_stopped("QWT3 MARK FAILED",*book);
@@ -267,7 +267,7 @@ static void __attribute__((noinline)) qsk_install(void) {
     *marker=0x314b5351u;
     if(*marker!=0x314b5351u)relay_stopped("SNO SKIP MARK FAILED",*marker);
 #if KUI_WCE_QWT3
-    retail_display_line("SNO CPU QVA11 ARMED");
+    retail_display_line("SNO CPU QVA12 ARMED");
 #else
     retail_display_line("SNO SKIP QSK1 ARMED");
 #endif
