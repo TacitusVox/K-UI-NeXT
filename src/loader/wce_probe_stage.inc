@@ -86,10 +86,16 @@ static int probe_write(uint32_t lba,uint32_t count,const uint8_t *data) {
     return result==KUI_LOADER_SD_OK?0:-1;
 }
 
+#if KUI_WCE_QVU2
+#include "qvu_admit.inc"
+#endif
 /* "WCE DATA ..." on the launch screen says what the probe found. */
 static void probe_stage_prepare(const uint8_t *ip) {
     probe_armed=false;
     memset(&probe_seed,0,sizeof(probe_seed));
+#if KUI_WCE_QVU2
+    if(!qvu_selected)return;
+#endif
     if(manifest.storage_transport!=KUI_STORAGE_SCI) {retail_display_line("WCE DATA OFF NOT SCI");return;}
     const struct kui_wce_probe_volume volume={manifest.partition_start,manifest.partition_end,probe_read,NULL};
     enum kui_wce_probe_fat_result found=kui_wce_probe_fat_find(&volume,&probe_layout,probe_sector);
@@ -140,15 +146,12 @@ static void probe_stage_prepare(const uint8_t *ip) {
         r->flags|=4u;
     }
 #endif
-#if KUI_WCE_SKIP
-    /* Only this disc, kernel, placement and recording profile. Nothing
-     * is installed here. The relay has to revalidate after bootstrap 2. */
-    if(ce_pool_reserved && r->flags==13u && r->kernel_bytes==1320960u &&
-       r->kernel_crc32==0x13182ebcu && r->kernel_head_crc32==0x2a362353u &&
-       r->rom_header==0x8c15211cu && ce_pool.pool_begin==0x8cf90000u &&
+#if KUI_WCE_QVU2
+    if(ce_pool_reserved && r->flags==13u &&
+       r->rom_header==qvu_selected->header && ce_pool.pool_begin==0x8cf90000u &&
        ce_pool.pool_end==0x8cfd0000u && probe_body==0x8c010000u &&
-       ce_kernel[2]==0x8c155884u && probe_word(body+0x74c8u)==0x8c155800u &&
-       !memcmp(ip+64,"T40207N   V1.000",16u))r->flags|=512u;
+       r->kernel_crc32==qvu_selected->body_crc && r->kernel_head_crc32==qvu_selected->head_crc)
+        r->flags|=512u;
 #endif
     memcpy(r->ip,ip,sizeof(r->ip));
 #if KUI_WCE_PROBE_ZERO
@@ -211,65 +214,48 @@ static void probe_stage_install(size_t resident_bytes_copied) {
     memcpy((void *)(uintptr_t)at,&probe_seed,sizeof(probe_seed));
 }
 
-#if KUI_WCE_SKIP
+#if KUI_WCE_QVU2
 static void relay_stopped(const char *,uint32_t) __attribute__((noreturn));
 extern const uint8_t qsk_start[] __asm__("__qsk_start");
 extern const uint8_t qsk_end[] __asm__("__qsk_end");
 _Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=704u,
-    "QSK1 counters overlap");
+    "QVU2 counters overlap");
 _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure,loss)==0x31000u && sizeof(struct kui_wce_measure_loss)==12u &&
     KUI_WCE_MEASURE_LOSSES==3072u &&
     offsetof(struct kui_wce_measure,requests)==56u && offsetof(struct kui_wce_measure,current)==60u &&
     offsetof(struct kui_wce_measure,request)==0x3a000u && sizeof(struct kui_wce_measure_request)==32u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
-    "QSK1 D9 offsets changed");
-#if !KUI_WCE_QWT3
-#error QVA12 needs the private QWT3 region
-#endif
-#include "qva12_words.h"
+    "QVU2 D9 offsets changed");
+_Static_assert(0x31000u+256u*sizeof(struct kui_wce_measure_loss)==0x31c00u &&
+    704u+17u*4u<=KUI_WCE_MEASURE_FAST_TABLES,"QVU2 record layout");
 static void __attribute__((noinline)) qsk_install(void) {
-    /* The relay has verified the original entry, complete boot CRC, empty
-     * reservation and unmodified reader. D-cache is disabled. Publish the
-     * QSK1 marker last and use the existing P2 cache invalidation on return. */
-    if(!probe_armed || probe_seed.flags!=525u || probe_seed.reserved!=0x8cf90000u ||
+    /* The bootstrap relay has checked the complete executable and empty
+     * pool. D-cache is disabled. Publish the marker only after readback. */
+    const struct qvu_profile *p=qvu_selected;
+    if(!p || !probe_armed || probe_seed.flags!=525u || probe_seed.reserved!=0x8cf90000u ||
        manifest.storage_transport!=KUI_STORAGE_SCI || !ce_pool_reserved ||
        resident_blob!=__retail_resident_scia_blob_start ||
        probe_seed.crc32!=kui_wce_probe_crc32(0,&probe_seed,offsetof(struct kui_wce_probe_seed,crc32)))return;
     size_t len=(uintptr_t)qsk_end-(uintptr_t)qsk_start;
-    if(len<8u || len>2048u || (len&1u) || ce_pool.pool_begin!=0x8cf90000u ||
-       ce_pool.pool_end!=0x8cfd0000u || *(volatile const uint32_t *)0x8c152138u!=0x8cf90000u ||
-       *(volatile const uint32_t *)0x8c0174c8u!=0x8c155800u ||
+    if(len<8u || len>8192u || (len&1u) || ce_pool.pool_begin!=0x8cf90000u ||
+       ce_pool.pool_end!=0x8cfd0000u || p->header!=ce_pool.header ||
+       *(volatile const uint32_t *)(uintptr_t)(p->header+28u)!=0x8cf90000u ||
+       *(volatile const uint32_t *)0x8c0174c8u!=p->table ||
        *(volatile const uint32_t *)0x8c011914u!=0x8c02cc40u ||
-       kui_retail_crc32(0,(const void *)0x8c016250u,180u)!=0x9454aabbu ||
-       kui_retail_crc32(0,(const void *)0x8c01734cu,902u)!=0xb6e1e266u ||
-       kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=0xa2388097u)return;
-    uint8_t *dst=(void *)0x8cf90400u;
+       kui_retail_crc32(0,(const void *)0x8c016250u,180u)!=p->relay1 ||
+       kui_retail_crc32(0,(const void *)0x8c01734cu,902u)!=p->relay2 ||
+       kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=p->relay3) {
+        retail_display_line("QVU2 OFF RELAY CHECK");return;
+    }
+    uint8_t *dst=(void *)0x8cfc1c00u;
     memcpy(dst,qsk_start,len);
-    if(memcmp(dst,qsk_start,len))relay_stopped("SNO SKIP COPY FAILED",len);
-#if KUI_WCE_QWT3
-    extern const uint8_t qwt_start[] __asm__("__qwt_start");
-    extern const uint8_t qwt_end[] __asm__("__qwt_end");
-    size_t n=(uintptr_t)qwt_end-(uintptr_t)qwt_start;
-    if(n<8u || n>3072u || (n&1u))relay_stopped("QWT3 LENGTH",n);
-    uint8_t *t=(void *)0x8cfc1c00u;
-    memcpy(t,qwt_start,n);
-    if(memcmp(t,qwt_start,n))relay_stopped("QWT3 COPY FAILED",n);
-    uint8_t *words=(void *)0x8cfc8800u;
-    memcpy(words,qva12_words,sizeof qva12_words);
-    if(memcmp(words,qva12_words,sizeof qva12_words))
-        relay_stopped("QVA12 DATA FAILED",sizeof qva12_words);
-    volatile uint32_t *book=(void *)0x8cfc2800u;
-    *book=0x33545751u;
-    if(*book!=0x33545751u)relay_stopped("QWT3 MARK FAILED",*book);
-#endif
+    if(memcmp(dst,qsk_start,len))relay_stopped("QVU2 COPY FAILED",len);
     volatile uint32_t *marker=(void *)0x8cf902c0u;
-    *marker=0x314b5351u;
-    if(*marker!=0x314b5351u)relay_stopped("SNO SKIP MARK FAILED",*marker);
-#if KUI_WCE_QWT3
-    retail_display_line("SNO CPU QVA12 ARMED");
-#else
-    retail_display_line("SNO SKIP QSK1 ARMED");
-#endif
+    marker[16]=p->quartz.lba;
+    if(marker[16]!=p->quartz.lba)relay_stopped("QVU2 LBA FAILED",marker[16]);
+    marker[0]=0x32555651u;
+    if(marker[0]!=0x32555651u)relay_stopped("QVU2 MARK FAILED",*marker);
+    retail_display_line("QVU2 VIDEO ARMED");
 }
 #endif

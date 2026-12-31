@@ -1247,15 +1247,15 @@ static void report(void) {
     /* A DMA stream: the bytes written of its transfers. A PIO stream's
      * pieces are reported by the service (read_part). */
     if(s->command == KUI_RETAIL_GD_DMAREAD_STREAM) {
-#if KUI_WCE_SKIP
+#if KUI_WCE_QVU2
         /* After final placement, before exposing DMA_END. The stream
          * destination cursor may have moved since the piece began. */
-        if(s->lba==541089u && s->count==248u && s->sector_bytes==2048u &&
+        if(s->count==248u && s->sector_bytes==2048u &&
            e.piece_set && e.piece_physical && !e.failed && s->xfer_left &&
            e.piece_filled==e.piece_bytes &&
            e.piece_begin+e.piece_bytes==s->completed_bytes+s->xfer_left) {
-            extern int kui_wce_skip(uint32_t,uint32_t,uint32_t);
-            if(kui_wce_skip(e.piece_destination,e.piece_begin,e.piece_bytes))
+            extern int kui_wce_qvu2(uint32_t,uint32_t,uint32_t,uint32_t);
+            if(kui_wce_qvu2(e.piece_destination,e.piece_begin,e.piece_bytes,s->lba))
                 e.failed=KUI_GD_ERROR_IO;
         }
 #endif

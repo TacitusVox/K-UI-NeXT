@@ -115,12 +115,12 @@ static void probe_time_check(struct kui_wce_measure *t) {
     probe_time_end(t,KUI_WCE_PROBE_TIME_ENDED|(R.shared.service.token!=t->token?KUI_WCE_PROBE_TIME_REPLACED:
         R.shared.service.status!=KUI_GD_COMPLETED?KUI_WCE_PROBE_TIME_FAILED:0u));
 }
-#if KUI_WCE_SKIP
-int kui_wce_skip(uint32_t dest,uint32_t begin,uint32_t n) {
-    extern int qsk_entry(uint32_t,uint32_t,uint32_t);
+#if KUI_WCE_QVU2
+int kui_wce_qvu2(uint32_t dest,uint32_t begin,uint32_t n,uint32_t lba) {
+    extern int qsk_entry(uint32_t,uint32_t,uint32_t,uint32_t);
     if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==525u &&
-       *(volatile const uint32_t *)0x8cf902c0u==0x314b5351u)
-        return qsk_entry(dest,begin,n);
+       *(volatile const uint32_t *)0x8cf902c0u==0x32555651u)
+        return qsk_entry(dest,begin,n,lba);
     return 0;
 }
 #endif
@@ -138,9 +138,6 @@ static void probe_time_begin(uint32_t command) {
     t->snap[0]=t->call_ticks;t->snap[1]=t->irq_ticks;
     t->snap[2]=R.shared.stream.stats.overruns;t->snap[3]=R.shared.stream.stats.slow_blocks;
     t->token=R.shared.service.token;t->current=i;t->open=1u;++t->requests;
-#if KUI_WCE_SKIP
-    if(q->lba-521020u<8836u) (void)kui_wce_skip(0u,q->lba,0u);
-#endif
 }
 /* Lost bytes counted since the last look: at `pc`, 0 when a GD call found
  * them (it received with interrupts masked, or finished a reception). */
@@ -150,7 +147,7 @@ static void probe_lost(struct kui_wce_measure *t,uint32_t now,uint32_t pc,uint32
     probe_losses+=n;
     uint32_t i=t->loss_at;
     struct kui_wce_measure_loss *l=&t->loss[i];
-#if KUI_WCE_QWT3
+#if KUI_WCE_QVU2
     if(++i>=(kui_wce_probe_seed.flags==525u?256u:KUI_WCE_MEASURE_LOSSES))i=0u;
 #else
     if(++i>=KUI_WCE_MEASURE_LOSSES) i=0u;
@@ -194,13 +191,6 @@ bool kui_wce_probe_irq_begin(void) {
     s->pc=pc;
     s->when=(now&~0xffu)|(WCE_PROBE_REG(0xff000000u)&0x1fu)|(t->open?0x20u:0u);
     if(shown!=t->shown) {t->shown=shown;++t->pictures;s->when|=0x40u;}
-#if KUI_WCE_QWT3
-    if((uintptr_t)t==0x8cf90000u && kui_wce_probe_seed.flags==525u &&
-       *(volatile const uint32_t *)0x8cf902c0u==0x314b5351u) {
-        extern void qwt_entry(uint32_t *,uint32_t);
-        qwt_entry((uint32_t *)(void *)t,t->samples);
-    }
-#endif
     t->sample_ticks+=kui_wce_probe_clock()-now;
     return true;
 }
