@@ -195,6 +195,8 @@ KISS Psycho Circus (Europe) with CD music Off can be tried at the same time. It 
 
 ## For the study of 31 December 2026 (max effort, at the owner's request)
 
+**Continued in [the pickup note of 31 December](wince-pickup-2026-12-31.md): the work on `codex/wince-reader-handoff` answers part of this.**
+
 The owner, 29 December: the RAM movie test's crash was "just being frozen at the SegaNet screen". Gameplay "felt about the same, but I feel like we should have BETTER gameplay since WinCE games generally seem to be weaker titles
 and we have more ram available. Arguably this should be an easier question to solve than native CDDA games". One design for the whole library; no per-game fix.
 
