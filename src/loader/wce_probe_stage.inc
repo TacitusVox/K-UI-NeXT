@@ -148,7 +148,7 @@ static void probe_stage_prepare(const uint8_t *ip) {
        r->rom_header==0x8c15211cu && ce_pool.pool_begin==0x8cf90000u &&
        ce_pool.pool_end==0x8cfd0000u && probe_body==0x8c010000u &&
        ce_kernel[2]==0x8c155884u && probe_word(body+0x74c8u)==0x8c155800u &&
-       !memcmp(ip+64,"T40207N   V1.000",16u))r->flags|=64u;
+       !memcmp(ip+64,"T40207N   V1.000",16u))r->flags|=128u;
 #endif
     memcpy(r->ip,ip,sizeof(r->ip));
 #if KUI_WCE_PROBE_ZERO
@@ -216,33 +216,40 @@ static void relay_stopped(const char *,uint32_t) __attribute__((noreturn));
 extern const uint8_t qvc_start[] __asm__("__qvc_start");
 extern const uint8_t qvc_end[] __asm__("__qvc_end");
 _Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=704u,
-    "QVC1 counters overlap");
+    "QVC2 counters overlap");
 _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure,requests)==56u && offsetof(struct kui_wce_measure,current)==60u &&
     offsetof(struct kui_wce_measure,request)==0x3a000u && sizeof(struct kui_wce_measure_request)==32u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
-    "QVC1 D9 offsets changed");
+    "QVC2 D9 offsets changed");
 static void __attribute__((noinline)) qvc_install(void) {
     /* The relay has verified the original entry, complete boot CRC, empty
      * reservation and unmodified reader. D-cache is disabled. Publish the
-     * literal last and use the existing P2 cache invalidation on return. */
-    if(!probe_armed || probe_seed.flags!=77u || probe_seed.reserved!=0x8cf90000u ||
+     * two targets last and use the existing P2 cache invalidation on return. */
+    if(!probe_armed || probe_seed.flags!=141u || probe_seed.reserved!=0x8cf90000u ||
        manifest.storage_transport!=KUI_STORAGE_SCI || !ce_pool_reserved ||
        resident_blob!=__retail_resident_scia_blob_start ||
        probe_seed.crc32!=kui_wce_probe_crc32(0,&probe_seed,offsetof(struct kui_wce_probe_seed,crc32)))return;
     size_t len=(uintptr_t)qvc_end-(uintptr_t)qvc_start;
     volatile uint32_t *target=(void *)0x8c01a9c4u;
-    if(!len || len>2176u || (len&1u) || ce_pool.pool_begin!=0x8cf90000u ||
+    volatile uint32_t *tick=(void *)0x8c011914u;
+    if(len<8u || len>2112u || (len&1u) || ce_pool.pool_begin!=0x8cf90000u ||
        *(volatile const uint32_t *)0x8c152138u!=0x8cf90000u ||
        *target!=0x8c02cc3cu || *(volatile const uint32_t *)0x8c02cc3cu!=0xe019000bu ||
-       kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=0xa2388097u)return;
-    uint8_t *dst=(void *)0x8cf90380u;
+       kui_retail_crc32(0,(const void *)0x8c01a974u,108u)!=0xa2388097u ||
+       *tick!=0x8c02cc40u ||
+       kui_retail_crc32(0,(const void *)0x8c011900u,48u)!=0x59a7efdau ||
+       kui_retail_crc32(0,(const void *)0x8c02cc40u,64u)!=0x8c980589u ||
+       kui_retail_crc32(0,(const void *)0x8c012260u,48u)!=0x0b6a6085u)return;
+    uint8_t *dst=(void *)0x8cf903c0u;
     memcpy(dst,qvc_start,len);
     if(memcmp(dst,qvc_start,len))relay_stopped("SNO VIDEO COPY FAILED",len);
-    *(volatile uint32_t *)0x8cf902c0u=0x31435651u;
+    *(volatile uint32_t *)0x8cf902c0u=0x32435651u;
     __asm__ volatile("" ::: "memory");
     *target=(uintptr_t)dst;
     if(*target!=(uintptr_t)dst)relay_stopped("SNO VIDEO TARGET FAILED",*target);
-    retail_display_line("SNO VIDEO TIMING QVC1");
+    *tick=(uintptr_t)dst+4u;
+    if(*tick!=(uintptr_t)dst+4u)relay_stopped("SNO CLOCK TARGET FAILED",*tick);
+    retail_display_line("SNO VIDEO DIAG QVC2");
 }
 #endif
