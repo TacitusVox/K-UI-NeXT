@@ -12,6 +12,10 @@ struct qvu_binding {
     uint32_t crc;
 };
 #if KUI_CE_CDDA_QUARTZ
+#if KUI_CE_CDDA_COMPACT
+#define QVU_SFD1 0x53464431u
+#define QVU_SFD_BYTES 786944u
+#endif
 /* After the checked CD controller and before its map. The upper 64 KiB
  * belong to the stream worker. No piece may target the music pool. */
 #if KUI_CE_CDDA_COMPACT

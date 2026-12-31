@@ -1627,6 +1627,24 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
     select(false);
     if(!kui_sci_sd_healthy() || !(PDTRA_R(pin_base()) & CS) ||
        ((status & ORER) && !reset_module()) || !configure(s->sptr)) {
+#if CE_RUN && KUI_CE_CDDA_COMPACT
+        /* One more reset only at a failed hand-back of our own block,
+         * with channel 1 already restored. Never resume a stopped module,
+         * clear a latched fault or retry the music bank here. Discard the
+         * reception even on success. LOST forces CMD12/CMD18 and the
+         * ordinary reader's bounded CRC-checked polled reread. */
+        if(ours && !running && kui_sci_sd_healthy() &&
+           !(STBCR_R() & 1u) && (PDTRA_R(pin_base()) & CS)) {
+            SCI_W(sci, scr, 0);
+            (void)drain(sci, &tail);
+            SCI_W(sci, sptr, MOSI_HIGH_EIO);
+            if(reset_module() && configure(s->sptr)) {
+                ++s->stats.repaired;
+                s->slow = 0;
+                return KUI_SCI_STREAM_OVERRUN;
+            }
+        }
+#endif
         port.fault = true;
         return SETTLED(s, KUI_SCI_STREAM_RESET);
     }

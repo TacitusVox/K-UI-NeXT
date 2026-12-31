@@ -100,5 +100,8 @@ static void __attribute__((noinline,noclone)) qvu_install(void) {
        *(volatile uint32_t *)QVU_STATE_ADDR)return;
     *QVU_LBA_SLOT=b->lba;
     if(*QVU_LBA_SLOT!=b->lba)relay_stopped("QUARTZ PUBLISH FAILED",b->lba);
+#if KUI_CE_CDDA_QUARTZ && KUI_CE_CDDA_COMPACT
+    if(b->mode==QVU_SFD1) {retail_display_line("SOFDEC FILE ARMED");return;}
+#endif
     retail_display_line("QUARTZ FILE ARMED");
 }

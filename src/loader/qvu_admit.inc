@@ -175,6 +175,10 @@ static bool qvu_extent(const uint8_t *p,struct qvu_file *f) {
 }
 static bool qvu_same(struct qvu_file a,struct qvu_file b) {return a.lba==b.lba && a.bytes==b.bytes;}
 static bool qvu_ls(struct qvu_profile *cfg) {
+#if KUI_CE_CDDA_QUARTZ && KUI_CE_CDDA_COMPACT
+    struct qvu_file player={0,0};
+    unsigned players=0,sfd=0;
+#endif
     qvu_nmovies=0;qvu_ndirs=1;
     if(!qvu_read(manifest.session_lba+16u,1) || memcmp(raw_boot,"\1CD001\1",7) ||
        memcmp(raw_boot+128,"\0\10\10\0",4) ||
@@ -212,6 +216,12 @@ static bool qvu_ls(struct qvu_profile *cfg) {
                 if(z==12 && !memcmp(s,"0WINCEOS.BIN",12)) {
                     if(d || boots++ || !qvu_extent(p,&f) || f.lba!=manifest.boot_lba ||
                        f.bytes!=manifest.boot_bytes)return false;
+#if KUI_CE_CDDA_QUARTZ && KUI_CE_CDDA_COMPACT
+                } else if(!d && z>4 && !memcmp(s+z-4,".EXE",4)) {
+                    if(qvu_extent(p,&f) && f.bytes==QVU_SFD_BYTES) {player=f;players++;}
+                } else if(!d && z>4 && !memcmp(s+z-4,".SFD",4)) {
+                    if(qvu_extent(p,&f) && f.bytes>=65536u)sfd++;
+#endif
                 } else if(z==10 && !memcmp(s,"QUARTZ.DLL",10)) {
                     if(cfg->quartz.lba || !qvu_extent(p,&cfg->quartz) || cfg->quartz.bytes!=573522u)return false;
                 } else if(z==12 && !memcmp(s,"AMSTREAM.DLL",12)) {
@@ -224,6 +234,20 @@ static bool qvu_ls(struct qvu_profile *cfg) {
         }
         if(dots!=2)return false;
     }
+#if KUI_CE_CDDA_QUARTZ && KUI_CE_CDDA_COMPACT
+    /* File-backed player selection is exclusive. The presence of a DLL
+     * alone does not imply the movies use Quartz. Pin the entire player
+     * before allowing the Sofdec changes. No title string or fixed LBA. */
+    if(boots==1 && !qvu_nmovies && !cfg->text && players==1 && sfd==11) {
+        static const uint8_t expected[32]={
+            0x76,0x3d,0x17,0x34,0xad,0x15,0xa7,0x98,0x45,0x8c,0x62,0xa4,0xd9,0x9e,0x41,0x85,
+            0x0c,0x0d,0xde,0x25,0x51,0xb3,0x4e,0xc7,0x29,0x44,0x89,0x1b,0x2c,0x5e,0xc1,0xcc};
+        if(!qvu_hash(player,expected,NULL))return false;
+        cfg->quartz=player;
+        cfg->binding.mode=QVU_SFD1;
+        return true;
+    }
+#endif
     return boots==1 && qvu_nmovies && (cfg->quartz.lba || cfg->text) && cfg->amstream.lba;
 }
 /* Only qualify the observed MPEG-1 PS forms. Look for a sequence in the first
@@ -342,7 +366,17 @@ static __attribute__((noinline,noclone)) struct qvu_profile *qvu_admit(const uin
     p->relay1=kui_retail_crc32(0,body+0x6250,180);
     p->relay2=kui_retail_crc32(0,body+0x734c,902);
     p->relay3=kui_retail_crc32(0,body+0xa974,108);
-    if(!qvu_rom(p,body,bytes) || !qvu_ls(p) || !qvu_hash(p->amstream,qvu_amstream_sha,NULL) ||
+    if(!qvu_rom(p,body,bytes) || !qvu_ls(p))return NULL;
+#if KUI_CE_CDDA_QUARTZ && KUI_CE_CDDA_COMPACT
+    if(p->binding.mode==QVU_SFD1) {
+        struct qvu_binding *b=&p->binding;
+        b->lba=p->quartz.lba;
+        b->movie_bytes=p->quartz.bytes;
+        b->crc=kui_retail_crc32(0,b,offsetof(struct qvu_binding,crc));
+        return p;
+    }
+#endif
+    if(!qvu_hash(p->amstream,qvu_amstream_sha,NULL) ||
        !(p->quartz.lba?qvu_hash(p->quartz,qvu_quartz_sha,p->text?p:NULL):qvu_rom_only(p)) ||
        !qvu_pick(&p->binding,!p->quartz.lba)) {
         return NULL;
