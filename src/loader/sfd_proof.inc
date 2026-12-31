@@ -2,7 +2,10 @@
 /* Temporary Surfer US observation. One read-only sample per new movie
  * request. No writes to game memory, no system calls, no per-block work.
  * Like the host observer, decline unmapped or different CE layouts. */
-struct sfd_window {uint32_t start,reads,span,seen,empty,late,minpcm,ds_seen,minds,low;};
+struct sfd_window {uint32_t start,reads,span,seen,empty,late,minpcm,ds_seen,minds,low;
+    uint32_t base_over,base_slow,over,slow;
+    uint32_t first_ms,last_ms,prev_short,max_jump;
+};
 static struct sfd_window clips[3];
 static uint32_t live,matched,counts,at_exit;
 #ifndef SFD_TEST_READ
@@ -52,7 +55,7 @@ static void sfd_ring(struct sfd_window *w,uint32_t sound,unsigned movie) {
     if(!w->ds_seen++ || pairs<w->minds)w->minds=pairs;
     if(pairs<=(movie==2?220u:441u))w->low++;
 }
-static __attribute__((noinline)) void sfd_sample(uint32_t lba) {
+static __attribute__((noinline)) void sfd_sample(uint32_t lba, uint32_t over, uint32_t slow) {
     unsigned movie;
     if(lba-354042u<3284u)movie=0;
     else if(lba-319579u<2349u)movie=1;
@@ -62,7 +65,13 @@ static __attribute__((noinline)) void sfd_sample(uint32_t lba) {
        view_physical(0x8c1e1800u,0x304u)!=4096u)return;
     uint32_t tick=view_physical(0x8c1e1800u,0x88u);
     struct sfd_window *w=clips+movie;
-    if(!w->reads++)w->start=tick;
+    if(!w->reads++) {
+        w->start=tick;
+        w->base_over=over;
+        w->base_slow=slow;
+    }
+    w->over=over-w->base_over;
+    w->slow=slow-w->base_slow;
     w->span=tick-w->start;
     if(view_player(0x1ff868u+0x40u)!=4u)return;
     uint32_t driver=view_player(0x1ff868u+0x33f0u);
@@ -81,6 +90,17 @@ static __attribute__((noinline)) void sfd_sample(uint32_t lba) {
         matched++;
         sfd_latch(0);
         sfd_ring(w,sound,movie);
+        /* Time of detection at a movie request. A shortfall may have
+         * happened anywhere since the previous valid observation. */
+        if((counts&255u)==movie+1u) {
+            unsigned n=(counts>>(8u*(movie+1u)))&255u;
+            if(n>w->prev_short) {
+                if(!w->prev_short)w->first_ms=w->span;
+                w->last_ms=w->span;
+                if(n-w->prev_short>w->max_jump)w->max_jump=n-w->prev_short;
+                w->prev_short=n;
+            }
+        }
     }
 }
 /* Called on game return only, after the original report has been handled.
@@ -114,5 +134,31 @@ void kui_sfd_result(struct kui_armada_ce_excerpt_entry_snapshot *s) {
         row[0]=w->seen;row[1]=w->seen?w->minpcm:0xffffffffu;
         row[2]=w->ds_seen?w->minds:0xffffffffu;
         row[3]=w->ds_seen?w->low:0xffffffffu;row[4]=w->late;
+    }
+}
+
+/* Extra rows for the existing terminal save. No additional SD writes.
+ * Keep original CD music rows and gate final latch exactly as on screen. */
+void kui_sfd_export(unsigned i,uint32_t *v) {
+    if(i==3u) {
+        uint32_t slot=SFD_TEST_READ(0x8c008338u);
+        uint32_t st=SFD_TEST_READ(0x8cfbcc80u);
+        if(st==1 && matched && slot && SFD_TEST_READ(0x8cfbc004u)==0x53464431u)
+            sfd_latch(1);
+        v[0]=st; v[1]=live; v[2]=matched; v[3]=counts; v[4]=at_exit;
+    } else if(i<3u) {
+        const struct sfd_window *w=clips+i;
+        v[0]=w->seen;
+        v[1]=w->seen?w->minpcm:0xffffffffu;
+        v[2]=w->ds_seen?w->minds:0xffffffffu;
+        v[3]=w->ds_seen?w->low:0xffffffffu;
+        v[4]=w->late;
+        v[5]=w->span;
+        v[6]=w->prev_short;
+        v[7]=w->prev_short?w->first_ms:0xffffffffu;
+        v[8]=w->prev_short?w->last_ms:0xffffffffu;
+        v[9]=w->max_jump;
+        v[10]=w->over;
+        v[11]=w->slow;
     }
 }

@@ -184,6 +184,16 @@ static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
         row("R",stats,words<11u?words:11u);
         if(words>11u) row("RR",stats+11u,words-11u);
     }
+#if KUI_CE_SFD_PROOF
+    {
+        extern void kui_sfd_export(unsigned,uint32_t *);
+        uint32_t v[12];
+        kui_sfd_export(3,v);row("S4",v,5);
+        kui_sfd_export(0,v);row("SM",v,12);
+        kui_sfd_export(1,v);row("SK",v,12);
+        kui_sfd_export(2,v);row("SI",v,12);
+    }
+#endif
     row("N",s->trace.counts,5u);
     for(unsigned i=0;i<4u;i++) row("U",s->underrun.rows[i],5u);
     /* Newest first: the lines left out for want of room are the oldest. */

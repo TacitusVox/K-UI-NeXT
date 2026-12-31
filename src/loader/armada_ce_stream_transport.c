@@ -235,7 +235,9 @@ static void refresh_holds(void) {
         discard_holds();
 #if KUI_CE_SFD_PROOF
         if(t.bus.region->shared.service.command==17u)
-            sfd_sample(t.bus.region->shared.service.lba);
+            sfd_sample(t.bus.region->shared.service.lba,
+                       t.bus.region->shared.stream.stats.overruns,
+                       t.bus.region->shared.stream.stats.slow_blocks);
 #endif
     }
 #if KUI_ARMADA_CE_PLAY_TIMING
