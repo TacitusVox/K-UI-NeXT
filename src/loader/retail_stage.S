@@ -1082,6 +1082,9 @@ __retail_ce_vbr:
     .align 2
     .global __qsk_start, __qsk_end
 __qsk_start:
-    .incbin "build/retail-ce/qsk.bin"
+#ifndef KUI_CE_QSK_FILE
+#define KUI_CE_QSK_FILE "build/retail-ce/qsk.bin"
+#endif
+    .incbin KUI_CE_QSK_FILE
 __qsk_end:
 #endif

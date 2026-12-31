@@ -796,8 +796,43 @@ def stream_stage_offset(offset, *, photo_hold):
     return offset if photo_hold or offset < 0x330 else offset - 4
 
 
-def stream_stage_linked_targets(*, photo_hold):
-    return tuple((stream_stage_offset(offset, photo_hold=photo_hold), original, symbol, message)
+def quartz_pool_offset(offset):
+    # The no-photo relay loses a padding nop and gains one long literal.
+    return offset + 4 * (offset >= 0x32c) + 4 * (offset >= 0x36c)
+
+
+def quartz_relay(bodies, relocations, *, wwp, photo_hold, vram, runs, map_slots):
+    """Derive one reviewed variant from the complete run-map relay pin."""
+    key = ('stage', '_kui_retail_stage_relay')
+    old = bodies[key]
+    if (not (wwp and vram and runs) or photo_hold or map_slots != MAP_SLOTS or
+            len(old) != 0x388 or old[0x32a:0x32c] != bytes.fromhex('0900')):
+        raise ValueError('Unreviewed Quartz stream relay layout')
+    # Immediately AFTER the checked bus attach, insert mov.l @(disp,pc),r1,
+    # jsr @r1, nop. The new literal must point exactly to _qvu_install.
+    code = bytearray(old[:0x2ec] + bytes.fromhex('20d10b410900') +
+                     old[0x2ec:0x32a] + old[0x32c:0x36c] + bytes(4) + old[0x36c:])
+    # Re-encode only the PC-relative load displacements from the old pin.
+    # Neither the input nor the displacement is taken from the tested ELF.
+    for pc in range(0x254, 0x312, 2):
+        mode = old[pc + 1] >> 4
+        if mode not in (9, 13):
+            continue
+        width = 4 if mode == 13 else 2
+        target = ((pc + 4) // width + old[pc]) * width
+        moved = pc + 6 * (pc >= 0x2ec)
+        literal = quartz_pool_offset(target) if target >= 0x32c else target + 6 * (target >= 0x2ec)
+        if literal % width:
+            raise ValueError('Unaligned Quartz relay literal')
+        code[moved] = literal // width - (moved + 4) // width
+    bodies[key] = bytes(code)
+    relocations[key] = tuple((quartz_pool_offset(off), name, add) for off, name, add
+                             in relocations[key]) + ((0x370, '_qvu_install', 0),)
+
+
+def stream_stage_linked_targets(*, photo_hold, quartz=False):
+    move = quartz_pool_offset if quartz else int
+    return tuple((move(stream_stage_offset(offset, photo_hold=photo_hold)), original, symbol, message)
         for offset, original, symbol, message in BAM4_STAGE_LINKED_TARGETS
         if photo_hold or offset != 0x38c)
 
@@ -968,7 +1003,7 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
     return bodies
 
 
-def audit_bam4_stage_literals(code, image, *, original_literals=False, photo_hold=True):
+def audit_bam4_stage_literals(code, image, *, original_literals=False, photo_hold=True, quartz=False):
     """Prove exact linked targets before normalizing address-only movement.
 
     The title port bodies use zero placeholders. Armada's original whole-body
@@ -976,7 +1011,7 @@ def audit_bam4_stage_literals(code, image, *, original_literals=False, photo_hol
     after the same linked symbol or complete terminal-message proof succeeds.
     No instruction, pool constant or arbitrary in-image target is exempted.
     """
-    for offset, original, symbol, message in stream_stage_linked_targets(photo_hold=photo_hold):
+    for offset, original, symbol, message in stream_stage_linked_targets(photo_hold=photo_hold, quartz=quartz):
         target = struct.unpack_from('<I', code, offset)[0]
         if not STAGE <= target < STAGE + len(image['payload']):
             raise ValueError('Title startup literal leaves linked stage')
@@ -1626,6 +1661,10 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
                                 small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
+    quartz = '_qvu_install' in stage['symbols']
+    if quartz:
+        quartz_relay(bodies, relocations, wwp=wwp, photo_hold=photo_hold,
+                     vram=vram, runs=runs, map_slots=map_slots)
     reservation_end = CE_CDDA_SMALL_STACK_BOTTOM if small_stack else LOW_LIMIT
     required = STREAM_BOOT_REQUIRED | ({('resident', '_purge.lto_priv.0')} if wwp or vram else set())
     if set(bodies) != required:
@@ -1656,13 +1695,14 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
                 raise ValueError("Stream bootstrap body targets an unexpected address: " + name)
             code[offset:offset + 4] = bytes(4)
         if image_name == 'stage':
-            audit_bam4_stage_literals(code, image, original_literals=not (bam4 or worms or wwp), photo_hold=photo_hold)
+            audit_bam4_stage_literals(code, image, original_literals=not (bam4 or worms or wwp), photo_hold=photo_hold, quartz=quartz)
         if code != expected:
             raise ValueError("Stream bootstrap instructions/order/literals changed: " + name)
         pinned.append(image_name + ":" + name)
     if not pinned:
         raise ValueError("Missing stream bootstrap reviewed body pins")
     return {"entry_slot": slot, "descriptor_address": hex(descriptor),
+            "quartz_install_after_attach": quartz,
             "romhdr_p2": hex(worms_romhdr_p2() if worms else wwp_romhdr_p2() if wwp else
                               bam4_romhdr_p2() if bam4 else armada_romhdr_p2()),
             "preserves_controller_zero_check": True, "attach_only_after_relay": True,
@@ -2109,12 +2149,15 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
 
 
 def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=False, small_stack=False,
-                          vram=False, runs=False, map_slots=MAP_SLOTS):
+                          vram=False, runs=False, map_slots=MAP_SLOTS, quartz=False):
     """Reject entry-slot, gate, every compiled guard and ordering bit."""
     STREAM_BASE, _, _, _ = stream_layout(worms=worms)
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
                                 small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
+    if quartz:
+        quartz_relay(bodies, relocations, wwp=wwp, photo_hold=photo_hold,
+                     vram=vram, runs=runs, map_slots=map_slots)
     fixtures = {}
     for image_name, image_base in (("controller", STREAM_BASE),
                                    ("resident", 0x8c008300), ("stage", STAGE)):
@@ -2165,7 +2208,7 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
             # accepted merely because they appear in the expected body.
             symbols['__kui_retail_handoff_pause_frames'] = 120 if photo_hold else 0
             relay_start = symbols['_kui_retail_stage_relay'] - image_base
-            for offset, _, symbol, message in stream_stage_linked_targets(photo_hold=photo_hold):
+            for offset, _, symbol, message in stream_stage_linked_targets(photo_hold=photo_hold, quartz=quartz):
                 payload.extend(bytes(-len(payload) % 4))
                 target = image_base + len(payload)
                 if symbol:
@@ -2814,6 +2857,7 @@ def self_test():
         checks += stream_boot_self_test(**profile, photo_hold=True)
         checks += stream_boot_self_test(**profile, runs=True)
         checks += stream_boot_self_test(**profile, runs=True, vram=True)
+    checks += stream_boot_self_test(wwp=True, vram=True, runs=True, quartz=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True, vram=True)
     checks += stream_boot_self_test(wwp=True, runs=True, map_slots=LARGER_MAP_SLOTS)

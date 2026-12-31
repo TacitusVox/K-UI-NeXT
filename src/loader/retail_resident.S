@@ -100,12 +100,6 @@ _start:
  * kernel; zero if they were not found. */
     .global C_SYMBOL(kui_retail_ce_kernel)
 C_SYMBOL(kui_retail_ce_kernel): .long 0,0,0,0
-#if KUI_CE_QUARTZ && defined(KUI_RETAIL_ASYNC)
-/* Only the verified relay may publish a file provider, after readback.
- * Zero at bootstrap, for embedded players and on declined launches. */
-    .global C_SYMBOL(kui_ce_quartz_lba)
-C_SYMBOL(kui_ce_quartz_lba): .long 0
-#endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_ASYNC) && !KUI_ARMADA_CE_STREAM
 /* The WinCE data probe (test ce-boot.kui only): where the stage writes the
  * slot it claimed, at KUI_RETAIL_CE_PROBE_SEED_ENTRY, before init. */
@@ -133,6 +127,21 @@ C_SYMBOL(kui_retail_ce_pool_entry): .long C_SYMBOL(kui_retail_ce_pool)
  * High stream state remains dormant throughout owner bootstrap 2. */
     .global C_SYMBOL(kui_retail_ce_stream_bus_entry)
 C_SYMBOL(kui_retail_ce_stream_bus_entry): .long C_SYMBOL(kui_retail_ce_stream_bus)
+#endif
+#if KUI_CE_QUARTZ && defined(KUI_RETAIL_ASYNC)
+/* Only the verified relay may publish a file provider, after readback.
+ * Zero at bootstrap, for embedded players and on declined launches. */
+#if KUI_CE_CDDA_QUARTZ
+    /* Keep the immutable bus pointer last in .entry. Only the following
+     * separate 4-byte data section can be published by the relay. */
+    .pushsection .quartz_state,"aw"
+    .align 2
+#endif
+    .global C_SYMBOL(kui_ce_quartz_lba)
+C_SYMBOL(kui_ce_quartz_lba): .long 0
+#if KUI_CE_CDDA_QUARTZ
+    .popsection
+#endif
 #endif
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME && defined(KUI_RETAIL_ASYNC)
     .global __kui_maple_write_runtime_resident

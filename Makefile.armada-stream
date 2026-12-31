@@ -346,9 +346,12 @@ $(error KUI_CE_REPORT_SAVE=1 needs KUI_CE_CDDA_RUNS=1)
 endif
 override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-report
 ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_STREAM_REPORT=1
-ARMADA_STREAM_REPORT_OBJS := $(addprefix $(ARMADA_AUDIO_DIR)/stream-,report.o report-sd.o report-bus.o report-write.o)
+ARMADA_STREAM_REPORT_OBJS = $(addprefix $(ARMADA_AUDIO_DIR)/stream-,report.o report-sd.o report-bus.o report-write.o)
 else ifneq ($(KUI_CE_REPORT_SAVE),0)
 $(error KUI_CE_REPORT_SAVE must be 0 or 1)
+endif
+ifeq ($(KUI_CE_CDDA_QUARTZ),1)
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-quartz
 endif
 # The background reader's own map holds a disc's tracks and its data tracks'
 # extents, 64 in all. A disc with more tracks needs 96, the generic module's
@@ -482,6 +485,35 @@ ifneq ($(findstring -DKUI_ARMADA_CE_MOVIE_TIMING_LOW=1,$(WINCE_CDDA_PROFILE_FLAG
 # the final relocations, and refuse any branch that enters a function mid-way.
 override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wa,--renesas -Wl,-q
 override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
+endif
+# Shared Quartz player for CE music. Reuse the verified spare tail of the
+# stream controller, keeping both the ring and the stream workspace intact.
+KUI_CE_CDDA_QUARTZ ?= 0
+ifeq ($(KUI_CE_CDDA_QUARTZ),1)
+ifneq ($(KUI_WINCE_CDDA_PROFILE):$(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS):$(KUI_CE_CDDA_VRAM_DMA):$(KUI_CE_CDDA_VRAM_READ):$(KUI_CE_CDDA_MAP_SLOTS),wwp:1:1:1:1:64)
+$(error CD music Quartz requires the 64-slot WWP SCI3 runs profile with VRAM DMA and read)
+endif
+ifneq ($(WINCE_CDDA_CONTROLLER_BEGIN),0x8cfa7000)
+$(error CD music Quartz requires the verified 0x8cfa7000 stream controller)
+endif
+ifneq ($(filter-out 0,$(KUI_CE_QUARTZ) $(KUI_CE_POOL_KIB) $(KUI_CE_READAHEAD) $(KUI_WCE_PROBE) $(KUI_CE_CDDA_SMALL_STACK)),)
+$(error CD music Quartz cannot be combined with a second pool, read-ahead, probe or small stack)
+endif
+override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_CDDA_QUARTZ=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_CDDA_QUARTZ=1
+override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_QSK_FILE='"$(ARMADA_AUDIO_DIR)/qsk.bin"'
+override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wl,-q -Xlinker --defsym=_qsk_entry=0x8cfba000
+override ARMADA_AUDIO_EXTRA_STAGE_DEPS += $(ARMADA_AUDIO_DIR)/qsk.bin
+override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
+$(ARMADA_AUDIO_DIR)/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h src/loader/qsk.ld Makefile.armada-stream
+	@mkdir -p $(@D)
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+	python3 tools/check_relaxed_calls.py $@
+$(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/qsk.elf
+$(ARMADA_AUDIO_DIR)/qsk.bin: $(ARMADA_AUDIO_DIR)/qsk.elf
+	sh-elf-objcopy -O binary $< $@
+else ifneq ($(KUI_CE_CDDA_QUARTZ),0)
+$(error KUI_CE_CDDA_QUARTZ must be 0 or 1)
 endif
 include Makefile.armada-audio
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)

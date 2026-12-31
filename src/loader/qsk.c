@@ -11,7 +11,7 @@
 #define STATE ((volatile uint32_t *)QVU_STATE_ADDR)
 #define UNDO ((volatile struct qvu_backup *)(QVU_UNDO_ADDR|0x20000000u))
 enum { CLEAN=0, INSTALLED=1, INACTIVE=2, FAILED=3 };
-_Static_assert(QVU_UNDO_ADDR+sizeof(*UNDO)<=QVU_END,"Quartz rollback outside pool");
+_Static_assert(QVU_UNDO_ADDR+sizeof(*UNDO)<=QVU_SPACE_END,"Quartz rollback outside pool");
 int __attribute__((section(".entry"))) qsk_entry(uint32_t dest,uint32_t begin,
                                                 uint32_t n,uint32_t lba) {
     const volatile struct qvu_binding *plan=(const volatile void *)QVU_BIND_ADDR;
@@ -23,7 +23,7 @@ int __attribute__((section(".entry"))) qsk_entry(uint32_t dest,uint32_t begin,
     /* Do not splice a transfer from pieces. A partial or stale copy can
      * fall back before any success. After success never mix both images. */
     if(lba>=45000u && lba==plan->lba && begin<=FIRST && begin+n>=LAST &&
-       !((dest|begin|n)&3u) && dest>=0x8c010000u && dest<=QVU_BEGIN-n) {
+       !((dest|begin|n)&3u) && dest>=0x8c010000u && dest<=QVU_RAM_LIMIT-n) {
         volatile uint8_t *w=(volatile uint8_t *)((dest+(FIRST-begin))|0x20000000u);
         enum qvu_result rc=qvu_apply(w,FIRST,LAST-FIRST,UNDO,plan);
         if(rc==QVU_APPLIED) { *STATE=INSTALLED;return 0; }

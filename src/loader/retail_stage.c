@@ -983,6 +983,9 @@ static bool armada_stream_controller_valid(size_t bytes) {
     const uint8_t *footer=__armada_bind_blob_start+bytes-ARMADA_STREAM_CONTRACT_BYTES;
     uint32_t binary_end=ARMADA_BIND_INSTALL_ADDRESS+(uint32_t)bytes;
     uint32_t bss_begin=word(footer+16u),bss_end=word(footer+20u);
+#if KUI_CE_CDDA_QUARTZ
+    if(bss_end>0x8cfba000u)return false;
+#endif
     return word(footer)==ARMADA_STREAM_CONTRACT_MAGIC && word(footer+4u)==1u &&
         word(footer+8u)==ARMADA_BIND_INSTALL_ADDRESS && word(footer+12u)==binary_end &&
         bss_begin==binary_end && !(bss_end&3u) && bss_end>=bss_begin &&
@@ -1211,6 +1214,11 @@ void kui_retail_stage_boot2_scratch(void) {
 #include "wce_probe_stage.inc"
 #endif
 #if KUI_CE_QUARTZ
+#if KUI_CE_CDDA_QUARTZ
+#include "kui/ce_ram_pool.h"
+#define KUI_RETAIL_CE_POOL_BYTES UINT32_C(0x80000)
+#define KUI_RETAIL_CE_POOL_KEEP UINT32_C(0x400000)
+#endif
 #include "qvu_admit.inc"
 #include "qvu_install.inc"
 #endif
@@ -1392,6 +1400,10 @@ static uint32_t ce_load(const uint8_t *ip) {
 #if KUI_ARMADA_CE_EXCERPT_STAGE
     if(manifest.reader==KUI_RETAIL_READER_STANDARD)
         stopped("ARMADA EXCERPT NEEDS BACKGROUND READER",manifest.reader);
+#if KUI_CE_CDDA_QUARTZ
+    /* Inspect the untouched ROM before the single CD music reservation. */
+    qvu_selected=qvu_admit(ip,body,plan.body.bytes,body_crc,prefix_crc);
+#endif
     armada_excerpt_reserve();
 #endif
 #if KUI_ARMADA_CE_MAPLE_HOOK_STAGE
