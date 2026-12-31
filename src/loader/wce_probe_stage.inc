@@ -148,7 +148,7 @@ static void probe_stage_prepare(const uint8_t *ip) {
        r->rom_header==0x8c15211cu && ce_pool.pool_begin==0x8cf90000u &&
        ce_pool.pool_end==0x8cfd0000u && probe_body==0x8c010000u &&
        ce_kernel[2]==0x8c155884u && probe_word(body+0x74c8u)==0x8c155800u &&
-       !memcmp(ip+64,"T40207N   V1.000",16u))r->flags|=1024u;
+       !memcmp(ip+64,"T40207N   V1.000",16u))r->flags|=512u;
 #endif
     memcpy(r->ip,ip,sizeof(r->ip));
 #if KUI_WCE_PROBE_ZERO
@@ -216,19 +216,19 @@ static void relay_stopped(const char *,uint32_t) __attribute__((noreturn));
 extern const uint8_t qsk_start[] __asm__("__qsk_start");
 extern const uint8_t qsk_end[] __asm__("__qsk_end");
 _Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=704u,
-    "QSK2 counters overlap");
+    "QSK1 counters overlap");
 _Static_assert(KUI_WCE_MEASURE_FAST_TABLES==3072u &&
     offsetof(struct kui_wce_measure,loss)==0x31000u && sizeof(struct kui_wce_measure_loss)==12u &&
     KUI_WCE_MEASURE_LOSSES==3072u &&
     offsetof(struct kui_wce_measure,requests)==56u && offsetof(struct kui_wce_measure,current)==60u &&
     offsetof(struct kui_wce_measure,request)==0x3a000u && sizeof(struct kui_wce_measure_request)==32u &&
     offsetof(struct kui_wce_measure_request,lba)==8u && KUI_WCE_MEASURE_REQUESTS==768u,
-    "QSK2 D9 offsets changed");
+    "QSK1 D9 offsets changed");
 static void __attribute__((noinline)) qsk_install(void) {
     /* The relay has verified the original entry, complete boot CRC, empty
      * reservation and unmodified reader. D-cache is disabled. Publish the
-     * QSK2 marker last and use the existing P2 cache invalidation on return. */
-    if(!probe_armed || probe_seed.flags!=1037u || probe_seed.reserved!=0x8cf90000u ||
+     * QSK1 marker last and use the existing P2 cache invalidation on return. */
+    if(!probe_armed || probe_seed.flags!=525u || probe_seed.reserved!=0x8cf90000u ||
        manifest.storage_transport!=KUI_STORAGE_SCI || !ce_pool_reserved ||
        resident_blob!=__retail_resident_scia_blob_start ||
        probe_seed.crc32!=kui_wce_probe_crc32(0,&probe_seed,offsetof(struct kui_wce_probe_seed,crc32)))return;
@@ -243,9 +243,25 @@ static void __attribute__((noinline)) qsk_install(void) {
     uint8_t *dst=(void *)0x8cf90400u;
     memcpy(dst,qsk_start,len);
     if(memcmp(dst,qsk_start,len))relay_stopped("SNO SKIP COPY FAILED",len);
+#if KUI_WCE_QWT3
+    extern const uint8_t qwt_start[] __asm__("__qwt_start");
+    extern const uint8_t qwt_end[] __asm__("__qwt_end");
+    size_t n=(uintptr_t)qwt_end-(uintptr_t)qwt_start;
+    if(n<8u || n>3072u || (n&1u))relay_stopped("QWT3 LENGTH",n);
+    uint8_t *t=(void *)0x8cfc1c00u;
+    memcpy(t,qwt_start,n);
+    if(memcmp(t,qwt_start,n))relay_stopped("QWT3 COPY FAILED",n);
+    volatile uint32_t *book=(void *)0x8cfc2800u;
+    *book=0x33545751u;
+    if(*book!=0x33545751u)relay_stopped("QWT3 MARK FAILED",*book);
+#endif
     volatile uint32_t *marker=(void *)0x8cf902c0u;
-    *marker=0x324b5351u;
-    if(*marker!=0x324b5351u)relay_stopped("SNO SKIP MARK FAILED",*marker);
-    retail_display_line("SNO SKIP QSK2 ARMED");
+    *marker=0x314b5351u;
+    if(*marker!=0x314b5351u)relay_stopped("SNO SKIP MARK FAILED",*marker);
+#if KUI_WCE_QWT3
+    retail_display_line("SNO WAIT QWT3 ARMED");
+#else
+    retail_display_line("SNO SKIP QSK1 ARMED");
+#endif
 }
 #endif

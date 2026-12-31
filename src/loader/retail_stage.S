@@ -1084,4 +1084,11 @@ __retail_ce_vbr:
 __qsk_start:
     .incbin "build/retail-ce/qsk.bin"
 __qsk_end:
+#if KUI_WCE_QWT3
+    .balign 4
+    .global __qwt_start, __qwt_end
+__qwt_start:
+    .incbin "build/retail-ce/qwt.bin"
+__qwt_end:
+#endif
 #endif

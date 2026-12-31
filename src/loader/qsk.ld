@@ -6,9 +6,9 @@ SECTIONS {
     . = 0x8cf90400;
     .entry : { KEEP(*(.entry)) }
     .text : { *(.text .text.*) *(.rodata .rodata.*) }
-    ASSERT(_qsk_entry == 0x8cf90400, "QSK2 misplaced entry")
-    ASSERT(. <= 0x8cf90c00, "QSK2 overlaps SCI3 check tables")
+    ASSERT(_qsk_entry == 0x8cf90400, "QSK1 misplaced entry")
+    ASSERT(. <= 0x8cf90c00, "QSK1 overlaps SCI3 check tables")
     .forbidden : { *(.data .data.* .bss .bss.* COMMON .got .got.*) }
-    ASSERT(SIZEOF(.forbidden)==0, "QSK2 cannot have mutable static data")
+    ASSERT(SIZEOF(.forbidden)==0, "QSK1 cannot have mutable static data")
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

@@ -118,8 +118,8 @@ static void probe_time_check(struct kui_wce_measure *t) {
 #if KUI_WCE_SKIP
 int kui_wce_skip(uint32_t dest,uint32_t begin,uint32_t n) {
     extern int qsk_entry(uint32_t,uint32_t,uint32_t);
-    if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==1037u &&
-       *(volatile const uint32_t *)0x8cf902c0u==0x324b5351u)
+    if(probe_measure_on==(void *)0x8cf90000u && kui_wce_probe_seed.flags==525u &&
+       *(volatile const uint32_t *)0x8cf902c0u==0x314b5351u)
         return qsk_entry(dest,begin,n);
     return 0;
 }
@@ -150,7 +150,11 @@ static void probe_lost(struct kui_wce_measure *t,uint32_t now,uint32_t pc,uint32
     probe_losses+=n;
     uint32_t i=t->loss_at;
     struct kui_wce_measure_loss *l=&t->loss[i];
+#if KUI_WCE_QWT3
+    if(++i>=(kui_wce_probe_seed.flags==525u?256u:KUI_WCE_MEASURE_LOSSES))i=0u;
+#else
     if(++i>=KUI_WCE_MEASURE_LOSSES) i=0u;
+#endif
     t->loss_at=i;t->losses+=n;
     l->when=now;l->pc=pc;l->state=state|(n>255u?255u:n)<<24;
 }
@@ -190,6 +194,13 @@ bool kui_wce_probe_irq_begin(void) {
     s->pc=pc;
     s->when=(now&~0xffu)|(WCE_PROBE_REG(0xff000000u)&0x1fu)|(t->open?0x20u:0u);
     if(shown!=t->shown) {t->shown=shown;++t->pictures;s->when|=0x40u;}
+#if KUI_WCE_QWT3
+    if((uintptr_t)t==0x8cf90000u && kui_wce_probe_seed.flags==525u &&
+       *(volatile const uint32_t *)0x8cf902c0u==0x314b5351u) {
+        extern void qwt_entry(uint32_t *,uint32_t);
+        qwt_entry((uint32_t *)(void *)t,t->samples);
+    }
+#endif
     t->sample_ticks+=kui_wce_probe_clock()-now;
     return true;
 }
