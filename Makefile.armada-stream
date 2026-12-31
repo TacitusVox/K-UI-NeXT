@@ -364,6 +364,12 @@ $(error The compact test needs a kernel-keyed stream module)
 endif
 override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-256
 WINCE_CDDA_PROFILE_FLAGS += -DKUI_CE_CDDA_COMPACT=1
+ifeq ($(KUI_CE_SFD_PROOF),1)
+ifneq ($(KUI_WINCE_CDDA_WWP_KERNEL):$(KUI_CE_REPORT_SAVE):$(KUI_CE_CDDA_QUARTZ),CHAMPIONSHIP_SURFER:1:1)
+$(error SFD return proof requires the Surfer CD256 test with a saved report and player helper)
+endif
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_CE_SFD_PROOF=1
+endif
 WINCE_CDDA_PROFILE_CHECK += --compact
 else ifneq ($(KUI_CE_CDDA_COMPACT),0)
 $(error KUI_CE_CDDA_COMPACT must be 0 or 1)

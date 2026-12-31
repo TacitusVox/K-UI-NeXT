@@ -226,8 +226,18 @@ static bool slow_pending(void) {
     return (t.bus.region->shared.stream.slow & SLOW_LEFT)!=0u;
 }
 #endif
+#if KUI_CE_SFD_PROOF
+#include "kui/armada_ce_excerpt_entry.h"
+#include "sfd_proof.inc"
+#endif
 static void refresh_holds(void) {
-    if(t.data_token!=data()->token) discard_holds();
+    if(t.data_token!=data()->token) {
+        discard_holds();
+#if KUI_CE_SFD_PROOF
+        if(t.bus.region->shared.service.command==17u)
+            sfd_sample(t.bus.region->shared.service.lba);
+#endif
+    }
 #if KUI_ARMADA_CE_PLAY_TIMING
     play_observe();
 #endif

@@ -322,4 +322,8 @@ __attribute__((noipa)) void kui_armada_ce_stream_underrun_snapshot(
         verdict=1u+save(s);
     }
     s->report_labels[10]=(uint32_t)(uintptr_t)verdicts[verdict-1u];
+#if KUI_CE_SFD_PROOF
+    extern void kui_sfd_result(struct kui_armada_ce_excerpt_entry_snapshot *);
+    kui_sfd_result(s);
+#endif
 }
