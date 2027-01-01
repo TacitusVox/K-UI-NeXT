@@ -478,6 +478,9 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
     open_bus,hook,unhook,stream_wake,kui_sci_stream_busy,kui_sci_stream_ready,
     kui_sci_stream_poll,kui_sci_stream_wait,kui_sci_stream_fetch,kui_sci_stream_take,kui_sci_stream_discard,
     kui_sci_stream_token_budget
+#if KUI_ARMADA_CE_STREAM_RUNS
+    ,kui_sci_stream_run,kui_sci_stream_stored
+#endif
 };
 #endif
 #if KUI_NATIVE_STOP_STEP
@@ -1439,8 +1442,13 @@ static void start(void) {
      * Streams' pieces come with their transfers. */
     if(s->command == KUI_GD_PIOREAD || s->command == KUI_GD_DMAREAD) {
         uint32_t d = s->destination, area = d & 0xff000000u;
+#if KUI_RETAIL_CE_VRAM_READ
+        /* Every admitted DMA destination is physical: RAM or PVR memory. */
+        bool physical = area == 0x8c000000u || area == 0xac000000u || s->command == KUI_GD_DMAREAD;
+#else
         bool physical = area == 0x8c000000u || area == 0xac000000u ||
             (area == 0x0c000000u && s->command == KUI_GD_DMAREAD);
+#endif
         piece(0, s->request_bytes, physical ? (d & 0x1fffffffu) | 0x80000000u : d, NULL, physical);
     }
 #endif

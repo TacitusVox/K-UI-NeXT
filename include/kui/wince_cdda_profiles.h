@@ -2,8 +2,10 @@
 #ifndef KUI_WINCE_CDDA_PROFILES_H
 #define KUI_WINCE_CDDA_PROFILES_H
 #include "kui/retail_image.h"
+#include "kui/wince_cdda_armada_kernels.h"
 #include "kui/wince_cdda_wwp_kernels.h"
 #include "kui/wince_cdda_bam4_kernels.h"
+#include "kui/wince_cdda_worms_kernels.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -19,13 +21,13 @@ enum kui_wince_cdda_profile {
  * product text, track layout or a partial instruction match alone. */
 static inline const uint8_t *kui_wince_cdda_kernel_sha(enum kui_wince_cdda_profile profile) {
     static const uint8_t hashes[4][32]={
-        {0xa7,0x62,0x8c,0x78,0x09,0x0f,0xce,0x2c,0x93,0x01,0x2d,0x5e,0x4d,0xb6,0x14,0x20,
-         0x96,0xe1,0x38,0xdc,0xeb,0x7e,0xbb,0xf5,0x55,0x14,0x2e,0x90,0x2c,0xa0,0x3c,0x1f},
-        /* Bust-A-Move 4's group: the selected kernel (Bust-A-Move 4's unless
-         * a module is built for another kernel of the group). */
+        /* Armada's group: the selected kernel (Armada's unless a module is
+         * built for another kernel of the group). */
+        {KUI_WINCE_CDDA_ARMADA_SHA256_BYTES},
+        /* Bust-A-Move 4's group, the same way. */
         {KUI_WINCE_CDDA_BAM4_SHA256_BYTES},
-        {0x39,0xb8,0x0e,0x30,0x59,0x47,0x05,0x65,0x51,0x31,0x8b,0xb6,0x55,0x29,0xcc,0xcc,
-         0x88,0x60,0x21,0xbe,0x60,0x40,0x6c,0x06,0xf3,0x11,0x0f,0x7f,0xe0,0x3b,0xf5,0x71},
+        /* Worms Armageddon's group, the same way. */
+        {KUI_WINCE_CDDA_WORMS_SHA256_BYTES},
         /* World Party's group: the selected kernel (World Party's unless a
          * module is built for another kernel of the group). */
         {KUI_WINCE_CDDA_WWP_SHA256_BYTES}};
@@ -49,9 +51,9 @@ static inline const struct kui_wince_cdda_disc *kui_wince_cdda_disc(
         160930u,180346u,199619u,219848u,244069u,263559u,283684u,303393u,
         322564u,347640u,372686u};
     static const struct kui_wince_cdda_disc discs[]={
-        {"Armada","T40301N 00",1253376u,548388u,5u,armada},
+        {"Armada","T40301N 00",KUI_WINCE_CDDA_ARMADA_KERNEL_BYTES,548388u,5u,armada},
         {"Bust-A-Move 4","T-8117N",KUI_WINCE_CDDA_BAM4_KERNEL_BYTES,548106u,26u,bam4},
-        {"Worms Armageddon","T40601N",1110016u,548458u,8u,worms},
+        {"Worms Armageddon","T40601N",KUI_WINCE_CDDA_WORMS_KERNEL_BYTES,548458u,8u,worms},
         {"Worms World Party","T22904N",KUI_WINCE_CDDA_WWP_KERNEL_BYTES,548107u,18u,wwp}};
     return profile>=KUI_WINCE_CDDA_ARMADA && profile<=KUI_WINCE_CDDA_WORMS_WORLD_PARTY?
         &discs[profile-KUI_WINCE_CDDA_ARMADA]:NULL;

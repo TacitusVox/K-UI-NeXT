@@ -292,6 +292,12 @@ test-wince-family7-profiles:
 	python3 tests/test_wince_family7_profiles.py
 test: test-wince-family7-profiles
 
+# The CD music modules' report saved to the card (docs/wince-cdda-report-save-spec.md).
+.PHONY: test-wince-report-save
+test-wince-report-save:
+	HOST_CC="$(CC)" python3 tests/test_ce_report.py
+test: test-wince-report-save
+
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission
 # of a built module is tests/test_wce_probe_admission.py MODULE.
@@ -501,10 +507,14 @@ build/test-retail-async-ce-cdda: $(CE_CDDA_READER_DEPS)
 build/test-retail-async-ce-cdda-vram: $(CE_CDDA_READER_DEPS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -pthread $(CE_CDDA_READER_FLAGS) -DKUI_RETAIL_CE_VRAM_DMA=1 -Iinclude -Isrc/loader $(CE_CDDA_READER_SOURCES) -o $@
+build/test-retail-async-ce-cdda-vram-read: $(CE_CDDA_READER_DEPS)
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -pthread $(CE_CDDA_READER_FLAGS) -DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 -Iinclude -Isrc/loader $(CE_CDDA_READER_SOURCES) -o $@
 .PHONY: test-ce-cdda-vram
-test-ce-cdda-vram: build/test-retail-async-ce-cdda build/test-retail-async-ce-cdda-vram
+test-ce-cdda-vram: build/test-retail-async-ce-cdda build/test-retail-async-ce-cdda-vram build/test-retail-async-ce-cdda-vram-read
 	./build/test-retail-async-ce-cdda
 	./build/test-retail-async-ce-cdda-vram
+	./build/test-retail-async-ce-cdda-vram-read
 test: test-ce-cdda-vram
 build/test-armada-ce-stream-entry: tests/test_armada_ce_stream_entry.c src/loader/armada_ce_excerpt_entry.c src/loader/armada_ce_audio_observe.inc src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_transport.h include/kui/armada_ce_stream_initial_word.h include/kui/armada_ce_stream_rebind_word.h include/kui/armada_ce_live_sound.h
 	@mkdir -p $(@D)
@@ -527,10 +537,36 @@ build/test-wince-ce-cooked-armada build/test-wince-ce-cooked-bam4 build/test-win
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_COOKED_FLAGS) $< -o $@
 
 .PHONY: test-worms-ce-stream
-test-worms-ce-stream: build/test-worms-ce-live-sound build/test-worms-ce-stream-native build/test-worms-ce-stream-copy
+test-worms-ce-stream: build/test-worms-ce-live-sound build/test-worms-ce-stream-native build/test-worms-ce-stream-copy build/test-worms-ce-stream-voices test-wince-sound-restart
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-worms-ce-live-sound
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-worms-ce-stream-native
 	./build/test-worms-ce-stream-copy
+	./build/test-worms-ce-stream-voices
+# The game's sound restart under the CD music player (docs/wince-sound-restart.md).
+.PHONY: test-wince-sound-restart
+test-wince-sound-restart: build/test-wince-sound-restart build/test-wince-sound-restart-table build/test-wince-sound-restart-sega-rally-2-jpn build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole build/test-wince-sound-restart-binder build/test-wince-sound-restart-binder-sega-rally-2-jpn
+	./build/test-wince-sound-restart
+	./build/test-wince-sound-restart-sega-rally-2-jpn
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-table
+	./build/test-wince-sound-restart-player
+	./build/test-wince-sound-restart-player-whole
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-binder
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-binder-sega-rally-2-jpn
+# The Japanese disc's own sndcore.dll keeps the restart's words elsewhere.
+build/test-wince-sound-restart-sega-rally-2-jpn build/test-wince-sound-restart-binder-sega-rally-2-jpn: SOUND_RESTART_KERNEL := -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_SEGA_RALLY_2_JPN
+build/test-wince-sound-restart build/test-wince-sound-restart-sega-rally-2-jpn: tests/test_armada_ce_stream_restart.c src/loader/armada_ce_stream_restart.c include/kui/armada_ce_stream_restart.h include/kui/armada_ce_stream_native.h include/kui/armada_ce_excerpt.h include/kui/wince_cdda_worms_dlls.h include/kui/wince_cdda_worms_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $(SOUND_RESTART_KERNEL) $< -o $@
+build/test-wince-sound-restart-table: tests/test_worms_ce_stream_native_table.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_stream_native.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_restart.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_ARMADA_CE_STREAM_RESTART=1 $< src/loader/armada_ce_stream_native.c -o $@
+build/test-wince-sound-restart-player-whole: SOUND_RESTART_FIXTURE := -DRESTART_WHOLE_FIXTURE=1
+build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole: tests/test_worms_ce_stream_player_restart.c tests/test_worms_ce_stream_copy.c tests/test_armada_ce_stream_player.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_native.h include/kui/armada_ce_stream_restart.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $(SOUND_RESTART_FIXTURE) $< src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c -o $@
+build/test-wince-sound-restart-binder build/test-wince-sound-restart-binder-sega-rally-2-jpn: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_restart.h include/kui/armada_ce_stream_initial_word.h include/kui/armada_ce_stream_rebind_word.h include/kui/wince_cdda_worms_dlls.h include/kui/wince_cdda_worms_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WORMS=1 -DKUI_ARMADA_CE_STREAM_RESTART=1 $(SOUND_RESTART_KERNEL) $< -o $@
 build/test-worms-ce-live-sound: tests/test_worms_ce_live_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $< -o $@
@@ -538,6 +574,10 @@ build/test-worms-ce-stream-native: tests/test_worms_ce_stream_native.c tests/tes
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 $< src/loader/armada_ce_stream_native.c -o $@
 build/test-worms-ce-stream-copy: tests/test_worms_ce_stream_copy.c tests/test_armada_ce_stream_player.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_native.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $< src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c -o $@
+# The DSOUND build of the group whose finished buffers keep their voices.
+build/test-worms-ce-stream-voices: tests/test_worms_ce_stream_player_voices.c tests/test_worms_ce_stream_copy.c tests/test_armada_ce_stream_player.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_native.h include/kui/wince_cdda_worms_kernels.h include/kui/wince_cdda_worms_dlls.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $< src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c -o $@
 test-armada-ce-excerpt: build/test-armada-ce-excerpt-pool build/test-armada-ce-live-sound build/test-armada-ce-excerpt-prepare build/test-armada-ce-excerpt-entry build/test-armada-ce-excerpt
@@ -641,11 +681,11 @@ test-games-native-cache: build/test-games-native-cache build/test-sha256-prefix
 build/test-vmu-launch-package: tests/test_vmu_launch_package.c src/core/vmu_launch_package.c src/core/retail_image.c src/core/hash.c include/kui/vmu_launch_package.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections tests/test_vmu_launch_package.c src/core/vmu_launch_package.c src/core/retail_image.c src/core/hash.c -Wl,--gc-sections -o $@
-build/test-armada-ce-excerpt-prepare: tests/test_armada_ce_excerpt_prepare.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/armada_ce_excerpt_pool.h include/kui/game_ram_patches.h include/kui/retail_zso.h include/kui/zso.h include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
+build/test-armada-ce-excerpt-prepare: tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/armada_ce_excerpt_pool.h include/kui/game_ram_patches.h include/kui/retail_zso.h include/kui/zso.h include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
 build/test-armada-ce-excerpt-prepare: src/apps/games_native_cache.inc src/apps/games_native_witness.inc
 
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -ffunction-sections -fdata-sections tests/test_armada_ce_excerpt_prepare.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -DKUI_RETAIL_EXTENDED_MAP=1 -ffunction-sections -fdata-sections tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
 build/test-armada-ce-excerpt-entry: tests/test_armada_ce_excerpt_entry.c src/loader/armada_ce_excerpt_entry.c include/kui/armada_ce_excerpt_entry.h src/loader/armada_ce_audio_observe.inc
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer $(INCLUDES) $< -o $@
@@ -667,7 +707,7 @@ test: build/test-resident-image build/test-gd-service build/test-image-client
 test: build/test-retail-image build/test-retail-gd build/test-retail-gd-subcode build/test-retail-pace build/test-retail-sd build/test-ce-load-plan build/test-retail-boot
 test: build/test-retail-relay build/test-retail-relay-ce build/test-retail-relay-ce-pool build/test-retail-startup-trace build/test-retail-gd-trace build/test-retail-mount-trace build/test-sonic-stack
 test: build/test-retail-cursor build/test-sci-stream build/test-sci-stream-ce build/test-retail-gd-async build/test-retail-gd-ce build/test-retail-async build/test-retail-async-native-resume build/test-retail-async-ce
-test: build/test-retail-gd-ce-vram build/test-retail-async-ce-vram
+test: build/test-retail-gd-ce-vram build/test-retail-gd-ce-vram-read build/test-retail-async-ce-vram build/test-retail-async-ce-vram-read
 test: build/test-retail-async-native-bounds build/test-retail-async-native-hybrid
 test: build/test-boot-volume build/ext4-boot build/boot-recovery build/test-boot-ui
 test: build/test-ata build/test-storage-policy build/test-sci-sd-bus build/test-retail-storage build/test-sci-sd-storage build/test-sci-async-probe build/test-sci-async-heartbeat build/test-sci-async-runtime build/test-sci-video-quiet
@@ -697,11 +737,13 @@ test: build/test-bench-adapter build/test-storage-errors build/test-cd-audio bui
 	./build/test-retail-async-native-hybrid
 	./build/test-retail-async-ce
 	./build/test-retail-async-ce-vram
+	./build/test-retail-async-ce-vram-read
 	./build/test-retail-gd
 	./build/test-retail-gd-subcode
 	./build/test-retail-gd-async
 	./build/test-retail-gd-ce
 	./build/test-retail-gd-ce-vram
+	./build/test-retail-gd-ce-vram-read
 	./build/test-retail-pace
 	./build/test-retail-sd
 	./build/test-ce-load-plan
@@ -1054,6 +1096,10 @@ build/test-retail-async-ce-slow: tests/test_retail_async_ce.c tests/sci_stream_m
 build/test-retail-async-ce-vram: tests/test_retail_async_ce.c tests/sci_stream_model.h src/loader/retail_async.c src/loader/retail_async.h src/loader/sci_stream.c src/loader/sci_stream.h src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_cursor.h include/kui/retail_image.h include/kui/retail_loader_layout.h include/kui/ata.h include/kui/retail_vram_dma.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c tests/test_retail_async_ce.c -o $@
+# The same with ordinary DMA reads into PVR memory (KUI_CE_VRAM_READ).
+build/test-retail-async-ce-vram-read: tests/test_retail_async_ce.c tests/sci_stream_model.h src/loader/retail_async.c src/loader/retail_async.h src/loader/sci_stream.c src/loader/sci_stream.h src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_cursor.h include/kui/retail_image.h include/kui/retail_loader_layout.h include/kui/ata.h include/kui/retail_vram_dma.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c tests/test_retail_async_ce.c -o $@
 # A shorter slow window (Makefile.dc KUI_CE_SLOW_WINDOW): the generic module's
 # console test of 16 receptions.
 build/test-sci-stream-ce-window16: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sci_stream_check.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
@@ -1074,8 +1120,15 @@ build/test-sci-stream-ce-adapt-shape: tests/test_sci_stream.c tests/sci_stream_m
 build/test-retail-async-ce-adapt: tests/test_retail_async_ce.c tests/sci_stream_model.h src/loader/retail_async.c src/loader/retail_async.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sci_stream_check.h src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_cursor.h include/kui/retail_image.h include/kui/retail_loader_layout.h include/kui/ata.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c tests/test_retail_async_ce.c -o $@
+# 2 receptions, doubled up to 16 (docs/wince-loading-runs.md).
+build/test-sci-stream-ce-adapt2: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sci_stream_check.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=2u -DKUI_SCI_STREAM_SLOW_ADAPT=3 -Iinclude -Isrc/loader src/loader/sci_stream.c tests/test_sci_stream.c -o $@
+build/test-retail-async-ce-adapt2: tests/test_retail_async_ce.c tests/sci_stream_model.h src/loader/retail_async.c src/loader/retail_async.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sci_stream_check.h src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_cursor.h include/kui/retail_image.h include/kui/retail_loader_layout.h include/kui/ata.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=2u -DKUI_SCI_STREAM_SLOW_ADAPT=3 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c tests/test_retail_async_ce.c -o $@
 .PHONY: test-ce-slow-after-overrun
-test-ce-slow-after-overrun: build/test-sci-stream-ce-slow build/test-retail-async-ce-slow build/test-sci-stream-ce-window16 build/test-retail-async-ce-window16 build/test-sci-stream-ce-adapt build/test-sci-stream-ce-adapt-shape build/test-retail-async-ce-adapt
+test-ce-slow-after-overrun: build/test-sci-stream-ce-slow build/test-retail-async-ce-slow build/test-sci-stream-ce-window16 build/test-retail-async-ce-window16 build/test-sci-stream-ce-adapt build/test-sci-stream-ce-adapt-shape build/test-retail-async-ce-adapt build/test-sci-stream-ce-adapt2 build/test-retail-async-ce-adapt2
 	./build/test-sci-stream-ce-slow
 	./build/test-retail-async-ce-slow
 	./build/test-sci-stream-ce-window16
@@ -1083,6 +1136,8 @@ test-ce-slow-after-overrun: build/test-sci-stream-ce-slow build/test-retail-asyn
 	./build/test-sci-stream-ce-adapt
 	./build/test-sci-stream-ce-adapt-shape
 	./build/test-retail-async-ce-adapt
+	./build/test-sci-stream-ce-adapt2
+	./build/test-retail-async-ce-adapt2
 # The same trial with the faster per-block check (identical bytes and CRC).
 build/test-sci-stream-ce-fast: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sci_stream_check.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
 	@mkdir -p $(@D)
@@ -1176,6 +1231,10 @@ build/test-retail-gd-ce: tests/test_retail_gd.c src/core/retail_gd.c include/kui
 build/test-retail-gd-ce-vram: tests/test_retail_gd.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_image.h include/kui/retail_vram_dma.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_CE=1 -DKUI_RETAIL_CE_VRAM_DMA=1 src/core/retail_gd.c tests/test_retail_gd.c -o $@
+
+build/test-retail-gd-ce-vram-read: tests/test_retail_gd.c src/core/retail_gd.c include/kui/retail_gd.h include/kui/retail_image.h include/kui/retail_vram_dma.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_CE=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 src/core/retail_gd.c tests/test_retail_gd.c -o $@
 
 build/test-retail-pace: tests/test_retail_pace.c src/core/retail_pace.c include/kui/retail_pace.h
 	@mkdir -p $(@D)
@@ -2178,51 +2237,162 @@ build/test-native-cdda-compat: tests/test_native_cdda_compat.c include/kui/nativ
 # runtime admission, generic sound binder and native lease tests with each
 # kernel's record, and the derivation tool's reading of the header.
 WWP_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WWP_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_wwp_kernels.h)
-WWP_GROUP_TESTS := $(foreach k,$(WWP_GROUP_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/sound-$(k) build/wwp-group/native-$(k))
+# Two of them have no DirectSound: the binder of their CD music's other output
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md) in the sound binder's place.
+WWP_MANATEE_KERNELS := HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION
+WWP_DSOUND_KERNELS := $(filter-out $(WWP_MANATEE_KERNELS),$(WWP_GROUP_KERNELS))
+WWP_GROUP_TESTS := $(foreach k,$(WWP_GROUP_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k)) \
+	$(foreach k,$(WWP_DSOUND_KERNELS),build/wwp-group/sound-$(k)) $(foreach k,$(WWP_MANATEE_KERNELS),build/wwp-group/manatee-$(k))
+$(foreach k,$(WWP_MANATEE_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k) build/wwp-group/boot2-scratch-$(k)): WWP_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
+WWP_GROUP_BOOT2_TESTS := $(foreach k,HELLO_KITTY_COOKIES $(WWP_MANATEE_KERNELS),build/wwp-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-wwp-group
-test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS)
-	@test $(words $(WWP_GROUP_KERNELS)) -ge 12
+test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS) $(WWP_GROUP_BOOT2_TESTS)
+	@test $(words $(WWP_GROUP_KERNELS)) -ge 35
 	@for t in $(WWP_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
+	@for t in $(WWP_GROUP_BOOT2_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t || { echo "FAIL $$t"; exit 1; }; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_wwp_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['WORMS_WORLD_PARTY']['kernel_sha256'] == w.REFERENCE_SHA256 and r['WORMS_WORLD_PARTY']['data_shift'] == 0"
-	@echo "PASS World Party CD music group: $(words $(WWP_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"
-build/wwp-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_wwp_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
+	@echo "PASS World Party CD music group: $(words $(WWP_GROUP_KERNELS)) kernels, runtime admission, sound binder, native lease and stream pool"
+# Waku Waku Cookies' disc and Hundred Swords' two use the map and work pages as scratch, as Virtua Cop 2's does.
+build/wwp-group/boot2-scratch-%: tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c include/kui/armada_ce_boot2_scratch.h include/kui/armada_ce_stream_seed.h include/kui/armada_ce_excerpt_pool.h \
+		include/kui/retail_image.h include/kui/wince_cdda_profiles.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
-build/wwp-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
+# The kernels whose readers have the larger background map (KUI_CE_CDDA_MAP_SLOTS,
+# Makefile.armada-stream) check their admission with it.
+build/wwp-group/runtime-NIGHTMARE_CREATURES_2 build/wwp-group/runtime-NIGHTMARE_CREATURES_2_PAL: WWP_GROUP_MAP_FLAGS := -DKUI_RETAIL_ASYNC_SLOTS=96u
+build/wwp-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(WWP_GROUP_MAP_FLAGS) $(WWP_GROUP_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+build/wwp-group/pool-%: tests/test_wince_cdda_moved_pool.c include/kui/armada_ce_excerpt_pool.h include/kui/armada_ce_stream_seed.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/core/data.c -o $@
+build/wwp-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< -o $@
-build/wwp-group/native-%: tests/test_wwp_ce_stream_native.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h
+build/wwp-group/native-%: tests/test_wwp_ce_stream_native.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+build/wwp-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_manatee_bind.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< -o $@
 
 # The kernels of Bust-A-Move 4's CD music group (include/kui/wince_cdda_bam4_kernels.h):
 # the runtime admission, the generic sound binder and the native lease with each
 # record, as for World Party's group above.
 BAM4_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_BAM4_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_bam4_kernels.h)
-BAM4_GROUP_TESTS := $(foreach k,$(BAM4_GROUP_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/sound-$(k) build/bam4-group/native-$(k))
+# Four of them have no DirectSound: the binder of their CD music's other output
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md) in the sound binder's place.
+BAM4_MANATEE_KERNELS := SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2
+BAM4_DSOUND_KERNELS := $(filter-out $(BAM4_MANATEE_KERNELS),$(BAM4_GROUP_KERNELS))
+BAM4_GROUP_TESTS := $(foreach k,$(BAM4_GROUP_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/native-$(k)) \
+	$(foreach k,$(BAM4_DSOUND_KERNELS),build/bam4-group/sound-$(k)) $(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/manatee-$(k))
+$(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/native-$(k)): BAM4_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
+BAM4_GROUP_BOOT2_TESTS := $(foreach k,VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,build/bam4-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-bam4-group
-test-wince-cdda-bam4-group: $(BAM4_GROUP_TESTS) build/test-armada-ce-boot2-scratch
+test-wince-cdda-bam4-group: $(BAM4_GROUP_TESTS) $(BAM4_GROUP_BOOT2_TESTS)
 	@test $(words $(BAM4_GROUP_KERNELS)) -ge 8
 	@for t in $(BAM4_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
-	ASAN_OPTIONS=detect_leaks=0 ./build/test-armada-ce-boot2-scratch
+	@for t in $(BAM4_GROUP_BOOT2_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t || exit 1; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_bam4_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['BUST_A_MOVE_4']['kernel_sha256'] == w.REFERENCE_SHA256 and r['BUST_A_MOVE_4']['data_shift'] == 0"
 	@echo "PASS Bust-A-Move 4 CD music group: $(words $(BAM4_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"
-# Virtua Cop 2's module: the map and work pages its disc's bootstrap 2 uses as
-# scratch, reinstalled from the stage's proven copy (KUI_CE_CDDA_BOOT2_SCRATCH).
-build/test-armada-ce-boot2-scratch: tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c include/kui/armada_ce_boot2_scratch.h include/kui/armada_ce_stream_seed.h include/kui/armada_ce_excerpt_pool.h \
+# The modules of Virtua Cop 2 and of two more discs with its bootstrap 2: the map
+# and work pages it uses as scratch, reinstalled from the stage's proven copy
+# (KUI_CE_CDDA_BOOT2_SCRATCH).
+build/bam4-group/boot2-scratch-%: tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c include/kui/armada_ce_boot2_scratch.h include/kui/armada_ce_stream_seed.h include/kui/armada_ce_excerpt_pool.h \
 		include/kui/retail_image.h include/kui/game_image.h include/kui/wince_cdda_profiles.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h \
 		include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
 build/bam4-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_bam4_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 $(BAM4_GROUP_FLAGS) -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
 build/bam4-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< -o $@
 build/bam4-group/native-%: tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 $(BAM4_GROUP_FLAGS) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+build/bam4-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_manatee_bind.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< -o $@
+
+# The CD music of a game that plays all its sound through Sega's MANATEE driver
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md): the output on a model
+# of the sound chip, the driver's records and a game that uses them.
+.PHONY: test-wince-cdda-manatee
+test-wince-cdda-manatee: build/test-armada-ce-stream-manatee build/test-armada-ce-stream-player-manatee build/test-armada-ce-stream-player-manatee-ce2
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-armada-ce-stream-manatee
+	./build/test-armada-ce-stream-player-manatee
+	./build/test-armada-ce-stream-player-manatee-ce2
+# As the DirectSound player's test: authored addresses below 4 GiB, no ASan.
+# Once for each group of kernels that has such a game.
+MANATEE_PLAYER_GROUP := -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_SUPER_RUNABOUT
+build/test-armada-ce-stream-player-manatee-ce2: MANATEE_PLAYER_GROUP := -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_UNDERCOVER
+build/test-armada-ce-stream-player-manatee build/test-armada-ce-stream-player-manatee-ce2: tests/test_armada_ce_stream_player_manatee.c tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_player.c \
+		src/loader/armada_ce_stream_manatee.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_manatee.h include/kui/armada_ce_stream_model.h \
+		include/kui/armada_ce_stream_native.h include/kui/armada_ce_stream_transport.h include/kui/armada_ce_stream_trace.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h \
+		include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_CE_MANATEE_HOST_TEST=1 -DKUI_ARMADA_CE_STREAM_RUNS=1 \
+		$(MANATEE_PLAYER_GROUP) tests/test_armada_ce_stream_player_manatee.c src/loader/armada_ce_stream_manatee.c \
+		src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c src/core/retail_image.c src/core/data.c -o $@
+build/test-armada-ce-stream-manatee: tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c include/kui/armada_ce_stream_manatee.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_CE_MANATEE_HOST_TEST=1 tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c -o $@
+
+# The kernels of Worms Armageddon's CD music group (include/kui/wince_cdda_worms_kernels.h):
+# the same three tests with each record, and the derivation tool on authored images.
+WORMS_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WORMS_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_worms_kernels.h)
+# One of them has no DirectSound, as four of Bust-A-Move 4's group above.
+WORMS_MANATEE_KERNELS := UNDERCOVER
+WORMS_DSOUND_KERNELS := $(filter-out $(WORMS_MANATEE_KERNELS),$(WORMS_GROUP_KERNELS))
+WORMS_GROUP_TESTS := $(foreach k,$(WORMS_GROUP_KERNELS),build/worms-group/runtime-$(k) build/worms-group/native-$(k)) \
+	$(foreach k,$(WORMS_DSOUND_KERNELS),build/worms-group/sound-$(k)) $(foreach k,$(WORMS_MANATEE_KERNELS),build/worms-group/manatee-$(k))
+$(foreach k,$(WORMS_MANATEE_KERNELS),build/worms-group/runtime-$(k) build/worms-group/native-$(k)): WORMS_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
+.PHONY: test-wince-cdda-worms-group
+test-wince-cdda-worms-group: $(WORMS_GROUP_TESTS)
+	@test $(words $(WORMS_GROUP_KERNELS)) -ge 9
+	@for t in $(WORMS_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
+	python3 tests/test_wince_cdda_worms_kernels.py
+	@echo "PASS Worms Armageddon CD music group: $(words $(WORMS_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"
+build/worms-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_worms_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WORMS=1 $(WORMS_GROUP_FLAGS) -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+build/worms-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h include/kui/wince_cdda_worms_dlls.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* $< -o $@
+build/worms-group/native-%: tests/test_worms_ce_stream_native.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h include/kui/wince_cdda_worms_dlls.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 $(WORMS_GROUP_FLAGS) -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+build/worms-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_manatee_bind.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h include/kui/wince_cdda_worms_dlls.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* $< -o $@
+
+# The kernels of Armada's CD music group (include/kui/wince_cdda_armada_kernels.h):
+# the same three tests with each record, as for Bust-A-Move 4's group above.
+ARMADA_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_ARMADA_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_armada_kernels.h)
+ARMADA_GROUP_TESTS := $(foreach k,$(ARMADA_GROUP_KERNELS),build/armada-group/runtime-$(k) build/armada-group/sound-$(k) build/armada-group/native-$(k))
+.PHONY: test-wince-cdda-armada-group
+test-wince-cdda-armada-group: $(ARMADA_GROUP_TESTS) build/armada-group/boot2-scratch-HELLO_KITTY_LOVELY_FRUIT_PARK
+	@test $(words $(ARMADA_GROUP_KERNELS)) -ge 2
+	@for t in $(ARMADA_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
+	ASAN_OPTIONS=detect_leaks=0 ./build/armada-group/boot2-scratch-HELLO_KITTY_LOVELY_FRUIT_PARK
+	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_armada_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['ARMADA']['kernel_sha256'] == w.REFERENCE_SHA256 and r['ARMADA']['data_shift'] == 0"
+	@echo "PASS Armada CD music group: $(words $(ARMADA_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"
+# Lovely Fruit Park's disc uses the map and work pages as scratch, as Virtua Cop 2's does.
+build/armada-group/boot2-scratch-%: tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c include/kui/armada_ce_boot2_scratch.h include/kui/armada_ce_stream_seed.h include/kui/armada_ce_excerpt_pool.h \
+		include/kui/retail_image.h include/kui/wince_cdda_profiles.h include/kui/wince_cdda_armada_kernel.h include/kui/wince_cdda_armada_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
+build/armada-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_armada_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+build/armada-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_armada_kernel.h include/kui/wince_cdda_armada_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$* $< -o $@
+build/armada-group/native-%: tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_armada_kernel.h include/kui/wince_cdda_armada_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
 
 .PHONY: test-wince-runtime-families
 test-wince-runtime-families: build/test-wince-runtime-armada build/test-wince-runtime-bam4 build/test-wince-runtime-worms build/test-wince-runtime-wwp build/test-armada-ce-generic-sound build/test-bam4-ce-generic-sound build/test-worms-ce-generic-sound
@@ -2294,10 +2464,10 @@ build/test-armada-ce-play-timing: tests/test_armada_ce_play_timing.c include/kui
 .PHONY: test-check-relaxed-calls
 test-check-relaxed-calls:
 	python3 tests/test_check_relaxed_calls.py
-build/test-wince-packaged-prepare: tests/test_wince_packaged_prepare.c tests/test_armada_ce_excerpt_prepare.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
+build/test-wince-packaged-prepare: tests/test_wince_packaged_prepare.c tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
 build/test-wince-packaged-prepare: src/apps/games_native_cache.inc src/apps/games_native_witness.inc
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -ffunction-sections -fdata-sections tests/test_wince_packaged_prepare.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -DKUI_RETAIL_EXTENDED_MAP=1 -ffunction-sections -fdata-sections tests/test_wince_packaged_prepare.c tests/retail_image_map96.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
 
 test-retail-map-diagnostic: build/test-retail-map-diagnostic build/test-retail-map-diagnostic-extended build/test-retail-map-stage-native build/test-retail-map-stage-ce build/test-retail-map-stage-worms
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-retail-map-diagnostic
@@ -2316,7 +2486,7 @@ build/test-retail-map-stage-native build/test-retail-map-stage-ce build/test-ret
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer $(INCLUDES) -Isrc/loader -ffunction-sections -fdata-sections -fno-pie -no-pie $(MAP_STAGE_FLAGS) tests/test_retail_map_stage_diagnostic.c src/core/retail_image.c -Wl,--gc-sections -o $@
 
 # Broader CD music admission and linked-reader regression coverage.
-test: test-games-cdda-status test-games-cdda-identity-io test-native-cdda-compat test-wince-runtime-families test-wwp-ce-stream test-retail-map-diagnostic test-wince-cdda-wwp-group test-wince-cdda-bam4-group
+test: test-games-cdda-status test-games-cdda-identity-io test-native-cdda-compat test-wince-runtime-families test-wwp-ce-stream test-retail-map-diagnostic test-wince-cdda-wwp-group test-wince-cdda-bam4-group test-wince-cdda-armada-group test-wince-cdda-manatee
 
 .PHONY: test-vmu-lcd
 test-vmu-lcd: build/test-vmu-lcd

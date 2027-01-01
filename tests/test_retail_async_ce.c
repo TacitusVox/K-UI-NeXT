@@ -9,6 +9,9 @@
 #include "sci_stream_model.h"
 #include "kui/retail_image.h"
 #include "kui/retail_loader_layout.h"
+#ifndef KUI_SCI3
+#define KUI_SCI3 0 /* 1: SCI3 in place of sci_stream.c (tests/run_sci3_ce.sh) */
+#endif
 
 #define BEGIN 0x8c010000u
 #define END 0x8c200000u
@@ -60,7 +63,7 @@ void kui_retail_async_test_write32(uint32_t address, uint32_t value) {
 volatile uint32_t kui_retail_hook_sr;
 enum kui_loader_sd_result kui_sci_sd_acquire(void) {
     ++hw.acquires;
-#if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
+#if KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_SCI3 /* SCI3 answers its port's health from here */
     R.shared.port.acquired=true;R.shared.port.fault=false;
 #endif
     return KUI_LOADER_SD_OK;
@@ -223,6 +226,9 @@ static void setup(unsigned take_max, bool mmu) {
     card.nac = 1; card.nac_first = 30; card.busy = 4; card.blocks = 2048; card.high_capacity = true;
     card_content = content;
     memset(&m, 0, sizeof(m));
+#if KUI_CE_FAST_CHECK
+    m.sdir_answer = 1u; /* as the console's receiver does (docs/toy-wire-stream-test-74.md) */
+#endif
     m.smr = 0x80u; m.brr = 0; m.scr = 0x30u; m.ssr = 0x84u; m.sptr = 0; m.cs_high = true; m.healthy = true;
     m.sar = 0x11111111u; m.dar = 0x22222222u; m.tcr = 0x33u; m.chcr = 0; m.dmaor = 0x8201u;
     m.delay = RECEIVE_POLLS; m.late_take = true;
@@ -573,6 +579,127 @@ static void test_vram_stream_pieces(void) {
         CHECK(!R.engine.spill_bytes);
     }
 }
+/* An ordinary DMA read whose destination is PVR memory. Midway's Greatest
+ * Arcade Hits Volume 2 (US): 1,024 sectors at LBA 0x85041, straight to
+ * 0x0433A600 (console, 24 Dec 2026; docs/wince-vram-stream.md). */
+#define MIDWAY_LBA 0x85041u
+#define MIDWAY_SECTORS 0x400u
+#define MIDWAY_DESTINATION 0x0433a600u
+#define MIDWAY_CARD 3000u /* that track's file on the model card */
+#define MIDWAY_BLOCKS (((MIDWAY_SECTORS + 3u) * 2352u + 511u) / 512u)
+static uint8_t midway_content(uint32_t lba, unsigned i) {
+    return lba - MIDWAY_CARD < MIDWAY_BLOCKS ? source(3, (lba - MIDWAY_CARD) * 512u + i) : content(lba, i);
+}
+/* The fixture's last track, moved to the game's and long enough. */
+static void midway_disc(void) {
+    manifest.slots[3].track.start_lba = MIDWAY_LBA - 2u;
+    manifest.slots[3].track.end_lba = MIDWAY_LBA + MIDWAY_SECTORS + 1u;
+    CHECK(manifest.slots[3].track.extent_count == 1u);
+    manifest.slots[kui_retail_track_first_extent(&manifest.slots[3].track)].extent =
+        (struct kui_retail_extent){0, MIDWAY_CARD, MIDWAY_BLOCKS};
+    manifest.card_sectors = card.blocks = R.shared.card.device.sd.blocks = 8192;
+    manifest.partition_end = 8000;
+    manifest.storage_transport = KUI_STORAGE_SCI;
+    card_content = midway_content;
+    CHECK(kui_retail_manifest_validate(&manifest) == KUI_GAME_OK);
+}
+#if KUI_RETAIL_CE_VRAM_READ
+static void pvr_read(uint32_t lba, uint32_t sectors, uint32_t destination, uint32_t sector_bytes, bool irqs) {
+    setup(irqs ? 48 : 2000, irqs);
+    if(!irqs) hw.table[0] = hw.table[1] = 0; /* before CE's table is in use: calls alone deliver */
+    const bool midway = lba >= MIDWAY_LBA;
+    if(midway) midway_disc();
+    mode(sector_bytes);
+    memset(pvr, 0x3c, sizeof(pvr)); memset(pvr32, 0x3c, sizeof(pvr32));
+    uint8_t *view = destination & 0x01000000u ? pvr32 : pvr;
+    const uint8_t *other = view == pvr ? pvr32 : pvr;
+    const uint32_t total = sectors * sector_bytes, offset = destination & 0x007fffffu;
+    const unsigned drive = ev.drive;
+    int32_t token = request(KUI_GD_DMAREAD, lba, sectors, destination);
+    CHECK(R.engine.piece_physical && R.engine.piece_bytes == total);
+    CHECK(finish(token, irqs ? 12 : 0) == KUI_GD_COMPLETED && get(STATUS + 8) == total);
+    /* One drive interrupt at completion, as for a read into RAM; no
+     * transfer was submitted, so no DMA end. */
+    if(irqs) CHECK(ev.drive == drive + 1u);
+    CHECK(!ev.dma_end && !R.engine.spill_bytes);
+    CHECK(R.shared.service.position_lba == lba + sectors - 1u);
+    const uint32_t track = midway ? 3u : 2u, first = midway ? lba - (MIDWAY_LBA - 2u) : lba - 45000u;
+    const uint32_t header = sector_bytes == 2048u ? 16u : 0u;
+    for(uint32_t n = 0; n < sectors; ++n)
+        for(uint32_t i = 0; i < sector_bytes; ++i)
+            if(view[offset + n * sector_bytes + i] != source(track, (first + n) * 2352u + header + i))
+                CHECK(!"PVR read delivered a wrong byte");
+    /* Both views whole: the read's bytes and nothing else. */
+    for(uint32_t i = 0; i < sizeof(pvr); ++i)
+        if(other[i] != 0x3c || ((i < offset || i >= offset + total) && view[i] != 0x3c))
+            CHECK(!"PVR read wrote outside its destination");
+    CHECK(hw.pvr_writes && !hw.virtual_writes && !hw.writes);
+    CHECK(irqs ? hw.pvr_irq_writes > hw.pvr_writes / 2u : !hw.pvr_irq_writes);
+}
+static void test_vram_reads(void) {
+    pvr_read(MIDWAY_LBA, MIDWAY_SECTORS, MIDWAY_DESTINATION, 2048, true);
+    pvr_read(MIDWAY_LBA, MIDWAY_SECTORS, MIDWAY_DESTINATION, 2048, false);
+    pvr_read(45000, 257, 0x05000000u, 2048, true);
+    pvr_read(45010, 1, 0x047ff800u, 2048, true);   /* to the window's end */
+    pvr_read(45003, 9, 0x8433a620u, 2048, true); pvr_read(45003, 9, 0xa533a620u, 2048, true);
+    pvr_read(45290, 6, MIDWAY_DESTINATION, 2352, true);
+    /* Refused before anything is read: across a window's end, the holes, an
+     * unaligned address, CE's P3 or U0-like addresses. */
+    static const struct { uint32_t address, sectors; } refused[] = {
+        {0x047ff800u, 2}, {0x057ff820u, 1}, {0x04800000u, 1}, {0x05800000u, 1}, {0x06000000u, 1},
+        {0x10000000u, 1}, {0x0433a610u, 1}, {0xc433a600u, 1}, {0x2433a600u, 1}};
+    setup(48, true);
+    mode(2048);
+    for(unsigned k = 0; k < sizeof(refused) / sizeof(refused[0]); ++k) {
+        put(PARAM, 45150); put(PARAM + 4, refused[k].sectors); put(PARAM + 8, refused[k].address); put(PARAM + 12, 0);
+        CHECK(gd(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !R.shared.service.pending);
+        CHECK(!kui_sci_stream_busy() && !R.engine.active);
+    }
+    CHECK(!hw.pvr_writes && !hw.writes && !hw.virtual_writes);
+    /* Aborted or reset in the middle: not one more byte of video memory,
+     * and the next read is unaffected. */
+    for(unsigned how = 0; how < 3; ++how) {
+        setup(2000, true);
+        mode(2048);
+        int32_t token = request(KUI_GD_DMAREAD, 45000, 30, MIDWAY_DESTINATION);
+        (void)interrupts(5);
+        CHECK(hw.pvr_writes && R.shared.service.pending);
+        if(how == 0) CHECK(gd(KUI_GD_ABORT, (uint32_t)token, 0) == 0);
+        else if(how == 1) CHECK(gd(KUI_GD_INIT, 0, 0) == 0);
+        else CHECK(gd(KUI_GD_RESET, 0, 0) == 0);
+        hw.frozen = true;
+        (void)interrupts(50);
+        for(unsigned i = 0; i < 10; ++i) {(void)gd(KUI_GD_EXEC, 0, 0); (void)status(token);}
+        CHECK(!kui_sci_stream_busy() && hw.iprb == 0x5a0f && !R.engine.piece_set);
+        hw.frozen = false;
+        token = request(KUI_GD_DMAREAD, 45030, 6, OUTPUT & 0x1fffffffu);
+        CHECK(finish(token, 12) == KUI_GD_COMPLETED);
+        reference_read(45030, 6);
+        CHECK(!memcmp(ram + (OUTPUT - BEGIN), expected, 6u * 2048u));
+    }
+    /* A PIO read's 0x04... stays CE's virtual address, never video memory. */
+    setup(48, true);
+    mode(2048);
+    put(PARAM, 45150); put(PARAM + 4, 1); put(PARAM + 8, VBASE); put(PARAM + 12, 0);
+    int32_t token = gd(KUI_GD_REQUEST, KUI_GD_PIOREAD, PARAM);
+    CHECK(token > 0 && !R.engine.piece_physical && finish(token, 3) == KUI_GD_COMPLETED);
+    CHECK(hw.virtual_writes && !hw.pvr_writes);
+}
+#else
+/* Without KUI_RETAIL_CE_VRAM_READ the background reader refuses it and
+ * reads nothing. */
+static void test_vram_reads(void) {
+    setup(48, true);
+    midway_disc();
+    mode(2048);
+    static const uint32_t destinations[] = {MIDWAY_DESTINATION, 0x0533a600u, 0x8433a600u, 0xa433a600u};
+    for(unsigned k = 0; k < sizeof(destinations) / sizeof(destinations[0]); ++k) {
+        put(PARAM, MIDWAY_LBA + 150u); put(PARAM + 4, MIDWAY_SECTORS); put(PARAM + 8, destinations[k]); put(PARAM + 12, 0);
+        CHECK(gd(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !R.shared.service.pending);
+        CHECK(!kui_sci_stream_busy() && !R.engine.active && !hw.pvr_writes);
+    }
+}
+#endif
 #endif
 
 /* ---- PIO streams: CE's driver's own (virtual) buffer, through read_part ---- */
@@ -879,6 +1006,19 @@ static void test_deferred_repair_stays_dma(void) {
     m.overrun_after = 100u; /* A repairable data-byte loss. */
     arrived_irq();
     const struct kui_sci_stream_stats *ss = kui_sci_stream_stats();
+#if KUI_SCI3
+    /* SCI3 does not resume the damaged block, whose take the old engine
+     * always refused: its interrupt already refetches it at 6.25 MHz. */
+    CHECK(ss->overruns == 1u && !ss->repaired && !ss->deferred);
+    CHECK(R.engine.retries == 1u && !R.engine.early_polled && !ss->polled);
+    CHECK(R.engine.cursor.block == first && m.dma_starts == dma + 1u && m.rx_brr == 1u);
+    CHECK(!R.engine.piece_filled && R.shared.service.pending && kui_sci_stream_busy());
+    untouched(ram + OUTPUT - BEGIN, 3u * 2048u);
+    CHECK(finish(token, 5) == KUI_GD_COMPLETED && !ss->polled && !ss->crc_errors);
+    reference_read(45000, 3);
+    CHECK(!memcmp(ram + OUTPUT - BEGIN, expected, 3u * 2048u));
+    return;
+#endif
     CHECK(ss->repaired == 1u && ss->deferred == 1u && !ss->overruns);
     CHECK(!R.engine.early_polled && !R.engine.retries && !ss->polled);
     CHECK(R.engine.cursor.block == first && m.dma_starts == dma);
@@ -1018,7 +1158,7 @@ static void test_stress(void) {
     printf("stress CE: irq %u call %u waits %u hooks %u | dma %u polled %u repaired %u deferred %u\n",
         st->irq_blocks, st->call_blocks, st->waits, st->hooks, ss->blocks, ss->polled,
         ss->repaired, ss->deferred);
-    CHECK(st->irq_blocks > st->call_blocks && ss->repaired);
+    CHECK(st->irq_blocks > st->call_blocks && (ss->repaired || (KUI_SCI3 && ss->overruns)));
 }
 
 static void test_cooked_reads(void) {
@@ -1360,6 +1500,7 @@ int main(void) {
     test_dma_stream_pieces();
 #if KUI_RETAIL_CE_VRAM_DMA
     test_vram_stream_pieces();
+    test_vram_reads();
 #endif
     test_pio_stream();
     test_abort_writes_nothing_more();
