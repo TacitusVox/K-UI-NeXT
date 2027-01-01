@@ -150,8 +150,9 @@ STREAM_REPORT_INDIRECT = {
     source: ("excerpt:sci_sd_bus.c:select_card", "excerpt:sci_sd_bus.c:transfer",
              "excerpt:sci_sd_bus.c:loan_ticks", "excerpt:armada_ce_stream_report.c:port_held")
     for source in ("sd_reader.c", "sci_sd_storage.c", "armada_ce_stream_report.c")}
-# The movie player's clock (KUI_CE_SOFDEC_CLOCK): one take of the game's block.
-STREAM_SOFDEC_VISIT = "sofdec_visit"
+# Changes in the game's program (armada_ce_program_change.h): one take of the
+# game's block.
+STREAM_PROGRAM_VISIT = "program_visit"
 # The hold seen from Windows CE's timer (KUI_CE_REPORT_TICK): on a stack of
 # its own (armada_ce_report_tick.inc), below the seven registers saved there.
 # The way out of the game belongs to it.
@@ -260,8 +261,8 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
                     bus.update(STREAM_BUS_RUN_INDIRECT)
                 by_function.update({key: tuple("resident:" + n for n in values)
                                     for key, values in bus.items()})
-                if any(base(f) == STREAM_SOFDEC_VISIT for f in frames):
-                    by_function[(STREAM_SOFDEC_VISIT, "armada_ce_stream_transport.c")] = (
+                if any(base(f) == STREAM_PROGRAM_VISIT for f in frames):
+                    by_function[(STREAM_PROGRAM_VISIT, "armada_ce_stream_transport.c")] = (
                         "resident:kui_sci_stream_take",)
                 narrow_files.add("armada_ce_stream_transport.c")
                 if any(f.startswith("excerpt:") and base(f) == STREAM_REPORT_VISIT for f in frames):

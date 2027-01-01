@@ -488,11 +488,13 @@ ARMADA_STREAM_EXTRA_FLAGS += -DKUI_CE_REPORT_TICK=1
 else ifneq ($(KUI_CE_REPORT_TICK),0)
 $(error KUI_CE_REPORT_TICK must be 0 or 1)
 endif
-# CRI's Sofdec movie player follows the movie's sound instead of a timer of its
-# own (docs/wince-sofdec-clock.md, include/kui/armada_ce_sofdec_clock.h): the
-# stage finds the one call by its code in the disc's programs, whatever the
-# game, and the controller changes its operand in the received block. Controller
-# and stage only. A test switch, 0 by default, for the runs' builds.
+# Changes of an instruction or two in the game's own program
+# (include/kui/armada_ce_program_change.h): the stage finds each place by its
+# code in the disc's programs, whatever the game, and the controller makes the
+# change in the received block. Controller and stage only. Test switches, 0 by
+# default, for the runs' builds.
+# KUI_CE_SOFDEC_CLOCK: CRI's Sofdec movie player follows the movie's sound
+# instead of a timer of its own (docs/wince-sofdec-clock.md).
 KUI_CE_SOFDEC_CLOCK ?= 0
 ifeq ($(KUI_CE_SOFDEC_CLOCK),1)
 ifneq ($(KUI_CE_CDDA_RUNS),1)
@@ -502,6 +504,10 @@ ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_SOFDEC_CLOCK=1
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_SOFDEC_CLOCK=1
 else ifneq ($(KUI_CE_SOFDEC_CLOCK),0)
 $(error KUI_CE_SOFDEC_CLOCK must be 0 or 1)
+endif
+ifneq ($(filter 1,$(KUI_CE_SOFDEC_CLOCK)),)
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_PROGRAM_CHANGE=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_PROGRAM_CHANGE=1
 endif
 ifneq ($(findstring -DKUI_ARMADA_CE_MOVIE_TIMING_LOW=1,$(WINCE_CDDA_PROFILE_FLAGS))$(findstring -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1,$(WINCE_CDDA_PROFILE_FLAGS)),)
 # The timing counters (and equally the reader changes) move the low reader's

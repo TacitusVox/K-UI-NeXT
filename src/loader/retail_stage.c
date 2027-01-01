@@ -1207,8 +1207,8 @@ void kui_retail_stage_boot2_scratch(void) {
 #if KUI_ARMADA_CE_STREAM_REPORT
 #include "armada_ce_report_stage.inc"
 #endif
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-#include "armada_ce_sofdec_stage.inc"
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+#include "armada_ce_program_stage.inc"
 #endif
 static uint32_t ce_literal(uint32_t at) {
     uint16_t code=*(const uint16_t *)(uintptr_t)at;
@@ -1842,8 +1842,8 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
     probe_stage_prepare(ip);
 #endif
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-    sofdec_stage_prepare();
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+    program_stage_prepare();
 #endif
 #if KUI_ARMADA_CE_STREAM_REPORT
     report_stage_prepare();

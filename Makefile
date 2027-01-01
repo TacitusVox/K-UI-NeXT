@@ -286,11 +286,11 @@ test-wince-report-save:
 	HOST_CC="$(CC)" python3 tests/test_ce_report.py
 test: test-wince-report-save
 
-# The Sofdec movie player's clock (docs/wince-sofdec-clock.md).
-.PHONY: test-wince-sofdec-clock
-test-wince-sofdec-clock:
-	HOST_CC="$(CC)" python3 tests/test_ce_sofdec_clock.py
-test: test-wince-sofdec-clock
+# Changes in a Windows CE game's own program (include/kui/armada_ce_program_change.h).
+.PHONY: test-wince-program-change
+test-wince-program-change:
+	HOST_CC="$(CC)" python3 tests/test_ce_program_change.py
+test: test-wince-program-change
 
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission

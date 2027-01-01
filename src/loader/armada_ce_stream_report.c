@@ -223,10 +223,10 @@ static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
         row("R",stats,words<11u?words:11u);
         if(words>11u) row("RR",stats+11u,words-11u);
     }
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-    uint32_t sofdec[5];
-    kui_armada_ce_stream_transport_sofdec(sofdec);
-    row("M",sofdec,5u);
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+    uint32_t program[5];
+    kui_armada_ce_stream_transport_program(program);
+    row("M",program,5u);
 #endif
 #if KUI_CE_REPORT_TICK
     tick_rows_first();
