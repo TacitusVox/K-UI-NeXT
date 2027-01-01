@@ -1,8 +1,8 @@
 # A Windows CE game that polls the screen (`KUI_CE_SCREEN_WAIT`)
 
-A test switch, 0 by default, for the CD music readers built with the music by runs. Not yet run on a console. It takes
-the place of `KUI_CE_SOFDEC_CLOCK`, which failed in Resident Evil 2. Measurements:
-`docs/evidence/wince-movie-freezes/emulator/`.
+A test switch, 0 by default, for the CD music readers built with the music by runs. **Console result: PASS in
+Resident Evil 2** (US disc 1, 1 January 2027, reader `6cbe941db366`, one launch). It takes the place of `KUI_CE_SOFDEC_CLOCK`, which failed in
+the same game. Measurements: `docs/evidence/wince-movie-freezes/emulator/`.
 
 ## The fault
 
@@ -52,6 +52,7 @@ code, whatever the title. Found and made as described in `docs/wince-sofdec-cloc
 
 ## Not covered
 
-- A console. The emulator does not reproduce the exact scene at which the console's picture stopped.
+- More than one console launch. The emulator does not reproduce the exact scene at which the console's picture stopped.
 - Resident Evil 2 (Europe) beyond the change itself: not run in the emulator.
+- CD music Off. That uses `ce-boot.kui`, which does not have this change, and the game halted there in November.
 - The program's second loop that never sleeps (US 11BB38). It runs only from the save screen on, not in movies.

@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Frozen movies in Resident Evil 2 and KISS Psycho Circus (1 January 2027)
 
+**Solved for Resident Evil 2: the next build, `6cbe941db366`, passes on the console ([record](screen-wait-build/README.md)).** This page
+is the first try.
+
 **Status: FAILED on the console in Resident Evil 2 (US, disc 1, 1 January 2027).** The intro froze and stuttered hard from the Capcom
 logo on, far worse than before. The report was saved this time, so the hold works. Not run in KISS. Mike went back to the older files.
 The cause and the correction that holds in the emulator: [emulator/](emulator/README.md), [its own movies](emulator/real-films/README.md),

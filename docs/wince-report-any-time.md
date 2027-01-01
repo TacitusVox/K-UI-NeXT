@@ -2,7 +2,8 @@
 
 A test switch, 0 by default, on top of `KUI_CE_REPORT_SAVE`. Console result: PASS in Resident Evil 2 (1 January 2027,
 reader `5b054bec2fa4`): the report was saved from a stuttering film
-(`docs/evidence/wince-movie-freezes/console-2027-01-01/`). Not yet tried in a game that stopped altogether.
+(`docs/evidence/wince-movie-freezes/console-2027-01-01/`). Saved again by reader `6cbe941db366` the same
+day. Not yet tried in a game that stopped altogether.
 
 ## Why Resident Evil 2 saved nothing
 
