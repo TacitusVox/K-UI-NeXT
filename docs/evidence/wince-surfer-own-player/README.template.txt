@@ -31,6 +31,9 @@ SETTINGS
 
 THE RUN
  1. The launch screen should name reader @NEW@.
+    If it says NO REPORT FILE FOR THIS LAUNCH, power off and tell
+    me: the movie counts would not be saved. Not expected, your
+    file has room.
  2. Touch nothing. Let the Mattel logo, the Krome logo and the
     whole surfing intro play, about 1 minute 45 seconds.
  3. At the title press A, B, X, Y and Start together. Wait until

@@ -31,6 +31,7 @@ if __name__ == "__main__":
         print("slot %(slot)03d reader %(build)s: state %(state)d, samples %(samples)d, own clock and budget %(matched)d, RUN %(run)d, EXIT %(exit)d" % r)
         print("  blocks %d, half speed %.1f%%, lost %.1f per 1,000; sectors %d, last %d; error %d, pending %d" % (
             r["blocks"], 100 * r["slow"] / r["blocks"], 1000 * r["lost"] / r["blocks"], r["sectors"], r["last_sector"], r["error"], r["pending"]))
+        if r["state"] != 1 or not r["samples"] or r["matched"] != r["samples"]: print("  DOES NOT COUNT: the counter was not in place, or the player was not the game's own")
         for film, m in r["movies"].items():
             print("  %-10s" % film, "  ".join("%s %s" % (k, m[k]) for k in ("SHORT", "N", "LATE", "MINPCM", "MINDS", "LOW10", "empty", "reads", "ms")),
                   "  late %.0f%%" % (100 * m["LATE"] / m["N"]) if m["N"] else "")

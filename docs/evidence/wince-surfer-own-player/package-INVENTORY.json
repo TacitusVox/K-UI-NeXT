@@ -1,0 +1,37 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Surfer-Own-Player-01JAN2027-1338-CST-abb301276619.zip",
+  "prepared": "2027-01-01 13:38 CST (America/Chicago)",
+  "round": "Championship Surfer (US) with its own movie player, against reader 0148eafcadc1 (docs/wince-surfer-own-player.md)",
+  "gui": {
+    "replaced": false,
+    "checked_with": [
+      "fd3df5a0f801",
+      "a41ab75b56b9",
+      "3a1d5ff7043f"
+    ]
+  },
+  "needs": {
+    "KUI/apps/games/ce-boot.kui": "27923cdf4ae7"
+  },
+  "files": [
+    {
+      "path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "build": "abb301276619",
+      "bytes": 174052,
+      "payload_crc32": "6A805703",
+      "sha256": "02b30f9f09ce4168bfb3711de995717a5059eb1b586d5041c9ff5c901943f642"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "build": "0148eafcadc1",
+      "bytes": 174316,
+      "payload_crc32": "EC9D674F",
+      "sha256": "1274de9debca2b4531d3b4ac03be5d35560324aeb55fe4465fbdf54a22ef2872"
+    }
+  ],
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
