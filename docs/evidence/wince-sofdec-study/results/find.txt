@@ -1,0 +1,27 @@
+surfer.chd: SURF.EXE, 786944 bytes
+    clock choice       1  0x83966
+    sound per service  1  0x9316c
+    shortfall          1  0x84d6e
+    picture copy       1  0x871d8
+    read done          1  0x8ae16
+    late picture       1  0x8de18
+    picture decoded    1  0x8df44
+surfer.chd: 84 files looked at, 9553087 bytes
+armada.chd: WINCE/ARMADA.EXE, 958976 bytes
+    clock choice       1  0xbf026
+    sound per service  1  0xcf61c
+    shortfall          1  0xbfe1e
+    picture copy       1  0xc11c0
+    read done          1  0xc5d52
+    late picture       1  0xc8cba
+    picture decoded    1  0xc8de4
+armada.chd: 85 files looked at, 8941316 bytes
+tomb.chd: WINCE.EXE, 989747 bytes
+    clock choice       1  0xaac7a
+    sound per service  1  0xba258
+    shortfall          1  0xac082
+    picture copy       1  0xae4ec
+    read done          1  0xb212a
+    late picture       1  0xb4f04
+    picture decoded    1  0xb5030
+tomb.chd: 85 files looked at, 12305650 bytes

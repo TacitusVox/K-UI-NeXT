@@ -1,5 +1,7 @@
 # Picking up the Windows CE reader work
 
+**The next step named at the end is done: [the study](wince-sofdec-sound-study.md) and [its spec](wince-sofdec-window-spec.md), 31 December 2026.**
+
 Read 31 December 2026 from [`codex/wince-reader-handoff`](https://github.com/TacitusVox/K-UI-NeXT/tree/codex/wince-reader-handoff) at `094f567e`. That branch starts at `5b96ac29`, the previous end of this one, and changes readers only, not K-UI.
 Its own [handoff](https://github.com/TacitusVox/K-UI-NeXT/blob/codex/wince-reader-handoff/docs/wince-handoff/README.md) is the source; this page holds what matters for the next step.
 
