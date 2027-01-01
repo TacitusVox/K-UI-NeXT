@@ -1,7 +1,6 @@
 # Launch settings for more than 128 games
 
-1 January 2027. Host checked. Not built into a console K-UI yet, and no
-console run.
+1 January 2027. Host checked. A test K-UI is built; no console run yet.
 
 ## What was wrong
 
@@ -64,3 +63,35 @@ change.
   found again. This was a one-time check, not a test in the repo.
 - `tests/test_update_shared_paths.py` and `tests/test_games_covers_images.py`
   pass.
+
+## The test K-UI
+
+`7f392b79d4da` is K-UI `3a1d5ff7043f` with the change of `bc0688c5`
+cherry-picked and nothing else. That commit is on no branch; project files
+have it as `launch-settings-limit/source-7f392b79d4da.bundle`, beside
+`KUI-Settings-Limit-01JAN2027-1441-CST-7f392b79d4da.zip` (SHA-256
+`d64c51a5...d2ce7b0`).
+
+- Size: 4,144,540 bytes, against 4,144,584 for the delivered `3a1d5ff7043f`.
+  Built in the same folder the two differ by 40 bytes.
+- Two builds, one of them from an empty build folder, give the same file.
+- Of all functions in K-UI only those of the settings store changed size.
+- `3a1d5ff7043f` rebuilt here is not byte-identical to the delivered file.
+  KallistiOS puts its build date and folder in its banner; the shorter folder
+  name moves what follows by 4 bytes, and all but two of the 782 differing
+  words outside the banner are addresses moved by 4. Those two were not
+  traced.
+- `tools/check_gui_lines.py` with the full history: every line is contained
+  except Main's late-reread fix (7 commits). They change reader sources, a
+  delivered reader and its record, and no file K-UI is built from.
+- `docs/gui-lines.json` still names `3a1d5ff7043f` as installed: the K-UI
+  for pack step B is planned to carry this change, and this ZIP is the
+  fallback.
+
+The console check, whichever K-UI carries it: open a game whose choices were
+not kept, change an option and see "Saved for this image."; power off and on,
+and the choice is still there. The files `launch-settings*.bin` of
+`KUI/apps/games` come back, with `launch-settings-2-a.bin` among them. No
+control: host checks cover the games already in the list.
+
+`docs/evidence/launch-settings-limit/` has the packager and README text.
