@@ -3,7 +3,7 @@
 """Group every regular disc with one to three CD audio tracks for testing.
 
 Reads the corpus of 20 November 2026 and the K-UI answers of 19 December 2026,
-and the host reading of 60 programs (program-answers.tsv). Writes few-tracks.tsv.
+and the host reading of the programs on hand (program-answers.tsv). Writes few-tracks.tsv.
 Metadata only; no game bytes."""
 import collections, csv, json
 from pathlib import Path
@@ -20,6 +20,13 @@ for line in (ev / 'cdda-default-on/sweep.tsv').read_text().splitlines()[1:]:
 titles = collections.defaultdict(set)
 for g in few:
     titles[g['hd_audio_sectors']].add(g['title'])
+# The three US discs the corpus lacks (us-cd-audio-survey-2026-11-10.json).
+for ident, title, product, version, tracks, sectors in (
+        ('US-T9706N-NBA-SHOWTIME', 'NBA SHOWTIME:NBA ON NBC', 'T-9706N', 'V1.003', 1, 319705),
+        ('US-T36807N-OMIKRON', 'OMIKRON THE NOMAD SOUL', 'T36807N', 'V1.001', 1, 21239),
+        ('US-T40212N-SOLDIER-OF-FORTUNE', 'SOLDIER OF FORTUNE', 'T40212N', 'V1.001', 2, 15326)):
+    few.append({'id': ident, 'title': title, 'region': 'U', 'product': product, 'version': version,
+                'hd_audio_tracks': tracks, 'hd_audio_sectors': sectors})
 rows = []
 for g in few:
     n = g['hd_audio_sectors']
@@ -32,6 +39,8 @@ for g in few:
         group = 'skip: program never asks'
     elif g['product'].startswith('T36805D'):
         group = 'skip: console sent no request'
+    elif asks in ('loader only', 'asks in second program'):
+        group = 'K-UI starts it; the game is a second program'
     elif asks == 'asks':
         group = 'test now' if answer == 'READY' else 'K-UI refuses'
     elif filler:

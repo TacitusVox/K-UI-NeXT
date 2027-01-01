@@ -15,8 +15,8 @@ K-UI refuses	JLEAGUE PRO SOCCER CLUB MAKER	J	HDR-0028	V1.006	1	38.0	UNSUPPORTED	
 K-UI refuses	KONOHANA TRUEREPORT	J	T9905M	V1.000	1	227.2	UNSUPPORTED	asks
 K-UI refuses	MEMORIES OFF 2ND -MAKING DISC-	J	T19708M	V1.002	2	454.7	UNSUPPORTED	not on hand
 K-UI refuses	MOTTO PROYAKYU TEAM WO TUKUROU	J	HDR-0092	V1.011	1	247.3	POOL_SMALL	asks
-K-UI refuses	NBA HOOPZ	E	T9713D	V1.000	1	4281.9	UNSUPPORTED	not on hand
-K-UI refuses	NBA HOOPZ	U	T9709N	V2.000	1	4281.9	UNSUPPORTED	not on hand
+K-UI refuses	NBA HOOPZ	E	T9713D	V1.000	1	4281.9	UNSUPPORTED	asks
+K-UI refuses	NBA HOOPZ	U	T9709N	V2.000	1	4281.9	UNSUPPORTED	asks
 K-UI refuses	OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY 2000	U	IGN2	V1.010	1	140.0	UNSUPPORTED	not on hand
 K-UI refuses	PERPETUAL BLUE	J	T27801M	V1.003	1	8.8	UNSUPPORTED	asks
 K-UI refuses	POWER JET RACING 2001	J	T6806M	V1.002	1	23.7	UNSUPPORTED	asks
@@ -27,27 +27,28 @@ K-UI refuses	PROYAKYUU TEAM DE ASOBOU TAIKENBAN	J	6107385	V1.002	1	245.3	POOL_SM
 K-UI refuses	PUROYAKYUU TEAM WO TSUKUROU	J	HDR-0022	V1.014	1	245.5	UNSUPPORTED	asks
 K-UI refuses	PUROYAKYUU TIMU WO TUKUROU AND ASOBOU	J	HDR-0173	V1.003	1	245.3	POOL_SMALL	not settled
 K-UI refuses	RE-VOLT DEMO	E	6100003 50	V1.000	1	311.2	UNSUPPORTED	not on hand
-K-UI refuses	READY 2 RUMBLE BOXING	E	T9704D  50	V1.000	3	307.4	POOL_OVERLAP	not on hand
+K-UI refuses	READY 2 RUMBLE BOXING	E	T9704D  50	V1.000	3	307.4	POOL_OVERLAP	asks
 K-UI refuses	READY 2 RUMBLE BOXING	E	T9704D  05	V1.000	3	307.4	POOL_OVERLAP	not on hand
 K-UI refuses	READY 2 RUMBLE BOXING	J	HDR-0051	V1.001	3	307.4	POOL_OVERLAP	asks
-K-UI refuses	READY 2 RUMBLE BOXING	U	T9704N	V1.000	3	307.4	POOL_OVERLAP	not on hand
-K-UI refuses	READY 2 RUMBLE BOXING	U	T9704N	V1.000	3	307.4	POOL_OVERLAP	not on hand
-K-UI refuses	READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY, INC.	JUE	T9704N	V1.000	1	31.9	POOL_OVERLAP	not on hand
+K-UI refuses	READY 2 RUMBLE BOXING	U	T9704N	V1.000	3	307.4	POOL_OVERLAP	asks
+K-UI refuses	READY 2 RUMBLE BOXING	U	T9704N	V1.000	3	307.4	POOL_OVERLAP	asks
+K-UI refuses	READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY, INC.	JUE	T9704N	V1.000	1	31.9	POOL_OVERLAP	asks
 K-UI refuses	SAKATUKUTOKUDAIGO	J	HDR-0126	V1.003	1	70.0	POOL_STAGE	asks
 K-UI refuses	SAKATUKUTOKUDAIGO2	J	HDR-0183	V1.006	1	70.0	POOL_STAGE	asks
 K-UI refuses	SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET	U	MK-51128	V2.100	1	118.3	UNSUPPORTED	not on hand
-K-UI refuses	SEGA WORLD WIDE SOCCER 2000	E	51031-50	V1.200	2	572.6	UNSUPPORTED	not on hand
-K-UI refuses	SEGA WORLD WIDE SOCCER 2000	E	51031-50	V1.300	2	572.6	UNSUPPORTED	not on hand
+K-UI refuses	SEGA WORLD WIDE SOCCER 2000	E	51031-50	V1.200	2	572.6	UNSUPPORTED	asks
+K-UI refuses	SEGA WORLD WIDE SOCCER 2000	E	51031-50	V1.300	2	572.6	UNSUPPORTED	asks
 K-UI refuses	SHENMUE	E	MK-5105950	V1.000	3	144.0	UNSUPPORTED	not on hand
 K-UI refuses	SHENMUE	J	HDR-0016	V1.007	2	17.2	UNSUPPORTED	not settled
 K-UI refuses	SHENMUE	J	HDR-0016	V1.010	3	144.0	UNSUPPORTED	not settled
 K-UI refuses	SHENMUE	J	HDR-0016	V1.014	3	144.0	UNSUPPORTED	not settled
-K-UI refuses	SHENMUE	U	MK-51059	V1.004	3	144.0	UNSUPPORTED	not on hand
+K-UI refuses	SHENMUE	U	MK-51059	V1.003	2	17.2	UNSUPPORTED	not settled
+K-UI refuses	SHENMUE	U	MK-51059	V1.004	3	144.0	UNSUPPORTED	not settled
 K-UI refuses	SHENMUE2	J	HDR-0164	V1.003	2	17.2	UNSUPPORTED	not settled
 K-UI refuses	SUPER EURO SOCCER 2000	J	T15006M	V1.002	3	961.9	POOL_OVERLAP	asks
-K-UI refuses	SWWS 2000 EE	E	MK51083 50	V1.030	1	291.2	UNSUPPORTED	not on hand
-K-UI refuses	SYDNEY 2000	U	T36808N	V1.000	2	441.3	UNSUPPORTED	not on hand
-K-UI refuses	SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES	E	T36808D 05	V1.000	2	441.3	UNSUPPORTED	not on hand
+K-UI refuses	SWWS 2000 EE	E	MK51083 50	V1.030	1	291.2	UNSUPPORTED	asks
+K-UI refuses	SYDNEY 2000	U	T36808N	V1.000	2	441.3	UNSUPPORTED	asks
+K-UI refuses	SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES	E	T36808D 05	V1.000	2	441.3	UNSUPPORTED	asks
 K-UI refuses	SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES	E	T36808D 09	V1.000	2	441.3	UNSUPPORTED	not on hand
 K-UI refuses	SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES	E	T36808D 18	V1.000	2	441.3	UNSUPPORTED	not on hand
 K-UI refuses	SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES	E	T36808D 13	V1.000	2	441.3	UNSUPPORTED	not on hand
@@ -59,31 +60,21 @@ K-UI refuses	US SHENMUE	J	HDR-0156	V1.001	2	17.2	UNSUPPORTED	not settled
 K-UI refuses	US SHENMUE	J	HDR-0156	V1.001	3	144.0	UNSUPPORTED	not settled
 K-UI refuses	WELCOME TO PIACARROT2.5	J	T20109M	V1.002	2	557.3	UNSUPPORTED	asks
 K-UI refuses	YS GAME WORKS VOL.1	J	6108099	V1.002	2	17.2	UNSUPPORTED	not settled
-K-UI starts it; program not read	ARABIAN NIGHTS - PRINCE OF PERSIA	U	T41405N	V1.001	1	1928.4	READY	not on hand
 K-UI starts it; program not read	F1 WORLD GRAND PRIX II FOR DREAMCAST	J	6107922	V2.000	3	421.4	READY	not on hand
 K-UI starts it; program not read	FUR FIGHTERS AND DOA 2 DEMO DISK	E	D-0009-50	V1.100	1	218.1	READY	not on hand
-K-UI starts it; program not read	NBA SHOWTIME:NBA ON NBC	E	T-9706D-50	V1.001	1	4262.7	READY	not on hand
-K-UI starts it; program not read	NFL BLITZ 2000	E	T-9703D-50	V1.006	1	664.3	READY	not on hand
-K-UI starts it; program not read	NFL BLITZ 2000	U	T-9703N	V1.002	1	664.3	READY	not on hand
-K-UI starts it; program not read	NFL BLITZ 2000	U	T-9703N	V2.000	1	664.3	READY	not on hand
-K-UI starts it; program not read	NFL BLITZ 2001	U	T9712N	V1.001	1	2033.8	READY	not on hand
 K-UI starts it; program not read	PUROYAKYUU      TEAM DE         ASOBOU          TOKUBETSUBAN	J	6107350	V1.000	1	245.5	READY	not on hand
-K-UI starts it; program not read	SOLDIER OF FORTUNE	E	T17726D 50	V1.000	2	277.1	READY	not on hand
-K-UI starts it; program not read	STRIKER PRO 2000	U	T15111N	V1.002	3	961.9	READY	not on hand
 K-UI starts it; program not read	ZUSAR VASAR	J	6107846	V1.000	2	373.5	READY	not on hand
+K-UI starts it; the game is a second program	SOLDIER OF FORTUNE	E	T17726D 50	V1.000	2	277.1	READY	asks in second program
+K-UI starts it; the game is a second program	SOLDIER OF FORTUNE	U	T40212N	V1.001	2	204.3	READY	asks in second program
+K-UI starts it; the game is a second program	STRIKER PRO 2000	U	T15111N	V1.002	3	961.9	READY	loader only
 no K-UI answer; program not read	CHICKEN RUN	E	T36814D 87	V1.000	1	71.9	not run	not on hand
 no K-UI answer; program not read	CHICKEN RUN	E	T36814D 05	V1.000	1	71.9	not run	not on hand
-no K-UI answer; program not read	FIGHTING FORCE 2	E	36802D 80	V1.000	2	97.4	not run	not on hand
-no K-UI answer; program not read	FIGHTING FORCE 2	U	36801N	V1.000	2	25.1	not run	not on hand
-no K-UI answer; program not read	FIGHTING FORCE 2	U	36801N	V1.000	2	25.1	not run	not on hand
 no K-UI answer; program not read	FIGHTING FORCE 2	UE	36802D 18	V1.000	2	97.4	not run	not on hand
 no K-UI answer; program not read	NHL 2K	E	MK-5102550	V1.000	1	94.7	not run	not on hand
-no K-UI answer; program not read	NHL 2K	U	MK-51025	V1.000	1	94.7	not run	not on hand
 no K-UI answer; program not read	RECODE OF LODOSS WAR	J	6107816	V1.000	1	84.2	not run	not on hand
 no K-UI answer; program not read	RECODE OF LODOSS WAR	J	T27903M	V2.002	1	86.2	not run	not on hand
 no K-UI answer; program not read	SAKATSUKU FILE DOWNLOAD	J	6107383	V1.000	1	40.0	not run	not on hand
 no K-UI answer; program not read	SHENMUE	E	MK-5105950	V1.001	2	17.2	not run	not on hand
-no K-UI answer; program not read	SHENMUE	U	MK-51059	V1.003	2	17.2	not run	not on hand
 no K-UI answer; program not read	SHENMUE2 EU	E	MK-5118450	V1.001	2	17.2	not run	not on hand
 no K-UI answer; program not read	SURF ROCKET RACERS	E	T17721D 50	V1.000	1	23.7	not run	not on hand
 no K-UI answer; program not read	SURF ROCKET RACERS	U	T40216N	V1.000	1	23.7	not run	not on hand
@@ -104,21 +95,24 @@ skip: 13 seconds or less	SLAVE ZERO	U	T15106N	V1.002	1	8.0	not run	not on hand
 skip: 13 seconds or less	THE GRINCH	E	T9503D	V1.003	1	5.0	not run	not on hand
 skip: 13 seconds or less	THE GRINCH	U	T9512N	V1.001	1	5.0	not run	not on hand
 skip: 13 seconds or less	THE TYPING OF THE DEAD	J	HDR-0067	V1.001	1	10.5	UNSUPPORTED	not settled
-skip: console sent no request	THE NOMAD SOUL	E	T36805D 61	V1.003	1	283.2	READY	not on hand
-skip: length of a track that is never asked for	FATAL FURY MARK OF THE WOLVES	U	T44306N	V0.800	1	103.2	UNSUPPORTED	not on hand
-skip: length of a track that is never asked for	THE LAST BLADE 2	U	T44305N	V1.002	1	103.2	UNSUPPORTED	not on hand
 skip: program never asks	BOKU DORAEMON	J	T41802M	V1.003	1	8.8	READY	never asks
 skip: program never asks	CARDOFDESTINY	J	T44406M	V1.004	1	8.8	UNSUPPORTED	never asks
 skip: program never asks	CLOSE TO	J	T19704M	V1.003	2	380.3	READY	never asks
 skip: program never asks	ECCO THE DOLPHIN DEFENDER OF THE FUTURE	J	HDR-0103	V1.005	1	51.7	UNSUPPORTED	never asks
 skip: program never asks	EXODUSGUILTYNEOS	J	T44404M	V1.008	1	8.8	UNSUPPORTED	never asks
+skip: program never asks	FATAL FURY MARK OF THE WOLVES	U	T44306N	V0.800	1	103.2	UNSUPPORTED	never asks
+skip: program never asks	FIGHTING FORCE 2	E	36802D 80	V1.000	2	97.4	READY	never asks
+skip: program never asks	FIGHTING FORCE 2	U	36801N	V1.000	2	25.1	READY	never asks
+skip: program never asks	FIGHTING FORCE 2	U	36801N	V1.000	2	25.1	READY	never asks
 skip: program never asks	GAROU MARK OF THE WOLVES	J	T3108M	V1.001	1	103.2	UNSUPPORTED	never asks
 skip: program never asks	GUNDAM BATTLE ONLINE	J	T13304M	V1.006	1	9.2	READY	never asks
 skip: program never asks	KANON	J	T20105M	V1.005	2	525.0	READY	never asks
 skip: program never asks	KONOHANA2	J	T9906M	V1.002	1	211.0	UNSUPPORTED	never asks
 skip: program never asks	MY TRACKMAN	J	T37001M	V1.003	1	8.8	UNSUPPORTED	never asks
 skip: program never asks	NFL 2K	J	HDR-0058	V1.002	1	10.5	POOL_OVERLAP	never asks
+skip: program never asks	NHL 2K	U	MK-51025	V1.000	1	94.7	UNSUPPORTED	never asks
 skip: program never asks	NHL2K2	J	MK-51182	V1.009	1	5.6	UNSUPPORTED	never asks
+skip: program never asks	OMIKRON THE NOMAD SOUL	U	T36807N	V1.001	1	283.2	READY	never asks
 skip: program never asks	PACHITTECHONMAGE	J	T45801M	V1.010	1	8.8	UNSUPPORTED	never asks
 skip: program never asks	RAYBLADE	J	T42201M	V1.003	1	10.5	READY	never asks
 skip: program never asks	ROOMMATE ASAMI - OKUSAMA HA JYOSIKOUSEI -	J	T19508M	V1.001	1	12.6	UNSUPPORTED	never asks
@@ -131,6 +125,8 @@ skip: program never asks	TANTEISHINSHIDASH	J	T44401M	V2.000	1	8.8	READY	never as
 skip: program never asks	THE KING OF FIGHTERS 2000	J	T47303M	V1.003	1	8.8	UNSUPPORTED	never asks
 skip: program never asks	THE KING OF FIGHTERS 2001	J	T47304M	V1.006	1	8.8	UNSUPPORTED	never asks
 skip: program never asks	THE KING OF FIGHTERS 2002	J	T47305M	V1.008	1	8.8	UNSUPPORTED	never asks
+skip: program never asks	THE LAST BLADE 2	U	T44305N	V1.002	1	103.2	UNSUPPORTED	never asks
+skip: program never asks	THE NOMAD SOUL	E	T36805D 61	V1.003	1	283.2	READY	never asks
 skip: program never asks	WINNING POST 4 PROGRAM2000 FOR DREAMCAST	J	T7606M	V1.001	1	78.3	READY	never asks
 skip: program never asks	YUME NO TSUBASA	J	T19706M	V1.002	1	153.9	READY	never asks
 skip: same filler track on many discs	102 DALMATIANS	U	T36803N	V1.001	1	6.0	not run	not on hand
@@ -235,9 +231,16 @@ skip: same filler track on many discs	WWF: ATTITUDE	E	T-8103N-50	V1.010	1	6.0	no
 skip: same filler track on many discs	WWF: ATTITUDE	U	T-8103N	V1.010	1	6.0	not run	not on hand
 skip: same track as the Japanese disc, never asked for	ECCO THE DOLPHIN DEFENDER OF THE FUTURE	E	MK-5103350	V1.003	1	51.7	not run	not on hand
 skip: same track as the Japanese disc, never asked for	ECCO THE DOLPHIN DEFENDER OF THE FUTURE	U	MK-51033	V1.000	1	51.7	not run	not on hand
+test now	ARABIAN NIGHTS - PRINCE OF PERSIA	U	T41405N	V1.001	1	1928.4	READY	asks
 test now	MAGIC THE GATHERING	J	HDR-0116	V1.011	2	372.8	READY	asks
 test now	MEMORIES OFF COMPLETE	J	T19702M	V1.000	2	377.4	READY	asks
 test now	NASUBI NO HEYA	J	T14305M	V1.000	2	205.2	READY	asks
+test now	NBA SHOWTIME:NBA ON NBC	E	T-9706D-50	V1.001	1	4262.7	READY	asks
+test now	NBA SHOWTIME:NBA ON NBC	U	T-9706N	V1.003	1	4262.7	READY	asks
+test now	NFL BLITZ 2000	E	T-9703D-50	V1.006	1	664.3	READY	asks
+test now	NFL BLITZ 2000	U	T-9703N	V1.002	1	664.3	READY	asks
+test now	NFL BLITZ 2000	U	T-9703N	V2.000	1	664.3	READY	asks
+test now	NFL BLITZ 2001	U	T9712N	V1.001	1	2033.8	READY	asks
 test now	PRISMATICALLIZATION	J	T22002M	V1.001	1	95.3	READY	asks
 test now	PUROYAKYUU TEAM WO TSUKUROU	J	HDR-0022	V1.007	1	245.5	READY	asks
 test now	RECODE OF LODOSS WAR	J	T27903M	V1.001	1	84.2	READY	asks
