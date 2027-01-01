@@ -90,7 +90,8 @@ static bool native_standalone_selected(void) {
  * file opened is named. No other case reaches these lines. */
 static bool cdda_reader_case(void) {return !strncmp(test.fault,"cdda-reader",11);}
 static bool cdda_reader_written(const char *path) {
-    return !strcmp(path,"0:/KUI") || !strcmp(path,"0:/KUI/GMCACHE") || !strncmp(path,"0:/KUI/GMCACHE/",15);
+    return !strcmp(path,"0:/KUI") || !strcmp(path,"0:/KUI/GMCACHE") || !strncmp(path,"0:/KUI/GMCACHE/",15) ||
+        !strcmp(path,"0:/KUI/apps/games/pack-hook-session.bin"); /* tests/test_games_pack_route.py */
 }
 #define CDDA_READER_SECTORS 262144u
 static unsigned cdda_reader_reads[CDDA_READER_SECTORS];

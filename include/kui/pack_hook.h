@@ -15,6 +15,7 @@
  * only. */
 #define KUI_PACK_HOOK_PROGRAMS 4u        /* Rows in the stub's block. */
 #define KUI_PACK_HOOK_STUB_MAX 1536u     /* From 100h of the sector, the block included. */
+#define KUI_PACK_HOOK_TEXT 64u           /* The launch report's reader field. */
 #define KUI_PACK_HOOK_FILE_BLOCKS 6u     /* A raw sector and its neighbours' ends. */
 
 /* A program that the disc's transfer file can start. */

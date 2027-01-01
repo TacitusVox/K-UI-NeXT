@@ -19,6 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
+import make_pack_hook_stub as stub_tool
+from pack_hook_model import parameters
 from test_games_native_cdda_route import (
     CDDA, CDDA_PATH, DUAL_PATH, INSTALLED, LEGACY_Y, NEW_X, STANDALONE_PATH, STANDALONE_USED, Launch, build, exec_reads,
     identity, make_disc, refused, run, sparse_copy, synthetic_cdda_module)
@@ -32,12 +34,14 @@ NOT_REVIEWED = "Pack disc: this launcher is not the reviewed one; it starts as a
 USED = "New reader: this disc starts 2 more programs; using standalone New without virtual VMU"
 NO_MODULE = ("This disc starts more programs after its launcher."
              " Install the standalone New reader, or set Background loading Off")
+HOOK_FILE, HOOK_OFF = (f"0:/KUI/apps/games/pack-hook-{name}" for name in ("session.bin", "off.txt"))
 TESTED = ("T1211N", "V1.000", "U")                  # a game Virtual VMU is tested with
 
 
 def make_pack_disc(folder, change=None, pressing=None, row=True):
     """make_disc's fixture with GINXFER.BIN in the root directory, and pack.row for it as made. change
-    then alters one byte of the launcher or of the boot sectors."""
+    then alters one byte of the launcher, of the boot sectors or of the transfer file, or its directory
+    record."""
     from games_fixture import record, RAW, DATA, SESSION
     make_disc(folder, pressing=pressing)
     track = folder / "track03.bin"
@@ -55,7 +59,10 @@ def make_pack_disc(folder, change=None, pressing=None, row=True):
     assert not any(raw[at(20, 116):at(20, 116 + len(entry))])
     raw[at(20, 116):at(20, 116 + len(entry))] = entry
     if change:
-        raw[{"launcher": at(21, 1000), "boot sectors": at(3, 77)}[change]] ^= 1
+        raw[{"launcher": at(21, 1000), "boot sectors": at(3, 77), "transfer": at(FIRST + 4, 200),
+             "transfer size": at(20, 116 + 10), "transfer name": at(20, 116 + 33)}[change]] ^= 1
+        if change == "transfer size":
+            raw[at(20, 116 + 17)] ^= 1                  # the record's other byte order
     track.write_bytes(bytes(raw))
     if row:
         product, version, region = pressing or ("KUI-TEST", "V1.000", "JUE")
@@ -72,11 +79,16 @@ class Cards:
     def __init__(self, binary, work, kind, clean):
         self.binary, self.work, self.kind, self.clean, self.count = binary, work, kind, clean, 0
 
-    def launch(self, fixture, installs, flags=NEW_X, vmu="off", answer="ready"):
+    def launch(self, fixture, installs, flags=NEW_X, vmu="off", answer="ready", again=False):
+        """again: the second launch on the same card."""
         self.count += 1
         card, out = self.work / f"{self.kind}-{self.count}.img", self.work / f"{self.kind}-{self.count}"
         sparse_copy(self.clean, card)
         run([self.binary, card, fixture, "seed", "cdda-reader", vmu, *(f"{path}={host or ''}" for path, host in installs)])
+        if again:
+            first = self.work / f"{self.kind}-{self.count}-first"
+            first.mkdir()
+            run([self.binary, card, fixture, "check", "cdda-reader", answer, "whole", f"{flags:x}", first])
         out.mkdir()
         before = card.read_bytes()
         ran = run([self.binary, card, fixture, "check", "cdda-reader", answer, "whole", f"{flags:x}", out])
@@ -85,6 +97,40 @@ class Cards:
         launch = Launch(ran.stdout, out, before != after)
         launch.card_before, launch.card = before, after
         return launch
+
+
+def track_bytes(launch, number):
+    """A track's file as the launched map places it on the card."""
+    wire = launch.payload[0x1000:0x2000]
+    tracks, slots = launch.map["tracks"], []
+    for index in range(tracks + launch.map["extents"]):
+        slots.append(struct.unpack_from("<3I", wire, 320 + 12 * index))
+    first = tracks + sum(row[4] for row in launch.map_tracks[:number - 1])
+    data = bytearray()
+    for block, card, blocks in slots[first:first + launch.map_tracks[number - 1][4]]:
+        assert block == len(data) // 512
+        data += launch.card[card * 512:(card + blocks) * 512]
+    return bytes(data)
+
+
+def check_hook(launch, plain, disc):
+    """The fifth sector of the transfer file reads as the prepared one, every other byte of the track as in
+    the image; the image's files on the card are unchanged."""
+    original = (disc / "track03.bin").read_bytes()
+    at = (FIRST + 4) * 2352 + 16
+    code = original[at:at + CODE_BYTES]
+    stub = stub_tool.committed()
+    prepared = b"\x7e\xa0" + code[2:] + bytes(12) + stub[:4] + parameters([row + (0,) for row in PROGRAMS]) + stub[148:]
+    expected = original[:at] + prepared.ljust(2048, b"\0") + original[at + 2048:]
+    assert track_bytes(launch, 3)[:len(original)] == expected
+    assert launch.map["extents"] == plain.map["extents"] + 2
+    for number, name in ((1, "track01.bin"), (2, "music track02.raw"), (4, "music track04.raw")):
+        assert track_bytes(launch, number)[:(disc / name).stat().st_size] == (disc / name).read_bytes()
+    # The map without the hook still finds the image on the card the hooked launch left.
+    launch, kept = plain, launch
+    before, launch.card = launch.card, kept.card
+    assert track_bytes(launch, 3)[:len(original)] == original
+    launch.card = before
 
 
 def same(launch, other, but=()):
@@ -112,6 +158,8 @@ def audit():
         combined.write_bytes(synthetic_cdda_module())
         damaged.write_bytes(MODULE.read_bytes()[:-1] + b"\x00")
         both = [(DUAL_PATH, combined)]                  # the combined New reader, as on every card
+        one_byte = work / "off.txt"
+        one_byte.write_bytes(b"x")
         standalone = both + [(STANDALONE_PATH, MODULE)]
         everything = standalone + [(CDDA_PATH, combined), (PHYSICAL_PATH, INSTALLED / "retail-physical.kui")]
         disc = make_pack_disc(work / "disc")
@@ -138,11 +186,34 @@ def audit():
             assert hooked.report["package"] == "/kui/apps/games/retail-native-standalone.kui"
             assert hooked.timing["source_module_build"] == build_id
             assert not any("GMCACHE" in path for mode, path in hooked.opens if mode == "write")
-            assert hooked.report["reader"] == "Background New (X), no virtual VMU"
+            assert hooked.report["reader"] == "New (X), hook on: 2 programs"
+            assert [path for mode, path in hooked.opens if mode == "write" and "hook" in path] == [HOOK_FILE]
+            said = [line for line in hooked.log if line.startswith("Pack hook: ")]
+            assert said[:2] == ["Pack hook: KUI-TEST V1.000 JUE, 2 programs",
+                                f"Pack hook: GINXFER.BIN at LBA {45000 + FIRST}, 8436 bytes"] and len(said) == 4, said
+            assert said[2].startswith("Pack hook: file of 5 blocks at card block ") and said[2].endswith(
+                "; map slots 10, were 8 of 128") and said[3].startswith("Pack hook: applied in "), said
+            off = cards.launch(disc, standalone + [(HOOK_OFF, one_byte)])
+            assert off.prepared and off.staged == hooked.staged and off.map["extents"] == 4
+            assert off.report["reader"] == "New (X), hook off: pack-hook-off.txt" and not any("hook-s" in p for _, p in off.opens)
+            check_hook(hooked, off, disc)
             done("the row's disc")
+            done("pack-hook-off.txt")
+            again = cards.launch(disc, standalone, again=True)
+            assert again.report["reader"] == hooked.report["reader"]
+            check_hook(again, off, disc)
+            done("the same disc again, with the last hook file there")
+            # Not the known transfer file: the standalone reader, no hook, and why.
+            for change in ("transfer", "transfer size", "transfer name"):
+                other = cards.launch(make_pack_disc(work / f"{kind}-{change}", change=change), standalone)
+                assert other.prepared and other.staged == hooked.staged and other.map["extents"] == 4, change
+                assert other.report["reader"] == "New (X), hook off: unknown transfer file", other.report["reader"]
+                assert not other.opened(HOOK_FILE)
+                done(f"another {change}")
             # Virtual VMU On with a game it is not tested with counts as Off.
             untested = cards.launch(disc, standalone, vmu="on")
-            assert untested.payload == hooked.payload and untested.report == hooked.report
+            check_hook(untested, off, disc)
+            assert untested.report == hooked.report
             done("Virtual VMU On, a game it is not tested with")
 
             # No standalone reader on the card, or one that is damaged: refused, nothing written.

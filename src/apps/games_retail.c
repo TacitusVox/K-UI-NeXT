@@ -1133,6 +1133,7 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
     memcpy(map->bootfile,"MDE_US.BIN",sizeof("MDE_US.BIN"));
 }
 #include "smash_menu_capsule_prepare.inc"
+#include "games_pack_hook.inc"
 #endif
 static bool native_repeat_session_safe(const struct kui_native_session_request *session) {
     if(!session)return true;
@@ -1896,7 +1897,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     /* A reviewed pack disc (docs/pack-quake3-background-spec.md, 4.2): its
      * launcher starts more programs, which the combined New reader does not
      * outlive. With New (X) and Virtual VMU Off it takes the standalone one. */
-    const struct kui_pack_disc *pack_disc=NULL;
+    const struct kui_pack_disc *pack_disc=NULL;char pack_reader[KUI_PACK_HOOK_TEXT]="";
     if(native_dual && reader==KUI_RETAIL_READER_ASYNC && !emulation_enabled && !smash_native &&
        !smash_collection && !smash_native_menu) {
         const struct kui_pack_disc *row=kui_pack_disc_candidate(&metadata);
@@ -2524,6 +2525,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(smash_native && !smash_native_seed_fill(package,smash_child,&problem))goto done;
     if(vc2_late && !vc2_ce_vmu_late_prepare(&fs,&volume,package,&problem,log,cancel))goto done;
     if(vc2_persist && !vc2_ce_vmu_persist_prepare_launch(&fs,&volume,map,package,&problem,log,cancel))goto done;
+    if(pack_disc && native_standalone) {
+        pack_hook_prepare(&files,image,pack_disc,&metadata_ops,&metadata,map,background_slots,&fs,&volume,pack_reader,log);
+        if(stopped(&files)) {problem="cancelled before retail handoff";goto done;}
+    }
 #endif
     if(zso) {
         zso_map=malloc(sizeof(*zso_map));
@@ -2561,6 +2566,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .product=map->product,.title=map->title,.bootfile=map->bootfile,
             .ip_crc32=map->ip_crc32,.ip_bytes=KUI_RETAIL_IP_BYTES,
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
+#if KUI_VMU_GAME_CARDS
+        if(pack_reader[0])report.reader=pack_reader;
+#endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
     }
