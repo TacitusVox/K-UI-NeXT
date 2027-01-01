@@ -490,9 +490,9 @@ def main():
         require(got == edits, f'entry {i} edit values {got}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
-    for o in OPTIONS:
-        for text in o.lines:
-            require((text in image) == (o in chosen), f'line text {text!r} ' + ('missing' if o in chosen else 'present'))
+    for text in sorted({t for o in OPTIONS for t in o.lines}):    # two options may share one
+        there = any(text in o.lines for o in chosen)
+        require((text in image) == there, f'line text {text!r} ' + ('missing' if there else 'present'))
 
     dis = subprocess.run([args.tools + 'objdump', '-d', str(elf)], check=True,
                          capture_output=True, text=True).stdout
