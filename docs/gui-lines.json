@@ -7,6 +7,10 @@
       "thread": "Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP"
     },
     {
+      "branch": "claude/project-thread-iomhn8",
+      "thread": "Launch settings for more than 128 games, in further files (docs/launch-settings-limit.md)"
+    },
+    {
       "branch": "claude/hopeful-franklin-iw92h9",
       "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
     },
