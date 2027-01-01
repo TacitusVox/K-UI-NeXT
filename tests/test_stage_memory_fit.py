@@ -242,7 +242,8 @@ OPTIONS = [
     # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
     Option('--quake3', 'TOY_QUAKE3', [
         ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',
-         [(0x13DA94, 0xB460, 0x2460), (0x13DA96, 0x8C54, 0x8C59), (0x040816, 0xE010, 0xE00E)]),
+         [(0x13DA94, 0xB460, 0x2460), (0x13DA96, 0x8C54, 0x8C59), (0x040816, 0xE010, 0xE00E),
+          (0x109CB6, 0x9394, 0xA0CF)]),
     ], lines=(b'HEAP START NOT MOVED\0',), says="Quake III's row", asks=('_kui_retail_stage_relay',)),
     # --mk-gold
     # docs/cdda-mk-gold-study.md: Mortal Kombat Gold (US, both versions).
