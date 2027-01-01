@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step B: Quake III on the Background New reader (spec)
 
-Status: **spec finished, 1 January 2027 (CST). Ready to build from. Nothing
-is built.** The code that runs at the hand-over exists as a prototype and
-passed on the PC with the owner's files ([2.6](#26-what-was-run-on-the-pc-for-this-spec-count)).
-Nothing of it has run on a Dreamcast.
+Status: **built and packaged, 1 January 2027 (CST): K-UI `14a69ce948c1`,
+[section 18](#18-build-record-1-january-2027). Host checks only; nothing of
+it has run on a Dreamcast.** Sections 1 to 17 are the spec as it was
+approved.
 
 The owner, 1 January 2027, asked whether the build may follow this plan
 directly, on Opus 5.6 at high: "Yeah go straight into building it."
@@ -828,3 +828,72 @@ Corrections to earlier records:
 **Ready to build.** The build has to settle two things before it writes
 code: its base (check 1), and the owner's four files in its own session for
 7.4. Neither needs a decision of the owner.
+
+## 18. Build record, 1 January 2027
+
+Built on Opus 5.6 at high, ultracode off. One subagent, the review of
+check 7. Host checks only.
+
+### 18.1 Base and commits
+
+The base is `9e54f471`: this branch moved to `8459b787` (Main `ca2ea46b`
+with the Windows CE line and step A, from the thread "Get WinCE and pack
+work ready for Main"), then the settings limit `1850ca0b` (pull request 47)
+merged in `5fecafd5`, with its docs. That settings change is not part of
+this step, but this K-UI delivers it.
+
+| Commit | What |
+|---|---|
+| `924203f5` | Step A's stub, modes and volume walk go |
+| `1a22a525` | The row |
+| `82983230` | Behaviour change 1: the stand-alone New reader for this disc |
+| `d5a9b8cf` | The stub and the prepared sector |
+| `2bfdf161` | Behaviour change 2: the hook at the launch |
+| `14a69ce9` | What the review found. K-UI is built from it |
+
+### 18.2 Where the build differs from the spec
+
+- **The 128 slots (4.3).** K-UI's own map check holds a map for a
+  background reader to 64 slots, so a map of 65 to 128 slots that the
+  stand-alone reader accepts would have been refused. The hook now applies
+  the stand-alone rule itself, checks and reads back its copy of the map
+  under the Standard reader's rule, and restores the reader before it
+  replaces the map. Found by this step's own capacity test.
+- **Virtual VMU On (4.2).** `MK-51061` is not in the list of games
+  tested with virtual VMU, so the setting On counts as Off for this disc and
+  the launch takes the new way too. Saves go to a real VMU either way.
+
+### 18.3 Checks
+
+| Check | Result |
+|---|---|
+| 1. Base | `check_gui_lines.py` passes. The base's readers were rebuilt at `8459b787` by the thread that made it: 35 of 35 CD music readers, 24 of 24 Windows CE files, stand-alone New `8ba142e721b5` and the pack reader `9e2427c951f6`, all the delivered bytes [record: `docs/wince-pack-main-merge.md` on `claude/project-thread-1og1n7`] |
+| 2. `make test-pack-hook` | Passes: the C test and 13 tests of the stub |
+| 2. `tests/test_games_pack_route.py` | Passes: 34 cases on FAT32 and exFAT |
+| 2. The owner's files (7.4) | Passes at `2bfdf161`: `find`, `chain`, `moved`, `plain`, `rows`. The stub, the sector and the rows are the same in `14a69ce9` |
+| 3. `make test` at `14a69ce9` | Run in parts. The three named targets and `test_asm_audit` fail, as they do at `9e54f471`. Nothing else fails |
+| 4. Reader inputs | `9bc63876...`, as at the base |
+| 5. K-UI | `14a69ce948c1`, **4,144,232 bytes**: 352 fewer than `3a1d5ff7043f` (4,144,584), 312 fewer than the base (4,144,544). SHA-256 `6fc663d68bec87f58fe627005b66c187a6965e40d25b4bb56040f6e86896fa2f`. `stage_distribution.py --verify-gui` passes |
+| 6. Modules | By SHA-256, in the packager |
+| 7. Review | Below |
+
+### 18.4 The review
+
+At `2bfdf161`, by a fresh reviewer. **No defect that can stop or corrupt the
+game or damage a launch.** The reviewer also ran 56 pairs of launches
+without a row through the old and the new code: the same result in each.
+
+| Finding | What was done |
+|---|---|
+| A card error while looking for the transfer file was reported as an unknown file | Fixed: reported as a read error |
+| No test noticed when one of the stub's two cache write-backs was missing | The tests now see both, and their order |
+| Two refusal cases of the stub passed for the wrong reason | Fixed; each of the four changes named here was made on purpose and is caught |
+| Failures while writing the hook file had no host test | Two added: a failed write, and a byte that reads back wrong. A cancel in the middle and a fragmented hook file are still without one |
+| "As before" compares with and without a row, not old and new code | Left. The reviewer's 56 pairs are that comparison, run once |
+
+### 18.5 Delivery
+
+`docs/evidence/pack-quake3-delivery/` has the packager, the README text and
+the package's lists. The round is section 10, with one step added for the
+settings limit: a changed option says "Saved for this image." and is still
+there after power off and on. **Console: not run yet.**
