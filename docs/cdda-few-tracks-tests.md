@@ -44,20 +44,25 @@ The list covers 246 regular discs with one to three music tracks, plus the Windo
 
 ## Send the program files
 
-These games cannot be judged from the records alone. One command copies only their startup programs, without audio, into one file:
+One run on your CHD archive collects two things: the programs of the games below, and the programs of the PAL and Japanese Windows CE discs we only have as CHD (43 images). You do not need to convert those to GDI for this step.
 
 - Arabian Nights, NFL Blitz 2000 and 2001, NBA Showtime, NBA Hoopz
 - Striker Pro 2000, Soldier of Fortune, Sydney 2000, Sega Worldwide Soccer 2000
 - Ready 2 Rumble Boxing, Shenmue, Fighting Force 2, NHL 2K
 - Omikron, Fatal Fury: Mark of the Wolves and The Last Blade 2 (US), to confirm that they can be skipped
+- Also Hidden & Dangerous, Nightmare Creatures II and Wild Metal (US, Windows CE), whose programs were missing
 
-Put `kui-few-tracks-programs.py`, `kui-library-startup-bundle.py` and `kui-cdda-startup-bundle.py` in one folder, open a terminal there, and run:
+Unzip `kui-collect-programs-tool.zip`, open a terminal in the `kui-collect-programs` folder, and run:
 
 ```
-python3 kui-few-tracks-programs.py /run/media/apollonius/Dreamcast/Games ~/kui-few-tracks.zip
+python3 kui-collect-programs.py /run/media/apollonius/Dreamcast/Games ~/kui-programs
 ```
 
-Then upload `kui-few-tracks.zip` in the project. The command finds games by product number, so folder names do not matter. It reads GDI and CUE images; it does not read CHD images.
+Change the first path if your CHDs are in another folder. Then upload every `Programs-NN.zip` from `~/kui-programs`.
+
+- **What it needs:** `chdman`, from the package `mame-tools`, and about 2 GB free in your home folder. The ZIPs should come to roughly 200 MB, in parts of about 25 MB (estimate).
+- **What it does:** it reads `.chd`, `.gdi` and `.cue`, and finds games by product number. It does not unpack the CHDs; it reads only the parts it needs. If that fails for a listed disc, it unpacks that one disc, then deletes the temporary copy. A disc that fails is named at the end and the run goes on.
+- **What still needs a GDI:** playing a game in K-UI on the console, and so every console test.
 
 ## K-UI refuses these today
 
