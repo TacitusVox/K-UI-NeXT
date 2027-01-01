@@ -8,6 +8,14 @@ host. The owner asked for this study on Fable 5.2 at max effort by name, and
 it ran there. No independent review. The evidence is in
 [`evidence/vmu-reservation-study-2027-01-01/`](evidence/vmu-reservation-study-2027-01-01/README.md).
 
+> **Corrected 1 January 2027, about 17:30 CST.** The first issue of this
+> page said that today's design can hide a real card in the virtual card's
+> slot. It cannot: the reader stops the game there, as the owner pointed
+> out the same day ("The slot already has to be physically empty or K-UI
+> crashes"). Owner decision 2 and section 5.1 are corrected. Section 5.1
+> now names what really changes, and section 2.2 records the owner's note
+> on DreamShell's size.
+
 This is the study the last row of [shelved.md](shelved.md) names. It answers
 two questions from the owner: how the space reserved for the virtual VMU can
 safely shrink, and whether one design can bring the virtual VMU to the whole
@@ -41,10 +49,12 @@ Nothing here needs a decision for 3.0. For 3.2, in the order they come up:
    (section 7: one test reader, three games, one launch each). Recommended:
    yes. None of the three ideas below has run on a console in this form,
    and the test is cheap next to a build that rests on them.
-2. **The virtual card sits only in a slot that is physically empty.**
-   Recommended: yes. The leaner design needs it (section 5.1). What is given
-   up: hiding a real card that sits in the same slot, which today's design
-   can do.
+2. **Whether requests for the virtual card may reach the wire.** Today
+   they never do, so a real card pushed into the virtual card's slot cannot
+   take a write meant for the virtual card. The lean design lets them out
+   unless it adds the step in section 5.1. Recommended: keep today's
+   guarantee and add that step. The slot itself has to be physically empty
+   either way, as it has to be today.
 3. **The target for virtual VMU with CD music.** Recommended: the lean card
    module (section 3, rows C and D), decided after a host-only sizing build.
    The fallback is today's code trimmed, at about 80 KiB.
@@ -194,6 +204,10 @@ stage, which already runs before the game and is thrown away.
 
 No such module was built. A sizing build on the host, with no console run,
 would replace the estimate with a number (section 8, step 0).
+
+For scale: the owner has been told that DreamShell's code, by SWAT, takes
+about 32 to 40 KB [hearsay: the owner, 1 January 2027; not checked here,
+and what the figure covers is not known].
 
 ### 2.3 A home outside the game's memory: the BIOS's unused disc driver [code, count, public]
 
@@ -359,15 +373,40 @@ twice without harm.
 
 What this costs:
 
-- **The virtual card's slot must be physically empty.** If a real reply
-  shows up there, the core stands down or uses another free slot. Today's
-  design can hide a real card in the same slot; this one cannot.
+- **The virtual card's slot must be physically empty. That is today's rule
+  too.** When the controller reports a real device in the virtual card's
+  slot, the worker stops the game on the reader's failure screen, before
+  any storage access [code: `src/loader/vmu_native_passive.c:2862-2866`,
+  controller check 10, which ends in failure `47`; record:
+  [native-virtual-a1.md](native-virtual-a1.md), Limits]. On the console this looks like a crash [console: the owner,
+  1 January 2027].
+- **The game's requests for the virtual card reach the wire. Today they
+  never do.** The project kept that on purpose: "never silently shadow a
+  user's writable real card" [record:
+  [vmu-feature-comparison.md](vmu-feature-comparison.md)]. With the requests
+  on the wire, a real card pushed into the virtual card's slot during a
+  save could take one list of requests before the core stops the game. A
+  write meant for the virtual card could then land on the real card
+  [inference].
+- **A step that closes this gap** [design; not worked out further]. Just
+  before the list goes out, the core changes the slot number in each
+  request for the virtual card to one that no device has. Nothing real can
+  then answer or take a write, and the "no answer" mark comes back all the
+  same. It is a change of one byte per request, in place, with no copy of
+  the list. It needs a moment before the chip starts. Today's hook has
+  that moment. The debug unit could give it by also watching the register
+  the driver writes just before it starts the chip; that is untested like
+  the rest.
 - **Each request to the virtual card waits out the chip's time limit**,
   about a millisecond with the usual setting [public; not measured]. The
   chip works in the background, so the game should not notice.
-- The repository's earlier reasoning chose rewriting before sending and did
-  not weigh leaving the requests in ([vmu-maple-interception.md](vmu-maple-interception.md)).
-  So this way has no console history at all.
+- **K-UI has never run this way. DreamShell's loader does**, by this
+  repository's comparison of 22 October: it leaves the game's list intact,
+  walks the finished list once, and has an optional debug-unit path. It
+  does not keep requests away from a real card [record:
+  [vmu-feature-comparison.md](vmu-feature-comparison.md), a reading of its
+  source, not a run by this project]. No DreamShell code was read for this
+  study, and none is imported or translated.
 
 ### 5.2 The moment to answer
 
@@ -483,6 +522,8 @@ launch.
 | Size does not limit coverage | record (lease survey, static) |
 | The BIOS disc driver body is never entered under a K-UI reader | code and count for 463 programs; not run |
 | Nine programs may copy the ROM over it | count and one reading each; whether the copy fires on a console is unknown |
+| A real device in the virtual card's slot stops the game today | code and record; seen by the owner on the console |
+| No request for the virtual card reaches a real card | true today, by design. In the lean design only with the re-addressing step of section 5.1, which is not designed further |
 | The chip's start register reads back the list's address after the chip has finished | console, in every accepted game, through the worker's own check |
 | A request to an empty slot comes back marked "no answer" after about a millisecond | public knowledge; not measured here |
 | The game accepts an answer written after the fact | **not tested** |
@@ -502,7 +543,7 @@ moment and lets the game's request go unanswered, to see what comes back.
 | Part | What it records | What it settles |
 | --- | --- | --- |
 | T1 | With the debug unit on the chip's status register: how often it fires, whether the chip was busy or finished, the processor's state at that moment, and how often the unit's flag was set without an exception. On the control game, the same moments counted by today's exact hook | whether the debug unit sees every hand-over, and whether drivers read the status with exceptions open |
-| T2 | For a request to an empty port, and then to an empty slot that the reader has announced for a moment: the mark in the reply and how long the chip took. Also the start register's value after the chip finished | the "no answer" mark and its cost; the list address |
+| T2 | For a request to an empty port, then to an empty slot that the reader has announced for a moment, then to a slot number no device has: the mark in the reply and how long the chip took. Also the start register's value after the chip finished | the "no answer" mark and its cost; the list address |
 | T3 | The six BIOS vectors; whether RAM `8C001000` to `8C003FFF` equals the ROM; the ROM bytes the nine programs look at; a pattern written into the dead area at launch and checked at the return to the menu; each call through the menu vector with its function number | whether the home is really unused, where it ends, whether the ROM copy fires, and whether games use the menu functions the reader forwards |
 | T4 | A watch on the boot ROM's first instruction at exit, and whether the menu comes back cleanly with a watch left armed | whether leaving a game is safe |
 
@@ -555,5 +596,8 @@ Steps 0 and 1 do not depend on each other. Step 2 is the one that answers
 - **The delivered modules were not measured.** The sizes are of Main's
   sources, rebuilt.
 - **Whether a third-party controller answers for an empty slot** instead of
-  staying silent is not known.
+  staying silent is not known. The same goes for a slot number that no
+  device has.
+- **The re-addressing step of section 5.1 was not designed further**, and
+  DreamShell's size was not checked.
 - Nothing in the scratch builds or the private programs was committed.
