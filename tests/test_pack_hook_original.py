@@ -32,6 +32,7 @@ from pack_hook_model import AREA, RAM, Reader, machine, pattern, run
 SHA256 = 'fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3'
 BYTES, HEADER, CODE = 8436, 0x2000, 244
 PARTLY = 0x7C                       # the copy and the search are done here
+SECOND = 0x2E                       # the code finds itself again: bsr at 2Ah leaves this in PR
 BLOCK = 0x8CFD0000                  # where the launcher stages the file
 SECTORS, CONTEXT = 48, 7 * 2048     # the authored program, its context block
 STAGED = (BLOCK - SECTORS * 2048) & ~0xFFFF
@@ -66,13 +67,16 @@ def program(header):
 
 
 def execute(sector, header, code):
-    """Run a staged copy to PARTLY; the machine and its reader."""
+    """Run a staged copy to PARTLY; the machine, its reader and PR at the
+    second instruction, where the hook joins the original code."""
     m = machine(BLOCK + HEADER, sector, header)
     m.ram[STAGED - RAM:STAGED - RAM + len(code)] = code
     data = pattern(0x4B504831 + FAD, 0, 32 * 512)
     reader = Reader(m, {FAD + i: data[i * 2048:i * 2048 + 2048] for i in range(32)})
+    run(m, reader, BLOCK + HEADER + 4)
+    joined = m.pr
     run(m, reader, BLOCK + HEADER + PARTLY)
-    return m, reader
+    return m, reader, joined
 
 
 def compare(original):
@@ -88,8 +92,8 @@ def compare(original):
     # K-UI's flash of half a second is 33 million steps here.
     struct.pack_into('<I', hooked, FLASH_AT, 2)
 
-    plain, silent = execute(sector, header, code)
-    changed, reader = execute(bytes(hooked), header, code)
+    plain, silent, plain_joined = execute(sector, header, code)
+    changed, reader, changed_joined = execute(bytes(hooked), header, code)
     assert not silent.calls, 'the original code called the disc entry'
     assert [c[1:4] for c in reader.calls if c[0] == 'REQUEST'] == [(17, FAD, 1), (17, FAD + 1, 31)]
     want = code[:CONTEXT] + header + code[CONTEXT + HEADER:]
@@ -97,7 +101,8 @@ def compare(original):
     assert bytes(plain.ram[at:at + len(want)]) == want, 'the original copy is not the program with the header'
     assert bytes(changed.ram[at:at + len(want)]) == want, 'the hooked copy differs'
     assert plain.r[1:10] == changed.r[1:10], (plain.r, changed.r)
-    assert plain.pr == changed.pr == BLOCK + HEADER + 4
+    assert plain_joined == changed_joined == BLOCK + HEADER + 4
+    assert plain.pr == changed.pr == BLOCK + HEADER + SECOND
     assert plain.sr == changed.sr
 
 
