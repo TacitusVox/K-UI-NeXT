@@ -520,9 +520,9 @@ override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_QSK_FILE='"$
 override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wl,-q -Xlinker --defsym=_qsk_entry=0x8cfba000
 override ARMADA_AUDIO_EXTRA_STAGE_DEPS += $(ARMADA_AUDIO_DIR)/qsk.bin
 override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
-$(ARMADA_AUDIO_DIR)/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h src/loader/qsk.ld Makefile.armada-stream
+$(ARMADA_AUDIO_DIR)/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h include/kui/target.h src/loader/qsk.ld Makefile.armada-stream
 	@mkdir -p $(@D)
-	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 $(if $(filter 1,$(KUI_CE_CDDA_COMPACT)),-DKUI_CE_CDDA_COMPACT=1) -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -Iinclude -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 $(if $(filter 1,$(KUI_CE_CDDA_COMPACT)),-DKUI_CE_CDDA_COMPACT=1) -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
 	python3 tools/check_relaxed_calls.py $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/qsk.elf
 $(ARMADA_AUDIO_DIR)/qsk.bin: $(ARMADA_AUDIO_DIR)/qsk.elf

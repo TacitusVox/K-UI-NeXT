@@ -1530,9 +1530,9 @@ build/retail-ce/common/%.o: %.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_CE_MAP_DEFS) -MMD -MP -c $< -o $@
 ifneq ($(RETAIL_CE_QSK),)
-build/retail-ce/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h src/loader/qsk.ld Makefile.dc build/retail-ce/layout-config
+build/retail-ce/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h include/kui/target.h src/loader/qsk.ld Makefile.dc build/retail-ce/layout-config
 	@mkdir -p $(@D)
-	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -nostdlib -Wl,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -Iinclude -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -nostdlib -Wl,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
 build/retail-ce/qsk.bin: build/retail-ce/qsk.elf
 	sh-elf-objcopy -O binary $< $@
 endif

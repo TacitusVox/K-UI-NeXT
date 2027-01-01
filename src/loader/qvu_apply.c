@@ -2,6 +2,7 @@
 /* Isolated, pre-publication Quartz transform. No hooks or disc I/O. */
 #include "qvu_apply.h"
 
+#include "kui/target.h"
 #include "qvu_bind.h"
 enum { BLOCK = 512, FILE_BYTES = 573522 };
 _Static_assert(QVU_COUNT == 39 && QVU_GUARDS == 22, "expected Quartz plan");
@@ -9,7 +10,7 @@ _Static_assert(sizeof(struct qvu_backup) == QVU_SIZE, "incorrect scratch size");
 
 
 #ifdef QVU_HOST_TEST
-#ifdef __sh__
+#ifdef KUI_SH_COMPILER
 #error Never include the host fault injector on the target
 #endif
 extern void qvu_fault(unsigned phase, volatile uint8_t *window,
@@ -20,7 +21,7 @@ extern void qvu_fault(unsigned phase, volatile uint8_t *window,
 #endif
 
 static int address_ok(uintptr_t p, uint32_t n) {
-#if defined(__sh__)
+#if defined(KUI_SH_COMPILER)
     /* One alias only, uncached P2 in 16 MiB of main RAM. */
     return p >= 0xac000000u && p <= 0xad000000u - n;
 #else
