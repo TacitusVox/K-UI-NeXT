@@ -27,6 +27,8 @@ TOY_TEST_SWITCH = re.compile(
     r'TOY_BURST_PRODUCER_TEST|TOY_AHEAD_HOT|TOY_LOW_TERMINAL|TOY_SCI_BURST_HOST_TEST|'
     r'TOY_WITNESS_HOST_TEST|TOY_DEMAND_TRACE_H|TOY_MOVIE_EXIT_H|TOY_MOVIE_TRACE_H|'
     r'TOY_EXIT_STACK|TOY_POOL_WATCH|'
+    # A failed block no longer counts as waiting (docs/late-reread-fix.md): off in every accepted reader.
+    r'LATE_REREAD_FIX|'
     r'TOY_RAM_WINDOW_H|TOY_SD_CRC16_H|TOY_TEST_BUILD|TOY_TEST_BUILD_H|'
     r'CD_EDC_CACHED_PAIR|WIRE_STREAM_TEST|WIRE_TEST)\Z')
 # The umbrella header only defines KUI_TOY_TEST_BUILD from the switches above.
