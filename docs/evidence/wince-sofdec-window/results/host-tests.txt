@@ -1,0 +1,103 @@
+make test-ce-slow-after-overrun
+retail async reader (Windows CE): 164229 checks passed
+retail async reader (Windows CE): 164229 checks passed
+retail async reader (Windows CE): 164229 checks passed
+retail async reader (Windows CE): 164229 checks passed
+
+tests/run_sci3_ce.sh, window and doublings 16-2
+PASS  with the faster check every call's result is the same
+PASS  reader: retail async reader (Windows CE, CD music): 170160 checks passed
+PASS  reader-pvr: retail async reader (Windows CE, CD music, PVR stream pieces): 218787 checks passed
+PASS  reader-pvr-read: retail async reader (Windows CE, CD music, PVR stream pieces and reads): 281600 checks passed
+PASS  boot: Armada stream bootstrap/relay handoff: 50293 checks passed
+PASS  generic: retail async reader (Windows CE): 170156 checks passed
+PASS  generic-pvr-read: retail async reader (Windows CE): 215606 checks passed
+PASS  fast: retail async reader (Windows CE): 170156 checks passed
+PASS  fast-pvr-read: retail async reader (Windows CE): 215606 checks passed
+PASS  the same results: 933 requests in 300 lives
+PASS 8103173 checks
+PASS 9934760 checks
+PASS  the same results with the faster check
+PASS 9934760 checks
+PASS  ok  50 jobs, clean card: 50 runs, 50 interrupts, no block of its own
+PASS  ok  a game read ends a run at once; its 37632 bytes are kept
+PASS  ok  pace: one block in 1000000 lost, 0 game reads a step: 1.25 steps a job, 1.19 interrupts
+PASS  ok  pace: one block in 1000000 lost, 1 game reads a step: 1.18 steps a job, 1.17 interrupts
+PASS  ok  pace: one block in 1000000 lost, 2 game reads a step: 1.18 steps a job, 1.17 interrupts
+PASS  ok  pace: one block in 14 lost, 0 game reads a step: 1.30 steps a job, 2.23 interrupts
+PASS  ok  pace: one block in 14 lost, 1 game reads a step: 1.20 steps a job, 2.23 interrupts
+PASS  ok  pace: one block in 14 lost, 2 game reads a step: 1.15 steps a job, 2.19 interrupts
+PASS  ok  pace: one block in 5 lost, 0 game reads a step: 1.40 steps a job, 2.10 interrupts
+PASS  ok  pace: one block in 5 lost, 1 game reads a step: 1.18 steps a job, 2.12 interrupts
+PASS  ok  pace: one block in 5 lost, 2 game reads a step: 1.16 steps a job, 2.18 interrupts
+PASS  ok  600 lives: 7200 jobs (712 cancelled), 22072 runs (6578 at 6.25 MHz), 34326 single receptions, 16426 interrupts, 4241 game reads
+PASS  Windows CE music runs: 373615054 checks passed
+
+tests/run_sci3_ce.sh, window and doublings 2-3
+PASS  with the faster check every call's result is the same
+PASS  reader: retail async reader (Windows CE, CD music): 170186 checks passed
+PASS  reader-pvr: retail async reader (Windows CE, CD music, PVR stream pieces): 218813 checks passed
+PASS  reader-pvr-read: retail async reader (Windows CE, CD music, PVR stream pieces and reads): 281626 checks passed
+PASS  boot: Armada stream bootstrap/relay handoff: 50293 checks passed
+PASS  generic: retail async reader (Windows CE): 170182 checks passed
+PASS  generic-pvr-read: retail async reader (Windows CE): 215632 checks passed
+PASS  fast: retail async reader (Windows CE): 170182 checks passed
+PASS  fast-pvr-read: retail async reader (Windows CE): 215632 checks passed
+PASS  the same results: 933 requests in 300 lives
+PASS 8104567 checks
+PASS 9935160 checks
+PASS  the same results with the faster check
+PASS 9935160 checks
+PASS  ok  50 jobs, clean card: 50 runs, 50 interrupts, no block of its own
+PASS  ok  a game read ends a run at once; its 37632 bytes are kept
+PASS  ok  pace: one block in 1000000 lost, 0 game reads a step: 1.25 steps a job, 1.19 interrupts
+PASS  ok  pace: one block in 1000000 lost, 1 game reads a step: 1.18 steps a job, 1.17 interrupts
+PASS  ok  pace: one block in 1000000 lost, 2 game reads a step: 1.18 steps a job, 1.17 interrupts
+PASS  ok  pace: one block in 14 lost, 0 game reads a step: 1.30 steps a job, 2.23 interrupts
+PASS  ok  pace: one block in 14 lost, 1 game reads a step: 1.31 steps a job, 2.21 interrupts
+PASS  ok  pace: one block in 14 lost, 2 game reads a step: 1.15 steps a job, 2.16 interrupts
+PASS  ok  pace: one block in 5 lost, 0 game reads a step: 1.43 steps a job, 2.07 interrupts
+PASS  ok  pace: one block in 5 lost, 1 game reads a step: 1.17 steps a job, 2.17 interrupts
+PASS  ok  pace: one block in 5 lost, 2 game reads a step: 1.16 steps a job, 2.11 interrupts
+PASS  ok  600 lives: 7200 jobs (710 cancelled), 22126 runs (6608 at 6.25 MHz), 34835 single receptions, 16467 interrupts, 4256 game reads
+PASS  Windows CE music runs: 373992614 checks passed
+
+kit token/run.sh, 16-2
+reference 1179648 SHA256 08e4dc55f47e72d90102de54789a865d0d00606c6aa799195379a55bddbb95ae
+mode1 1354752 SHA256 18fcc2517c8dca72d21dfc428c04bcc6c8495f0e50f8599e3e0dd14bdb61453b
+DirectSound samples and late-latched shortfalls PASS
+SFD LIVE Mattel 17 0 336 17 5 CRC 1 overruns 2
+attached, music queue idle: attach 1/1 enter 6612/6612 block 0/2516 take 0/2521 irq 0/3754 idle 0/318 prefetch 2500/2500 (answered 1/calls)
+Surfer DMA load passed, 9633 checks.
+rc 0
+
+kit token/run.sh, 2-3
+reference 1179648 SHA256 08e4dc55f47e72d90102de54789a865d0d00606c6aa799195379a55bddbb95ae
+mode1 1354752 SHA256 18fcc2517c8dca72d21dfc428c04bcc6c8495f0e50f8599e3e0dd14bdb61453b
+DirectSound samples and late-latched shortfalls PASS
+SFD LIVE Mattel 17 0 336 17 5 CRC 1 overruns 2
+attached, music queue idle: attach 1/1 enter 6612/6612 block 0/2516 take 0/2521 irq 0/3754 idle 0/318 prefetch 2500/2500 (answered 1/calls)
+Surfer DMA load passed, 9633 checks.
+rc 0
+
+kit transport/run.sh, 16-2
+reference 714752 SHA256 2ed084eb182400f6e6152f47a2d36646ed16e78bc59c872d3820dbdd97c46e57
+mode1 820848 SHA256 b746c8aeeddb3abb36003a00a7205d2402f9b8dd081d9a115902313751ac8ed5
+pass 0 irq=12 dma_end=3 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 1 irq=0 dma_end=76 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 2 irq=1 dma_end=3 terminal=1 dma_blocks=1457 crc=1 overrun=2
+attached, music queue idle: attach 3/3 enter 8855/8855 block 0/4368 take 0/4375 irq 0/4355 idle 0/112 prefetch 4366/4366 (answered 1/calls)
+Surfer DMA load passed, 16473 checks.
+Reconstructed executable after each pass afeed4ae7ea97e389efb92c97944ea04295ae53153901f41692e3b55a8f5b946
+rc 0
+
+kit transport/run.sh, 2-3
+reference 714752 SHA256 2ed084eb182400f6e6152f47a2d36646ed16e78bc59c872d3820dbdd97c46e57
+mode1 820848 SHA256 b746c8aeeddb3abb36003a00a7205d2402f9b8dd081d9a115902313751ac8ed5
+pass 0 irq=12 dma_end=3 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 1 irq=0 dma_end=76 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 2 irq=1 dma_end=3 terminal=1 dma_blocks=1457 crc=1 overrun=2
+attached, music queue idle: attach 3/3 enter 8855/8855 block 0/4368 take 0/4375 irq 0/4355 idle 0/112 prefetch 4366/4366 (answered 1/calls)
+Surfer DMA load passed, 16473 checks.
+Reconstructed executable after each pass afeed4ae7ea97e389efb92c97944ea04295ae53153901f41692e3b55a8f5b946
+rc 0

@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as t:
     p = json.loads((k / "profiles.json").read_text())
     p["CHAMPIONSHIP_SURFER"]["sha256"] = hashlib.sha256(new.read_bytes()).hexdigest()
     (k / "profiles.json").write_text(json.dumps(p))
+    c = (k / "routes.c").read_text(); assert c.count('"a743badcc034"') == 1  # the kit pins Surfer 3's build ID
+    (k / "routes.c").write_text(c.replace("a743badcc034", new.read_bytes()[40:52].decode()))
     m = json.loads((k / "media/gui-verified.json").read_text()); m["commit"] = head
     for group in ("build_inputs", "test_inputs"):
         m[group] = {f: git("rev-parse", "HEAD:" + f) for f in m[group]}

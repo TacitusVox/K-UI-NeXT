@@ -1,0 +1,37 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Surfer-Movie-Sound-01JAN2027-0112-CST-0148eafcadc1.zip",
+  "prepared": "2027-01-01 01:12 CST (America/Chicago)",
+  "round": "Championship Surfer (US) with KUI_CE_SLOW_WINDOW=2 KUI_CE_SLOW_ADAPT=3 against Surfer 3 (docs/wince-sofdec-window-spec.md)",
+  "gui": {
+    "replaced": false,
+    "checked_with": [
+      "fd3df5a0f801",
+      "a41ab75b56b9",
+      "3a1d5ff7043f"
+    ]
+  },
+  "needs": {
+    "KUI/apps/games/ce-boot.kui": "27923cdf4ae7"
+  },
+  "files": [
+    {
+      "path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "build": "0148eafcadc1",
+      "bytes": 174316,
+      "payload_crc32": "EC9D674F",
+      "sha256": "1274de9debca2b4531d3b4ac03be5d35560324aeb55fe4465fbdf54a22ef2872"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "build": "a743badcc034",
+      "bytes": 174316,
+      "payload_crc32": "3E5CC70C",
+      "sha256": "92e0099b88d99d322a1d9f9ff1a65cf6f3a6ccbe0501c08e3432e605d079d8bc"
+    }
+  ],
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

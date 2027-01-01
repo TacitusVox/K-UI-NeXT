@@ -1,0 +1,17 @@
+{
+  "CHAMPIONSHIP_SURFER": {
+    "selected": "0:/KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+    "mode_on": "00001101",
+    "payload_seed_offset": 170088,
+    "full_host_slots": 160,
+    "raw_map_crc32": "dcf5af50",
+    "cooked_map_crc32": "7bfa3fbd",
+    "other_keyed_records_rejected": 0,
+    "generic_record_rejected": true,
+    "missing_bad_crc_and_short_file_rejected": true,
+    "single_byte_record_mutations_rejected": 64,
+    "wrong_kernel_size_and_hash_suffix_rejected": true,
+    "async_64_accepted_65_rejected": true,
+    "cd_off_and_on_checked": true
+  }
+}
