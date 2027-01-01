@@ -199,6 +199,9 @@ TOY_ROGUE_SPEAR ?= 0
 # docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
 # V-Rally 2 Expert Edition (E): their two places and the rows that free them.
 TOY_VRALLY ?= 0
+# docs/pack-quake3-cdda-spec.md: the B1 reader for Quake III Arena (US), whose
+# game program K-UI starts itself: its place and the row that frees it.
+TOY_QUAKE3 ?= 0
 # docs/cdda-b2-build.md: the B1 reader for Reel Fishing Wild (US), South Park
 # Rally (US) and Virtual-On (Japan, US): their four places; stage only.
 TOY_B2_ARENA ?= 0
@@ -2231,6 +2234,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_VRALLY),0)
 $(error TOY_VRALLY must be 0 or 1)
 endif
+ifeq ($(TOY_QUAKE3),1)
+# docs/pack-quake3-cdda-spec.md 7.2: the stage alone. One switch for the place
+# and for the row that frees it, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT),11)
+$(error TOY_QUAKE3 is built on the B1 reader: it needs TOY_B1_ARENA=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_QUAKE3=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_QUAKE3),0)
+$(error TOY_QUAKE3 must be 0 or 1)
+endif
 ifeq ($(TOY_B2_ARENA),1)
 # docs/cdda-b2-build.md: four more rows of round B1's table, the stage alone.
 ifneq ($(TOY_B1_ARENA),1)
@@ -2526,6 +2540,9 @@ ifeq ($(TOY_ROGUE_SPEAR),1)
 endif
 ifeq ($(TOY_VRALLY),1)
 	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp
+endif
+ifeq ($(TOY_QUAKE3),1)
+	@printf '%s\n' 'TOY_QUAKE3=1' >> $@.tmp
 endif
 ifeq ($(TOY_B2_ARENA),1)
 	@printf '%s\n' 'TOY_B2_ARENA=1' >> $@.tmp

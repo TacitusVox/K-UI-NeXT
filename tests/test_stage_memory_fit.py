@@ -238,6 +238,12 @@ OPTIONS = [
          [(0x0AD880, 0xE47A, 0xE421), (0x0AD8A0, 0xA100, 0x1100), (0x0AD8A2, 0x0007, 0x0002),
           (0x23C6EC, 0xF360, 0x6360), (0x23C6EE, 0x8C35, 0x8C3A), (0x0A96FC, 0xE040, 0xE03E)]),
     ], lines=(b'HEAP START NOT MOVED\0',), says="the two V-Rally rows", asks=('_kui_retail_stage_relay',)),
+    # --quake3
+    # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
+    Option('--quake3', 'TOY_QUAKE3', [
+        ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',
+         [(0x13DA94, 0xB460, 0x2460), (0x13DA96, 0x8C54, 0x8C59)]),
+    ], lines=(b'HEAP START NOT MOVED\0',), says="Quake III's row", asks=('_kui_retail_stage_relay',)),
     # --mk-gold
     # docs/cdda-mk-gold-study.md: Mortal Kombat Gold (US, both versions).
     Option('--mk-gold', 'TOY_MK_GOLD', [

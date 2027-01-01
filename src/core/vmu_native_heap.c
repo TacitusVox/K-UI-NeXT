@@ -976,6 +976,16 @@ static const struct fixed_plan b1_arena_plans[]={
      UINT32_C(0x8c0b2c72),UINT32_C(0x8c0b2c74),UINT32_C(0x8c0b2d58),UINT32_C(0x8c20be44),
      UINT32_C(0x8c35f360),UINT32_C(0x00047000)},
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* Quake III Arena, US MK-51061 V0.800, QUAKE3/Q3_USA.BIN (docs/pack-
+     * quake3-cdda-spec.md 5.2): the first 0x47000 bytes after the program,
+     * where the game's own pool starts on the disc. They are free only with
+     * the game's memory-fit row, which starts that pool 0x47000 later. */
+    {1316164u,{0x42,0xb4,0x0b,0x4f,0x2e,0x94,0xb5,0x6f,0x16,0xd8,0x1f,0xbb,0x13,0x29,0x87,0xa4,
+              0x8f,0x23,0x1a,0x5d,0x02,0x96,0x2d,0x04,0x98,0xe8,0xe5,0xa9,0x17,0xcd,0xd5,0xae},
+     UINT32_C(0x8c055058),UINT32_C(0x8c05505a),UINT32_C(0x8c055174),UINT32_C(0x8c11c208),
+     UINT32_C(0x8c54b460),UINT32_C(0x00047000)},
+#endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
     /* docs/cdda-b2-build.md: four programs, each place among the pages its
      * owner's RAM map left unwritten. The first two: the top of the game's

@@ -62,6 +62,7 @@ STAGE = 0x8CE00000
 # Round B1 (docs/cdda-b1-build-spec.md 2, 3): the loaded file's end, the arena, and the stack at the borrowed
 # call: TrickStyle's own block (its two ends), or the boot stack.
 B1_BYTES, BOOT_SP = 0x00047000, (0x0C00F400, 0x0C00F3AC)
+TOP_SP = (0x0CFFFFD4, 0x0CFFFF80)   # Quake III's stack at its borrowed call, and lower in the same window
 B1_ARENAS = [
     ('TrickStyle E', 0x0C11CA1C, 0x8CDB9000, (0x0C235FA0, 0x0C23DFA0)),
     ('TrickStyle U', 0x0C11BADC, 0x8CDB9000, (0x0C235040, 0x0C23D040)),
@@ -92,7 +93,10 @@ B1_ARENAS = [
     ('Deep Fighter F', 0x0C1D54BC, 0x8CF99000, (0x0C423A40, 0x0C42BA40)),
     # docs/cdda-unknown-sound-driver-study.md 4.1: the same reader form, above the start-up window.
     ('Guilty Gear X', 0x0C1797C0, 0x8CF72000, BOOT_SP),
-    ('Guilty Gear X, sample disc', 0x0C16A880, 0x8CF78000, BOOT_SP)]
+    ('Guilty Gear X, sample disc', 0x0C16A880, 0x8CF78000, BOOT_SP),
+    # docs/pack-quake3-cdda-spec.md 3.1: a place at the start of the game's own pool; the game has its stack below
+    # 8D000000 by then, as Unreal Tournament does.
+    ('Quake III Arena U', 0x0C151544, 0x8C54B460, TOP_SP)]
 
 HOST = r'''
 #include <stdio.h>
@@ -316,7 +320,9 @@ def host_b1(host):
         line = host.ask([f'w {e | 0x80000000:x} {STAGE:x} {begin:x} {B1_BYTES:x} 1 {plan}\n' for plan in (0, 1)])
         got = [tuple(int(x, 16) for x in one.split()[2:]) for one in line]
         require(got == [window, w.NONE], f'{name}: {got}')
-        moved = sps != BOOT_SP
+        top = all(w.stack_in(sp, w.TOP) for sp in sps)
+        require(not top or w.top_pool_rule(begin, B1_BYTES), f'{name}: the arena does not end below the top window')
+        moved = sps != BOOT_SP and not top
         # The stack at the call; the boot stack; below the start-up window the arena's own start is the window's
         # end, 4 above it is out.
         want = [(sp, moved) for sp in sps] + [(sp, False) for sp in BOOT_SP]
@@ -332,11 +338,13 @@ def host_b1(host):
                             for d in (0, PAIR_WORD)])
             for line, outcome in zip(out, (INTACT, RESTORED)):
                 v = [int(x, 16) for x in line.split()]
-                require((v[4], v[5]) == (window if moved else w.IP) and v[6] == outcome and v[7] == 1 and
+                home = window if moved else w.TOP if top else w.IP
+                require((v[4], v[5]) == home and v[6] == outcome and v[7] == 1 and
                         v[2] == (STACK if moved else outcome), f'{name}: {sp:08x}: {line}')
         count += len(asked)
     print(f'PASS round B1 on the host: {len(B1_ARENAS)} arena launches, the window from the file\'s end + 0x100 to '
-          f'the arena or the start-up window; both TrickStyle stacks in it, the boot stack and the arena out of it ({count} stack '
+          f'the arena or the start-up window; both TrickStyle stacks in it, the boot stack, Quake III\'s at the top of '
+          f'memory and the arena out of it ({count} stack '
           'pointers); a fixed plan\'s launch still has no window')
 
 

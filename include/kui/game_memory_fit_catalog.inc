@@ -548,6 +548,18 @@ static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+/* Quake III Arena (US) with CD music On: docs/pack-quake3-cdda-spec.md 5.3, in
+ * its own reader only; the program is QUAKE3/Q3_USA.BIN, which K-UI starts in
+ * place of the disc's launcher. The word at the program's end, where the
+ * game's 16 KB pool and behind it its level memory start, goes up by the
+ * lease's 0x47000 bytes: the reader gets the place, and the level memory,
+ * which ends at 8CFF0000, is that much smaller. */
+static const struct kui_game_vga_edit kui_memory_fit_quake3_us[] = {
+    {0x13da94, 0xb460, 0x2460}, {0x13da96, 0x8c54, 0x8c59},
+};
+#endif
+
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
 /* Mortal Kombat Gold (US, V1.006 and V1.001) with CD music On:
  * docs/cdda-mk-gold-study.md, in their own reader only. The game reads its
@@ -794,6 +806,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
         kui_memory_fit_vrally2_eu,
         sizeof(kui_memory_fit_vrally2_eu) / sizeof(kui_memory_fit_vrally2_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    {"MK-51061", "V0.800", 'U', 1316164u, 0x21b6b077u,
+        kui_memory_fit_quake3_us,
+        sizeof(kui_memory_fit_quake3_us) / sizeof(kui_memory_fit_quake3_us[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
