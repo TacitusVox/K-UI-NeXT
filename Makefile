@@ -638,6 +638,7 @@ test-games-pack-route:
 test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
 	./build/test-native-direct-start
 	./build/test-native-direct-start-rogue-spear
+	python3 tests/test_games_direct_folder_route.py
 build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@

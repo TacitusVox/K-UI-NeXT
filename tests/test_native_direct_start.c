@@ -125,6 +125,9 @@ int main(void) {
     CHECK(ltu->ip_crc32==UINT32_C(0x6a9b68b1) && ltu->launcher_bytes==108344u);
     CHECK(!strcmp(ltu->target,"SPACERACE.BIN") && ltu->target_bytes==2225388u);
     CHECK(sha256_is(ltu->launcher_sha256,LT_LAUNCHER) && sha256_is(ltu->target_sha256,LT_US_TARGET_SHA));
+    /* The folder (docs/pack-quake3-cdda-spec.md, 5.1): these rows' programs
+     * are in the root directory. */
+    for(size_t i=0;i<ROWS;i++)CHECK(!rows[i].folder);
     CHECK(!kui_native_direct_start_candidate(NULL));
     row_checks(ut,lt,"T15125D","V1.001","E");
     row_checks(lt,ut,"T15108N","V1.000","U");

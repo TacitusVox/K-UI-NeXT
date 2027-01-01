@@ -1930,20 +1930,35 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this launcher is not the reviewed one; it starts as it is");
             } else {
                 if(patched) {problem=direct_text_a;goto done;}
+                /* A row's folder is searched as the root directory of a copied
+                 * record (kui_game_metadata_find_directory). */
+                struct kui_game_metadata folder,*where=&metadata;
+                const char *in=row->folder?row->folder:"",*slash=row->folder?"/":"";
+                if(row->folder) {
+                    folder=metadata;where=&folder;
+                    const enum kui_game_metadata_status folder_found=kui_game_metadata_find_directory(&metadata_ops,
+                        &metadata,row->folder,&folder.root_lba,&folder.root_bytes);
+                    if(folder_found!=KUI_GAME_METADATA_OK) {
+                        log("CD music: the folder %s is not in the root directory as reviewed (%s)",row->folder,
+                            kui_game_metadata_status_text(folder_found));
+                        problem=direct_text_b;goto done;
+                    }
+                }
                 uint32_t target_lba=0u,target_bytes=0u;
-                const enum kui_game_metadata_status found=kui_game_metadata_find(&metadata_ops,&metadata,
+                const enum kui_game_metadata_status found=kui_game_metadata_find(&metadata_ops,where,
                     row->target,row->target_bytes,&target_lba,&target_bytes);
                 if(found!=KUI_GAME_METADATA_OK || strlen(row->target)>=sizeof(metadata.bootfile)) {
-                    log("CD music: %s is not in the root directory as reviewed (%s)",row->target,
-                        kui_game_metadata_status_text(found));
+                    log("CD music: %s is not in the %s%s as reviewed (%s)",row->target,
+                        row->folder?"folder ":"root directory",in,kui_game_metadata_status_text(found));
                     problem=direct_text_b;goto done;
                 }
                 if(target_bytes!=row->target_bytes) {
-                    log("CD music: %s has %u bytes, not the reviewed %u",row->target,target_bytes,row->target_bytes);
+                    log("CD music: %s%s%s has %u bytes, not the reviewed %u",in,slash,row->target,target_bytes,
+                        row->target_bytes);
                     problem=direct_text_b;goto done;
                 }
                 if(target_lba<map->session_lba+16u) {
-                    log("CD music: %s lies before the data session's program area",row->target);
+                    log("CD music: %s%s%s lies before the data session's program area",in,slash,row->target);
                     problem=direct_text_b;goto done;
                 }
                 /* As smash_native_boot_target: every byte after the name is zero. */
@@ -1953,7 +1968,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 memcpy(metadata.bootfile,row->target,strlen(row->target));
                 memcpy(map->bootfile,row->target,strlen(row->target));
                 direct=row;
-                log("CD music: this disc's launcher is skipped; starting %s",row->target);
+                log("CD music: this disc's launcher is skipped; starting %s%s%s",in,slash,row->target);
             }
         }
     }

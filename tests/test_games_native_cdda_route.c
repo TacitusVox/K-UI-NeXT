@@ -20,7 +20,8 @@
  * directory's direct.row gives the test its own direct start row for its
  * authored launcher and game pair (docs/cdda-f2-handover-spec.md, 5.6 check
  * 2): "PRODUCT VERSION REGION IP-CRC32 LAUNCHER-BYTES LAUNCHER-SHA256 TARGET
- * TARGET-BYTES TARGET-SHA256". Without that file the real table answers. The
+ * TARGET-BYTES TARGET-SHA256", and then FOLDER for a target in a folder
+ * (tests/test_games_direct_folder_route.py). Without that file the real table answers. The
  * same with -DKUI_NATIVE_SHORT_START=1 and short.row, the test's own short
  * start row (docs/cdda-4-wheel-thunder-study.md, section 5): "PRODUCT VERSION
  * REGION BOOTFILE IP-CRC32 FILE-BYTES PROGRAM-BYTES PROGRAM-SHA256". The
@@ -119,7 +120,7 @@ static unsigned direct_candidates;
  * candidate test matches its rows; the real table answers first and must
  * give no row for an authored disc. */
 static struct kui_native_direct_start direct_row;
-static char direct_product[16],direct_version[16],direct_region[16],direct_target[64];
+static char direct_product[16],direct_version[16],direct_region[16],direct_target[64],direct_folder[64];
 static bool direct_row_loaded;
 const struct kui_native_direct_start *__real_kui_native_direct_start_candidate(const struct kui_game_metadata *);
 const struct kui_native_direct_start *__wrap_kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
@@ -140,10 +141,12 @@ static void direct_load(const char *directory) {
     char path[1024];assert(snprintf(path,sizeof(path),"%s/direct.row",directory)<(int)sizeof(path));
     FILE *file=fopen(path,"r");if(!file)return;
     char launcher[80],target[80];unsigned ip,launcher_bytes,target_bytes;
-    assert(fscanf(file,"%15s %15s %15s %x %u %79s %63s %u %79s",direct_product,direct_version,direct_region,&ip,
-        &launcher_bytes,launcher,direct_target,&target_bytes,target)==9 && !fclose(file));
+    /* A tenth word is the folder; without it the game file is in the root. */
+    const int words=fscanf(file,"%15s %15s %15s %x %u %79s %63s %u %79s %63s",direct_product,direct_version,
+        direct_region,&ip,&launcher_bytes,launcher,direct_target,&target_bytes,target,direct_folder);
+    assert((words==9 || words==10) && !fclose(file));
     direct_row=(struct kui_native_direct_start){direct_product,direct_version,direct_region,ip,launcher_bytes,{0},
-        direct_target,target_bytes,{0}};
+        direct_target,target_bytes,{0},words==10?direct_folder:NULL};
     direct_hex(launcher,direct_row.launcher_sha256);direct_hex(target,direct_row.target_sha256);
     direct_row_loaded=true;
 }
