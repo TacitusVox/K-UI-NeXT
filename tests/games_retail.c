@@ -368,6 +368,17 @@ FRESULT __wrap_f_write(FIL *file, const void *data, UINT bytes, UINT *written) {
         assert((launch_case() || zso_case() || native_dual_report() || native_standard_case() || cdda_reader_case()) &&
             file==test.report_write);
         if(fault("launch-report-full")) {test.injected=true;*written=0;return FR_OK;}
+        /* The hook file of tests/test_games_pack_route.py, the only one of
+         * whole blocks: no room, or a byte
+         * that lands wrong. */
+        if(!strncmp(test.fault,"cdda-reader-hook-",17) && bytes==5u*512u) {
+            test.injected=true;
+            if(fault("cdda-reader-hook-full")) {*written=0;return FR_OK;}
+            if(fault("cdda-reader-hook-spoil")) {
+                uint8_t wrong[5u*512u];memcpy(wrong,data,sizeof(wrong));wrong[3]^=1u; /* Outside the three sectors. */
+                return __real_f_write(file,wrong,bytes,written);
+            }
+        }
     }
     return __real_f_write(file, data, bytes, written);
 }

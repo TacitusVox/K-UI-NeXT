@@ -79,19 +79,19 @@ class Cards:
     def __init__(self, binary, work, kind, clean):
         self.binary, self.work, self.kind, self.clean, self.count = binary, work, kind, clean, 0
 
-    def launch(self, fixture, installs, flags=NEW_X, vmu="off", answer="ready", again=False):
+    def launch(self, fixture, installs, flags=NEW_X, vmu="off", answer="ready", again=False, case="cdda-reader"):
         """again: the second launch on the same card."""
         self.count += 1
         card, out = self.work / f"{self.kind}-{self.count}.img", self.work / f"{self.kind}-{self.count}"
         sparse_copy(self.clean, card)
-        run([self.binary, card, fixture, "seed", "cdda-reader", vmu, *(f"{path}={host or ''}" for path, host in installs)])
+        run([self.binary, card, fixture, "seed", case, vmu, *(f"{path}={host or ''}" for path, host in installs)])
         if again:
             first = self.work / f"{self.kind}-{self.count}-first"
             first.mkdir()
             run([self.binary, card, fixture, "check", "cdda-reader", answer, "whole", f"{flags:x}", first])
         out.mkdir()
         before = card.read_bytes()
-        ran = run([self.binary, card, fixture, "check", "cdda-reader", answer, "whole", f"{flags:x}", out])
+        ran = run([self.binary, card, fixture, "check", case, answer, "whole", f"{flags:x}", out])
         after = card.read_bytes()
         card.unlink()
         launch = Launch(ran.stdout, out, before != after)
@@ -203,6 +203,12 @@ def audit():
             assert again.report["reader"] == hooked.report["reader"]
             check_hook(again, off, disc)
             done("the same disc again, with the last hook file there")
+            # The hook file cannot be written, or reads back wrong: no hook.
+            for case in ("full", "spoil"):
+                failed = cards.launch(disc, standalone, case="cdda-reader-hook-" + case)
+                assert failed.prepared and failed.map == off.map and failed.map_tracks == off.map_tracks, case
+                assert failed.report["reader"] == "New (X), hook off: cannot write the hook file", failed.report["reader"]
+                done(f"the hook file: {case}")
             # Not the known transfer file: the standalone reader, no hook, and why.
             for change in ("transfer", "transfer size", "transfer name"):
                 other = cards.launch(make_pack_disc(work / f"{kind}-{change}", change=change), standalone)

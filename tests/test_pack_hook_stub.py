@@ -22,6 +22,7 @@ from pack_hook_model import BLOCK, FLAG, LOAD, VBR, Hand, parameters, place, pok
 from sh4_delay_slots import delayed_branch, validate_delay_slot
 
 STUB = tool.committed()
+SOURCE = 0x53524431
 OTHER = 0x8CFD8800                      # another place for the transfer file
 TRANSFER = bytes(0x2000) + b'\x00\xb0\x09\x00' + b'\x09\x00' * 120   # its first two instructions, then nops
 
@@ -90,6 +91,9 @@ class HandOver(Case):
                 log = hand.through_stub(self.block)
                 self.assertEqual([tuple(map(hex, w)) for w in log],
                                  [tuple(map(hex, w)) for w in hand.writes(program.staged, program.roles, program.exit_word)])
+                # The route's line goes to memory before the magic says it is valid, then the magic's.
+                self.assertEqual(m.cache_ops, [('ocbp', hand.region + 0x530), ('ocbp', hand.region)])
+                self.assertEqual(m.pushed, [0] * 8 + [1, 2])
                 self.assertEqual((m.sr, m.r[15]), (0x400000F0, stack))
                 # Nothing else changed.
                 after = bytearray(m.ram)
@@ -125,10 +129,10 @@ class HandOverElsewhere(HandOver):
 
 
 class Refuse(Case):
-    def nothing(self, name, change=None, program=INTRO, sectors=None, **sector):
+    def nothing(self, name, *changes, program=INTRO, sectors=None, **sector):
         with self.subTest(name):
             hand = self.launcher()
-            if change:
+            for change in changes:
                 poke(hand.m, *change)
             self.stage(hand, program, sectors=sectors, **sector)
             before = bytes(hand.m.ram)
@@ -155,8 +159,8 @@ class Refuse(Case):
         self.nothing('region cell outside', (e + 16, 0x0C000000))
         self.nothing('region cell not on a word', (e + 16, cell + 2))
         self.nothing('region outside', (cell, 0x8C010000))
-        self.nothing('region not on a line', (cell, r + 4))
-        self.nothing('the route words outside', (cell, 0x8C007C00))
+        self.nothing('region not on a line', (cell, r + 4), (r + 4 + 16, SOURCE))
+        self.nothing('the route words outside', (cell, 0x8C007C00), (0x8C007C00 + 16, SOURCE))
         self.nothing('no source words', (r + 16, 0))
 
     def test_every_row_is_looked_at(self):

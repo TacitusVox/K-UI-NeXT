@@ -106,7 +106,8 @@ static enum kui_pack_hook_result pack_hook_run(struct pack_hook_launch *p,const 
         UINT32_MAX,&lba,&bytes);
     if(found!=KUI_GAME_METADATA_OK) {
         log("Pack hook: GINXFER.BIN in the root directory: %s",kui_game_metadata_status_text(found));
-        return stopped(p->files)?KUI_PACK_HOOK_CANCELLED:KUI_PACK_HOOK_UNKNOWN;
+        return stopped(p->files)?KUI_PACK_HOOK_CANCELLED:
+            found==KUI_GAME_METADATA_IO?KUI_PACK_HOOK_READ:KUI_PACK_HOOK_UNKNOWN;
     }
     log("Pack hook: GINXFER.BIN at LBA %u, %u bytes",(unsigned)lba,(unsigned)bytes);
     enum kui_pack_hook_result r=kui_pack_hook_transfer(&ops,disc,lba,bytes,p->code,at);

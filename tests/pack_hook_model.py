@@ -54,6 +54,7 @@ class SH4(Machine):
             return
         if self.log is not None:
             self.log.append((a, v & M32))
+            self.pushed.append(len(self.cache_ops))
         super().write(a, v, w)
 
     def _execute(self, op, in_slot):
@@ -167,7 +168,7 @@ class Hand:
     def through_stub(self, block=BLOCK):
         """To the transfer code's second instruction; the writes on the way."""
         m = self.m
-        m.log = []
+        m.log, m.pushed, m.cache_ops = [], [], []
         m.go({block + 0x2004}, 5000)
         log, m.log = m.log, None
         assert m.pr == block + 0x2004 and m.sr & 0xF0 == 0xF0
