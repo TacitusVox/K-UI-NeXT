@@ -104,6 +104,7 @@ KISS Psycho Circus (US) and Resident Evil 2 (US) froze in a movie today on reade
 
 - This does not show that the setting is the cause. Resident Evil 2's intro halted in [November's tests](wince-slow-window-test.md) too, with long slow spells. KISS (US) with CD music On has no saved good run at either setting. KISS (Europe), which black-screened, has the old setting.
 - It does mean that the setting must be ruled out before it goes into every reader. If the cause is found elsewhere, its fix is likely to go into the same files, and one rebuild does for both.
+- **From the freeze work, same evening:** nothing found points to the setting, but it is not cleared. Resident Evil 2's freeze is put down to the player's own clock running ahead of late data. KISS (US) is unexplained, and its file had 2 and 3. The fix is on `claude/project-thread-n1quic`, source `5b054bec2fa4`: `KUI_CE_SOFDEC_CLOCK` and `KUI_CE_REPORT_TICK`, both off by default, not run on a console. Step 3 waits for that run.
 - **Order:** the cause first; the fix tried alone on the games that froze; then one rebuild with the fix and the setting, as two source commits.
 
 ## Building it again
