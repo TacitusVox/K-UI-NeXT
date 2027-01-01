@@ -1,6 +1,6 @@
 # Launch settings for more than 128 games
 
-1 January 2027. Host checked. A test K-UI is built; no console run yet.
+1 January 2027. Host checked, and it works on the console ([result](#console-result-1-january-2027)).
 
 ## What was wrong
 
@@ -84,9 +84,9 @@ have it as `launch-settings-limit/source-7f392b79d4da.bundle`, beside
 - `tools/check_gui_lines.py` with the full history: every line is contained
   except Main's late-reread fix (7 commits). They change reader sources, a
   delivered reader and its record, and no file K-UI is built from.
-- `docs/gui-lines.json` still names `3a1d5ff7043f` as installed: the K-UI
-  for pack step B is planned to carry this change, and this ZIP is the
-  fallback.
+- `docs/gui-lines.json` still names `3a1d5ff7043f` as installed on
+  this branch. K-UI `14a69ce948c1` of pack step B carries this change too and
+  is recorded on `claude/project-thread-cm51px`.
 
 The console check, whichever K-UI carries it: open a game whose choices were
 not kept, change an option and see "Saved for this image."; power off and on,
@@ -95,3 +95,22 @@ and the choice is still there. The files `launch-settings*.bin` of
 control: host checks cover the games already in the list.
 
 `docs/evidence/launch-settings-limit/` has the packager and README text.
+
+## Console result, 1 January 2027
+
+Read by the pack-disc thread from the files the owner brought back, with
+K-UI's own decoder (`docs/pack-quake3-background-spec.md`, 18.6, on
+`claude/project-thread-cm51px`):
+
+| File | Sequence | Games |
+| --- | --- | --- |
+| `launch-settings-a.bin` | 375 | 128 |
+| `launch-settings-b.bin` | 376 | 128 |
+| `launch-settings-2-a.bin` | 1 | 1: Resident Evil 2 disc 1, Background loading and CD music On |
+| `launch-settings-2-b.bin` | 2 | 2: the same, and Quake III with both Off |
+
+The first pair did not grow. The second save found the first one's game and
+kept it, so the further pair is written and read back on the console. The
+launches were two of Resident Evil 2 on `7f392b79d4da`, then Quake III on
+`14a69ce948c1`. The owner did not report looking at a kept choice in the
+menu after a power cycle.
