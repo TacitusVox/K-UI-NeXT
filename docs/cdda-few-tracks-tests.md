@@ -122,4 +122,4 @@ These are the open items outside the few-track group.
 - K-UI's start answers of 19 December, run again on 1 January for every program I have.
 - A reading of 60 Japanese-market programs and the 32 regular discs you sent, on the PC and not on a console. Shenmue, Aero Dancing i and a few others could not be settled.
 - Web pages were found through search only. My network blocks those sites, so I could not open the pages linked here and read only the search results.
-- Another 16 discs have no recorded K-UI answer. They are in the full table with every disc: `docs/evidence/cdda-few-tracks-2027-01-01/few-tracks.tsv`.
+- Another 13 discs have no recorded K-UI answer. They are in the full table with every disc: `docs/evidence/cdda-few-tracks-2027-01-01/few-tracks.tsv`.
