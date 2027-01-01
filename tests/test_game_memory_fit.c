@@ -340,10 +340,11 @@ static const struct spec_entry spec[] = {
     /* --quake3 */
 #if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
     /* docs/pack-quake3-cdda-spec.md 5.3: QUAKE3/Q3_USA.BIN, the program K-UI
-     * starts past the launcher. The word where the game's pool starts. */
+     * starts past the launcher. The word where the game's pool starts, and
+     * the game's number of looping sounds. */
     {"MK-51061  ", "V0.800", 'U', 1316164u, 0x21b6b077u,
         "42b40b4f2e94b56f16d81fbb132987a48f231a5d02962d0498e8e5a917cdd5ae",
-        EDITS({0x13DA94, 0xB460, 0x2460}, {0x13DA96, 0x8C54, 0x8C59}),
+        EDITS({0x13DA94, 0xB460, 0x2460}, {0x13DA96, 0x8C54, 0x8C59}, {0x040816, 0xE010, 0xE00E}),
         LITERALS({0x13DA94, 0x8c54b460u, 0x8c592460u})},
 #endif
     /* --mk-gold */

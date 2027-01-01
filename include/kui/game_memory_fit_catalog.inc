@@ -554,9 +554,12 @@ static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
  * place of the disc's launcher. The word at the program's end, where the
  * game's 16 KB pool and behind it its level memory start, goes up by the
  * lease's 0x47000 bytes: the reader gets the place, and the level memory,
- * which ends at 8CFF0000, is that much smaller. */
+ * which ends at 8CFF0000, is that much smaller.
+ * The last halfword is the number of the game's looping sounds, 14 instead of
+ * 16 (one immediate): they have the sound channels from 48 up, and the music
+ * plays on 62 and 63. */
 static const struct kui_game_vga_edit kui_memory_fit_quake3_us[] = {
-    {0x13da94, 0xb460, 0x2460}, {0x13da96, 0x8c54, 0x8c59},
+    {0x13da94, 0xb460, 0x2460}, {0x13da96, 0x8c54, 0x8c59}, {0x040816, 0xe010, 0xe00e},
 };
 #endif
 

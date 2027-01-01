@@ -28,7 +28,7 @@ import test_native_b1_arena as b1  # noqa: E402
 ROOT, require = b1.ROOT, b1.require
 FLAG = '-DKUI_NATIVE_QUAKE3=1'
 PAGE = 'HEAP START NOT MOVED'
-COUNT, EDITED = 2, 0x658BF420   # the row's halfwords, and the CRC-32 of the program with them
+COUNT, EDITED = 3, 0x0FA92117   # the row's halfwords, and the CRC-32 of the program with them
 
 
 def recipe():
