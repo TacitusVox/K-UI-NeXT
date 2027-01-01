@@ -123,9 +123,11 @@ failing with CD music Off too.
   older build without runs [console].
 - K-UI uses it today for games the combined reader cannot take. Quake III
   does not get it, because the combined reader can take the launcher.
-- It serves everything Quake III asks for: round 0's reader of 11 December
-  had none of the later special rules (reads into sound or video memory)
-  and ran the game [console].
+- It serves everything Quake III asks for. Its disc service is the same
+  source with the same build switches as the reader of 11 December, except
+  that reader's rule for reads into sound memory [code, count]. Quake III
+  does not need that rule: round 0's reader did not have it and ran the
+  game [console].
 
 ### 2.4 The hand-overs [read]
 
@@ -564,6 +566,7 @@ step A.
 | Virtual VMU On; Background loading Off; CD music On | As before this work |
 | The transfer file missing, another size, one byte changed | The stand-alone module, no hook, the reason in the report |
 | No stand-alone module on the card | The refusal of 4.2; nothing written |
+| The harness's existing cases (ordinary discs) | Unchanged |
 
 ### 7.4 The owner's files (`tests/test_pack_hook_original.py`)
 
