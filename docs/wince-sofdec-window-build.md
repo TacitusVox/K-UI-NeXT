@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Championship Surfer with a shorter slow spell: build record
 
-1 January 2027. **Run on the console the same day: the slow share passes, the owner says it ran well. SHORT and LATE are not known, because no photo came back ([result](#console-result-1-january-2027)).** Step 1 of [the spec](wince-sofdec-window-spec.md), from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). Nothing went to Main.
+1 January 2027. **Run on the console the same day and accepted by ear: the repeated sound in Mattel is gone, and the slow share passes. SHORT and LATE were not captured ([result](#console-result-1-january-2027)).** Step 1 of [the spec](wince-sofdec-window-spec.md), from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). Nothing went to Main.
 
 ## What it is
 
@@ -42,18 +42,18 @@ It shares a card with two other tests of this night. They replace different file
 
 ## Console result, 1 January 2027
 
-"I think that fixed the Surfer game. It ran pretty well." [owner]. `STREAM.TXT` came back, slot 21; no photo of the GAME RETURN screen.
+**Accepted by ear.** "I think that fixed the Surfer game. It ran pretty well." and "Repeated sound in Mattel logo was gone or unnoticeable." [owner]. `STREAM.TXT` came back, slot 21; no photo of the GAME RETURN screen.
 
-**Everything the file can judge passes. The pass as a whole is open:** SHORT is one of the two things the spec judges first, and it is only on the photo.
+**Everything the file can judge passes. SHORT and LATE were not captured:** they are only on that screen. So the drop in shortfalls is heard, not counted. No relaunch for the photo: the next step is the same either way.
 
 | Counter | Surfer 3 | Expected | Pass | This run |
 |---|---|---|---|---|
 | Blocks at half speed | 43.7% | about 12% | at most 25% | **11.9%, passes** |
 | Lost bytes per 1,000 blocks | 35.5 | 35 to 45 | recorded | 42.5 |
 | Drive error, pending | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0, passes** |
-| SHORT: live intro, Mattel, Krome | 83, 42, 5 | 15 to 30, 0 to 10, 0 to 5 | at most 40, 20, 10 | not known, photo only |
-| LATE, share of N | 49 / 63 / 52% | about the same | at most 10 points worse | not known, photo only |
-| By ear: the repeated sound in Mattel | there | gone or rarer | the owner's word | "ran pretty well"; Mattel not named |
+| SHORT: live intro, Mattel, Krome | 83, 42, 5 | 15 to 30, 0 to 10, 0 to 5 | at most 40, 20, 10 | not captured |
+| LATE, share of N | 49 / 63 / 52% | about the same | at most 10 points worse | not captured |
+| By ear: the repeated sound in Mattel | there | gone or rarer | the owner's word | **"gone or unnoticeable", passes** |
 
 - **The right reader:** the slot names build `0148eafcadc1`, T41403N, BOOTCRC `3196C7E7`.
 - **A complete run, as far as the file shows:** 35,210 sectors read against Surfer 3's 35,156, and the same last sector, 506274. The three movies are 32,768 of them, so a skipped intro would show. The spec's own proof (SFD LIVE, RUN 3, EXIT 3, about 845 samples) is on the photo.
@@ -62,6 +62,12 @@ It shares a card with two other tests of this night. They replace different file
 - Two CRC errors, as in Surfer 3's run; both blocks were read again.
 
 [The slot](evidence/wince-sofdec-window/console-2027-01-01/slot-021.txt), [the counters of all three Surfer runs](evidence/wince-sofdec-window/console-2027-01-01/counters.txt), [the script](evidence/wince-sofdec-window/result.py).
+
+**Why those counts were only on the screen, and what the next test build must do** [code]
+
+- Surfer 3 writes its report first (`save()`, `armada_ce_stream_report.c`) and works out the movie rows afterwards, for the screen alone (`kui_sfd_result()`, `sfd_proof.inc`).
+- Surfer 4 already saved them, in the rows `S4`, `SM`, `SK` and `SI`, and they fitted: slot 20 has them and its END REPORT line. This build kept Surfer 3's source unchanged, so it lost them.
+- **The next Windows CE test build saves SHORT, LATE, N, RUN and EXIT in `STREAM.TXT`, and its README asks for no photo.** Take only the end-of-game export from Surfer 4 (`kui_sfd_export()` and its four rows). The values are in memory by then, so nothing is added while the game runs. Surfer 4's per-read additions are not needed for it. Check the room when it is built.
 
 **Next, not started; each waits for the owner's go:** the untouched player (spec, step 2), and the setting in every Windows CE reader (step 3).
 

@@ -77,6 +77,8 @@ Cold boot, CD music On, Background loading On - New (X), RAM patches Off, virtua
 alone and count right, and with the new setting the untouched game has 0 / 0 / 0 shortfalls and far fewer late pictures. If the console agrees, no per-game edit is left.
 The screen's SFD LIVE check looks for Surfer 3's clock and sound budget. For step 2 it must look for the game's own.
 
+**Step 2 must also save the movie counts in `STREAM.TXT`** (SHORT, LATE, N, RUN, EXIT), so that no photo is needed: [how](wince-sofdec-window-build.md#console-result-1-january-2027). The same goes for any later Windows CE test build that counts movies.
+
 **Step 3, also its own run: the two settings for every Windows CE reader.** New defaults in the recipes, all files rebuilt, at most two controls. Super Runabout (US) is one: it loses the most bytes, and with CD music.
 
 ## 6. Not in this step
