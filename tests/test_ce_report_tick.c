@@ -126,8 +126,8 @@ int main(void) {
     {uint32_t at=run(8000u,0u);assert(at>=4400u && at<=6200u && m.mine);}
     /* It stops while the hold is down and then it is let go: no end. */
     fresh();kui_ce_report_attend();pad=HELD_PAD;assert(!run(1000u,17u));pad=0xffffffffu;
-    /* the stale answer still says held: three seconds of it end the game */
-    {uint32_t at=run(9000u,0u);assert(!at || at<=2100u);}
+    /* the old answer still says held, but it is soon no hold */
+    assert(!run(9000u,0u) && m.mine);
     /* A game that never asked: nothing where MDSTAR leads. */
     fresh();kui_ce_report_attend();p(LIST,0u);p(LIST+8u,0xffffffffu);pad=HELD_PAD;
     {uint32_t at=run(9000u,0u);assert(at>=4400u && at<=6200u);}
@@ -144,6 +144,12 @@ int main(void) {
     fresh();kui_ce_report_attend();pad=HELD_PAD;region.shared.service.pending=1u;{uint32_t at=run(9000u,17u);assert(at>=4000u && at<=4060u);}
     /* The worker's look is off once the timer's is in place. */
     kui_ce_report_visit(1u);assert(hold.looked!=1u);
+    /* A timer that never comes: the worker saves as before, and never asks. */
+    fresh();kui_ce_report_attend();assert(tick.installs);
+    for(uint32_t t=1;t<20000u;t+=10u) kui_ce_report_visit(t);
+    assert(!ended && !m.mine && !marks);pad=HELD_PAD;transfer();
+    for(uint32_t t=20000u;t<24000u && !ended;t+=10u) kui_ce_report_visit(t);
+    assert(ended && !m.mine);
 
     /* The rows. */
     fresh();kui_ce_report_attend();clock_ms=0x9000u;p(KD+0x310u,321u);assert(!run(600u,17u));p(KD+0x310u,400u);assert(!run(1u,17u));

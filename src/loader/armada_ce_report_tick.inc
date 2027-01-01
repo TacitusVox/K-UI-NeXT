@@ -39,11 +39,12 @@
 #define EVENT_MASK UINT32_C(0xa05f6910)     /* IML2NRM, then IML4NRM and IML6NRM */
 #define MAPLE_DONE UINT32_C(0x1000)
 #define MARK_MS 1000u
+#define STALE_MS 1500u /* a hold in an answer this old is no hold */
 #define SILENT_MS 2500u
 #define ASK_MS 50u
 
 static struct {
-    uint32_t kdata,original,installs;
+    uint32_t kdata,original,installs,seen; /* seen: the timer has come here */
     uint32_t lowest,ended_pc,ended_sr,ended_ms,samples,sampled,pc[8];
 } tick;
 static struct {
@@ -63,7 +64,7 @@ static enum pad ask_pad(void) {
      * the silence. */
     wr32(MAPLE_ENABLE,0u);
     for(unsigned n=0;n<2000u && (rd32(MAPLE_START)&1u);n++) settle(200u);
-    if(rd32(MAPLE_START)&1u) return PAD_UNKNOWN;
+    if(rd32(MAPLE_START)&1u) {wr32(MAPLE_ENABLE,1u);return PAD_UNKNOWN;}
     uint32_t list=rd32(MAPLE_LIST),hardware=rd32(MAPLE_HARDWARE),before=rd32(EVENTS)&MAPLE_DONE,mask[3];
     for(unsigned i=0;i<3u;i++) {
         mask[i]=rd32(EVENT_MASK+16u*i);wr32(EVENT_MASK+16u*i,mask[i]&~MAPLE_DONE);
@@ -94,6 +95,9 @@ static enum pad ask_pad(void) {
 static enum pad pad_now(uint32_t now) {
     uint32_t answer=0u,controls=0u,list=rd32(MAPLE_LIST),started=rd32(MAPLE_START)&1u;
     enum pad found=pad_look(&answer,&controls);
+    /* Not from Windows CE's timer: the worker may be interrupted, so it only
+     * looks. */
+    if(!tick.seen) return found;
     bool alive=!life.begun || list!=life.list || started!=life.started ||
         (answer && controls!=life.controls);
     life.begun=1u;life.list=list;life.started=started;
@@ -107,7 +111,7 @@ static enum pad pad_now(uint32_t now) {
         life.mark=rd8((answer+15u)|P2)^1u;wr8((answer+15u)|P2,life.mark);life.marked=answer;
     }
     if(alive) {life.alive=now;life.asking=0u;life.silent=0u;}
-    if(now-life.alive<SILENT_MS) return found;
+    if(now-life.alive<SILENT_MS) return now-life.alive<STALE_MS?found:PAD_UNKNOWN;
     if(life.asking && now-life.asked<ASK_MS) return PAD_UNKNOWN;
     life.asking=1u;life.asked=now;
     return ask_pad();
@@ -118,6 +122,10 @@ void kui_ce_report_tick_visit(uint32_t pc,uint32_t sr) __attribute__((used));
 void kui_ce_report_tick_visit(uint32_t pc,uint32_t sr) {
     uint32_t now=rd32(tick.kdata+KDATA_MS),free=rd32(tick.kdata+KDATA_FREE);
     if(free<tick.lowest) tick.lowest=free;
+    if(!tick.seen) { /* from here on the worker's look is off */
+        if(hold.done) return;
+        memset(&hold,0,sizeof(hold));tick.seen=1u;
+    }
     if(now-tick.sampled>=256u) {tick.sampled=now;tick.pc[tick.samples++&7u]=pc;}
     if(!hold.done) {tick.ended_pc=pc;tick.ended_sr=sr;tick.ended_ms=now;}
     visit(now);

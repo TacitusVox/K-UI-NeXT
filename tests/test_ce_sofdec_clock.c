@@ -5,6 +5,7 @@
  * transport takes that seed over and changes the received blocks. */
 #include "kui/retail_image.h"
 #include "retail_storage.h"
+#include "retail_boot.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -20,7 +21,8 @@ static uint8_t disc[SECTORS*2048u],*disk;
 static struct kui_retail_manifest manifest;
 static struct kui_retail_image image;
 static struct kui_retail_storage card;
-static bool owned;static unsigned fail_proof;
+static bool owned;static unsigned fail_proof,bad_block,bad_reads;
+static uint8_t raw_boot[16u*2352u];
 static uint32_t gap[16];
 #undef KUI_CE_SOFDEC_SEED_P2
 #define KUI_CE_SOFDEC_SEED_P2 ((uintptr_t)gap)
@@ -36,7 +38,11 @@ enum kui_loader_sd_result kui_retail_storage_stop(struct kui_retail_storage *s) 
 void kui_retail_storage_release(struct kui_retail_storage *s) {assert(s==&card && owned);owned=false;}
 static char shown[2][64];static unsigned lines;
 void retail_display_line(const char *text) {snprintf(shown[lines++&1u],64u,"%s",text);}
-static int block_read(void *c,uint32_t lba,uint8_t out[512]) {(void)c;assert(lba<BLOCKS);memcpy(out,disk+(size_t)lba*512u,512u);return 0;}
+static int block_read(void *c,uint32_t lba,uint8_t out[512]) {
+    (void)c;assert(lba<BLOCKS);
+    if(bad_block && lba==bad_block) {bad_reads++;return -1;}
+    memcpy(out,disk+(size_t)lba*512u,512u);return 0;
+}
 static void load_sectors(uint32_t lba,uint32_t sectors,uint32_t file_bytes,uint8_t *out) {
     (void)file_bytes;
     assert(sectors && sectors<=16u && kui_retail_image_read(&image,lba,sectors,KUI_GAME_SECTOR_MODE1,out,sectors*2048u)==KUI_GAME_OK);
@@ -134,6 +140,20 @@ int main(int argc,char **argv) {
         /* A place that does not read back is left alone. */
         assert(kui_retail_image_init(&image,&manifest,block_read,NULL)==KUI_GAME_OK);
         fail_proof=1u;sofdec_stage_prepare();assert(s->count==1u && s->found==1u);
+        /* A file's sector that the card does not give: that file is left out. */
+        uint32_t card_lba,byte;assert(sofdec_place(BASE+104u,0u,&card_lba,&byte));
+        bad_block=card_lba;sofdec_stage_prepare();assert(bad_reads && s->count==1u && s->found==1u && s->files==2u);bad_block=bad_reads=0u;
+        /* Nor one that is no sector of that place: its address is wrong. */
+        if(!cooked) {
+            uint32_t at=(103u*2352u+77u+13u);assert(sofdec_track(BASE+103u,1u));
+            for(uint32_t i=0;i<manifest.extent_count;i++) {
+                const struct kui_retail_extent *e=&manifest.slots[1u+i].extent;
+                if(at/512u>=e->file_block && at/512u-e->file_block<e->blocks) {
+                    uint8_t *b=disk+(size_t)(e->card_lba+at/512u-e->file_block)*512u+at%512u;
+                    *b^=1u;sofdec_stage_prepare();assert(s->count==1u && s->found==1u);*b^=1u;
+                }
+            }
+        }
     }
     /* Too many: none. */
     for(unsigned i=0;i<4u;i++) code_at(BASE+110u+i,0u);

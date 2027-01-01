@@ -36,6 +36,21 @@ static const struct kui_retail_track *sofdec_track(uint32_t lba,uint32_t count) 
     }
     return NULL;
 }
+/* As load_sectors reads, but what does not read or add up is only left out:
+ * nothing here may stop a launch. */
+static bool sofdec_read(uint32_t lba,uint32_t count,uint8_t *out) {
+    const struct kui_retail_track *t=sofdec_track(lba,count);
+    if(!t || count>SOFDEC_CHUNK || kui_retail_storage_acquire(&card)!=KUI_LOADER_SD_OK) return false;
+    bool raw=kui_retail_track_sector_bytes(t)==KUI_GAME_RAW_BYTES && !(manifest.flags&KUI_RETAIL_IMAGE_CD);
+    size_t bytes=count*(size_t)(raw?KUI_GAME_RAW_BYTES:KUI_GAME_DATA_BYTES);
+    enum kui_game_result read=kui_retail_image_read(&image,lba,count,
+        raw?KUI_GAME_SECTOR_RAW:KUI_GAME_SECTOR_MODE1,raw?raw_boot:out,bytes);
+    enum kui_loader_sd_result stop=kui_retail_storage_stop(&card);
+    kui_retail_storage_release(&card);
+    if(read!=KUI_GAME_OK || stop!=KUI_LOADER_SD_OK) {image.cache_valid=0;return false;}
+    uint32_t failed;
+    return !raw || kui_retail_boot_copy(raw_boot,out,lba,count,KUI_GAME_RAW_BYTES,&failed)==KUI_RETAIL_HEADER_OK;
+}
 /* As file_read (src/core/retail_image.c) finds it. */
 static bool sofdec_place(uint32_t lba,uint32_t at,uint32_t *card_lba,uint32_t *byte) {
     const struct kui_retail_track *t=sofdec_track(lba,1u);
@@ -79,7 +94,7 @@ static void sofdec_search(uint32_t lba,uint32_t bytes) {
     for(uint32_t done=0u;done<sectors;) {
         uint32_t count=sectors-done;
         if(count>SOFDEC_CHUNK) count=SOFDEC_CHUNK;
-        load_sectors(lba+done,count,count*2048u,chunk);
+        if(!sofdec_read(lba+done,count,chunk)) return; /* the rest of this file */
         uint32_t here=done*2048u,end=count*2048u;
         if(here+end>bytes) end=bytes-here;
         /* Each place where the code ends in this chunk. */
@@ -104,7 +119,7 @@ static bool sofdec_program(const uint8_t *name,uint32_t length) {
 static void sofdec_walk(uint32_t lba,uint32_t bytes,bool root) {
     if(!bytes || bytes>SOFDEC_DIRECTORY_BYTES || !sofdec_track(lba,(bytes+2047u)/2048u)) return;
     for(uint32_t done=0u;done<bytes;done+=2048u) {
-        load_sectors(lba+done/2048u,1u,2048u,sofdec_list);
+        if(!sofdec_read(lba+done/2048u,1u,sofdec_list)) return;
         for(uint32_t p=0u;p<2048u-33u;) {
             const uint8_t *r=sofdec_list+p;
             uint32_t size=r[0],length=r[32];
@@ -126,13 +141,10 @@ static void sofdec_stage_prepare(void) {
     sofdec_bytes=0u;sofdec_directories=0u;
     retail_display_line("LOOKING FOR THE MOVIE PLAYER");
     uint32_t volume=manifest.session_lba+16u;
-    if(sofdec_track(volume,1u)) {
-        load_sectors(volume,1u,2048u,sofdec_list);
-        if(sofdec_list[0]==1u && !memcmp(sofdec_list+1,"CD001",5u)) {
-            sofdec_walk(word(sofdec_list+158),word(sofdec_list+166),true);
-            for(uint32_t i=0u;i<sofdec_directories;i++)
-                sofdec_walk(sofdec_directory[i].lba,sofdec_directory[i].bytes,false);
-        }
+    if(sofdec_read(volume,1u,sofdec_list) && sofdec_list[0]==1u && !memcmp(sofdec_list+1,"CD001",5u)) {
+        sofdec_walk(word(sofdec_list+158),word(sofdec_list+166),true);
+        for(uint32_t i=0u;i<sofdec_directories;i++)
+            sofdec_walk(sofdec_directory[i].lba,sofdec_directory[i].bytes,false);
     }
     sofdec.magic[0]=KUI_CE_SOFDEC_MAGIC0;sofdec.magic[1]=KUI_CE_SOFDEC_MAGIC1;
     sofdec.kib=(sofdec_bytes+1023u)/1024u;

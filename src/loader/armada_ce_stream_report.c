@@ -193,8 +193,8 @@ out:
 }
 #if KUI_CE_REPORT_TICK
 #include "armada_ce_report_tick.inc"
-/* The music's worker looks only until the timer does. */
-void kui_ce_report_visit(uint32_t now) {if(!tick.installs) visit(now);}
+/* The music's worker looks only until the timer has. */
+void kui_ce_report_visit(uint32_t now) {if(!tick.seen) visit(now);}
 #endif
 static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
     static const char head[]=KUI_CE_REPORT_HEAD "CE1\n",tail[]=KUI_CE_REPORT_TAIL;
