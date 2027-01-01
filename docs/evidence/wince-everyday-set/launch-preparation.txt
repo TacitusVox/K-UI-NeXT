@@ -1,0 +1,62 @@
+PASS  ce-cdda-armada.kui  Star Trek: Armada (US)  real kernel  PASS packaged preparation boundary: 1015127 checks
+PASS  ce-cdda-bam4.kui  Bust-A-Move 4 (US, PAL)  real kernel  PASS packaged preparation boundary: 1016261 checks
+PASS  ce-cdda-worms.kui  Worms Armageddon (US, PAL)  real kernel  PASS packaged preparation boundary: 1020185 checks
+PASS  ce-cdda-wwp.kui  Worms World Party (US)  real kernel  PASS packaged preparation boundary: 1019437 checks
+PASS  ce-cdda-018e747e54e5.kui  Sega Rally 2 (US)  real kernel  PASS packaged preparation boundary: 1030477 checks
+PASS  ce-cdda-04f9b8cd872e.kui  Get!! Colonies (JPN)  real kernel  PASS packaged preparation boundary: 1017943 checks
+PASS  ce-cdda-085f114ce0c7.kui  Sega Rally 2 (PAL, V1.001)  stand-in  PASS packaged preparation boundary: 1029977 checks
+PASS  ce-cdda-0925fdaf26c9.kui  Super Runabout, trial disc (JPN)  stand-in  PASS packaged preparation boundary: 994722 checks
+PASS  ce-cdda-0974f36c0dfe.kui  Railroad Tycoon II (US)  real kernel  PASS packaged preparation boundary: 1215835 checks
+PASS  ce-cdda-09e8ade5d180.kui  Giant Killers (PAL)  real kernel  PASS packaged preparation boundary: 1019643 checks
+PASS  ce-cdda-0fe894cfd697.kui  KISS Psycho Circus (US)  real kernel  PASS packaged preparation boundary: 1019099 checks
+PASS  ce-cdda-1955aeed9d30.kui  Nightmare Creatures II (PAL)  stand-in  PASS packaged preparation boundary: 1029643 checks
+PASS  ce-cdda-1b480b32bcb3.kui  Taxi 2 (PAL)  stand-in  PASS packaged preparation boundary: 1215581 checks
+PASS  ce-cdda-1ba37ed87b44.kui  Rainbow Six (PAL)  stand-in  PASS packaged preparation boundary: 1018639 checks
+PASS  ce-cdda-1e092410c41e.kui  Midway's Greatest Arcade Hits 2 (US)  real kernel  PASS packaged preparation boundary: 1215961 checks
+PASS  ce-cdda-24b52a5953d2.kui  Who Wants to Beat Up a Millionaire (US)  real kernel  PASS packaged preparation boundary: 1019125 checks
+PASS  ce-cdda-25e68cedcd08.kui  Caesars Palace 2000 (US)  real kernel  PASS packaged preparation boundary: 1015975 checks
+PASS  ce-cdda-26fd1b380981.kui  Sega Rally 2 (JPN)  real kernel  PASS packaged preparation boundary: 1030991 checks
+PASS  ce-cdda-27f83ff9c9cf.kui  Biohazard 2 (JPN)  real kernel  PASS packaged preparation boundary: 995229 checks
+PASS  ce-cdda-28ed98cbb3b9.kui  Championship Surfer (US)  real kernel  PASS packaged preparation boundary: 1216249 checks
+PASS  ce-cdda-3408e1ee7e3f.kui  Atari Anniversary Edition (US)  real kernel  PASS packaged preparation boundary: 1019215 checks
+PASS  ce-cdda-395a1a009ac8.kui  The Next Tetris (PAL)  stand-in  PASS packaged preparation boundary: 1018943 checks
+PASS  ce-cdda-3b2dd28facb6.kui  Hidden and Dangerous (PAL)  real kernel  PASS packaged preparation boundary: 1019755 checks
+PASS  ce-cdda-3bc1b35610c9.kui  NFL Quarterback Club 2000 (US)  real kernel  PASS packaged preparation boundary: 1020215 checks
+PASS  ce-cdda-3c7b808ed105.kui  StarLancer (US)  real kernel  PASS packaged preparation boundary: 1019557 checks
+PASS  ce-cdda-41b0fe340c3a.kui  Ducati World (US)  real kernel  PASS packaged preparation boundary: 1019197 checks
+PASS  ce-cdda-45ffe778a6d0.kui  Super Producers (JPN)  real kernel  PASS packaged preparation boundary: 1019913 checks
+PASS  ce-cdda-46d1ef5e8559.kui  Q*bert (US)  real kernel  PASS packaged preparation boundary: 1019285 checks
+PASS  ce-cdda-4a6246a5f39b.kui  The Next Tetris: Online Edition (US)  real kernel  PASS packaged preparation boundary: 1019575 checks
+PASS  ce-cdda-546805e04544.kui  NFL Quarterback Club 2000 (PAL)  stand-in  PASS packaged preparation boundary: 1019727 checks
+PASS  ce-cdda-562da08daac5.kui  Space Griffon VF-9 (JPN)  real kernel  PASS packaged preparation boundary: 1021169 checks
+PASS  ce-cdda-5908b5d30c5f.kui  Nightmare Creatures II (US)  real kernel  PASS packaged preparation boundary: 1031362 checks
+PASS  ce-cdda-5a02ed6b8ad7.kui  Hidden and Dangerous (US)  real kernel  PASS packaged preparation boundary: 1019755 checks
+PASS  ce-cdda-65807058c3fb.kui  Resident Evil 2 (US, PAL)  real kernel  PASS packaged preparation boundary: 1097519 checks
+PASS  ce-cdda-6c09543a5680.kui  Virtua Cop 2 (JPN)  real kernel  PASS packaged preparation boundary: 1018079 checks
+PASS  ce-cdda-6f6a72907071.kui  Net de Para (JPN)  real kernel  PASS packaged preparation boundary: 1019719 checks
+PASS  ce-cdda-70202952058f.kui  NFL Quarterback Club 2001 (US)  real kernel  PASS packaged preparation boundary: 1019215 checks
+PASS  ce-cdda-76e49e9f4cb7.kui  4x4 Evolution (US)  real kernel  PASS packaged preparation boundary: 1216159 checks
+PASS  ce-cdda-76f0d197dc6b.kui  Hello Kitty Waku Waku Cookies (JPN)  real kernel  PASS packaged preparation boundary: 1021111 checks
+PASS  ce-cdda-774e2e170096.kui  Hoyle Casino (US)  real kernel  PASS packaged preparation boundary: 1019283 checks
+PASS  ce-cdda-7a97c174199d.kui  Hundred Swords (JPN, HDR-0127)  real kernel  PASS packaged preparation boundary: 998265 checks
+PASS  ce-cdda-877c91cd3930.kui  Marionette Company 2 (JPN)  real kernel  PASS packaged preparation boundary: 1016749 checks
+PASS  ce-cdda-8cbfba9fc5e4.kui  Hello Kitty: Magical Block (JPN)  real kernel  PASS packaged preparation boundary: 1018421 checks
+PASS  ce-cdda-93db3411b4c0.kui  Sno-Cross Championship Racing (PAL)  stand-in  PASS packaged preparation boundary: 1215279 checks
+PASS  ce-cdda-984f72230b9a.kui  Yukigatari (JPN)  real kernel  PASS packaged preparation boundary: 1019809 checks
+PASS  ce-cdda-9d0ea356bd66.kui  Puzzle Bobble 4 (JPN)  real kernel  PASS packaged preparation boundary: 1016317 checks
+PASS  ce-cdda-a77326593383.kui  Eisei Meijin III (JPN)  real kernel  PASS packaged preparation boundary: 1020237 checks
+PASS  ce-cdda-ae7b13b52064.kui  Caesars Palace 2000 (PAL)  real kernel  PASS packaged preparation boundary: 1015975 checks
+PASS  ce-cdda-b15c6fac7ad8.kui  Hundred Swords (JPN, HDR-0124)  real kernel  PASS packaged preparation boundary: 998265 checks
+PASS  ce-cdda-b4bb0c6a5ca3.kui  Super Runabout (US), San Francisco Ed. (JPN)  real kernel  PASS packaged preparation boundary: 995157 checks
+PASS  ce-cdda-b68a732a30ce.kui  Sno-Cross Championship Racing (US)  real kernel  PASS packaged preparation boundary: 1215943 checks
+PASS  ce-cdda-bbea2717ffdb.kui  Sega Rally 2 (PAL, V1.000)  stand-in  PASS packaged preparation boundary: 1029977 checks
+PASS  ce-cdda-c162b4f15c5e.kui  Super Runabout (PAL)  stand-in  PASS packaged preparation boundary: 994603 checks
+PASS  ce-cdda-c5424ab1c12c.kui  Super Runabout (JPN)  real kernel  PASS packaged preparation boundary: 995157 checks
+PASS  ce-cdda-c625a8811ab2.kui  Spirit of Speed 1937 (US, PAL, JPN)  real kernel  PASS packaged preparation boundary: 1215925 checks
+PASS  ce-cdda-de8965255018.kui  Undercover A.D. 2025 Kei (JPN)  real kernel  PASS packaged preparation boundary: 994189 checks
+PASS  ce-cdda-e10fc4a68442.kui  Hello Kitty Lovely Fruit Park (JPN)  real kernel  PASS packaged preparation boundary: 1017001 checks
+PASS  ce-cdda-e6f4e1b3830e.kui  Bang! Gunship Elite (US)  real kernel  PASS packaged preparation boundary: 1019233 checks
+PASS  ce-cdda-f567fb8938cc.kui  Kitahei Gold (JPN)  real kernel  PASS packaged preparation boundary: 1022015 checks
+PASS  ce-cdda-f75dcac5de8c.kui  KISS Psycho Circus (PAL)  real kernel  PASS packaged preparation boundary: 1019099 checks
+PASS  ce-cdda-f9fc0db1cda9.kui  Rainbow Six (US)  real kernel  PASS packaged preparation boundary: 1019231 checks
+61 of 61 prepared; 51 with the game's own kernel
