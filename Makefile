@@ -91,6 +91,13 @@ test-sci3-cdda-faults:
 	HOST_CC="$(CC)" sh tests/run_sci3_cdda_faults.sh build/sci3-cdda-faults 4
 test: test-sci3-cdda
 
+# A failed block on a card that answers late (docs/late-reread-fix.md): the
+# real scheduler on both drivers, with the fix and without it.
+.PHONY: test-late-reread
+test-late-reread:
+	HOST_CC="$(CC)" sh tests/run_late_reread.sh build/late-reread
+test: test-late-reread
+
 # SCI4 in the distributed Standard reader without the virtual VMU
 # (docs/sci4-off-delivered-spec.md 9.2): the rule by which
 # tools/build_sci4_physical.py accounts for the rebuilt module's entry and

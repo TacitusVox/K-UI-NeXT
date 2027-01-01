@@ -28,6 +28,8 @@
  *                    rules (docs/cdda-sci3-port-spec.md 5.2)
  *   KUI_SCI3_REVIVE  bring a faulted port back, three tries (stream, no loan)
  *   KUI_SCI3_RETRY   reread a failed block in the Standard reader
+ *   KUI_LATE_REREAD_FIX  a block that failed its check no longer counts as
+ *                    waiting (stream; docs/late-reread-fix.md)
  * SCI3_HOST routes every register access to the host model. The host checks
  * keep the port and stream state themselves; SCI3_HOST_REGION keeps them in
  * the scheduler's region instead, as a Background reader does, for the host
@@ -58,6 +60,9 @@ __asm__(".global __kui_sci3_resident\n"
 #endif
 #ifndef KUI_SCI3_RETRY
 #define KUI_SCI3_RETRY 0
+#endif
+#ifndef KUI_LATE_REREAD_FIX
+#define KUI_LATE_REREAD_FIX 0
 #endif
 #ifndef KUI_SCI4
 #define KUI_SCI4 0
@@ -1466,6 +1471,14 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
         }
         if(crc != reverse((uint32_t)area[512] << 8 | s->rdr[i])) {
             ++s->stats.crc_errors;
+#if KUI_LATE_REREAD_FIX
+            /* The block is gone. Its reader must not take it for one that
+             * waits here and ask for the block after it first: where a visit
+             * may wait for a slice only, that would use up the visit's wait
+             * for the token of this block's own reread, at every visit, for
+             * as long as the card answers late. */
+            if(s->arrived == lba + 1u) s->arrived = 0;
+#endif
             *result = KUI_SCI_STREAM_CRC;
             return NULL;
         }

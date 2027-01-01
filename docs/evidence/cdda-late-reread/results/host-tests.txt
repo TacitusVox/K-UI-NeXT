@@ -1,0 +1,11 @@
+-- the CD music low reader: waits in slices --
+PASS  cdda-sci3-fix0: shows the fault, 1602 reads ended (the longest after 1538 visits), 702 did not
+      first: block 0, damaged 1 times, token after 63 and 65 bytes, caller 0: 4000 visits, 4000 commands, no end
+PASS  cdda-sci3-fix1: 2304 reads ended (the longest after 1588 visits), 0 did not
+PASS  cdda-old-fix0: shows the fault, 1602 reads ended (the longest after 1538 visits), 702 did not
+      first: block 0, damaged 1 times, token after 63 and 65 bytes, caller 0: 4000 visits, 4000 commands, no end
+PASS  cdda-old-fix1: 2304 reads ended (the longest after 1588 visits), 0 did not
+-- the stand-alone reader: whole waits --
+PASS  alone-sci3-fix0: 392 reads ended (128 in a read error, the longest after 9 visits), 0 did not
+PASS  alone-sci3-runs-fix0: 392 reads ended (140 in a read error, the longest after 17 visits), 0 did not
+PASS  alone-old-fix0: 392 reads ended (128 in a read error, the longest after 9 visits), 0 did not

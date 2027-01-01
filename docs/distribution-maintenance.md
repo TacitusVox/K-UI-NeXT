@@ -59,7 +59,7 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 | `retail-native-cdda-vr.kui` | `597176e37754` | [cdda-v-rally-build](evidence/cdda-v-rally-build/retail-native-cdda-vr-597176e37754.kui) | `b7d90f4c61ade3da` |
 | `retail-native-cdda-w.kui` | `f82e93563063` | [cdda-hidden-start-build](evidence/cdda-hidden-start-build/retail-native-cdda-w-f82e93563063.kui) | `4e539f954d0d4e15` |
 | `retail-native-cdda-y.kui` | `091554d03891` | [cdda-yamazaki-build](evidence/cdda-yamazaki-build/retail-native-cdda-y-091554d03891.kui) | `a10b32db87e5e4cc` |
-| `retail-native-cdda.kui` | `1897440c59f4` | [cdda-run-fix](evidence/cdda-run-fix/retail-native-cdda-1897440c59f4.kui) | `873d408ba0f587c5` |
+| `retail-native-cdda.kui` | `39945c20773a` | [cdda-late-reread](evidence/cdda-late-reread/retail-native-cdda-39945c20773a.kui) | `3690f71fe1cfa19c` |
 
 ## Replay or prepare a WinCE change
 
