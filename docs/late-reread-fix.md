@@ -93,13 +93,10 @@ since 5 December. Those are blocks of the continuous music stream, which has its
 What the run does not show: whether the changed line ran. The count of blocks that failed their check in the game's own reads
 (`SD BLOCKS PIO OVR CRC`) is on the report's screen only, not in the file. It is not needed for this result.
 
-## Before it goes into Main
+## In Main and the distribution
 
-1. The owner's word to merge.
-2. The standard CD music reader in `resources/distribution` becomes `39945c20773a`, with its hash in
-   `config/distribution.json` and its row in `distribution-maintenance.md`. Until then a release still ships `1897440c59f4`.
-3. The distribution and package tests again after that.
+On the owner's word of 1 January 2027 ("Yes, merge it"), `resources/distribution` ships `39945c20773a` as the standard CD music
+reader in place of `1897440c59f4`. Every other reader keeps its bytes. K-UI 3.0 RC2 as published still has `1897440c59f4`.
 
-No further console run is needed. Main has not moved since this branch started, so it merges cleanly today. The Windows CE line
-(and the pack disc line, which contains it) conflicts with this branch in two places: `sci3.c`, as said above, and the
-reader-inputs hash in `config/distribution.json`. Whichever goes second settles both.
+The Windows CE line (and the pack disc line, which contains it) conflicts with this change in two places: `sci3.c`, as said
+above, and the reader-inputs hash in `config/distribution.json`. Whichever goes second settles both.
