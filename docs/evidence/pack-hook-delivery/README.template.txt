@@ -4,11 +4,12 @@ Not run on a console; PC checks only.
 
 WHAT THIS IS
   Quake III and Generator are pack discs: a small launcher starts
-  the next program through a transfer file. This K-UI puts a short
-  test of ours inside that file, in memory only, and checks that it
-  runs and can read the disc there. That is what a full reader
-  inside these games will need. It does not make them faster yet.
-  Your game images are not changed.
+  the next program through a transfer file. This K-UI gives the
+  launcher a copy of that file with a short test of ours in it, and
+  the test checks that it runs and can read the disc there. That is
+  what a full reader inside these games will need. It does not make
+  them faster yet. Your game images are not changed: the copy is in
+  a small file of K-UI's own, pack-hook-session.bin.
 
 COPY
   First save your own KUI/apps/games/retail-physical.kui on the PC
