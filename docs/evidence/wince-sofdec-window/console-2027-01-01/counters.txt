@@ -1,0 +1,16 @@
+reader                                       a743badcc034   e99469d31003   0148eafcadc1
+blocks                                             159572         166004         160618
+blocks at half speed                                69714          73673          19156
+  share, %                                           43.7           44.4           11.9
+lost bytes                                           5661           6818           6820
+  per 1,000 blocks                                   35.5           41.1           42.5
+  at full speed                                      40.8           44.7           39.7
+  at half speed                                      28.7           36.6           62.6
+polled blocks                                        1998           2694           1201
+CRC errors                                              2              0              2
+sectors read                                        35156          36695          35210
+  beyond the three movies                            2388           3927           2442
+last sector                                        506274         506272         506274
+drive error                                             0              0              0
+pending                                                 0              0              0
+card time of a 64 KiB read, ms [computed]            78.4           79.6           64.1

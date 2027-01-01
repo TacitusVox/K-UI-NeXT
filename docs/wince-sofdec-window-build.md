@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Championship Surfer with a shorter slow spell: build record
 
-1 January 2027. **Built and checked on the PC. Not run on a console yet.** Step 1 of [the spec](wince-sofdec-window-spec.md), from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). Nothing went to Main.
+1 January 2027. **Run on the console the same day: the slow share passes, the owner says it ran well. SHORT and LATE are not known, because no photo came back ([result](#console-result-1-january-2027)).** Step 1 of [the spec](wince-sofdec-window-spec.md), from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). Nothing went to Main.
 
 ## What it is
 
@@ -39,6 +39,31 @@ All of it is in [results](evidence/wince-sofdec-window/results/host-tests.txt). 
 One launch of Championship Surfer (US) and no control: only its own reader file changes. [The README](evidence/wince-sofdec-window/package-README.txt) has the steps; what counts as a pass is in [the spec, part 4](wince-sofdec-window-spec.md#4-console-run).
 
 It shares a card with two other tests of this night. They replace different files. Order: Toy Commander's read fix, this one (the same settings), then the pack games, whose launch files must be copied right after their own last game.
+
+## Console result, 1 January 2027
+
+"I think that fixed the Surfer game. It ran pretty well." [owner]. `STREAM.TXT` came back, slot 21; no photo of the GAME RETURN screen.
+
+**Everything the file can judge passes. The pass as a whole is open:** SHORT is one of the two things the spec judges first, and it is only on the photo.
+
+| Counter | Surfer 3 | Expected | Pass | This run |
+|---|---|---|---|---|
+| Blocks at half speed | 43.7% | about 12% | at most 25% | **11.9%, passes** |
+| Lost bytes per 1,000 blocks | 35.5 | 35 to 45 | recorded | 42.5 |
+| Drive error, pending | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0, passes** |
+| SHORT: live intro, Mattel, Krome | 83, 42, 5 | 15 to 30, 0 to 10, 0 to 5 | at most 40, 20, 10 | not known, photo only |
+| LATE, share of N | 49 / 63 / 52% | about the same | at most 10 points worse | not known, photo only |
+| By ear: the repeated sound in Mattel | there | gone or rarer | the owner's word | "ran pretty well"; Mattel not named |
+
+- **The right reader:** the slot names build `0148eafcadc1`, T41403N, BOOTCRC `3196C7E7`.
+- **A complete run, as far as the file shows:** 35,210 sectors read against Surfer 3's 35,156, and the same last sector, 506274. The three movies are 32,768 of them, so a skipped intro would show. The spec's own proof (SFD LIVE, RUN 3, EXIT 3, about 845 samples) is on the photo.
+- **A 64 KiB read took about 64 ms of card time, where Surfer 3's took 78** [computed, the study's costs]. The study expected 64. The movies need one every 101 to 105 ms.
+- **The price is as expected:** 20% more lost bytes per block. At full speed the rate is the same (39.7 against 40.8). At half speed it rose from 28.7 to 62.6: the slow blocks are now only those right after a loss [inference].
+- Two CRC errors, as in Surfer 3's run; both blocks were read again.
+
+[The slot](evidence/wince-sofdec-window/console-2027-01-01/slot-021.txt), [the counters of all three Surfer runs](evidence/wince-sofdec-window/console-2027-01-01/counters.txt), [the script](evidence/wince-sofdec-window/result.py).
+
+**Next, not started; each waits for the owner's go:** the untouched player (spec, step 2), and the setting in every Windows CE reader (step 3).
 
 ## Building it again
 
