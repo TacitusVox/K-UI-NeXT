@@ -28,12 +28,21 @@ struct kui_game_launch_settings {
     struct kui_game_ram_patches patches;
     unsigned vmu_slot; /* enum kui_game_vmu_slot; A2 unless chosen */
 };
+/* The collection is kept in pages of 128 games, each a complete record of its
+ * own in two alternating slots. Page 0 is the only one older K-UIs know: they
+ * refuse a record of more than 128 games, and with both slots refused their
+ * next saves would replace the collection. So that record never grows past
+ * 128; further games go to pages 1 to 15, files older K-UIs leave alone.
+ * 16 pages hold a game for every image a library scan accepts (2,000). */
 #define KUI_GAME_LAUNCH_SETTINGS_ENTRIES 128u
+#define KUI_GAME_LAUNCH_SETTINGS_PAGES 16u
 #define KUI_GAME_LAUNCH_SETTINGS_PATH_CAP 512u
 #define KUI_GAME_LAUNCH_SETTINGS_HEADER_SIZE 32u
 #define KUI_GAME_LAUNCH_SETTINGS_RECORD_MAX (36u + KUI_GAME_LAUNCH_SETTINGS_ENTRIES * (24u + KUI_GAME_LAUNCH_SETTINGS_PATH_CAP - 1u))
 #define KUI_GAME_LAUNCH_SETTINGS_PATH_A "0:/KUI/apps/games/launch-settings-a.bin"
 #define KUI_GAME_LAUNCH_SETTINGS_PATH_B "0:/KUI/apps/games/launch-settings-b.bin"
+/* Pages 1 to 15: launch-settings-2-a.bin to launch-settings-16-b.bin. */
+#define KUI_GAME_LAUNCH_SETTINGS_PAGE_FORMAT "0:/KUI/apps/games/launch-settings-%u-%c.bin"
 #define KUI_GAME_LAUNCH_LEGACY_PATH "0:/KUI/game-launch.json"
 #define KUI_GAME_LAUNCH_LEGACY_BACKUP_PATH "0:/KUI/game-launch.json.bak"
 #define KUI_GAME_LAUNCH_LEGACY_JSON_MAX (KUI_GAME_LAUNCH_SETTINGS_ENTRIES * (6u * KUI_GAME_LAUNCH_SETTINGS_PATH_CAP + 96u) + 64u)
@@ -56,7 +65,7 @@ bool kui_game_launch_settings_normalize(char out[KUI_GAME_LAUNCH_SETTINGS_PATH_C
 void kui_game_launch_table_clear(struct kui_game_launch_table *table);
 bool kui_game_launch_table_find(const struct kui_game_launch_table *table,const char *path,
                                 struct kui_game_launch_settings *out);
-/* Updating an existing key works at capacity; new keys fail without eviction.
+/* One page. Updating an existing key works at capacity; new keys fail without eviction.
  * Invalid input leaves the collection unchanged. */
 bool kui_game_launch_table_upsert(struct kui_game_launch_table *table,const char *path,
                                   const struct kui_game_launch_settings *settings);
@@ -88,11 +97,14 @@ bool kui_game_launch_settings_legacy_decode(struct kui_game_launch_table *table,
 /* Caller owns the mounted volume and excludes file workers. These functions
  * do not mount, lock, launch, or decide whether CE/CDDA/reader options are
  * supported. Only when both binary paths are absent, load/save may import
- * strict legacy JSON (or its .bak recovery) into a new verified slot. JSON is
+ * strict legacy JSON (or its .bak recovery) into a new verified page 0 slot. JSON is
  * never altered; unsupported Release-loader entries are skipped with a log.
  * Invalid existing binary slots never resurrect stale JSON. Missing/invalid
  * slots otherwise use defaults; real I/O or failed migration returns false.
- * Save rereads both slots, updates only this key, writes the older/invalid slot,
+ * Pages are searched from 0 and a page with room ends the search, so a card
+ * with fewer than 128 games opens no other file. A new key goes to that page;
+ * with all pages full it is refused and nothing is written.
+ * Save rereads both slots of its page, updates only this key, writes the older/invalid slot,
  * syncs/closes and verifies every byte by reread. Current valid slot is never
  * opened for writing. Transient bounded heap workspace avoids worker-stack
  * growth. Filesystem/card power-loss guarantees remain platform dependent. */
