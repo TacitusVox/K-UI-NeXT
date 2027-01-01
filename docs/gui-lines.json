@@ -44,7 +44,7 @@
     "source": "3a1d5ff7043f6182022d017ce7091024aa112c58",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "31 December 2026 (CST). KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip: pack discs, step A (docs/pack-hook-proof-spec.md, 17.7). Host checked; not run on a console. Until a log or the owner names it, the owner runs fd3df5a0f801.",
+    "delivered": "31 December 2026 (CST). KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip: pack discs, step A (docs/pack-hook-proof-spec.md, 17.7). Host checked. Console: launch reports 1449 and 1450 of 1 January 2027 name it (17.8).",
     "recipe": "tools/build_distribution_gui.sh --candidate at fd3df5a0, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",

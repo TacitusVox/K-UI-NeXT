@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **delivered on 31 December 2026 (CST); part 1 passed on the console on 1 January 2027, part 2 is not read yet ([17.8](#178-console-result-1-january-2027)).** The test
+Status: **delivered on 31 December 2026 (CST); on the console on 1 January 2027 part 1 passed, and in part 2 the hook ran on both discs; how the three games played is not recorded yet ([17.8](#178-console-result-1-january-2027)).** The test
 on the owner's transfer file (6.4) passes. The delivered build, its checks and
 where it differs from section 9 are in
 [17.7](#177-the-owners-transfer-file-and-the-merge-of-the-newer-windows-ce-line-31-december-2026);
@@ -1084,5 +1084,45 @@ runs there, and two disc reads at the hand-over return the right bytes.
 Generator's launcher loads the whole sector and stages the file at the same
 place, `8CFD0000`.
 
-**Part 2, pass mode:** the owner saw green. Which game, how the three games
-played, and the two launch reports are still to come.
+**Part 2, pass mode: the hook ran on both discs, and an ordinary game was left
+alone.** "Generator and Quake flashed green. KOF did not" [the owner]. So a
+blanked screen does show the border colour (open in section 13). The last two
+launches, from [the reports](evidence/pack-hook-delivery/console-2027-01-01/):
+
+| | Quake III | Generator Vol. 1 (USA) |
+|---|---|---|
+| Report | 1449 | 1450 |
+| K-UI, reader | `3a1d5ff7043f`, `9e2427c951f6` (`6A38D18E`) | the same |
+| Background loading, CD music | Off, Off | Off, Off |
+| Hook | `pass`, 1 transfer file | `pass`, 1 transfer file |
+| Spare sectors used | 142,571 + 32 | 77,309 + 32 |
+| Largest free run | 194,983 sectors | 64,512 sectors |
+| `1ST_READ.BIN` | 98,692 bytes, `1D36993F` | 162,784 bytes, `0DF1FD41` |
+
+Quake III's free run is the one counted from its file list in 17.7.
+
+**What this settles** of [the study's open points](pack-layer2-study.md#6-not-established):
+1 (disc reads at the hand-over), 3 (room on both images: the study expects 40
+to 150 sectors a capsule) and 6 (the map change needs no reader change) for
+raw GDI images with 2,352-byte sectors on Quake III [count] and for
+Generator's image, whose sector size the report does not give.
+
+**Still open for step A:** how King of Fighters, Quake III and Generator
+played against 11 December, and how many times each flashed. The owner has
+not said.
+
+**Preparation time.** `launch-timing.txt` holds this round's five launches in
+the order of the README, all on `3a1d5ff7043f` and reader `9e2427c951f6`
+([extract](evidence/pack-hook-delivery/console-2027-01-01/launch-timing-3a1d5ff7043f.txt)):
+
+| Launch | From A to the hand-off, ms | `prepare_other`, ms |
+|---|---:|---:|
+| 1. Quake III, stop | 2,810 | 880 |
+| 2. Generator, stop | 2,568 | 819 |
+| 3. King of Fighters Dream Match 1999 (US), no hook | 4,394 | 128 |
+| 4. Quake III, pass | 2,809 | 942 |
+| 5. Generator, pass | 2,621 | 883 |
+
+The hook's work falls in `prepare_other`, so it costs about 0.7 to 0.8 s of a
+launch [inference: read against the game without the hook]. Section 13 had
+guessed "some seconds".
