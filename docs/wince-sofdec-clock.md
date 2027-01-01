@@ -1,8 +1,11 @@
 # Windows CE movies that follow their sound (`KUI_CE_SOFDEC_CLOCK`)
 
-A test switch, 0 by default, for the CD music readers built with the music by runs. Console result: none yet for this
-form; the same change by the earlier per-disc builds played Armada and Championship Surfer
-(`docs/evidence/wince-surfer-own-player/`).
+A test switch, 0 by default, for the CD music readers built with the music by runs. **Console result: FAIL in Resident
+Evil 2 (1 January 2027, reader `5b054bec2fa4`): freezes and stutter from the first logo on, worse than without it.** Its
+pictures do not fall behind for want of data, as assumed below, but because the game's own loop leaves the decoder no
+processor time (`docs/evidence/wince-movie-freezes/emulator/`). Made to follow the sound, the picture then also waits
+for a sound that keeps running dry. Do not use it there. The same change by the earlier per-disc builds played Armada and
+Championship Surfer, whose loops sleep while they wait for the screen (`docs/evidence/wince-surfer-own-player/`).
 
 ## The fault
 

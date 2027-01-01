@@ -1,6 +1,8 @@
 # A report from a Windows CE game that stopped (`KUI_CE_REPORT_TICK`)
 
-A test switch, 0 by default, on top of `KUI_CE_REPORT_SAVE`. Console result: none yet.
+A test switch, 0 by default, on top of `KUI_CE_REPORT_SAVE`. Console result: PASS in Resident Evil 2 (1 January 2027,
+reader `5b054bec2fa4`): the report was saved from a stuttering film
+(`docs/evidence/wince-movie-freezes/console-2027-01-01/`). Not yet tried in a game that stopped altogether.
 
 ## Why Resident Evil 2 saved nothing
 
@@ -34,3 +36,6 @@ polling cut off. The card write was not part of that check.
 It cannot help when Windows CE no longer takes interrupts, or before the reader's first visit under Windows CE.
 
 `make test-wince-report-save`; `tools/check_retail_stack.py` bounds the stack.
+
+In Resident Evil 2's own program in the emulator the look alone changes nothing in a film: the same pictures at the same
+times, and it never asked the controller itself (`docs/evidence/wince-movie-freezes/emulator/`).

@@ -1,7 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Frozen movies in Resident Evil 2 and KISS Psycho Circus (1 January 2027)
 
-**Status: not run on a console.** `KUI-WinCE-Movie-Freezes-01JAN2027-1449-CST-5b054bec2fa4.zip`, 565136 bytes, SHA-256
+**Status: FAILED on the console in Resident Evil 2 (US, disc 1, 1 January 2027).** The intro froze and stuttered hard from the Capcom
+logo on, far worse than before. The report was saved this time, so the hold works. Not run in KISS. Mike went back to the older files.
+The cause and the correction that holds in the emulator: [emulator/](emulator/README.md).
+
+`KUI-WinCE-Movie-Freezes-01JAN2027-1449-CST-5b054bec2fa4.zip`, 565136 bytes, SHA-256
 `4b0808ff3eb19e5f59e8044e7fa6a48df8ffa05b31e30df61c1f33040f65518b`.
 
 ## Reported
@@ -14,7 +18,7 @@ Creatures II (Europe): works.
 
 | | Cause | How sure |
 |---|---|---|
-| Resident Evil 2, picture | The Sofdec player keeps time by a timer, runs ahead of late data and then leaves out every picture ([study](../../wince-sofdec-clock.md)) | The same symptom reproduced in Flycast in another game with the same library, and the changed call found in this game's program. Why its data was late is not known |
+| Resident Evil 2, picture | First taken for the Sofdec player's timer running ahead of late data ([study](../../wince-sofdec-clock.md)). **Wrong: the game's own loop keeps the processor busy while it waits for the screen, and the picture decoder gets none** | The game's own program and player in Flycast, and the thread rows of the console's report |
 | Resident Evil 2, no report | The hold was looked for only by the music's worker, which starts with the first CD music command ([study](../../wince-report-any-time.md)) | From the source |
 | KISS (US) | Not known. Another fault: here the sound and the pad stopped too. Free memory is the first suspect | Open |
 | KISS (Europe) | Not known. Not the CD music: black with it Off too | Open |
@@ -37,7 +41,8 @@ KISS US: window 2 and 16; KISS Europe: 16 and 64), and those three older files t
   after the hold in a running game, 4.6 s with the game's own controller polling cut off. The card write was not part of that.
 - One independent read: five points, all taken (a bad sector could have ended the launch in the search; the worker could have asked the
   controller outside the interrupt; and three smaller ones).
-- Not done: the three readers as a whole in an emulator. Only these games' startup files are at hand.
+- Not done: the three readers as a whole in an emulator. Only these games' startup files are at hand. **This is why the fault was missed:
+  the sound clock had been tried only in games that sleep while they wait for the screen.**
 
 ## What the report will say
 
