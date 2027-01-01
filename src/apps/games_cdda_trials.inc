@@ -98,7 +98,7 @@ static const struct cdda_trial_reader trial_r={
  * reader with this disc's place and the memory-fit row that frees it. It runs
  * no other program. */
 static const struct cdda_trial_reader trial_q3={
-    "0:/KUI/apps/games/retail-native-cdda-q3.kui","80b31282e52c",378720u,0x9ca4d20eu};
+    "0:/KUI/apps/games/retail-native-cdda-q3.kui","e87ba30e1b83",378728u,0xa8ea3d72u};
 #endif
 #if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
 /* Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): the
