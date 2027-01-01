@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Quick CD music tests
 
-You do not need to play Omikron, or any other game here, for hours. Ten short tests cover 11 of the few-track games K-UI starts today, about three minutes each. Most of the other discs can be skipped.
+You do not need to play Omikron, or any other game here, for hours. Five short tests cover six games, about three minutes each. Most of the other discs can be skipped.
 
-The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. Nothing in it is a new console result.
+The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console, so the list was checked again and the games that would fail the same way were taken out.
 
 ## How to run a test
 
@@ -13,30 +13,37 @@ The list covers 246 regular discs with one to three music tracks, plus the Windo
 
 ## Test these first
 
-"Asks" means the game's program contains a call that plays a CD track. I read the programs you sent on 1 January, so every game here asks.
+"Asks" means the game's program contains a call that plays a CD track. K-UI starting a game does not prove that the game runs. The last column says what the PC check of each game's start found.
 
-| # | Game | Music on the disc | What the program shows | Quickest test |
+| # | Game | Music on the disc | Quickest test | Will it start? |
 | --- | --- | --- | --- | --- |
-| 1 | NFL Blitz 2000 (US, T-9703N, V2.000 or V1.002) | 1 track, 11 min | Plays stretches of the track through its normal sound calls | Title, main menu, then one kickoff. Music should come early; the exact screen is not confirmed. |
-| 2 | Arabian Nights (US, T41405N) | 1 track, 32 min | Plays stretches of the track; the title screen starts its "Music" bank | Wait one minute at the title, then start the first level. |
-| 3 | Resident Evil 2 (US, Windows CE) | 2 tracks, 74 s | Asks | Title and the start of a new game. Place unknown. |
-| 4 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Both ask | Title, main menu, one kickoff. Place unknown. |
-| 5 | Soldier of Fortune (US, T40212N, or Europe) | 2 tracks; the music is 3.3 min | Loops track 5 from one place, most likely the main menu | Wait one minute at the main menu, then stop. It may stay silent, see below. |
-| 6 | Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007) | 1 track, 4 min | Asks, from several places | Let the opening run, then start a new game. Place unknown. |
-| 7 | Magic: The Gathering (Japan, HDR-0116) | 2 tracks, 6 min | Asks | Opening, title, first duel. Place unknown. |
-| 8 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | Asks | Leave the title alone for two minutes, then start. The songs may be the opening and ending (guess). |
-| 9 | Prismaticallization (Japan, T22002M) | 1 track, 95 s | Asks for it once, without a loop | Let the opening run. Opening song is a guess. |
-| 10 | Record of Lodoss War (Japan, T27903M V1.001) | 1 track, 84 s | Asks | Opening and title. Place unknown. |
+| 1 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | Leave the title alone for two minutes, then start. The songs may be the opening and ending (guess). | Runs through its first screens on the PC |
+| 2 | Prismaticallization (Japan, T22002M) | 1 track, 95 s, asked for once without a loop | Let the opening run. Opening song is a guess. | Runs through its first screens on the PC |
+| 3 | Magic: The Gathering (Japan, HDR-0116) | 2 tracks, 6 min | Opening, title, first duel. Place unknown. | No problem seen, but the PC run ends early |
+| 4 | Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007) | 1 track, 4 min | Let the opening run, then start a new game. Place unknown. | Not known; the PC run ends too early |
+| 5 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Title, main menu, one kickoff. Place unknown. | Not checked; Windows CE games use other readers |
 
-**Next, if you have time**
+If a game shows a blue page, a photo is enough. If the screen stays black, hold L+R+A+B+X+Y for about three seconds, then send the report files.
 
-- **Soldier of Fortune may fail.** Its first program hands over to a second one, and the CD music reader may not survive that (my conclusion, not tested).
+**Do not run these until they are fixed**
+
+| Game | What happens | Why |
+| --- | --- | --- |
+| NFL Blitz 2000 (US, Europe) | Blue page at the start, seen on both US versions on 1 January | It loads its sounds straight into the sound chip's memory, which our readers refuse |
+| Arabian Nights (US) | Black screen at the start, seen on 1 January | Beside our reader, its 8 MB block of memory is 5 KB too big. The sound problem comes after that |
+| NFL Blitz 2001 (US) | Stopped at the start on 11 December | The same sound problem, found on the PC |
+| NBA Showtime (US, Europe) | Expected to stop at the start | The same sound problem, and its controller driver |
+| Record of Lodoss War (Japan, V1.001) | Expected to stay black | Beside our reader, the memory for its picture is missing |
+| Soldier of Fortune (US, Europe) | Expected to stop at the start | It loads a second program over our reader |
+
+The full explanation and what a fix would take are in `docs/cdda-few-tracks-failures.md`.
+
+**Other games**
+
+- **Resident Evil 2 (US, Windows CE)** is already being tested in your Windows CE work, so it is no longer on this list.
 - **Japanese Windows CE games that ask but were never run:** Hello Kitty Lovely Fruit Park (13 min of music), Hundred Swords (6 min), Undercover A.D. 2025 Kei (4.5 min), Net de Para (3.7 min), Space Griffon VF-9 (2.5 min) and Biohazard 2 (1.2 min).
-- **Do not spend time on these yet:**
-  - Striker Pro 2000 (US) also hands over to a second program, which I have not read. It should wait for the multi-game disc work.
-  - NBA Showtime (US and Europe) asks, but it will most likely stop at the start. Both regions have the same program.
-  - NFL Blitz 2001 asks, but it stopped on your console on 11 December.
-  - Nasubi no Heya locks up with music off too. Tetris 4D already played and is done.
+- **Striker Pro 2000 (US)** also hands over to a second program, which I have not read. It should wait for the multi-game disc work.
+- **Nasubi no Heya** locks up with music off too. **Tetris 4D** already played and is done.
 
 ## Omikron
 

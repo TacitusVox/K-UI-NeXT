@@ -67,6 +67,14 @@ K-UI starts it; program not read	ZUSAR VASAR	J	6107846	V1.000	2	373.5	READY	not 
 K-UI starts it; the game is a second program	SOLDIER OF FORTUNE	E	T17726D 50	V1.000	2	277.1	READY	asks in second program
 K-UI starts it; the game is a second program	SOLDIER OF FORTUNE	U	T40212N	V1.001	2	204.3	READY	asks in second program
 K-UI starts it; the game is a second program	STRIKER PRO 2000	U	T15111N	V1.002	3	961.9	READY	loader only
+needs a fix first: stops at the start	ARABIAN NIGHTS - PRINCE OF PERSIA	U	T41405N	V1.001	1	1928.4	READY	asks
+needs a fix first: stops at the start	NBA SHOWTIME:NBA ON NBC	E	T-9706D-50	V1.001	1	4262.7	READY	asks
+needs a fix first: stops at the start	NBA SHOWTIME:NBA ON NBC	U	T-9706N	V1.003	1	4262.7	READY	asks
+needs a fix first: stops at the start	NFL BLITZ 2000	E	T-9703D-50	V1.006	1	664.3	READY	asks
+needs a fix first: stops at the start	NFL BLITZ 2000	U	T-9703N	V1.002	1	664.3	READY	asks
+needs a fix first: stops at the start	NFL BLITZ 2000	U	T-9703N	V2.000	1	664.3	READY	asks
+needs a fix first: stops at the start	NFL BLITZ 2001	U	T9712N	V1.001	1	2033.8	READY	asks
+needs a fix first: stops at the start	RECODE OF LODOSS WAR	J	T27903M	V1.001	1	84.2	READY	asks
 no K-UI answer; program not read	CHICKEN RUN	E	T36814D 87	V1.000	1	71.9	not run	not on hand
 no K-UI answer; program not read	CHICKEN RUN	E	T36814D 05	V1.000	1	71.9	not run	not on hand
 no K-UI answer; program not read	FIGHTING FORCE 2	UE	36802D 18	V1.000	2	97.4	not run	not on hand
@@ -231,17 +239,9 @@ skip: same filler track on many discs	WWF: ATTITUDE	E	T-8103N-50	V1.010	1	6.0	no
 skip: same filler track on many discs	WWF: ATTITUDE	U	T-8103N	V1.010	1	6.0	not run	not on hand
 skip: same track as the Japanese disc, never asked for	ECCO THE DOLPHIN DEFENDER OF THE FUTURE	E	MK-5103350	V1.003	1	51.7	not run	not on hand
 skip: same track as the Japanese disc, never asked for	ECCO THE DOLPHIN DEFENDER OF THE FUTURE	U	MK-51033	V1.000	1	51.7	not run	not on hand
-test now	ARABIAN NIGHTS - PRINCE OF PERSIA	U	T41405N	V1.001	1	1928.4	READY	asks
 test now	MAGIC THE GATHERING	J	HDR-0116	V1.011	2	372.8	READY	asks
 test now	MEMORIES OFF COMPLETE	J	T19702M	V1.000	2	377.4	READY	asks
 test now	NASUBI NO HEYA	J	T14305M	V1.000	2	205.2	READY	asks
-test now	NBA SHOWTIME:NBA ON NBC	E	T-9706D-50	V1.001	1	4262.7	READY	asks
-test now	NBA SHOWTIME:NBA ON NBC	U	T-9706N	V1.003	1	4262.7	READY	asks
-test now	NFL BLITZ 2000	E	T-9703D-50	V1.006	1	664.3	READY	asks
-test now	NFL BLITZ 2000	U	T-9703N	V1.002	1	664.3	READY	asks
-test now	NFL BLITZ 2000	U	T-9703N	V2.000	1	664.3	READY	asks
-test now	NFL BLITZ 2001	U	T9712N	V1.001	1	2033.8	READY	asks
 test now	PRISMATICALLIZATION	J	T22002M	V1.001	1	95.3	READY	asks
 test now	PUROYAKYUU TEAM WO TSUKUROU	J	HDR-0022	V1.007	1	245.5	READY	asks
-test now	RECODE OF LODOSS WAR	J	T27903M	V1.001	1	84.2	READY	asks
 test now	TETRIS 4D	J	T20801M	V1.005	2	764.9	READY	asks

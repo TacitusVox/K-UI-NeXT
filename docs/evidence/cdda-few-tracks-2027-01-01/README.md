@@ -17,6 +17,9 @@ Source of [the test list](../../cdda-few-tracks-tests.md). Metadata only.
 - Byte for byte the same boot program: Omikron US and Europe; NBA Showtime US and Europe; the Soldier of Fortune
   loader US and Europe.
 
+Corrected on 1 January 2027, after two games failed on the console: eight discs moved to `needs a fix first`
+([why](../../cdda-few-tracks-failures.md)). `READY` is only the launcher's answer; it does not show that a game runs.
+
 Places in the programs (static reading, addresses of the US copies):
 
 - NFL Blitz 2000 (V2.000): the game's sound-call player `8C0B435C` has an entry type that plays a stretch of the
