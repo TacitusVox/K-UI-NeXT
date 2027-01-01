@@ -1,0 +1,31 @@
+# A report from a Windows CE game that stopped (`KUI_CE_REPORT_TICK`)
+
+A test switch, 0 by default, on top of `KUI_CE_REPORT_SAVE`. Console result: none yet.
+
+## Why Resident Evil 2 saved nothing
+
+Both triggers with A, B, X and Y were looked for only by the music's worker thread. That thread starts with the game's
+first CD music command, and Resident Evil 2 gives none before or during its intro. A+B+X+Y+Start is the game's own
+reset and is acted on only after the film. In KISS Psycho Circus (US) everything had stopped: no thread ran, and the
+controller's last answer in memory no longer changed.
+
+## The change (`src/loader/armada_ce_report_tick.inc`, controller only)
+
+- **The timer.** Windows CE calls each interrupt's handler from its table (KData+0x404). At the reader's first bus
+  visit with that table in use, the entry of the timer (INTEVT 0x400, every millisecond) leads to the look first and
+  then to the handler it held. It runs on a stack of its own, with exceptions blocked, on P1 and P2 addresses only.
+  While Windows CE takes its timer interrupt, the report can be saved.
+- **The controller.** A live game's own answers are read, as before. Signs of a live game: the Maple list or its start
+  flag changes, the answer changes, or the last byte of the answer (the second stick's place, always 80), which the
+  look changes by one after a quiet second, is put back by the next answer. With none of them for two and a half
+  seconds the console asks port A itself, every 50 ms, and puts the bus's registers back.
+- **The rows**, added to the saved text only:
+  - `K`: PC and SR when the game ended, the current process and thread, free pages then, the fewest seen, all pages,
+    the milliseconds.
+  - `I`: the PC every quarter of a second, the last eight, newest first.
+  - `T`: each thread: process, state word, where it waits, where it called Windows CE from, its return address.
+  - `L`: each library loaded from the disc: base, and its name's first eight letters.
+
+It cannot help when Windows CE no longer takes interrupts, or before the reader's first visit under Windows CE.
+
+`make test-wince-report-save`; `tools/check_retail_stack.py` bounds the stack.

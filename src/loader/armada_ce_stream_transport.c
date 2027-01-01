@@ -2,6 +2,9 @@
 #include "kui/armada_ce_stream_transport.h"
 #include "kui/armada_ce_stream_seed.h"
 #include "kui/armada_ce_stream_model.h"
+#if KUI_CE_REPORT_TICK
+#include "kui/armada_ce_stream_report.h"
+#endif
 #include "kui/retail_cursor.h"
 #include "retail_async.h"
 #include <string.h>
@@ -226,8 +229,73 @@ static bool slow_pending(void) {
     return (t.bus.region->shared.stream.slow & SLOW_LEFT)!=0u;
 }
 #endif
+#if KUI_ARMADA_CE_SOFDEC_CLOCK
+/* include/kui/armada_ce_sofdec_clock.h. The places the stage found, taken over
+ * at the first visit, and how often each answer was given. */
+#include "kui/armada_ce_sofdec_clock.h"
+static struct {
+    uint32_t begun,count,changed,refused,files,kib,card_lba[KUI_CE_SOFDEC_HITS],at[KUI_CE_SOFDEC_HITS];
+} sofdec;
+#ifdef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
+extern const struct kui_ce_sofdec_seed *kui_ce_sofdec_test_seed(void);
+#define SOFDEC_SEED kui_ce_sofdec_test_seed()
+#else
+#define SOFDEC_SEED ((const struct kui_ce_sofdec_seed *)KUI_CE_SOFDEC_SEED_P2)
+#endif
+static void sofdec_begin(void) {
+    const struct kui_ce_sofdec_seed *seed=SOFDEC_SEED;
+    sofdec.begun=1u;
+    if(seed->magic[0]!=KUI_CE_SOFDEC_MAGIC0 || seed->magic[1]!=KUI_CE_SOFDEC_MAGIC1 ||
+       kui_retail_crc32(0u,(const void *)seed,offsetof(struct kui_ce_sofdec_seed,crc32))!=seed->crc32 ||
+       seed->count>KUI_CE_SOFDEC_HITS) return;
+    for(unsigned i=0;i<seed->count;i++) {
+        if(seed->hit[i].at>511u) return;
+        sofdec.card_lba[i]=seed->hit[i].card_lba;sofdec.at[i]=seed->hit[i].at;
+    }
+    sofdec.files=seed->files;sofdec.kib=seed->kib;sofdec.count=seed->count;
+}
+/* The pinned event function's first call is refresh_holds: so the block that
+ * the reader is about to take, once it is in and its checksum holds, is held
+ * here first as park_data holds one for the music, and changed in that copy.
+ * DATA_TAKE then hands it to the reader in place of its own take. */
+static __attribute__((noinline)) void sofdec_visit(void) {
+    if(!sofdec.begun) sofdec_begin();
+    uint32_t lba=data()->cursor.block;
+    for(unsigned i=0;i<sofdec.count;i++) {
+        bool held=false;
+        struct held_block *room=NULL;
+        for(unsigned h=0;h<2u;h++) {
+            struct held_block *b=&t.held[h];
+            if(!b->used) {room=b;continue;}
+            if(b->lba!=sofdec.card_lba[i]) continue;
+            held=true;
+            uint8_t *operand=b->bytes+sofdec.at[i];
+            if(b->result!=KUI_SCI_STREAM_OK || *operand==KUI_CE_SOFDEC_SOUND) continue;
+            if(*operand==KUI_CE_SOFDEC_TIMER && (sofdec.at[i]==511u || operand[1]==0xe6u)) {
+                *operand=KUI_CE_SOFDEC_SOUND;++sofdec.changed;
+            } else ++sofdec.refused;
+        }
+        if(held || !room || lba!=sofdec.card_lba[i] || !data_active()) continue;
+        enum kui_sci_stream_result result=KUI_SCI_STREAM_PENDING;
+        const uint8_t *block=t.bus.take(lba,&result);
+        if(!block && result==KUI_SCI_STREAM_PENDING) continue; /* not in yet */
+        if(!block && result==KUI_SCI_STREAM_OK) result=KUI_SCI_STREAM_RESET;
+        room->lba=lba;room->result=result;room->used=1u;
+        if(block) {memcpy(room->bytes,block,512u);i--;} /* and change it */
+    }
+}
+void kui_armada_ce_stream_transport_sofdec(uint32_t out[5]) {
+    out[0]=sofdec.count;out[1]=sofdec.changed;out[2]=sofdec.refused;out[3]=sofdec.files;out[4]=sofdec.kib;
+}
+#endif
 static void refresh_holds(void) {
     if(t.data_token!=data()->token) discard_holds();
+#if KUI_ARMADA_CE_SOFDEC_CLOCK
+    sofdec_visit();
+#endif
+#if KUI_CE_REPORT_TICK
+    kui_ce_report_attend();
+#endif
 #if KUI_ARMADA_CE_PLAY_TIMING
     play_observe();
 #endif
@@ -597,47 +665,6 @@ void kui_armada_ce_stream_transport_play_counts(uint32_t out[4]) {
     out[2]=t.play_grants;out[3]=t.stats.preemptions;
 }
 #endif
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-/* include/kui/armada_ce_sofdec_clock.h: the places the stage found, taken over
- * at ATTACH, and how often each answer was given. */
-#include "kui/armada_ce_sofdec_clock.h"
-static struct {uint32_t count,changed,refused,files,kib,card_lba[KUI_CE_SOFDEC_HITS],at[KUI_CE_SOFDEC_HITS];} sofdec;
-#ifdef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
-extern const struct kui_ce_sofdec_seed *kui_ce_sofdec_test_seed(void);
-#define SOFDEC_SEED kui_ce_sofdec_test_seed()
-#else
-#define SOFDEC_SEED ((const struct kui_ce_sofdec_seed *)KUI_CE_SOFDEC_SEED_P2)
-#endif
-static void sofdec_attach(void) {
-    const struct kui_ce_sofdec_seed *seed=SOFDEC_SEED;
-    memset(&sofdec,0,sizeof(sofdec));
-    if(seed->magic[0]!=KUI_CE_SOFDEC_MAGIC0 || seed->magic[1]!=KUI_CE_SOFDEC_MAGIC1 ||
-       kui_retail_crc32(0u,(const void *)seed,offsetof(struct kui_ce_sofdec_seed,crc32))!=seed->crc32 ||
-       seed->count>KUI_CE_SOFDEC_HITS) return;
-    for(unsigned i=0;i<seed->count;i++) {
-        if(seed->hit[i].at>511u) return;
-        sofdec.card_lba[i]=seed->hit[i].card_lba;sofdec.at[i]=seed->hit[i].at;
-    }
-    sofdec.files=seed->files;sofdec.kib=seed->kib;sofdec.count=seed->count;
-}
-static bool sofdec_wanted(uint32_t lba) {
-    for(unsigned i=0;i<sofdec.count;i++) if(sofdec.card_lba[i]==lba) return true;
-    return false;
-}
-/* A received block whose checksum held, in the reader's own memory, before
- * the cursor copies from it. It may be taken twice: then it is changed already. */
-static void sofdec_change(uint32_t lba,const uint8_t *block) {
-    for(unsigned i=0;i<sofdec.count;i++) if(sofdec.card_lba[i]==lba) {
-        uint8_t *operand=(uint8_t *)(uintptr_t)block+sofdec.at[i];
-        if((*operand!=KUI_CE_SOFDEC_TIMER && *operand!=KUI_CE_SOFDEC_SOUND) ||
-           (sofdec.at[i]<511u && operand[1]!=0xe6u)) {++sofdec.refused;continue;}
-        *operand=KUI_CE_SOFDEC_SOUND;++sofdec.changed;
-    }
-}
-void kui_armada_ce_stream_transport_sofdec(uint32_t out[5]) {
-    out[0]=sofdec.count;out[1]=sofdec.changed;out[2]=sofdec.refused;out[3]=sofdec.files;out[4]=sofdec.kib;
-}
-#endif
 uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument) {
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
     if(event==KUI_ARMADA_CE_STREAM_BUS_STORAGE_CLAIM) {
@@ -665,9 +692,6 @@ uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument)
         const struct kui_armada_ce_stream_bus *b=(const struct kui_armada_ce_stream_bus *)argument;
         if(!bus_valid(b)) return 0;
         if(t.stats.attached) return !memcmp(&t.bus,b,sizeof(*b));
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-        sofdec_attach();
-#endif
         t.bus=*b;t.stats.attached=1u;t.data_token=data()->token;return 1u;
     }
     if(!t.stats.attached)
@@ -684,21 +708,8 @@ uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument)
         for(unsigned h=0;h<2u;h++) if(t.held[h].used && t.held[h].lba==request->lba) {
             request->result=t.held[h].result;request->copied=1;
             if(request->result==KUI_SCI_STREAM_OK) request->block=t.held[h].bytes;
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-            if(request->block) sofdec_change(request->lba,request->block);
-#endif
             t.held[h].used=0;return 1u;
         }
-#if KUI_ARMADA_CE_SOFDEC_CLOCK
-        /* The reader's own take, made here so that the block passes by. */
-        if(sofdec_wanted(request->lba)) {
-            enum kui_sci_stream_result result=KUI_SCI_STREAM_PENDING;
-            request->block=t.bus.take(request->lba,&result);
-            request->result=result;request->copied=1;
-            if(request->block) sofdec_change(request->lba,request->block);
-            return 1u;
-        }
-#endif
         return 0;
     }
     if(event==KUI_ARMADA_CE_STREAM_BUS_DATA_ENTER) {

@@ -33,9 +33,10 @@ What made Resident Evil 2's data late is not known; many short shortfalls add up
   searches every EXE and DLL file of 32 KiB to 4 MiB (8 MiB in all) for the one call, by 22 bytes of its code, and
   gives the controller the card block and byte of the operand. It reads that byte back from the card. No title, product
   number or kernel is named.
-- **Controller** (`armada_ce_stream_transport.c`): when the reader is about to take that block, the controller takes it
-  through the same function, changes the byte from 1 to 2 in the received copy after its checksum, and hands it on. So
-  every way the game can read the file is covered. The card is never written.
+- **Controller** (`armada_ce_stream_transport.c`, `sofdec_visit`): when that block is in and its checksum holds, the
+  controller holds it as it already holds blocks for the game while music is read, changes the byte from 1 to 2 in
+  that copy, and the reader gets the copy. So every way the game can read the file is covered. The card is never
+  written, and the boot-checked function bodies are unchanged.
 - More than three places, a place that does not read back, or a seed that did not survive bootstrap 2: nothing is
   changed and the game plays as before.
 - The saved report's row `M`: places known, blocks changed, blocks refused, files and KiB searched.

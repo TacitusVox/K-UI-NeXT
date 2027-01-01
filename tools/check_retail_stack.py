@@ -150,6 +150,13 @@ STREAM_REPORT_INDIRECT = {
     source: ("excerpt:sci_sd_bus.c:select_card", "excerpt:sci_sd_bus.c:transfer",
              "excerpt:sci_sd_bus.c:loan_ticks", "excerpt:armada_ce_stream_report.c:port_held")
     for source in ("sd_reader.c", "sci_sd_storage.c", "armada_ce_stream_report.c")}
+# The movie player's clock (KUI_CE_SOFDEC_CLOCK): one take of the game's block.
+STREAM_SOFDEC_VISIT = "sofdec_visit"
+# The hold seen from Windows CE's timer (KUI_CE_REPORT_TICK): on a stack of
+# its own (armada_ce_report_tick.inc), below the seven registers saved there.
+# The way out of the game belongs to it.
+STREAM_REPORT_TICK = "kui_ce_report_tick_visit"
+STREAM_REPORT_TICK_STACK = 1536 - 28
 # The immutable resident bus descriptor is separately pinned in the linked
 # audit. These indirect targets cross back to that low image only; they may
 # never resolve to an equal-named controller helper or to a native worker.
@@ -194,7 +201,7 @@ STREAM_BUS_RUN_INDIRECT = {
 
 def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
           armada_stream=False, roots_override=None, armada_maple=False,
-          armada_maple_proof=False, sci3=False):
+          armada_maple_proof=False, sci3=False, leaves=()):
     if armada_maple_proof and not (ce and armada_bind and armada_maple):
         raise ValueError("CE Maple mapping proof requires its isolated metadata controller")
     roots, indirect = (CE_ROOTS, CE_INDIRECT) if ce else (ROOTS, INDIRECT)
@@ -253,6 +260,9 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
                     bus.update(STREAM_BUS_RUN_INDIRECT)
                 by_function.update({key: tuple("resident:" + n for n in values)
                                     for key, values in bus.items()})
+                if any(base(f) == STREAM_SOFDEC_VISIT for f in frames):
+                    by_function[(STREAM_SOFDEC_VISIT, "armada_ce_stream_transport.c")] = (
+                        "resident:kui_sci_stream_take",)
                 narrow_files.add("armada_ce_stream_transport.c")
                 if any(f.startswith("excerpt:") and base(f) == STREAM_REPORT_VISIT for f in frames):
                     indirect = dict(indirect, **STREAM_REPORT_INDIRECT)
@@ -276,8 +286,8 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
     memo = {}
 
     def depth(function, path):
-        if armada_excerpt and base(function) in (EXCERPT_NATIVE_PATH |
-                                                 (STREAM_NATIVE_PATH if armada_stream else frozenset())):
+        if armada_excerpt and base(function) not in leaves and base(function) in (
+                EXCERPT_NATIVE_PATH | (STREAM_NATIVE_PATH if armada_stream else frozenset())):
             raise ValueError("Native excerpt path reached private GD stack: " +
                              " -> ".join(path + (function,)))
         if function in path:
@@ -426,6 +436,12 @@ def check(directory, available, ce=False):
             raise ValueError("Stream masked worker transport exceeds the admitted private-stack budget")
         checked["stream_masked_worker_transport"] = {
             "worst_bytes": worker_worst, "margin": MARGIN, "available_bytes": available, "paths": worker}
+        if any(base(f) == STREAM_REPORT_TICK for f in frames):
+            tick = worst(frames, calls, ce, armada_bind, armada_excerpt, True,
+                         roots_override={STREAM_REPORT_TICK: 0}, sci3=sci3, leaves=("end_game",))
+            if tick[STREAM_REPORT_TICK]["bytes"] + MARGIN > STREAM_REPORT_TICK_STACK:
+                raise ValueError("The timer's look exceeds its own stack")
+            checked["stream_report_tick"] = {"available_bytes": STREAM_REPORT_TICK_STACK, "paths": tick}
     return checked
 
 

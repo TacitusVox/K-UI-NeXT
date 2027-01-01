@@ -160,8 +160,8 @@ static struct kui_retail_async_region region;
 static uint8_t original[2][512],area[520];
 static enum kui_sci_stream_result answer;static unsigned takes;
 static const uint8_t *take(uint32_t lba,enum kui_sci_stream_result *r) {
+    assert(lba==region.engine.cursor.block);
     ++takes;*r=answer;
-    (void)lba;
     return answer==KUI_SCI_STREAM_OK?area:NULL;
 }
 static bool yes(void) {return true;}
@@ -172,8 +172,13 @@ static void budget(bool b) {(void)b;}
 static enum kui_sci_stream_result poll(bool b) {(void)b;return KUI_SCI_STREAM_OK;}
 static enum kui_sci_stream_result wait_(void) {return KUI_SCI_STREAM_OK;}
 static enum kui_sci_stream_result fetch(uint32_t a,uint32_t b,bool c) {(void)a;(void)b;(void)c;return KUI_SCI_STREAM_OK;}
+static void reading(uint32_t lba) {
+    region.engine.active=1u;region.engine.failed=0u;region.shared.service.pending=1u;
+    region.engine.token=region.shared.service.token=9u;region.engine.cursor.block=lba;region.engine.cursor.run=1u;
+}
 static struct kui_armada_ce_stream_data_take visit(uint32_t lba) {
     struct kui_armada_ce_stream_data_take q={lba,KUI_SCI_STREAM_PENDING,0u,NULL};
+    reading(lba);
     uint32_t r=kui_armada_ce_stream_transport_event(KUI_ARMADA_CE_STREAM_BUS_DATA_TAKE,(uintptr_t)&q);
     assert(r==q.copied);return q;
 }
@@ -181,38 +186,55 @@ static void attach(void) {
     struct kui_armada_ce_stream_bus bus={.version=KUI_ARMADA_CE_STREAM_BUS_VERSION,.bytes=sizeof(bus),.region=&region,
         .open=yes,.hook=nothing,.unhook=nothing,.wake=nothing,.busy=no,.ready=ready,.poll=poll,.wait=wait_,.fetch=fetch,
         .take=take,.discard=nothing,.token_budget=budget};
-    kui_armada_ce_stream_transport_test_reset();takes=0u;
+    kui_armada_ce_stream_transport_test_reset();memset(&sofdec,0,sizeof(sofdec));takes=0u;
+    region.engine.token=9u;
     assert(kui_armada_ce_stream_transport_event(KUI_ARMADA_CE_STREAM_BUS_ATTACH,(uintptr_t)&bus)==1u);
 }
 int main(int argc,char **argv) {
     assert(argc==2);
     FILE *f=fopen(argv[1],"rb");assert(f && fread(&seed,64u,1u,f)==1u && fread(original,1024u,1u,f)==1u && !fclose(f));
     attach();
-    uint32_t c[5];
+    uint32_t c[5];uint8_t want[512];
     for(unsigned i=0;i<2u;i++) {
         uint32_t lba=seed.hit[i].card_lba,at=seed.hit[i].at;
+        memcpy(want,original[i],512u);want[at]=2u;
         memcpy(area,original[i],512u);answer=KUI_SCI_STREAM_OK;
         struct kui_armada_ce_stream_data_take q=visit(lba);
-        assert(q.copied && q.block==area && q.result==KUI_SCI_STREAM_OK && area[at]==2u);
-        area[at]=1u;assert(!memcmp(area,original[i],512u));area[at]=2u;
-        q=visit(lba);assert(q.copied && area[at]==2u); /* the kept block, once more */
+        assert(q.copied && q.result==KUI_SCI_STREAM_OK && !memcmp(q.block,want,512u) && !memcmp(area,original[i],512u));
+        /* The visits before the take find it in, or not yet. */
+        for(unsigned late=0;late<2u;late++) {
+            reading(lba);answer=late?KUI_SCI_STREAM_PENDING:KUI_SCI_STREAM_OK;
+            (void)kui_armada_ce_stream_transport_event(KUI_ARMADA_CE_STREAM_BUS_DATA_PREFETCH,0u);
+            unsigned before=takes;answer=KUI_SCI_STREAM_OK;q=visit(lba);
+            assert(q.copied && !memcmp(q.block,want,512u) && takes==before+late);
+        }
+        /* One not in yet at the take itself: the reader's own take says so too. */
+        answer=KUI_SCI_STREAM_PENDING;q=visit(lba);assert(!q.copied && !t.held[0].used && !t.held[1].used);
         /* A block that failed its checksum is the reader's to read again. */
         answer=KUI_SCI_STREAM_CRC;q=visit(lba);assert(q.copied && !q.block && q.result==KUI_SCI_STREAM_CRC);
         /* Other contents in its place: untouched. */
         answer=KUI_SCI_STREAM_OK;memset(area,0x77,512u);q=visit(lba);
-        for(unsigned k=0;k<512u;k++) assert(area[k]==0x77u);
+        for(unsigned k=0;k<512u;k++) assert(q.block[k]==0x77u);
         /* A block the music's worker kept for the game. */
         memcpy(t.held[1].bytes,original[i],512u);t.held[1].used=1u;t.held[1].lba=lba;t.held[1].result=KUI_SCI_STREAM_OK;
-        unsigned before=takes;q=visit(lba);assert(q.block==t.held[1].bytes && q.block[at]==2u && takes==before);
+        unsigned before=takes;q=visit(lba);assert(q.block==t.held[1].bytes && !memcmp(q.block,want,512u) && takes==before);
+        /* Both places taken: the worker's two blocks go first. */
+        t.held[0].used=t.held[1].used=1u;t.held[0].lba=t.held[1].lba=lba+50u;
+        before=takes;q=visit(lba);assert(!q.copied && takes==before);t.held[0].used=t.held[1].used=0u;
+        /* Another request: what was held for the last is gone. */
+        memcpy(area,original[i],512u);reading(lba);
+        (void)kui_armada_ce_stream_transport_event(KUI_ARMADA_CE_STREAM_BUS_DATA_PREFETCH,0u);assert(t.held[0].used+t.held[1].used==1u);
+        region.engine.token=10u;region.engine.cursor.block=1u;
+        (void)kui_armada_ce_stream_transport_event(KUI_ARMADA_CE_STREAM_BUS_IDLE,0u);assert(!t.held[0].used && !t.held[1].used);
     }
     kui_armada_ce_stream_transport_sofdec(c);
-    assert(c[0]==2u && c[1]==6u && c[2]==2u && c[3]==2u && c[4]);
+    assert(c[0]==2u && c[1]==10u && c[2] && c[3]==2u && c[4]);
     /* Every other block: the reader's own take, as before. */
     unsigned before=takes;struct kui_armada_ce_stream_data_take q=visit(seed.hit[0].card_lba+1u);
     assert(!q.copied && !q.block && takes==before);
     /* A seed that did not survive, or none: nothing is changed. */
-    seed.hit[0].at^=4u;attach();kui_armada_ce_stream_transport_sofdec(c);assert(!c[0] && !visit(seed.hit[1].card_lba).copied);
-    memset(&seed,0,sizeof(seed));attach();assert(!visit(0u).copied);
+    seed.hit[0].at^=4u;attach();assert(!visit(seed.hit[1].card_lba).copied);kui_armada_ce_stream_transport_sofdec(c);assert(!c[0] && !takes);
+    memset(&seed,0,sizeof(seed));attach();assert(!visit(0u).copied && !takes);
     puts("PASS Sofdec clock: the received blocks");return 0;
 }
 #endif

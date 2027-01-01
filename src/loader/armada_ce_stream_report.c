@@ -63,7 +63,19 @@ static void settle(unsigned count) {
 #define MENU_VECTOR UINT32_C(0xac0000e0)
 
 enum pad {PAD_UNKNOWN,PAD_OPEN,PAD_HELD};
-static enum pad pad_look(void) {
+#if KUI_CE_REPORT_TICK
+#define PAD_OUT uint32_t *from,uint32_t *now
+static enum pad pad_answer(uint32_t answer,uint32_t *now) {
+    if(answer<MAIN_BEGIN || answer>MAIN_END-32u) return PAD_UNKNOWN;
+    uint32_t reply=rd32(answer|P2);
+    if((reply&0xffu)!=8u || reply>>24<2u || rd32((answer+4u)|P2)!=CONTROLLER) return PAD_UNKNOWN;
+    uint32_t controls=*now=rd32((answer+8u)|P2);
+    return !(controls&0x0606u) && (controls>>16&0xffu)>=200u && controls>>24>=200u?PAD_HELD:PAD_OPEN;
+}
+#else
+#define PAD_OUT void
+#endif
+static enum pad pad_look(PAD_OUT) {
     uint32_t at=rd32(MAPLE_LIST)&UINT32_C(0x1fffffe0);
     for(unsigned n=0;n<32u;n++) {
         if(at<MAIN_BEGIN || at>MAIN_END-16u) return PAD_UNKNOWN;
@@ -74,6 +86,11 @@ static enum pad pad_look(void) {
             return PAD_UNKNOWN;
         if(!port && length==1u && (header&0x20ffu)==0x2009u && rd32((at+12u)|P2)==CONTROLLER) {
             uint32_t answer=rd32((at+4u)|P2)&UINT32_C(0x1fffffe0);
+#if KUI_CE_REPORT_TICK
+            enum pad found=pad_answer(answer,now);
+            *from=found==PAD_UNKNOWN?0u:answer;
+            return found;
+#else
             if(answer<MAIN_BEGIN || answer>MAIN_END-32u) return PAD_UNKNOWN;
             uint32_t reply=rd32(answer|P2);
             /* Not yet answered, or no controller: nothing is known. */
@@ -83,6 +100,7 @@ static enum pad pad_look(void) {
             /* The regular readers' test: A, B, X and Y down, both triggers. */
             return !(controls&0x0606u) && (controls>>16&0xffu)>=200u && controls>>24>=200u?
                 PAD_HELD:PAD_OPEN;
+#endif
         }
         if(instruction&UINT32_C(0x80000000)) return PAD_UNKNOWN;
         at+=12u+4u*length;
@@ -106,13 +124,29 @@ static void end_game(void) {
 #ifdef KUI_CE_REPORT_HOST_TEST
     kui_ce_report_test_end(vector);
 #else
+#if KUI_CE_REPORT_TICK
+    /* Perhaps inside an interrupt: to the other registers, the FPU on and
+     * interrupts masked, as a game's own call arrives. */
+    __asm__ __volatile__("mov %0,r8\n\tldc %1,sr\n\tmov #1,r4\n\tjmp @r8\n\tnop"
+        : : "r"(vector),"r"(UINT32_C(0x400000f0)) : "r8","r4","memory");
+    __builtin_unreachable();
+#else
     uint32_t sr;
     __asm__ __volatile__("stc sr,%0" : "=r"(sr));
     __asm__ __volatile__("ldc %0,sr" : : "r"(sr|0xf0u) : "memory");
     ((void (*)(uint32_t))(uintptr_t)vector)(1u); /* takes its own stack; no return */
 #endif
+#endif
 }
-void kui_ce_report_visit(uint32_t now) {
+#if KUI_CE_REPORT_TICK
+static enum pad pad_now(uint32_t now);
+#define PAD_LOOK() pad_now(now)
+#define VISIT static void visit(uint32_t now)
+#else
+#define PAD_LOOK() pad_look()
+#define VISIT void kui_ce_report_visit(uint32_t now)
+#endif
+VISIT {
     if(hold.done) {
         /* Up to a second for a read of the game's that is under way. */
         const struct kui_retail_async_region *region=kui_armada_ce_stream_transport_region();
@@ -123,7 +157,7 @@ void kui_ce_report_visit(uint32_t now) {
     }
     if(hold.started && now-hold.looked<LOOK_MS) return;
     hold.started=1u;hold.looked=now;
-    switch(pad_look()) {
+    switch(PAD_LOOK()) {
     case PAD_HELD:
         if(!hold.holding || now-hold.seen>UNSEEN_MS) {hold.holding=1u;hold.since=now;}
         hold.seen=now;
@@ -157,6 +191,11 @@ static void row(const char *name,const uint32_t *values,unsigned count) {
 out:
     memset(text+text_at,' ',TEXT_END-text_at);
 }
+#if KUI_CE_REPORT_TICK
+#include "armada_ce_report_tick.inc"
+/* The music's worker looks only until the timer does. */
+void kui_ce_report_visit(uint32_t now) {if(!tick.installs) visit(now);}
+#endif
 static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
     static const char head[]=KUI_CE_REPORT_HEAD "CE1\n",tail[]=KUI_CE_REPORT_TAIL;
     memset(text,' ',sizeof(text));
@@ -189,8 +228,19 @@ static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
     kui_armada_ce_stream_transport_sofdec(sofdec);
     row("M",sofdec,5u);
 #endif
+#if KUI_CE_REPORT_TICK
+    tick_rows_first();
+#endif
     row("N",s->trace.counts,5u);
+#if KUI_CE_REPORT_TICK
+    /* The threads before the music's history: a music report has room left
+     * for its newest rows. */
+    row("U",s->underrun.rows[0],5u);
+    tick_rows_last();
+    for(unsigned i=1;i<4u;i++) row("U",s->underrun.rows[i],5u);
+#else
     for(unsigned i=0;i<4u;i++) row("U",s->underrun.rows[i],5u);
+#endif
     /* Newest first: the lines left out for want of room are the oldest. */
     for(unsigned i=KUI_ARMADA_CE_STREAM_TRACE_ROWS;i--;) row("E",s->trace.events[i],5u);
     for(unsigned i=KUI_ARMADA_CE_STREAM_TRACE_ROWS;i--;) row("S",s->trace.samples[i],5u);
