@@ -80,7 +80,7 @@
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "f7ee461727d5be04d2a380c4970eef9390d797162ab9f275685910542433934c"
+      "sha256": "90579640fe8198fd5c5f022999273a1cbff10ba8a958b546374f9b099f55cef6"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",
