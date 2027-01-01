@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step C: CD music in Quake III (plan and build spec)
 
-Status: **a plan. Nothing is built, and nothing is built until the owner approves it.** The owner's
-choice in [section 4](#4-the-choice-of-route) comes first.
+Status: **built and delivered on 1 January 2027, not run on a console yet**: [section 13](#13-the-build).
+The owner chose the route of [section 4](#4-the-choice-of-route) the same day ("Yes, build it as planned").
 
 Written 1 January 2027 (CST) on Fable 5.2 at max effort, ultracode off, in one session with no
 subagents, after the owner chose "Yes, on Fable at max" for this plan. **No independent review was
@@ -551,3 +551,13 @@ A photo only of a stop page.
 | If an arena does not load | Fable | max | Where else 284 KiB can come from in a game with no spare memory is the hard question of this disc. Only with the owner's OK |
 
 Ultracode off for all of it.
+
+## 13. The build
+
+Built on Opus 5.6 at high, as sections 5 to 7 say. Record, results and the independent read:
+[evidence](evidence/pack-quake3-cdda-build/README.md).
+
+- **K-UI `62f1fa7166a0`**, 4,144,712 bytes, 480 more than `14a69ce948c1`. **Reader `80b31282e52c`**.
+- ZIP `KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip`. The round is 7.8.
+- Every check of 7.5 passes. None of the stops of section 8 came up.
+- Beyond the plan: the new reader file in K-UI's problem report list, which the independent read found missing.
