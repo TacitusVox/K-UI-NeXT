@@ -1,0 +1,1 @@
+SECTIONS { . = 0x8c009000; .head : {*(.head)} .entry : {*(.entry)} .text : {*(.text .text.*)} .rodata : {*(.rodata .rodata.*)} .data : {*(.data .data.*)} .bss : {*(.bss .bss.* COMMON)} _end_ = .; ASSERT(. < 0x8c00cff0,"big") }

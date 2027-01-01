@@ -305,6 +305,12 @@ test-wince-report-save:
 	HOST_CC="$(CC)" python3 tests/test_ce_report.py
 test: test-wince-report-save
 
+# Changes in a Windows CE game's own program (include/kui/armada_ce_program_change.h).
+.PHONY: test-wince-program-change
+test-wince-program-change:
+	HOST_CC="$(CC)" python3 tests/test_ce_program_change.py
+test: test-wince-program-change
+
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission
 # of a built module is tests/test_wce_probe_admission.py MODULE.

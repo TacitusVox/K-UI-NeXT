@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001466
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: 14a69ce948c1
+image: /games/wince reader/resident evil 2 (usa) (disc 1)/disc.gdi
+reader: Background
+storage: SCI microSD
+encoding: Windows CE prefix + body
+cd music: on
+profile: Bust-A-Move 4 sound, kernel 65807058c3fb
+package: /kui/apps/games/ce-cdda-65807058c3fb.kui
+source module build: 6cbe941db366
+source module payload bytes: 152364
+source module crc32: DC1F76F9
+product: T1205N
+title: RESIDENT EVIL 2
+bootfile: 0WINCEOS.BIN
+ip bytes: 32768
+ip crc32: 76E5AA47
+source executable bytes: 1206272
+source executable crc32: 2B0D6CAF
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: FF823227

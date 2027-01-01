@@ -41,4 +41,9 @@ _Static_assert(KUI_CE_REPORT_SEED_ADDRESS>=KUI_ARMADA_CE_STREAM_SOURCE_BEGIN+KUI
 /* The music worker's visit, every 1 to 20 ms, with interrupts enabled. After
  * three seconds of both triggers with A, B, X and Y it does not return. */
 void kui_ce_report_visit(uint32_t now_ms);
+#if KUI_CE_REPORT_TICK
+/* docs/wince-report-any-time.md: from every visit of the reader's bus, masked.
+ * Puts the hold's look into Windows CE's timer interrupt once it can. */
+void kui_ce_report_attend(void);
+#endif
 #endif
