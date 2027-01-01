@@ -2,6 +2,7 @@
 /* The pack-disc hook's preparation on authored images
  * (docs/pack-quake3-background-spec.md, 7.2). No byte of a game is here. */
 #include "../src/core/pack_hook.c"
+#include "../src/apps/pack_hook_stub.inc"
 #include <assert.h>
 #include <stdio.h>
 
@@ -316,6 +317,72 @@ static void failures(void) {
     bad_sector=AT;CHECK(read_hook(AT)==KUI_PACK_HOOK_READ);
     CHECK(kui_pack_hook_apply(&hook,&ops,&map,64u)==KUI_PACK_HOOK_ARGUMENT && !published);
 }
+/* ---- The transfer file and the sector ---- */
+
+static uint8_t transfer[5u*2048u];
+static enum kui_game_metadata_io_result transfer_cb(void *context,uint32_t lba,uint8_t out[2048]) {
+    (void)context;
+    if(lba==cancel_sector)return KUI_GAME_METADATA_IO_CANCELLED;
+    if(lba==bad_sector)return KUI_GAME_METADATA_IO_ERROR;
+    assert(lba>=700u && lba<705u);memcpy(out,transfer+(lba-700u)*2048u,2048u);
+    return KUI_GAME_METADATA_IO_OK;
+}
+static void transfer_file(void) {
+    const struct kui_pack_hook_ops reads={.read_sector=transfer_cb};
+    struct kui_pack_disc d={.transfer_bytes=8436u,.program_count=1u};
+    uint8_t out[2048];uint32_t at;
+    for(unsigned i=0;i<sizeof(transfer);i++)transfer[i]=(uint8_t)(i*29u+i/256u+3u);
+    struct kui_sha256 sha;kui_sha256_init(&sha);kui_sha256_update(&sha,transfer,8436u);
+    kui_sha256_digest(&sha,d.transfer_sha256);
+    faults_clear();
+    CHECK(kui_pack_hook_transfer(&reads,&d,700u,8436u,out,&at)==KUI_PACK_HOOK_OK);
+    CHECK(!memcmp(out,transfer+8192u,2048u));
+    CHECK(kui_pack_hook_transfer(&reads,&d,700u,8435u,out,&at)==KUI_PACK_HOOK_UNKNOWN && at==700u);
+    CHECK(kui_pack_hook_transfer(&reads,&d,700u,8437u,out,&at)==KUI_PACK_HOOK_UNKNOWN);
+    transfer[8436]^=1u;     /* After the file's end: not the file's. */
+    CHECK(kui_pack_hook_transfer(&reads,&d,700u,8436u,out,&at)==KUI_PACK_HOOK_OK);
+    for(unsigned i=0;i<8436u;i+=i<8190u?2047u:81u) {
+        transfer[i]^=1u;CHECK(kui_pack_hook_transfer(&reads,&d,700u,8436u,out,&at)==KUI_PACK_HOOK_UNKNOWN);transfer[i]^=1u;
+    }
+    for(uint32_t lba=700u;lba<705u;lba++) {
+        bad_sector=lba;CHECK(kui_pack_hook_transfer(&reads,&d,700u,8436u,out,&at)==KUI_PACK_HOOK_READ && at==lba);
+        cancel_sector=lba;CHECK(kui_pack_hook_transfer(&reads,&d,700u,8436u,out,&at)==KUI_PACK_HOOK_CANCELLED);
+        bad_sector=cancel_sector=UINT32_MAX;
+    }
+    d.transfer_bytes=8435u;CHECK(kui_pack_hook_transfer(&reads,&d,700u,8435u,out,&at)==KUI_PACK_HOOK_ARGUMENT);
+}
+static uint32_t word_at(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
+static void sector(void) {
+    const uint8_t *stub=kui_pack_hook_stub;const size_t size=sizeof(kui_pack_hook_stub);
+    uint8_t out[2048],from[2048],large[1537];
+    for(unsigned i=0;i<2048u;i++)from[i]=(uint8_t)(i*31u+7u);
+    from[0]=0u;from[1]=0xB0u;
+    struct kui_game_metadata m={.ip_valid=true,.boot_valid=true,.native_gd=true,.boot_bytes=98692u};
+    strcpy(m.product,"MK-51061");strcpy(m.version,"V0.800");strcpy(m.region,"U");strcpy(m.bootfile,"1ST_READ.BIN");
+    struct kui_pack_disc d=*kui_pack_disc_candidate(&m);
+    CHECK(kui_pack_hook_sector(from,&d,stub,size,out));
+    CHECK(out[0]==0x7Eu && out[1]==0xA0u && !memcmp(out+2,from+2,242u));
+    for(unsigned i=244u;i<256u;i++)CHECK(!out[i]);
+    CHECK(!memcmp(out+256,stub,4u) && !memcmp(out+0x194,stub+0x94,size-0x94u));
+    for(size_t i=256u+size;i<2048u;i++)CHECK(!out[i]);
+    /* The block of the spec's 3.3, word by word. */
+    static const uint32_t block[36]={0x3248504Bu,2u,0u,0u,
+        0x8CF70000u,174u,0x8C04DEF8u,0x8C04DF84u,0x8C04E0ECu,0x8C041C54u,0x000238D4u,0u,
+        0x8CE80000u,643u,0x8C128054u,0x8C1280E0u,0x8C128248u,0x8C11F704u,0x0010DFF8u,0u};
+    for(unsigned w=0;w<36u;w++)CHECK(word_at(out+0x104+4u*w)==block[w]);
+
+    memset(large,0x5A,sizeof(large));
+    CHECK(kui_pack_hook_sector(from,&d,large,1536u,out) && out[0x6FF]==0x5Au && !out[0x700] && out[0x103]==0x5Au);
+    CHECK(out[0x194]==0x5Au && !out[0x193]);    /* The block's place is the block's alone. */
+    CHECK(!kui_pack_hook_sector(from,&d,large,1537u,out) && !out[0] && !out[256]);
+    CHECK(!kui_pack_hook_sector(from,&d,large,147u,out) && kui_pack_hook_sector(from,&d,large,148u,out));
+    d.program_count=0u;CHECK(!kui_pack_hook_sector(from,&d,stub,size,out));
+    d.program_count=5u;CHECK(!kui_pack_hook_sector(from,&d,stub,size,out));
+    d.program_count=4u;CHECK(kui_pack_hook_sector(from,&d,stub,size,out) && word_at(out+0x108)==4u);
+    from[1]=0xA0u;CHECK(!kui_pack_hook_sector(from,&d,stub,size,out));
+    from[1]=0xB0u;from[0]=1u;CHECK(!kui_pack_hook_sector(from,&d,stub,size,out) && !out[2]);
+}
+
 /* ---- The row ---- */
 
 static struct kui_game_metadata quake3(void) {
@@ -373,7 +440,7 @@ static void texts(void) {
 
 int main(void) {
     for(unsigned i=0;i<2048u;i++)prepared[i]=(uint8_t)(i*29u+i/256u*5u+3u);
-    formats();extents();capacity();protected_places();failures();rows();texts();
+    formats();extents();capacity();protected_places();failures();transfer_file();sector();rows();texts();
     for(unsigned i=0;i<8u;i++)free(files[i]);
     printf("PASS pack hook preparation: %u checks\n",checks);
     return 0;

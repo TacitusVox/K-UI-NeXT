@@ -1,16 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/pack_hook.h"
+#include "kui/hash.h"
 #include <stdlib.h>
 #include <string.h>
 
 #define SECTOR 2048u
 #define BLOCK 512u
+#define CODE_AT (KUI_PACK_HOOK_CODE_SECTOR*SECTOR) /* The transfer file's code, */
+#define CODE_BYTES 244u                 /* to the file's end. */
+#define STUB_AT 0x100u                  /* In the prepared sector. */
+#define PARAMETERS_AT 4u                /* In the stub, after its branch: */
+#define PARAMETERS_BYTES (16u+32u*KUI_PACK_HOOK_PROGRAMS)
 
 typedef enum kui_pack_hook_result result;
 
 static result io(enum kui_game_metadata_io_result r,result failure) {
     return r==KUI_GAME_METADATA_IO_OK?KUI_PACK_HOOK_OK:
         r==KUI_GAME_METADATA_IO_CANCELLED?KUI_PACK_HOOK_CANCELLED:failure;
+}
+static void put32(uint8_t *p,uint32_t value) {
+    p[0]=(uint8_t)value;p[1]=(uint8_t)(value>>8);p[2]=(uint8_t)(value>>16);p[3]=(uint8_t)(value>>24);
 }
 static result read_sector(struct kui_pack_hook *hook,const struct kui_pack_hook_ops *ops,
     uint32_t lba,uint8_t out[SECTOR]) {
@@ -44,6 +53,45 @@ const struct kui_pack_disc *kui_pack_disc_candidate(const struct kui_game_metada
 }
 bool kui_pack_disc_launcher(const struct kui_pack_disc *disc,uint32_t ip_crc32,const uint8_t sha256[32]) {
     return disc && sha256 && ip_crc32==disc->ip_crc32 && !memcmp(sha256,disc->launcher_sha256,32u);
+}
+
+/* ---- The transfer file and its prepared sector ---- */
+
+enum kui_pack_hook_result kui_pack_hook_transfer(const struct kui_pack_hook_ops *ops,
+    const struct kui_pack_disc *disc,uint32_t lba,uint32_t bytes,uint8_t code[2048],uint32_t *at) {
+    if(!ops || !ops->read_sector || !disc || disc->transfer_bytes!=CODE_AT+CODE_BYTES || !code || !at)
+        return KUI_PACK_HOOK_ARGUMENT;
+    *at=lba;
+    if(bytes!=disc->transfer_bytes)return KUI_PACK_HOOK_UNKNOWN;
+    struct kui_sha256 sha;uint8_t digest[32];
+    kui_sha256_init(&sha);
+    for(uint32_t done=0;done<bytes;done+=SECTOR) {
+        *at=lba+done/SECTOR;
+        const result r=io(ops->read_sector(ops->context,*at,code),KUI_PACK_HOOK_READ);
+        if(r!=KUI_PACK_HOOK_OK)return r;
+        kui_sha256_update(&sha,code,bytes-done<SECTOR?bytes-done:SECTOR);
+    }
+    kui_sha256_digest(&sha,digest);
+    return memcmp(digest,disc->transfer_sha256,sizeof(digest))?KUI_PACK_HOOK_UNKNOWN:KUI_PACK_HOOK_OK;
+}
+bool kui_pack_hook_sector(const uint8_t code[2048],const struct kui_pack_disc *disc,
+    const uint8_t *stub,size_t stub_bytes,uint8_t out[2048]) {
+    memset(out,0,SECTOR);
+    if(stub_bytes<PARAMETERS_AT+PARAMETERS_BYTES || stub_bytes>KUI_PACK_HOOK_STUB_MAX ||
+       !disc->program_count || disc->program_count>KUI_PACK_HOOK_PROGRAMS ||
+       code[0]!=0x00u || code[1]!=0xB0u)return false;
+    memcpy(out,code,CODE_BYTES);
+    out[0]=0x7Eu;out[1]=0xA0u; /* bra to 100h, with the original's delay slot. */
+    memcpy(out+STUB_AT,stub,stub_bytes);
+    uint8_t *p=out+STUB_AT+PARAMETERS_AT;
+    memset(p,0,PARAMETERS_BYTES);
+    memcpy(p,"KPH2",4);put32(p+4,disc->program_count);
+    for(uint32_t i=0;i<disc->program_count;i++) {
+        const struct kui_pack_program *q=&disc->programs[i];
+        const uint32_t row[7]={q->staged,q->sectors,q->vector,q->normal,q->fpu,q->original,q->exit_word};
+        for(uint32_t w=0;w<7u;w++)put32(p+16u+32u*i+4u*w,row[w]);
+    }
+    return true;
 }
 
 /* ---- The prepared sector in its track file's blocks ---- */
@@ -203,6 +251,7 @@ const char *kui_pack_hook_result_text(enum kui_pack_hook_result r) {
         [KUI_PACK_HOOK_ARGUMENT]="internal error",
         [KUI_PACK_HOOK_MEMORY]="not enough memory",
         [KUI_PACK_HOOK_READ]="a disc sector does not read",
+        [KUI_PACK_HOOK_UNKNOWN]="unknown transfer file",
         [KUI_PACK_HOOK_PLACE]="a sector lies in a protected place",
         [KUI_PACK_HOOK_BLOCKS]="track file blocks do not match",
         [KUI_PACK_HOOK_SLOTS]="the track map is full",

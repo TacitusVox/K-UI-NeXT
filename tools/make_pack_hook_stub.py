@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Assemble src/apps/pack_hook_stub.S into src/apps/pack_hook_stub.inc.
 
-The pack-disc hand-over stub (docs/pack-hook-proof-spec.md, section 3) is
+The pack-disc hand-over stub (docs/pack-quake3-background-spec.md, 3.4) is
 committed as a C array, so K-UI's build needs no assembly rule for it and the
 host tests run the same bytes. Any SH assembler of GNU binutils gives them:
 the pinned sh-elf one is taken first, then one on PATH.
