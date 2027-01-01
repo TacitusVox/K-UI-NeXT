@@ -248,6 +248,11 @@ Step A's spec: [pack-hook-proof-spec.md](pack-hook-proof-spec.md)
 console on 1 January 2027 for Quake III and Generator, which settles points 1,
 3 and 6 for those two images.
 
+Step B's spec: [pack-quake3-background-spec.md](pack-quake3-background-spec.md)
+(1 January 2027), for Quake III. It uses the stand-alone New reader, which
+lies below the games and stays through every hand-over, so it needs neither
+the body nor the capsules of section 3, and no new reader build.
+
 Step A needs no second programs. Steps B and C need the game programs of
 the test disc on hand for the host checks (for Quake III: `INTRO.BIN` and
 `Q3_USA.BIN`, whose hashes are already recorded).
