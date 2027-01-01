@@ -27,7 +27,7 @@ controller's last answer in memory no longer changed.
     places in the program it returns to, innermost first. They come from its stack, so an old one can be among them.
   - `L`: each library loaded from the disc: base, and its name's first eight letters.
 
-In the emulator (Flycast, Tomb Raider: The Last Revelation and Championship Surfer, the report code alone linked in) the
+In the emulator (Flycast, Tomb Raider Chronicles and Championship Surfer, the report code alone linked in) the
 report was composed from a running game 3.0 s after the hold began, and 4.6 s after it with the game's own controller
 polling cut off. The card write was not part of that check.
 
