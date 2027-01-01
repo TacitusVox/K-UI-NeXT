@@ -18,6 +18,34 @@ static result read_sector(struct kui_pack_hook *hook,const struct kui_pack_hook_
     return io(ops->read_sector(ops->context,lba,out),KUI_PACK_HOOK_READ);
 }
 
+/* ---- The reviewed discs (docs/pack-quake3-background-spec.md, 2 and 3.3) ---- */
+
+static const struct kui_pack_disc discs[]={
+    /* Quake III Arena (US): the launcher starts the intro or the game. */
+    {"MK-51061","V0.800","U",UINT32_C(0x6fda226e),98692u,
+     {0x5c,0x75,0x06,0x85,0x7f,0xde,0xa9,0x06,0x2a,0xe3,0x22,0xdd,0x20,0xbb,0x46,0x91,
+      0xca,0x5b,0xce,0xe1,0xe0,0x66,0xe9,0x00,0x29,0x66,0x6e,0xb5,0xc9,0x94,0xf0,0x88},
+     8436u,
+     {0xfa,0x12,0x19,0x69,0x93,0xa7,0xc7,0x57,0xa7,0x85,0x65,0x96,0x3e,0x25,0x7c,0xd3,
+      0x34,0x43,0xf8,0x0b,0x3f,0x22,0x67,0x29,0xfd,0xc1,0xcf,0x7d,0xa5,0x1e,0xd5,0xb3},
+     2u,
+     {{UINT32_C(0x8cf70000),174u,UINT32_C(0x8c04def8),UINT32_C(0x8c04df84),UINT32_C(0x8c04e0ec),
+       UINT32_C(0x8c041c54),UINT32_C(0x000238d4)},          /* QUAKE3/INTRO.BIN */
+      {UINT32_C(0x8ce80000),643u,UINT32_C(0x8c128054),UINT32_C(0x8c1280e0),UINT32_C(0x8c128248),
+       UINT32_C(0x8c11f704),UINT32_C(0x0010dff8)}}},        /* QUAKE3/Q3_USA.BIN */
+};
+const struct kui_pack_disc *kui_pack_disc_candidate(const struct kui_game_metadata *m) {
+    if(!m || !m->ip_valid || !m->boot_valid || !m->native_gd || m->windows_ce ||
+       strcmp(m->bootfile,"1ST_READ.BIN"))return NULL;
+    for(size_t i=0;i<sizeof(discs)/sizeof(discs[0]);i++)
+        if(!strcmp(m->product,discs[i].product) && !strcmp(m->version,discs[i].version) &&
+           !strcmp(m->region,discs[i].region) && m->boot_bytes==discs[i].launcher_bytes)return &discs[i];
+    return NULL;
+}
+bool kui_pack_disc_launcher(const struct kui_pack_disc *disc,uint32_t ip_crc32,const uint8_t sha256[32]) {
+    return disc && sha256 && ip_crc32==disc->ip_crc32 && !memcmp(sha256,disc->launcher_sha256,32u);
+}
+
 /* ---- The prepared sector in its track file's blocks ---- */
 
 static bool mode1(const struct kui_retail_track *t) {

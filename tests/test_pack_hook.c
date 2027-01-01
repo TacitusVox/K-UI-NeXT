@@ -316,6 +316,53 @@ static void failures(void) {
     bad_sector=AT;CHECK(read_hook(AT)==KUI_PACK_HOOK_READ);
     CHECK(kui_pack_hook_apply(&hook,&ops,&map,64u)==KUI_PACK_HOOK_ARGUMENT && !published);
 }
+/* ---- The row ---- */
+
+static struct kui_game_metadata quake3(void) {
+    struct kui_game_metadata m={.ip_valid=true,.boot_valid=true,.native_gd=true,.boot_bytes=98692u};
+    strcpy(m.product,"MK-51061");strcpy(m.version,"V0.800");strcpy(m.region,"U");strcpy(m.bootfile,"1ST_READ.BIN");
+    return m;
+}
+static void rows(void) {
+    struct kui_game_metadata m=quake3();
+    const struct kui_pack_disc *d=kui_pack_disc_candidate(&m);
+    CHECK(d && !kui_pack_disc_candidate(NULL));
+    for(unsigned way=0;way<11u;way++) {
+        m=quake3();
+        switch(way) {
+        case 0:m.ip_valid=false;break;
+        case 1:m.boot_valid=false;break;
+        case 2:m.native_gd=false;break;
+        case 3:m.windows_ce=true;break;
+        case 4:m.boot_bytes++;break;
+        case 5:m.product[7]='2';break;
+        case 6:strcat(m.product,"1");break;
+        case 7:m.version[3]='9';break;
+        case 8:strcpy(m.region,"E");break;
+        case 9:strcpy(m.region,"JUE");break;
+        case 10:strcpy(m.bootfile,"1ST_READ.BIX");break;
+        }
+        CHECK(!kui_pack_disc_candidate(&m));
+    }
+    uint8_t sha[32];memcpy(sha,d->launcher_sha256,32u);
+    CHECK(kui_pack_disc_launcher(d,0x6fda226eu,sha));
+    CHECK(!kui_pack_disc_launcher(d,0x6fda226fu,sha) && !kui_pack_disc_launcher(NULL,0x6fda226eu,sha));
+    CHECK(!kui_pack_disc_launcher(d,0x6fda226eu,NULL));
+    for(unsigned i=0;i<32u;i++) {sha[i]^=1u;CHECK(!kui_pack_disc_launcher(d,0x6fda226eu,sha));sha[i]^=1u;}
+    /* A launcher stages the transfer file at 8CFD0000, and the program below
+     * it, on 64 KiB. */
+    static const uint32_t bytes[2]={354724u,1316164u}; /* INTRO.BIN, Q3_USA.BIN */
+    CHECK(d->program_count==2u && d->transfer_bytes==8436u);
+    for(unsigned i=0;i<2u;i++) {
+        const struct kui_pack_program *p=&d->programs[i];
+        const uint32_t sectors=(bytes[i]+2047u)/2048u;
+        CHECK(p->sectors==sectors && p->staged==((0x8cfd0000u-sectors*2048u)&~0xffffu));
+        CHECK(p->exit_word && !(p->exit_word&3u) && p->exit_word+4u<=bytes[i]);
+        const uint32_t family[4]={p->vector,p->normal,p->fpu,p->original};
+        for(unsigned f=0;f<4u;f++)CHECK(!(family[f]&1u) && family[f]-0x8c010000u<bytes[i]);
+    }
+    for(unsigned i=2;i<KUI_PACK_HOOK_PROGRAMS;i++)CHECK(!d->programs[i].staged && !d->programs[i].sectors);
+}
 static void texts(void) {
     for(unsigned r=0;r<KUI_PACK_HOOK_RESULTS;r++) {
         const char *why=kui_pack_hook_result_text((enum kui_pack_hook_result)r);
@@ -326,7 +373,7 @@ static void texts(void) {
 
 int main(void) {
     for(unsigned i=0;i<2048u;i++)prepared[i]=(uint8_t)(i*29u+i/256u*5u+3u);
-    formats();extents();capacity();protected_places();failures();texts();
+    formats();extents();capacity();protected_places();failures();rows();texts();
     for(unsigned i=0;i<8u;i++)free(files[i]);
     printf("PASS pack hook preparation: %u checks\n",checks);
     return 0;

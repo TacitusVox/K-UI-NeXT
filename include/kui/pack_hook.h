@@ -13,7 +13,31 @@
  * and all arithmetic; the callbacks read the image, publish the file and
  * read the card. The image's files are never written. Linked into K-UI
  * only. */
+#define KUI_PACK_HOOK_PROGRAMS 4u        /* Rows in the stub's block. */
 #define KUI_PACK_HOOK_FILE_BLOCKS 6u     /* A raw sector and its neighbours' ends. */
+
+/* A program that the disc's transfer file can start. */
+struct kui_pack_program {
+    uint32_t staged,sectors;                /* As the launcher fills the header. */
+    uint32_t vector,normal,fpu,original;    /* The program's SDK SCI family. */
+    uint32_t exit_word;                     /* Offset in the program; 0: none. */
+};
+/* A reviewed pack disc: addresses and hashes, no byte of its files. */
+struct kui_pack_disc {
+    const char *product,*version,*region;   /* IP.BIN fields, exact. */
+    uint32_t ip_crc32,launcher_bytes;       /* The boot sectors, as map->ip_crc32. */
+    uint8_t launcher_sha256[32];
+    uint32_t transfer_bytes;                /* GINXFER.BIN in the root directory. */
+    uint8_t transfer_sha256[32];
+    uint32_t program_count;                 /* 1 to 4. */
+    struct kui_pack_program programs[KUI_PACK_HOOK_PROGRAMS];
+};
+/* Reads no file: a row for a valid native GD-ROM IP.BIN that is not Windows
+ * CE, whose boot file is 1ST_READ.BIN, and whose product, version, area and
+ * boot file size are the row's; NULL otherwise. */
+const struct kui_pack_disc *kui_pack_disc_candidate(const struct kui_game_metadata *);
+/* The boot sectors' CRC32 and the launcher's SHA-256 are the row's. */
+bool kui_pack_disc_launcher(const struct kui_pack_disc *,uint32_t ip_crc32,const uint8_t sha256[32]);
 
 enum kui_pack_hook_result {
     KUI_PACK_HOOK_OK, KUI_PACK_HOOK_CANCELLED, KUI_PACK_HOOK_ARGUMENT,
