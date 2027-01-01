@@ -2,7 +2,8 @@
 /* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2;
  * docs/cdda-looney-tunes-round-a-spec.md, 2.1;
  * docs/cdda-rogue-spear-study.md, 6.3;
- * docs/cdda-speed-devils-online-study.md, 9.2 and 9.5).
+ * docs/cdda-speed-devils-online-study.md, 9.2 and 9.5;
+ * docs/pack-quake3-cdda-spec.md, 5.1).
  * K-UI's objects only; no reader's recipe compiles this file. */
 #include "kui/native_direct_start.h"
 #include "kui/retail_image.h"
@@ -44,6 +45,21 @@ _Static_assert(RS_EU_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
     "direct start target within K-UI's boot program limits");
 _Static_assert(sizeof(RS_EU_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
     sizeof(RS_EU_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(RS_EU_TARGET)<=17u,
+    "direct start target name fits the boot file fields");
+#endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+/* Quake III Arena (US, MK-51061 V0.800): 1ST_READ.BIN is a launcher for the
+ * films and the game; Q3_USA.BIN in the folder QUAKE3 is the game program. */
+#define Q3_US_TARGET "Q3_USA.BIN"
+#define Q3_US_TARGET_BYTES 1316164u
+#define Q3_US_LAUNCHER_BYTES 98692u
+#define Q3_US_FOLDER "QUAKE3"
+_Static_assert(Q3_US_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
+    Q3_US_TARGET_BYTES<=KUI_RETAIL_EXEC_MAX_BYTES && Q3_US_TARGET_BYTES<=KUI_RETAIL_IMAGE_BOOT_MAX,
+    "direct start target within K-UI's boot program limits");
+_Static_assert(sizeof(Q3_US_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
+    sizeof(Q3_US_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(Q3_US_TARGET)<=17u &&
+    sizeof(Q3_US_FOLDER)<=17u,
     "direct start target name fits the boot file fields");
 #endif
 /* Speed Devils Online (US, T17718N V1.002): 1ST_READ.BIN is a launcher;
@@ -91,6 +107,14 @@ static const struct kui_native_direct_start rows[]={
      RS_EU_TARGET,RS_EU_TARGET_BYTES,
      {0xd9,0x21,0x1e,0x59,0x3e,0xd3,0x76,0xaa,0x9f,0x65,0x5b,0x22,0x06,0x9f,0xff,0xde,
       0xb8,0x84,0xe2,0x92,0x23,0xaf,0xba,0x2e,0x01,0x80,0xbd,0x07,0xe8,0x81,0x12,0x1d},NULL},
+#endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    {"MK-51061","V0.800","U",UINT32_C(0x6fda226e),Q3_US_LAUNCHER_BYTES,
+     {0x5c,0x75,0x06,0x85,0x7f,0xde,0xa9,0x06,0x2a,0xe3,0x22,0xdd,0x20,0xbb,0x46,0x91,
+      0xca,0x5b,0xce,0xe1,0xe0,0x66,0xe9,0x00,0x29,0x66,0x6e,0xb5,0xc9,0x94,0xf0,0x88},
+     Q3_US_TARGET,Q3_US_TARGET_BYTES,
+     {0x42,0xb4,0x0b,0x4f,0x2e,0x94,0xb5,0x6f,0x16,0xd8,0x1f,0xbb,0x13,0x29,0x87,0xa4,
+      0x8f,0x23,0x1a,0x5d,0x02,0x96,0x2d,0x04,0x98,0xe8,0xe5,0xa9,0x17,0xcd,0xd5,0xae},Q3_US_FOLDER},
 #endif
     {"T17718N","V1.002","U",UINT32_C(0xa42e7ba7),SDO_LAUNCHER_BYTES,
      {0x6c,0x71,0x11,0x6a,0x39,0xce,0x47,0x5d,0x30,0x82,0xf0,0x51,0x91,0xfb,0x7a,0xaf,

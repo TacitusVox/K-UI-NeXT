@@ -657,6 +657,28 @@ build/dc/rogue-spear.config: force-rogue-spear-config
 	@printf 'rogue-spear=%s\n' '$(GUI_ROGUE_SPEAR)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Quake III Arena (US) (docs/pack-quake3-cdda-spec.md): its place in the arena
+# record, its reader q3 and its direct start, a program in a folder. It builds
+# on round B1's record, and goes with it. K-UI withdraws it by 0.
+GUI_QUAKE3 ?= $(GUI_B1_ARENA)
+GUI_QUAKE3_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/native_direct_start.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_QUAKE3),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_QUAKE3=1 needs GUI_B1_ARENA=1)
+endif
+$(GUI_QUAKE3_OBJECTS): CPPFLAGS += -DKUI_NATIVE_QUAKE3=1
+else ifneq ($(GUI_QUAKE3),0)
+$(error GUI_QUAKE3 is 0 or 1)
+endif
+$(GUI_QUAKE3_OBJECTS): Makefile.dc build/dc/quake3.config
+.PHONY: force-quake3-config
+force-quake3-config:
+build/dc/quake3.config: force-quake3-config
+	@mkdir -p $(@D)
+	@printf 'quake3=%s\n' '$(GUI_QUAKE3)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): their
 # arena records and their route, on round B1's record and with it. K-UI
 # withdraws them by 0.

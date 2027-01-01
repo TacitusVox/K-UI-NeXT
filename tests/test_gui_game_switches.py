@@ -22,6 +22,7 @@ ENTRY = {HEAP, LAYOUT, RECORD, RETAIL}
 SWITCHES = {
     'KUI_NATIVE_B1_ARENA': {HEAP, RECORD, RETAIL},                          # round B1's six discs
     'KUI_NATIVE_ROGUE_SPEAR': {HEAP, 'src/core/native_direct_start', RETAIL},
+    'KUI_NATIVE_QUAKE3': {HEAP, 'src/core/native_direct_start', RETAIL},    # Quake III Arena (US)
     'KUI_NATIVE_VRALLY': {HEAP, RETAIL},                                    # both V-Rally discs
     'KUI_NATIVE_B2_ARENA': ENTRY | {EXIT, PATCH},                           # round B2's four discs
     'KUI_NATIVE_MK_GOLD': ENTRY | {EXIT},                                   # Mortal Kombat Gold (US)

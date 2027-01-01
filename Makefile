@@ -635,9 +635,10 @@ test-games-native-cdda-route:
 test-games-pack-route:
 	python3 tests/test_games_pack_route.py
 .PHONY: test-native-direct-start
-test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
+test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear build/test-native-direct-start-quake3
 	./build/test-native-direct-start
 	./build/test-native-direct-start-rogue-spear
+	./build/test-native-direct-start-quake3
 	python3 tests/test_games_direct_folder_route.py
 build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
@@ -645,6 +646,9 @@ build/test-native-direct-start: tests/test_native_direct_start.c src/core/native
 build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 $(SANITIZERS) -Iinclude $< -o $@
+build/test-native-direct-start-quake3: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 -DKUI_NATIVE_QUAKE3=1 $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-native-short-start
 test-native-short-start: build/test-native-short-start
 	./build/test-native-short-start
