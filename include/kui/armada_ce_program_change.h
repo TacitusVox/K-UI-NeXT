@@ -55,6 +55,22 @@ static const struct kui_ce_program_change kui_ce_program_changes[]={
     {{0xe50fu,0xe601u,0x400bu,0x6483u,0x7f10u,0x4f26u,0x000bu,0x68f6u,0x0009u,0x4f22u,0x7ff0u},
      11u,1u,1u,{0xe602u}},
 #endif
+#if KUI_ARMADA_CE_SCREEN_WAIT
+    /* KUI_CE_SCREEN_WAIT (docs/wince-screen-wait.md): the game sleeps while it
+     * waits for the screen. Its own loop asks DirectDraw over and over whether
+     * the last Flip is done and then calls Flip without a wait, and so leaves
+     * no time to the threads below it, such as a movie's picture decoder. With
+     * the jump back gone and DDFLIP_WAIT set, Flip itself waits for the same
+     * moment, and Windows CE runs the others meanwhile.
+     *
+     * mov #72,r0 / mov.l @r9,r4 / mov.l @r4,r2 / mov.l @(r0,r2),r2 / jsr @r2 /
+     * mov #2,r5 / tst r0,r0 / bf to the first: GetFlipStatus(DDGFS_ISFLIPDONE)
+     * until it is done; mov #0,r6 / mov.l @r8,r4 / mov.l @r4,r2 /
+     * mov.l @(44,r2),r2 / jsr @r2 / mov #0,r5: Flip(NULL,0). */
+    {{0xe048u,0x6492u,0x6242u,0x022eu,0x420bu,0xe502u,0x2008u,0x8bf7u,
+      0xe600u,0x6482u,0x6242u,0x522bu,0x420bu,0xe500u},
+     14u,7u,2u,{0x0009u,0xe601u}}, /* nop / mov #1,r6 */
+#endif
 };
 #define KUI_CE_PROGRAM_CHANGES (sizeof(kui_ce_program_changes)/sizeof(kui_ce_program_changes[0]))
 #endif
