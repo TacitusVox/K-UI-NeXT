@@ -6,7 +6,7 @@ the place of `KUI_CE_SOFDEC_CLOCK`, which failed in Resident Evil 2. Measurement
 
 ## The fault
 
-Resident Evil 2 shows every picture through one function (US disc 1, program address 11EA0). It asks DirectDraw over and
+Resident Evil 2 shows every picture through one function (US disc 1, program address 11E9C). It asks DirectDraw over and
 over whether the last `Flip` is done, and then calls `Flip` without the wait flag:
 
     while(surface->GetFlipStatus(DDGFS_ISFLIPDONE)!=DD_OK) ;
@@ -23,7 +23,7 @@ decoder. That is enough to start it.
 
 Championship Surfer and Tomb Raider Chronicles call `Flip` with the wait flag. Windows CE then puts the game's thread to
 sleep until the screen is done, and the decoder runs. Of 932 different programs and libraries on 86 Windows CE discs,
-the loop above stands only in Resident Evil 2's: US and Europe, both discs, once in each.
+the loop above stands only in Resident Evil 2's, once on each of its two European discs. So it does on its two US discs.
 
 ## The change
 
@@ -39,16 +39,19 @@ code, whatever the title. Found and made as described in `docs/wince-sofdec-cloc
 
 ## Checked
 
-- Resident Evil 2's own program, movies and sound driver in Flycast, with card errors as the console counted them. As
-  shipped the title movie and the intro stutter or stand still. Changed, the title movie plays to its end and the intro
-  through the trucker's scene (64 seconds of it): no picture stands longer than 51 ms, and the sound never runs dry.
-  With 2.5 times less processor speed 101 ms at most.
+- Resident Evil 2's own program, movies and sound driver in Flycast, with card errors as the console counted them
+  (`docs/evidence/wince-movie-freezes/emulator/real-films/`). As shipped the title movie and the intro stutter or stand
+  still. Changed, the title movie and both intros play to the end: no picture stands longer than 67 ms, and the sound
+  never runs dry. With about 2.5 times less processor speed than the console's, 101 ms at most.
 - In play (the first street) and in the menus: 30 and 60 pictures a second, the same as without the change.
 - On the four discs' real files (host harness, the stage's search and the controller's change): one place in each, those
   two instructions changed, no other byte, none refused.
 - `make test-wince-program-change`.
+- One independent read of the change, the search and the controller: no fault. While `Flip` sleeps it holds DirectDraw's
+  lock, so another thread's DirectDraw call could wait up to one picture's time; no other thread that draws was seen.
 
 ## Not covered
 
 - A console. The emulator does not reproduce the exact scene at which the console's picture stopped.
 - Resident Evil 2 (Europe) beyond the change itself: not run in the emulator.
+- The program's second loop that never sleeps (US 11BB38). It runs only from the save screen on, not in movies.

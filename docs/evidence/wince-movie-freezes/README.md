@@ -3,7 +3,8 @@
 
 **Status: FAILED on the console in Resident Evil 2 (US, disc 1, 1 January 2027).** The intro froze and stuttered hard from the Capcom
 logo on, far worse than before. The report was saved this time, so the hold works. Not run in KISS. Mike went back to the older files.
-The cause and the correction that holds in the emulator: [emulator/](emulator/README.md).
+The cause and the correction that holds in the emulator: [emulator/](emulator/README.md), [its own movies](emulator/real-films/README.md),
+`docs/wince-screen-wait.md`.
 
 `KUI-WinCE-Movie-Freezes-01JAN2027-1449-CST-5b054bec2fa4.zip`, 565136 bytes, SHA-256
 `4b0808ff3eb19e5f59e8044e7fa6a48df8ffa05b31e30df61c1f33040f65518b`.
@@ -20,8 +21,8 @@ Creatures II (Europe): works.
 |---|---|---|
 | Resident Evil 2, picture | First taken for the Sofdec player's timer running ahead of late data ([study](../../wince-sofdec-clock.md)). **Wrong: the game's own loop keeps the processor busy while it waits for the screen, and the picture decoder gets none** | The game's own program and player in Flycast, and the thread rows of the console's report |
 | Resident Evil 2, no report | The hold was looked for only by the music's worker, which starts with the first CD music command ([study](../../wince-report-any-time.md)) | From the source |
-| KISS (US) | Not known. Another fault: here the sound and the pad stopped too. Free memory is the first suspect | Open |
-| KISS (Europe) | Not known. Not the CD music: black with it Off too | Open |
+| KISS (US) | **Out of memory**: the CD music reader takes 985 KiB, and the scene after the menu leaves 844 ([kiss/](kiss/README.md)) | The game's own disc in Flycast, with and without that memory |
+| KISS (Europe) | **It asks for a 50 Hz European picture, which a US console does not have, and ends.** Not the CD music ([kiss/](kiss/README.md)) | The game's own disc in Flycast, both ways |
 
 Nothing points to the slow window of 2 and 16 blocks: it was not on in KISS (Europe), and the player's fault needs late data of any origin.
 

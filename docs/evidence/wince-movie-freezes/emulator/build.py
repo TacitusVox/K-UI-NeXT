@@ -75,4 +75,4 @@ for h in f.values(): h.close()
 for n,ext in ((1,'bin'),(2,'raw'),(4,'raw'),(5,'raw')):
     t=tr[n];h=open('%s/track%02d.%s'%(out,n,ext),'wb');h.truncate((t['end_lba']-t['start_lba'])*(2048 if n==1 else 2352));h.close()
 os.replace(out+'/track01.bin',out+'/track01.iso')
-open(out+'/disc.gdi','w').write('6\n1 0 4 2048 track01.iso 0\n2 970 0 2352 track02.raw 0\n3 45000 4 2048 track03.iso 0\n4 166227 0 2352 track04.raw 0\n5 166950 0 2352 track05.raw 0\n6 171875 4 2048 track06.iso 0\n')
+open(out+'/disc.gdi','w').write('6\n'+''.join('%d %d %d %d track%02d.%s 0\n'%(n,tr[n]['start_lba'],4 if x=='iso' else 0,2048 if x=='iso' else 2352,n,x) for n,x in ((1,'iso'),(2,'raw'),(3,'iso'),(4,'raw'),(5,'raw'),(6,'iso'))))

@@ -1,11 +1,14 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Resident Evil 2's movie player in the emulator (1 January 2027)
 
-Resident Evil 2 (US, disc 1): its own Windows CE, program and sound driver, on a disc built from its file list. Its movies are not at
-hand. Films of Championship Surfer and Tomb Raider Chronicles stand in for them (`build.py`, `var.sh`), and one film re-encoded to
-480 x 224 at 4.5 Mbit/s, the largest picture this player allows (`mux.py`). Two size checks are opened for the 240-line films, and
-two picture files of zeros are accepted. Flycast with the card model of the movie study (`model/`; processor factor 1.6, as fitted on
-Surfer). So the order of the results counts, not their exact size.
+**Its own movies are in [real-films/](real-films/README.md)**, run later the same day. This page is the search for the cause before the
+owner's disc was at hand.
+
+Resident Evil 2 (US, disc 1): its own Windows CE, program and sound driver, on a disc built from its file list. Films of Championship
+Surfer and Tomb Raider Chronicles stand in for them (`build.py`, `var.sh`), and one film re-encoded to 480 x 224 at 4.5 Mbit/s, the
+largest picture this player allows (`mux.py`). Two size checks are opened for the 240-line films, and two picture files of zeros are
+accepted. Flycast with the card model of the movie study (`model/`; processor factor 1.6, as fitted on Surfer). So the order of the
+results counts, not their exact size.
 
 No file here holds game data. Paths are those of the working machine.
 
@@ -25,7 +28,7 @@ calls it makes, one in the decoder; the decoder's thread ready but not running.
 
 They call `Flip` with the wait flag. Windows CE then puts the game's thread to sleep until the screen is done, and the decoder runs.
 `flips.py`, `pat.py`: of 932 different programs and libraries on 86 Windows CE discs of the library, this loop stands only in Resident
-Evil 2's: US and Europe, both discs, once in each.
+Evil 2's, once on each of its two European discs. So it does on the two US discs.
 
 ## The correction tried
 
@@ -53,4 +56,4 @@ Pictures shown per second, the longest time one picture stood, and how long the 
 | The report's timer look alone, as shipped and corrected (w1 to w3) | the same pictures as without it; it never asked the controller itself |
 | The same with A, B, X and Y held from the film's third second (w4) | report composed after 3.06 s |
 
-Not covered: the game's own films, and the card itself.
+Not covered: the card itself.
