@@ -35,7 +35,7 @@ scope; it adds the order and the prerequisites.
 | D8 | **Performance study.** Why Windows CE games lose bytes and run worse than regular ones, and which design to build ([study](wince-performance-study.md)). | D3 to D7 | done 29 Dec 2026, on paper only |
 | D9 | **Measuring run**: today's `ce-boot.kui` with counters for idle time, pictures per second and what runs at each lost byte ([record](wince-measuring-run.md)). Then the regular games' card stream in `ce-boot.kui`. | D8 | done 29 Dec 2026 ([results](evidence/wince-measuring-run/console-results.md)): Maximum Pool's movies are short of processor time, the reader takes 16.5% of it, and the sound driver's reads lose the bytes. Next, by [the spec](wince-card-stream-spec.md): a faster block check ([built](evidence/wince-fast-check-run/README.md), console-run: a third less processor time, no visible difference). The card stream is on hold. A [test that played one game's movies from RAM](wince-ram-movie-test.md) crashed and was dropped: the owner wants no per-game fixes |
 | G0 | **Thursday's console tests:** GUI `069d612cadea` (four tests) and the `7b216f2e1136` reports. Restore the accepted `ce-boot.kui` first. | D1 finished (the probe is swapped out) | ready |
-| B2 | **CHD to GDI import** for the PAL and JPN CHD images (43 images, 19 kernels exist only as CHD). Owner-side, on a PC. | nothing | owner task |
+| B2 | **CHD to GDI import** for the PAL and JPN CHD images (43 images, 19 kernels exist only as CHD). Owner-side, on a PC. | nothing | no longer needed for the checks: all 43 were read from the CHDs on 1 Jan 2027 and pass the launch check ([record](wince-pal-jpn-discs.md)). A GDI is needed only for the games of a console test, [three of them](wince-pal-jpn-discs.md#console-test-which-games-to-convert-to-gdi) |
 
 ## Shared foundations (each one change)
 
@@ -109,7 +109,7 @@ scope; it adds the order and the prerequisites.
 |---|---|---|
 | R1 | CD music without DirectSound (`MANATEE.DRV`: Super Runabout, Resident Evil 2, Biohazard 2 VP, Hundred Swords, Undercover AD2025 Kei). Answered 25 Dec 2026: the music plays through the game's own driver, in sound memory that driver leaves free; seven modules built and host checked, console not run ([record](wince-cdda-manatee.md)) | D2 (their dumps show the sound driver's state) |
 | R2 | In-game disc swaps (6 multi-disc images) | D2, G0 |
-| R3 | PAL and 50 Hz (38 PAL images, all CHD) | B2, D1 on PAL images |
+| R3 | PAL and 50 Hz (38 PAL images, all CHD). Launch, CD music requests and kernels: answered on a PC 1 Jan 2027 ([record](wince-pal-jpn-discs.md)). 50 Hz on a console is open | B2, D1 on PAL images |
 | R4 | Disc bootstraps that use the top of RAM as scratch before the game entry. Virtua Cop 2 (JPN)'s writes `0x8cfbfd08..0x8cfc003c` and `0x8cfd0000..0x8cff6360` ([record](wince-cdda-bam4-group-test.md#virtua-cop-2s-bootstrap-2-uses-the-pools-top-as-scratch)). On its kernel (RAM end `0x8cfd0000`), F8's pool of 64 KiB or more and the CD music and VMU spill at `0x8cfc0000` would contain it, and its buffers cover the VMU worker area at `0x8cfd0000`. Its CD music module repairs only the map and work pages. A per-disc scratch policy is unresolved. The same recorder is on 15 more Japanese disc images at hand ([list](wince-cdda-armada-group-test.md#its-bootstrap-2-writes-into-the-stream-pool)); the accepted CD music modules of Get!! Colonies and Hello Kitty: Magical Block have no repair for it; the ones built since `6cf1ee1`, and Waku Waku Cookies', have. | D2 (the discs' IP.BIN files) |
 
 ## Critical paths
