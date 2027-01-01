@@ -139,7 +139,8 @@ STREAM_RESTART_NATIVE_CALLERS = {("call", "armada_ce_stream_restart.c"): 1}
 # no native object, so its own bridge calls and its owner reader are gone. One
 # unit more plays the music through the sound chip, and it alone names the
 # chip's registers and memory.
-MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2', 'UNDERCOVER',
+MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2',
+                   'SUPER_RUNABOUT_PAL', 'SUPER_RUNABOUT_TRIAL', 'UNDERCOVER',
                    'HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION')
 MANATEE_UNIT = 'armada_ce_stream_manatee.c'
 STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
