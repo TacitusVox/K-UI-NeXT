@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Windows CE readers: a shorter slow spell after a lost byte (spec)
 
-31 December 2026. **Step 1 is built: [build record](wince-sofdec-window-build.md), 1 January 2027. Run on the console that day: [result](wince-sofdec-window-build.md#console-result-1-january-2027).** It follows from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). One change against Surfer 3, with the same counters. No game edit is added, K-UI does not change, and there is no new code.
+31 December 2026. **Step 1 is built: [build record](wince-sofdec-window-build.md), 1 January 2027. Run on the console that day: [result](wince-sofdec-window-build.md#console-result-1-january-2027).** **Step 2 is built too: [build record](wince-surfer-own-player.md). Not run on a console yet.** It follows from [the study of Surfer's movie sound](wince-sofdec-sound-study.md). One change against Surfer 3, with the same counters. No game edit is added, K-UI does not change, and there is no new code.
 
 Tags: [console], [code], [computed] from console numbers, [model] Flycast with the reader model, [estimate].
 
