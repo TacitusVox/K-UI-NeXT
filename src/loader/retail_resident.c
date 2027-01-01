@@ -698,7 +698,11 @@ _Static_assert(offsetof(struct kui_retail_async_release, vbr_changes) ==
 static void stream_lines(void) {
     const uint32_t *st = (const uint32_t *)kui_sci_stream_stats();
     retail_display_values("DMA BLKS POLLED   STARTS   KEPT     OVERRUNS", st, 5);
+#if KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+    retail_display_values("CRC ERRS TOKENERR FOREIGN  RESET OK TRY ERR", st + 5, 5);
+#else
     retail_display_values("CRC ERRS TOKENERR FOREIGN  REPAIRED AHEAD", st + 5, 5);
+#endif
 #ifdef KUI_RETAIL_CE
     /* Remaining DMA bytes in incomplete receptions, then late controller
      * snapshots and framing work. Counts only: none are elapsed times. */
