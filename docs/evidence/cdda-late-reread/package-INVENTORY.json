@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Toy-Commander-Read-Fix-31DEC2026-2302-CST-39945c20773a.zip",
+  "prepared": "2026-12-31 23:02 CST (America/Chicago)",
+  "round": "Toy Commander (US) on the standard CD music reader with KUI_LATE_REREAD=1 (docs/late-reread-fix.md)",
+  "packaged_at": "48b781fbfaabf9f0c19d11fbbbfc6967fe37bc6e",
+  "gui": {
+    "replaced": false
+  },
+  "files": [
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 375472,
+      "sha256": "3690f71fe1cfa19c70135717451a95ae07221b2483d6d3e40a122db7015832ac",
+      "runtime": {
+        "format": 1,
+        "build": "39945c20773a",
+        "payload_bytes": 375408,
+        "memory_bytes": 375408,
+        "crc32": "c89f725a"
+      }
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 375408,
+      "sha256": "873d408ba0f587c51f5496485646e5f266a1c249dcda897126739e92788844f3",
+      "runtime": {
+        "format": 1,
+        "build": "1897440c59f4",
+        "payload_bytes": 375344,
+        "memory_bytes": 375344,
+        "crc32": "a06fca2a"
+      }
+    },
+    {
+      "path": "3-BLANK-REPORT/KUI/SURVEY/STREAM.TXT",
+      "card_path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "922d5392e559a25b8436dce82d26c7bc0a2a1dc12f1327708d7f3b79267b6ac3",
+      "use": "only when the card's report file is full"
+    }
+  ],
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

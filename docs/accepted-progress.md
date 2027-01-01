@@ -3214,4 +3214,4 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 
 ## Built, not accepted: the fix for a read that never ends, 1 January 2027
 
-After a CRC error on a card that then answers late, a Toy Commander movie read on the standard CD music reader `1897440c59f4` can repeat for ever. This is shown on the host only; no console run is known to have hit it. The fix is a switch, off by default, so no accepted reader changes. The reader with it, `39945c20773a`, is built and host-checked, not delivered and not console-run ([record](late-reread-fix.md)).
+After a CRC error on a card that then answers late, a Toy Commander movie read on the standard CD music reader `1897440c59f4` can repeat for ever. This is shown on the host only; no console run is known to have hit it. The fix is a switch, off by default, so no accepted reader changes. The reader with it, `39945c20773a`, is built, host-checked and delivered for one Toy Commander launch, not console-run yet ([record](late-reread-fix.md)).

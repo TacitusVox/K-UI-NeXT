@@ -51,10 +51,20 @@ When the CE line merges: `#if CE_FORM` (from `aa40ef99`) and `#if KUI_LATE_REREA
 - The fix on: the standard reader builds and passes its gates
   ([recipe](evidence/cdda-late-reread/build.sh)). Given the same build ID, only the New reader differs from the accepted
   one. It is 8 bytes longer and keeps 1,536 bytes free below its stack (1,568 before). Build `39945c20773a`, SHA-256
-  `3690f71fe1cfa19c70135717451a95ae07221b2483d6d3e40a122db7015832ac`; it is not delivered.
+  `3690f71fe1cfa19c70135717451a95ae07221b2483d6d3e40a122db7015832ac`. Delivered for a test on 31 December, below.
 
 ## What a console run must show
 
 Only the standard CD music reader needs one, with Toy Commander: that its movies, game and music are as good as on
 `1897440c59f4`. The fault itself cannot be called up on a console at will, so such a run shows that the fix does no harm,
 not that it cures the fault.
+
+## The console check, delivered 31 December 2026, not run yet
+
+`KUI-Toy-Commander-Read-Fix-31DEC2026-2302-CST-39945c20773a.zip`, 462,410 bytes, SHA-256 `c4e8bb07c658e64e7450b949e1704958fa4eb73b184b4bdb529cc2c80c54ba4d`: the fixed reader, the accepted one to go back, a blank report file and
+[the README](evidence/cdda-late-reread/package-README.txt). No K-UI. `tests/test_toy_reader_package.c` admits both readers.
+
+One launch: Toy Commander (US, MK-57020, `CDC493B3`) with the virtual VMU Off; with it On the game keeps its own adapter and
+the reader is not used. The comparison is its launch of 24 December on `5feb45896865`: 1,519 of 1,521 intro frames on time
+([record](cdda-run-build.md#the-console-result-24-december-2026-console)). It shares no file with the pack disc test
+(`3a1d5ff7043f`); run Toy Commander first.
