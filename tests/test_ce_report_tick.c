@@ -13,6 +13,8 @@ static uint8_t ram[0x1000000];
 static uint32_t ce_words[4];static int mmu;
 #define KERNEL_WORD(i) ce_words[i]
 #define mmu_on() (mmu!=0)
+#define ce_map() MAP
+#define MAP 0x8c300000u
 #define OWN 0x0cf00000u
 #define PHYSICAL(p) ((void)(p),OWN-28u)
 #define TICK_ENTRY 0x8cfb0000u
@@ -147,14 +149,19 @@ int main(void) {
     fresh();kui_ce_report_attend();clock_ms=0x9000u;p(KD+0x310u,321u);assert(!run(600u,17u));p(KD+0x310u,400u);assert(!run(1u,17u));
     uint32_t array=KD+0x8ee0u;p(KD+0x300u,array);p(KD+0x90u,array+0x9cu);p(KD+0x94u,0x8ce00000u);
     for(uint32_t i=0;i<2u;i++) {ram[(array+0x9cu*i)&0xffffffu]=(uint8_t)i;p(array+0x9cu*i+12u,(i+1u)<<25);p(array+0x9cu*i+16u,0x8ce00000u+0x1000u*i);}
-    for(uint32_t i=0;i<3u;i++) {uint32_t t=0x8ce00000u+0x1000u*i;p(t,0x10u+i);p(t+0xb0u,0x100u+i);p(t+0x5cu,0x200u+i);p(t+0x18u,i?t+0x800u:0u);p(t+0x804u,0x300u+i);}
+    /* Threads 1 and 2 are process 1's: one waits in Windows CE, its stack at
+     * virtual 2FF00 in physical page C500000; its program's page is at 20000. */
+    for(uint32_t i=0;i<3u;i++) {uint32_t t=0x8ce00000u+0x1000u*i;p(t,0x10u+i);p(t+0xb0u,i==1u?0x8c020000u:0x100u+i);p(t+0xacu,i==1u?0x2ff00u:0u);}
+    p(MAP+4u*2u,0x8c301000u);p(0x8c301000u+4u*2u,0x8c302000u);p(0x8c302000u+12u+4u*15u,0x0c500001u);p(0x8c302000u+12u,0x0c501001u);
+    p(0x8c501010u,0x400b0009u);p(0x8c501020u,0x0009410bu);p(0x8c501030u,0xb1230009u);p(0x8c501040u,0x00090009u);
+    p(0x8c500f00u,0x8c020000u);p(0x8c500f04u,0x20044u);p(0x8c500f08u,0x20016u);p(0x8c500f0cu,0x20024u);p(0x8c500f10u,0x20025u);p(0x8c500f14u,0x20036u);p(0x8c500f18u,0x20016u);
     p(0x8ce01008u,0x8ce02000u);p(0x8ce02008u,0x8ce02004u); /* then a chain that leads to no thread */
     p(KD+0x324u,0x8ce10000u);
     for(uint32_t i=0;i<3u;i++) {uint32_t n=0x8ce10000u+0x1000u*i;p(n,n);p(n+4u,i<2u?n+0x1000u:0u);p(n+100u,i==1u?3u:2u);p(n+80u,0x10000000u*(i+1u));p(n+8u,n+0x200u);memcpy(ram+((n+0x200u)&0xffffffu),"DCMOVIE.DLL",12);}
     static struct kui_armada_ce_excerpt_entry_snapshot shot;
     compose(&shot);text[1023]=0;
-    static const char *const rows[]={"\nK 1001 40000000 8C1","\nT 1 11 101 301 201\n","\nT 0 10 100 0 200\n","\nL 10000000 4F4D4344 2E454956\n","\nL 30000000 4F4D4344 2E454956\n"," 190 141 BB8 9259\n","\nU 0 0 0 0 0\n"};
-    for(unsigned i=0;i<7u;i++) if(!strstr((char *)text,rows[i])) {printf("FAIL %s in\n%s\n",rows[i],text);return 1;}
+    static const char *const rows[]={"\nK 1001 40000000 8C1","\nT 1 11 0 20016 20024 20036\n","\nT 0 10 100\n","\nT 1 12 102\n","\nL 10000000 4F4D4344 2E454956\n","\nL 30000000 4F4D4344 2E454956\n"," 190 141 BB8 9259\n","\nU 0 0 0 0 0\n"};
+    for(unsigned i=0;i<8u;i++) if(!strstr((char *)text,rows[i])) {printf("FAIL %s in\n%s\n",rows[i],text);return 1;}
     assert(!strstr((char *)text,"\nL 20000000"));
     /* Memory full of anything: it ends, and stays inside. */
     srand(3);

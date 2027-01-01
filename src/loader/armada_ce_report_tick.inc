@@ -15,6 +15,7 @@
 #ifndef KUI_CE_REPORT_HOST_TEST
 #define KERNEL_WORD(i) rd32(UINT32_C(0x8c008324)+4u*(i)) /* kui_retail_ce_kernel, pinned */
 #define mmu_on() ((rd32(UINT32_C(0xff000010))&1u)!=0u)
+#define ce_map() rd32(UINT32_C(0xff000008)) /* TTB: Windows CE's own page tables */
 #define PHYSICAL(p) ((uint32_t)(uintptr_t)(p)&UINT32_C(0x1fffffff))
 #endif
 #define TIMER_ENTRY 0x80u          /* INTEVT 0x400, TMU0 */
@@ -189,10 +190,11 @@ void kui_ce_report_attend(void) {
 /* K: the PC and SR at the end, the process and thread it was in, the free
  * pages then, the fewest seen and all there are, and the milliseconds.
  * I: the PC every quarter of a second, the newest first.
- * L: each program library loaded from the disc, its base and its name's first
- *    eight letters.
- * T: each thread: its process, its first word (state), where it waits, where
- *    it called Windows CE from, and its return address. */
+ * T: each thread, the last process started first: its process, its first word
+ *    (state), its PC (0: waiting inside Windows CE), and the innermost places
+ *    in the program that it is to return to, from its stack.
+ * L: each program library loaded from the disc: its base and its name's first
+ *    eight letters. */
 static void tick_rows_first(void) {
     if(!tick.installs) return;
     const uint32_t k[8]={tick.ended_pc,tick.ended_sr,rd32(tick.kdata+KDATA_PROCESS),
@@ -203,27 +205,62 @@ static void tick_rows_first(void) {
     for(unsigned i=0;i<8u;i++) pc[i]=tick.pc[(tick.samples-1u-i)&7u];
     row("I",pc,8u);
 }
-static void tick_rows_last(void) {
-    if(!tick.installs || rd32(tick.kdata+KDATA_PAGE)!=4096u) return;
-    uint32_t array=rd32(tick.kdata+KDATA_PROCESSES);
-    if(!in_ce(array) || !in_ce(array+32u*0x9cu)) return;
-    unsigned left=32u;
-    for(unsigned slot=32u;slot--;) {
-        uint32_t process=array+0x9cu*slot;
-        if(rd32(process+12u)!=(uint32_t)(slot+1u)<<25) continue;
-        for(uint32_t thread=rd32(process+16u);in_ce(thread) && left;thread=rd32(thread+8u)) {
-            uint32_t call=rd32(thread+0x18u);
-            const uint32_t t[5]={slot,rd32(thread),rd32(thread+0xb0u),in_ce(call)?rd32(call+4u):0u,
-                rd32(thread+0x5cu)};
-            --left;row("T",t,5u);
+/* The word at a process's virtual address by Windows CE's software walk
+ * (include/kui/armada_ce_ram_bind.h), 0 if that page is not in memory. */
+static uint32_t user_word(uint32_t slot,uint32_t va) {
+    if(va>=UINT32_C(0x80000000)) return in_ce(va)?rd32(va):0u;
+    if(va<UINT32_C(0x02000000)) va|=(slot+1u)<<25;
+    uint32_t at=ce_map()+4u*(va>>25);
+    if((va&3u) || !in_ce(at) || !in_ce(at=rd32(at)) || !in_ce(at+=4u*(va>>16&0x1ffu)) ||
+       !in_ce(at=rd32(at))) return 0u;
+    at=rd32(at+12u+4u*(va>>12&15u));
+    if(!(at&1u)) return 0u;
+    at=(at&UINT32_C(0x1ffff000))|(va&0xfffu);
+    return at>=MAIN_BEGIN && at<MAIN_END?rd32(at|UINT32_C(0x80000000)):0u;
+}
+/* Whether a word of a stack is an address in the program right after a call
+ * and its delay slot: JSR, BSR or BSRF. */
+static bool returns_to(uint32_t slot,uint32_t to) {
+    if((to&1u) || to<UINT32_C(0x10004) || to>=UINT32_C(0x04000000)) return false;
+    uint32_t pair=user_word(slot,(to-4u)&~3u),code=(to&2u)?pair>>16:pair&0xffffu;
+    return (code&0xf0ffu)==0x400bu || (code&0xf000u)==0xb000u || (code&0xf0ffu)==0x0003u;
+}
+static unsigned thread_rows(uint32_t array,unsigned slot,unsigned left) {
+    uint32_t process=array+0x9cu*slot;
+    if(rd32(process+12u)!=(uint32_t)(slot+1u)<<25) return left;
+    for(uint32_t thread=rd32(process+16u);in_ce(thread) && left;thread=rd32(thread+8u)) {
+        uint32_t t[6]={slot,rd32(thread),rd32(thread+0xb0u),0u,0u,0u},stack=rd32(thread+0xacu);
+        unsigned found=3u;
+        if(t[2]>=UINT32_C(0x80000000)) t[2]=0u;
+        for(unsigned i=0;i<192u && found<6u && !(stack&3u);i++) {
+            uint32_t to=user_word(slot,stack+4u*i);
+            if(returns_to(slot,to)) t[found++]=to;
         }
+        --left;row("T",t,found);
     }
-    left=96u;
+    return left;
+}
+static void library_rows(void) {
+    unsigned left=96u;
     for(uint32_t node=rd32(tick.kdata+KDATA_MODULES);in_ce(node) && left--;node=rd32(node+4u)) {
         if(rd32(node)!=node) break;
         if((rd32(node+100u)&255u)==3u) continue; /* in Windows CE's own image */
         uint32_t name=rd32(node+8u);
-        const uint32_t l[3]={rd32(node+80u),in_ce(name)?rd32(name):0u,in_ce(name)?rd32(name+4u):0u};
+        const uint32_t l[3]={rd32(node+80u),user_word(0u,name&~3u),user_word(0u,(name&~3u)+4u)};
         row("L",l,3u);
     }
+}
+static void tick_rows_last(void) {
+    if(!tick.installs || rd32(tick.kdata+KDATA_PAGE)!=4096u) return;
+    uint32_t array=rd32(tick.kdata+KDATA_PROCESSES);
+    if(!in_ce(array) || !in_ce(array+32u*0x9cu)) return;
+    /* The game's words may still be in cache lines of their own addresses.
+     * One read for each line of the cache puts them all into memory. */
+    for(uint32_t i=0;i<16384u;i+=32u) (void)rd32(CE_BEGIN+i);
+    /* The process started last is the game: its threads, then its libraries,
+     * then the others as far as there is room. */
+    unsigned left=32u,slot=32u;
+    while(slot && left==32u) left=thread_rows(array,--slot,left);
+    library_rows();
+    while(slot) left=thread_rows(array,--slot,left);
 }

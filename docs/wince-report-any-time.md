@@ -23,8 +23,13 @@ controller's last answer in memory no longer changed.
   - `K`: PC and SR when the game ended, the current process and thread, free pages then, the fewest seen, all pages,
     the milliseconds.
   - `I`: the PC every quarter of a second, the last eight, newest first.
-  - `T`: each thread: process, state word, where it waits, where it called Windows CE from, its return address.
+  - `T`: each thread, the game's first: process, state word, PC (0: waiting inside Windows CE), then up to three
+    places in the program it returns to, innermost first. They come from its stack, so an old one can be among them.
   - `L`: each library loaded from the disc: base, and its name's first eight letters.
+
+In the emulator (Flycast, Tomb Raider: The Last Revelation and Championship Surfer, the report code alone linked in) the
+report was composed from a running game 3.0 s after the hold began, and 4.6 s after it with the game's own controller
+polling cut off. The card write was not part of that check.
 
 It cannot help when Windows CE no longer takes interrupts, or before the reader's first visit under Windows CE.
 

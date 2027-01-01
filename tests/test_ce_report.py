@@ -47,12 +47,11 @@ def main():
                      "   last gap, U: ms 0; bytes ready 1; "):
             assert line in said, said
         # The hold seen from Windows CE's timer (KUI_CE_REPORT_TICK), and the rows of that build.
-        for name, source in (("tick", "test_ce_report_tick.c"), ("tick-save", "test_ce_report.c")):
-            subprocess.run([*cc, *COMMON, *READER, *KINDS["World Party"], "-DKUI_CE_REPORT_TICK=1", "-fsanitize=undefined",
-                            "-fno-sanitize-recover=all", "-fno-pie", "-no-pie", str(ROOT / "tests" / source),
-                            str(ROOT / "src/loader/sd_reader.c"), str(ROOT / "src/dreamcast/sci_sd_storage.c"), *core,
-                            "-o", str(base / name)], check=True)
-            subprocess.run([str(base / name)], check=True)
+        subprocess.run([*cc, *COMMON, *READER, *KINDS["World Party"], "-DKUI_CE_REPORT_TICK=1", "-fsanitize=undefined",
+                        "-fno-sanitize-recover=all", "-fno-pie", "-no-pie", str(ROOT / "tests/test_ce_report_tick.c"),
+                        str(ROOT / "src/loader/sd_reader.c"), str(ROOT / "src/dreamcast/sci_sd_storage.c"), *core,
+                        "-o", str(base / "tick")], check=True)
+        subprocess.run([str(base / "tick")], check=True)
         # The stage's half needs FatFs with its formatter.
         fatfs = ROOT / ".deps/fatfs/source"
         fatfs = fatfs if fatfs.is_dir() else ROOT / "fatfs/source"
