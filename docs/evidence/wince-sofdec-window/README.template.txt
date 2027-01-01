@@ -39,6 +39,10 @@ SETTINGS
 
 THE RUN
  1. The launch screen should name reader @NEW@.
+    If it says STREAM.TXT IS FULL: power off, save that file on your
+    PC, copy the KUI folder inside 3-BLANK-REPORT of the Toy
+    Commander ZIP onto the card, and launch again. This test needs
+    the saved report: the photo does not show the slow share.
  2. Touch nothing. Let the Mattel logo, the Krome logo and the
     whole surfing intro play, about 1 minute 45 seconds.
  3. At the title press A, B, X, Y and Start together. Wait until

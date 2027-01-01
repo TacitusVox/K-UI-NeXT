@@ -1,7 +1,7 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-Surfer-Movie-Sound-01JAN2027-0112-CST-0148eafcadc1.zip",
-  "prepared": "2027-01-01 01:12 CST (America/Chicago)",
+  "package": "KUI-Surfer-Movie-Sound-01JAN2027-0115-CST-0148eafcadc1.zip",
+  "prepared": "2027-01-01 01:15 CST (America/Chicago)",
   "round": "Championship Surfer (US) with KUI_CE_SLOW_WINDOW=2 KUI_CE_SLOW_ADAPT=3 against Surfer 3 (docs/wince-sofdec-window-spec.md)",
   "gui": {
     "replaced": false,
