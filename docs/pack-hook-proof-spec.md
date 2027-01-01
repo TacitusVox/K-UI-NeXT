@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **delivered on 31 December 2026 (CST), no console run yet.** The test
+Status: **delivered on 31 December 2026 (CST); part 1 passed on the console on 1 January 2027, part 2 is not read yet ([17.8](#178-console-result-1-january-2027)).** The test
 on the owner's transfer file (6.4) passes. The delivered build, its checks and
 where it differs from section 9 are in
 [17.7](#177-the-owners-transfer-file-and-the-merge-of-the-newer-windows-ce-line-31-december-2026);
@@ -1067,4 +1067,22 @@ K-UI of this round has the owner's 96-slot map for Windows CE music too.
 `KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip`, 12,213,262 bytes, SHA-256
 `6381d2f12ed33d21e197b78d30ee79c8ed2ac1cc554afe7352d722d041929a67`. Packed by
 [package.py](evidence/pack-hook-delivery/package.py);
-[README](evidence/pack-hook-delivery/package-README.txt). **No console run yet.**
+[README](evidence/pack-hook-delivery/package-README.txt). Console: 17.8.
+
+### 17.8 Console result, 1 January 2027
+
+**Part 1, stop mode: both pages are a pass** [console, two photos of the owner].
+Reader `9e2427c951f6`, `FN CMD` `00000000 00000011` on both.
+
+| Last row | Which program | Read against 3.5 |
+|---|---|---|
+| `8CFD0020 000000AE 8CF70000` | Quake III's `INTRO.BIN`: 354,724 bytes are AEh sectors, and a launcher stages them at `8CF70000` | Code 00, 32 sectors compared |
+| `8CFD0020 00000189 8CF00000` | No program of Quake III has 189h sectors, so this is Generator's [inference: the owner ran these two and did not label the photos] | Code 00, 32 sectors compared |
+
+So on both discs the tail of the transfer file survives in memory, our code
+runs there, and two disc reads at the hand-over return the right bytes.
+Generator's launcher loads the whole sector and stages the file at the same
+place, `8CFD0000`.
+
+**Part 2, pass mode:** the owner saw green. Which game, how the three games
+played, and the two launch reports are still to come.
