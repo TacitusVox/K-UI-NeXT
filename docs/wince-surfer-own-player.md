@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Championship Surfer with its own movie player: build record
 
-1 January 2027. **Built and checked on the PC. Not run on a console yet.** Step 2 of [the spec](wince-sofdec-window-spec.md). Step 1 was [the shorter slow spell](wince-sofdec-window-build.md), accepted by ear the same day. Nothing went to Main.
+1 January 2027. **Run on the console the same day and accepted by ear; every count passes ([result](#console-result-1-january-2027)).** Step 2 of [the spec](wince-sofdec-window-spec.md). Step 1 was [the shorter slow spell](wince-sofdec-window-build.md), accepted by ear the same day. Nothing went to Main.
 
 ## What it is
 
@@ -72,6 +72,39 @@ It counts only with state 1 (first value of row `T`), RUN 3, EXIT 3, about 845 s
 | Sounds right, but SHORT or LATE misses its limit | The limits come from Surfer 3's player, and a count is not always heard. The owner's word and the half-speed share decide, and the numbers go to the owner before step 3 |
 | The run does not count | Nothing is decided; say why, and ask for one more launch only then |
 | Repeated sound is back | The player edits do help. Back to `0148eafcadc1` from `2-BACK/`, and step 3 is weighed again |
+
+## Console result, 1 January 2027
+
+**Passes.** "Everything sounded good on Championship surfer" and "Movies looked good - can't tell if they looked the same or better than before" [owner]. `STREAM.TXT` came back, slot 28. One run.
+
+| Counter | Surfer 3 | Step 1 | This run | Pass |
+|---|---|---|---|---|
+| Blocks at half speed | 43.7% | 11.9% | **13.8%** | at most 25%: yes |
+| SHORT: live intro, Mattel, Krome | 83, 42, 5 | not captured | **1, 0, 1** | at most 40, 20, 10: yes |
+| LATE, share of N: Mattel, Krome, live intro | 49 / 63 / 52% | not captured | **2 / 35 / 2%** (2 of 100, 27 of 78, 20 of 1,269) | yes |
+| Drive error, pending | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| Lost bytes per 1,000 blocks | 35.5 | 42.5 | 48.7 | recorded, not judged |
+| Card time of a 64 KiB read [computed] | 78.4 ms | 64.1 ms | 65.9 ms | |
+
+- **It counts:** reader `abb301276619`, T41403N, BOOTCRC `3196C7E7`, state 1, RUN 3, EXIT 3, and all 1,447 samples with the game's own clock and budget.
+- **Never empty:** no request found the sound buffer with nothing ready.
+- **The live intro has 1,269 samples, not 845.** The movie is no longer: 86.5 s from first to last request. The player asks more often for less when its data is on time. The model shows the same: 94 requests in the intro's first seconds at the old setting, 141 at the new one. So LATE's share has a larger base here; 20 of 845 would still be 2%.
+- **LATE counts requests that met a late picture, not pictures.** The owner saw no clear difference from step 1, whose LATE is not known.
+- **3,452 sectors beyond the three movies, step 1 had 2,442.** Surfer 4's run had 3,927. Not looked into; a longer stay at the title would do it [guess].
+- **The model was right for Surfer** in order and nearly in size: 0 / 0 / 0 and 7 / 35 / 6%.
+
+[The slot](evidence/wince-surfer-own-player/console-2027-01-01/slot-028.txt), [the counters](evidence/wince-surfer-own-player/console-2027-01-01/counters.txt).
+
+**So Surfer needs no edit of its player.** Its final reader is the plain recipe with the new setting; the five counting edits and the observer go with the test build.
+
+### Step 3 waits, 1 January 2027
+
+KISS Psycho Circus (US) and Resident Evil 2 (US) froze in a movie today on reader `96caf34c4214` [owner].
+**That build already is step 3 for these two games:** the [28 December files](evidence/wince-slow-window-2/README.md) have the 2 and 3 setting, in all but the two European discs.
+
+- This does not show that the setting is the cause. Resident Evil 2's intro halted in [November's tests](wince-slow-window-test.md) too, with long slow spells. KISS (US) with CD music On has no saved good run at either setting. KISS (Europe), which black-screened, has the old setting.
+- It does mean that the setting must be ruled out before it goes into every reader. If the cause is found elsewhere, its fix is likely to go into the same files, and one rebuild does for both.
+- **Order:** the cause first; the fix tried alone on the games that froze; then one rebuild with the fix and the setting, as two source commits.
 
 ## Building it again
 
