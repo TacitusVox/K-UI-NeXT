@@ -1021,3 +1021,49 @@ because the sound-memory switch of this line is not on Main.
 **What this changes for the delivery (section 9).** The K-UI must be built
 again from the merge. `51230789b2be` lacks RC2's readers and menu work. The
 K-UI to go back to is now RC2, `a41ab75b56b9`, which the owner has.
+
+### 17.7 The owner's transfer file, and the merge of the newer Windows CE line, 31 December 2026
+
+The owner sent Quake III's startup files. They are private: nothing of them is
+in the repository.
+
+**6.4 passes on the owner's `GINXFER.BIN`** (SHA-256 `fa121969...51ed5b3`).
+With and without the hook, memory at `8C010000`, r1 to r9, PR and SR are the
+same after the copy and the context search. The test itself was wrong in one
+place, which the authored stand-in could not show: the code finds itself a
+second time, with another `bsr` at `2Ah`, so PR at `7Ch` is the sector's
+address + `2Eh`, not + 4. Section 2.1 reads the same way otherwise. The test
+now checks PR at both places. The stub did not change.
+
+**Room on the disc [count, from the owner's file list, not the image].**
+Quake III's track 3 has one run of 194,983 sectors that no listed file owns;
+tracks 3 and 20 each end with 134 more. Directories are not in that list, and
+whether the sectors are zero is still for K-UI to find.
+
+**The merge.** The owner's card has K-UI `fd3df5a0f801`, from
+`claude/project-thread-eulyl2` [console, 28 December]. That line was not in
+this branch's `gui-lines.json`. Its head `cff5c30d` is merged as `3a1d5ff7`.
+One conflict, the reader-inputs record, recomputed as `60b3997b...`. So the
+K-UI of this round has the owner's 96-slot map for Windows CE music too.
+
+| Check | Result |
+|---|---|
+| 1. Lines | `check_gui_lines.py` passes at `3a1d5ff7` (a shallow clone first reported 126 missing commits; they are there with the whole history) |
+| 1. Readers | @READERS@ |
+| 2. `make test-pack-hook` and 6.4 | Pass |
+| 3. Host tests at `3a1d5ff7` | Every `test` target and program passes but the three of 17.2. In the Python tests one more fails, `test_asm_audit`, for `src/loader/sci_stream_fast.h`: it fails the same way on the Windows CE line alone. Run in parts, in parallel |
+| 4. Reader inputs | `60b3997bef870583ae3f76683a60eea59d44689c1db6373f3ae319579f83210b`, the recorded value |
+| 5. K-UI | @KUI@ |
+| 6. The reader for the ZIP | @READER@ |
+| 7. The wiring against 4.1 | Read again in the merge: unchanged |
+| 8. The review | That of 17.5. No code of the hook has changed since |
+
+**The delivery** differs from section 9 in three points:
+- Both switch files are on the card from the start, because stop wins while
+  both are there. For part 2 the owner deletes one file, which K-UI's File
+  Manager can do.
+- The ZIP also holds the usual `retail-physical.kui` to put back.
+- The K-UI to go back to is RC2. `fd3df5a0f801` was not at hand in this
+  session; the owner has its ZIP.
+
+@DELIVERY@
