@@ -3,25 +3,25 @@
 
 You do not need to play Omikron, or any other game here, for hours. Five short tests cover six games, about three minutes each. Most of the other discs can be skipped.
 
-The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console, so the list was checked again and the games that would fail the same way were taken out.
+The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console. So each game's own start was run on the PC, with our reader and without it, and the games that would fail were taken out.
 
 ## How to run a test
 
 1. Regular games: GDI in the SCI card slot, Background loading **On - New (X)**, CD music **On**. These games are not on by default, so set it by hand.
-2. Windows CE games: use the test package of 28 December (`KUI-WinCE-CD-Music-Report-Saving-28DEC2026-2029-CST-fd3df5a0f801.zip`) and CD music **On**. Check that the setting stayed before you start; the settings list was full at 128 games.
+2. Windows CE games: keep the K-UI that is on your card now (`14a69ce948c1`) and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
 3. Stop after three minutes. Write down where music started, or "none by the first match". Silence is not a failure on its own, because several of these places are guesses.
 
 ## Test these first
 
-"Asks" means the game's program contains a call that plays a CD track. K-UI starting a game does not prove that the game runs. The last column says what the PC check of each game's start found.
+Each of these asks for its music: its program contains a call that plays a CD track. The last column says what the PC check of its start found. That is still no proof for the console.
 
 | # | Game | Music on the disc | Quickest test | Will it start? |
 | --- | --- | --- | --- | --- |
-| 1 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | Leave the title alone for two minutes, then start. The songs may be the opening and ending (guess). | Runs through its first screens on the PC |
-| 2 | Prismaticallization (Japan, T22002M) | 1 track, 95 s, asked for once without a loop | Let the opening run. Opening song is a guess. | Runs through its first screens on the PC |
-| 3 | Magic: The Gathering (Japan, HDR-0116) | 2 tracks, 6 min | Opening, title, first duel. Place unknown. | No problem seen, but the PC run ends early |
-| 4 | Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007) | 1 track, 4 min | Let the opening run, then start a new game. Place unknown. | Not known; the PC run ends too early |
-| 5 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Title, main menu, one kickoff. Place unknown. | Not checked; Windows CE games use other readers |
+| 1 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | Leave the title alone for two minutes, then start. The songs may be the opening and ending (guess). | Yes, on the PC: its first screens run the same with our reader as without it |
+| 2 | Prismaticallization (Japan, T22002M) | 1 track, 95 s, asked for once without a loop | Let the opening run. Opening song is a guess. | Yes, on the PC: the same |
+| 3 | Magic: The Gathering (Japan, HDR-0116) | 2 tracks, 6 min | Opening, title, first duel. Place unknown. | Yes, on the PC: the same |
+| 4 | Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007) | 1 track, 4 min | Let the opening run, then start a new game. Place unknown. | Yes, on the PC, up to its logo. The next part of the program is in a file I don't have |
+| 5 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Title, main menu, one kickoff. Place unknown. | 2000 ran on your console on 19 November, without CD music. 2001 was never run |
 
 If a game shows a blue page, a photo is enough. If the screen stays black, hold L+R+A+B+X+Y for about three seconds, then send the report files.
 
@@ -31,17 +31,20 @@ If a game shows a blue page, a photo is enough. If the screen stays black, hold 
 | --- | --- | --- |
 | NFL Blitz 2000 (US, Europe) | Blue page at the start, seen on both US versions on 1 January | It loads its sounds straight into the sound chip's memory, which our readers refuse |
 | Arabian Nights (US) | Black screen at the start, seen on 1 January | Beside our reader, its 8 MB block of memory is 5 KB too big. The sound problem comes after that |
-| NFL Blitz 2001 (US) | Stopped at the start on 11 December | The same sound problem, found on the PC |
-| NBA Showtime (US, Europe) | Expected to stop at the start | The same sound problem, and its controller driver |
+| NFL Blitz 2001 (US) | Blue page at the start, seen on 11 December | The same sound problem. The page of that day fits it exactly |
+| NBA Showtime (US, Europe) | Blue page expected | The same sound problem, and its controller driver |
+| Mr. Driller (Japan) | Black screen or a crash expected | Beside our reader, its 14.5 MB block of memory gets nothing. **K-UI turns CD music on for it by default** |
 | Record of Lodoss War (Japan, V1.001) | Expected to stay black | Beside our reader, the memory for its picture is missing |
 | Soldier of Fortune (US, Europe) | Expected to stop at the start | It loads a second program over our reader |
 
-The full explanation and what a fix would take are in `docs/cdda-few-tracks-failures.md`.
+- **To play Mr. Driller or Lodoss War (Japan) until then:** CD music Off and Background loading Off. I have not seen either run that way.
+- The sound problem has no such setting. Every reader we have refuses those reads, also with CD music Off.
+- The full explanation and what a fix would take are in `docs/cdda-few-tracks-failures.md`.
 
 **Other games**
 
-- **Resident Evil 2 (US, Windows CE)** is already being tested in your Windows CE work, so it is no longer on this list.
-- **Japanese Windows CE games that ask but were never run:** Hello Kitty Lovely Fruit Park (13 min of music), Hundred Swords (6 min), Undercover A.D. 2025 Kei (4.5 min), Net de Para (3.7 min), Space Griffon VF-9 (2.5 min) and Biohazard 2 (1.2 min).
+- **Resident Evil 2 (US, Windows CE)** has its own test in your thread "Fix KISS and Resident Evil 2 freezes".
+- **Japanese Windows CE games** have their own thread too, "Cover PAL and Japanese WinCE games". Six of them ask for their music and were never run: Hello Kitty Lovely Fruit Park, Hundred Swords, Undercover A.D. 2025 Kei, Net de Para, Space Griffon VF-9 and Biohazard 2.
 - **Striker Pro 2000 (US)** also hands over to a second program, which I have not read. It should wait for the multi-game disc work.
 - **Nasubi no Heya** locks up with music off too. **Tetris 4D** already played and is done.
 
@@ -100,17 +103,20 @@ These are the open items outside the few-track group.
 | Sega Extreme Sports (Europe) | Stopped at the start once | Start it three times. |
 | Monaco Grand Prix (Europe) | Background loading Off | Start it once with that setting. |
 | Vigilante 8: Second Battle, Vanishing Point, Disney Magical Racing | Lag | One race or fight each. Needs a fix first. |
-| Nightmare Creatures II (US) and KISS Psycho Circus (US, Europe) (Windows CE) | Ready in your next Windows CE round | Title and first level. Run KISS Europe with CD music Off first. |
+| Nightmare Creatures II (US, Windows CE) | Never run with its music; the European disc works | Title and first level. |
+| KISS Psycho Circus (US, Europe, Windows CE) | Both causes found on 1 January. The US disc runs out of memory beside the music reader. The European disc asks for a 50 Hz picture and quits | Nothing to test. Play the US disc with CD music Off. |
 | Wild Metal (Windows CE) | Needs a different player | Nothing to test yet. |
 | Demo and multi-game discs (Quake III, Generator, DreamOn, magazines) | Wait for the multi-game disc work | Nothing to test yet. |
 | Maken X (3 discs), Kitahe Photo Memories, Seimataisen | Ran and asked for no track | Skip. |
 | What's Shenmue, Idol Janshi | Not worth a build | Skip. |
 
-**On by default but never run, 17 copies.** Each has more than three tracks, so music should come early. Start each one, listen at the menu, then play one race or round, about two minutes:
+**On by default but never run, 16 copies.** Each has more than three tracks, so music should come early. Start each one, listen at the menu, then play one race or round, about two minutes. The ones marked * start the same on the PC with our reader as without it:
 
 - **US:** Sega GT, Soul Fighter, Xtreme Sports, Kao the Kangaroo
 - **Europe:** Wetrix+, ChuChu Rocket, Coaster Works, F1 World Grand Prix, Mr. Driller
-- **Japan:** Bangai-O, Sega Extreme Sports, Sega GT trial version, ChuChu Rocket, ChuChu Rocket store version, F1 World Grand Prix II, King of Fighters Dream Match 1999, Mr. Driller
+- **Japan:** Bangai-O*, Sega Extreme Sports*, Sega GT trial version*, ChuChu Rocket*, ChuChu Rocket store version, F1 World Grand Prix II*, King of Fighters Dream Match 1999*
+
+The 17th, Mr. Driller (Japan), is in the table of games not to run. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
 
 ## A reader that plays a track on a button press
 
@@ -128,5 +134,6 @@ These are the open items outside the few-track group.
 - The disc catalog of 20 November (243 discs) and the US survey of 10 November, which adds Omikron, NBA Showtime and Soldier of Fortune (US).
 - K-UI's start answers of 19 December, run again on 1 January for every program I have.
 - A reading of 60 Japanese-market programs and the 32 regular discs you sent, on the PC and not on a console. Shenmue, Aero Dancing i and a few others could not be settled.
+- For the corrected order: 39 programs, each run on the PC through its own start, with our reader and without it. Files I don't have read as zeros there, and nobody presses a button, so a later stop is still possible.
 - Web pages were found through search only. My network blocks those sites, so I could not open the pages linked here and read only the search results.
 - Another 13 discs have no recorded K-UI answer. They are in the full table with every disc: `docs/evidence/cdda-few-tracks-2027-01-01/few-tracks.tsv`.

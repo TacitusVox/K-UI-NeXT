@@ -1,0 +1,102 @@
+--- a/emu_rd.c
++++ b/emu_rd.c
+@@ -95,8 +95,14 @@
+         if(p>=0x0c000000u&&p<=0x0d000000u-n){m=ram+(p-0x0c000000u);tm=rt+(p-0x0c000000u);if(p<0x0c000020u)top_note(1);}
+         else if(p>=0x0d000000u&&p<0x10000000u&&p%0x1000000u<=RAMB-n){m=ram+(p%0x1000000u);tm=rt+(p%0x1000000u);if(p<0x0d000020u)top_note(0);} /* RAM mirrors */
+         else if(p>=0x04000000u&&p<0x06000000u&&(p&0x7fffffu)<=VRB-n){m=vr+(p&0x7fffffu);}
+-        else if(p>=0x00800000u&&p<=0x00a00000u-n){m=ar+(p-0x00800000u);}
++        else if(p>=0x00800000u&&p<=0x00a00000u-n){m=ar+(p-0x00800000u);
++            /* EMU_SND=offset:c|value,...: the words the sound driver would answer with, once the sound processor runs */
++            {static uint32_t so[16],sv[16];static uint8_t sc[16];static unsigned sn;static int sg;extern uint32_t snd_started;
++             if(!sg){char *e=getenv("EMU_SND");sg=1;while(e&&*e&&sn<16u){so[sn]=(uint32_t)strtoul(e,&e,16);if(*e==':')++e;if(*e=='c'){sc[sn]=1;++e;}else sv[sn]=(uint32_t)strtoul(e,&e,16);++sn;if(*e==',')++e;}}
++             if(sn&&snd_started&&n==4u)for(unsigned q=0;q<sn;q++)if(p-0x00800000u==so[q]){if(sc[q])++sv[q];memcpy(ar+so[q],&sv[q],4);}}}
+     }
++    if(!m&&area_ok(a)&&p<0x00200000u){static int got;static uint32_t sd;if(!got){char *e=getenv("EMU_ROM");got=1;sd=e?(uint32_t)strtoul(e,0,0):0u;}
++        if(sd){uint32_t o=0;for(unsigned i=0;i<n;i++){uint32_t w=((p+i)>>2)*2654435761u^sd*40503u;w^=w>>15;w*=2246822519u;w^=w>>13;w*=3266489917u;w^=w>>16;o|=(w>>(8u*((p+i)&3u))&0xffu)<<(8u*i);}*mark=0;return o;}}
+     if(!m){
+         if(a==0xff00001cu){*mark=0;return 0x00000909u;}
+         {uint32_t h=0;if(hw_read(a,n,&h)){*mark=0;return h;}}
+@@ -222,19 +228,19 @@
+ }
+ static uint32_t rd(uint32_t a,unsigned n,uint8_t *mark);
+ static void wr(uint32_t a,uint32_t v,unsigned n,uint8_t mark);
+-static uint64_t maple_n;
++static uint64_t maple_n,g2_n;
+ static void maple_run(void){uint32_t q=mdstar&0x1fffffffu;uint8_t k;++maple_n;
+     for(unsigned i=0;i<64;i++){uint32_t c=rd(0x80000000u|q,4,&k),dst;
+         if((c>>8&7u)==0u){dst=rd(0x80000000u|(q+4u),4,&k);wr(0x80000000u|(dst&0x1fffffffu),0xffffffffu,4,0);q+=8u+4u*((c&0xffu)+1u);}
+         else q+=4u;
+         if(c>>31)break;}
+     ev(12,2000);}
+-static uint32_t arm_last=1u;static uint64_t arm_at;
++uint32_t snd_started;static uint32_t arm_last=1u;static uint64_t arm_at;
+ static void ar32(uint32_t o,uint32_t v){memcpy(ar+o,&v,4);}
+ static int hw_write(uint32_t a,uint32_t v,unsigned n){
+     uint32_t p=a&0x1fffffffu;
+     if(!hw_on)return 0;
+-    if(p==0x00702c00u){if((arm_last&1u)&&!(v&1u))arm_at=steps+2000u;arm_last=v;}   /* the sound processor starts: its driver is not run */
++    if(p==0x00702c00u){if((arm_last&1u)&&!(v&1u)){arm_at=steps+2000u;snd_started=1;}arm_last=v;}   /* the sound processor starts: its driver is not run */
+     if(a==0xffa00020u){sar2=v;return 1;} if(a==0xffa00028u){dmatcr2=v;return 1;}
+     if(p==0x005f6900u){istnrm&=~v;return 1;}
+     if(p==0x005f6910u){iml2=v;return 1;} if(p==0x005f6920u){iml4=v;return 1;} if(p==0x005f6930u){iml6=v;return 1;}
+@@ -245,6 +251,11 @@
+     if(p==0x005f8014u){++renders;ev(0,8000);ev(1,9000);ev(2,10000);
+         if(talog)fprintf(talog,"{\"render\":%llu,\"step\":%llu,\"screen\":%u}\n",(unsigned long long)renders,(unsigned long long)steps,vcount);return 1;}
+     if(p>=0x005f8000u&&p<0x005f9000u){port_mem[(p-0x005f8000u)>>2]=v;return 1;}
++    if((p==0x005f7818u||p==0x005f7838u||p==0x005f7858u||p==0x005f7878u)&&(v&1u)){unsigned c=(p-0x005f7818u)>>5,b_=0x600u+c*8u;
++        uint32_t to=sys_mem[b_]&0x1fffffe0u,from=sys_mem[b_+1u]&0x1fffffe0u,l=sys_mem[b_+2u]&0x01ffffe0u;++g2_n;
++        if(!(sys_mem[b_+5u]&1u))return 1;      /* not enabled */
++        for(uint32_t i=0;i<l;i+=4u){uint8_t k;if(sys_mem[b_+3u]&1u)wr(0x80000000u|(from+i),rd(0xa0000000u|(to+i),4,&k),4,0);else if(to+i>=0x00800000u&&to+i<0x00a00000u)wr(0xa0000000u|(to+i),rd(0x80000000u|(from+i),4,&k),4,0);}
++        sys_mem[b_+6u]=0;ev(15u+c,2000u+l/8u);return 1;}
+     if(p>=0x005f6000u&&p<0x005f8000u){sys_mem[(p-0x005f6000u)>>2]=v;return 1;}
+     if(p>=0x10000000u&&p<0x10800000u&&n==1u){uint8_t b=(uint8_t)v;++ta_direct;ta_feed(&b,1);return 1;}
+     return 0;
+@@ -259,6 +270,7 @@
+ static unsigned rec(uint8_t *b,unsigned o,const char *nm,unsigned l,uint32_t lba,uint32_t bytes,int flag){unsigned z=33u+l+(l%2u==0u);
+     if(o%2048u+z>2048u)o=(o+2047u)/2048u*2048u;
+     b[o]=(uint8_t)z;both(b+o+2,lba);both(b+o+10,bytes);b[o+25]=(uint8_t)flag;b[o+28]=1;b[o+31]=1;b[o+32]=(uint8_t)l;memcpy(b+o+33,nm,l);return o+z;}
++static uint8_t pt_[4096];static uint32_t pt_n;
+ static void disc_build(void){uint32_t at=45020u;
+     for(unsigned i=0;i<ddn;i++){unsigned need=68u;for(unsigned k=0;k<dfn;k++)if(df[k].dir==(int)i)need+=80u;for(unsigned k=1;k<ddn;k++)if(dd[k].parent==(int)i)need+=80u;
+         dd[i].bytes=(need+need/16u+4095u)/2048u*2048u;dd[i].lba=at;dd[i].data=calloc(1,dd[i].bytes+4096u);at+=dd[i].bytes/2048u;}
+@@ -267,13 +279,21 @@
+         for(unsigned k=1;k<ddn;k++)if(dd[k].parent==(int)i){const char *q=strrchr(dd[k].name,'/');q=q?q+1:dd[k].name;o=rec(b,o,q,(unsigned)strlen(q),dd[k].lba,dd[k].bytes,2);}
+         for(unsigned k=0;k<dfn;k++)if(df[k].dir==(int)i){const char *q=strrchr(df[k].name,'/');char nm[72];q=q?q+1:df[k].name;unsigned l=(unsigned)snprintf(nm,sizeof nm,"%s;1",q);o=rec(b,o,nm,l,df[k].lba,df[k].bytes,0);}
+         if(o>dd[i].bytes){fprintf(stderr,"directory too small\n");exit(2);}}
++    {unsigned q[512],qn=1;q[0]=0;   /* the path table: root, then each level by parent and name */
++     for(unsigned h=0;h<qn;h++){unsigned first=qn;for(unsigned k=1;k<ddn;k++)if(dd[k].parent==(int)q[h])q[qn++]=k;
++        for(unsigned x=first;x<qn;x++)for(unsigned y=x+1;y<qn;y++)if(strcmp(dd[q[y]].name,dd[q[x]].name)<0){unsigned z=q[x];q[x]=q[y];q[y]=z;}}
++     for(unsigned h=0;h<qn;h++){const char *nm=strrchr(dd[q[h]].name,'/');nm=nm?nm+1:dd[q[h]].name;unsigned l=h?(unsigned)strlen(nm):1u,par=1;
++        for(unsigned x=0;x<h;x++)if(h&&dd[q[h]].parent==(int)q[x])par=x+1u;
++        if(pt_n+8u+l+1u>sizeof pt_){fprintf(stderr,"path table too small\n");exit(2);}
++        pt_[pt_n]=(uint8_t)l;pt_[pt_n+1]=0;memcpy(pt_+pt_n+2,&dd[q[h]].lba,4);pt_[pt_n+6]=(uint8_t)par;pt_[pt_n+7]=(uint8_t)(par>>8);if(h)memcpy(pt_+pt_n+8,nm,l);pt_n+=8u+l+(l&1u);}}
+ }
+ static const char *file_at(uint32_t lba){static char o[120];for(unsigned i=0;i<dfn;i++)if(lba>=df[i].lba&&lba<df[i].lba+(df[i].bytes+2047u)/2048u){snprintf(o,sizeof o,"%s+%u%s",df[i].name,lba-df[i].lba,df[i].data?"":" (zeros)");return o;}
+     for(unsigned i=0;i<ddn;i++)if(lba>=dd[i].lba&&lba<dd[i].lba+dd[i].bytes/2048u){snprintf(o,sizeof o,"directory /%s",dd[i].name);return o;}
+-    return lba==45016u?"volume descriptor":"?";}
++    return lba==45016u?"volume descriptor":lba==45018u||lba==45019u?"path table":"?";}
+ static uint64_t gd_zero_sectors;
+ static void disc_sector(uint32_t lba,uint8_t *b){memset(b,0,2048);
+-    if(lba==45016u){b[0]=1;memcpy(b+1,"CD001",5);b[6]=1;both(b+80,503000u);both(b+158,dd[0].lba);both(b+166,dd[0].bytes);b[156]=34;b[181]=2;b[188]=1;return;}
++    if(lba==45016u){b[0]=1;memcpy(b+1,"CD001",5);b[6]=1;both(b+80,503000u);both(b+158,dd[0].lba);both(b+166,dd[0].bytes);b[156]=34;b[181]=2;b[188]=1;both(b+132,pt_n);{uint32_t w=45018u;memcpy(b+140,&w,4);}return;}
++    if(lba==45018u||lba==45019u){memcpy(b,pt_+(lba-45018u)*2048u,2048);return;}
+     for(unsigned i=0;i<ddn;i++)if(lba>=dd[i].lba&&lba<dd[i].lba+dd[i].bytes/2048u){memcpy(b,dd[i].data+(lba-dd[i].lba)*2048u,2048);return;}
+     for(unsigned i=0;i<dfn;i++)if(lba>=df[i].lba&&lba<df[i].lba+(df[i].bytes+2047u)/2048u){
+         uint32_t at=(lba-df[i].lba)*2048u;if(df[i].data){uint32_t c=df[i].bytes-at;memcpy(b,df[i].data+at,c>2048u?2048u:c);}else ++gd_zero_sectors;
+@@ -597,6 +617,7 @@
+     if(argc<5){fprintf(stderr,"usage: emu IP.BIN PROGRAM MAXSTEPS BREAK[,BREAK..] [after-steps]\n");return 2;}
+     ram=calloc(1,RAMB);rt=calloc(1,RAMB);vr=calloc(1,VRB);ar=calloc(1,ARB);
+     FILE *f=fopen(argv[1],"rb");size_t ipn=0;if(f){ipn=fread(ram+0x8000u,1,0x8000u,f);fclose(f);}
++    memset(ram+0xfc00u,0,0x400u); /* as the disc's own bootstrap 2 does: fill(AC00FC00,0,400) */
+     f=fopen(argv[2],"rb");if(!f){perror(argv[2]);return 2;}
+     size_t n=fread(ram+0x10000u,1,RAMB-0x10000u,f);fclose(f);
+     uint64_t max=strtoull(argv[3],0,0),after=argc>5?strtoull(argv[5],0,0):0;
+@@ -771,6 +792,8 @@
+     if(hw_on){fprintf(stderr,"{\"screens\":%u,\"interrupts\":[%llu,%llu,%llu],\"list_transfers\":%llu,\"list_bytes\":%llu,\"list_ends\":%llu,\"unknown_blocks\":%llu,\"vertices\":%llu,\"renders\":%llu,\"direct_bytes\":%llu,\"controller_reads\":%llu,\"disc_calls\":[%llu,%llu,%llu,%llu,%llu],\"sectors\":%llu,\"cd_plays\":%u}\n",
+         vcount,(unsigned long long)ints[0],(unsigned long long)ints[1],(unsigned long long)ints[2],(unsigned long long)ta_dma,(unsigned long long)ta_dma_bytes,(unsigned long long)ta_eol,(unsigned long long)ta_bad,(unsigned long long)ta_verts,(unsigned long long)renders,(unsigned long long)ta_direct,(unsigned long long)maple_n,
+         (unsigned long long)gd_n[0],(unsigned long long)gd_n[1],(unsigned long long)gd_n[2],(unsigned long long)gd_n[3],(unsigned long long)gd_n[4],(unsigned long long)gd_sectors,gd_play);
++        if(refused_n){fprintf(stderr,"{\"refused\":%u,\"step\":%llu,\"screen\":%u,\"command\":%u,\"lba\":%u,\"sectors\":%u,\"to\":\"%08x\",\"file\":\"%s\",\"caller\":\"%08x\",\"sp\":\"%08x\",\"stack\":[",refused_n,(unsigned long long)refused_step,refused_screen,refused_cmd,refused_fad-150u,refused_cnt,refused_dst,refused_file,refused_pr,refused_sp);
++            for(unsigned i=0;i<96u;i++)fprintf(stderr,"%s\"%08x\"",i?",":"",refused_stack[i]);fprintf(stderr,"]}\n");}
+         if(talog)fclose(talog);if(gdlog)fclose(gdlog);}
+     for(unsigned i=0;i<rg_n;i++)fprintf(stderr,"{\"writer\":\"%08x\",\"called_from\":\"%08x\",\"writes\":%llu,\"low\":\"%08x\",\"high\":\"%08x\",\"first_step\":%llu,\"last_step\":%llu}\n",
+         rg[i].pc,rg[i].pr,(unsigned long long)rg[i].n,rg[i].lo,rg[i].hi,(unsigned long long)rg[i].first,(unsigned long long)rg[i].last);
