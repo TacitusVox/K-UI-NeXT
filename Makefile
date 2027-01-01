@@ -107,16 +107,14 @@ test-sci4-physical:
 	python3 tests/test_sci4_physical_account.py
 test: test-sci4-physical
 
-# The pack-disc hand-over hook (docs/pack-hook-proof-spec.md, section 6):
-# authored data only. tests/test_pack_hook_original.py is run by hand with
-# the owner's transfer file.
+# The pack-disc hand-over hook (docs/pack-quake3-background-spec.md, section
+# 7): authored data only.
 .PHONY: test-pack-hook
-build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pack_hook.h src/apps/pack_hook_stub.inc src/core/retail_image.c include/kui/retail_image.h include/kui/native_standalone_foreground.h src/core/hash.c src/core/data.c
+build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pack_hook.h src/core/retail_image.c include/kui/retail_image.h src/core/data.c
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude src/core/retail_image.c src/core/hash.c src/core/data.c tests/test_pack_hook.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude src/core/retail_image.c src/core/data.c tests/test_pack_hook.c -o $@
 test-pack-hook: build/test-pack-hook
 	./build/test-pack-hook
-	python3 tests/test_pack_hook_stub.py
 test: test-pack-hook
 
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
