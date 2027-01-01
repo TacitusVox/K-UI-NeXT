@@ -317,10 +317,10 @@ endif
 # Some games play all sound through Sega's MANATEE.DRV and never open
 # DirectSound; their kernels do not even carry it. The CD music then goes
 # through free sound memory beside that driver (docs/wince-cdda-manatee.md,
-# src/loader/armada_ce_stream_manatee.c). Controller only. The seven kernels
+# src/loader/armada_ce_stream_manatee.c). Controller only. The nine kernels
 # below have no other way, so for them it is the default, and no other kernel
 # may ask for it. Its builds have their own directory.
-WINCE_CDDA_MANATEE_KERNEL := $(filter SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)) \
+WINCE_CDDA_MANATEE_KERNEL := $(filter SUPER_RUNABOUT SUPER_RUNABOUT_JPN SUPER_RUNABOUT_PAL SUPER_RUNABOUT_TRIAL RESIDENT_EVIL_2 BIOHAZARD_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)) \
 	$(filter UNDERCOVER,$(KUI_WINCE_CDDA_WORMS_KERNEL)) $(filter HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION,$(KUI_WINCE_CDDA_WWP_KERNEL))
 WINCE_CDDA_MANATEE_KERNEL := $(strip $(WINCE_CDDA_MANATEE_KERNEL))
 KUI_CE_CDDA_OUTPUT ?= $(if $(WINCE_CDDA_MANATEE_KERNEL),manatee,dsound)

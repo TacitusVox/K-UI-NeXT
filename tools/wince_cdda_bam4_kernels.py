@@ -19,7 +19,8 @@ wsegacd.dll with its RAM end. The method is World Party's group's
   Super Runabout, Resident Evil 2). Its module plays the CD music through that
   driver (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md); in place of
   the two DLLs' ROM table entries its record has mapledev.dll's, which only the
-  game's process loads. Under any other name such a kernel is refused;
+  game's process loads. Under any other name such a kernel is refused, and so is a
+  kernel that holds them under these names, but for UNUSED_SOUND_NAMES;
 - the ROM header: its address, the CRC32 of its 84 bytes, RAM start and free,
   and the reference's RAM end and OEM globals, so the pool and controller
   placements below RAM end hold unchanged;
@@ -49,12 +50,18 @@ REFERENCE_SHA256 = '2a8d24738bb5ba0687fa56ad33e814fe798158f9cb8cacfd4a8a20dea6bb
 LABEL = "Bust-A-Move 4's"
 NAMES = ('BUST_A_MOVE_4', 'PUZZLE_BOBBLE_4', 'VIRTUA_COP_2', 'CAESARS_PALACE_2000',
          'CAESARS_PALACE_2000_PAL', 'GET_COLONY', 'MARIONETTE_COMPANY_2', 'HELLO_KITTY_MAGICAL_BLOCK',
-         'SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
+         'SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2',
+         'SUPER_RUNABOUT_PAL', 'SUPER_RUNABOUT_TRIAL')
 # No DirectSound: the CD music plays through the game's own MANATEE driver.
-MANATEE_NAMES = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
+MANATEE_NAMES = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2',
+                 'SUPER_RUNABOUT_PAL', 'SUPER_RUNABOUT_TRIAL')
+# Of these, the kernel that holds the two DirectSound DLLs all the same, as it is
+# Bust-A-Move 4's own: nothing on the disc loads them, and the game plays through MANATEE
+# (docs/wince-pal-jpn-discs.md).
+UNUSED_SOUND_NAMES = ('SUPER_RUNABOUT_TRIAL',)
 
 
-def derive(reference, rom, raw, manatee=False):
+def derive(reference, rom, raw, manatee=False, unused_sound=False):
     nk = compare_nk(reference, rom, LABEL)
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
@@ -65,8 +72,8 @@ def derive(reference, rom, raw, manatee=False):
         raise ValueError("RAM end or OEM globals differ from %s: other pool placement" % LABEL)
     sound = ('sndcore.dll', 'dsound.dll')
     for name in sound:
-        if (name in rom.modules) == manatee:
-            raise ValueError(name + (' is in the kernel ROM: a game with DirectSound' if manatee else
+        if (name in rom.modules) == (manatee and not unused_sound):
+            raise ValueError(name + (' is in the kernel ROM: a game with DirectSound' if manatee and not unused_sound else
                                      ' is not in the kernel ROM: no DirectSound to bind'))
     if manatee:
         owner = game_module(rom)
@@ -139,7 +146,7 @@ def main():
         if name not in NAMES:
             parser.error("Unknown Bust-A-Move 4 group kernel " + name)
         raw = Path(path).read_bytes()
-        values = derive(reference, ROMInventory(Path(path)), raw, name in MANATEE_NAMES)
+        values = derive(reference, ROMInventory(Path(path)), raw, name in MANATEE_NAMES, name in UNUSED_SOUND_NAMES)
         values['kernel_sha256'] = hashlib.sha256(raw).hexdigest()
         report['kernels'][name] = values
         stamp = values['coredll_debug_stamps']
