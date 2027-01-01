@@ -10,7 +10,7 @@ Tags: [console] the owner's Dreamcast; [code] read in the source or the program;
 
 ## 1. In short
 
-1. **The movie's data comes late, and our reader is why.** Mattel uses up 64 KiB every 101.2 ms and got it every 104.5 [computed]. The dear part is not the lost bytes but the slow spell after each one.
+1. **The movie's data comes late, and our reader is why.** Mattel uses up 64 KiB every 101.2 ms and got it every 104.5 [computed]. What costs most is not the lost bytes but the slow spell after each one.
 2. **Surfer 4 did not cause it, but made it worse:** its run lost 16% more bytes per block [console].
 3. **Surfer and Tomb Raider carry the same movie player,** function for function. Armada's is older and partly different. All three can be found by their code. This fix does not need that.
 4. **One reader setting helps every game:** after a lost byte, stay at half speed for 2 blocks instead of 16. In the model the untouched Surfer then plays its logos and the whole intro
@@ -37,7 +37,7 @@ Tags: [console] the owner's Dreamcast; [code] read in the source or the program;
 
 ### What the model adds
 
-The model takes the reader's measured costs, its rule for slowing down, and losses set to the console's counts. Shortfalls in Mattel / Krome / the first 11 s of the intro:
+The model is Flycast with our reader's measured costs, its rule for slowing down, and losses set to the console's counts. Shortfalls in Mattel / Krome / the first 11 s of the intro:
 
 | Surfer 3 [model] | Shortfalls |
 |---|---|
@@ -56,7 +56,7 @@ The model takes the reader's measured costs, its rule for slowing down, and loss
   the model then has about a third more shortfalls (426 and 461 against 298, 323 and 353). The console's step from 83 to 212 is larger. The rest is chance or something the model lacks.
 - **One run cannot rank two builds by Mattel.** The same build with other chance losses gave 0 to 22.
 
-### The emulator had misled us
+### Why plain Flycast was misleading
 
 - In the handoff's Flycast tests the untouched game starved (343, 157 and 120 shortfalls). Surfer's player edits were made against that.
 - **That came from the emulator's own disc drive.** It makes Windows CE's driver sleep to its next 25 ms tick after every read. Our reader tells the driver to wait for the drive's interrupt and raises it when
@@ -92,7 +92,7 @@ Shortfalls in Mattel / Krome / the first 11 s of the intro [model]:
 |---|---|---|---|---|
 | Today | 13 / 29 / 65 | 85 / 40 / 11 | | |
 | **Half speed for 2 blocks, up to 16** | 0 / 6 / 22 | **0 / 0 / 0** | every Windows CE reader | two constants |
-| Half speed for 1 block, never more | 0 / 3 / 12 | 0 / 0 / 0 (loss set P2) | the same | the same, and no guard for games that lose far more |
+| Half speed for 1 block, never more | 0 / 3 / 12 | 0 / 0 / 0, with other losses | the same | the same, and no guard for games that lose far more |
 | The faster check of 29 December | 0 / 8 / 51 | not run | not the CD music readers, no room | built |
 | The card stream | 0 / 0 / 0 | 0 / 0 / 0 | every reader | large, [on hold](wince-card-stream-spec.md) |
 | The sound driver no longer costs a byte | 0 / 1 / 2 | not run | a patch for each driver build | not proposed |
@@ -102,7 +102,7 @@ Shortfalls in Mattel / Krome / the first 11 s of the intro [model]:
 - **Without the emulator:** from the console's two loss rates alone, a 64 KiB read takes 78 ms now and would take 64 [estimate]. The share of blocks at half speed would fall from 44% to about 12%. The same sum gives 41% for
   today's setting, where the console counted 43.7%.
 - **The price:** about 15% more lost bytes, or 0.7 ms more processor time a read [estimate].
-- **It turns against us only** if full speed loses over 314 bytes per 1,000 blocks more than half speed. The worst measured is Super Runabout with 92 more (152 against 60).
+- **It would be slower only** if full speed lost over 314 bytes per 1,000 blocks more than half speed does. The worst measured is Super Runabout with 92 more (152 against 60).
 
 **The other Sofdec games**
 
