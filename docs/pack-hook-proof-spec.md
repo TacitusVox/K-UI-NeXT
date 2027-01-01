@@ -1,13 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **built and reviewed on 25 December 2026, not delivered, no console
-run.** Checks 1 to 7, the later merge of the Windows CE line and the review
-(check 8, no defect found) are in
-[section 17](#17-build-record-25-december-2026). **Main was merged on
-28 December ([17.6](#176-the-merge-of-main-28-december-2026)), so the K-UI
-built on 25 December is not the one to deliver.** The delivery (section 9) is
-open, and the test on the owner's transfer file (6.4) must run before it.
+Status: **delivered on 31 December 2026 (CST), no console run yet.** The test
+on the owner's transfer file (6.4) passes. The delivered build, its checks and
+where it differs from section 9 are in
+[17.7](#177-the-owners-transfer-file-and-the-merge-of-the-newer-windows-ce-line-31-december-2026);
+the earlier builds of 25 December are in [section 17](#17-build-record-25-december-2026).
 Sections 1 to 16 are the spec as written on 11 December 2026, when nothing
 was built and one existing check was run for the baseline:
 `python3 tools/check_gui_lines.py`.
@@ -1049,12 +1047,12 @@ K-UI of this round has the owner's 96-slot map for Windows CE music too.
 | Check | Result |
 |---|---|
 | 1. Lines | `check_gui_lines.py` passes at `3a1d5ff7` (a shallow clone first reported 126 missing commits; they are there with the whole history) |
-| 1. Readers | @READERS@ |
+| 1. Readers | With the switch of this line off, its edits to the shared reader sources leave the Windows CE line's text, line numbers and comments apart [read with `unifdef`]. Built from the merge with the version text of 17.6: the 24 Windows CE recipes, the 12 CD music readers with SCI3 and the three fixes, and this line's `9e2427c951f6`, 37 in all, the recorded bytes. The others of 17.6 were not built again |
 | 2. `make test-pack-hook` and 6.4 | Pass |
 | 3. Host tests at `3a1d5ff7` | Every `test` target and program passes but the three of 17.2. In the Python tests one more fails, `test_asm_audit`, for `src/loader/sci_stream_fast.h`: it fails the same way on the Windows CE line alone. Run in parts, in parallel |
 | 4. Reader inputs | `60b3997bef870583ae3f76683a60eea59d44689c1db6373f3ae319579f83210b`, the recorded value |
-| 5. K-UI | @KUI@ |
-| 6. The reader for the ZIP | @READER@ |
+| 5. K-UI | **`3a1d5ff7043f`**: 4,144,584 bytes, SHA-256 `989e6f71...5ad94a`; 10,144 more than RC2 `a41ab75b56b9`. `stage_distribution.py --verify-gui` passes with RC2's software |
+| 6. The reader for the ZIP | Built again at `9e2427c9`: SHA-256 `72c1e170...c57b78`. The route check passes on it: `retail-physical.kui` |
 | 7. The wiring against 4.1 | Read again in the merge: unchanged |
 | 8. The review | That of 17.5. No code of the hook has changed since |
 
@@ -1066,4 +1064,7 @@ K-UI of this round has the owner's 96-slot map for Windows CE music too.
 - The K-UI to go back to is RC2. `fd3df5a0f801` was not at hand in this
   session; the owner has its ZIP.
 
-@DELIVERY@
+`KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip`, 12,213,262 bytes, SHA-256
+`6381d2f12ed33d21e197b78d30ee79c8ed2ac1cc554afe7352d722d041929a67`. Packed by
+[package.py](evidence/pack-hook-delivery/package.py);
+[README](evidence/pack-hook-delivery/package-README.txt). **No console run yet.**
