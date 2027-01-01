@@ -60,7 +60,7 @@ $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_SCIA) $(ARMADA_AUDIO_SCIA_
 	@mkdir -p $(ARMADA_AUDIO_DIR)/scia/lto
 	sh-elf-gcc $(RETAIL_LINK) $(RETAIL_SCIA_LINK) $(ARMADA_AUDIO_EXTRA_LINK_FLAGS) -Wl,-u,_kui_retail_ce_irq -T$(ARMADA_AUDIO_SCIA_LINKER) -Wl,-Map,$(@:.elf=.map) -o $@ $(ARMADA_AUDIO_SCIA) -lgcc
 	$(if $(ARMADA_AUDIO_SCIA_POSTLINK),$(ARMADA_AUDIO_SCIA_POSTLINK) $@)
-	cp $@.ltrans*.su $@.ltrans*.ci $(ARMADA_AUDIO_DIR)/scia/lto/
+	cp $@.ltrans*.su $@.ltrans*.ci $(if $(filter 1,$(KUI_CE_CDDA_QUARTZ)),$(ARMADA_AUDIO_DIR)/qsk.elf-qsk.ci) $(ARMADA_AUDIO_DIR)/scia/lto/
 $(ARMADA_AUDIO_DIR)/resident-%.bin: $(ARMADA_AUDIO_DIR)/resident-%.elf
 	sh-elf-objcopy -O binary $< $@
 

@@ -1139,7 +1139,7 @@ build/retail/layout-config: force-retail-layout
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 build/retail-ce/layout-config: force-retail-layout
 	@mkdir -p $(@D)
-	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2 3,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)$(if $(filter 1,$(KUI_CE_FAST_CHECK)), CE_FAST_CHECK=1)' > $@.new
+	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2 3,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)$(if $(filter 1,$(KUI_CE_FAST_CHECK)), CE_FAST_CHECK=1)$(if $(RETAIL_CE_QSK), CE_QUARTZ=1)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 # SCI's DMA reader shares the original protected low-memory reservation.
 # Cross-unit optimization and SH call relaxation recover code space without
@@ -1198,10 +1198,17 @@ KUI_CE_READER_FIXES ?= 1
 # fills the pool of KUI_CE_POOL_KIB=256). 0, the default, builds the accepted
 # generic module unchanged.
 KUI_WCE_PROBE ?= 0
+KUI_CE_QUARTZ ?= 0
+ifneq ($(KUI_CE_QUARTZ),0)
+ifneq ($(KUI_CE_QUARTZ):$(KUI_WCE_PROBE):$(KUI_CE_SCI3):$(KUI_CE_FAST_CHECK):$(KUI_CE_POOL_KIB):$(KUI_CE_READAHEAD),1:0:1:1:64:0)
+$(error KUI_CE_QUARTZ requires SCI3 fast check, 64 KiB pool, no probe and no read-ahead)
+endif
+RETAIL_CE_QSK := -DKUI_CE_QUARTZ=1
+endif
 ifneq ($(filter $(KUI_WCE_PROBE),0 1 2 3),$(KUI_WCE_PROBE))
 $(error KUI_WCE_PROBE must be 0, 1, 2 or 3)
 endif
-RETAIL_CE_PROBE_DEFS := $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
+RETAIL_CE_PROBE_DEFS := $(RETAIL_CE_QSK) $(if $(filter 1 2 3,$(KUI_WCE_PROBE)),-DKUI_WCE_PROBE=$(KUI_WCE_PROBE))
 # DMA stream transfers into PVR video memory (docs/wince-vram-stream.md):
 # KISS Psycho Circus and Virtua Cop 2 send them, and the reader refused them
 # and stopped the game. The generic module's two CE residents only; the CD
@@ -1346,7 +1353,7 @@ RETAIL_BENCH_STAGE := build/retail-bench/retail_stage_asm.o \
     build/retail-bench/retail_stage.o build/retail/src/loader/retail_sd_bench.o $(RETAIL_COMMON)
 # The Windows CE placement probe: the same stage built with KUI_RETAIL_CE and
 # its CE load planner, linked at KUI_RETAIL_CE_STAGE_ADDRESS.
-RETAIL_CE_STAGE := build/retail-ce/retail_stage_asm.o build/retail-ce/retail_stage.o \
+RETAIL_CE_STAGE := $(if $(RETAIL_CE_QSK),build/retail-ce/common/src/core/hash.o) build/retail-ce/retail_stage_asm.o build/retail-ce/retail_stage.o \
     build/retail-ce/ce_load_plan.o build/retail-ce/retail_display.o \
     $(patsubst build/retail/%,build/retail-ce/common/%,$(filter-out build/retail/src/loader/retail_display.o,$(RETAIL_COMMON)))
 
@@ -1510,21 +1517,28 @@ build/retail-ce/scia/%_asm.o: %.S
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_SCI_FLAGS) $(RETAIL_CE_SCIA_DEFS) -MMD -MP -c $< -o $@
 build/retail-ce/scia/src/loader/retail_display.o: force-build-id
 RETAIL_CE_SCIA_LD := src/loader/retail_resident_ce_async$(if $(filter 1 2 3,$(KUI_WCE_PROBE)),_probe)$(if $(filter 1,$(KUI_CE_READAHEAD)),_readahead).ld
-build/retail-ce/resident-scia.elf: $(RETAIL_CE_SCIA) $(RETAIL_CE_SCIA_LD)
+build/retail-ce/resident-scia.elf: $(RETAIL_CE_SCIA) $(RETAIL_CE_SCIA_LD) $(if $(RETAIL_CE_QSK),build/retail-ce/qsk.elf)
 	@mkdir -p build/retail-ce/scia/lto
 	rm -f build/retail-ce/resident-scia.elf.ltrans* build/retail-ce/scia/lto/*
-	sh-elf-gcc $(RETAIL_LINK) $(RETAIL_SCIA_LINK) $(RETAIL_CE_READER_LINK) -Wl,-u,_kui_retail_ce_irq -T$(RETAIL_CE_SCIA_LD) -Wl,-Map,build/retail-ce/resident-scia.map -o $@ $(RETAIL_CE_SCIA) -lgcc
+	sh-elf-gcc $(RETAIL_LINK) $(RETAIL_SCIA_LINK) $(RETAIL_CE_READER_LINK) -Wl,-u,_kui_retail_ce_irq $(if $(RETAIL_CE_QSK),-Xlinker --defsym=_qsk_entry=0x8cfc0000) -T$(RETAIL_CE_SCIA_LD) -Wl,-Map,build/retail-ce/resident-scia.map -o $@ $(RETAIL_CE_SCIA) -lgcc
 	$(if $(filter 1,$(KUI_CE_READER_FIXES)),python3 tools/check_relaxed_calls.py $@)
 	$(if $(filter 1,$(KUI_CE_FAST_CHECK)),python3 tests/test_ce_fast_check_linked.py $@)
-	cp build/retail-ce/resident-scia.elf.ltrans*.su build/retail-ce/resident-scia.elf.ltrans*.ci build/retail-ce/scia/lto/
+	cp build/retail-ce/resident-scia.elf.ltrans*.su build/retail-ce/resident-scia.elf.ltrans*.ci $(if $(RETAIL_CE_QSK),build/retail-ce/qsk.elf-qsk.ci) build/retail-ce/scia/lto/
 build/retail-ce/resident-scia.bin: build/retail-ce/resident-scia.elf
 	sh-elf-objcopy -O binary $< $@
 build/retail-ce/common/%.o: %.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_CE_MAP_DEFS) -MMD -MP -c $< -o $@
-build/retail-ce/retail_stage_asm.o: src/loader/retail_stage.S build/retail-ce/resident-scif.bin build/retail-ce/resident-ide.bin build/retail-ce/resident-sci.bin build/retail-ce/resident-scia.bin
+ifneq ($(RETAIL_CE_QSK),)
+build/retail-ce/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h src/loader/qsk.ld Makefile.dc build/retail-ce/layout-config
 	@mkdir -p $(@D)
-	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_CE_MAP_DEFS) -DKUI_RETAIL_CE=1 -MMD -MP -c $< -o $@
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -nostdlib -Wl,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+build/retail-ce/qsk.bin: build/retail-ce/qsk.elf
+	sh-elf-objcopy -O binary $< $@
+endif
+build/retail-ce/retail_stage_asm.o: src/loader/retail_stage.S build/retail-ce/resident-scif.bin build/retail-ce/resident-ide.bin build/retail-ce/resident-sci.bin build/retail-ce/resident-scia.bin $(if $(RETAIL_CE_QSK),build/retail-ce/qsk.bin)
+	@mkdir -p $(@D)
+	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_CE_MAP_DEFS) -DKUI_RETAIL_CE=1 $(RETAIL_CE_QSK) -MMD -MP -c $< -o $@
 build/retail-ce/retail_stage.o: src/loader/retail_stage.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_CE_MAP_DEFS) -DKUI_RETAIL_CE=1 $(RETAIL_CE_PROBE_DEFS) $(RETAIL_CE_POOL_DEFS) $(RETAIL_CE_READAHEAD_DEFS) -MMD -MP -c $< -o $@

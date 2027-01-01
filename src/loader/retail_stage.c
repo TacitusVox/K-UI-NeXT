@@ -983,6 +983,9 @@ static bool armada_stream_controller_valid(size_t bytes) {
     const uint8_t *footer=__armada_bind_blob_start+bytes-ARMADA_STREAM_CONTRACT_BYTES;
     uint32_t binary_end=ARMADA_BIND_INSTALL_ADDRESS+(uint32_t)bytes;
     uint32_t bss_begin=word(footer+16u),bss_end=word(footer+20u);
+#if KUI_CE_CDDA_QUARTZ
+    if(bss_end>0x8cfba000u)return false;
+#endif
     return word(footer)==ARMADA_STREAM_CONTRACT_MAGIC && word(footer+4u)==1u &&
         word(footer+8u)==ARMADA_BIND_INSTALL_ADDRESS && word(footer+12u)==binary_end &&
         bss_begin==binary_end && !(bss_end&3u) && bss_end>=bss_begin &&
@@ -1016,6 +1019,12 @@ static void ce_pool_reserve(uint8_t *body,uint32_t bytes,uint32_t body_crc,uint3
         !ce_pool_clear_of(prefix,prefix+prefix_bytes)))
         planned=0x10u;
     if(planned!=KUI_CE_RAM_POOL_OK) {retail_display_hex("CE RAM POOL OFF",planned);return;}
+#if KUI_CE_QUARTZ
+    /* Never change the RAM limit unless the allocator and the verified
+     * module table agree on the same unique header and exact helper area. */
+    if(ce_pool.header!=word(body+68u) || ce_pool.pool_begin!=0x8cfc0000u ||
+       ce_pool.pool_end!=0x8cfd0000u)return;
+#endif
     uint8_t *header=(uint8_t *)(uintptr_t)ce_pool.header;
     memcpy(ce_pool_original,header,sizeof(ce_pool_original));
     *(volatile uint32_t *)(uintptr_t)(ce_pool.header+28u)=ce_pool.pool_begin;
@@ -1204,6 +1213,15 @@ void kui_retail_stage_boot2_scratch(void) {
 #if KUI_WCE_PROBE
 #include "wce_probe_stage.inc"
 #endif
+#if KUI_CE_QUARTZ
+#if KUI_CE_CDDA_QUARTZ
+#include "kui/ce_ram_pool.h"
+#define KUI_RETAIL_CE_POOL_BYTES UINT32_C(0x80000)
+#define KUI_RETAIL_CE_POOL_KEEP UINT32_C(0x400000)
+#endif
+#include "qvu_admit.inc"
+#include "qvu_install.inc"
+#endif
 #if KUI_ARMADA_CE_STREAM_REPORT
 #include "armada_ce_report_stage.inc"
 #endif
@@ -1368,12 +1386,24 @@ static uint32_t ce_load(const uint8_t *ip) {
         stopped("THE CE BOOT TEST NEEDS SCI MICROSD",manifest.storage_transport);
 #if KUI_RETAIL_CE_POOL_KIB
     /* Only the background reader has services to put in the pool. */
-    if(manifest.reader!=KUI_RETAIL_READER_STANDARD)
-        ce_pool_reserve(body,plan.body.bytes,body_crc,plan.prefix.address,plan.prefix.bytes);
+    if(manifest.reader!=KUI_RETAIL_READER_STANDARD) {
+#if KUI_CE_QUARTZ
+        qvu_selected=qvu_admit(ip,body,plan.body.bytes,body_crc,prefix_crc);
+        if(qvu_selected && !qvu_selected->text)
+#endif
+            ce_pool_reserve(body,plan.body.bytes,body_crc,plan.prefix.address,plan.prefix.bytes);
+#if KUI_CE_QUARTZ
+        if(qvu_selected && !qvu_selected->text && !ce_pool_reserved)qvu_selected=NULL;
+#endif
+    }
 #endif
 #if KUI_ARMADA_CE_EXCERPT_STAGE
     if(manifest.reader==KUI_RETAIL_READER_STANDARD)
         stopped("ARMADA EXCERPT NEEDS BACKGROUND READER",manifest.reader);
+#if KUI_CE_CDDA_QUARTZ
+    /* Inspect the untouched ROM before the single CD music reservation. */
+    qvu_selected=qvu_admit(ip,body,plan.body.bytes,body_crc,prefix_crc);
+#endif
     armada_excerpt_reserve();
 #endif
 #if KUI_ARMADA_CE_MAPLE_HOOK_STAGE
@@ -2909,6 +2939,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     sonic_stack_arm();
 #endif
 #ifdef KUI_RETAIL_CE
+#if KUI_CE_QUARTZ
+    qvu_install();
+#endif
     retail_display_line("READER INTACT - ORIGINAL ENTRY RESTORED");
     retail_display_hex("BODY CRC32",crc);
     retail_display_line("ENTERING WINDOWS CE");
