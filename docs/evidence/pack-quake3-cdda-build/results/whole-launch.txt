@@ -1,0 +1,59 @@
+The whole launcher on the owner's files: this line, and against K-UI 14a69ce948c1 (step B)
+CD music Off, Background Off, Virtual VMU off, first: ready, reader 9209cc9e1e42, program 1ST_READ.BIN, Standard | the same in every answer, report, log line and staged byte
+CD music Off, Background Off, Virtual VMU off, second: ready, reader 9209cc9e1e42, program 1ST_READ.BIN, Standard | the same in every answer, report, log line and staged byte
+CD music Off, Background Off, Virtual VMU on, first: ready, reader 9209cc9e1e42, program 1ST_READ.BIN, Standard | the same in every answer, report, log line and staged byte
+CD music Off, Background Off, Virtual VMU on, second: ready, reader 9209cc9e1e42, program 1ST_READ.BIN, Standard | the same in every answer, report, log line and staged byte
+CD music Off, Legacy (Y), Virtual VMU off, first: ready, reader 5032d31d211d, program 1ST_READ.BIN, Background Legacy (Y) | the same in every answer, report, log line and staged byte
+CD music Off, Legacy (Y), Virtual VMU off, second: ready, reader 5032d31d211d, program 1ST_READ.BIN, Background Legacy (Y) | the same in every answer, report, log line and staged byte
+CD music Off, Legacy (Y), Virtual VMU on, first: ready, reader 5032d31d211d, program 1ST_READ.BIN, Background Legacy (Y) | the same in every answer, report, log line and staged byte
+CD music Off, Legacy (Y), Virtual VMU on, second: ready, reader 5032d31d211d, program 1ST_READ.BIN, Background Legacy (Y) | the same in every answer, report, log line and staged byte
+CD music Off, New (X), Virtual VMU off, first: ready, reader 8ba142e721b5, program 1ST_READ.BIN, New (X), hook on: 2 programs | the same in every answer, report, log line and staged byte
+CD music Off, New (X), Virtual VMU off, second: ready, reader 8ba142e721b5, program 1ST_READ.BIN, New (X), hook on: 2 programs | the same in every answer, report, log line and staged byte
+CD music Off, New (X), Virtual VMU on, first: ready, reader 8ba142e721b5, program 1ST_READ.BIN, New (X), hook on: 2 programs | the same in every answer, report, log line and staged byte
+CD music Off, New (X), Virtual VMU on, second: ready, reader 8ba142e721b5, program 1ST_READ.BIN, New (X), hook on: 2 programs | the same in every answer, report, log line and staged byte
+CD music On, Background Off, Virtual VMU off, first: not started: Experimental CD music: unrecognized native runtime; turn CD music Off to launch | the same in every answer, report, log line and staged byte
+CD music On, Background Off, Virtual VMU off, second: not started: Experimental CD music: unrecognized native runtime; turn CD music Off to launch | the same in every answer, report, log line and staged byte
+CD music On, Background Off, Virtual VMU on, first: not started: Experimental CD music: unrecognized native runtime; turn CD music Off to launch | the same in every answer, report, log line and staged byte
+CD music On, Background Off, Virtual VMU on, second: not started: Experimental CD music: unrecognized native runtime; turn CD music Off to launch | the same in every answer, report, log line and staged byte
+CD music On, Legacy (Y), Virtual VMU off, first: not started: Volume start=2048 (partition) | the same in every answer, report, log line and staged byte
+CD music On, Legacy (Y), Virtual VMU off, second: not started: Volume start=2048 (partition) | the same in every answer, report, log line and staged byte
+CD music On, Legacy (Y), Virtual VMU on, first: not started: Volume start=2048 (partition) | the same in every answer, report, log line and staged byte
+CD music On, Legacy (Y), Virtual VMU on, second: not started: Volume start=2048 (partition) | the same in every answer, report, log line and staged byte
+CD music On, New (X), Virtual VMU off, first: ready, reader 80b31282e52c, program Q3_USA.BIN, CD music reader, New (X) | before: reader 39945c20773a, program 1ST_READ.BIN
+CD music On, New (X), Virtual VMU off, second: ready, reader 80b31282e52c, program Q3_USA.BIN, CD music reader, New (X) | before: reader 39945c20773a, program 1ST_READ.BIN
+CD music On, New (X), Virtual VMU on, first: ready, reader 80b31282e52c, program Q3_USA.BIN, CD music reader, New (X) | before: reader 39945c20773a, program 1ST_READ.BIN
+CD music On, New (X), Virtual VMU on, second: ready, reader 80b31282e52c, program Q3_USA.BIN, CD music reader, New (X) | before: reader 39945c20773a, program 1ST_READ.BIN
+
+The log of the first launch with CD music On, New (X), Virtual VMU off:
+  SD FAT32, 196608 sectors, cluster=512 bytes
+  Volume start=2048 (partition)
+  Native VMU emulation: Off; background reader selection is unchanged
+  Retail boot storage: SCI microSD
+  Retail image: GDI, session LBA 45000
+  CD music: this program takes Quake III's reader
+  CD music C-L trial: MK-51061 80b31282e52c
+  CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only
+  Loading /KUI/apps/games/retail-native-cdda-q3.kui
+  Package 80b31282e52c (378720 bytes)
+  Retail boot: QUAKE III ARENA; product=MK-51061 version=V0.800 region=U
+  CD music: this disc's launcher is skipped; starting QUAKE3/Q3_USA.BIN
+  Retail boot: mapping 4 tracks
+  Retail map T01: 2352-byte sectors, 1 extents
+  Retail map T02: 2352-byte sectors, 1 extents
+  Retail map T03: 2352-byte sectors, 1 extents
+  Retail map T04: 2352-byte sectors, 1 extents
+  Retail boot reader: CD music reader, New (X), physical VMUs
+  Native VMU mapping: reading 1316164 executable bytes
+  Native VMU mapping: validating executable lifetime extent
+  Native VMU mapping: checking saved proof
+  Native VMU mapping: scanning SDK families
+  Native reader: exit rule family 12
+  Native VMU mapping: resolved complete executable proof; live ownership remains checked
+  Retail boot: executable CRC32=21b6b077
+  Prepared launch report /KUI/apps/games/last-launch-a.txt sequence=1
+  CD music reader 80b31282e52c CRC32 9CA4D20E 378720 bytes
+  Retail boot prepared: 4 tracks, 4 extents; IP CRC32=6fda226e, Q3_USA.BIN=1316164 bytes checked at load
+  Launch UI timing: monotonic clock unavailable
+  SD FAT32, 196608 sectors, cluster=512 bytes
+  Volume start=2048 (partition)
+map: {'boot_bytes': 1316164, 'boot_crc': '0x21b6b077', 'boot_lba': 45100, 'extents': 4, 'flags': 4, 'gdi_crc': '0xa502449', 'ip_crc': '0x6fda226e', 'reader': 1, 'session': 45000, 'storage': 1, 'tracks': 4}
