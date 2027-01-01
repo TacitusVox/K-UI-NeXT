@@ -184,6 +184,11 @@ static void compose(const struct kui_armada_ce_excerpt_entry_snapshot *s) {
         row("R",stats,words<11u?words:11u);
         if(words>11u) row("RR",stats+11u,words-11u);
     }
+#if KUI_ARMADA_CE_SOFDEC_CLOCK
+    uint32_t sofdec[5];
+    kui_armada_ce_stream_transport_sofdec(sofdec);
+    row("M",sofdec,5u);
+#endif
     row("N",s->trace.counts,5u);
     for(unsigned i=0;i<4u;i++) row("U",s->underrun.rows[i],5u);
     /* Newest first: the lines left out for want of room are the oldest. */

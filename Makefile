@@ -286,6 +286,12 @@ test-wince-report-save:
 	HOST_CC="$(CC)" python3 tests/test_ce_report.py
 test: test-wince-report-save
 
+# The Sofdec movie player's clock (docs/wince-sofdec-clock.md).
+.PHONY: test-wince-sofdec-clock
+test-wince-sofdec-clock:
+	HOST_CC="$(CC)" python3 tests/test_ce_sofdec_clock.py
+test: test-wince-sofdec-clock
+
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission
 # of a built module is tests/test_wce_probe_admission.py MODULE.

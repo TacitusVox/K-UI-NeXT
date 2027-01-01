@@ -74,6 +74,11 @@ uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument)
 /* Read-only bootstrap gate. Attachment is authorized by the stage only
  * after the controller's code, zero state and source pool are verified. */
 bool kui_armada_ce_stream_transport_attached(void);
+#if KUI_ARMADA_CE_SOFDEC_CLOCK
+/* The movie player's clock (kui/armada_ce_sofdec_clock.h): places known,
+ * blocks changed, blocks refused, files and KiB the stage searched. */
+void kui_armada_ce_stream_transport_sofdec(uint32_t out[5]);
+#endif
 #if KUI_ARMADA_CE_STREAM_REPORT
 /* The low reader's region, read only, for the saved report; NULL until attached. */
 const struct kui_retail_async_region *kui_armada_ce_stream_transport_region(void);
