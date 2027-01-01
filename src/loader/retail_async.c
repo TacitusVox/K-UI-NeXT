@@ -509,14 +509,12 @@ static void failure(enum kui_sci_stream_result result) {
 #endif
       ) e.early_polled = 1;
 #endif
-    if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) {
-        e.failed = KUI_GD_ERROR_IO;
+    if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
 #if KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
-        /* SCI3 has no in-place repairs. Show the attempt and result in
-         * the unused ahead word on the terminal page, no IRQ logging. */
-        R.shared.stream.stats.ahead = (e.retries << 8) | result;
+    /* SCI3 has no in-place repairs. Show the attempt and result in the
+     * unused ahead word on the terminal page, no IRQ logging. */
+    if(e.failed) R.shared.stream.stats.ahead = (e.retries << 8) | result;
 #endif
-    }
 #if KUI_NATIVE_STOP_STEP
     if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
 #endif
