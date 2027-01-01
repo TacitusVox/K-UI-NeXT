@@ -1,0 +1,17 @@
+as on the disc, the word at 8C00C000 41474553: returns after 201 steps, the record marked closed
+  hardware: FFD80004=4 FFD80010=20 FFD00004=F000 FFD80010=20 FFD80004=5
+  other memory: AC010040 AC010044 AC010048 AC01004C AC010050 AC010054 8C00F640
+  timer 0: control 20, so 12500000 counts a second, with an interrupt; the reader's clock rule FAILS
+with the halfword, the word at 8C00C000 41474553: returns after 27 steps, the record marked closed
+  hardware: nothing written
+  other memory: nothing written
+  timer 0: control 02, so 781250 counts a second; the reader's clock rule holds
+as on the disc, the word at 8C00C000 00000000: returns after 201 steps, the record marked closed
+  hardware: FFD80004=4 FFD80010=22 FFD00004=F000 FFD80010=22 FFD80004=5
+  other memory: AC010040 AC010044 AC010048 AC01004C AC010050 AC010054 8C00F640
+  timer 0: control 22, so 781250 counts a second, with an interrupt; the reader's clock rule FAILS
+with the halfword, the word at 8C00C000 00000000: returns after 27 steps, the record marked closed
+  hardware: nothing written
+  other memory: nothing written
+  timer 0: control 02, so 781250 counts a second; the reader's clock rule holds
+PASS
