@@ -1,0 +1,38 @@
+## Run-time versus arming-only code, Standard reader with virtual VMU (tools/reach.py)
+text: linked 47296, run-time reachable 38806, arming only 8394, unreached 96
+rodata: linked 1340, run-time 1226, arming only 114
+data+bss: linked 20292, run-time 19776, arming only 516
+arming-only code:
+    2140 vmu_native_passive.o       .text.kui_vmu_native_passive_arm
+    1460 vmu_emulation.o            .text.kui_vmu_emulation_handle
+     752 vmu_native_lifetime.o      .text.kui_vmu_native_lifetime_prepare
+     504 vmu_durable.o              .text.kui_vmu_durable_handle
+     500 vmu_durable.o              .text.durable_card_geometry
+     420 vmu_native_sdk_coherence.o .text.kui_vmu_native_sdk_coherence_prepare
+     384 vmu_native_passive.o       .text.persistent_storage_guard
+     324 vmu_durable.o              .text.kui_vmu_durable_init_address
+     292 vmu_durable.o              .text.durable_card_execute
+     208 vmu_native_passive.o       .text.prepare_hook_entry
+     188 vmu_durable.o              .text.durable_card_shape
+     164 vmu_native_lifetime.o      .text.objects_separate.constprop.0
+     120 vmu_emulation.o            .text.kui_vmu_emulation_init
+     120 vmu_readonly_overlay.o     .text.kui_vmu_readonly_overlay_init_backend_address
+     112 vmu_native_passive.o       .text.hook_word
+     108 vmu_durable.o              .text.kui_vmu_durable_handoff_validate
+     104 vmu_native_passive.o       .text.persistent_lease
+      84 vmu_native_passive.o       .text.protect_range
+      84 vmu_native_sdk_coherence.o .text.ram.constprop.0
+      80 vmu_durable.o              .text.kui_vmu_durable_admit
+      64 vmu_durable.o              .text.durable_card_read
+      44 vmu_durable.o              .text.durable_card_commit
+      30 vmu_durable.o              .text.durable_card_overlap
+      30 vmu_durable.o              .text.durable_card_le32
+      28 vmu_emulation.o            .text.kui_vmu_emulation_reset
+      26 vmu_emulation.o            .text.put32
+      12 vmu_native_passive.o       .text.persistent_admit
+      12 vmu_native_passive.o       .text.persistent_handler
+not reached from any root: [(96, ('_movmem_i4.o', '.text'))]
+
+Note: a function whose address the arming code stores for later calls (the card's
+command handler and its journal) shows as arming-only here; the study's table moves
+those back to run-time by hand.

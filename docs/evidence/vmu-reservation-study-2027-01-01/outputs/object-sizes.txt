@@ -1,0 +1,305 @@
+## Standard reader with virtual VMU: native-worker.map by object, then the largest input sections
+output sections: {'.vmu_native_worker_exports': 80, '.text': 47328, '.rodata': 1356, '.immutable_align': 19, '.data': 12, '.image_align': 19, '.bss': 20288, '.stack': 4096} sum 73198
+object                                  .bss     .data .image_al .immutabl   .rodata    .stack     .text .vmu_nati     total
+vmu_native_passive.o                   20228         0         0         0       894         0     16064         0     37186
+*fill*                                     8         0        19        19        16      4096        32         0      4190
+vmu_native_layout.o                        0         0         0         0         0         0      3988         0      3988
+vmu_durable.o                              0         0         0         0         0         0      3724         0      3724
+vmu_readonly_overlay.o                     0         0         0         0         0         0      3084         0      3084
+vmu_native_runtime.o                       0         0         0         0         0         0      2884         0      2884
+vmu_volatile_chain.o                       0         0         0         0         0         0      2794         0      2794
+vmu_native_heap.o                          0         0         0         0        16         0      2064         0      2080
+vmu_native_live.o                          0         0         0         0         0         0      2034         0      2034
+vmu_store.o                                0         0         0         0         8         0      1910         0      1918
+vmu_emulation.o                            0         0         0         0       114         0      1634         0      1748
+sci_sd_storage.o                           0         0         0         0         0         0      1062         0      1062
+retail_display.o                           4         0         0         0       186         0       800         0       990
+sd_reader.o                                0         0         0         0         0         0       932         0       932
+vmu_native_lifetime.o                      0         0         0         0         0         0       916         0       916
+native_trace_hooks.o                       0         0         0         0        40         0       688         0       728
+vmu_backing.o                              0         0         0         0         6         0       638         0       644
+vmu_native_sdk_coherence.o                48         0         0         0         0         0       504         0       552
+native_passive_hooks.o                     0        12         0         0         0         0       520         0       532
+native_sdk_coherence_hooks.o               0         0         0         0         0         0       512         0       512
+vmu_native_patch.o                         0         0         0         0        12         0       248         0       260
+minic.o                                    0         0         0         0         0         0       132         0       132
+retail_image.o                             0         0         0         0        64         0        64         0       128
+_movmem_i4.o                               0         0         0         0         0         0        96         0        96
+native_passive_exports.o                   0         0         0         0         0         0         0        80        80
+vmu_native_trace.o                         0         0         0         0         0         0         4         0         4
+
+largest input sections:
+   4160  .bss       .bss.durable_card                                          vmu_native_passive.o
+   4096  .bss       .bss.issued_chain                                          vmu_native_passive.o
+   4096  .bss       .bss.captured                                              vmu_native_passive.o
+   4096  .stack     *fill*                                                     *fill*
+   3740  .text      .text.kui_vmu_native_layout_bind_checked                   vmu_native_layout.o
+   3184  .text      .text.kui_vmu_native_passive_complete                      vmu_native_passive.o
+   2644  .text      .text.kui_vmu_native_runtime_check                         vmu_native_runtime.o
+   2304  .bss       .bss.config                                                vmu_native_passive.o
+   2140  .text      .text.kui_vmu_native_passive_arm                           vmu_native_passive.o
+   1460  .text      .text.kui_vmu_emulation_handle                             vmu_emulation.o
+   1452  .bss       .bss.overlay                                               vmu_native_passive.o
+   1412  .text      .text.kui_vmu_native_live_check                            vmu_native_live.o
+   1392  .text      .text.kui_vmu_native_passive_submit                        vmu_native_passive.o
+   1176  .text      .text.kui_vmu_readonly_overlay_prepare                     vmu_readonly_overlay.o
+   1016  .text      .text.kui_vmu_readonly_overlay_complete                    vmu_readonly_overlay.o
+    988  .text      .text.kui_vmu_volatile_chain_build_address                 vmu_volatile_chain.o
+    956  .text      .text.kui_vmu_store_open                                   vmu_store.o
+    896  .bss       .bss.overlay_frames                                        vmu_native_passive.o
+    884  .text      .text.kui_vmu_native_passive_split_submit                  vmu_native_passive.o
+    808  .text      .text.chain                                                vmu_native_passive.o
+    752  .text      .text.kui_vmu_native_lifetime_prepare                      vmu_native_lifetime.o
+    748  .text      .text.controller_layout_valid                              vmu_native_passive.o
+    748  .text      .text.kui_vmu_durable_transaction                          vmu_durable.o
+    688  .text      .text                                                      native_trace_hooks.o
+    640  .text      .text.kui_vmu_native_readonly_release_check                vmu_native_passive.o
+    640  .bss       .bss.chain_frames                                          vmu_native_passive.o
+    616  .bss       .bss.lifetime_plan                                         vmu_native_passive.o
+    592  .text      .text.kui_sci_sd_write                                     sci_sd_storage.o
+    584  .text      .text.kui_vmu_native_live_prepare                          vmu_native_live.o
+    524  .text      .text.volatile_chain_classify                              vmu_volatile_chain.o
+    520  .text      .text.controller_shutdown_source                           vmu_native_passive.o
+    520  .text      .text                                                      native_passive_hooks.o
+    512  .text      .text.kui_vmu_native_heap_lease_valid_with_release         vmu_native_heap.o
+    512  .text      .text                                                      native_sdk_coherence_hooks.o
+    512  .bss       .bss.protected_ranges                                      vmu_native_passive.o
+    504  .text      .text.transfer_frame_valid                                 vmu_native_passive.o
+    504  .text      .text.kui_vmu_durable_handle                               vmu_durable.o
+    500  .text      .text.durable_card_geometry                                vmu_durable.o
+    469  .rodata    .rodata.report.str1.4                                      vmu_native_passive.o
+    468  .text      .text.kui_vmu_sd_identity_read                             vmu_backing.o
+    464  .text      .text.kui_vmu_store_write                                  vmu_store.o
+    456  .text      .text.kui_vmu_volatile_chain_verify                        vmu_volatile_chain.o
+    456  .bss       .bss.live_plan                                             vmu_native_passive.o
+    444  .text      .text.identity                                             vmu_native_heap.o
+    440  .text      .text.retail_display_line                                  retail_display.o
+    436  .text      .text.metadata                                             vmu_native_heap.o
+    420  .text      .text.kui_vmu_native_sdk_coherence_prepare                 vmu_native_sdk_coherence.o
+    388  .text      .text.transfer_sdk_context_valid                           vmu_native_passive.o
+
+## Compact Background reader with virtual VMU: native-worker.map by object, then the largest input sections
+output sections: {'.vmu_native_worker_exports': 80, '.text': 48320, '.rodata': 1460, '.immutable_align': 11, '.data': 12, '.image_align': 19, '.bss': 20352, '.stack': 3072} sum 73326
+object                                  .bss     .data .image_al .immutabl   .rodata    .stack     .text .vmu_nati     total
+vmu_native_passive.o                   20272         0         0         0       894         0     17092         0     38258
+vmu_native_layout.o                        0         0         0         0         0         0      3988         0      3988
+vmu_durable.o                              0         0         0         0         0         0      3724         0      3724
+*fill*                                    28         0        19        11        14      3072        36         0      3180
+vmu_readonly_overlay.o                     0         0         0         0         0         0      3084         0      3084
+vmu_native_runtime.o                       0         0         0         0         0         0      2884         0      2884
+vmu_volatile_chain.o                       0         0         0         0         0         0      2794         0      2794
+vmu_native_heap.o                          0         0         0         0        16         0      2064         0      2080
+vmu_native_live.o                          0         0         0         0         0         0      2034         0      2034
+vmu_store.o                                0         0         0         0         8         0      1910         0      1918
+vmu_emulation.o                            0         0         0         0       114         0      1634         0      1748
+sci_sd_storage.o                           0         0         0         0         0         0      1062         0      1062
+retail_display.o                           4         0         0         0       280         0       760         0      1044
+sd_reader.o                                0         0         0         0         0         0       932         0       932
+vmu_native_lifetime.o                      0         0         0         0         0         0       916         0       916
+native_trace_hooks.o                       0         0         0         0        52         0       688         0       740
+vmu_backing.o                              0         0         0         0         6         0       638         0       644
+vmu_native_sdk_coherence.o                48         0         0         0         0         0       504         0       552
+native_passive_hooks.o                     0        12         0         0         0         0       520         0       532
+native_sdk_coherence_hooks.o               0         0         0         0         0         0       512         0       512
+vmu_native_patch.o                         0         0         0         0        12         0       248         0       260
+minic.o                                    0         0         0         0         0         0       132         0       132
+retail_image.o                             0         0         0         0        64         0        64         0       128
+_movmem_i4.o                               0         0         0         0         0         0        96         0        96
+native_passive_exports.o                   0         0         0         0         0         0         0        80        80
+vmu_native_trace.o                         0         0         0         0         0         0         4         0         4
+
+largest input sections:
+   4160  .bss       .bss.durable_card                                          vmu_native_passive.o
+   4096  .bss       .bss.issued_chain                                          vmu_native_passive.o
+   4096  .bss       .bss.captured                                              vmu_native_passive.o
+   3740  .text      .text.kui_vmu_native_layout_bind_checked                   vmu_native_layout.o
+   3436  .text      .text.kui_vmu_native_passive_complete                      vmu_native_passive.o
+   3072  .stack     *fill*                                                     *fill*
+   2644  .text      .text.kui_vmu_native_runtime_check                         vmu_native_runtime.o
+   2304  .bss       .bss.config                                                vmu_native_passive.o
+   2248  .text      .text.kui_vmu_native_passive_arm                           vmu_native_passive.o
+   1460  .text      .text.kui_vmu_emulation_handle                             vmu_emulation.o
+   1452  .bss       .bss.overlay                                               vmu_native_passive.o
+   1412  .text      .text.kui_vmu_native_live_check                            vmu_native_live.o
+   1408  .text      .text.kui_vmu_native_passive_submit                        vmu_native_passive.o
+   1176  .text      .text.kui_vmu_readonly_overlay_prepare                     vmu_readonly_overlay.o
+   1016  .text      .text.kui_vmu_readonly_overlay_complete                    vmu_readonly_overlay.o
+    988  .text      .text.kui_vmu_volatile_chain_build_address                 vmu_volatile_chain.o
+    956  .text      .text.kui_vmu_store_open                                   vmu_store.o
+    896  .bss       .bss.overlay_frames                                        vmu_native_passive.o
+    884  .text      .text.kui_vmu_native_passive_split_submit                  vmu_native_passive.o
+    808  .text      .text.chain                                                vmu_native_passive.o
+    752  .text      .text.kui_vmu_native_lifetime_prepare                      vmu_native_lifetime.o
+    748  .text      .text.controller_layout_valid                              vmu_native_passive.o
+    748  .text      .text.kui_vmu_durable_transaction                          vmu_durable.o
+    688  .text      .text                                                      native_trace_hooks.o
+    640  .text      .text.kui_vmu_native_readonly_release_check                vmu_native_passive.o
+    640  .bss       .bss.chain_frames                                          vmu_native_passive.o
+    616  .bss       .bss.lifetime_plan                                         vmu_native_passive.o
+    592  .text      .text.kui_sci_sd_write                                     sci_sd_storage.o
+    584  .text      .text.kui_vmu_native_live_prepare                          vmu_native_live.o
+    524  .text      .text.volatile_chain_classify                              vmu_volatile_chain.o
+    520  .text      .text.controller_shutdown_source                           vmu_native_passive.o
+    520  .text      .text                                                      native_passive_hooks.o
+    512  .text      .text.kui_vmu_native_heap_lease_valid_with_release         vmu_native_heap.o
+    512  .text      .text                                                      native_sdk_coherence_hooks.o
+    512  .bss       .bss.protected_ranges                                      vmu_native_passive.o
+    504  .text      .text.transfer_frame_valid                                 vmu_native_passive.o
+    504  .text      .text.kui_vmu_durable_handle                               vmu_durable.o
+    500  .text      .text.durable_card_geometry                                vmu_durable.o
+    469  .rodata    .rodata.report.str1.4                                      vmu_native_passive.o
+    468  .text      .text.kui_vmu_sd_identity_read                             vmu_backing.o
+    464  .text      .text.kui_vmu_store_write                                  vmu_store.o
+    456  .text      .text.kui_vmu_volatile_chain_verify                        vmu_volatile_chain.o
+    456  .bss       .bss.live_plan                                             vmu_native_passive.o
+    444  .text      .text.identity                                             vmu_native_heap.o
+    436  .text      .text.metadata                                             vmu_native_heap.o
+    420  .text      .text.kui_vmu_native_sdk_coherence_prepare                 vmu_native_sdk_coherence.o
+    412  .text      .text.report                                               vmu_native_passive.o
+    400  .text      .text.retail_display_line                                  retail_display.o
+
+## CD music reader (virtual VMU compiled out): native-worker.map by object, then the largest input sections
+output sections: {'.vmu_native_worker_exports': 80, '.text': 50356, '.rodata': 2776, '.immutable_align': 3, '.data': 16, '.image_align': 15, '.bss': 11200, '.stack': 1984} sum 66430
+object                                  .bss     .data .image_al .immutabl   .rodata    .stack     .text .vmu_nati     total
+vmu_native_passive.o                    9300         0         0         0      2184         0     20738         0     32222
+toy_cdda_output.o                        348         0         0         0        67         0      7556         0      7971
+vmu_native_layout.o                        0         0         0         0        32         0      4280         0      4312
+vmu_native_runtime.o                       0         0         0         0         0         0      3112         0      3112
+vmu_native_heap.o                          0         0         0         0        32         0      2172         0      2204
+vmu_native_live.o                          0         0         0         0         0         0      2102         0      2102
+*fill*                                    19         0        15         3        15      1984        10         0      2046
+toy_cdda_card.o                         1344         0         0         0         0         0       504         0      1848
+toy_cdda_player.o                        136         0         0         0         0         0      1630         0      1766
+retail_display.o                           4         0         0         0       280         0       816         0      1100
+sci_sd_storage.o                           0         0         0         0         0         0      1062         0      1062
+vmu_native_lifetime.o                      0         0         0         0         0         0       936         0       936
+sd_reader.o                                0         0         0         0         0         0       932         0       932
+native_passive_hooks.o                     0        16         0         0         0         0       764         0       780
+native_trace_hooks.o                       0         0         0         0        84         0       688         0       772
+native_return_hardware.o                   1         0         0         0         0         0       704         0       705
+vmu_backing.o                              0         0         0         0         6         0       638         0       644
+vmu_native_sdk_coherence.o                48         0         0         0         0         0       524         0       572
+native_sdk_coherence_hooks.o               0         0         0         0         0         0       512         0       512
+vmu_native_patch.o                         0         0         0         0        12         0       248         0       260
+toy_return_hardware.o                      0         0         0         0         0         0       228         0       228
+minic.o                                    0         0         0         0         0         0       132         0       132
+retail_image.o                             0         0         0         0        64         0        64         0       128
+native_passive_exports.o                   0         0         0         0         0         0         0        80        80
+vmu_native_trace.o                         0         0         0         0         0         0         4         0         4
+
+largest input sections:
+   4096  .bss       .bss.issued_chain_storage                                  vmu_native_passive.o
+   4032  .text      .text.kui_vmu_native_layout_bind_checked                   vmu_native_layout.o
+   3296  .text      .text.kui_toy_cdda_output_heartbeat                        toy_cdda_output.o
+   2872  .text      .text.kui_vmu_native_runtime_check                         vmu_native_runtime.o
+   2444  .text      .text.kui_vmu_native_passive_arm                           vmu_native_passive.o
+   2404  .text      .text.kui_vmu_native_passive_complete                      vmu_native_passive.o
+   2368  .bss       .bss.config                                                vmu_native_passive.o
+   1984  .stack     *fill*                                                     *fill*
+   1784  .text      .text.report                                               vmu_native_passive.o
+   1735  .rodata    .rodata.toy_report_short.str1.4                            vmu_native_passive.o
+   1480  .text      .text.kui_vmu_native_live_check                            vmu_native_live.o
+   1460  .text      .text.toy_report_wire.isra.0                               vmu_native_passive.o
+   1312  .bss       .bss.kui_toy_cdda_mail                                     toy_cdda_card.o
+   1120  .text      .text.kui_vmu_native_passive_submit                        vmu_native_passive.o
+   1092  .text      .text.owned                                                toy_cdda_output.o
+    924  .text      .text.kui_vmu_native_passive_split_submit                  vmu_native_passive.o
+    792  .text      .text.kui_toy_cdda_player_visit                            toy_cdda_player.o
+    780  .text      .text.controller_layout_valid                              vmu_native_passive.o
+    772  .text      .text.kui_vmu_native_lifetime_prepare                      vmu_native_lifetime.o
+    764  .text      .text                                                      native_passive_hooks.o
+    728  .text      .text.kui_vmu_native_readonly_release_check                vmu_native_passive.o
+    704  .text      .text.chain                                                vmu_native_passive.o
+    688  .text      .text                                                      native_trace_hooks.o
+    640  .bss       .bss.chain_frames                                          vmu_native_passive.o
+    616  .bss       .bss.lifetime_plan                                         vmu_native_passive.o
+    592  .text      .text.kui_sci_sd_write                                     sci_sd_storage.o
+    584  .text      .text.kui_vmu_native_live_prepare                          vmu_native_live.o
+    560  .text      .text.controller_shutdown_source                           vmu_native_passive.o
+    552  .text      .text.identity                                             vmu_native_heap.o
+    528  .text      .text.transfer_frame_valid                                 vmu_native_passive.o
+    512  .text      .text.kui_vmu_native_heap_lease_valid_with_release         vmu_native_heap.o
+    512  .text      .text                                                      native_sdk_coherence_hooks.o
+    468  .text      .text.kui_vmu_sd_identity_read                             vmu_backing.o
+    456  .bss       .bss.live_plan                                             vmu_native_passive.o
+    440  .text      .text.kui_vmu_native_sdk_coherence_prepare                 vmu_native_sdk_coherence.o
+    436  .text      .text.kui_native_heap_restart_step                         vmu_native_passive.o
+    436  .text      .text.metadata                                             vmu_native_heap.o
+    436  .text      .text.fill                                                 toy_cdda_output.o
+    428  .text      .text.kui_vmu_native_persistent_sd_transaction             vmu_native_passive.o
+    420  .text      .text.kui_toy_cdda_card_heartbeat                          toy_cdda_card.o
+    412  .text      .text.transfer_sdk_context_valid                           vmu_native_passive.o
+    400  .text      .text.retail_display_line                                  retail_display.o
+    384  .bss       .bss.hook_witness                                          vmu_native_passive.o
+    376  .text      .text.controller_visit                                     native_return_hardware.o
+    364  .text      .text.controller_suspended                                 vmu_native_passive.o
+    348  .bss       .bss.kui_toy_cdda_output                                   toy_cdda_output.o
+    328  .text      .text.driver_restart                                       vmu_native_passive.o
+    308  .text      .text.kui_vmu_native_runtime_fault                         vmu_native_passive.o
+
+## Windows CE Armada helper: hook.map by object, then the largest input sections
+output sections: {'.bridge': 92, '.uncached': 736, '.hook': 32992, '.workspace': 8512, '.vmu_handoff': 1272, '.vmu_services': 32, '.worker_stack': 4096, '.stack': 1536, '.log': 124, '.fence': 120, '.a2': 140} sum 49652
+object                                   .a2   .bridge    .fence     .hook      .log    .stack .uncached .vmu_hand .vmu_serv .worker_s .workspac     total
+traffic.o                                  0         0         0     14966         0         0         0         0         0         0      3852     18818
+armada_ce_vmu_runtime.o                    0         0         0      1022         0         0         0      1272        32         0      4640      6966
+*fill*                                   140         0       120        50       124      1536        16         0         0      4096        20      6102
+armada_ce_vmu_sd.o                         0         0         0      3358         0         0         0         0         0         0         0      3358
+a2-publish.o                               0         0         0      2429         0         0         0         0         0         0         0      2429
+armada_ce_vmu_sd_pio.o                     0         0         0      2080         0         0         0         0         0         0         0      2080
+vmu_store.o                                0         0         0      1918         0         0         0         0         0         0         0      1918
+vmu_emulation.o                            0         0         0      1748         0         0         0         0         0         0         0      1748
+armada_ce_vmu_write.o                      0         0         0      1191         0         0         0         0         0         0         0      1191
+vmu_deferred_io.o                          0         0         0      1072         0         0         0         0         0         0         0      1072
+sci_sd_storage.o                           0         0         0      1062         0         0         0         0         0         0         0      1062
+sd_reader.o                                0         0         0       932         0         0         0         0         0         0         0       932
+vmu_durable.o                              0         0         0       628         0         0         0         0         0         0         0       628
+cache-snapshot.o                           0         0         0         0         0         0       488         0         0         0         0       488
+traffic-entry.o                            0         0         0        32         0         0       200         0         0         0         0       232
+armada_ce_vmu_runtime_contract.o           0         0         0       148         0         0         0         0         0         0         0       148
+a2-minic.o                                 0         0         0       132         0         0         0         0         0         0         0       132
+retail_image.o                             0         0         0       128         0         0         0         0         0         0         0       128
+_movmem_i4.o                               0         0         0        96         0         0         0         0         0         0         0        96
+hook.o                                     0        92         0         0         0         0         0         0         0         0         0        92
+maple-array.o                              0         0         0         0         0         0        32         0         0         0         0        32
+
+largest input sections:
+   5748  .hook      .text.kui_armada_ce_maple_traffic_run                      traffic.o
+   4640  .workspace .bss.runtime                                               armada_ce_vmu_runtime.o
+   4096  .worker_stack *fill*                                                     *fill*
+   2176  .hook      .text.kui_armada_ce_vmu_a2_publish                         a2-publish.o
+   1640  .hook      .text.kui_armada_ce_maple_rx_slice_query.constprop.0       traffic.o
+   1536  .stack     *fill*                                                     *fill*
+   1460  .hook      .text.kui_vmu_emulation_handle                             vmu_emulation.o
+   1272  .vmu_handoff .vmu_handoff                                               armada_ce_vmu_runtime.o
+   1184  .workspace .bss.a2_query                                              traffic.o
+   1132  .hook      .text.armada_sd_execute                                    armada_ce_vmu_sd.o
+   1012  .workspace .bss.a2_continuation                                       traffic.o
+    956  .hook      .text.kui_vmu_store_open                                   vmu_store.o
+    800  .hook      .text.kui_armada_ce_vmu_write_handle                       armada_ce_vmu_write.o
+    592  .hook      .text.kui_sci_sd_write                                     sci_sd_storage.o
+    536  .workspace .bss.a2_staging                                            traffic.o
+    516  .hook      .text.a2_recheck                                           traffic.o
+    512  .hook      .text.kui_armada_ce_maple_fence_post.constprop.0.isra.0    traffic.o
+    512  .hook      .text.kui_armada_ce_maple_rx_slice_word_miss               traffic.o
+    512  .workspace .bss.traffic_scratch                                       traffic.o
+    508  .hook      .text.kui_armada_ce_maple_rx_slice_witness                 traffic.o
+    504  .hook      .text.kui_armada_ce_vmu_sd_pio_release                     armada_ce_vmu_sd_pio.o
+    500  .hook      .text.durable_card_geometry                                vmu_durable.o
+    488  .uncached  .text.kui_armada_ce_cache_snapshot                         cache-snapshot.o
+    464  .hook      .text.kui_vmu_store_write                                  vmu_store.o
+    460  .hook      .text.kui_armada_ce_vmu_sd_pio_acquire                     armada_ce_vmu_sd_pio.o
+    428  .hook      .text.kui_armada_ce_maple_resolve                          traffic.o
+    364  .hook      .text.armada_sd_read_register                              armada_ce_vmu_sd.o
+    344  .hook      .text.kui_armada_ce_cache_line_native                      traffic.o
+    344  .hook      .text.armada_pio_transfer                                  armada_ce_vmu_sd_pio.o
+    328  .hook      .text.kui_armada_ce_maple_traffic_meta                     traffic.o
+    316  .hook      .text.request                                              vmu_deferred_io.o
+    304  .hook      .text.kui_armada_ce_vmu_runtime_work                       armada_ce_vmu_runtime.o
+    304  .hook      .text.armada_sd_identity                                   armada_ce_vmu_sd.o
+    296  .hook      .text.kui_vmu_deferred_io_work                             vmu_deferred_io.o
+    292  .hook      .text.kui_armada_ce_vmu_runtime_bind                       armada_ce_vmu_runtime.o
+    284  .hook      .text.kui_loader_sd_read                                   sd_reader.o
+    272  .hook      .text.kui_armada_ce_maple_fence_restore.constprop.0        traffic.o
+    268  .hook      .text.armada_sd_sector_read                                armada_ce_vmu_sd.o
+    260  .hook      .text.kui_armada_ce_vmu_sd_init                            armada_ce_vmu_sd.o
+    256  .hook      .text.kui_armada_ce_maple_runtime_owner                    traffic.o

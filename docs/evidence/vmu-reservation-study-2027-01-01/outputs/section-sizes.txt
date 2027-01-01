@@ -1,0 +1,75 @@
+# Section sizes (sh-elf-size -A), scratch builds of main ca2ea46b1c4a, 1 January 2027
+
+## Standard reader with virtual VMU (Makefile.vmu-native-vmu-lite-paced)
+native-worker.elf sha256 2a99a04054664c3c
+build/std-vmu-lite-paced/native-worker.elf  :
+section                        size         addr
+.vmu_native_worker_exports       80   2886729728
+.text                         47328   2349858912
+.rodata                        1356   2349906240
+.immutable_align                 20   2349907596
+.data                            12   2886778528
+.image_align                     20   2886778540
+.bss                          20288   2886778560
+.stack                         4096   2886799360
+Total                        599829
+00012000 A __kui_native_isolation_lease_bytes
+00012000 A __kui_native_worker_span
+ac110e00 B __vmu_native_worker_bss_end
+ac112000 B __vmu_native_worker_end
+ac111000 B __vmu_native_worker_stack_bottom
+
+## Compact Background reader with virtual VMU (Makefile.vmu-native-background-compact)
+native-worker.elf sha256 abf89bde9b612e15
+build/bg-compact/native-worker.elf  :
+section                        size         addr
+.vmu_native_worker_exports       80   2886729728
+.text                         48320   2349858912
+.rodata                        1460   2349907232
+.immutable_align                 12   2349908692
+.data                            12   2886779616
+.image_align                     20   2886779628
+.bss                          20352   2886779648
+.stack                         3072   2886800384
+Total                        615779
+00047000 A __kui_native_isolation_lease_bytes
+00012000 A __kui_native_worker_span
+ac111280 B __vmu_native_worker_bss_end
+ac112000 B __vmu_native_worker_end
+ac111400 B __vmu_native_worker_stack_bottom
+
+## CD music reader, virtual VMU compiled out (Makefile.vmu-native-toy-suite-sci3-test, 22 December switch list)
+native-worker.elf sha256 a7832224c91a07bb
+build/cdda-main/native-worker.elf  :
+section                        size         addr
+.vmu_native_worker_exports       80   2886729728
+.text                         50356   2349858896
+.rodata                        2776   2349909252
+.immutable_align                  4   2349912028
+.data                            16   2886782944
+.image_align                     16   2886782960
+.bss                          11200   2886782976
+.stack                         1984   2886797376
+Total                        641605
+00047000 A __kui_native_isolation_lease_bytes
+00011000 A __kui_native_worker_span
+ac10fbc0 B __vmu_native_worker_bss_end
+ac111000 B __vmu_native_worker_end
+ac110840 B __vmu_native_worker_stack_bottom
+
+## Windows CE Armada helper with virtual VMU and CD music (Makefile.armada-cdda-vmu, ARMADA_A2_STEADY=1)
+hook.elf sha256 5dbe1d8ddf102b47
+/home/user/K-UI-NeXT/build/armada-ce-cdda-vmu/hook.elf  :
+section             size         addr
+.bridge               92     31287204
+.uncached            736   2902204416
+.hook              32992   2365334240
+.workspace          8512   2902238144
+.vmu_handoff        1272   2902254080
+.vmu_services         32   2902255360
+.worker_stack       4096   2902255616
+.stack              1536   2902259712
+.log                 124   2902261248
+.fence               120   2902261376
+.a2                  140   2902261504
+Total             374112
