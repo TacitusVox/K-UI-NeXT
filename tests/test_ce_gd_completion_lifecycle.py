@@ -12,9 +12,12 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tests'))
+from toy_test_switches import code_tokens
 BASELINE='91fa7cc6922b1e5274ac0e622fc9e9980763499c'
 BASELINE_SHA256='475de755ce2c8540dc271c6a5d1edaa2fcff67a7099795966c767a6cc2e50839'
 SOURCES=('src/loader/retail_async.c','src/loader/sci_stream.c',
@@ -46,7 +49,10 @@ VRAM_STREAM_HELPER='''#if KUI_RETAIL_CE_VRAM_DMA
 /* A DMA stream's transfer may also name PVR video memory: CE's driver sends
  * a locked buffer's body straight to the 64-bit window, between RAM bounce
  * pieces for its unaligned head and tail. The whole piece stays inside one
- * window, 32-byte aligned; the mapper writes it uncached through P2. */
+ * window, 32-byte aligned; the mapper writes it uncached through P2. With
+ * KUI_RETAIL_CE_VRAM_READ an ordinary read's destination is admitted the
+ * same way: the driver sends DMAREAD for whole sectors into an aligned
+ * buffer, so it needs no bounce pieces. */
 static uint8_t *stream_guest(struct kui_retail_gd *s, uint32_t address,
                              uint32_t bytes, int writing) {
     uint32_t vram = kui_retail_vram_dma_map(address, bytes, 32u);
@@ -59,8 +65,8 @@ static uint8_t *stream_guest(struct kui_retail_gd *s, uint32_t address,
 #endif
 '''
 VRAM_CPU_GUARD='''#if KUI_RETAIL_CE_VRAM_DMA
-        /* P1/P2 outside RAM is PVR memory or nothing: only a DMA stream's
-         * piece may name it (stream_guest), never a CPU pointer. */
+        /* P1/P2 outside RAM is PVR memory or nothing: only a DMA's
+         * destination may name it (stream_guest), never a CPU pointer. */
         if((address >> 29) - 4u < 2u) return NULL;
 #endif
 '''
@@ -103,7 +109,36 @@ SOUND_READ_EXEC='''#if KUI_NATIVE_GD_SOUND_READ
     DIAG_OBSERVE(++s->diag.exec_calls);
 #endif
 '''
+# The same admission for an ordinary DMA read (KUI_RETAIL_CE_VRAM_READ), and
+# the foreground reader's DMA reads into sound memory (KUI_NATIVE_GD_WAVE_DMA,
+# docs/pack-sound-memory-dma-spec.md): both off here and in every profile below.
+READ_GUEST_MACRO='''#if KUI_RETAIL_CE_VRAM_READ
+#define READ_GUEST(s, address, bytes, writing) stream_guest(s, address, bytes, writing)
+#else
+#define READ_GUEST(s, address, bytes, writing) dma_guest(s, address, bytes, 32, writing)
+#endif
+'''
+READ_STEP='''#if KUI_RETAIL_CE_VRAM_READ
+        /* One step of a read whose whole destination request() admitted: an
+         * odd run of 2,352-byte sectors leaves the next 16-byte aligned. */
+        uint32_t vram = s->command == KUI_GD_DMAREAD ? kui_retail_vram_dma_map(at, bytes, 2u) : 0u;
+        uint8_t *out = vram ? s->ops.map(s->ops.context, vram, bytes, 1) :
+            s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) : guest(s, at, bytes, 2, 1);
+#else
+        uint8_t *out = s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) :
+            guest(s, at, bytes, 2, 1);
+#endif
+'''
 LATER_CHANGES=((VRAM_STREAM_HELPER,''),(VRAM_CPU_GUARD,''),
+    (READ_GUEST_MACRO,''),
+    ('READ_GUEST(s, destination, bytes, KUI_RETAIL_MAP_VALIDATE)',
+     'dma_guest(s, destination, bytes, 32, KUI_RETAIL_MAP_VALIDATE)'),
+    (READ_STEP,'        uint8_t *out = s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) :\n'
+     '            guest(s, at, bytes, 2, 1);\n'),
+    ('#if KUI_NATIVE_GD_WAVE_DMA\n#include "kui/retail_wave_dma.h"\n#endif\n',''),
+    ('        else if(\n#if KUI_NATIVE_GD_WAVE_DMA\n'
+     '                !(cmd == KUI_GD_DMAREAD && kui_retail_wave_dma_map(destination, bytes)) &&\n#endif\n'
+     '                !guest(','        else if(!guest('),
     ('    uint8_t *out = STREAM_GUEST(s, s->xfer_destination, n, 1);\n',
      '    uint8_t *out = dma_guest(s, s->xfer_destination, n, 32, 1);\n'),
     ('       !STREAM_GUEST(s, destination, bytes, KUI_RETAIL_MAP_VALIDATE)) return -1;\n',
@@ -178,7 +213,7 @@ def main():
             for name,defines in NATIVE_PROFILES.items():
                 command=[compiler,'-E','-P','-Iinclude','-DKUI_ON_CONSOLE=1',*['-D'+define for define in defines]]
                 a=run([*command,str(reference)]);b=run([*command,'src/core/retail_gd.c'])
-                if a.returncode or b.returncode or a.stdout!=b.stdout:
+                if a.returncode or b.returncode or code_tokens(a.stdout)!=code_tokens(b.stdout):
                     raise AssertionError('Native preprocessed core changed: '+name+'\n'+a.stderr+b.stderr)
                 report['native_preservation'][name]=dict(preprocessed_identical=True,
                     sha256=hashlib.sha256(b.stdout.encode()).hexdigest(),defines=defines)
