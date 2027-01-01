@@ -16,7 +16,8 @@
 | 5 | `77e9162f` | From `c1637d4a`, only its general part: one more reset of the serial port when the hand-back to the game fails, and its row on the error page. CD256 only |
 | 6 | `80e72e27` | The names `SLOW OK` and `SLOW ERR` on the error page, limited to CD256 |
 | 7 | `4e3d5484` | The CD256 stop detail of step 5 moved out of the other readers' text |
-| 8 | `9e0c3be8`, `cf89c2e6` | Three tests that pin older sources know the newer ones |
+| 8 | `9e0c3be8`, `cf89c2e6`, `049276d0` | Four tests know the newer sources |
+| 9 | `2fef4614` | One Quartz file asks for the console the way the project's rule wants. Same bytes |
 
 Two files conflicted, both in step 1:
 
@@ -55,16 +56,22 @@ The remaining shipped readers come from older, pinned sources, so this merge can
 
 Lists: [CD music](evidence/wince-pack-main-merge/cdda.txt), [Windows CE](evidence/wince-pack-main-merge/wince.txt), [recipes](evidence/wince-pack-main-merge/recipes.txt). Both also hold for `8459b787`, the first merge, which pack step B builds on: 35 of 35, 24 of 24, the stand-alone New reader and the pack reader.
 
-After `9e0c3be8` only a test fixture and records change.
+After `9e0c3be8` only tests, records and the Quartz file of step 9 change.
 
 ## Tests
 
 - `make test-images` on `9e0c3be8`: passed.
 - `tests/run_sci3_ce.sh`, the Windows CE driver's own checks: passed with the present slow setting (16 and 2) and with the new one (2 and 3).
 - `tools/check_gui_lines.py`: passed. Two records of `claude/project-thread-f3qmr9` are missing, the unfinished run reader's draft.
-- `make test` on `cf89c2e6`: running when this was written.
+- `make test` on `cf89c2e6`: everything passed but two checks of code rules in `tests/test_asm_audit.py` (1,887 tests in its Python part, 142 skipped). Both are older than this merge and come with the newer Windows CE code.
+- After the two fixes: that test passes, and so do 22 of the 23 test files that name the changed build files. The other, `test_native_b1_arena_route.py`, needs arguments and was not run. The whole suite was not run again.
 
-Three targets failed after the merge: `test-ce-gd-completion-lifecycle`, `test-ce-virtual-vram-copy` and `test-toy-test-switches`. They failed on both source lines too and pass on Main: they compare today's sources with an older state. The first two learned the newer changes. The third records the shared readers' text, and was recorded again only after the byte checks above.
+| Failed after the merge | Why | Now |
+|---|---|---|
+| `test-ce-gd-completion-lifecycle`, `test-ce-virtual-vram-copy` | Compare today's sources with an older state. Failed on both source lines too, pass on Main | They know the newer changes (`9e0c3be8`) |
+| `test-toy-test-switches` | The same | Its record of the shared readers' text was made again, only after the byte checks above (`cf89c2e6`) |
+| `test_asm_audit.py`, assembly with many operands | `sci_stream_fast.h`, the faster block check | A reviewed exception: it has its own check on every build and ran on the console (`049276d0`) |
+| `test_asm_audit.py`, asking for the console by hand | `qvu_apply.c`, the Quartz readers | Asks through `kui/target.h` (`2fef4614`). All eight newer readers keep their bytes, and the 24 shipped ones were built again: 24 of 24 |
 
 ## What blocks a pull request
 
