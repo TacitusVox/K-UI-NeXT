@@ -706,8 +706,17 @@ static void stream_lines(void) {
 #ifdef KUI_RETAIL_CE
     /* Remaining DMA bytes in incomplete receptions, then late controller
      * snapshots and framing work. Counts only: none are elapsed times. */
+#if KUI_CE_SCI_SLOW_AFTER_OVERRUN && KUI_CE_CDDA_COMPACT
+    /* The blocks read at the slower clock, and those lost there
+     * (sci_stream.h). Every Windows CE reader with the slow window counts
+     * them here; the others keep the old names, so that the delivered files
+     * still rebuild byte for byte. */
+    retail_display_values("LEFT0    LEFT128  LEFT384  LEFT513  SLOW OK", st + 11, 5);
+    retail_display_values("SLOW ERR TOKBYTES TOKMAX   STOPS    TOKYIELD", st + 16, 5);
+#else
     retail_display_values("LEFT0    LEFT128  LEFT384  LEFT513  CH2 LATE", st + 11, 5);
     retail_display_values("DMAORBAD TOKBYTES TOKMAX   STOPS    TOKYIELD", st + 16, 5);
+#endif
 #else
     retail_display_values("DEFERRED", st + 10, 1);
 #endif
