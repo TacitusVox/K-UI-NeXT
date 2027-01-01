@@ -1,4 +1,3 @@
-crc32: EE59B3B9
 KUI native UI launch timing v1
 build: 3a1d5ff7043f
 image: /Games/Pack Games/Quake III - Arena (USA)/disc.gdi

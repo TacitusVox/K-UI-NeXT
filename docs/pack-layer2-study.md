@@ -244,7 +244,9 @@ One behaviour change at a time, each with its console answer.
 | **D. K-UI does it for any disc with the transfer program** | The general preparation and the rule that replaces round 1 | Universality | Fable for the spec; Opus to build | Max, then High | Off |
 
 Step A's spec: [pack-hook-proof-spec.md](pack-hook-proof-spec.md)
-(11 December 2026, not built).
+(11 December 2026). It passed on the
+console on 1 January 2027 for Quake III and Generator, which settles points 1,
+3 and 6 for those two images.
 
 Step A needs no second programs. Steps B and C need the game programs of
 the test disc on hand for the host checks (for Quake III: `INTRO.BIN` and

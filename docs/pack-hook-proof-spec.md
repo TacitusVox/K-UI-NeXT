@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **delivered on 31 December 2026 (CST); on the console on 1 January 2027 part 1 passed, and in part 2 the hook ran on both discs; how the three games played is not recorded yet ([17.8](#178-console-result-1-january-2027)).** The test
+Status: **delivered on 31 December 2026 (CST); passed on the console on 1 January 2027 ([17.8](#178-console-result-1-january-2027)).** The test
 on the owner's transfer file (6.4) passes. The delivered build, its checks and
 where it differs from section 9 are in
 [17.7](#177-the-owners-transfer-file-and-the-merge-of-the-newer-windows-ce-line-31-december-2026);
@@ -1107,9 +1107,10 @@ to 150 sectors a capsule) and 6 (the map change needs no reader change) for
 raw GDI images with 2,352-byte sectors on Quake III [count] and for
 Generator's image, whose sector size the report does not give.
 
-**Still open for step A:** how King of Fighters, Quake III and Generator
-played against 11 December, and how many times each flashed. The owner has
-not said.
+**Step A passes in full.** "All three seemed to play normally, yeah" [the
+owner, 1 January 2027, about King of Fighters, Quake III and Generator]. That
+is the row "the hook is harmless, at every hand-over seen" of 10.2. How many
+times each disc flashed was not told.
 
 **Preparation time.** `launch-timing.txt` holds this round's five launches in
 the order of the README, all on `3a1d5ff7043f` and reader `9e2427c951f6`
