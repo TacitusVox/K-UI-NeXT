@@ -32,6 +32,17 @@ ifeq ($(filter $(BUILD)/legacy/src/loader/sci_sd_bus.o,$(LEGACY_OBJ)),)
 $(error the Legacy resident's list lost sci_sd_bus.o)
 endif
 $(SCI3_NEW_OBJ): private RESIDENT_FLAGS += -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1
+# A block that failed its check no longer counts as waiting
+# (docs/late-reread-fix.md), KUI_LATE_REREAD=1: the New resident's driver
+# alone. Without it a Toy Commander movie read can go on for ever after a CRC
+# error on a card that answers late. 0 (the default): the bytes of the
+# readers accepted before 1 January 2027.
+KUI_LATE_REREAD ?= 0
+ifeq ($(KUI_LATE_REREAD),1)
+$(SCI3_NEW_OBJ): private RESIDENT_FLAGS += -DKUI_LATE_REREAD_FIX=1
+else ifneq ($(KUI_LATE_REREAD),0)
+$(error KUI_LATE_REREAD must be 0 or 1)
+endif
 $(SCI3_NEW_OBJ): src/experimental/sci3/sci3.c
 	@mkdir -p $(@D)
 	$(CC) $(RESIDENT_FLAGS) -MMD -MP -c src/experimental/sci3/sci3.c -o $@

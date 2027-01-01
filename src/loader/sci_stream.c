@@ -1048,6 +1048,15 @@ static int rebuild(uint32_t syndrome, uint32_t after) {
     return crc16(0, (uint8_t)x) == syndrome ? (int)x : -1;
 }
 #endif
+#if KUI_LATE_REREAD_FIX
+/* A block that failed its check no longer counts as waiting: its reader
+ * would ask for the block after it first, at every visit, and where a visit
+ * may wait for a slice only, a card that answers late would never be asked
+ * for this one (docs/late-reread-fix.md; sci3.c has the same switch). */
+#define REFUSED(lba) do { if(s.arrived == (lba) + 1u) s.arrived = 0u; } while(0)
+#else
+#define REFUSED(lba) ((void)0)
+#endif
 const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *result) {
     for(unsigned i = 0; i < 2; ++i) {
         if(!s.ready[i] || s.ready_lba[i] != lba) continue;
@@ -1072,6 +1081,7 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
 #elif STRICT_REREAD
         if(lost) {
             ++s.stats.crc_errors;
+            REFUSED(lba);
             *result=KUI_SCI_STREAM_CRC;
             return NULL;
         }
@@ -1115,6 +1125,7 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
         goto intact;
 crc_error:
         ++s.stats.crc_errors;
+        REFUSED(lba);
         *result=KUI_SCI_STREAM_CRC;
         return NULL;
 recovered:
@@ -1169,6 +1180,7 @@ intact:
             int value=crc==sent?0:((low|1u)==0xffu?-1:rebuild(crc^sent,512u-lost));
             if(value<0) {
                 ++s.stats.crc_errors;
+                REFUSED(lba);
                 *result=KUI_SCI_STREAM_CRC;
                 return NULL;
             }
@@ -1202,6 +1214,7 @@ intact:
             if((int8_t)s.toy_suite_slow_pending < 0)
                 s.toy_suite_slow_pending = 0u;
 #endif
+            REFUSED(lba);
             *result = KUI_SCI_STREAM_CRC;
             return NULL;
         }
