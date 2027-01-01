@@ -78,7 +78,7 @@ def source_closure(cc, definitions):
     return {name: sha(ROOT / name) for name in sorted(paths)}
 
 
-def parse_result(label, output, prefix, legacy_stream=False, dma_stream=False, pio_stream=False, vram_dma=False):
+def parse_result(label, output, prefix, legacy_stream=False, dma_stream=False, pio_stream=False, vram_dma=False, wave_dma=False):
     rows = [line[len(prefix):] for line in output.splitlines()
             if line.startswith(prefix)]
     if len(rows) != 1:
@@ -122,6 +122,13 @@ def parse_result(label, output, prefix, legacy_stream=False, dma_stream=False, p
         virtual_reads=result.get('vram_cpu_virtual_reads')
         if type(virtual_reads) is not int or (virtual_reads<=0 if vram_dma and pio_stream else virtual_reads!=0):
             raise ValueError('Numeric04 CPU virtual collision cases do not match the selected profile')
+        wave_keys=('wave_dma_cases','wave_dma_bytes','wave_unaligned_offset_cases',
+                   'wave_crc_cases','wave_bus_refusal_cases','wave_refusal_cases')
+        if any(type(result.get(key)) is not int or
+               (result[key]<=0 if wave_dma else result[key]!=0) for key in wave_keys):
+            raise ValueError('Wave-memory DMA cases do not match the selected profile')
+        if result.get('wave_same_offset_ram_writes') != 0:
+            raise ValueError('Wave-memory DMA was redirected into main RAM')
     return result
 
 
@@ -139,7 +146,12 @@ def main():
                         help='Exercise command39 CPU-virtual PIO pieces and ordinary PIO16')
     parser.add_argument('--vram-dma',type=int,choices=(0,1),default=0,
                         help='Exercise bounded physical VRAM DMA through the actual reader')
+    parser.add_argument('--wave-dma',type=int,choices=(0,1),default=0,
+                        help='Exercise DMA reads into AICA wave memory (plain foreground profile only)')
     args = parser.parse_args()
+    if args.wave_dma and (args.legacy_stream or args.mmu_buffers or args.dma_stream or
+                          args.pio_stream or args.vram_dma):
+        parser.error('--wave-dma 1 belongs only to the plain foreground profile')
     if args.mmu_buffers and not args.legacy_stream:
         parser.error('--mmu-buffers 1 requires --legacy-stream')
     if args.dma_stream and not (args.legacy_stream and args.mmu_buffers):
@@ -157,6 +169,7 @@ def main():
     definitions.append('-DKUI_NATIVE_GD_DMA_STREAM='+str(args.dma_stream))
     definitions.append('-DKUI_NATIVE_GD_PIO_STREAM='+str(args.pio_stream))
     definitions.append('-DKUI_NATIVE_GD_VRAM_DMA='+str(args.vram_dma))
+    definitions.append('-DKUI_NATIVE_GD_WAVE_DMA='+str(args.wave_dma))
     compiler = shutil.which(args.cc)
     if compiler is None:
         raise RuntimeError('Compiler not found: ' + args.cc)
@@ -172,6 +185,7 @@ def main():
         'dma_stream_enabled': bool(args.dma_stream),
         'pio_stream_enabled': bool(args.pio_stream),
         'vram_dma_enabled': bool(args.vram_dma),
+        'wave_dma_enabled': bool(args.wave_dma),
         'compiler': {'path': str(compiler), 'sha256': sha(compiler),
                      'version': version.stdout},
         'modes': {},
@@ -183,6 +197,7 @@ def main():
             'The host adapter does not model the resident caller terminal report_fault check after async_after.',
             'Native DMA event bits are drained and checked at the service boundary; actual WinCE IRQ queue delivery is not modeled by this harness.',
             'PIO tests use distinct authored U0/P3/0c-process-slot memory banks; no real TLB/page table executes. Callback due and registration are checked, but the resident deferred callback consumer is an explicit boundary.',
+            'Wave tests use an authored 2 MiB wave memory, G2 FIFO status and G2 DMA registers; real G2 bus timing and the console\'s GD DMA range check are not modelled.',
             'VRAM tests use distinct authored 64-bit and 32-bit aperture banks, plus a same-offset main-RAM canary. Physical alias/interleave hardware and SH store-width validation are separate linked-model boundaries.',
             'LeakSanitizer is disabled, matching existing host recipes; AddressSanitizer and UndefinedBehaviorSanitizer remain enabled.',
         ],
@@ -210,7 +225,7 @@ def main():
                 logs.append(label + ' ' + mode + ' execute\n' + ran.stdout)
                 if ran.returncode:
                     raise RuntimeError(label + ' execution failed:\n' + ran.stdout)
-                result = parse_result(label, ran.stdout, test['prefix'],args.legacy_stream,args.dma_stream,args.pio_stream,args.vram_dma)
+                result = parse_result(label, ran.stdout, test['prefix'],args.legacy_stream,args.dma_stream,args.pio_stream,args.vram_dma,args.wave_dma)
                 receipt['modes'][mode][label] = {
                     'result': result, 'command': command,
                     'executable': str(exe), 'sha256': sha(exe),

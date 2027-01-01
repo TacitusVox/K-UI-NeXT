@@ -19,6 +19,8 @@
  * TMU0's count, reload, prescaler and underflow flag, MMUCR, VBR, the
  * caller's stack pointer and the reader's own counters.
  *
+ * The measuring session (KUI_WCE_PROBE=3) is in wce_probe_measure.inc.
+ *
  * At the end (the game's BIOS menu call on A+B+X+Y+Start, or a reader fault
  * that stops it): with interrupts masked and the game no longer running, the
  * card stream is stopped and the terminal report and every non-zero 4 KiB
@@ -241,9 +243,57 @@ void kui_wce_probe_time_irq(uint32_t started) {
 }
 #endif
 
+#if KUI_WCE_PROBE == 3
+#include "wce_probe_measure.inc"
+#endif
+#if KUI_WCE_PROBE == 3
+#ifndef WCE_PROBE_SET
+#define WCE_PROBE_SET(address,value) (*(volatile uint32_t *)(uintptr_t)(address)=(uint32_t)(value))
+#endif
+#ifndef WCE_PROBE_LINE_PURGE
+#define WCE_PROBE_LINE_PURGE(at) __asm__ __volatile__("ocbp @%0"::"r"(at):"memory")
+#endif
+#ifndef WCE_PROBE_UNCACHED
+#define WCE_PROBE_UNCACHED(at) ((volatile uint32_t *)((uintptr_t)(at)|0x20000000u))
+#endif
+/* The end page holds until Start: let go of on a controller, then pressed on
+ * the same one (the game was ended with Start down). The game's own Maple
+ * transfers are over; each frame asks one port for its buttons, with the
+ * list and the reply in the stopped stream's area1, uncached. */
+#define PROBE_MAPLE 0xa05f6c00u
+static void probe_wait_start(void) {
+    volatile uint32_t *list=WCE_PROBE_UNCACHED(R.area1);
+    uint32_t at=(uint32_t)(uintptr_t)R.area1&0x1fffffffu,ready=0u;
+    /* The slot header was written here through the cache: no dirty line may
+     * land on the list or the reply later. */
+    WCE_PROBE_LINE_PURGE(R.area1);WCE_PROBE_LINE_PURGE(R.area1+64);
+    WCE_PROBE_SET(PROBE_MAPLE+0x14u,0u);          /* enable off: no transfer goes on */
+    WCE_PROBE_SET(PROBE_MAPLE+0x10u,0u);          /* started by hand, not at vertical blank */
+    WCE_PROBE_SET(PROBE_MAPLE+0x8cu,0x6155404fu); /* may write main RAM */
+    for(uint32_t port=0u;;port=(port+1u)&3u) {
+        list[0]=0x80000001u|port<<16;             /* the last frame, one word after its header */
+        list[1]=at+64u;
+        list[2]=0x01002009u|port<<14|port<<22;    /* get condition, to the port's controller */
+        list[3]=0x01000000u;                      /* of its controller function */
+        list[16]=0u;
+        WCE_PROBE_SET(PROBE_MAPLE+4u,at);
+        WCE_PROBE_SET(PROBE_MAPLE+0x14u,1u);
+        WCE_PROBE_SET(PROBE_MAPLE+0x18u,1u);
+        retail_display_pause(1u);
+        if((WCE_PROBE_REG(PROBE_MAPLE+0x18u)&1u) || (list[16]&0xffu)!=8u || list[17]!=0x01000000u) continue;
+        if(list[18]&8u) ready|=1u<<port;          /* buttons are 0 when down; Start is bit 3 */
+        else if(ready>>port&1u) return;
+    }
+}
+#endif
+
 void kui_wce_probe_record(uint32_t function,uint32_t command,int32_t result) {
 #if KUI_WCE_PROBE == 1
     struct kui_wce_probe_counters *p=&probe;
+#elif KUI_WCE_PROBE == 3
+    struct kui_wce_measure *measure=probe_measure();
+    if(!measure) return;
+    struct kui_wce_probe_counters *p=&measure->counters;
 #else
     /* The timing session's counters live in its ring area. */
     struct kui_wce_probe_timing *timing=probe_timing();
@@ -272,7 +322,7 @@ void kui_wce_probe_record(uint32_t function,uint32_t command,int32_t result) {
             p->read_sectors=total<p->read_sectors?UINT32_MAX:total;
             if(sectors>p->largest_read) p->largest_read=sectors;
             if(!p->rtc_first_read) p->rtc_first_read=probe_rtc();
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
             probe_time_begin(command);
 #endif
         }
@@ -360,6 +410,9 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     __asm__ __volatile__("stc vbr,%0":"=r"(values[1]));
 #endif
     for(unsigned i=0;i<KUI_WCE_PROBE_REGISTERS_READ-2u;i++) values[i+2u]=WCE_PROBE_REG(registers[i]);
+#if KUI_WCE_PROBE == 3
+    probe_measure_end();
+#endif
 #if KUI_WCE_PROBE == 2
     /* The ring's end, before the cache write-back below saves it. */
     if(probe_timing_on) WCE_PROBE_TIMING->end_ms=probe_ms();
@@ -388,6 +441,8 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     t->seed=*s;
 #if KUI_WCE_PROBE == 1
     t->counters=probe;
+#elif KUI_WCE_PROBE == 3
+    if(probe_measure_on) t->counters=probe_measure_on->counters;
 #else
     if(probe_timing_on) t->counters=WCE_PROBE_TIMING->counters;
 #endif
@@ -400,6 +455,11 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     WCE_PROBE_CACHE_PURGE(values[2]);
     uint32_t pages=0u;
     for(uint32_t page=0;page<KUI_WCE_PROBE_PAGES;page++) {
+#if KUI_WCE_PROBE == 3
+        if(page>=KUI_WCE_MEASURE_LOW_PAGES && (!probe_measure_on ||
+           page-(s->reserved-KUI_WCE_PROBE_RAM_BEGIN)/KUI_WCE_PROBE_PAGE_BYTES>=
+               KUI_WCE_MEASURE_BYTES/KUI_WCE_PROBE_PAGE_BYTES)) continue;
+#endif
         const uint32_t *w=(const uint32_t *)WCE_PROBE_RAM(KUI_WCE_PROBE_RAM_BEGIN+page*KUI_WCE_PROBE_PAGE_BYTES);
         for(unsigned i=0;i<KUI_WCE_PROBE_PAGE_BYTES/4u;i++)
             if(w[i]) {map[page/8u]|=(uint8_t)(1u<<(page%8u));++pages;break;}
@@ -430,7 +490,11 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
     if(kui_sci_sd_write(&sd,s->slot_header_lba,1u,slot)==KUI_LOADER_SD_OK) color=PROBE_GREEN;
 done:
     retail_display_color(display,color);
+#if KUI_WCE_PROBE == 3
+    probe_wait_start();
+#else
     retail_display_pause(color==PROBE_GREEN?180u:600u);
+#endif
     WCE_PROBE_REBOOT();
     for(;;) __asm__ volatile("");
 }

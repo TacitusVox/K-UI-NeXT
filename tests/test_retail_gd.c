@@ -1146,13 +1146,16 @@ static void vram_stream_pieces(void) {
     for(unsigned k = 0; k < sizeof(refused) / sizeof(refused[0]); ++k)
         CHECK(piece(token, refused[k].address, refused[k].bytes) == -1);
     CHECK(!part.calls && service.pending && !service.completed_bytes && !service.xfer_left);
-    /* An ordinary DMAREAD keeps RAM-only destinations, and a CPU pointer in
-     * 0x04... stays CE's virtual address (a process slot), never PVR. */
+    /* An ordinary DMAREAD keeps RAM-only destinations (KUI_RETAIL_CE_VRAM_READ
+     * admits PVR ones: vram_reads), and a CPU pointer in 0x04... stays CE's
+     * virtual address (a process slot), never PVR. */
     CHECK(call(KUI_GD_ABORT, (uint32_t)token, 0) == 0 && !service.pending);
     CHECK(call(KUI_GD_CHECK, (uint32_t)token, STATUS) == KUI_GD_FAILED && !service.command);
     uint32_t pvr_before = pvr_validations + pvr_maps;
     read_params(45000, 1, 0x044c0360u);
+#if !KUI_RETAIL_CE_VRAM_READ
     CHECK(call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !service.pending);
+#endif
     last_cpu_map = 0;
     CHECK(call(KUI_GD_REQUEST, KUI_GD_PIOREAD, PARAM) == 0 && last_cpu_map == 0x044c0360u);
     CHECK(pvr_validations + pvr_maps == pvr_before && !service.pending);
@@ -1185,6 +1188,118 @@ static void vram_stream_pieces(void) {
     CHECK(piece(token, 0x044c0360u, 0x4800u) == -1 && service.pending);
     CHECK(service.diag.last_destination == 0x044c0360u && service.completed_bytes == 0x20u);
     (void)pvr_bytes;
+}
+#endif
+/* An ordinary DMA read whose destination is PVR memory: Midway's Greatest
+ * Arcade Hits Volume 2 (US) sends 1,024 sectors at LBA 0x85041 straight to
+ * 0x0433A600, and every CE reader refused it (console, 24 Dec 2026;
+ * docs/wince-vram-stream.md). */
+#define MIDWAY_LBA 0x85041u
+#define MIDWAY_SECTORS 0x400u
+#define MIDWAY_DESTINATION 0x0433a600u
+#if KUI_RETAIL_CE_VRAM_READ
+static void vram_read(uint32_t lba, uint32_t sectors, uint32_t destination, uint32_t sector_bytes) {
+    reset();
+    /* An odd step of raw sectors leaves the next one 16-byte aligned. */
+    const uint32_t step = sector_bytes == 2048 ? KUI_RETAIL_GD_STEP_SECTORS : 3u;
+    if(sector_bytes != 2048) {mode(sector_bytes, 0); service.step = step;}
+    memset(pvr64, 0x3c, sizeof(pvr64)); memset(pvr32, 0x3c, sizeof(pvr32));
+    const uint32_t total = sectors * sector_bytes, offset = destination & 0x007fffffu;
+    uint8_t *view = destination & 0x01000000u ? pvr32 : pvr64;
+    const uint8_t *other = view == pvr64 ? pvr32 : pvr64;
+    const uint32_t validations = pvr_validations, maps = pvr_maps;
+    read_params(lba, sectors, destination);
+    int32_t token = call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM);
+    CHECK(token > 0 && service.pending && service.destination == destination);
+    CHECK(pvr_validations == validations + 1 && pvr_maps == maps && !ctx.reads);
+    CHECK(service.diag.last_destination == destination && service.diag.last_count == sectors);
+    CHECK(!ctx.maps[KUI_RETAIL_MAP_VALIDATE]); /* never as RAM or a virtual address */
+    unsigned steps = 0;
+    while(service.pending) {
+        CHECK(++steps <= sectors);
+        service.interrupts = 0;
+        CHECK(call(KUI_GD_EXEC, 0, 0) == 0);
+        /* CE's driver sleeps for the drive's interrupt after every step. */
+        CHECK(service.interrupts & KUI_RETAIL_GD_IRQ_DRIVE);
+    }
+    CHECK(steps == (sectors + step - 1u) / step);
+    CHECK(pvr_maps == maps + steps && ctx.sectors == sectors && !ctx.maps[KUI_RETAIL_MAP_VALIDATE]);
+    CHECK(call(KUI_GD_CHECK, (uint32_t)token, STATUS) == KUI_GD_COMPLETED);
+    CHECK(!get(STATUS) && !get(STATUS + 4) && get(STATUS + 8) == total);
+    CHECK(service.position_lba == lba + sectors - 1u);
+    for(uint32_t n = 0; n < sectors; ++n)
+        for(uint32_t i = 0; i < sector_bytes; ++i)
+            CHECK(view[offset + n * sector_bytes + i] == pattern(lba + n, i));
+    CHECK((!offset || view[offset - 1u] == 0x3c) &&
+          (offset + total == sizeof(pvr64) || view[offset + total] == 0x3c));
+    for(uint32_t i = 0; i < sizeof(pvr64); i += 4093u) CHECK(other[i] == 0x3c);
+    CHECK(other[offset] == 0x3c && other[offset + total - 1u] == 0x3c);
+    CHECK(ram[OUTPUT - BEGIN] == 0xa5);
+}
+static void vram_reads(void) {
+    use_full_tracks = 1;
+    vram_read(MIDWAY_LBA, MIDWAY_SECTORS, MIDWAY_DESTINATION, 2048);
+    use_full_tracks = 0;
+    /* Either window, through its physical, P1 or P2 address, from its start
+     * and to its end; an odd count; raw sectors. */
+    vram_read(45000, 3, 0x04000000u, 2048); vram_read(45010, 1, 0x047ff800u, 2048);
+    vram_read(45000, 5, 0x05000020u, 2048); vram_read(45000, 2, 0x857ff000u, 2048);
+    vram_read(45000, 4, 0xa433a600u, 2048); vram_read(45000, 8, 0x0433a600u, 2352);
+    /* The whole read must fit one window, in 32-byte units as the G1 DMA
+     * moves them. Refused like any bad destination, before the disc or the
+     * card is asked. */
+    static const struct { uint32_t address, sectors; } refused[] = {
+        {0x047ff800u, 2}, {0x047ff820u, 1}, {0x057ff820u, 1}, {0x04800000u, 1}, {0x05800000u, 1},
+        {0x03fff800u, 2}, {0x06000000u, 1}, {0x10000000u, 1}, {0x11000000u, 1}, {0x1f000000u, 1},
+        {0x0433a610u, 1}, {0x0433a602u, 1}, {0x0433a601u, 1}, {0x84800000u, 1}, {0xa5800000u, 1},
+        {0xc433a600u, 1}, {0xe433a600u, 1}, {0x2433a600u, 1}, {0x6433a600u, 1}, {0x0433a600u, 0x1000}};
+    reset();
+    const uint32_t before = pvr_validations + pvr_maps;
+    for(unsigned k = 0; k < sizeof(refused) / sizeof(refused[0]); ++k) {
+        read_params(45000, refused[k].sectors, refused[k].address);
+        CHECK(call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !service.pending && !service.command);
+        CHECK_DIAG(service.diag.reject_reason == KUI_RETAIL_GD_REJECT_DESTINATION);
+    }
+    CHECK(!ctx.checks && !ctx.reads && pvr_validations + pvr_maps == before);
+    CHECK(!ctx.maps[KUI_RETAIL_MAP_VALIDATE]);
+    mode(2352, 0); /* seven raw sectors are 16 bytes over a 32-byte unit */
+    read_params(45000, 7, MIDWAY_DESTINATION);
+    CHECK(call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !service.pending && !ctx.checks);
+    mode(2048, 0);
+    /* A read past the image still fails after the destination passed. */
+    read_params(59999, 2, MIDWAY_DESTINATION);
+    CHECK(call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !service.pending && !ctx.reads);
+    CHECK_DIAG(service.diag.reject_reason == KUI_RETAIL_GD_REJECT_IMAGE_RANGE);
+    /* An I/O failure and an abort end it as they end a RAM read. */
+    read_params(45000, 6, MIDWAY_DESTINATION);
+    int32_t token = call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM);
+    CHECK(token > 0);
+    ctx.fail_at = 2;
+    CHECK(call(KUI_GD_EXEC, 0, 0) == 0 && service.pending);
+    CHECK(call(KUI_GD_EXEC, 0, 0) == 0 && !service.pending);
+    CHECK(call(KUI_GD_CHECK, (uint32_t)token, STATUS) == KUI_GD_FAILED && get(STATUS + 4) == KUI_GD_ERROR_IO);
+    ctx.fail_at = 0;
+    token = call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM);
+    CHECK(token > 0 && call(KUI_GD_EXEC, 0, 0) == 0 && service.pending);
+    const uint32_t reads = ctx.reads;
+    CHECK(call(KUI_GD_ABORT, (uint32_t)token, 0) == 0 && !service.pending);
+    CHECK(call(KUI_GD_EXEC, 0, 0) == 0 && ctx.reads == reads);
+    CHECK(call(KUI_GD_CHECK, (uint32_t)token, STATUS) == KUI_GD_FAILED && !service.command);
+}
+#else
+/* Without KUI_RETAIL_CE_VRAM_READ it is refused, in either window: CE's
+ * driver gets no request and the game stops. */
+static void vram_reads(void) {
+    use_full_tracks = 1; reset();
+    static const uint32_t destinations[] = {MIDWAY_DESTINATION, 0x05000000u, 0x8433a600u, 0xa433a600u};
+    for(unsigned k = 0; k < sizeof(destinations) / sizeof(destinations[0]); ++k) {
+        read_params(MIDWAY_LBA, MIDWAY_SECTORS, destinations[k]);
+        CHECK(call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM) == 0 && !service.pending && !ctx.checks);
+        CHECK_DIAG(service.diag.reject_reason == KUI_RETAIL_GD_REJECT_DESTINATION);
+        CHECK(service.diag.last_lba == MIDWAY_LBA && service.diag.last_count == MIDWAY_SECTORS &&
+              service.diag.last_destination == destinations[k]);
+    }
+    use_full_tracks = 0;
 }
 #endif
 #endif
@@ -1251,7 +1366,7 @@ int main(void) {
         large_reads(); paced_steps(); cancel_failures(); metadata(); silent_cd_audio(); version_query(); subcode_query(); bounds_and_modes();
 #endif
 #ifdef KUI_RETAIL_CE
-        virtual_pointers(); stream_reads(); pio_stream_reads(); vram_stream_pieces();
+        virtual_pointers(); stream_reads(); pio_stream_reads(); vram_stream_pieces(); vram_reads();
 #endif
     }
     printf("retail GD service: %u checks passed\n", assertions);

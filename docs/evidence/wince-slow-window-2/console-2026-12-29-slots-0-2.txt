@@ -1,0 +1,91 @@
+==============================================================================
+==== SLOT 000 PART 0 ==== ID 0D162C990AF3F877211B8027BC1A37C7 ==== LAUNCH ====
+SURVEY 83 BUILD 227448f3f7fa
+PRODUCT T41901N
+TITLE KISS PSYCHO CIRCUS THE NIGHTMARE CHILD
+BOOT 0WINCEOS.BIN REGION U
+IPCRC 46873E84 GDICRC C8C8DBC0 BOOTCRC C1F334DC BOOTBYTES 00125800
+EXECCRC 1420CD94 EXECBYTES 00125000
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 0
+TRACKS 33 RAW 3 COOKED 0 AUDIO 30 HDAUDIO 29 MAPPED 30 OTHER 0 EXTENTS 3
+SESSION 0000AFC8 BOOTLBA 00085E3D
+(no report saved)
+==============================================================================
+==== SLOT 001 PART 0 ==== ID 0D162C990AF3F877211B8027BC1A37C7 ==== LAUNCH ====
+SURVEY 83 BUILD 96caf34c4214
+PRODUCT T40506D 50
+TITLE KISS PSYCHO CIRCUS THE NIGHTMARE CHILD
+BOOT 0WINCEOS.BIN REGION E
+IPCRC CB2934D5 GDICRC 3E0010C7 BOOTCRC 808D6C27 BOOTBYTES 00125800
+EXECCRC 555E956F EXECBYTES 00125000
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 0
+TRACKS 33 RAW 3 COOKED 0 AUDIO 30 HDAUDIO 29 MAPPED 30 OTHER 0 EXTENTS 3
+SESSION 0000AFC8 BOOTLBA 00085E3D
+(no report saved)
+==============================================================================
+==== SLOT 002 PART 0 ==== ID 0D162C990AF3F877211B8027BC1A37C7 ==== LAUNCH ====
+SURVEY 83 BUILD 96caf34c4214
+PRODUCT T-9502D-50
+TITLE NIGHTMARE CREATURES II
+BOOT 0WINCEOS.BIN REGION E
+IPCRC A814EB5B GDICRC 1D3C36F2 BOOTCRC 2D849D78 BOOTBYTES 00253000
+EXECCRC E9C71094 EXECBYTES 00252800
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 0
+TRACKS 90 RAW 3 COOKED 0 AUDIO 87 HDAUDIO 86 MAPPED 87 OTHER 0 EXTENTS 3
+SESSION 0000AFC8 BOOTLBA 00085BE2
+K-UI WINCE CD MUSIC REPORT
+TEST CE1
+G 4 0 792900 0 1
+W 0 0 0 0 0
+X 40008000 40000 8C26E9EC 8C26E9EC C4D0758
+P 4 2 2 1 0
+O BA0510 1E8 56200 B C233457D
+C 14 35 35 2D580 2A200
+D C5E0 5EA5 56DE0 0 2 0
+R 1A86B CF2 24A8 7D 2223 1 0 0 0 0 0
+RR 8 5AA 1259 529 BC0F CF2 38DC95 1103 24A7 21AB
+N 7 E8 5E 15F D4
+U 0 0 0 0 0
+U 0 0 0 0 0
+U 0 0 0 0 0
+U 0 0 0 0 0
+E 1 33886 44A7B0 40500 355
+E 1 1A8EF 40500 40500 260
+E 7 0 0 0 0
+E 6 0 0 0 0
+E 5 0 0 0 0
+E 6 0 0 0 8
+S 4 52D4B 792900 52E80 140500
+S 4 52963 792900 52E80 140500
+S 4 5257B 792900 52E80 140500
+S 4 52193 792900 52E80 140500
+S 4 51DAB 792900 52E80 140500
+S 4 519C3 792900 52E80 140500
+END REPORT
+-- read:
+   G: music commands 4; bind status 0; source bytes 7940352; gaps 0; worker status 1
+   W: why 0; node 0; value 0; expected 0; detail 0
+   X: SR (or restarts) 1073774592; FPSCR (or buffers freed) 262144; current process 2351360492; owner 2351360492; device 206374744
+   P: stream status 4; attempts 2; plays 2; refused 1; last HRESULT 0
+   O: buffer 12190992; capability flags 488; buffer bytes 352768; free voices 11; PCM CRC 3258140029
+   C: command 20; first 53; last 53; play cursor 185728; write cursor 172544
+   D: read steps 50656; sectors the game read 24229; last sector asked for 355808; last error 0; last result 2; a read under way 0
+   R: card blocks 108651; polled 3314; streams started 9384; kept 125; lost bytes 8739; CRC errors 1; token errors 0; foreign 0; repaired 0; ahead 0; deferred 0
+   RR: ended with 0 bytes left 8; 1-128 left 1450; 129-384 left 4697; 385 or more left 1321; slow receptions 48143; lost bytes when slow 3314; token bytes 3726485; longest token wait 4355; stops 9383; token searches paused 8619
+   N: events 7; samples 232; longest worker visit ms 94; longest music job ms 351; music jobs 212
+   last gap, U: ms 0; bytes ready 0; played since 0; staged 0; music read ms 0
+   last gap, U: worker away ms 0; its sleep 0; since it looked 0; since source data 0; since ring data 0
+   last gap, U: read status 0; owner 0; bytes read 0; of 0; retries 0
+   last gap, U: game blocks 0; music blocks 0; game cut in 0; worker yields 0; copy retries 0
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 1; ms 211078; source bytes 4499376; bytes ready 263424; detail 853
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 1; ms 108783; source bytes 263424; bytes ready 263424; detail 608
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 7; ms 0; source bytes 0; bytes ready 0; detail 0
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 6; ms 0; source bytes 0; bytes ready 0; detail 0
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 5; ms 0; source bytes 0; bytes ready 0; detail 0
+   E: event (1 start, 2 gap, 3 fault, 5 found, 6 bound, 7 worker) 6; ms 0; source bytes 0; bytes ready 0; detail 8
+   S: event (4 one-second sample) 4; ms 339275; source bytes 7940352; bytes ready 339584; flags 1312000
+   S: event (4 one-second sample) 4; ms 338275; source bytes 7940352; bytes ready 339584; flags 1312000
+   S: event (4 one-second sample) 4; ms 337275; source bytes 7940352; bytes ready 339584; flags 1312000
+   S: event (4 one-second sample) 4; ms 336275; source bytes 7940352; bytes ready 339584; flags 1312000
+   S: event (4 one-second sample) 4; ms 335275; source bytes 7940352; bytes ready 339584; flags 1312000
+   S: event (4 one-second sample) 4; ms 334275; source bytes 7940352; bytes ready 339584; flags 1312000

@@ -56,6 +56,7 @@ enum kui_wce_probe_reason {
 };
 
 #ifndef __ASSEMBLER__
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -88,7 +89,7 @@ struct kui_wce_probe_seed {
     uint8_t file_id[16];
     struct kui_wce_probe_run runs[KUI_WCE_PROBE_SLOT_RUNS];
     struct kui_wce_probe_slot complete;
-    uint32_t reserved,crc32;                        /* CRC-32 of the words before */
+    uint32_t reserved,crc32;                        /* the measuring pool or 0; CRC-32 of the words before */
 };
 #define KUI_WCE_PROBE_SEED_MAGIC 0x53454357u
 _Static_assert(sizeof(struct kui_wce_probe_seed)==184u,"WCE probe seed");
@@ -180,6 +181,59 @@ struct kui_wce_probe_timing {
 };
 _Static_assert(sizeof(struct kui_wce_probe_timing)==KUI_WCE_PROBE_TIMING_BYTES,"WCE probe timing area");
 
+
+/* The measuring session (KUI_WCE_PROBE=3, src/loader/wce_probe_measure.inc):
+ * what the game waits for. The record fills the pool the stage took from the
+ * top of CE's RAM (KUI_CE_POOL_KIB=256), whose address the stage writes into
+ * the seed's reserved word; a kernel without a pool has none. The save keeps
+ * the low 3 MiB of RAM (the kernel's image, data and heap, for the names behind
+ * the addresses) and the pool instead of all 16 MiB. Times are TMU2 ticks
+ * (Pphi/4, 80 ns) counting up. */
+#define KUI_WCE_MEASURE_BYTES 0x40000u
+#define KUI_WCE_MEASURE_MAGIC 0x4d454357u /* 'WCEM' */
+#define KUI_WCE_MEASURE_LOW_PAGES 768u
+#define KUI_WCE_MEASURE_SAMPLES 24576u
+#define KUI_WCE_MEASURE_LOSSES 3072u
+#define KUI_WCE_MEASURE_REQUESTS 768u
+/* In the record's first page, behind its fields: 1,024 bytes for the reader's
+ * check tables (KUI_CE_FAST_CHECK), which the measuring reader has no room for. */
+#define KUI_WCE_MEASURE_FAST_TABLES 3072u
+struct kui_wce_measure_sample {
+    uint32_t pc;                 /* the interrupted address */
+    uint32_t when;               /* time, low 8 bits instead: ASID (0..4), read open (5), new picture (6) */
+};
+struct kui_wce_measure_loss {
+    uint32_t when,pc;            /* the SCI interrupt's begin; pc 0: found by a GD call */
+    /* Bytes left of the reception (0..11), channel 2 DE and TE (12, 13), half
+     * clock (14), graphics DMA end pending (15), bytes lost (24..31). */
+    uint32_t state;
+};
+struct kui_wce_measure_request {
+    uint32_t issued,ended,lba;
+    uint16_t sectors;uint8_t command,flags; /* enum kui_wce_probe_time_flags */
+    uint32_t call_ticks,irq_ticks;          /* the reader's time while it was open */
+    uint16_t calls,overruns,slow_blocks,reserved;
+};
+struct kui_wce_measure {
+    union {
+        struct {
+            uint32_t magic,version,bytes,starts;     /* starts: of the watchdog */
+            uint32_t tstr,tcr2,first_ms,end_ms,first,end;
+            uint32_t samples,sample_at,losses,loss_at,requests,current,open,token;
+            uint32_t pictures,shown,entry_was,sample_ticks;
+            uint32_t call_ticks,call_wraps,irq_ticks,irq_wraps,snap[4];
+            uint32_t blocks[2],lost_all,slow_all;    /* the whole launch */
+            struct kui_wce_probe_counters counters;
+        };
+        uint8_t page[4096];
+    };
+    struct kui_wce_measure_sample sample[KUI_WCE_MEASURE_SAMPLES];
+    struct kui_wce_measure_loss loss[KUI_WCE_MEASURE_LOSSES];
+    struct kui_wce_measure_request request[KUI_WCE_MEASURE_REQUESTS];
+};
+_Static_assert(sizeof(struct kui_wce_measure)==KUI_WCE_MEASURE_BYTES,"WCE measuring record");
+_Static_assert(offsetof(struct kui_wce_measure,counters)+sizeof(struct kui_wce_probe_counters)<=
+    KUI_WCE_MEASURE_FAST_TABLES,"WCE measuring record's first page");
 
 /* The stage report, slot sectors +1..+7. */
 struct kui_wce_probe_stage {
@@ -282,6 +336,13 @@ void kui_wce_probe_terminal(const struct retail_display_state *display,uint32_t 
  * the end of a GD call and of the reader's interrupt, given that form of
  * TMU0's count at their start (retail_resident.c). */
 uint32_t kui_wce_probe_tmu(uint32_t count);
+void kui_wce_probe_time_call(uint32_t started);
+void kui_wce_probe_time_irq(uint32_t started);
+#elif KUI_WCE_PROBE == 3
+/* The clock at a GD call's or interrupt's start, for its end; and an
+ * interrupt's begin, true for the watchdog's, which is then answered. */
+uint32_t kui_wce_probe_clock(void);
+bool kui_wce_probe_irq_begin(void);
 void kui_wce_probe_time_call(uint32_t started);
 void kui_wce_probe_time_irq(uint32_t started);
 #endif

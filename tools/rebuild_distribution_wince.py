@@ -17,6 +17,8 @@ from runtime_package import envelope, flatten_elf, verify
 from vmu_persist_profile import template_profile
 
 ROOT = Path(__file__).resolve().parents[1]
+# Accepted before their discs' bootstrap-2 repair (include/kui/armada_ce_boot2_scratch.h).
+WITHOUT_BOOT2_SCRATCH = {"GET_COLONY", "HELLO_KITTY_MAGICAL_BLOCK", "HELLO_KITTY_COOKIES"}
 GROUP_RECORDS = {
     "wwp": "docs/evidence/wince-cdda-wwp-kernels-2026-11-21.json",
     "bam4": "docs/evidence/wince-cdda-bam4-kernels-2026-11-22.json",
@@ -34,7 +36,8 @@ class Recipe:
 def recipes(source):
     generic = Recipe("ce-boot.kui", "Makefile.dc", "build/retail-ce/entry.elf",
                      ("KUI_RETAIL_CE_ASYNC_SLOTS=96", "KUI_RETAIL_CE_MAP_RECORD=1",
-                      "KUI_CE_VRAM_DMA=1", "KUI_CE_SLOW_WINDOW=16", "KUI_CE_SLOW_ADAPT=2",
+                      "KUI_CE_VRAM_DMA=1", "KUI_CE_VRAM_READ=0",
+                      "KUI_CE_SLOW_WINDOW=16", "KUI_CE_SLOW_ADAPT=2",
                       "KUI_CE_POOL_KIB=0", "KUI_CE_READAHEAD=0"))
     roles = {generic.name: generic}
     for family in ("armada", "worms", "wwp", "bam4"):
@@ -55,7 +58,8 @@ def recipes(source):
                 raise ValueError(f"Duplicate WinCE module name {name}")
             directory = f"build/{family}-ce-stream-{key.lower().replace('_', '-')}"
             roles[name] = Recipe(name, f"Makefile.{family}-stream", f"{directory}/entry.elf",
-                                 (f"KUI_WINCE_CDDA_{family.upper()}_KERNEL={key}",))
+                                 (f"KUI_WINCE_CDDA_{family.upper()}_KERNEL={key}",) +
+                                 (("KUI_CE_CDDA_BOOT2_SCRATCH=0",) if key in WITHOUT_BOOT2_SCRATCH else ()))
     return roles
 
 

@@ -226,7 +226,8 @@ static uint32_t le32(const uint8_t *p) {
 /* Armada's IP.BIN (src/core/game_profile.c). Its Windows CE routes below admit
  * that exact disc, its known layout and its kernel; nothing is chosen by title. */
 #define KUI_ARMADA_IP_CRC32 UINT32_C(0x684f8040)
-/* Record of the generic Windows CE module (src/loader/retail_entry.S). */
+/* Record of the generic Windows CE module, and of a CD music module for one
+ * kernel, whose background reader has the larger map (src/loader/retail_entry.S). */
 #define KUI_CE_MAP_RECORD_OFFSET 0x140u
 /* Record of the Armada all-on module: KUIAVM01, version 1, its profile slot. */
 #define KUI_CE_ARMADA_ALL_ON_RECORD_OFFSET 0x150u
@@ -281,6 +282,16 @@ static bool layout_codec(const struct kui_runtime_image *image,bool ce,bool zso,
     return true;
 }
 static bool layout(const struct kui_runtime_image *image,bool ce) {return layout_codec(image,ce,false,KUI_ZSO_LZ4);}
+/* Slots of a Windows CE module's background map. Blank: the 64-slot reader.
+ * KUICEM01, version 1, 96: the 96-slot reader. Zero for any other record: it
+ * names a reader this GUI cannot map. */
+static uint32_t ce_background_map_slots(const struct kui_runtime_image *package) {
+    static const uint8_t blank[16];
+    const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
+    if(!memcmp(record,blank,sizeof(blank))) return KUI_RETAIL_ASYNC_SLOTS;
+    return !memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
+        le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS?KUI_RETAIL_CE_MAP_SLOTS:0u;
+}
 /* A session-control module also copies maps into its disc-switch worker.
  * Its existing descriptor proves only the 64-slot session ABI. */
 static unsigned native_background_map_slots(const struct kui_runtime_image *package) {
@@ -1121,6 +1132,7 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
     memcpy(map->bootfile,"MDE_US.BIN",sizeof("MDE_US.BIN"));
 }
 #include "smash_menu_capsule_prepare.inc"
+#include "games_pack_hook.inc"
 #endif
 static bool native_repeat_session_safe(const struct kui_native_session_request *session) {
     if(!session)return true;
@@ -1213,6 +1225,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     bool standard_virtual_a2=false,foreground_control=false,vc2_late=false,vc2_persist=false;
     bool smash_collection=false,smash_native_menu=false;uint32_t smash_menu_crc=0u;
     uint32_t foreground_slots=KUI_RETAIL_ASYNC_SLOTS;
+    struct pack_hook_launch *pack_hook=NULL; /* Only with a switch file on the card. */
 #endif
     if(native_dual && patched) {
         log("Native virtual-A2 background testing requires RAM patches Off");return false;
@@ -1792,15 +1805,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_BYTES,package->info.payload_bytes);
         if(!layout_codec(package,ce,zso,codec)) {problem="unsupported game-launch package layout";goto done;}
-        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE)) {
-            /* Blank: the 64-slot reader. KUICEM01, version 1, 96: the 96-slot
-             * reader. Any other record names a reader this GUI cannot map. */
-            static const uint8_t blank[16];
-            const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
-            if(!memcmp(record,blank,sizeof(blank))) background_slots=KUI_RETAIL_ASYNC_SLOTS;
-            else if(!memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
-                    le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS) background_slots=KUI_RETAIL_CE_MAP_SLOTS;
-            else {problem="unsupported ordinary Windows CE map descriptor";goto done;}
+        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE) &&
+           !(background_slots=ce_background_map_slots(package))) {
+            problem="unsupported ordinary Windows CE map descriptor";goto done;
         }
     }
     if(ce_excerpt) {
@@ -1835,6 +1842,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             if(music_profile==KUI_WINCE_CDDA_NONE) {
                 problem="CD music module record does not name this WinCE runtime";
                 log("Replace %s with the module built for this kernel",launch_package+2);goto done;
+            }
+            if(!(background_slots=ce_background_map_slots(package))) {
+                problem="unsupported CD music module map descriptor";goto done;
             }
             char hex[65];kui_hex(ce_kernel_sha,32u,hex);
             snprintf(ce_kernel_label,sizeof(ce_kernel_label),"%s sound, kernel %.12s",
@@ -2113,6 +2123,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             problem="foreground control needs a plain SCI Standard map with at most64 slots";goto done;
         }
         log("Foreground control selected: %s; physical VMUs, no SDK callbacks",launch_package);
+        pack_hook=pack_hook_begin(&files,image,&metadata_ops,&metadata,map,&fs,&volume,package,
+            smash_native || smash_native_menu || smash_collection,log);
+        if(pack_hook && stopped(&files)) {problem="cancelled before retail handoff";goto done;}
     }
 #endif
     if(cdda && !cdda_reader) {
@@ -2483,6 +2496,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(smash_native && !smash_native_seed_fill(package,smash_child,&problem))goto done;
     if(vc2_late && !vc2_ce_vmu_late_prepare(&fs,&volume,package,&problem,log,cancel))goto done;
     if(vc2_persist && !vc2_ce_vmu_persist_prepare_launch(&fs,&volume,map,package,&problem,log,cancel))goto done;
+    if(pack_hook) {
+        pack_hook_finish(pack_hook,map,foreground_slots);
+        if(stopped(&files)) {problem="cancelled before retail handoff";goto done;}
+    }
 #endif
     if(zso) {
         zso_map=malloc(sizeof(*zso_map));
@@ -2520,6 +2537,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .product=map->product,.title=map->title,.bootfile=map->bootfile,
             .ip_crc32=map->ip_crc32,.ip_bytes=KUI_RETAIL_IP_BYTES,
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
+#if KUI_VMU_GAME_CARDS
+        if(pack_hook && pack_hook->reader[0])report.reader=pack_hook->reader;
+#endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
     }
@@ -2553,6 +2573,9 @@ done:
 #endif
     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);
+#if KUI_VMU_GAME_CARDS
+    pack_hook_free(pack_hook);
+#endif
     if(stopped(&files)) {ok=false;problem="cancelled before retail handoff";}
     if(!ok) {
         if(cdda_reader_admitted)

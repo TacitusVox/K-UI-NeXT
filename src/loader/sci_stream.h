@@ -225,6 +225,18 @@ enum kui_sci_stream_result kui_sci_stream_open(const struct kui_loader_sd *card,
  * transfers (masked, about 0.7 ms, cannot overrun) instead of DMA. OK: the
  * DMA runs, or the block was received by programmed transfers and is ready. */
 enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_limit, bool polled);
+#if KUI_ARMADA_CE_STREAM_RUNS
+/* A run: one reception from card block lba on, of bytes in whole cache lines
+ * into the caller's own memory at base (P1 or physical; no line of it in the
+ * cache), in the card's bit order, gaps and tokens included. OK: the DMA
+ * runs, busy() until poll() finds it ended or wait() ends it at once; the
+ * stream then restarts at its next fetch. Nothing is checked here. poll and
+ * wait return OVERRUN when the bus cost the run a byte. slow: 6.25 MHz. */
+enum kui_sci_stream_result kui_sci_stream_run(uint32_t lba, uint32_t base, uint32_t bytes, bool slow);
+/* Bytes of the run that may be read: whole lines behind the channel while it
+ * runs, everything it stored once it has ended. */
+uint32_t kui_sci_stream_stored(void);
+#endif
 /* Whether a DMA is in flight. */
 bool kui_sci_stream_busy(void);
 /* Whether the block last received is lba, arrived and not yet taken (nothing
@@ -285,6 +297,11 @@ bool kui_sci_stream_token_pending(void);
 #error "KUI_SCI_STREAM_SLOW_QUICK: one to fifteen receptions"
 #endif
 bool kui_sci_stream_slow_pending(void);
+#if KUI_CE_FAST_CHECK && KUI_WCE_PROBE
+/* The measuring module's room for the faster check's tables, 1,024 bytes:
+ * filled here, used from the next block on. */
+void kui_sci_stream_fast_room(uint16_t *room);
+#endif
 #endif
 /* If the in-flight block has arrived (or reception stopped), end it and hand
  * the SCI back: OK (the block is ready: kui_sci_stream_take), PENDING (still

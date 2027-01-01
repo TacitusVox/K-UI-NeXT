@@ -35,6 +35,8 @@ SLOTS_MAX = 999
 DEFAULT_SLOTS = 100
 # The reader's report (src/loader/toy_suite_report_save.inc): 1,024 bytes of text.
 REPORT_HEAD = b'K-UI TOY COMMANDER REPORT\nTEST '
+# A Windows CE CD music module's (include/kui/armada_ce_stream_report.h).
+REPORT_HEAD_WINCE = b'K-UI WINCE CD MUSIC REPORT\nTEST '
 REPORT_TAIL = b'\nEND REPORT\n'
 
 
@@ -118,7 +120,7 @@ def parse_launch(file_id, slot, data):
 
 def is_report(data):
     """Whether two sectors hold a report as the reader saves it."""
-    return len(data) == 2 * SECTOR and data.startswith(REPORT_HEAD) and data.endswith(REPORT_TAIL)
+    return len(data) == 2 * SECTOR and data.startswith((REPORT_HEAD, REPORT_HEAD_WINCE)) and data.endswith(REPORT_TAIL)
 
 
 def read_file(data):
