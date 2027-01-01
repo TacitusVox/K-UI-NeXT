@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step B: Quake III on the Background New reader (spec)
 
-Status: **built and packaged, 1 January 2027 (CST): K-UI `14a69ce948c1`,
-[section 18](#18-build-record-1-january-2027). Host checks only; nothing of
-it has run on a Dreamcast.** Sections 1 to 17 are the spec as it was
-approved.
+Status: **passed on the console, 1 January 2027 (CST): K-UI
+`14a69ce948c1`, [18.6](#186-console-result-1-january-2027).** Built as in
+[section 18](#18-build-record-1-january-2027). Sections 1 to 17 are the spec
+as it was approved.
 
 The owner, 1 January 2027, asked whether the build may follow this plan
 directly, on Opus 5.6 at high: "Yeah go straight into building it."
@@ -896,4 +896,71 @@ without a row through the old and the new code: the same result in each.
 `docs/evidence/pack-quake3-delivery/` has the packager, the README text and
 the package's lists. The round is section 10, with one step added for the
 settings limit: a changed option says "Saved for this image." and is still
-there after power off and on. **Console: not run yet.**
+there after power off and on.
+
+### 18.6 Console result, 1 January 2027
+
+**Step B passes**: the first row of 10.3. [Files](evidence/pack-quake3-delivery/console-2027-01-01/);
+the photo and the settings files are not in the repository.
+
+| | Launch 1, New (X) | Launch 2, Off |
+|---|---|---|
+| Report | 1461, `New (X), hook on: 2 programs` | 1462, `Standard` |
+| Reader | `8ba142e721b5` (`BD31B1E7`) | `9e2427c951f6` (`6A38D18E`) |
+| CD music, RAM patches | Off, Off | Off, Off |
+| Movies [the owner] | "Movies seemed smooth" | "a little more jittery" |
+| From the last button to the match [the owner's count] | **about 8 s** | **about 12 s** |
+| Play [the owner] | "Match felt better with background on, yeah" | |
+| The page on leaving | Came up | None expected |
+
+The page, from the photo:
+
+| Row | Value | Read |
+|---|---|---|
+| `BUILD` | `8BA142E721B5` | The New reader |
+| `SD DMA PIO CMD KEEP` | `C5E4 3A 3D1 3` | 50,660 blocks by DMA |
+| `SD OVR CRC TOK FOR` | `201 0 0 0` | No bad block, no bad token; 513 overruns, which are normal |
+| `RUN ARM SHORT BLK SKIP` | `254 77 8F49 0` | 36,681 blocks in long reads |
+| `TM SECT WAIT CALL TCR MAXC` | `2B0E DA1D3B A7AEDF 22 D33E` | 11,022 sectors, 18.30 s of waiting: **1,660 us a sector** (1,713 on Dead or Alive 2, 1,931 on Vigilante 8, 2,018 on Star Wars) |
+
+- **The hook worked at both hand-overs.** The page comes up only through the
+  word the stub changes in the program that is left, here the game.
+- **`TCR` is `22`, not the `2` that 10.2 asks for. The row still counts.**
+  The low three bits choose the clock and are 2 as required; bit 5 turns on
+  the timer's interrupt [inference: the game sets it for itself]. A timer
+  that wraps early during a call would give a longest call (`MAXC`) near
+  2^32. It is 54,078 ticks.
+- `MAXC` is 69 ms, against 7.4 to 7.6 ms on earlier pages. Which call took
+  it was not traced.
+- **Why play feels better is not explained.** No disc read during play was
+  found in the program (2.7).
+- `launch-timing.txt` has two New (X) launches of this K-UI before the
+  control. The reports keep the last two launches, so the first has only its
+  timing. Nothing was said about it.
+
+| Launch | From A to the hand-off, ms | `prepare_other`, ms |
+|---|---:|---:|
+| New (X), first | 2,570 | 383 |
+| New (X), second | 2,453 | 384 |
+| Off | 1,381 | 3 |
+
+So the hook costs about 0.4 s of a launch, half of step A's, and New (X) as a
+whole about 1.1 s.
+
+**The settings for more than 128 games are saved and read back.** All four
+files decode with K-UI's own code:
+
+| File | Sequence | Games | |
+|---|---:|---:|---|
+| `launch-settings-a.bin`, `-b.bin` | 375, 376 | 128, 128 | Full, and not grown |
+| `launch-settings-2-a.bin` | 1 | 1 | Resident Evil 2 (disc 1): Background On, CD music On |
+| `launch-settings-2-b.bin` | 2 | 2 | The same, and Quake III: Background Off, CD music Off |
+
+The second save had to read the first back, and it kept Resident Evil 2's
+choice. The menu reads with the same routine; that it shows such a choice
+after a power cycle was not reported by the owner.
+
+**Quake III's saved choice is now Background loading Off**, from the control
+launch. Before, it had none: New (X) with CD music Off is K-UI's default for
+it, so launch 1 needed no change and saved nothing. To get the fast reader
+back it has to be set to New (X) once.

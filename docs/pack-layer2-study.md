@@ -249,7 +249,7 @@ console on 1 January 2027 for Quake III and Generator, which settles points 1,
 3 and 6 for those two images.
 
 Step B's spec: [pack-quake3-background-spec.md](pack-quake3-background-spec.md)
-(1 January 2027), for Quake III. It uses the stand-alone New reader, which
+(1 January 2027), for Quake III; passed on the console the same day. It uses the stand-alone New reader, which
 lies below the games and stays through every hand-over, so it needs neither
 the body nor the capsules of section 3, and no new reader build.
 
