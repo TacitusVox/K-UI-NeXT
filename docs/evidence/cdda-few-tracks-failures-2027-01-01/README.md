@@ -21,8 +21,11 @@ No game bytes, listings or disc files are in this folder. Tags: [console], [PC],
 Without these, Pro Yakyu Team o Tsukurou V1.007, Tetris 4D, Magic: The Gathering and games with `MANATEE.DRV` stopped early in the
 model, not in the game.
 
-    python3 make_emu_rd.py ../cdda-looney-tunes-l1-build/h8-rerun/model/emu.c emu_rd.c
-    patch -p1 < model-later-changes.patch && gcc -O2 -o emu_rd emu_rd.c -lm
+In an empty folder outside the repository, with `E` as `docs/evidence` and `H` as this folder:
+
+    cp $E/cdda-roadsters-drawing-buffer/make_emu_rd.py $E/cdda-roadsters-drawing-buffer/rd_hw.inc . && patch -p1 < $H/rd_hw-whole-disc.patch
+    python3 -I make_emu_rd.py $E/cdda-looney-tunes-l1-build/h8-rerun/model/emu.c emu_rd.c
+    patch -p1 < $H/model-later-changes.patch && gcc -O2 -o emu_rd emu_rd.c -lm
 
 `EMU_LEASE` takes the reader's 290,816 bytes from the game's pool, as the reader's stage does. `sweep.py` runs programs with and without
 them. `standin.py` makes stand-ins for pictures and sound indexes that are not on hand.
@@ -100,6 +103,11 @@ The 32 accepted programs of the study, and seven copies of games that already pl
 | Magic: The Gathering V1.011 | 9,069,760 | 223, 223 | first screens |
 | Pro Yakyu Team o Tsukurou V1.007 | 1,850,720 | 2, 2 | to `LOGO.BIN`, a part of the program that is not on hand |
 
+Parts that these programs load later do not reach the reader either, which sits at the bottom of the pool [program]: Magic puts its
+seven (`MODULE/*.BIN`, up to 1.29 MB) at `8C279A18` and gives them the memory up to `8C600000`, where its pool begins. Pro Yakyu puts
+its first two at `8C660000` and `8C200000`; its pool begins at `8CC80000`. The discs of the other two hold no second part of the game,
+only a web browser on Memories Off Complete.
+
 | Copies of games that play | Frames with and without the reader |
 | --- | --- |
 | Bangai-O (Japan) | 208, 208 |
@@ -112,6 +120,18 @@ The 32 accepted programs of the study, and seven copies of games that already pl
 Soldier of Fortune: `SOF.BIN` is 1,836,044 bytes at `8C010000`, so it ends at `8C1D040C`. The reader's memory is at
 `8C120940` to `8C167940`. The second program is loaded over it [program, by size and address; not run].
 Its sound library refuses a file buffer outside main memory, so the sound-memory stop is not expected there.
+
+## The routine that a fix would change
+
+All these programs have the Sega sample routine that [the study of December](../../cdda-sound-memory-games-study.md) describes: all whole
+sectors in one request, straight to the place the caller names, and only the last piece through a buffer of 2 KB in main memory. The
+caller names sound memory as `A08…` or `A09…`, as that study's rows expect [program, PC].
+
+| Program | The refused request returns to | The routine |
+| --- | --- | --- |
+| NFL Blitz 2000 V2.000, V1.002, Europe V1.006 | `8C0BA2DA`, `8C0BB7FA`, `8C0BA31A` | One routine, the same instructions in all three. The registers are those of Hydro Thunder (Europe) in `read_rows.py` |
+| NFL Blitz 2001, Arabian Nights | `8C115B80`, `8C0A6482` | The same source from another compiler, with a fixed buffer. New rows are needed |
+| NBA Showtime | `8C0F9F80` | Not optimised, like Centipede |
 
 ## Mistakes in the first version of this page
 

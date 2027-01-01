@@ -77,9 +77,9 @@ Three kinds of change, all in the reader's list of per-game number changes. The 
 
 | Game | Change | Size of the job |
 | --- | --- | --- |
-| NFL Blitz 2000 (3 programs) | Send the sound reads through main memory, as for Hydro Thunder. K-UI must also pick the special reader for these discs | One build. The method is proven on the console; the rows must be written for each program |
-| NFL Blitz 2001 | The same idea, but this loader is written differently, so it needs its own version | In the same build, with more work |
-| Arabian Nights | Its 8 MB block 64 KB smaller (one number), and the loader version from NFL Blitz 2001 | In the same build. Whether the game ever needs those 64 KB is not known |
+| NFL Blitz 2000 (3 programs) | Send the sound reads through main memory, as for Hydro Thunder. K-UI must also pick the special reader for these discs | One build. The method is proven on the console, and all three programs have Hydro Thunder's loading routine. The addresses differ in each |
+| NFL Blitz 2001 | The same idea, but its loading routine came from another compiler, so it needs its own version | In the same build, with more work |
+| Arabian Nights | Its 8 MB block 64 KB smaller (one number), and the version made for NFL Blitz 2001 | In the same build. Whether the game ever needs those 64 KB is not known |
 | Record of Lodoss War | Its main block 288 KB smaller (one number) | In the same build. Whether the game needs that memory is not known |
 | Mr. Driller (Japan) | First take it off the default list, in K-UI. Later a smaller block | The list is one line. The block is divided into fixed parts, so what can shrink needs its own look |
 | NBA Showtime | The sound change and a fix for its controller driver | Leave out for now |

@@ -103,7 +103,7 @@ These are the open items outside the few-track group.
 | Sega Extreme Sports (Europe) | Stopped at the start once | Start it three times. |
 | Monaco Grand Prix (Europe) | Background loading Off | Start it once with that setting. |
 | Vigilante 8: Second Battle, Vanishing Point, Disney Magical Racing | Lag | One race or fight each. Needs a fix first. |
-| Nightmare Creatures II (US, Windows CE) | Never run with its music; the European disc works | Title and first level. |
+| Nightmare Creatures II (US, Windows CE) | Never run; the European disc plays | Title and first level. |
 | KISS Psycho Circus (US, Europe, Windows CE) | Both causes found on 1 January. The US disc runs out of memory beside the music reader. The European disc asks for a 50 Hz picture and quits | Nothing to test. Play the US disc with CD music Off. |
 | Wild Metal (Windows CE) | Needs a different player | Nothing to test yet. |
 | Demo and multi-game discs (Quake III, Generator, DreamOn, magazines) | Wait for the multi-game disc work | Nothing to test yet. |
