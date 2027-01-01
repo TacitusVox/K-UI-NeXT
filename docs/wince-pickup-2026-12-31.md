@@ -34,6 +34,7 @@ The end of the branch is the Surfer 4 source. It is not a base for an everyday r
    separately). How many share the code is unknown. Their sound routines differ, so one edit cannot be copied across.
 3. **Quartz covers few games:** 7 of 131 images match both libraries and have MPEG files, and a few more carry the player inside.
 4. **Before any delivery from it:** no record was found that the accepted readers still rebuild to their delivered bytes. It changes reader sources, and `reader_inputs_sha256` still has the old value.
+   **Checked 1 January 2027: [they do, but for two label rows of the error page from Surfer 3's source on](wince-accepted-rebuild.md).**
 
 ## Next step
 
