@@ -2499,7 +2499,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             /* The selected standalone reader can have a smaller map than
              * the dual reader. Reuse the normal all-tracks/data-only retry. */
             if(map->track_count+map->extent_count>background_slots) {
-                enum map_result remapped=map_tracks(&files,&fs,&volume,image,map,background_slots,&audio);
+                enum map_result remapped=map_tracks(&files,&fs,&volume,image,map,background_slots,0u,&audio);
                 if(remapped!=MAP_OK) {
                     kui_runtime_free(&candidate);
                     problem=remapped==MAP_FULL?

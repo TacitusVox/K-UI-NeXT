@@ -2,6 +2,7 @@
 /* Actual foreground/card implementation; authored card and SCI registers.
  * Keep the existing one-block fixtures as ABI-adapted regression coverage. */
 #include "retail_async.h"
+#include "kui/smash_menu_music.h"
 #define kui_vc2_ce_vmu_read_card(lba,out) kui_vc2_ce_vmu_read_card(lba,out,1u)
 #include KUI_SMASH_FOREGROUND_FIXTURE
 #undef kui_vc2_ce_vmu_read_card
@@ -119,7 +120,39 @@ static void dma_faults(void) {
     }
     printf("SMASH_RAW_DMA_FAULT_JSON {\"post_start_refusals\":%u,\"pre_start_pio_cases\":2,\"pre_start_pio_blocks\":8,\"hardware_executed\":false}\n",refused);
 }
+/* The menu's music (docs/smash-menu-music-spec.md): a block cut short is an
+ * answer and the next read works; asked for so, no DMA channel is used. */
+static void music(void) {
+    const uint32_t soft=KUI_SMASH_MENU_MUSIC_SOFT,programmed=soft|KUI_SMASH_MENU_MUSIC_PROGRAMMED;
+    for(unsigned how=0u;how<5u;how++) {
+        late_card_setup();memset(&batch,0xa5,sizeof(batch));
+        if(how<3u)m.overrun_after=(unsigned[]){1u,255u,508u}[how];
+        if(how==3u)m.stall=true;
+        if(how==4u)m.foreign_during_rx=true;
+        const uint32_t answer=kui_vc2_ce_vmu_read_card(100u,batch.bytes,4u|soft);
+        CHECK(answer!=KUI_SCI_STREAM_OK);
+        CHECK(!R.shared.port.fault && !R.shared.port.acquired && !bus_owned);
+        for(unsigned i=0u;i<sizeof(batch);i++)CHECK(((uint8_t *)&batch)[i]==0xa5u);
+        m.overrun_after=0u;m.stall=false;m.foreign_during_rx=false;
+        quiescent(GAME_VBR,0x5a9fu);
+        const unsigned dma=m.dma_starts;
+        CHECK(kui_vc2_ce_vmu_read_card(100u,batch.bytes,2u|programmed)==KUI_SCI_STREAM_OK);
+        CHECK(!memcmp(batch.bytes,image_card+100u*512u,1024u));
+        CHECK(m.dma_starts==dma && !R.shared.port.fault);
+        if(how!=4u) {
+            CHECK(kui_vc2_ce_vmu_read_card(102u,batch.bytes+1024u,8u|soft)==KUI_SCI_STREAM_OK);
+            CHECK(!memcmp(batch.bytes,image_card+100u*512u,5120u) && m.dma_starts==dma+8u);
+        }
+        guards();quiescent(GAME_VBR,0x5a9fu);
+    }
+    late_card_setup();memset(&batch,0xa5,sizeof(batch));
+    const unsigned clocks=card.clocks;
+    CHECK(kui_vc2_ce_vmu_read_card(1999u,batch.bytes,2u|soft)==KUI_SCI_STREAM_BUSY);
+    CHECK(kui_vc2_ce_vmu_read_card(100u,batch.bytes,soft)==KUI_SCI_STREAM_BUSY && card.clocks==clocks);
+    puts("Smash menu music reads: OK");
+}
 int main(int argc,char **argv) {
+    if(argc==2 && !strcmp(argv[1],"--music")){music();return 0;}
     if(argc==2 && !strcmp(argv[1],"--dma-fault")){dma_faults();return 0;}
     if(argc==2 && !strcmp(argv[1],"--stop")){failed_stop();puts("Smash raw batch stop quarantine: OK");return 0;}
     exact_run(1u);exact_run(2u);exact_run(31u);exact_run(456u);

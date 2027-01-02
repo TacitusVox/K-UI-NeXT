@@ -18,7 +18,9 @@
 #define FRAMES 65408u          /* the ring, a whole number of blocks; the chip's loop end has 16 bits */
 #define BLOCK_FRAMES 128u
 #define PRIME_FRAMES 8192u     /* written before the ring is keyed on: 0.19 s */
-#define CLEAR_FRAMES 512u      /* left free behind the chip, and the least lead it may have */
+/* Left free behind the chip, and the least lead it may have: the two clocks
+ * are two crystals, and the track is under five minutes long. */
+#define CLEAR_FRAMES 3072u
 #define VISIT_BLOCKS 8u        /* a vertical blank's most; the music takes 5.7 of them */
 #define QUIET_BLOCKS 64u       /* silence after the track, before it begins again */
 /* TMU0 counts 31,172 while the chip plays three sectors of 588 frames
