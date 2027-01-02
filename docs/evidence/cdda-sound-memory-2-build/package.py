@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Assemble the test ZIP of reader sm2 (docs/cdda-few-tracks-failures.md): 1-COPY/ holds K-UI and the new reader, 2-BACK/ the
+"""Assemble the test ZIP of reader sm2 (docs/cdda-few-tracks-failures.md): 1-COPY/ holds K-UI and the new reader, 4-BACK/ the
 K-UI it replaces. usage: package.py OUTDIR KUI_RUNTIME OLD_KUI_RUNTIME   (every file is read, checked and copied in)"""
 import datetime, hashlib, json, os, struct, subprocess, sys, zipfile, zlib, zoneinfo
 out, new_kui, old_kui = sys.argv[1:]; os.makedirs(out, exist_ok=True)
@@ -28,7 +28,7 @@ def add(top, card, d, rows, **more):
     files.append(("%s/%s" % (top, card), d)); rows.append(dict(path=files[-1][0], card_path=card, bytes=len(d), sha256=sha(d), **more))
 for f in ("boot.kui", "runtime.kui"): add("1-COPY", "KUI/" + f, kn, changed, runtime=rn)
 add("1-COPY", G + "retail-native-cdda-sm2.kui", r, changed, build=READER, crc32="BAEF57DD", note="new; NFL Blitz 2000 and 2001, Arabian Nights, Record of Lodoss War (Japan)")
-for f in ("boot.kui", "runtime.kui"): add("2-BACK", "KUI/" + f, ko, back, build=OLDGUI)
+for f in ("boot.kui", "runtime.kui"): add("4-BACK", "KUI/" + f, ko, back, build=OLDGUI)
 now = datetime.datetime.now(zoneinfo.ZoneInfo("America/Chicago")); zone = now.tzname()
 name = "KUI-CD-Music-Blitz-Arabian-Lodoss-%s-%s-%s.zip" % (now.strftime("%d%b%Y-%H%M").upper(), zone, GUI)
 inventory = {"schema": "kui.manual-copy-inventory.v1", "package": name, "prepared": now.strftime("%Y-%m-%d %H:%M ") + zone + " (America/Chicago)",

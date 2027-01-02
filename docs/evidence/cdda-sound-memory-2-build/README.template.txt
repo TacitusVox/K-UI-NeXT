@@ -16,8 +16,8 @@ WHAT THIS IS
   - If the reader must still refuse a disc request, its page now
     prints that request.
   Mr. Driller (Japan) now starts with Background loading Off and CD
-  music Off, unless you saved other options for it: beside a reader
-  it does not get the memory it needs. No test needed.
+  music Off, unless you saved other options for it: with either one
+  it does not get the memory that it asks for.
   No other game changes. The files of your games are not touched.
 
 COPY
@@ -35,7 +35,8 @@ SETTINGS, FOR EACH GAME
   VMU tools, "Use virtual VMU": Off.
 
 ONE LAUNCH OF EACH, IN THIS ORDER
-  The boot screen shows MEMORY FIT: and the disc's number.
+  The boot screen shows MEMORY FIT: and the disc's number. If that
+  line is missing or says NOT APPLIED, stop there and tell me.
   1. NFL Blitz 2000 (US)   T-9703N   one of your two copies:
        V2.000   1ST_READ.BIN CRC-32 8781A65E
        V1.002   1ST_READ.BIN CRC-32 3209E0DF
@@ -61,6 +62,8 @@ ONE LAUNCH OF EACH, IN THIS ORDER
 ONLY IF YOU LIKE
   Your other copy of NFL Blitz 2000, or the European one
   (T-9703D-50 V1.006, 1ST_READ.BIN CRC-32 F58D2338).
+  Mr. Driller (Japan), T1402M V1.002, 1ST_READ.BIN CRC-32 D9BF6FD9:
+  leave its options as K-UI shows them, both Off. Does it play?
 
 CONTROL: NONE
   No other game takes the new file, and every other CD music reader
@@ -78,7 +81,7 @@ BRING BACK
     KUI/apps/games/last-launch-a.txt and last-launch-b.txt
 
 TO GO BACK
-  Copy the KUI folder inside 2-BACK: K-UI @OLDGUI@, the one you
+  Copy the KUI folder inside 4-BACK: K-UI @OLDGUI@, the one you
   ran Quake III on. The new reader file may stay; that K-UI does not
   use it.
 
