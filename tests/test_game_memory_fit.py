@@ -65,6 +65,9 @@ OPTIONS = {
     "--mk-channels": "KUI_NATIVE_MK_CHANNELS",
     # reader mke, the European disc's row; with both.
     "--mk-europe": "KUI_NATIVE_MK_EUROPE",
+    # reader hs, docs/stragglers-for-3.0-study.md, 5
+    "--hoopz": "KUI_NATIVE_HOOPZ",
+    "--soccer": "KUI_NATIVE_SOCCER",
     # reader ggx, docs/cdda-unknown-sound-driver-study.md 5.2
     "--ggx": "KUI_NATIVE_GGX_FIT",
     # reader ggs, section 6 of the same file

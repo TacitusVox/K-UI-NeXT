@@ -27,6 +27,8 @@ SWITCHES = {
     'KUI_NATIVE_B2_ARENA': ENTRY | {EXIT, PATCH},                           # round B2's four discs
     'KUI_NATIVE_MK_GOLD': ENTRY | {EXIT},                                   # Mortal Kombat Gold (US)
     'KUI_NATIVE_MK_EUROPE': ENTRY | {EXIT},                                 # and Europe
+    'KUI_NATIVE_HOOPZ': {HEAP, LAYOUT, RETAIL},                             # NBA Hoopz
+    'KUI_NATIVE_SOCCER': {HEAP, LAYOUT, RETAIL},                            # Sega Worldwide Soccer 2000
     'KUI_NATIVE_EARLY_ROWS': {LAYOUT, RECORD, RETAIL},                      # Marionette Handler, Seventh Cross Evolution
     'KUI_NATIVE_RALLY_LOCK': {'src/core/vmu_native_discovery', LAYOUT, RECORD, RETAIL},  # South Park Rally (US)
     'KUI_NATIVE_RALLY_EUROPE': {'src/core/vmu_native_discovery', HEAP, EXIT, LAYOUT, RECORD, RETAIL},  # and Europe

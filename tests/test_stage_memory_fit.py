@@ -552,6 +552,20 @@ def european():
 # docs/cdda-mk-gold-study.md: the European disc, in reader mke. Needs both switches above.
 OPTIONS.append(Option('--mk-europe', 'TOY_MK_EUROPE', [european()], says='its European row'))
 
+# Reader hs, docs/stragglers-for-3.0-study.md, 5: where each game's memory manager starts.
+OPTIONS.append(Option('--hoopz', 'TOY_HOOPZ', [
+    (*row, '_kui_memory_fit_nba_hoopz', [(0x0488C0, 0x0000, 0x7000), (0x0488C2, 0x0002, 0x0006)])
+    for row in (('T9709N', 'V2.000', 'U', 11634177, 0xD2146285), ('T9713D', 'V1.000', 'E', 11683073, 0xCC072DDF))
+], says="NBA Hoopz's two rows"))
+OPTIONS.append(Option('--soccer', 'TOY_SOCCER', [
+    ('51031-50', 'V1.200', 'E', 1089680, 0x50C5418B, '_kui_memory_fit_soccer_2000_v1200',
+     [(0x108A64, 0x7600, 0xE600), (0x108A66, 0x8C19, 0x8C1D)]),
+    ('51031-50', 'V1.300', 'E', 1089744, 0x97756A82, '_kui_memory_fit_soccer_2000_v1300',
+     [(0x108AA4, 0x7640, 0xE640), (0x108AA6, 0x8C19, 0x8C1D)]),
+    ('MK51083 50', 'V1.030', 'E', 1386340, 0xEF16C821, '_kui_memory_fit_soccer_2000_euro',
+     [(0x1452D0, 0xD840, 0x4840), (0x1452D2, 0x8C1F, 0x8C24)]),
+], says='the three soccer rows'))
+
 
 def apply_size(funcs, handoff, fit, exec_bytes, own):
     """The size the memory-fit apply gets: the row's own (bytes, offset 12 of
