@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Three lag fixes in one package: files and results
 
-The reasons are in [the lag study](../../lag-study-2027-01-02.md). Every result here is a check on a PC. **Nothing has run on a console yet.**
+The reasons are in [the lag study](../../lag-study-2027-01-02.md). The results below are checks on a PC. **On the console** (2 January 2027): Hydro Thunder's flashes are
+gone, Panzer Front plays, Second Battle is still gummy ([results](console-2027-01-02/README.md)).
 
 | Fix | Where | Games |
 | --- | --- | --- |
