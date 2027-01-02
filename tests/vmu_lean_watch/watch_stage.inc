@@ -21,7 +21,7 @@ static uint32_t watch_copies(void) {
         if(at[i]==UINT32_C(0xa0001000) && at[i+1u]==UINT32_C(0x8c001000) && at[i+2u]==0xc00u) return 1u;
     return 0u;
 }
-static void lean_watch_install(void) {
+static __attribute__((noinline)) void lean_watch_install(void) {
     const struct watch_header *head=(const struct watch_header *)(const void *)watch_home;
     const uint32_t home_end=WATCH_HOME+watch_home_memory;
     uint32_t differs=0u,lowest=UINT32_C(0x8c004000),references=0u,sum=0u;
@@ -47,9 +47,12 @@ static void lean_watch_install(void) {
     retail_display_hex("ROM MARKS MATCH",marks);
     retail_display_hex("ROM WORDS DIFFERENT",differs);
     retail_display_hex("LOWEST SERVICE",lowest);
-    if(lowest<home_end || (routine && marks)) {
+    /* The SCI-DMA-async reader keeps the game's R0 in DBR at every interrupt. */
+    const bool dbr_used=resident_blob==__retail_resident_scia_blob_start;
+    if(lowest<home_end || (routine && marks) || dbr_used) {
         /* The copy would write over the watch: nothing is installed. */
-        retail_display_line(lowest<home_end?"NO ROOM - WATCH NOT USED":"THIS GAME COPIES THE ROM - WATCH NOT USED");
+        retail_display_line(dbr_used?"WRONG READER SETTING - WATCH NOT USED":
+            lowest<home_end?"NO ROOM - WATCH NOT USED":"THIS GAME COPIES THE ROM - WATCH NOT USED");
         retail_display_line("TAKE THE PHOTO NOW - 30 SECONDS");
         retail_display_pause(1800u);
         return;

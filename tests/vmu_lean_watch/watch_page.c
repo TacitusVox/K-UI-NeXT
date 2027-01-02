@@ -38,8 +38,9 @@ void watch_page(uint32_t from_rom) {
         watch_to_rom();
     }
     shown=1u;
-    uint32_t kept=*(volatile uint16_t *)UINT32_C(0xff200008)==0x2cu &&
-        R32(0xff200000)==UINT32_C(0xa05f6c00) && *(volatile uint16_t *)UINT32_C(0xff200014)==0x14u;
+    /* A stop at the ROM has switched both off and is itself the proof. */
+    uint32_t kept=from_rom || (*(volatile uint16_t *)UINT32_C(0xff200008)==0x2cu &&
+        R32(0xff200000)==UINT32_C(0xa05f6c00) && *(volatile uint16_t *)UINT32_C(0xff200014)==0x14u);
     watch_data_off();
     const struct watch_launch *l=&watch_launch;
     const struct watch_counts *w=&watch;
