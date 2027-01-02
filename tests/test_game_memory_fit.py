@@ -41,6 +41,8 @@ OPTIONS = {
     "--plasma-e": "KUI_NATIVE_PLASMA_E",
     # reader sm, docs/cdda-sound-memory-games-study.md 8.3
     "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
+    # reader sm2, docs/cdda-few-tracks-failures.md
+    "--sound-rows-2": "KUI_NATIVE_SOUND_ROWS2",
     # more halfwords in two of those rows, docs/cdda-roadsters-reboot.md
     "--roadsters-room": "KUI_NATIVE_ROADSTERS_ROOM",
     # --rogue-spear

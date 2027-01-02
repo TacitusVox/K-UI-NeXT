@@ -1,0 +1,22 @@
+$ python3 stage_start.py sm2.log sm2
+nfl_blitz_2000_v2000: accepted; record 05138831dcffba7a; {"source":2510532,"extent":2510532,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C0B50FC","8C0B5108","8C0B510C"],"pool":["8C527420",11373536],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3B4","stack_today":true,"stack_reserve":false}
+nfl_blitz_2000_v1002: accepted; record 8a1a336e72571a82; {"source":2525092,"extent":2525092,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C0B64DC","8C0B64E8","8C0B64EC"],"pool":["8C52B540",11356864],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3B4","stack_today":true,"stack_reserve":false}
+nfl_blitz_2000_eu: accepted; record a52ee911305bb235; {"source":2521060,"extent":2521060,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C0B515C","8C0B5168","8C0B516C"],"pool":["8C529D40",11363008],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3B4","stack_today":true,"stack_reserve":false}
+nfl_blitz_2001_us: accepted; record 09dd33fbf5443ff1; {"source":1955320,"extent":1955320,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C11542A","8C115432","8C115436"],"pool":["8C493FE0",11976736],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F38C","stack_today":true,"stack_reserve":false}
+arabian_nights_us: accepted; record c6258cca71f117a8; {"source":759680,"extent":759680,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C0A7980","8C0A7986","8C0A798A"],"pool":["8C169F00",15294720],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F364","stack_today":true,"stack_reserve":false}
+lodoss_war_jp: accepted; record 04ac7150d98ec704; {"source":3483108,"extent":3483108,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":5,"call":["8C0106A0","8C0106A8","8C0106AC"],"pool":["8C565100",11120384],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3D8","stack_today":true,"stack_reserve":false}
+PASS: the start-up part ends at 8CED8948
+$ python3 -I linked_rows.py sm2
+T-9703N V2.000: K-UI names 2510532 of 2510532 bytes; after the hand-over: the wanted program
+T-9703N V1.002: K-UI names 2525092 of 2525092 bytes; after the hand-over: the wanted program
+T-9703D-50 V1.006: K-UI names 2521060 of 2521060 bytes; after the hand-over: the wanted program
+T9712N V1.001: K-UI names 1955320 of 1955320 bytes; after the hand-over: the wanted program
+T41405N V1.001: K-UI names 759680 of 759680 bytes; after the hand-over: the wanted program
+T27903M V1.001: K-UI names 3483108 of 3483108 bytes; after the hand-over: the wanted program
+$ python3 -I apply_rows.py
+T-9703N V2.000: 32 rows, old halfwords match; apply with the stage's 2510532 bytes: applied; with the row's own 2510532: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T-9703N V1.002: 32 rows, old halfwords match; apply with the stage's 2525092 bytes: applied; with the row's own 2525092: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T-9703D-50 V1.006: 31 rows, old halfwords match; apply with the stage's 2521060 bytes: applied; with the row's own 2521060: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T9712N V1.001: 38 rows, old halfwords match; apply with the stage's 1955320 bytes: applied; with the row's own 1955320: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T41405N V1.001: 38 rows, old halfwords match; apply with the stage's 759680 bytes: applied; with the row's own 759680: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T27903M V1.001: 2 rows, old halfwords match; apply with the stage's 3483108 bytes: applied; with the row's own 3483108: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none

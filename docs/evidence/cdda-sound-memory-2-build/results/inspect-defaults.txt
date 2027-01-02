@@ -1,0 +1,5 @@
+Mr. Driller (Japan), T1402M V1.002: Background loading Off, CD music Off
+Mr. Driller (US), T1402N V1.001: Background loading On, CD music On
+NFL Blitz 2000 (US), T-9703N V2.000: Background loading On, CD music Off
+Mr. Driller (Japan), another version, T1402M V1.003: Background loading On, CD music Off
+PASS

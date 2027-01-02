@@ -69,7 +69,6 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T13002N",1000u,3530372u}, /* Vigilante 8 Second Offense (U) */
     {"T13004N",1000u,1633612u}, /* Cyber Troopers Virtual-On Oratorio Tangram (U) */
     {"T13010D 05",1000u,3812260u}, /* Star Wars:Demolition (E) */
-    {"T1402M",1002u,936608u}, /* Mr.Driller (J) */
     {"T1402N",1001u,939488u}, /* Mr.Driller (U) */
     {"T1404N",1000u,1375232u}, /* Ms. Pac-Man Maze Madness (U) */
     {"T14306M",1000u,362976u}, /* Kitahe Photo Memories (J) */
@@ -181,4 +180,9 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T41902N",0u,1116160u}, /* Railroad Tycoon II (U) */
     {"T41903N",0u,1705984u}, /* 4x4 Evolution (U) */
     {"T-8113N",0u,1288192u}, /* Ducati World (U): its first race */
+};
+/* Discs whose game asks for more memory than a reader with Background loading leaves. They are offered with
+ * Background loading Off, and so without CD music. */
+static const struct cdda_works_row whole_memory_rows[]={
+    {"T1402M",1002u,936608u}, /* Mr.Driller (J) */
 };
