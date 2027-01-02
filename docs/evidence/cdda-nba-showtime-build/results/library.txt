@@ -1,0 +1,16 @@
+nfl_blitz_2000_v2000:
+  around the init (8C2E8AAC here, 8C23BCEC there), 10048 bytes: 2408 longwords alike, 104 addresses moved by 19 distances, nothing else differs
+  around the wrapper (8C2D84C8 here, 8C225EE4 there), 6144 bytes: 1372 longwords alike, 164 addresses moved by 9 distances, nothing else differs
+  the lock's pointer is named 11 times there, 12 times here: the same places in the library, and here also at 8C0E0724, the start-up's
+  the pointer in the file: 8C2D976C here, 8C23D934 there, both right behind it and cached
+nfl_blitz_2000_v1002:
+  around the init (8C2E8AAC here, 8C2408F4 there), 10048 bytes: 2408 longwords alike, 104 addresses moved by 19 distances, nothing else differs
+  around the wrapper (8C2D84C8 here, 8C22A1E4 there), 6144 bytes: 1372 longwords alike, 164 addresses moved by 9 distances, nothing else differs
+  the lock's pointer is named 11 times there, 12 times here: the same places in the library, and here also at 8C0E0724, the start-up's
+  the pointer in the file: 8C2D976C here, 8C24253C there, both right behind it and cached
+nfl_blitz_2000_eu:
+  around the init (8C2E8AAC here, 8C23E60C there), 10048 bytes: 2408 longwords alike, 104 addresses moved by 19 distances, nothing else differs
+  around the wrapper (8C2D84C8 here, 8C228804 there), 6144 bytes: 1372 longwords alike, 164 addresses moved by 9 distances, nothing else differs
+  the lock's pointer is named 11 times there, 12 times here: the same places in the library, and here also at 8C0E0724, the start-up's
+  the pointer in the file: 8C2D976C here, 8C240254 there, both right behind it and cached
+PASS
