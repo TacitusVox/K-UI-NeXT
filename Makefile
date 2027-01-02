@@ -117,6 +117,7 @@ build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pa
 test-pack-hook: build/test-pack-hook
 	./build/test-pack-hook
 	python3 tests/test_pack_hook_stub.py
+	python3 tests/test_pack_rebind.py
 test: test-pack-hook
 
 # The list of pack discs (docs/pack-auto-route-spec.md). The launcher's route

@@ -2348,7 +2348,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if KUI_PACK_ROUTE
         native_cache_standalone_only=false;
         if(pack_route_new(pack_way) && cache!=NATIVE_CACHE_CANCELLED && !standalone_candidate) {
-            log("Pack disc: the standalone New reader does not know its first program");
+            log("Pack disc: the New reader does not know its first program");
             *pack_route=pack_route_foreground(PACK_ROUTE_AS_SET,log);
             prepare_again=true;goto done;
         }
@@ -2456,7 +2456,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         char resolved[192];
         const char *standalone_path=KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE;
 #if KUI_PACK_ROUTE
-        if(pack_way==PACK_ROUTE_SOUND)standalone_path=KUI_GAMES_RETAIL_PACK_SOUND_PACKAGE;
+        if(pack_way==PACK_ROUTE_PACK_NEW)standalone_path=KUI_GAMES_RETAIL_PACK_NEW_PACKAGE;
 #endif
         FRESULT present=kui_runtime_resolve_path(standalone_path,
             resolved,sizeof(resolved))?f_stat(resolved,&optional):FR_INVALID_NAME;

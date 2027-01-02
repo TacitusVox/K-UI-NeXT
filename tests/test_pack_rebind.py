@@ -27,10 +27,10 @@ sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 from pack_hook_model import LOAD, SOURCE, VBR, Hand, place, poke, word
 from pack_rebind_layouts import pointer, rows
 
-MODULE = ROOT / 'docs/evidence/pack-sound-new/retail-native-pack.kui'
-MODULE_SHA = '@SHA@'
-RESIDENT = (0, 0)                       # the low resident in the module
-ENTRY, CALLBACK, FIRMWARE = 0, 0, 0
+MODULE = ROOT / 'docs/evidence/pack-new/retail-native-pack-e721601c9dd6.kui'
+MODULE_SHA = '9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de'
+RESIDENT = (62188, 14780)                  # the low resident in the module
+ENTRY, CALLBACK, FIRMWARE = 0x8C006F6A, 0x8C007070, 0x8C007A50
 M32, PHYSICAL = 0xFFFFFFFF, 0x1FFFFFFF
 FIRST = dict(at=0x8C020000, layout=1)
 

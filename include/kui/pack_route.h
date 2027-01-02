@@ -6,12 +6,13 @@
 
 /* Discs whose first program starts others (docs/pack-auto-route-spec.md): a
  * reader that keeps memory of the game does not outlive that. K-UI starts
- * them on one that keeps none, whatever the settings say: the standalone New
- * reader, or the pack reader below. */
+ * them on one that keeps none, whatever the settings say: the pack New
+ * reader, the standalone New reader, or the pack reader, here in the other
+ * order. */
 #define KUI_GAMES_RETAIL_PACK_PACKAGE "0:/KUI/apps/games/retail-native-foreground.kui"
-/* The stand-alone New reader that also reads into sound memory
- * (docs/pack-sound-new-spec.md). */
-#define KUI_GAMES_RETAIL_PACK_SOUND_PACKAGE "0:/KUI/apps/games/retail-native-sound.kui"
+/* The standalone New reader that also reads into sound memory and keeps the
+ * card's interrupt in the programs started later (docs/pack-new-spec.md). */
+#define KUI_GAMES_RETAIL_PACK_NEW_PACKAGE "0:/KUI/apps/games/retail-native-pack.kui"
 
 enum kui_pack_route_kind {
     KUI_PACK_ROUTE_UNLISTED,
