@@ -48,12 +48,12 @@
     }
   ],
   "installed": {
-    "build": "3b35c985ca2e",
-    "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",
+    "build": "a70a9d79a899",
+    "source": "a70a9d79a899bf161bdc707c887c573e52ffd23d",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip: every listed pack disc on the pack New reader, Smash Pack on its own save card, and NBA Showtime, on top of K-UI cd5c23ea5103 (docs/evidence/pack-new/README.md). Host checked. Console: not run yet.",
-    "recipe": "GUI_PACK_ROUTE=1 tools/build_distribution_gui.sh --candidate at 3b35c985, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "delivered": "1 January 2027 (CST). KUI-Smash-Menu-Music-01JAN2027-2225-CST-a70a9d79a899.zip: Smash Pack's menu plays its CD track (docs/evidence/smash-menu-music/README.md), on top of K-UI 3b35c985ca2e. Host checked. Console: not run yet.",
+    "recipe": "GUI_PACK_ROUTE=1 SMASH_MENU_TEST=<the module> tools/build_distribution_gui.sh --candidate at a70a9d79, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -116,14 +116,15 @@
       "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b.",
       "Pack discs on the standalone New reader (docs/pack-auto-route-spec.md): 091e2388, behind GUI_PACK_ROUTE=1 (0 by default), the reader-inputs record d1fc94b8; CD music readers sm2 and q3 in the distribution and sm2's six discs in the defaults 44b32cdb, 0e46714c, 992433ee.",
       "CD music reader sm3 (docs/evidence/cdda-nba-showtime-build/README.md): NBA Showtime's sound rows baaa16a4 and its controller lock 1b10d6d2, the recipe 23d4e4e0, K-UI's two rows b0c09781, the problem report's file list 481ff6b0, the reader-inputs record 1e895632; the pack line through ebe1b99d, two pack discs as they spell their numbers 24993f44, merged as cd5c23ea.",
-      "The pack New reader (docs/pack-new-spec.md): the sound rule with runs 83bc0b1a, the interrupt in later programs e721601c, K-UI's route 5c54b325, 4076a01c, Smash Pack's own save card 98d67786; merged with claude/project-thread-rwpmcn as 73a57601 and 3b35c985."
+      "The pack New reader (docs/pack-new-spec.md): the sound rule with runs 83bc0b1a, the interrupt in later programs e721601c, K-UI's route 5c54b325, 4076a01c, Smash Pack's own save card 98d67786; merged with claude/project-thread-rwpmcn as 73a57601 and 3b35c985.",
+      "Smash Pack's menu music (docs/smash-menu-music-spec.md): the player, the module's part and K-UI's map c1661344, the set's id in the module's header, the launch report's line e9d82c44; NBA Showtime with CD music On by default daa97b35 and sm3 in the distribution 891b6ff5; Main through 46aaa91a (pull requests 48 and 49), merged as a70a9d79."
     ],
-    "check_gui_lines": "Passes at 3b35c985ca2e, 1 January 2027.",
+    "check_gui_lines": "Passes at a70a9d79a899, 1 January 2027.",
     "previous": {
-      "build": "cd5c23ea5103",
-      "source": "cd5c23ea51037b466990e19eef7c90d140a84727",
-      "line": "claude/project-thread-rwpmcn",
-      "history": "1 January 2027 (CST). KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip: NBA Showtime with CD music reader sm3, on top of K-UI d1fc94b852bd. Console-run the same evening: NBA Showtime (US) works, with its CD track; the owner: 'NBA seems to work just fine' (docs/evidence/cdda-nba-showtime-build/README.md). d1fc94b852bd itself ran the same evening: DreamOn 4 played without lag except Sonic Adventure's opening movie at about 10 fps; Smash Pack's menu silent. It is the way back in the new ZIP."
+      "build": "3b35c985ca2e",
+      "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",
+      "line": "claude/project-thread-cm51px",
+      "history": "1 January 2027 (CST). KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip: every listed pack disc on the pack New reader, Smash Pack on its own save card, NBA Showtime. Console-run the same evening: DreamOn 4, Generator and Ready 2 Rumble play well, Smash Pack's games too, its menu silent (docs/evidence/pack-new/README.md). No ordinary game was tried. It is the way back in the new ZIP."
     },
     "seen": "Not yet."
   },

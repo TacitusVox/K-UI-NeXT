@@ -377,8 +377,8 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
 build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
 # Pack discs (docs/pack-auto-route-spec.md): K-UI chooses their reader by
-# itself. Off until the owner accepts it; the test K-UI is built with 1.
-GUI_PACK_ROUTE ?= 0
+# itself. Accepted by the owner on 1 January 2027; withdrawn by 0.
+GUI_PACK_ROUTE ?= 1
 ifeq ($(GUI_PACK_ROUTE),1)
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_PACK_ROUTE=1
 else ifneq ($(GUI_PACK_ROUTE),0)
