@@ -622,10 +622,17 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
              0x73,0xff,0x0b,0x82,0x9c,0xa0,0xeb,0x04,0x62,0x5f,0x0b,0x9b,0xad,0xa7,0xea,0x41},&trial_t},
 #endif
     };
+    /* Two pressings can share all three names. The boot file's size then
+     * picks the row; with no row of that size the first one stands, and the
+     * launcher refuses the copy for its size. */
+    const struct cdda_trial *listed=NULL;
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
         const struct cdda_trial *t=&trials[i];
         if(!strcmp(m->product,t->product) &&
-           !strcmp(m->version,t->version) && !strcmp(m->region,t->region))return t;
+           !strcmp(m->version,t->version) && !strcmp(m->region,t->region)) {
+            if(t->bytes==m->boot_bytes)return t;
+            if(!listed)listed=t;
+        }
     }
-    return NULL;
+    return listed;
 }

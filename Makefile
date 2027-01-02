@@ -640,6 +640,7 @@ test-games-native-route:
 .PHONY: test-games-native-cdda-route
 test-games-native-cdda-route:
 	python3 tests/test_games_cdda_trial_text.py
+	python3 tests/test_games_native_trial_lookup.py
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
 # A reviewed pack disc's launch (docs/pack-quake3-background-spec.md, 7.3).
 .PHONY: test-games-pack-route
