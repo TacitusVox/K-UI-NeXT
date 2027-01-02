@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# K-UI's own start of Smash Pack's Genesis games: the module that the menu's
+# module hands over to (docs/smash-genesis-start-spec.md).
+CC := sh-elf-gcc
+OBJCOPY := sh-elf-objcopy
+BUILD ?= build/smash-genesis
+BUILD_ID ?= $(shell git rev-parse --short=12 HEAD)
+# The id of the set of four modules, as in Makefile.smash-menu-loader.
+SMASH_SET_ID ?= $(BUILD_ID)
+DIR := src/loader/smash_genesis
+FLAGS := -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul \
+ -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage \
+ -Iinclude -Isrc/loader -I.deps/fatfs/source -I$(BUILD) -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_FAST_IO=1 \
+ -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_SMASH_CARD_SESSION=1 -DKUI_SMASH_PHASE_DIAGNOSTIC=1 \
+ -DKUI_SMASH_NATIVE_MENU=1 -DKUI_BUILD_ID='"$(BUILD_ID)"' -DKUI_SMASH_SET_ID='"$(SMASH_SET_ID)"'
+LINK := -m4-single -ml -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,--no-warn-rwx-segments
+CARD_SRC := $(DIR)/card_io.c src/loader/vmu_lean/lean_sd.c src/loader/sci_sd_bus.c src/loader/sci_stream.c \
+ src/core/retail_cursor.c src/core/retail_image.c src/core/vmu_emulation.c src/loader/minic.c src/loader/smash_return_fault_display.c
+# The return loader, as the former module had it.
+RETURN_SRC := src/loader/smash_menu_return_loader.c src/core/smash_menu_return.c src/core/smash_menu_loader.c \
+ src/core/retail_image.c src/loader/minic.c src/loader/native_return_hardware.c src/loader/cold_load_crc32.c \
+ src/loader/smash_return_fault_display.c src/core/smash_phase_video.c src/loader/smash_menu_return_entry.S \
+ src/loader/native_return_hardware.S src/loader/cold_load_scope.S src/loader/smash_native_return_ram_clear.S
+COMPANION_SRC := $(DIR)/companion.c $(DIR)/companion_entry.S src/loader/vmu_lean/lean_list.c src/loader/vmu_lean/lean_card.c $(CARD_SRC)
+MODULE_SRC := $(DIR)/module.S $(DIR)/module.c $(CARD_SRC) src/loader/smash_ce_gin_resume.S src/loader/vmu_persist_stage.c \
+ src/core/vmu_persist_session.c src/core/vmu_persist_profile.c src/core/vmu_store.c src/core/vmu_image.c src/core/vmu_durable.c \
+ src/core/vmu_fs_witness.c src/core/vmu_fs_admission.c src/core/hash.c src/core/data.c src/core/smash_card_session.c \
+ src/core/smash_menu_capsule.c src/core/smash_native_menu.c src/core/smash_native_gin.c src/core/smash_native_child.c \
+ src/core/smash_menu_return.c src/core/smash_menu_loader.c src/core/smash_phase_video.c
+objects = $(patsubst %,$(BUILD)/$(1)/%.o,$(2))
+RETURN_OBJ := $(call objects,return,$(RETURN_SRC))
+COMPANION_OBJ := $(call objects,companion,$(COMPANION_SRC))
+MODULE_OBJ := $(call objects,module,$(MODULE_SRC))
+$(COMPANION_OBJ): FLAGS += -DKUI_RETAIL_MANIFEST_SLOTS=48 -DKUI_GENESIS_RETURN_BIN='"$(BUILD)/return-loader.bin"'
+$(MODULE_OBJ): FLAGS += -DKUI_GENESIS_COMPANION_BIN='"$(BUILD)/companion.bin"' -DKUI_GENESIS_PROFILE_BIN='"$(BUILD)/card-profile.bin"'
+# The port must be as it was after every use, and says so after its release.
+$(BUILD)/%/src/loader/sci_sd_bus.c.o: FLAGS += -DKUI_VMU_PERSIST_PROOF=1
+# No timing marks in the card's code: they belong to the former module.
+$(BUILD)/module/src/core/vmu_persist_session.c.o $(BUILD)/module/src/loader/vmu_persist_stage.c.o: FLAGS += -UKUI_SMASH_PHASE_DIAGNOSTIC
+HOT_OBJ := $(foreach o,card_io sci_stream retail_cursor,$(filter %/$(o).c.o,$(COMPANION_OBJ) $(MODULE_OBJ)))
+$(HOT_OBJ): FLAGS += -O2
+.DEFAULT_GOAL := all
+.PHONY: all force
+all: $(BUILD)/retail-smash-native-menu.kui
+$(BUILD)/config: force
+	@mkdir -p $(@D)
+	@echo '$(BUILD_ID) $(SMASH_SET_ID)' | cmp -s - $@ || echo '$(BUILD_ID) $(SMASH_SET_ID)' > $@
+define compile
+$(BUILD)/$(1)/%.o: % $(BUILD)/config Makefile.smash-genesis
+	@mkdir -p $$(@D)
+	$$(CC) $$(FLAGS) -MMD -MP -c $$< -o $$@
+endef
+$(foreach p,return companion module,$(eval $(call compile,$(p))))
+$(BUILD)/return-loader.elf: $(RETURN_OBJ) src/loader/smash_menu_return_loader.ld
+	$(CC) $(LINK) -Tsrc/loader/smash_menu_return_loader.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(RETURN_OBJ) -lgcc
+$(BUILD)/companion.elf: $(COMPANION_OBJ) $(DIR)/companion.ld
+	$(CC) $(LINK) -T$(DIR)/companion.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(COMPANION_OBJ) -lgcc
+$(BUILD)/module.elf: $(MODULE_OBJ) $(DIR)/module.ld
+	$(CC) $(LINK) -T$(DIR)/module.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(MODULE_OBJ) -lgcc
+$(BUILD)/%.bin: $(BUILD)/%.elf
+	$(OBJCOPY) -O binary $< $@
+$(BUILD)/smash_return_symbols.h: $(BUILD)/return-loader.elf
+	sh-elf-nm $< | sed -n 's/^\(ac00....\) . _kui_smash_menu_return_runtime$$/#define KUI_GENESIS_RETURN_RUNTIME (0x\1u-0xac008300u)/p' > $@
+	@test -s $@
+$(BUILD)/card-profile.bin: tools/vmu_persist_profile.py
+	@mkdir -p $(@D)
+	python3 tools/vmu_persist_profile.py --template $@ > /dev/null
+$(BUILD)/companion/$(DIR)/companion_entry.S.o: $(BUILD)/return-loader.bin
+$(BUILD)/module/$(DIR)/module.S.o: $(BUILD)/companion.bin $(BUILD)/card-profile.bin
+$(BUILD)/module/$(DIR)/module.c.o: $(BUILD)/smash_return_symbols.h
+# K-UI's package is an executable at 8c010000; nothing enters it there.
+$(BUILD)/package.elf: $(BUILD)/module.bin $(DIR)/package.ld
+	printf '.text\n.global _start\n_start: .incbin "%s"\n' $< | $(CC) -ml -m4-single -x assembler -c - -o $(@:.elf=.o)
+	$(CC) $(LINK) -T$(DIR)/package.ld -o $@ $(@:.elf=.o)
+$(BUILD)/retail-smash-native-menu.kui: $(BUILD)/package.elf tools/runtime_package.py
+	python3 tools/runtime_package.py build $< $@ --build-id $(SMASH_SET_ID)
+	python3 tools/runtime_package.py verify $@
+.SECONDARY:
+-include $(RETURN_OBJ:.o=.d) $(COMPANION_OBJ:.o=.d) $(MODULE_OBJ:.o=.d)

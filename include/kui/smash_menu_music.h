@@ -15,6 +15,9 @@
  * that the resident keeps; and, after one, without the DMA channel. */
 #define KUI_SMASH_MENU_MUSIC_SOFT UINT32_C(0x80000000)
 #define KUI_SMASH_MENU_MUSIC_PROGRAMMED UINT32_C(0x40000000)
+/* With a count and a place that a read could have: whether the reader is done
+ * with the card. Nothing is read (docs/smash-genesis-start-spec.md). */
+#define KUI_SMASH_MENU_PROBE UINT32_C(0x20000000)
 /* The menu's functions that the player stands before. */
 #define KUI_SMASH_MENU_VBLANK UINT32_C(0x8c010120)
 #define KUI_SMASH_MENU_PLAY UINT32_C(0x8c03afdc)
