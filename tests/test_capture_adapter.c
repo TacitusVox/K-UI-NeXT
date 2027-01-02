@@ -214,7 +214,7 @@ bool kui_sci2_capture_close(void) {
 }
 #endif
 #endif
-enum kui_read_result kui_disc_read_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
+enum kui_read_result kui_disc_read_capture(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     (void)ctx;(void)fad;(void)sectors;(void)out;assert(!"unexpected disc read");return KUI_READ_FATAL;
 }
 bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
@@ -238,7 +238,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     const struct kui_capture_ops *ops,enum kui_capture_mode mode) {
     note('E');++fake.engine_calls;
     assert(mode==fake.mode && plan->count==3 && plan->bytes==987654321);
-    assert(ops->read==kui_disc_read_raw);
+    assert(ops->read==kui_disc_read_capture);
     assert(ops->progress==kui_capture_status && ops->log==kui_log);
     assert(!strcmp(ops->build,"123456abcdef"));
     assert(!ops->cancelled(ops->ctx));

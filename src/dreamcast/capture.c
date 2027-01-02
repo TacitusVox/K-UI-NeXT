@@ -222,7 +222,7 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
     struct capture_dma target={0};
 #endif
     struct kui_capture_ops ops={
-        .ctx=&target,.read=kui_disc_read_raw,.cancelled=cancelled,.now_ms=now,
+        .ctx=&target,.read=kui_disc_read_capture,.cancelled=cancelled,.now_ms=now,
         .progress=kui_capture_status,.log=kui_log,.build=build,.now_us=now_us,
         .read_phase=kui_disc_timing_phase,.read_begin=capture_read_begin,.read_end=capture_read_end,
         .options=&options,.stats=&last_stats

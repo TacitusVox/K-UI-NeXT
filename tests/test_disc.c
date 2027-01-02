@@ -559,6 +559,14 @@ static int run_salvage_policy(const char *mode) {
         assert(kui_disc_read_raw(NULL,45150,2,out)==KUI_READ_RETRY);
         assert(fake.us>=5000000 && fake.us<5020000 && fake.aborts==1);unchanged(out,sizeof(out));
         expect("read_ms=5000 abort_ms=1000 poll=0");
+        /* The ripper's own read waits as long as salvage, and says so once. */
+        memset(out,0xd3,sizeof(out));reset();capture_phase();fake.complete_after_us=6000000;
+        assert(kui_disc_read_capture(NULL,45150,2,out)==KUI_READ_OK);
+        assert(fake.us>=6000000 && fake.us<6020000 && !fake.aborts);
+        assert(!memcmp(out,expected,2*KUI_RAW_BYTES));expect("Drive still reading FAD=45150");
+        reset();capture_phase();fake.timeout=true;fake.abort_after_us=2000000;
+        assert(kui_disc_read_capture(NULL,45150,1,out)==KUI_READ_RETRY && !kui_disc_reset_required());
+        expect("read_ms=30000 abort_ms=5000 poll=0");
     } else if(!strcmp(mode,"salvage-medium-delay")) {
         fake.complete_after_us=12000000;fake.fail=true;
         assert(kui_disc_read_salvage(NULL,173622,32,out)==KUI_READ_PARTIAL);
@@ -721,21 +729,51 @@ static int run_dma_async(const char *mode) {
             fake.fail=true;
             assert(kui_disc_read_end(NULL)==KUI_READ_RETRY);
         }
-        assert(strstr(fake.log,"DMA stays off until reboot"));
+        assert(strstr(fake.log,"DMA off for 2048 clean sectors"));
         fake.fail=false;
+        assert(!kui_disc_read_begin(NULL,45150,32,buf));
+    } else if(!strcmp(mode,"dma-async-late")) {
+        /* The card kept the ripper busy for a minute. The drive was done long ago. */
+        assert(kui_disc_read_begin(NULL,45150,32,buf));
+        fake.us+=60000000;
+        assert(kui_disc_read_end(NULL)==KUI_READ_OK && !fake.aborts && !strstr(fake.log,"DMA off"));
+        assert(kui_disc_read_begin(NULL,45182,32,buf) && kui_disc_read_end(NULL)==KUI_READ_OK);
+    } else if(!strcmp(mode,"dma-async-rearm")) {
+        /* Three hard spots each cost one long clean PIO stretch. The fourth leaves DMA off. */
+        capture_phase();
+        for(unsigned k=0;k<4;k++) {
+            assert(kui_disc_read_begin(NULL,45150,32,buf));
+            fake.timeout=true;uint64_t from=fake.us;
+            assert(kui_disc_read_end(NULL)==KUI_READ_RETRY);
+            assert(fake.us-from>=29990000 && fake.us-from<30020000);
+            fake.timeout=false;
+            assert(strstr(fake.log,"Drive still reading FAD=45150"));
+            assert(!!strstr(fake.log,"DMA stays off until reboot")==(k==3));
+            for(unsigned n=0;n<2047;n++) assert(kui_disc_read_capture(NULL,45150,1,buf)==KUI_READ_OK);
+            assert(!kui_disc_read_begin(NULL,45150,32,buf));
+            if(!k) {                                      /* one error starts the stretch again */
+                fake.fail=true;assert(kui_disc_read_capture(NULL,45150,1,buf)==KUI_READ_RETRY);fake.fail=false;
+                for(unsigned n=0;n<2047;n++) assert(kui_disc_read_capture(NULL,45150,1,buf)==KUI_READ_OK);
+                assert(!kui_disc_read_begin(NULL,45150,32,buf));
+            }
+            assert(kui_disc_read_capture(NULL,45150,1,buf)==KUI_READ_OK);
+            assert(!!strstr(fake.log,"DMA back on")==true);
+        }
+        for(unsigned n=0;n<4096;n++) assert(kui_disc_read_capture(NULL,45150,1,buf)==KUI_READ_OK);
         assert(!kui_disc_read_begin(NULL,45150,32,buf));
     } else {
         assert(!strcmp(mode,"dma-async-timeout"));        /* the drive never finishes: DMA's fault */
         assert(kui_disc_read_begin(NULL,45150,32,buf));
         fake.timeout=true;
         assert(kui_disc_read_end(NULL)!=KUI_READ_OK);
-        assert(strstr(fake.log,"DMA stays off until reboot"));
+        assert(fake.aborts==1 && strstr(fake.log,"DMA off for 2048 clean sectors"));
         fake.timeout=false;
         assert(!kui_disc_read_begin(NULL,45150,32,buf));
     }
     if(!strcmp(mode,"dma-async-fail") || !strcmp(mode,"dma-async-timeout")) {
         /* A same-boot Resume resets profiling, then can read successfully by
-         * PIO. Neither event certifies the failed DMA path or rearms it. This
+         * PIO. Neither event certifies the failed DMA path; only a long clean
+         * stretch of the ripper's own reads rearms it. This
          * is distinct from B/door interruptions, which keep DMA available. */
         kui_disc_timing_reset();capture_phase();
         unsigned reads=fake.reads;

@@ -124,6 +124,10 @@ bool kui_disc_g1_probe_end(bool restored);
  * Content anchors remain the recovery worker's responsibility after success. */
 bool kui_disc_recover(void *ctx,const struct kui_capture_plan *expected);
 enum kui_read_result kui_disc_read_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out);
+/* The ripper's own reads, split DMA reads included: salvage's longer limits. */
+#define KUI_CAPTURE_READ_MS 30000u
+#define KUI_CAPTURE_ABORT_MS 5000u
+enum kui_read_result kui_disc_read_capture(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out);
 /* Explicit physical-boot acquisition. Raw reads are always repeated with
  * different initial fills, independent of the previous capture timing phase.
  * Both boot readers allow 30 seconds per command and 5 seconds to confirm an

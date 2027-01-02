@@ -6433,7 +6433,7 @@ static bool ripper_panel_only(bool eligible,const struct kui_shell_view *v) {
     static bool valid;
     static char song[40],title[129],message[128];
     if(!eligible || !v->busy || v->saving || v->cancel_requested || v->video_trial ||
-       v->retry_attempt || v->drive_reset_required || v->dma_degraded ||
+       v->retry_attempt || v->retry_fad || v->drive_reset_required || v->dma_degraded ||
        v->music_change_pending || !v->disc_title[0] ||
        (v->phase!=KUI_CAPTURING && v->phase!=KUI_VERIFYING && v->phase!=KUI_PREFIX_CHECK)) {
         valid=false;
