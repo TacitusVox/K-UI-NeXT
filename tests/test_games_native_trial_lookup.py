@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROW = re.compile(r'\{"([^"]+)","([^"]+)","([A-Z]+)",(\d+)u,0x([0-9a-f]{8})u,\s*\{[^}]*\},&(trial_\w+)\}')
 # Product, version and area that two rows share: the program's size tells them apart.
-PAIRS = []
+PAIRS = [("T9704N", "V1.000", "U")]                         # Ready 2 Rumble Boxing (US)
 SOURCE = r'''
 #include "kui/game_metadata.h"
 #include "kui/runtime.h"
