@@ -351,7 +351,7 @@ static enum sci2_result poll_ready(struct sci2_card *c, struct sci2_writer *w,
         /* One continuous polling window. A callback timeout poisons the
          * port, so a second poll or command is never safe. Keep the normal
          * limit on rejections, stops, syncs and every other writer.
-         * Artwork saves wait about 5 s: cards can stall past 2.5 s while
+         * Artwork saves and rips wait about 5 s: cards can stall past 2.5 s while
          * tidying after many small files (console, 19 Dec 2026). */
         uint32_t limit = point == WAIT_PREVIEW_DATA ? 4u * PROGRAM_POLLS : PROGRAM_POLLS;
         uint32_t busy = UINT32_MAX;
@@ -359,7 +359,10 @@ static enum sci2_result poll_ready(struct sci2_card *c, struct sci2_writer *w,
         enum sci2_result rc = w->poll(c->io.ctx, limit, &busy);
         if (busy <= limit) w->busy_bytes += busy;
         if (rc != SCI2_OK || busy >= limit) return SCI2_POISONED;
-        if (busy >= PROGRAM_POLLS) w->late_ready = true;
+        if (busy >= PROGRAM_POLLS) {
+            w->late_ready = true;
+            ++w->late_blocks;
+        }
         return SCI2_OK;
     }
     /* A stop token may precede the assertion of busy by up to one byte.

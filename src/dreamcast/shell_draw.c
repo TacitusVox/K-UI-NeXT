@@ -855,6 +855,9 @@ static void ripper(struct paint *p, const struct kui_shell *s,
     if(v->retry_attempt) {
         snprintf(line,sizeof(line),"Read retry %u/%u at FAD %lu",v->retry_attempt,v->retry_limit,(unsigned long)v->retry_fad);
         label(p,40,312,AMBER,line);
+    } else if(v->busy && v->retry_fad && !v->drive_reset_required) {
+        snprintf(line,sizeof(line),"Drive is working on a hard spot at FAD %lu",(unsigned long)v->retry_fad);
+        label(p,40,312,AMBER,line);
     } else label(p,40,312,v->drive_reset_required||v->dma_degraded?AMBER:v->busy?MUTED:WHITE,
         v->drive_reset_required?"Restart the console before another disc operation.":
         v->dma_degraded?"Drive errors: PIO active. Reboot to restore DMA.":

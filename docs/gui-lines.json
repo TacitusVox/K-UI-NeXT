@@ -7,6 +7,10 @@
       "thread": "Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP"
     },
     {
+      "branch": "claude/project-thread-uewalc",
+      "thread": "Ripper: late reads, a slow drive, a pausing card, one drive restart (docs/sci2-ripper.md, Trouble with the drive or the card); and the compressed sector timing program"
+    },
+    {
       "branch": "claude/project-thread-iomhn8",
       "thread": "Launch settings for more than 128 games, in further files (docs/launch-settings-limit.md)"
     },

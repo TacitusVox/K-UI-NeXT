@@ -69,8 +69,8 @@ def check_cache_purge(elf, payload):
 
 def check(variant):
     directory = ROOT / "build/boot5" / variant
-    rw = variant in ("rw", "v4", "measure")
-    pictures = variant in ("v4", "measure")
+    rw = variant in ("rw", "v4", "measure", "pack")
+    pictures = variant in ("v4", "measure", "pack")
     elf = directory / "bootstrap.elf"
     linked = symbols(elf)
     missing = (COMMON | (WRITERS if rw else set())) - linked
@@ -80,7 +80,9 @@ def check(variant):
         "kui_sci2_legacy_", "kui_games_", "kui_disc_launcher_", "kui_sci2_trial",
     ))}
     assert not forbidden, ("legacy or launch code survived boot link", forbidden)
-    assert (variant == "measure") == any(s.startswith(("kui_measure_", "kui_disc_measure_")) for s in linked)
+    assert (variant in ("measure", "pack")) == any(s.startswith("kui_measure_") for s in linked)
+    assert (variant == "measure") == any(s.startswith("kui_disc_measure_") for s in linked)
+    assert (variant == "pack") == any(s in linked for s in ("kui_zx_unpack", "kui_lz4_unpack", "kui_lzo_unpack"))
     if not rw:
         assert not linked & WRITERS, ("writer in read-only image", linked & WRITERS)
         assert not any(s.startswith("sci2_sh4_tx_") for s in linked)
@@ -118,6 +120,9 @@ def check(variant):
     check_cache_purge(elf, payload)
     if variant == "measure":
         check_measuring(directory, elf, payload)
+    elif variant == "pack":
+        assert payload.count(b"Compressed sector times\0") == 1 and b"Boot disc measuring\0" not in payload
+        assert b"K-UI Bootloader v4\0" not in payload
     else:
         assert (b"K-UI Bootloader v4\0" if variant == "v4" else b"K-UI Bootloader v3\0") in payload
     if pictures:
@@ -136,5 +141,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Link checks require Python assertions")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=("ro", "rw", "v4", "measure"))
+    parser.add_argument("variant", choices=("ro", "rw", "v4", "measure", "pack"))
     check(parser.parse_args().variant)

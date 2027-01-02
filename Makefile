@@ -892,6 +892,8 @@ test: build/test-bench-adapter build/test-storage-errors build/test-cd-audio bui
 	./build/test-disc dma-async-change
 	./build/test-disc dma-async-fail
 	./build/test-disc dma-async-timeout
+	./build/test-disc dma-async-late
+	./build/test-disc dma-async-rearm
 	python3 -m unittest discover -s tests -p 'test_*.py' -v
 
 deps:

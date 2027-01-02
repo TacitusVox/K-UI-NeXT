@@ -123,10 +123,20 @@ void kui_disc_timing_report(void) {
     }
 }
 
+/* Only the ripper's reads wait long enough to worry anyone. Say so once per
+ * read, so a 30-second wait does not look like a hang. */
+#define SLOW_READ_US 3000000u
+static uint64_t slow_read_at;
+static void slow_read_watch(bool on) { slow_read_at=on?timer_us_gettime64()+SLOW_READ_US:0; }
+
 static uint64_t now(void *ctx) { (void)ctx; return timer_ms_gettime64(); }
 static void pause_worker(void *ctx) {
     (void)ctx;
     uint64_t start=timer_us_gettime64();
+    if(slow_read_at && start>=slow_read_at) {
+        slow_read_at=0;
+        kui_log("Drive still reading FAD=%" PRIu32,(uint32_t)read_params.start_sec);
+    }
     if(probe_service_us) {
         /* Sweep only: stands in for the CPU being busy elsewhere between
          * firmware service calls, so the drive is left unserviced that long. */
@@ -885,6 +895,31 @@ done:
 enum kui_read_result kui_disc_read_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     return read_raw(ctx,fad,sectors,out,5000,1000,false,0u,NULL);
 }
+/* DMA goes back on after this many clean PIO sectors (about 4.5 MB of raw
+ * disc), at most DMA_REARMS times per start. One hard spot on a disc should
+ * not cost the rest of the rip a quarter of its speed. */
+#define DMA_REARM_SECTORS 2048u
+#define DMA_REARMS 3u
+static bool dma_broken;
+static bool dma_rearm;          /* dma_broken came from a released capture read */
+static unsigned dma_rearms,dma_clean;
+static unsigned dma_failures;   /* consecutive DMA reads that failed on an unchanged disc */
+enum kui_read_result kui_disc_read_capture(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
+    /* The same limits as salvage. A drive fighting a hard spot may need more
+     * than 5 s to report an ordinary error, which needs no abort at all. A
+     * failed abort costs the user the console session. B stops the wait. */
+    slow_read_watch(true);
+    enum kui_read_result result=read_raw(ctx,fad,sectors,out,
+        KUI_CAPTURE_READ_MS,KUI_CAPTURE_ABORT_MS,false,0u,NULL);
+    slow_read_watch(false);
+    if(!dma_rearm) return result;
+    if(result!=KUI_READ_OK) dma_clean=0;
+    else if((dma_clean+=sectors)>=DMA_REARM_SECTORS) {
+        dma_broken=dma_rearm=false;dma_clean=dma_failures=0;
+        kui_log("GD-ROM DMA back on after %u clean sectors (%u of %u)",DMA_REARM_SECTORS,++dma_rearms,DMA_REARMS);
+    }
+    return result;
+}
 enum kui_disc_boot_read_result kui_disc_read_boot_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     /* A long seek or firmware correction is allowed to finish before an abort
      * is attempted. Unlike the capture policy, boot admission always confirms
@@ -1027,7 +1062,6 @@ static _Alignas(32) struct {
     uint8_t before[32], data[KUI_OPT_SWEEP_CHUNK_MAX*KUI_RAW_BYTES], after[32];
 } probe_dma_raw;
 #endif
-static bool dma_broken;
 static void *dma_address(void *p) {
 #ifdef KUI_ON_CONSOLE
     return (void *)((uintptr_t)p & 0x1fffffffu);   /* the DMA engine addresses physical memory */
@@ -1039,7 +1073,6 @@ static void *dma_address(void *p) {
 /* The capture worker can write its previous chunk during DMA. Firmware
  * owns read_params and the target buffer until end confirms release. */
 static struct kui_command_async dma_async;
-static unsigned dma_failures;   /* consecutive DMA reads that failed on an unchanged disc */
 static uint8_t *dma_target;
 static size_t dma_target_bytes;
 
@@ -1072,7 +1105,8 @@ bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
         .buffer=dma_address(out),.is_test=0};
     memset(&detail,0,sizeof(detail));
     dma_in_flight=true;
-    if(kui_command_begin(&disc_commands,CD_CMD_DMAREAD,&read_params,5000,1000,&dma_async)!=KUI_CMD_OK) {
+    if(kui_command_begin(&disc_commands,CD_CMD_DMAREAD,&read_params,
+            KUI_CAPTURE_READ_MS,KUI_CAPTURE_ABORT_MS,&dma_async)!=KUI_CMD_OK) {
         dma_in_flight=false;
         return false;
     }
@@ -1087,7 +1121,9 @@ bool kui_disc_read_pending(void *ctx) {
 enum kui_read_result kui_disc_read_end(void *ctx) {
     (void)ctx;
     if(!dma_in_flight || poisoned) return KUI_READ_FATAL;
+    slow_read_watch(true);
     enum kui_command_result r=kui_command_end(&disc_commands,&dma_async);
+    slow_read_watch(false);
     if(r==KUI_CMD_RECOVERY_FAILED) {
         /* Do not release G1 or touch the target while firmware may own it. */
         poisoned=true;
@@ -1105,11 +1141,14 @@ enum kui_read_result kui_disc_read_end(void *ctx) {
     }
     if(detail.err1==6 || detail.err1==2) media_changed=true;
     /* Stop and lid changes retain DMA for Resume. Retry ordinary errors
-     * through PIO. A timeout or three consecutive errors disable DMA. */
+     * through PIO. A timeout or three consecutive errors disable DMA until
+     * PIO has read a long clean stretch. */
     if(r==KUI_CMD_CANCELLED || media_changed || kui_cancelled()) return KUI_READ_FATAL;
     if(r==KUI_CMD_TIMEOUT||++dma_failures>=3) {
-        dma_broken=true;
-        kui_log("GD-ROM DMA read did not complete (%s); DMA stays off until reboot",kui_command_name(r));
+        dma_broken=true;dma_clean=0;dma_rearm=dma_rearms<DMA_REARMS;
+        if(dma_rearm) kui_log("GD-ROM DMA read did not complete (%s); DMA off for %u clean sectors",
+            kui_command_name(r),DMA_REARM_SECTORS);
+        else kui_log("GD-ROM DMA read did not complete (%s); DMA stays off until reboot",kui_command_name(r));
     } else kui_log("GD-ROM DMA read failed (%s); re-reading this chunk with PIO",kui_command_name(r));
     return KUI_READ_RETRY;
 }

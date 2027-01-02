@@ -4,7 +4,8 @@
 /* The boot disc measuring program (docs/boot-disc-measure.md): Card tools with
  * one job that starts by itself, times what a boot disc does at every start
  * and saves the log. Only `config/sci2-bootstrap.mk boot-measure` defines
- * KUI_MEASURE_PROGRAM. Boot disc 5 (KUI_BOOT5) shares the way to find things on
+ * KUI_MEASURE_PROGRAM, and `pack-times` with KUI_PACK_TIMES for the compressed
+ * sector times (src/packtime/pack_time.c). Boot disc 5 (KUI_BOOT5) shares the way to find things on
  * the disc and the two read functions; no other program contains any of this. */
 #include "kui/boot_copies.h"
 #include <stdbool.h>
