@@ -3,8 +3,7 @@
 
 The owner's rules of 27 December 2026, in K-UI since `d245d546e405`. Checked on a PC; [the record](evidence/cdda-default-on/README.md).
 The exception for Mr. Driller (Japan) is in K-UI since `e6383b4df9b7`, and the six discs of CD music reader `sm2` are on the list since `d1fc94b852bd`. NBA
-Showtime (US and Europe) has been on it since `a70a9d79a899`. Hydro Thunder's later US pressing, V1.020, joined it after `4c01e6aa9a88`: **the next K-UI has that
-one**. Until then its CD music is turned on by hand.
+Showtime (US and Europe) has been on it since `a70a9d79a899`. Hydro Thunder's later US pressing, V1.020, has been on it since `6c99cbb0ce0a`.
 
 ## CD music
 
@@ -19,10 +18,10 @@ listen to the music."
   Off. "Restore defaults" (Options, Advanced) turns the music on.
 - **When it stays Off:** a disc that is not listed, an image that is not a GDI in the SCI card slot, a card without
   `KUI/apps/games/retail-native-cdda.kui` (regular discs only), and the temporary baseline.
-- 16 of the 176 are other versions of games that were heard, and were not run themselves. Four more of them ran on 1 January 2027 and play
-  ([the runs](evidence/cdda-default-on/console-2027-01-01/README.md)). Hydro Thunder US V1.020 is one of the 16: it has the program of the European
-  disc, which played its music on 26 December. Six never ask for a CD track, Record of Lodoss War
-  (Japan) among them.
+- 16 of the 176 are other versions of games that were heard, and were not run themselves: [12 on the test list](cdda-few-tracks-tests.md#stragglers),
+  NFL Blitz 2000 (US V2.000 and Europe), NBA Showtime (Europe) and Hydro Thunder US V1.020, which has the program of the European disc that
+  played its music on 26 December. Four more, all US, ran on 1 January 2027 and play ([the runs](evidence/cdda-default-on/console-2027-01-01/README.md)).
+- Six never ask for a CD track, Record of Lodoss War (Japan) among them.
 - **The six of reader `sm2`** are NFL Blitz 2000 (US V2.000 and V1.002, Europe), NFL Blitz 2001 (US), Arabian Nights (US) and Record of Lodoss War
   (Japan). Only `sm2` starts them, and only `sm3` NBA Showtime. Since `4c01e6aa9a88` they take that reader with CD music Off too, and play without their CD track
   ([why](cdda-music-off.md)). In older K-UIs they stop at their start with CD music Off, Lodoss War only with Background loading On.

@@ -144,7 +144,7 @@ These are the open items outside the few-track group.
 - **Europe:** Wetrix+, ChuChu Rocket, Coaster Works, F1 World Grand Prix, Mr. Driller
 - **Japan:** Bangai-O*, Sega Extreme Sports*, Sega GT trial version*, ChuChu Rocket*, ChuChu Rocket store version, F1 World Grand Prix II*, King of Fighters Dream Match 1999*
 
-The 17th, Mr. Driller (Japan), now starts without CD music. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
+One more, Mr. Driller (Japan), now starts without CD music. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
 
 ## A reader that plays a track on a button press
 

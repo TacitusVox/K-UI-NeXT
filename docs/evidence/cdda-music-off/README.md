@@ -10,7 +10,7 @@ The owner's programs are private: read in place, with no program bytes, listings
 | `d10ceaf5` | K-UI: with CD music Off the 14 discs take their own CD music reader, without the audio tracks' files |
 | `92f61280` | The launcher's test for it |
 | `b24aabbd` | The reader's own test of plays in a track without its file. No reader source changes |
-| `ddb37f45` | Hydro Thunder's later US pressing opens with CD music On ([why](../../game-defaults.md#cd-music)). After `4c01e6aa9a88` |
+| `ddb37f45` | Hydro Thunder's later US pressing opens with CD music On ([why](../../game-defaults.md#cd-music)). In K-UI since `6c99cbb0ce0a`, the stragglers' round 2; its row is in the delivered `boot.kui` |
 
 **K-UI grows by 192 bytes:** 4,147,276 before, 4,147,468 after, both built with `GUI_PACK_ROUTE=1`. The release check of the new one against the
 delivered readers passes (`tools/stage_distribution.py --verify-gui`, 1,556 checks). That build was not delivered. K-UI `4c01e6aa9a88`, the stragglers' round 1,

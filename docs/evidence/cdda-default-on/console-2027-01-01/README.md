@@ -30,4 +30,5 @@ and checksums are those of [the count](../../cdda-per-game-triage/outputs/soundt
 - **Sega GT:** the run of 4 December had the same single music restart ([Test 102](../../../cdda-background-test-102.md)). **The lag is not explained by these numbers.** It
   has its own thread, "Find the lag in Vanishing Point".
 - The files do not say whether CD music was On by the default or by a saved choice.
-- **Left on the list without a run of their own:** 16 versions ([list](../../../cdda-few-tracks-tests.md#stragglers)).
+- **Left on the default list without a run of their own:** 16 versions. 12 are in [the test list](../../../cdda-few-tracks-tests.md#stragglers). The others are
+  NFL Blitz 2000 (US V2.000 and Europe), NBA Showtime (Europe) and Hydro Thunder US V1.020.
