@@ -56,6 +56,9 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T-9701N",1006u,6326337u}, /* Mortal Kombat Gold (U) */
     {"T-9702D-50",1009u,1888290u}, /* Hydro Thunder (E) */
     {"T-9702N",1002u,1922582u}, /* Hydro Thunder (U) */
+    {"T-9703D-50",1006u,2521060u}, /* NFL Blitz 2000 (E) */
+    {"T-9703N",1002u,2525092u}, /* NFL Blitz 2000 (U) */
+    {"T-9703N",2000u,2510532u}, /* NFL Blitz 2000 (U) */
     {"T-9706D-50",1002u,3662048u}, /* 4Wheelthunder (E) */
     {"T-9708N",1002u,3661856u}, /* 4Wheelthunder (U) */
     {"T1204M",1002u,9514072u}, /* Star Gladiator 2 (J) */
@@ -118,6 +121,7 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T22903N",1002u,840320u}, /* Kao The Kangaroo (U) */
     {"T22904D 50",1001u,2290668u}, /* Stunt Gp (E) */
     {"T23003N",1001u,3813220u}, /* Star Wars Demolition (U) */
+    {"T27903M",1001u,3483108u}, /* Recode Of Lodoss War (J) */
     {"T3001D  50",1000u,1025636u}, /* Formula 1 World Grand Prix For Dreamcast (E) */
     {"T3001M",1011u,1032644u}, /* F1 World Grand Prix For Dreamcast (J) */
     {"T3001M",2002u,1039236u}, /* F1 World Grand Prix For Dreamcast (J) */
@@ -150,6 +154,7 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T41301N",1000u,1709892u}, /* Seventh Cross Evolution (U) */
     {"T41401D 50",1000u,677220u}, /* Soul Fighter (E) */
     {"T41401N",1000u,675204u}, /* Soul Fighter (U) */
+    {"T41405N",1001u,759680u}, /* Arabian Nights - Prince Of Persia (U) */
     {"T41704N",1008u,847492u}, /* Specops Omega Squad (U) */
     {"T42401M",1002u,1113092u}, /* Lakemasterspro Dreamcast Plus (J) */
     {"T43301M",1002u,1718240u}, /* Zusar Vasar (J) */
@@ -170,6 +175,7 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T9501N-50",1003u,1864896u}, /* Deadly Skies (E) */
     {"T9502M",1002u,1641376u}, /* Airforce Delta (J) */
     {"T9701D",1006u,6327873u}, /* Mortal Kombat Gold (E) */
+    {"T9712N",1001u,1955320u}, /* NFL Blitz 2001 (U) */
     /* Windows CE */
     {"T40301N 00",0u,1253376u}, /* Armada (U) */
     {"T-8117N",0u,1830912u}, /* Bust-A-Move 4 (U) */

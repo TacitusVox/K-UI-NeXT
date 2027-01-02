@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The discs whose CD music is On by default: src/apps/games_cdda_works.inc, from the records.
 Regular discs: the 183 of the triage without the 19 that do not play (docs/cdda-what-is-left.md, "Left"), the four
-US discs the count missed that are done (three), and Tetris 4D (console, 12 December). Windows CE discs: by product
-and program size, docs/accepted-progress.md and docs/wince-roadmap.md S3, S4. A second list in the same file, WHOLE below:
-discs that start without Background loading, and so without CD music. usage: table.py [--check]"""
+US discs the count missed that are done (three), Tetris 4D (console, 12 December) and the six discs of reader sm2
+(docs/evidence/cdda-sound-memory-2-build; console, 1 January 2027). Windows CE discs: by product and program size,
+docs/accepted-progress.md and docs/wince-roadmap.md S3, S4. A second list in the same file, WHOLE below: discs that
+start without Background loading, and so without CD music. usage: table.py [--check]"""
 import csv
 import sys
 from pathlib import Path
@@ -23,7 +24,10 @@ LEFT = {
 # The game asks for more memory than any reader with Background loading leaves (docs/cdda-few-tracks-failures.md)
 WHOLE = [("T1402M", "V1.002", 936608, "Mr.Driller (J)")]
 MORE = [("T17718N", "V1.002", 506932, "Speed Devils Online (U)"), ("T15116N", "V1.000", 108344, "Looney Tunes Space Race (U)"),
-        ("T40219N", "V1.000", 849824, "Razor Freestyle Scooter (U)"), ("T20801M", "V1.005", 1045056, "Tetris 4D (J)")]
+        ("T40219N", "V1.000", 849824, "Razor Freestyle Scooter (U)"), ("T20801M", "V1.005", 1045056, "Tetris 4D (J)"),
+        ("T-9703N", "V2.000", 2510532, "NFL Blitz 2000 (U)"), ("T-9703N", "V1.002", 2525092, "NFL Blitz 2000 (U)"),
+        ("T-9703D-50", "V1.006", 2521060, "NFL Blitz 2000 (E)"), ("T9712N", "V1.001", 1955320, "NFL Blitz 2001 (U)"),
+        ("T41405N", "V1.001", 759680, "Arabian Nights - Prince Of Persia (U)"), ("T27903M", "V1.001", 3483108, "Recode Of Lodoss War (J)")]
 CE = [("T40301N 00", 1253376, "Armada (U)"), ("T-8117N", 1830912, "Bust-A-Move 4 (U)"),
       ("T40601N", 1110016, "Worms Armageddon (U)"), ("T22904N", 1828864, "Worms World Party (U)"),
       ("T42301M", 1830912, "Puzzle Bobble 4 (J)"), ("HDR-0061", 1632256, "Virtua Cop 2 (J)"),
