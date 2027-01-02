@@ -4,7 +4,8 @@
  * does nothing there, right before it jumps to GINXFER.BIN: r14 = GINXFER's header, and its word +10h = the address where
  * the fresh copy of RELEASE.BIN was read. The stub copies the listed places of the running program onto the fresh copy.
  * It uses r0-r7 only. With --defsym PORT62=1 the list also holds the two places of the edit that keeps the music's sound
- * port 62 free (the page's commit R4). */
+ * port 62 free (the page's commit R4). With --defsym TV60=1 as well it holds the two places where the game picks its TV
+ * picture (docs/wince-pal-60hz.md, Rogue Spear): what the running program has there, 50 or 60 Hz, goes along. */
         .section .text
         .global _carry, _list, _spare, _tail
 _carry: mov.l   @(16,r14),r7    /* the fresh copy */
@@ -39,6 +40,10 @@ _list:  .long   0x8c2f4278, 3   /* controller submit: the reader's jump */
         .ifdef  PORT62
         .long   0x8c131f00, 1   /* the two searches for a free port for a looping sound */
         .long   0x8c132390, 1
+        .endif
+        .ifdef  TV60
+        .long   0x8c212380, 1   /* the picture mode the game notes, and the one it starts the display with */
+        .long   0x8c2123bc, 1
         .endif
         .long   0x8c01069c, (_tail - _carry) / 4 + 1     /* this stub's own call, the stub, the list and the spare word */
         .long   0

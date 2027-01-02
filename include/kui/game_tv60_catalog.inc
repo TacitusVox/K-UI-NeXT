@@ -43,6 +43,18 @@ static const struct kui_game_vga_edit kui_tv60_south_park_rally_pal[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_ROGUE_SPEAR_TV60) && KUI_NATIVE_ROGUE_SPEAR_TV60
+/* Rogue Spear PAL: docs/wince-pal-60hz.md. RELEASE.BIN takes mode 0x72 (PAL,
+ * 480 lines, extended) on any TV cable: 8C212380 notes it, 8C2123BE starts the
+ * display with it. Both now take 0x30, the same picture in NTSC: 60 Hz, all
+ * 480 lines. The game's clock counts milliseconds. Its restart before a
+ * mission keeps both (the memory row's list names them). */
+static const struct kui_game_vga_edit kui_tv60_rogue_spear_pal[] = {
+    {0x202380, 0xe072, 0xe030},
+    {0x2023be, 0xe472, 0xe430},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
         kui_tv60_giga_wing_pal, sizeof(kui_tv60_giga_wing_pal) / sizeof(kui_tv60_giga_wing_pal[0]),
@@ -58,6 +70,11 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
     {"T-8112D-50", "V1.001", 'E', 1184772u, 0x5577bbf5u,
         kui_tv60_south_park_rally_pal, sizeof(kui_tv60_south_park_rally_pal) / sizeof(kui_tv60_south_park_rally_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR_TV60) && KUI_NATIVE_ROGUE_SPEAR_TV60
+    {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
+        kui_tv60_rogue_spear_pal, sizeof(kui_tv60_rogue_spear_pal) / sizeof(kui_tv60_rogue_spear_pal[0]),
         NULL, 0, NULL, 0},
 #endif
 };

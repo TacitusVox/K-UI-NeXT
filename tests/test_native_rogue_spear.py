@@ -15,6 +15,8 @@ usage: test_native_rogue_spear.py [--build DIR]
 - the memory row is docs/evidence/cdda-rogue-spear-study/carry.S, assembled here if the SDK's assembler is on the
   path, plus the two words that lead to it and the port counts of the two searches for a looping sound: the routine,
   its list and its spare word fill 8C0106A0 on, at most 160 bytes, and the list names every word the row writes.
+- the 60 Hz switch (docs/wince-pal-60hz.md) reaches the stage alone, and the memory row with it names the two places of
+  the 60 Hz row as well, in 148 of the 160 bytes.
 With --build (a TOY_ROGUE_SPEAR=1 build): the stage holds the program's place; the resident parts do not."""
 import argparse
 import os
@@ -68,6 +70,38 @@ def recipe():
         run = b1.make(*extra)
         require(run.returncode and text in run.stderr, f'{extra}: {run.stderr[-300:]}')
     print('PASS the recipe refuses another value, and a reader without the B1 table, the long map or the memory rows')
+
+
+TV60 = '-DKUI_NATIVE_ROGUE_SPEAR_TV60=1'
+
+
+def picture():
+    """docs/wince-pal-60hz.md: TOY_ROGUE_SPEAR_TV60=1 reaches the stage's objects alone."""
+    base = (*BASE, 'TOY_ROGUE_SPEAR=1')
+    old, new = b1.lines(b1.make(*base)), b1.lines(b1.make(*base, 'TOY_ROGUE_SPEAR_TV60=1'))
+    record = "printf '%s\\n' 'TOY_ROGUE_SPEAR_TV60=1' >> build/b1n/toy-suite-config.tmp"
+    require(record in new and record not in old, 'the 60 Hz switch is not recorded')
+    new.remove(record)
+    require(len(old) == len(new), f'{len(old)} lines without the 60 Hz switch, {len(new)} with it')
+    switched = set()
+    for a, b in zip(old, new):
+        require(TV60 not in a, a)
+        if a != b:
+            words = b.split()
+            require(words.count(TV60) == 1, b)
+            words.remove(TV60)
+            require(' '.join(words) == a, f'another change: {b}')
+            switched.add(re.search(r' -o (\S+)', b).group(1))
+    switched.discard('build/b1n/stage_asm.s.original')
+    link = [x for x in new if re.search(r' -o build/b1n/stage\.elf\b', x)]
+    require(len(link) == 1 and switched and switched <= set(link[0].split()), 'an object outside the stage has it')
+    for extra, text in (((*base, 'TOY_ROGUE_SPEAR_TV60=2'), 'TOY_ROGUE_SPEAR_TV60 must be 0 or 1'),
+                        ((*BASE, 'TOY_ROGUE_SPEAR_TV60=1'), 'needs TOY_ROGUE_SPEAR=1 and TOY_TV60=1'),
+                        ((*base, 'TOY_ROGUE_SPEAR_TV60=1', 'TOY_TV60=0'), 'needs TOY_ROGUE_SPEAR=1 and TOY_TV60=1')):
+        run = b1.make(*extra)
+        require(run.returncode and text in run.stderr, f'{extra}: {run.stderr[-300:]}')
+    print(f'PASS the 60 Hz switch reaches {len(switched)} objects, all of the stage; it refuses another value, and a '
+          'reader without the place or without the 60 Hz rows')
 
 
 PUTBACK = r'''
@@ -175,13 +209,17 @@ def witness():
     print('PASS the worker checks the literal in every launch as before, but not in an arena launch of this reader')
 
 
-def carried():
+def carried(tv60):
     text = (ROOT / 'include/kui/game_memory_fit_catalog.inc').read_text()
     body = text[text.index('kui_memory_fit_rogue_spear_eu[] = {'):]
-    edits = [tuple(int(v, 16) for v in e) for e in
-             re.findall(r'\{0x(\w+), 0x(\w+), 0x(\w+)\}', body[:body.index('\n};')])]
+    body = body[:body.index('\n};')]
+    # The row's end is written twice: with the 60 Hz list and without it.
+    parts = re.fullmatch(r'(.*)\n#if defined\(KUI_NATIVE_ROGUE_SPEAR_TV60\)[^\n]*\n(.*)\n#else\n(.*)\n#endif', body, re.S)
+    require(parts, 'the row has not its two ends')
+    body = parts.group(1) + parts.group(2 if tv60 else 3)
+    edits = [tuple(int(v, 16) for v in e) for e in re.findall(r'\{0x(\w+), 0x(\w+), 0x(\w+)\}', body)]
     new = {at: value for at, _, value in edits}
-    require(len(new) == len(edits) == 72 and [e[0] for e in edits] == sorted(new), f'{len(edits)} edits')
+    require(len(new) == len(edits) == (80 if tv60 else 72) and [e[0] for e in edits] == sorted(new), f'{len(edits)} edits')
     word = lambda at: new[at] | new[at + 2] << 16
     require(word(0x69C) == 0x8C0106A0, 'the call does not lead to the routine')
     if not shutil.which('sh-elf-as'):
@@ -190,7 +228,8 @@ def carried():
     with tempfile.TemporaryDirectory() as tmp:
         obj, elf, out = (Path(tmp) / x for x in ('carry.o', 'carry.elf', 'carry.bin'))
         source = ROOT / 'docs/evidence/cdda-rogue-spear-study/carry.S'
-        for command in (['sh-elf-as', '-little', '--isa=sh4', '--defsym', 'PORT62=1', str(source), '-o', str(obj)],
+        for command in (['sh-elf-as', '-little', '--isa=sh4', '--defsym', 'PORT62=1',
+                         *(['--defsym', 'TV60=1'] if tv60 else []), str(source), '-o', str(obj)],
                         ['sh-elf-ld', '-EL', '-Ttext=0x8c0106a0', '-e', '_carry', str(obj), '-o', str(elf)],
                         ['sh-elf-objcopy', '-O', 'binary', '-j', '.text', str(elf), str(out)]):
             subprocess.run(command, check=True)
@@ -215,15 +254,24 @@ def carried():
         listed |= set(range(start - 0x8C010000, start - 0x8C010000 + 4 * words, 2))
         at += 8
     require(set(new) <= listed, 'the list leaves out a word of the row')
+    picture = {int(at, 16) for at in re.findall(r'\{0x(\w+), 0x\w+, 0x\w+\}', re.search(
+        r'kui_tv60_rogue_spear_pal\[\] = \{(.*?)\n\};', (ROOT / 'include/kui/game_tv60_catalog.inc').read_text(),
+        re.S).group(1))}
+    require(picture == {0x202380, 0x2023BE}, 'the 60 Hz row has other places')
+    require((picture <= listed) if tv60 else not (picture & listed), 'the list and the 60 Hz row do not belong together')
     print(f'PASS the memory row: {len(edits)} halfwords, the assembled routine with its list and spare word '
           f'({len(code)} of 160 bytes, {len(inside)} of its {len(code) // 2} halfwords new), its call, the word the '
-          'heap starts from and the two port counts; the list names them all')
+          'heap starts from and the two port counts; the list names them all' +
+          (', and the two words of the 60 Hz row' if tv60 else ''))
 
 
 def linked(build):
     require({'TOY_B1_ARENA=1', 'TOY_LONG_MAP=1', 'TOY_ROGUE_SPEAR=1'} <=
             set((build / 'toy-suite-config').read_text().split()), 'not a TOY_ROGUE_SPEAR=1 build')
     require((build / 'stage.elf').read_bytes().count(SHA) == 1, 'the linked stage has not exactly one row for the program')
+    tv60 = 'TOY_ROGUE_SPEAR_TV60=1' in (build / 'toy-suite-config').read_text().split()
+    row = struct.pack('<IHHIHH', 0x202380, 0xE072, 0xE030, 0x2023BE, 0xE472, 0xE430)
+    require((build / 'stage.elf').read_bytes().count(row) == tv60, 'the 60 Hz row and the switch do not agree')
     for name in ('native-worker.elf', 'native-ra-aux.elf', 'resident-sci.elf', 'resident-legacy.elf'):
         require(SHA not in (build / name).read_bytes(), f'{name} has the row')
     print('PASS the linked stage has the program\'s place; the resident parts have none of it')
@@ -236,7 +284,9 @@ def main():
     recipe()
     putback()
     witness()
-    carried()
+    picture()
+    carried(False)
+    carried(True)
     if args.build:
         linked(args.build)
 

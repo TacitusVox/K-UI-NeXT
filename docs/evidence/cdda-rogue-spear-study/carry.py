@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The memory-fit edits of docs/cdda-rogue-spear-study.md, and a host run of the relaunch with them.
 
-usage: carry.py TREE RELEASE.BIN GINXFER.BIN SCRATCH [--port62] [--rows]
+usage: carry.py TREE RELEASE.BIN GINXFER.BIN SCRATCH [--port62 [--tv60]] [--rows]
 
 Assembles carry.S, makes the halfword edits, puts them and marker values for the reader's other changes into a copy of
 RELEASE.BIN in memory, and lets tests/sh4_mini.py run the program's own last instructions of the relaunch, the stub and
 GINXFER.BIN's copy and scan, twice over. Prints addresses, counts and hashes. --port62 adds the two edits of the page's
-commit R4. --rows also writes the edits as catalog text to SCRATCH/rows.inc (it holds halfwords of the program: keep it
+commit R4. --tv60 adds the two places of the 60 Hz picture to the list (docs/wince-pal-60hz.md). --rows also writes the edits as catalog text to SCRATCH/rows.inc (it holds halfwords of the program: keep it
 out of the page and the evidence)."""
 import hashlib, os, struct, subprocess, sys
 tree, prog, xfer, scratch = sys.argv[1:5]
 here = os.path.dirname(os.path.abspath(__file__))
-port62 = "--port62" in sys.argv
+port62, tv60 = "--port62" in sys.argv, "--tv60" in sys.argv
 sys.path.insert(0, os.path.join(tree, "tests"))
 import sh4_mini
 BASE, STAGED, HEAD, SECTORS = 0x8C010000, 0x8CCB0000, 0x8CFD0000, 1571
@@ -23,6 +23,7 @@ gx = open(xfer, "rb").read()
 B = os.path.join(tree, ".deps/sh-elf/bin/sh-elf-")
 o = os.path.join(scratch, "carry")
 subprocess.run([B + "as", "-little", "--isa=sh4"] + (["--defsym", "PORT62=1"] if port62 else []) +
+               (["--defsym", "TV60=1"] if tv60 else []) +
                [os.path.join(here, "carry.S"), "-o", o + ".o"], check=True)
 subprocess.run([B + "ld", "-EL", "-Ttext=0x8c0106a0", "-e", "_carry", o + ".o", "-o", o + ".elf"], check=True)
 subprocess.run([B + "objcopy", "-O", "binary", "-j", ".text", o + ".elf", o + ".bin"], check=True)

@@ -4,6 +4,7 @@
 Usage: test_game_tv60.py [GIGA_1ST_READ GIGA_IP MONACO_1ST_READ MONACO_IP]
        test_game_tv60.py --speed-devils [the four above, then SPEED_DEVILS_PAL_1ST_READ SPEED_DEVILS_PAL_IP]
        test_game_tv60.py --rally-europe [the first four, then SOUTH_PARK_RALLY_PAL_1ST_READ SOUTH_PARK_RALLY_PAL_IP]
+       test_game_tv60.py --rogue-spear [the first four, then ROGUE_SPEAR_PAL_RELEASE.BIN ROGUE_SPEAR_PAL_IP]
 "-" for both files of a game leaves its original out.
 --rally-europe builds the catalog with -DKUI_NATIVE_RALLY_EUROPE=1
 (docs/cdda-south-park-lock.md).
@@ -33,6 +34,8 @@ SPEED_DEVILS = ("Speed Devils expected value altered", "game_tv60_catalog.inc",
                 "{0x06df7e, 0x6430, 0xe401}", "{0x06df7e, 0x6431, 0xe401}")
 RALLY = ("South Park Rally expected value altered", "game_tv60_catalog.inc",
          "{0x09ebe0, 0xe002, 0xe001}", "{0x09ebe0, 0xe003, 0xe001}")
+ROGUE = ("Rogue Spear expected value altered", "game_tv60_catalog.inc",
+         "{0x2023be, 0xe472, 0xe430}", "{0x2023be, 0xe473, 0xe430}")
 FLAGS = []
 
 def build(include, out):
@@ -56,7 +59,12 @@ def main():
         args = args[1:]
         FLAGS.append("-DKUI_NATIVE_RALLY_EUROPE=1")
         MUTANTS.append(RALLY)
-    if len(args) not in (0, 6 if speed_devils or rally else 4):
+    rogue = args[:1] == ["--rogue-spear"]
+    if rogue:
+        args = args[1:]
+        FLAGS.append("-DKUI_NATIVE_ROGUE_SPEAR_TV60=1")
+        MUTANTS.append(ROGUE)
+    if len(args) not in (0, 6 if speed_devils or rally or rogue else 4):
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "base")
@@ -78,7 +86,7 @@ def main():
             if r.returncode == 0:
                 sys.exit("FAIL: mutant survived: " + name)
             print("mutant failed as required:", name)
-    print("test_game_tv60" + (" --speed-devils" if speed_devils else " --rally-europe" if rally else "") + ": ok" + ("" if args else " (synthetic only)"))
+    print("test_game_tv60" + (" --speed-devils" if speed_devils else " --rally-europe" if rally else " --rogue-spear" if rogue else "") + ": ok" + ("" if args else " (synthetic only)"))
 
 if __name__ == "__main__":
     main()

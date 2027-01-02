@@ -7,7 +7,8 @@
  * 7.3) the catalog also holds Speed Devils PAL's row; the arguments are then
  * six: the four above, then its 1ST_READ.BIN and IP.BIN. Likewise
  * -DKUI_NATIVE_RALLY_EUROPE=1 and South Park Rally PAL
- * (docs/cdda-south-park-lock.md). "-" for both of a game's files leaves its
+ * (docs/cdda-south-park-lock.md), and -DKUI_NATIVE_ROGUE_SPEAR_TV60=1 and
+ * Rogue Spear PAL, RELEASE.BIN (docs/wince-pal-60hz.md). "-" for both of a game's files leaves its
  * original out; the output says so. */
 #include <assert.h>
 #include <stdio.h>
@@ -31,6 +32,9 @@ static const struct spec_edit spec_speed_devils[] = {{0x06DF7E, 0x6430, 0xE401}}
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
 static const struct spec_edit spec_rally[] = {{0x09EBE0, 0xE002, 0xE001}};
 #endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR_TV60) && KUI_NATIVE_ROGUE_SPEAR_TV60
+static const struct spec_edit spec_rogue[] = {{0x202380, 0xE072, 0xE030}, {0x2023BE, 0xE472, 0xE430}};
+#endif
 static const struct spec_entry spec[] = {
     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
         "c100cf78ffbad77407fd1a29f0d002f0c9827f2d5fc7828dcc203c651b04c240", spec_giga, 2},
@@ -43,6 +47,10 @@ static const struct spec_entry spec[] = {
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
     {"T-8112D-50", "V1.001", 'E', 1184772u, 0x5577bbf5u,
         "e3db6d0aa0cb10c96d0ea62f82a912d1dd61847dac497f3c3f2ac3ad7431ce4e", spec_rally, 1},
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR_TV60) && KUI_NATIVE_ROGUE_SPEAR_TV60
+    {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
+        "d9211e593ed376aa9f655b22069fffdeb884e29223afba2e0180bd07e881121d", spec_rogue, 2},
 #endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])

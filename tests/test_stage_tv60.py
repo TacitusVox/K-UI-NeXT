@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/pal-60hz-tv-catalog.md, check 3: the TV catalog in a linked build.
 
-usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils | --rally-europe]
+usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils | --rally-europe | --rogue-spear]
        test_stage_tv60.py --stage DIR --module KUI [--tools PREFIX]
 
 DIR is a TOY_TV60=1 build, or (docs/startup-fixes-every-reader.md) a folder
@@ -40,6 +40,10 @@ SPEED_DEVILS = [
 RALLY = [
     ('T-8112D-50', 'V1.001', 'E', 1184772, 0x5577BBF5, '_kui_tv60_south_park_rally_pal',
      [(0x09EBE0, 0xE002, 0xE001)]),
+]
+ROGUE = [
+    ('T45002D-05', 'V1.001', 'E', 3215524, 0xCDA7D79C, '_kui_tv60_rogue_spear_pal',
+     [(0x202380, 0xE072, 0xE030), (0x2023BE, 0xE472, 0xE430)]),
 ]
 PROFILE = 44  # sizeof(struct kui_game_vga_profile) on SH-4
 
@@ -102,8 +106,10 @@ def main():
     parser.add_argument('--tools', default='sh-elf-')
     parser.add_argument('--speed-devils', action='store_true')
     parser.add_argument('--rally-europe', action='store_true')
+    parser.add_argument('--rogue-spear', action='store_true')
     args = parser.parse_args()
     spec = SPEC + (SPEED_DEVILS if args.speed_devils else []) + (RALLY if args.rally_europe else [])
+    spec += ROGUE if args.rogue_spear else []
     if args.build and not args.stage and not args.module:
         build = args.build
         config = (build / 'toy-suite-config').read_text().split()
@@ -112,6 +118,8 @@ def main():
                 'TOY_SPEED_DEVILS_FIT=1 build without --speed-devils, or --speed-devils without it')
         require(('TOY_RALLY_EUROPE=1' in config) == args.rally_europe,
                 'TOY_RALLY_EUROPE=1 build without --rally-europe, or --rally-europe without it')
+        require(('TOY_ROGUE_SPEAR_TV60=1' in config) == args.rogue_spear,
+                'TOY_ROGUE_SPEAR_TV60=1 build without --rogue-spear, or --rogue-spear without it')
         module = (build / 'retail-toy-test-105.kui').read_bytes()
     elif args.stage and args.module and not args.build:
         build = args.stage

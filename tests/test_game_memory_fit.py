@@ -46,6 +46,8 @@ OPTIONS = {
     # --rogue-spear
     # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3, R4)
     "--rogue-spear": "KUI_NATIVE_ROGUE_SPEAR",
+    # with --rogue-spear: the list that keeps its 60 Hz picture, docs/wince-pal-60hz.md
+    "--rogue-spear-tv60": "KUI_NATIVE_ROGUE_SPEAR_TV60",
     # --v-rally
     # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
     "--v-rally": "KUI_NATIVE_VRALLY",

@@ -196,6 +196,8 @@ TOY_B1_ARENA ?= 0
 # docs/cdda-rogue-spear-study.md 6: reader R (Rogue Spear, Europe): round B1's
 # table with this program's place, for the reader with the 224-slot track map.
 TOY_ROGUE_SPEAR ?= 0
+# docs/wince-pal-60hz.md: its 60 Hz picture on a TV cable, kept over its restarts.
+TOY_ROGUE_SPEAR_TV60 ?= 0
 # docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
 # V-Rally 2 Expert Edition (E): their two places and the rows that free them.
 TOY_VRALLY ?= 0
@@ -2220,6 +2222,17 @@ NATIVE_FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
 else ifneq ($(TOY_ROGUE_SPEAR),0)
 $(error TOY_ROGUE_SPEAR must be 0 or 1)
 endif
+ifeq ($(TOY_ROGUE_SPEAR_TV60),1)
+# docs/wince-pal-60hz.md: the picture's row and the longer carry list, the stage
+# alone. One switch for both, so that no restart loses the picture.
+ifneq ($(TOY_ROGUE_SPEAR)$(TOY_TV60),11)
+$(error TOY_ROGUE_SPEAR_TV60 needs TOY_ROGUE_SPEAR=1 and TOY_TV60=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_ROGUE_SPEAR_TV60=1
+$(STAGE_OBJ): include/kui/game_tv60_catalog.inc include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_ROGUE_SPEAR_TV60),0)
+$(error TOY_ROGUE_SPEAR_TV60 must be 0 or 1)
+endif
 ifeq ($(TOY_VRALLY),1)
 # docs/cdda-v-rally-study.md: the stage alone. One switch for the places and
 # for the rows that free them, so that no build has one without the other.
@@ -2523,6 +2536,9 @@ ifeq ($(TOY_B1_ARENA),1)
 endif
 ifeq ($(TOY_ROGUE_SPEAR),1)
 	@printf '%s\n' 'TOY_ROGUE_SPEAR=1' >> $@.tmp
+endif
+ifeq ($(TOY_ROGUE_SPEAR_TV60),1)
+	@printf '%s\n' 'TOY_ROGUE_SPEAR_TV60=1' >> $@.tmp
 endif
 ifeq ($(TOY_VRALLY),1)
 	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp

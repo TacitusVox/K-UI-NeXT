@@ -2174,6 +2174,7 @@ test-game-tv60:
 	python3 tests/test_game_tv60.py
 	python3 tests/test_game_tv60.py --speed-devils
 	python3 tests/test_game_tv60.py --rally-europe
+	python3 tests/test_game_tv60.py --rogue-spear
 
 test: test-game-tv60
 
