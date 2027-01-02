@@ -71,5 +71,34 @@ stretch is for in the game is not known; its handler writes one display register
   [stage-check.txt](results/stage-check.txt)). The whole launcher in the same 24 launches: only the four with CD music On and
   New (X) differ from `62f1fa7166a0`, in the reader's build, size and CRC alone.
 
-Not done: a new independent read, a run on a console. Whether the music then sounds is not proven: the sound output has not
-run in this game yet.
+Not done: a new independent read.
+
+## The console result, 1 January 2027: pass
+
+K-UI `a7c675bbcd79`, reader `e87ba30e1b83`, CD music On, New (X) (launch report 1474, `STREAM.TXT` slot 040). The owner's
+words: "Quake 3 fix seemed to work. It did take an especially long time to quit a game and go back to the main menu, but I
+think it's fine." And: "Big arena with 3 bots. Worked fine."
+
+| Row | Value | Meaning |
+|---|---|---|
+| `CD P P2 PA RE END LAP` | `5 0 7 1 0 0` | 5 plays, 7 pauses, 1 resume |
+| `CD ST RD KEEP REF LOST PJ` | `A0F0502 0 0 0 0 A` | No play lost and none refused (the first round lost 13 of 13) |
+| `CD O KEY RST UND CLK DRP TK` | `6 0 0 0 0 0` | 6 starts of the two sound channels, no gap, no channel taken by the game |
+| `CD C BLK RB RR` | `EF86 11A1 32` | 61,318 card blocks of music, 178.1 s; 4,513 rebuilt from the CRC, 50 read again |
+| `CD E OW ER` | `5 0` | 5 read-ahead windows, none given up (7 of 9 in the first round) |
+
+`178.1 s` is 61,318 blocks of 512 bytes at 176,400 bytes a second.
+
+Not reported: a save to the memory card, and the page on leaving the game.
+
+### Known issue: the slow return from a match to the main menu
+
+Seen once, not timed. The report holds no times, so it does not say what took long. Read in the program [program]:
+
+- The waits that run on timer 0, which the fourth halfword keeps at the slower rate, are short: 2 ms on closing a file, up
+  to 128 ms at one drawing wait. The one long wait is the disc library's 20-second limit on a read that never ends, and the
+  report shows no sign of such a read.
+- The game's own music stop waits until the disc library accepts it, then until the drive is no longer busy.
+
+Nothing found points to the reader, and nothing rules it out. The owner accepts it as it is. The check that would tell: the
+same return with CD music Off, both counted in seconds. It is not worth a round of its own.

@@ -48,7 +48,7 @@
     "source": "a7c675bbcd79892a5efe13407cf2a4b1a19c25b5",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-2-01JAN2027-1805-CST-a7c675bbcd79.zip: pack discs, step C, with the reader whose clock is kept (docs/evidence/pack-quake3-cdda-clock/README.md). Host checked. Console: not run yet.",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-2-01JAN2027-1805-CST-a7c675bbcd79.zip: pack discs, step C, with the reader whose clock is kept (docs/evidence/pack-quake3-cdda-clock/README.md). Passed on the console the same evening: CD music in Quake III, 5 plays, none lost.",
     "recipe": "tools/build_distribution_gui.sh --candidate at a7c675bb, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
@@ -116,7 +116,7 @@
       "line": "claude/project-thread-cm51px",
       "history": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip: pack discs, step C (docs/pack-quake3-cdda-spec.md). Console, 1 January 2027: Quake III with CD music On plays a match with three bots, sound effects normal, no music (launch report 1467). The way back in the new ZIP is the K-UI before it, 14a69ce948c1."
     },
-    "seen": "Not yet."
+    "seen": "The owner's launch report 1474, 1 January 2027."
   },
   "test_builds": [
     {
