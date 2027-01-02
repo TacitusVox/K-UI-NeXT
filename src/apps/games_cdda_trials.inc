@@ -26,8 +26,6 @@ static const struct cdda_trial_reader trial_f={
     "0:/KUI/apps/games/retail-native-cdda-f.kui","0ccfad3329b7",379828u,0xe87b4ddfu};
 static const struct cdda_trial_reader trial_g={
     "0:/KUI/apps/games/retail-native-cdda-g.kui","b3ece7eaa825",378672u,0xac340624u};
-static const struct cdda_trial_reader trial_h={
-    "0:/KUI/apps/games/retail-native-cdda-h.kui","b945d92b2d6a",378488u,0x6485dba2u};
 static const struct cdda_trial_reader trial_i={
     "0:/KUI/apps/games/retail-native-cdda-i.kui","3a739b73687d",378892u,0x85293ad3u};
 static const struct cdda_trial_reader trial_c={
@@ -225,6 +223,18 @@ static const struct cdda_trial_reader trial_sm3={
  * unused bytes at its end (native_short_start.c). */
 static const struct cdda_trial_reader trial_r2r={
     "0:/KUI/apps/games/retail-native-cdda-r2r.kui","8a32bd833a64",376812u,0x374a694du};
+/* Vigilante 8 (Second Battle, Second Offense) and Star Wars Demolition
+ * (docs/lag-study-2027-01-02.md): the everyday reader with Second Battle's
+ * driver check, which it took from reader h, and a row for each program, with
+ * which the game takes the newest controller reading instead of one that is
+ * up to seven refreshes old. */
+static const struct cdda_trial_reader trial_v8={
+    "0:/KUI/apps/games/retail-native-cdda-v8.kui","fb162ddcb7d8",377260u,0x841a9047u};
+/* Hydro Thunder (Europe) and its later US pressing, one program (the same
+ * file): reader sm with one more change, which leaves the picture on while
+ * the game loads. */
+static const struct cdda_trial_reader trial_ht={
+    "0:/KUI/apps/games/retail-native-cdda-ht.kui","e3efc81f3c45",377932u,0xeea4cb83u};
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* Marionette Handler (Japan) and Seventh Cross Evolution (US)
  * (docs/cdda-hidden-start-study.md): the standard reader with one heap
@@ -250,8 +260,6 @@ static const struct {const struct cdda_trial_reader *reader;struct cdda_reader_i
     {&trial_f,{"43846b92db87",375204u,0x7c034775u}},
     {&trial_g,{"7fafa36ce7f1",373984u,0xf0be0a8fu}},
     {&trial_g,{"85afe0144d57",373984u,0xac7acd9du}},
-    {&trial_h,{"da3eaa4922b6",373864u,0xcd9768a3u}},
-    {&trial_h,{"74331c5ed4bb",373864u,0xc007f0c5u}},
     {&trial_i,{"e9718a3d2e29",374268u,0xdbc91b77u}},
     {&trial_i,{"e2ee7a3bd001",374268u,0x9928bf9au}},
     {&trial_c,{"41f8a3f1c956",374532u,0x0eeb469fu}},
@@ -309,7 +317,7 @@ static unsigned cdda_exp_reader(const struct kui_runtime_info *info) {
  * sound memory. Lodoss War (Japan) asks for none: its main block does not fit
  * beside another background reader. */
 static bool cdda_trial_always(const struct cdda_trial *t,uint32_t reader) {
-    return t->reader==&trial_sm || t->reader==&trial_rd || t->reader==&trial_sm3 ||
+    return t->reader==&trial_sm || t->reader==&trial_ht || t->reader==&trial_rd || t->reader==&trial_sm3 ||
         (t->reader==&trial_sm2 && (reader!=KUI_RETAIL_READER_STANDARD || strcmp(t->product,"T27903M")));
 }
 #endif
@@ -334,7 +342,15 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         /* Vigilante 8 Second Battle, JP */
         {"T36501M","V1.002","J",3556324u,0x6f076661u,
             {0x3a,0x25,0x5b,0x47,0x7b,0x78,0xbb,0xd5,0xe3,0x29,0xbf,0x00,0xf2,0xf7,0xc8,0x48,
-             0x2e,0x69,0xe4,0x35,0x26,0x37,0xf6,0xe5,0x67,0x4b,0x5a,0xb8,0xef,0x33,0xe3,0x99},&trial_h},
+             0x2e,0x69,0xe4,0x35,0x26,0x37,0xf6,0xe5,0x67,0x4b,0x5a,0xb8,0xef,0x33,0xe3,0x99},&trial_v8},
+        /* Vigilante 8 Second Offense, Europe */
+        {"T13002D","V1.000","E",3531172u,0x8b124a00u,
+            {0xbf,0x1c,0x70,0xdd,0x57,0x4b,0xeb,0x68,0x2a,0x45,0x92,0x6b,0x5f,0xee,0x26,0xfd,
+             0x22,0x4a,0x11,0x45,0xf3,0x9b,0x4c,0x79,0x7c,0x01,0x01,0x83,0x58,0xb4,0x23,0x62},&trial_v8},
+        /* Star Wars Demolition, Europe */
+        {"T13010D 05","V1.000","E",3812260u,0xed2b99edu,
+            {0xbe,0xa8,0x79,0x70,0x33,0x72,0x56,0x29,0xa4,0xa6,0x5e,0xb9,0x2c,0x5d,0x93,0x64,
+             0x13,0x0f,0x36,0xcd,0x0d,0x03,0xf5,0xde,0xe9,0x7e,0x03,0x19,0x58,0x29,0xa6,0xa3},&trial_v8},
         /* Disney Magical Racing, US */
         {"T36804N","V1.001","U",2510340u,0xf3c7105eu,
             {0xed,0x5b,0xc9,0xd0,0xa2,0xa1,0x91,0x4a,0x77,0xcb,0x90,0xa9,0x89,0x64,0x2c,0xe3,
@@ -413,7 +429,7 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         /* Hydro Thunder, Europe */
         {"T-9702D-50","V1.009","E",1888290u,0x55e9b520u,
             {0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
-             0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},&trial_sm},
+             0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},&trial_ht},
         /* Hydro Thunder, US */
         {"T-9702N","V1.002","U",1922582u,0x0bd36dcbu,
             {0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,
@@ -421,7 +437,7 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         /* Hydro Thunder, US, the later pressing with the European program */
         {"T-9702N","V1.020","U",1888290u,0x55e9b520u,
             {0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
-             0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},&trial_sm},
+             0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},&trial_ht},
         /* Centipede, US */
         {"T40602N","V1.004","U",3332420u,0x711a898au,
             {0x02,0xc3,0xa4,0xd1,0x1a,0xb7,0x81,0x4e,0x42,0xbd,0xb0,0xd9,0xde,0x08,0x6b,0x4a,
