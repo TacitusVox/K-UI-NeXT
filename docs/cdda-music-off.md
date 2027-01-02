@@ -2,7 +2,7 @@
 # CD music Off in the games that only their own CD music reader starts
 
 1 January 2027, late evening. **State: in K-UI since `4c01e6aa9a88`, the stragglers' round 1, and checked on the PC. No console has run it yet.** NBA Showtime
-with CD music Off is test 4 of that ZIP.
+with CD music Off is test 4 of that ZIP, and can run on round 2's `6c99cbb0ce0a` as well.
 
 Tags: [console] seen there, [PC] run on the PC, [code] read in K-UI or the reader, [design] a choice made here.
 
@@ -38,8 +38,8 @@ the reader that it is known to run on, and hears nothing from its CD track.
   piece has ended before it starts the next.
 - **Background loading** may be New, Legacy or Off: the launch is the same. Lodoss War with Background loading Off goes on as before, on the Standard reader.
 - **The last launch** (`last-launch-a.txt`) names the reader "CD music reader, silent (chosen by K-UI)", with "cd music: off".
-- **The CD music switch does not change,** and these discs open with it On. For Hydro Thunder US V1.020 that is so from the next K-UI on: this later pressing has the
-  European disc's program, but was missing from [the default list](game-defaults.md). It opened with CD music Off and so stopped with K-UI's own settings.
+- **The CD music switch does not change,** and these discs open with it On. For Hydro Thunder US V1.020 that is so since K-UI `6c99cbb0ce0a`: this later pressing has the
+  European disc's program, but was missing from [the default list](game-defaults.md). It opened with CD music Off and so stopped with K-UI's own settings. The pressing itself has not run on a console.
 
 It happens only where CD music On would start as well: a GDI on the SCI card, with its audio tracks, no RAM patches and no virtual VMU. A copy with another program
 starts as its settings say, as before. If the game's own reader file is missing, K-UI refuses and names the file.

@@ -122,7 +122,7 @@ These are the open items outside the few-track group.
 | TrickStyle and Rogue Spear (Europe, Windows CE) | 50 Hz picture | Look at the title screen. |
 | Sega Extreme Sports (Europe) | Stopped at the start once | Start it three times. |
 | Monaco Grand Prix (Europe) | Background loading Off | Start it once with that setting. |
-| Vigilante 8: Second Battle, Vanishing Point, Disney Magical Racing | Lag | One race or fight each. Needs a fix first. |
+| Vigilante 8: Second Battle, Vanishing Point, Disney Magical Racing, Sega GT (US, a little) | Lag | One race or fight each. Needs a fix first. |
 | Nightmare Creatures II (US, Windows CE) | Never run; the European disc plays | Title and first level. |
 | KISS Psycho Circus (US, Europe, Windows CE) | Both causes found on 1 January. The US disc runs out of memory beside the music reader. The European disc asks for a 50 Hz picture and quits | Nothing to test. Play the US disc with CD music Off. |
 | Wild Metal (Windows CE) | Needs a different player | Nothing to test yet. |
@@ -130,13 +130,21 @@ These are the open items outside the few-track group.
 | Maken X (3 discs), Kitahe Photo Memories, Seimataisen | Ran and asked for no track | Skip. |
 | What's Shenmue, Idol Janshi | Not worth a build | Skip. |
 
-**On by default but never run, 16 copies.** Each has more than three tracks, so music should come early. Start each one, listen at the menu, then play one race or round, about two minutes. The ones marked * start the same on the PC with our reader as without it:
+**Done late on 1 January:** the four US games that were on by default but had never run. All of them play with music, and none had a dropout.
 
-- **US:** Sega GT, Soul Fighter, Xtreme Sports, Kao the Kangaroo
+| Game | CD music up to your report |
+| --- | --- |
+| Sega GT (US) | 54 s. Your thread "Find the lag in Vanishing Point" looks at the small lag |
+| Soul Fighter (US) | 186 s |
+| Xtreme Sports (US) | 127 s. The music stood aside five times, about two seconds each, while the game used its sound channels |
+| Kao the Kangaroo (US) | 110 s |
+
+**On by default but never run, 12 copies.** Each has more than three tracks, so music should come early. Start each one, listen at the menu, then play one race or round, about two minutes. The ones marked * start the same on the PC with our reader as without it:
+
 - **Europe:** Wetrix+, ChuChu Rocket, Coaster Works, F1 World Grand Prix, Mr. Driller
 - **Japan:** Bangai-O*, Sega Extreme Sports*, Sega GT trial version*, ChuChu Rocket*, ChuChu Rocket store version, F1 World Grand Prix II*, King of Fighters Dream Match 1999*
 
-The 17th, Mr. Driller (Japan), now starts without CD music. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
+One more, Mr. Driller (Japan), now starts without CD music. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
 
 ## A reader that plays a track on a button press
 
