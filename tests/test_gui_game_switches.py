@@ -41,6 +41,7 @@ SWITCHES = {
     'KUI_NATIVE_SHORT_START': {RETAIL},                                     # 4 Wheel Thunder
     'KUI_NATIVE_POOL_BUFFERS': ENTRY,                                       # 4 Wheel Thunder
     'KUI_NATIVE_SWAP_ROOT': ENTRY,                                          # Speed Devils Online
+    'KUI_NATIVE_EXIT_LEFTOVER': {EXIT, RECORD},                             # Sydney 2000
 }
 
 
