@@ -143,7 +143,8 @@ Roadsters (Europe), CD music Off and Background loading Off, on the Standard rea
 `11`, reject `7`, PR `8C0BBECA`. That is the game's first sound file, read straight into sound memory [inference: the page does not
 print the address]. Every reader but the ones made for these games refuses that read, so there is no way to play Roadsters without
 CD music today. It says nothing about the reboot, and it should not have been asked for:
-[the study](cdda-sound-memory-games-study.md) (2.1) had said so.
+[the study](cdda-sound-memory-games-study.md) (2.1) had said so. Since 1 January 2027 K-UI's source starts the game on its own reader
+with CD music Off too, without its CD track ([how](cdda-music-off.md)). No console has run that.
 
 ## Not established
 

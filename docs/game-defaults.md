@@ -21,8 +21,9 @@ listen to the music."
 - 19 of the 175 are other versions of games that were heard, and were not run themselves. Six never ask for a CD track, Record of Lodoss War
   (Japan) among them.
 - **The six of reader `sm2`** are NFL Blitz 2000 (US V2.000 and V1.002, Europe), NFL Blitz 2001 (US), Arabian Nights (US) and Record of Lodoss War
-  (Japan). With CD music Off and Background loading On - New (X) they stop at their start, because only `sm2` starts them. NBA Showtime does the same
-  without its own reader, `sm3`.
+  (Japan). Only `sm2` starts them, and only `sm3` NBA Showtime. From the next K-UI on they take that reader with CD music Off too, and play without their CD track
+  ([why](cdda-music-off.md)). In the K-UIs up to 1 January 2027 they stop at their start with CD music Off, Lodoss War only with Background
+  loading On.
 - **Off for its memory:** Mr. Driller (Japan, V1.002) starts with Background loading Off, and so with CD music Off. Its one block of 14.5 MB
   does not fit beside any reader with Background loading ([why](cdda-few-tracks-failures.md)). It is in a second list in the same file, which the same
   script writes. Both options can still be turned on by hand, and a saved choice wins here too. The US version keeps both On.
