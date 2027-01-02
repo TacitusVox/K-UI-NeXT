@@ -3,6 +3,9 @@
  * carries the player behind a blank seed. Here the player and a table of the
  * disc's audio tracks go to one file of the card, and the seed names it. */
 #include "kui/vc2_music.h"
+/* For the launch report: audio tracks and pieces of the card, or how far the
+ * preparation came when there is no music. Empty: not prepared. */
+static char smash_vc2_music_note[28];
 /* The blank seed of a module and the code right behind it; SIZE_MAX: none. */
 static size_t smash_vc2_music_find(const uint8_t *data,size_t bytes,struct kui_vc2_music_seed *seed) {
     size_t found=SIZE_MAX;
@@ -49,6 +52,7 @@ static const char *smash_vc2_music_table(struct files *files,const struct kui_ga
 static void smash_vc2_music_prepare(struct files *files,const struct kui_game_image *image,
     struct smash_collection_files *capsules,struct kui_runtime_image *child,kui_log_fn log,kui_cancel_fn cancel) {
     struct kui_vc2_music_seed seed;
+    smash_vc2_music_note[0]=0;
     const size_t at=smash_vc2_music_find(child->data,child->info.payload_bytes,&seed);
     if(at==SIZE_MAX) {log("Virtua Cop 2: this module has no CD music");return;}
     uint8_t *file=malloc(seed.code_bytes);
@@ -73,5 +77,7 @@ static void smash_vc2_music_prepare(struct files *files,const struct kui_game_im
     }
     if(why)log("Virtua Cop 2: starts without its CD music: %s",why);
     else log("Virtua Cop 2: CD music, %u audio tracks in %u pieces",(unsigned)table->tracks,(unsigned)table->extents);
+    snprintf(smash_vc2_music_note,sizeof(smash_vc2_music_note),"; VC2 %s%u in %u",why?"none at ":"",
+        table?(unsigned)table->tracks:0u,table?(unsigned)table->extents:0u);
     free(table);free(file);
 }
