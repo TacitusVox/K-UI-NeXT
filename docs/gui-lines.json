@@ -48,12 +48,12 @@
     }
   ],
   "installed": {
-    "build": "de6b722b12a8",
-    "source": "de6b722b12a82e2678d014c9e5bd170ef6bc4d83",
+    "build": "d1fc94b852bd",
+    "source": "d1fc94b852bd7604ba4247402ac72fb1f672968e",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip: pack discs, step D, on top of K-UI e6383b4df9b7 (docs/evidence/pack-auto-route/README.md). Host checked. Console: not run yet.",
-    "recipe": "tools/build_distribution_gui.sh --candidate at de6b722b, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Games-New-Reader-01JAN2027-2114-CST-d1fc94b852bd.zip: pack discs on the standalone New reader, step 1, on top of K-UI de6b722b12a8 (docs/evidence/pack-new-route/README.md). Host checked. Console: not run yet.",
+    "recipe": "GUI_PACK_ROUTE=1 tools/build_distribution_gui.sh --candidate at d1fc94b8, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -113,14 +113,15 @@
       "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more.",
       "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md).",
       "CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build/README.md): the sound rows of NFL Blitz 2000 and 2001 and Arabian Nights 7dc4a510, Record of Lodoss War (Japan)'s room b1562cd5, the recipe 9f5c2a7d, K-UI's six rows 1d66dacb, the problem report's file list f21ae6e0, Mr. Driller (Japan) without Background loading and CD music by default 3276c222, the reader-inputs record e6383b4d.",
-      "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b."
+      "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b.",
+      "Pack discs on the standalone New reader (docs/pack-auto-route-spec.md): 091e2388, behind GUI_PACK_ROUTE=1 (0 by default), the reader-inputs record d1fc94b8; CD music readers sm2 and q3 in the distribution and sm2's six discs in the defaults 44b32cdb, 0e46714c, 992433ee."
     ],
-    "check_gui_lines": "Passes at de6b722b12a8.",
+    "check_gui_lines": "Fails at d1fc94b852bd for claude/project-thread-rwpmcn: that line got its unbuilt sm3 rows while this K-UI was being made. Up to 50f441c7, which has only documents more, this build contains it.",
     "previous": {
-      "build": "e6383b4df9b7",
-      "source": "e6383b4df9b7c8fcd24d9f865788c19d3ce663e6",
-      "line": "claude/project-thread-rwpmcn",
-      "history": "1 January 2027 (CST). KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip: CD music reader sm2 and Mr. Driller (Japan)'s defaults (docs/evidence/cdda-sound-memory-2-build/README.md). Host checked. Console-run the same evening: NFL Blitz 2000 (V1.002), NFL Blitz 2001, Arabian Nights and Lodoss War (Japan); the owner: 'all games worked well'. Mr. Driller: not reported. The way back in the new ZIP."
+      "build": "de6b722b12a8",
+      "source": "de6b722b12a82e2678d014c9e5bd170ef6bc4d83",
+      "line": "claude/project-thread-cm51px",
+      "history": "1 January 2027 (CST). KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip: pack discs, step D, on top of K-UI e6383b4df9b7 (docs/evidence/pack-auto-route/README.md). Host checked. Console, the same evening: Dream On Collection 4, Generator Vol. 1 and Smash Pack started on the intended readers; play lagged. No ordinary game was run. The way back in the new ZIP."
     },
     "seen": "Not yet."
   },

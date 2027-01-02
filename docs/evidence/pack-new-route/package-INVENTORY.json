@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Pack-Games-New-Reader-01JAN2027-2114-CST-d1fc94b852bd.zip",
+  "prepared": "2027-01-01 21:14 CST (America/Chicago)",
+  "round": "Pack discs on the standalone New reader, step 1 (docs/pack-auto-route-spec.md); built with GUI_PACK_ROUTE=1",
+  "packaged_at": "f167bc23b8de53c0048b973b476639ab6ebf9a24",
+  "gui": {
+    "build": "d1fc94b852bd",
+    "source": "d1fc94b852bd7604ba4247402ac72fb1f672968e",
+    "replaced": true,
+    "status": "contains de6b722b12a8"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "runtime": {
+        "format": 1,
+        "build": "d1fc94b852bd",
+        "payload_bytes": 4146632,
+        "memory_bytes": 8172100,
+        "crc32": "877fc2d2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "runtime": {
+        "format": 1,
+        "build": "d1fc94b852bd",
+        "payload_bytes": 4146632,
+        "memory_bytes": 8172100,
+        "crc32": "877fc2d2"
+      }
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4146848,
+      "sha256": "e977ca8d73d1d9c7247f6b229fda0d708d58be36e45668304607f45fdfd1a5c7",
+      "build": "de6b722b12a8"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4146848,
+      "sha256": "e977ca8d73d1d9c7247f6b229fda0d708d58be36e45668304607f45fdfd1a5c7",
+      "build": "de6b722b12a8"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
