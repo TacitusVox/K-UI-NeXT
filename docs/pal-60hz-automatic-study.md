@@ -86,7 +86,7 @@ One in six covers them without touching the disc.
   | On the list as a fifth too fast: Snow Surfers, UEFA Dream Soccer, Sega Worldwide Soccer 2000 and its Euro Edition | 4 | 58.4 to 59.7 |
   | 60 chosen on their own 50/60 page: Bangai-O, Plasma Sword, Sega GT | 3 | 58.5 to 59.6 |
   | With K-UI's change: South Park Rally, Speed Devils | 2 | 59.5 and 59.7 |
-  | Speed Devils Online, whose game program was not in the parts | 1 | 59.9 |
+  | Speed Devils Online, whose game program was not collected | 1 | 59.9 |
 
   Monaco Grand Prix On-line was measured twice: 50.1 as sold, and 59.9 with K-UI's change.
 - **The owner's words.** A low or shifted picture was reported for ten of the eleven discs that ran
@@ -238,9 +238,9 @@ from 60 to 50 controller readings a second with the change.
 
 ## Found on the way
 
-- **K-UI's automatic VGA list has the speed fault in four European games.** On a VGA cable Deadly
-  Skies, Skies of Arcadia and Snow Surfers run a fifth too fast (measured in the emulator), and so
-  do the clocks of Code: Veronica (read). The same corrections fix them.
+- **K-UI's automatic VGA list has the speed fault too.** On a VGA cable Deadly Skies, Skies of
+  Arcadia and Snow Surfers run a fifth too fast (measured in the emulator). The clocks of Code:
+  Veronica do as well where the list reaches that game (read). The same corrections fix them.
 - **The VGA list also skips Code: Veronica** in the combined New reader (8 European discs), for the
   same reason as the 60 Hz list. By reading, the same cure fits.
 - **Sega Worldwide Soccer 2000** and its Euro Edition have had CD music since 2 January, and both ran

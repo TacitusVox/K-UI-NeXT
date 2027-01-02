@@ -69,14 +69,14 @@ The reports of K-UI's CD music readers show how many pictures a second a game re
 | Marvel vs. Capcom | Picture | Its own 60 Hz mode sets the speed | 480 | Standard | yes | Its 50/60 page is skipped. 240 lines in play |
 | Monaco Grand Prix Racing Simulation 2 | Picture | Its own 60 Hz mode sets the speed | 512 | CD music | yes | Same kind of change as Monaco On-line |
 | Monaco Grand Prix On-line | In K-UI | Its own 60 Hz mode sets the speed | 560 | CD music | **no** | K-UI has this change. Seen on the console |
-| NBA 2K2 | Picture | Not known: the game is a later program | 480 | New | yes | The change is for the title movie's program. The game is in MAIN*.BIN, not in the parts |
+| NBA 2K2 | Picture | Not known: the game is a later program | 480 | New | yes | The change is for the title movie's program. The game itself (MAIN*.BIN) is a later program that was not collected |
 | NHL 2K | Picture | Its own 60 Hz mode sets the speed | 544 | New | yes | Its 50/60 page is skipped. Same numbers as the US version as well |
 | Outtrigger | Picture | Same numbers as the Japanese version | 480 | Standard | yes | Its 50/60 page is skipped. Memory card time-outs are 10 s instead of 12 s |
 | PenPen | Picture and one in six | Made for 50; corrected | 480 | CD music | yes | About 170 numbers retuned |
 | Plasma Sword | Picture | Same numbers as the Japanese version | 480 | CD music, own reader | yes | Its 50/60 page is skipped. 240 lines in play |
 | Psychic Force 2012 | Picture | Same numbers as the Japanese version | 480 | Standard | yes | Its 50/60 page is skipped at the start and stays in the options. It is also pointed at its folder for NTSC |
 | Record of Lodoss War (3 discs) | Picture | Same numbers as the Japanese version | 480 | New, combined | yes | Its 50/60 page is skipped. Three languages, three programs |
-| Resident Evil Code: Veronica (9 discs) | Picture and clocks | Movement right; clocks corrected | 544 | New, combined | yes | Movement is right at 60. Its clocks are set for 50, so 155 more halfwords put them right, 120 of them in the table of clear times (32 in the demo disc) |
+| Resident Evil Code: Veronica (9 discs) | Picture and clocks | Movement right; clocks corrected | 544 | New, combined | yes | Movement is right at 60. Its clocks are set for 50, so 155 more values put them right, 120 of them in the table of clear times (32 values in the demo disc) |
 | Rogue Spear (and with Urban Operations) (4 discs) | Built, parked | Moves by measured time | 480 / 512 | CD music, own reader / New | yes | The English disc's reader is built and parked. The French and German discs need their own two places |
 | Sega GT | Picture | Its own 60 Hz mode sets the speed | 512 | CD music | yes | Its 50/60 page is skipped. Same numbers as the Japanese version |
 | Skies of Arcadia (2 discs) | Picture and one in six | Made for 50; corrected | 512 | New, combined | yes | Walking, sound tables and cutscene scripts are tuned for 50, on the disc too |
@@ -154,7 +154,7 @@ that wait was left out for the test.
 
 | Game | Change | Why the speed is right | Lines in Europe | K-UI reader today | US version in the library | Notes |
 |---|---|---|---|---|---|---|
-| Army Men: Sarge's Heroes | Every answer gives 60 | Not known: the game is a later program | 544 | New | yes | The page stays, because it asks the language too. Both answers then start the separate 60 Hz program of the disc, which was not in the parts |
+| Army Men: Sarge's Heroes | Every answer gives 60 | Not known: the game is a later program | 544 | New | yes | The page stays, because it asks the language too. Both answers then start the separate 60 Hz program of the disc, which was not collected |
 | Bangai-O | Every answer gives 60 | Same numbers as the Japanese version | 240 | CD music | yes | 50 is marked first. Speed is right with both answers |
 | Capcom vs. SNK | Every answer gives 60 | Same numbers as the Japanese version | 480 | New | yes | 50 is marked first |
 | Coaster Works | Page left out | Moves by measured time | 544 | CD music | yes | 50 is marked first, and 60 can be chosen only after its test. It measures the rate it reaches |
