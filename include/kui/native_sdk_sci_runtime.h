@@ -38,6 +38,17 @@
 #if KUI_NATIVE_STANDALONE_STRUCTURAL && !KUI_NATIVE_STANDALONE_READER
 #error "Structural standalone admission requires the standalone reader"
 #endif
+/* Make the route again in a program that another one started, from its own
+ * live table (docs/pack-new-spec.md). */
+#ifndef KUI_NATIVE_STANDALONE_REBIND
+#define KUI_NATIVE_STANDALONE_REBIND 0
+#endif
+#if KUI_NATIVE_STANDALONE_REBIND != 0 && KUI_NATIVE_STANDALONE_REBIND != 1
+#error "KUI_NATIVE_STANDALONE_REBIND must be exactly zero or one"
+#endif
+#if KUI_NATIVE_STANDALONE_REBIND && !KUI_NATIVE_STANDALONE_STRUCTURAL
+#error "Binding a second program's table needs the structural standalone reader"
+#endif
 #if KUI_NATIVE_STANDALONE_STAGE && !KUI_NATIVE_STANDALONE_READER
 #error "Standalone stage requires its matching standalone reader"
 #endif

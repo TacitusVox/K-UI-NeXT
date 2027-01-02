@@ -1,0 +1,24 @@
+K-UI e6383b4df9b7, every test on the PC at e6383b4d unless noted. "PASS" and the counts are the tests' own words.
+
+python3 tools/check_gui_lines.py --commit e6383b4d     PASS (two lines lack commits that hold documentation only)
+python3 tools/stage_distribution.py --verify-gui       PASS, 1556 checks
+make test-game-vga                                     PASS
+make test-shared-game-launch                           no error, 31 PASS lines: shared-launch.txt
+make test-games-cdda-identity-io                       PASS, 2070 checks (the default list, Mr. Driller (Japan) in it)
+build/test-shell                                       exit 0
+tests/test_gui_game_switches.py                        PASS, 20 switches
+tests/test_problem_report_images.py                    exit 0
+tests/test_games_cdda_trial_text.py                    PASS, 34 readers
+tests/test_games_native_b1_route.py --module-q3        PASS (without the owner's programs)
+tests/test_games_native_sm_route.py, three modules     PASS
+tests/test_game_memory_fit.py --each                   ok, every option alone and all together
+inspect_defaults.py                                    PASS: inspect-defaults.txt
+trial_routes.py                                        78 lines ok, 0 bad: trial-routes.txt
+whole_launch.py, and against a7c675bbcd79              PASS: whole-launch.txt
+
+tests/test_stage_distribution.py                       11 of 12. K-UI names retail-native-cdda-q3.kui and
+                                                       retail-native-cdda-sm2.kui, which the release does not hold:
+                                                       neither is an accepted reader in resources/distribution yet.
+                                                       q3 already failed it at a7c675bbcd79.
+
+The whole of "make test" was not run.

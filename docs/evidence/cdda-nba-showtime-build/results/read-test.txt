@@ -1,0 +1,6 @@
+sound loading: ok, 40 reads alike, 27 of them into sound memory (20 sizes of sound files); 8 failing reads answered 0
+  left out, larger than the sound memory itself: 1 file(s), [2134064] bytes
+  into sound memory: longwords only, by the library's checked writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file, 599884 bytes: before 2 disc reads, 292 sectors straight into sound memory; after 293 reads of one sector, none; own stack at most 60 bytes before, 88 after
+start-up: ok, to its first call every register is alike; the lock's pointer becomes AC2D976C before, and stays 8C2D976C after; nothing else in the program's memory changes

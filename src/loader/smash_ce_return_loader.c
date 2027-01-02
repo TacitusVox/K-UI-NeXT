@@ -6,12 +6,21 @@
 #include "smash_return_fault_display.h"
 #include "smash_ce_return_raw_image.h"
 #include <string.h>
+#ifndef KUI_VC2_MUSIC
+#define KUI_VC2_MUSIC 0
+#endif
+#if KUI_VC2_MUSIC
+#include "kui/vc2_music.h"
+#endif
 __asm__(".global __kui_smash_ce_return_controller\n.set __kui_smash_ce_return_controller,1\n");
 __asm__(".global __kui_smash_ce_return_integrity_mask\n.set __kui_smash_ce_return_integrity_mask,1\n");
 __asm__(".global __kui_smash_ce_return_trace_revision\n.set __kui_smash_ce_return_trace_revision,1\n");
 __asm__(".global __kui_smash_ce_return_raw_image\n.set __kui_smash_ce_return_raw_image,1\n");
 #if KUI_SMASH_SWIRL_VMU
 __asm__(".global __kui_smash_swirl_private_return\n.set __kui_smash_swirl_private_return,1\n");
+#endif
+#if KUI_SMASH_SWIRL_VMU || KUI_VC2_MUSIC
+__asm__(".global __kui_smash_ce_return_wide\n.set __kui_smash_ce_return_wide,1\n");
 #endif
 
 struct kui_smash_ce_return_runtime kui_smash_ce_return_runtime
@@ -159,6 +168,15 @@ int kui_smash_ce_return_main(const uint32_t frame[21]) {
     publish_low();
     int idle=kui_smash_ce_return_idle(&r->view);
     if(idle<0)stopped(5u,(uint32_t)idle);
+#if KUI_VC2_MUSIC
+    /* The game's music ends here (docs/smash-vc2-music-spec.md): it starts no
+     * more receptions, and its channels fall silent. Without the music this
+     * memory is the game's: its header must name the helper's hook, as its
+     * install left it. A sound bus that stays busy does not keep the menu. */
+    const struct kui_vc2_music_header *m=(const void *)(uintptr_t)KUI_VC2_MUSIC_P2;
+    if(m->magic==KUI_VC2_MUSIC_MAGIC && m->installed-UINT32_C(0xacfc4000)<UINT32_C(0xc000) &&
+       !((uint32_t (*)(void))(uintptr_t)m->finish)() && waits<4096u)idle=0;
+#endif
     if(!idle) {
         if(++waits>KUI_SMASH_CE_RETURN_WAIT_MAX)stopped(6u,waits);
         return -1;

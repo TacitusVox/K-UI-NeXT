@@ -60,7 +60,7 @@
     },
     "src/loader/retail_async.c": {
       "mode": "exact",
-      "sha256": "79d9c9005918506aee9703b5fb6500eb3b7991feb011ea9b639a51046c3c6c18"
+      "sha256": "a3ba658e070f02338bdb7b739dc0a3ea334cfe110ef1fb90b5cbed9a9fa29614"
     },
     "src/loader/retail_async.h": {
       "mode": "code",
@@ -80,7 +80,7 @@
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "90579640fe8198fd5c5f022999273a1cbff10ba8a958b546374f9b099f55cef6"
+      "sha256": "7041e41509988d340f74830d4bfce7737078271869aee0830c6faa44d2e755eb"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",
@@ -104,7 +104,7 @@
     },
     "src/loader/vmu_native_heap_probe_stage.c": {
       "mode": "code",
-      "sha256": "82a981bc89cf0444b9bac9c8be00bb924ad760825b99df2cea741c903627ecd8"
+      "sha256": "6226a76a5cd4f431f08962a7da5eed3fe6c7c3b5327ea63b39a4715dbc633a45"
     },
     "src/loader/vmu_native_passive.c": {
       "mode": "code",

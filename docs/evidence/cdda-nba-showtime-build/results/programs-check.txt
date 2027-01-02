@@ -1,0 +1,12 @@
+$ python3 -I with_sm2.py stage_start.py sm3.log sm3
+nba_showtime: accepted; record d058a290e7207675; {"source":3175076,"extent":3175076,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C0E06CC","8C0E06CE","8C0E06D2"],"pool":["8C4C1220",11791840],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C0","stack_today":true,"stack_reserve":false}
+nba_showtime: accepted; record d058a290e7207675; {"source":3175076,"extent":3175076,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C0E06CC","8C0E06CE","8C0E06D2"],"pool":["8C4C1220",11791840],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C0","stack_today":true,"stack_reserve":false}
+PASS: the start-up part ends at 8CED8B48
+
+$ python3 -I with_sm2.py apply_rows.py
+T-9706N V1.003: 49 rows, old halfwords match; apply with the stage's 3175076 bytes: applied; with the row's own 3175076: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+T-9706D-50 V1.001: 49 rows, old halfwords match; apply with the stage's 3175076 bytes: applied; with the row's own 3175076: applied, the wanted program; one changed byte: refused, nothing written; rows in other tables: none
+
+$ python3 -I with_sm2.py linked_rows.py sm3
+T-9706N V1.003: K-UI names 3175076 of 3175076 bytes; after the hand-over: the wanted program
+T-9706D-50 V1.001: K-UI names 3175076 of 3175076 bytes; after the hand-over: the wanted program

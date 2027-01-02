@@ -1,0 +1,46 @@
+==== SLOT 044 PART 0 ==== ID 0D162C990AF3F877211B8027BC1A37C7 ==== LAUNCH ====
+SURVEY 83 BUILD 9f5c2a7d1a29
+PRODUCT T27903M
+TITLE RECODE OF LODOSS WAR
+BOOT 1NOSDC.BIN REGION J
+IPCRC 2492BD0E GDICRC 101348A1 BOOTCRC 55D54262 BOOTBYTES 003525E4
+EXECCRC 55D54262 EXECBYTES 003525E4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 000859E3
+CLEAR 8C3625E4 8CE00000 VB 08
+                                                     
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 9f5c2a7d1a29
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+176 146 11226 7 FFFFFFFF FFDDCE01
+CD TF A B
+98000005 1220000
+CD E OW ER WT BAD ST SRC
+4C 0 0 11 0 1
+RUN ARM SHORT BLK BAD
+16D 8 3A4E 0
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+END REPORT

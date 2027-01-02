@@ -253,6 +253,14 @@ Step B's spec: [pack-quake3-background-spec.md](pack-quake3-background-spec.md)
 lies below the games and stays through every hand-over, so it needs neither
 the body nor the capsules of section 3, and no new reader build.
 
+Step C's plan: [pack-quake3-cdda-spec.md](pack-quake3-cdda-spec.md)
+(1 January 2027), for Quake III; passed on the console the same day. It does
+not take the way of the table above: the CD music reader cannot lie below
+the games, so the plan starts the game program directly.
+
+Step D's spec: [pack-auto-route-spec.md](pack-auto-route-spec.md) (1 January 2027). It is smaller than the table's: K-UI
+chooses the pack reader by itself for listed discs. The hook for any disc is left for later.
+
 Step A needs no second programs. Steps B and C need the game programs of
 the test disc on hand for the host checks (for Quake III: `INTRO.BIN` and
 `Q3_USA.BIN`, whose hashes are already recorded).

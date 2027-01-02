@@ -45,7 +45,7 @@ def audit():
         subprocess.run(command,cwd=ROOT,check=True)
         env={**os.environ,'ASAN_OPTIONS':'detect_leaks=0','UBSAN_OPTIONS':'halt_on_error=1'}
         outputs=[]
-        for args in ((),('--stop',),('--dma-fault',)):
+        for args in ((),('--stop',),('--dma-fault',),('--music',)):
             run=subprocess.run((str(binary),*args),cwd=ROOT,env=env,check=True,text=True,
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             outputs.append(run.stdout)

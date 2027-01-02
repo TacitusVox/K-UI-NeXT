@@ -1,0 +1,10 @@
+ROUTE ABSENT   1 sectors: 1 calls (frames), 4 blocks in calls, 0 by runs, 4 waited for; most in one call 4, most waited in one call 4
+ROUTE ABSENT   2 sectors: 1 calls (frames), 8 blocks in calls, 0 by runs, 8 waited for; most in one call 8, most waited in one call 8
+ROUTE ABSENT   4 sectors: 1 calls (frames), 16 blocks in calls, 14 by runs, 2 waited for; most in one call 16, most waited in one call 2
+ROUTE ABSENT   8 sectors: 2 calls (frames), 32 blocks in calls, 30 by runs, 2 waited for; most in one call 30, most waited in one call 2
+ROUTE ABSENT  16 sectors: 3 calls (frames), 64 blocks in calls, 62 by runs, 2 waited for; most in one call 50, most waited in one call 2
+ROUTE ABSENT  24 sectors: 4 calls (frames), 96 blocks in calls, 94 by runs, 2 waited for; most in one call 50, most waited in one call 2
+ROUTE ABSENT  32 sectors: 5 calls (frames), 128 blocks in calls, 126 by runs, 2 waited for; most in one call 50, most waited in one call 2
+ROUTE ABSENT  48 sectors: 6 calls (frames), 192 blocks in calls, 190 by runs, 2 waited for; most in one call 50, most waited in one call 2
+ROUTE ABSENT  64 sectors: 7 calls (frames), 256 blocks in calls, 254 by runs, 2 waited for; most in one call 50, most waited in one call 2
+PASS ubsan {"x": 0}

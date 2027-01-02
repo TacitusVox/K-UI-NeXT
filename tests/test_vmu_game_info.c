@@ -158,6 +158,10 @@ int main(void) {
     CHECK(!strcmp(result.label,"Automatic game card") && strstr(result.notice,"checked at launch"));
     clear();preference(false);unsigned before=metadata_reads;run("T1211N",true);
     CHECK(result.known && !result.enabled && !strcmp(result.label,"Physical VMUs"));CHECK(metadata_reads==before+1);
+    /* Smash Pack has its own card whatever the preference says. */
+    clear();preference(false);run(" mk-51146 ",true);
+    CHECK(result.known && !result.enabled && !result.count && !strcmp(result.label,KUI_VMU_SMASHPACK_LABEL) &&
+        strstr(result.notice,"also with Virtual VMU Off"));
     /* Both reader selections share this frontdoor: Off may only read the
      * preference. Missing/damaged choices and failed card identity are inert. */
     for(unsigned reader=0;reader<2u;reader++) {

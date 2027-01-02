@@ -199,6 +199,9 @@ TOY_ROGUE_SPEAR ?= 0
 # docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
 # V-Rally 2 Expert Edition (E): their two places and the rows that free them.
 TOY_VRALLY ?= 0
+# docs/pack-quake3-cdda-spec.md: the B1 reader for Quake III Arena (US), whose
+# game program K-UI starts itself: its place and the row that frees it.
+TOY_QUAKE3 ?= 0
 # docs/cdda-b2-build.md: the B1 reader for Reel Fishing Wild (US), South Park
 # Rally (US) and Virtual-On (Japan, US): their four places; stage only.
 TOY_B2_ARENA ?= 0
@@ -210,6 +213,13 @@ TOY_MK_GOLD ?= 0
 TOY_MK_CHANNELS ?= 0
 # docs/cdda-mk-gold-study.md: and the European disc; needs both, stage only.
 TOY_MK_EUROPE ?= 0
+# docs/stragglers-for-3.0-study.md 5.1: the B1 reader for NBA Hoopz (US and
+# Europe): their place and the word that frees it; stage only.
+TOY_HOOPZ ?= 0
+# docs/stragglers-for-3.0-study.md 5.2: and for Sega Worldwide Soccer 2000 (two
+# versions) and its Euro Edition: their place, the word that frees it, and
+# their controller buffers, which hang on a register.
+TOY_SOCCER ?= 0
 # docs/cdda-unknown-sound-driver-study.md 5.2: the sound driver AICADRV is given
 # output too, for a game whose own rows take channels 62 and 63 out of its list.
 TOY_CDDA_AICADRV ?= 0
@@ -336,6 +346,17 @@ TOY_MEMORY_FIT_OWN_SIZE ?= 0
 # docs/cdda-sound-memory-games-study.md 8.3: Hydro Thunder, Centipede and
 # Roadsters read their sound banks through their own buffer (stage only).
 TOY_SOUND_ROWS ?= 0
+# docs/cdda-few-tracks-failures.md: NFL Blitz 2000 and 2001 and Arabian
+# Nights, the same change for reader sm2, and Record of Lodoss War (Japan)'s
+# smaller main block (stage only).
+TOY_SOUND_ROWS2 ?= 0
+# docs/cdda-nba-showtime.md: NBA Showtime, the same change for reader sm3, and
+# its controller library's lock pointer left as the program has it (stage
+# only).
+TOY_NBA_SHOWTIME ?= 0
+# docs/stragglers-for-3.0-study.md, 2: Ready 2 Rumble Boxing's controller
+# library keeps its lock pointer, in reader r2r (stage only).
+TOY_READY_2_RUMBLE ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
 TOY_ROADSTERS_ROOM ?= 0
@@ -1997,6 +2018,37 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SOUND_ROWS),0)
 $(error TOY_SOUND_ROWS must be 0 or 1)
 endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+# docs/cdda-few-tracks-failures.md: the rows of five more such programs, and
+# of one that lacks room only.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_SOUND_ROWS2 needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SOUND_ROWS2=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOUND_ROWS2),0)
+$(error TOY_SOUND_ROWS2 must be 0 or 1)
+endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+# docs/cdda-nba-showtime.md: the rows of one more such program.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_NBA_SHOWTIME needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_NBA_SHOWTIME=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_NBA_SHOWTIME),0)
+$(error TOY_NBA_SHOWTIME must be 0 or 1)
+endif
+ifeq ($(TOY_READY_2_RUMBLE),1)
+# docs/stragglers-for-3.0-study.md, 2: one halfword in each of six programs.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_READY_2_RUMBLE needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_READY_2_RUMBLE=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_READY_2_RUMBLE),0)
+$(error TOY_READY_2_RUMBLE must be 0 or 1)
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 # docs/cdda-roadsters-reboot.md: more halfwords in Roadsters' two memory-fit rows.
 ifneq ($(TOY_SOUND_ROWS),1)
@@ -2231,6 +2283,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_VRALLY),0)
 $(error TOY_VRALLY must be 0 or 1)
 endif
+ifeq ($(TOY_QUAKE3),1)
+# docs/pack-quake3-cdda-spec.md 7.2: the stage alone. One switch for the place
+# and for the row that frees it, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT),11)
+$(error TOY_QUAKE3 is built on the B1 reader: it needs TOY_B1_ARENA=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_QUAKE3=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_QUAKE3),0)
+$(error TOY_QUAKE3 must be 0 or 1)
+endif
 ifeq ($(TOY_B2_ARENA),1)
 # docs/cdda-b2-build.md: four more rows of round B1's table, the stage alone.
 ifneq ($(TOY_B1_ARENA),1)
@@ -2271,6 +2334,30 @@ $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_MK_EUROPE=1
 $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_MK_EUROPE),0)
 $(error TOY_MK_EUROPE must be 0 or 1)
+endif
+ifeq ($(TOY_HOOPZ),1)
+# docs/stragglers-for-3.0-study.md 5.1: two rows of round B1's table and two of
+# the memory-fit catalog, the stage alone.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),111)
+$(error TOY_HOOPZ is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HOOPZ=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_HOOPZ),0)
+$(error TOY_HOOPZ must be 0 or 1)
+endif
+ifeq ($(TOY_SOCCER),1)
+# docs/stragglers-for-3.0-study.md 5.2: three rows of round B1's table and
+# three of the memory-fit catalog in the stage; the buffers in every object
+# that binds a program's record, as UEFA Dream Soccer's (TOY_EXIT_J).
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE)$(TOY_EXIT_J),1111)
+$(error TOY_SOCCER is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1, TOY_MEMORY_FIT_OWN_SIZE=1 and TOY_EXIT_J=1)
+endif
+FLAGS += -DKUI_NATIVE_SOCCER=1
+NATIVE_FLAGS += -DKUI_NATIVE_SOCCER=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOCCER),0)
+$(error TOY_SOCCER must be 0 or 1)
 endif
 ifeq ($(TOY_RALLY_LOCK),1)
 # docs/cdda-south-park-lock.md: one start-up row, the stage alone.
@@ -2449,6 +2536,15 @@ endif
 ifeq ($(TOY_SOUND_ROWS),1)
 	@printf '%s\n' 'TOY_SOUND_ROWS=1' >> $@.tmp
 endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+	@printf '%s\n' 'TOY_SOUND_ROWS2=1' >> $@.tmp
+endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+	@printf '%s\n' 'TOY_NBA_SHOWTIME=1' >> $@.tmp
+endif
+ifeq ($(TOY_READY_2_RUMBLE),1)
+	@printf '%s\n' 'TOY_READY_2_RUMBLE=1' >> $@.tmp
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 	@printf '%s\n' 'TOY_ROADSTERS_ROOM=1' >> $@.tmp
 endif
@@ -2527,6 +2623,9 @@ endif
 ifeq ($(TOY_VRALLY),1)
 	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp
 endif
+ifeq ($(TOY_QUAKE3),1)
+	@printf '%s\n' 'TOY_QUAKE3=1' >> $@.tmp
+endif
 ifeq ($(TOY_B2_ARENA),1)
 	@printf '%s\n' 'TOY_B2_ARENA=1' >> $@.tmp
 endif
@@ -2538,6 +2637,12 @@ ifeq ($(TOY_MK_CHANNELS),1)
 endif
 ifeq ($(TOY_MK_EUROPE),1)
 	@printf '%s\n' 'TOY_MK_EUROPE=1' >> $@.tmp
+endif
+ifeq ($(TOY_HOOPZ),1)
+	@printf '%s\n' 'TOY_HOOPZ=1' >> $@.tmp
+endif
+ifeq ($(TOY_SOCCER),1)
+	@printf '%s\n' 'TOY_SOCCER=1' >> $@.tmp
 endif
 ifeq ($(TOY_RALLY_LOCK),1)
 	@printf '%s\n' 'TOY_RALLY_LOCK=1' >> $@.tmp

@@ -7,6 +7,7 @@ VC2_PERSIST ?= 0
 VC2_DIAGNOSTIC_MODE ?= 0
 VC2_TEXTURE_PROBE ?= 0
 VC2_SWIRL ?= 0
+VC2_MUSIC ?= 0
 ifneq ($(words $(VC2_DIAGNOSTIC_MODE)),1)
 $(error VC2_DIAGNOSTIC_MODE must be 0, 1, 3 or 4)
 endif
@@ -19,13 +20,23 @@ $(error VC2 diagnostic controls require the complete persistent helper profile)
 endif
 endif
 BUILD_ID ?= $(shell git rev-parse --short=12 HEAD)
+# One: the helper checks the 1.8 MB kernel once, by words, not twice by bytes.
+SMASH_CE_FAST_CHECK ?= $(if $(filter 1,$(VC2_MUSIC)),1,0)
+# The helpers with it; VC2's also loads the game's CD music
+# (docs/smash-vc2-music-spec.md).
+VC2_MUSIC_HELPER_BUILD := 687e542b6570
+SWIRL_FAST_HELPER_BUILD := 687e542b6570
 # Preserve each unchanged collection helper's actual component identity.
 # VC2 owns the91fa GD-control arbitration implementation; Swirl owns ab1.
 # A stage/GUI-only change must not stamp a new identity into either helper:
 # GCC string pooling can move instructions even with no implementation change.
 ifeq ($(SMASH_CE_CHILD):$(VC2_PERSIST):$(VC2_DIAGNOSTIC_MODE):$(VC2_TEXTURE_PROBE),1:1:0:0)
-ifeq ($(VC2_SWIRL),1)
+ifeq ($(VC2_SWIRL):$(SMASH_CE_FAST_CHECK),1:1)
+VC2_HELPER_COMPONENT_BUILD := $(SWIRL_FAST_HELPER_BUILD)
+else ifeq ($(VC2_SWIRL),1)
 VC2_HELPER_COMPONENT_BUILD := ab1b145b33b4
+else ifeq ($(VC2_MUSIC),1)
+VC2_HELPER_COMPONENT_BUILD := $(VC2_MUSIC_HELPER_BUILD)
 else
 VC2_HELPER_COMPONENT_BUILD := 91fa7cc6922b
 endif
@@ -49,6 +60,12 @@ VC2_VMU_FLAGS := -std=c11 -Os -g -Wall -Wextra -Werror $(VC2_VMU_CPU) \
  -DKUI_ARMADA_CE_MAPLE_AUTO_LIMIT=$(if $(filter 1,$(VC2_PERSIST)),0,1200) -DKUI_ARMADA_CE_MAPLE_DIAGNOSTIC_MODE=$(VC2_DIAGNOSTIC_MODE) \
  -DKUI_SMASH_SWIRL_VMU=$(VC2_SWIRL) \
  -DKUI_VMU_READONLY_ADDRESS=$(if $(filter 1,$(VC2_SWIRL)),1,2) -DKUI_ARMADA_CE_CACHE_SNAPSHOT_NATIVE=1
+ifeq ($(VC2_MUSIC),1)
+VC2_VMU_FLAGS += -DKUI_VC2_MUSIC=1
+endif
+ifeq ($(SMASH_CE_FAST_CHECK),1)
+VC2_VMU_FLAGS += -DKUI_SMASH_CE_FAST_CHECK=1
+endif
 VC2_VMU_C_SRC := src/loader/vc2_ce_vmu_prepare.c \
  src/loader/vc2_ce_vmu_service.c \
  src/loader/vc2_ce_vmu_diagnostic.c src/loader/retail_display.c \
@@ -129,6 +146,9 @@ ifeq ($(VC2_HELPER_COMPONENT_BUILD),ab1b145b33b4)
 endif
 ifeq ($(VC2_HELPER_COMPONENT_BUILD),91fa7cc6922b)
 	python3 tools/check_smash_helper_body.py $@ --kind 1 --build $(VC2_HELPER_COMPONENT_BUILD) --component vc2-arbitration --output $(VC2_VMU_DIR)/accepted-component.json
+endif
+ifeq ($(VC2_HELPER_COMPONENT_BUILD),$(VC2_MUSIC_HELPER_BUILD))
+	python3 tools/check_smash_helper_body.py $@ --kind $(if $(filter 1,$(VC2_SWIRL)),2,1) --build $(VC2_HELPER_COMPONENT_BUILD) --component $(if $(filter 1,$(VC2_SWIRL)),swirl-fast,vc2-music) --output $(VC2_VMU_DIR)/accepted-component.json
 endif
 $(VC2_VMU_DIR)/bridge.bin: $(VC2_VMU_DIR)/helper.elf
 	$(VC2_VMU_OBJCOPY) -O binary --only-section=.vc2_maple_bridge $< $@

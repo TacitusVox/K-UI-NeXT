@@ -2,16 +2,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
 
-usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2 | --mk-gold | --mk-europe | --rally-europe | --deep-fighter | --fisheyes | --ggx | --ggs] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+usage: test_native_b1_arena_route.py [--rogue-spear | --vrally | --b2 | --mk-gold | --mk-europe | --hoopz-soccer | --rally-europe | --deep-fighter | --fisheyes | --quake3 | --ggx | --ggs] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
   --rogue-spear: the stage's switches with Rogue Spear's reader's own too (docs/cdda-rogue-spear-study.md 6)
   --vrally: the stage's switches with TOY_VRALLY=1 too (docs/cdda-v-rally-study.md 7)
   --b2: the stage's switches with TOY_B2_ARENA=1 too (docs/cdda-b2-build.md)
   --mk-gold: the stage's switches of the reader for Mortal Kombat Gold and South Park Rally too
     (docs/cdda-mk-gold-study.md, docs/cdda-south-park-lock.md)
   --mk-europe: those and the European disc's
+  --hoopz-soccer: the stage's switches with TOY_HOOPZ=1 and TOY_SOCCER=1 too (docs/stragglers-for-3.0-study.md)
   --rally-europe: those of --mk-gold and South Park Rally's European disc's
   --deep-fighter: the stage's switches with TOY_DEEP_FIGHTER=1 too (docs/cdda-deep-fighter-build.md)
   --fisheyes: the stage's switches with TOY_FISHEYES=1 too (docs/cdda-fisheyes-wild-build.md)
+  --quake3: the stage's switches with TOY_QUAKE3=1 too (docs/pack-quake3-cdda-spec.md); needs K-UI's GUI_QUAKE3
   --ggx, --ggs: the stage's switches with TOY_GGX=1 or 2 too (docs/cdda-unknown-sound-driver-study.md)
 
 tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
@@ -75,6 +77,8 @@ def main():
     elif args[:1] == ['--mk-europe']:
         args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=1', 'TOY_MK_EUROPE=1', 'TOY_B2_ARENA=1',
                                  'TOY_RALLY_LOCK=1']
+    elif args[:1] == ['--hoopz-soccer']:
+        args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_HOOPZ=1', 'TOY_SOCCER=1']
     elif args[:1] == ['--rally-europe']:
         args, extra = args[1:], ['TOY_MEMORY_FIT_OWN_SIZE=1', 'TOY_MK_GOLD=1', 'TOY_MK_CHANNELS=1', 'TOY_B2_ARENA=1', 'TOY_RALLY_LOCK=1',
                                  'TOY_RALLY_EUROPE=1']
@@ -82,6 +86,8 @@ def main():
         args, extra = args[1:], ['TOY_DISC_HEADER=1', 'TOY_DEEP_FIGHTER=1']
     elif args[:1] == ['--fisheyes']:
         args, extra = args[1:], ['TOY_FISHEYES=1']
+    elif args[:1] == ['--quake3']:
+        args, extra = args[1:], ['TOY_QUAKE3=1']
     elif args[:1] in (['--ggx'], ['--ggs']):
         args, extra = args[1:], ['TOY_GGX=1' if args[0] == '--ggx' else 'TOY_GGX=2', 'TOY_CDDA_AICADRV=1', 'TOY_PLAY2_FAD24=1']
     work, programs = Path(args[0]).resolve(), Path(args[1])

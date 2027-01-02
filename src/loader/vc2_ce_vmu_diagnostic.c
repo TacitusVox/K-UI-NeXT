@@ -12,13 +12,19 @@
 #include "kui/vc2_ce_vmu_loan.h"
 #endif
 #include "retail_display.h"
-#if KUI_SMASH_SWIRL_VMU
+/* With the CD music the long labels leave no room for its loader. */
+#if KUI_SMASH_SWIRL_VMU || KUI_VC2_MUSIC
 /* Swirl's source-checked text relocation uses additional installer code.
  * Short captions retain every existing numeric snapshot within the same
  * fixed helper image and stack allocation. */
 #define CE_DIAG_LABEL(full,short_label) short_label
 #else
 #define CE_DIAG_LABEL(full,short_label) full
+#endif
+#if KUI_VC2_MUSIC
+#define CE_DIAG_SHORT_NAME "VC2"
+#else
+#define CE_DIAG_SHORT_NAME "SWIRL"
 #endif
 
 extern struct kui_armada_ce_maple_traffic_snapshot kui_armada_ce_maple_hook_log;
@@ -47,7 +53,7 @@ static struct {
 static void first_page(void) {
     retail_display_restore(&stopped.display);
 #if KUI_VC2_VMU_PERSIST
-    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 1 OF 3 STATUS","SWIRL 1/3 STATUS"));
+    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 1 OF 3 STATUS",CE_DIAG_SHORT_NAME " 1/3 STATUS"));
     retail_display_values(CE_DIAG_LABEL("WHY PHASE FIRST FINAL VIS","TOP"),stopped.top,5u);
     retail_display_values(CE_DIAG_LABEL("START READY OWNER BINDFAULT BUSY","STATE"),stopped.runtime,5u);
     retail_display_values(CE_DIAG_LABEL("REQ READ PHASES DURABLE RDFINAL","READ"),stopped.runtime+5u,5u);
@@ -87,7 +93,7 @@ static void first_page(void) {
 static void second_page(void) {
 #if KUI_VC2_VMU_PERSIST
     retail_display_restore(&stopped.display);
-    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 2 OF 3 SD FIRST CAUSE","SWIRL 2/3 SD CAUSE"));
+    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 2 OF 3 SD FIRST CAUSE",CE_DIAG_SHORT_NAME " 2/3 SD CAUSE"));
     retail_display_values(CE_DIAG_LABEL("SDSTART BOUND BUSY FAULT OP","SD STATE"),stopped.runtime+25u,5u);
     retail_display_values(CE_DIAG_LABEL("BLOCK CRC READ COMMIT BUSY","SD READ"),stopped.runtime+30u,5u);
     retail_display_values(CE_DIAG_LABEL("FAIL IDCHK SECTREAD SECTWRITE LBA","SD IO"),stopped.runtime+35u,5u);
@@ -134,7 +140,7 @@ static void second_page(void) {
 static void persist_context_page(void) {
     uint32_t words[5];
     retail_display_restore(&stopped.display);
-    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 3 OF 3 LOAN AND CONTEXT","SWIRL 3/3 CONTEXT"));
+    retail_display_line(CE_DIAG_LABEL("VC2 SAVE 3 OF 3 LOAN AND CONTEXT",CE_DIAG_SHORT_NAME " 3/3 CONTEXT"));
     retail_display_values(CE_DIAG_LABEL("LOAN MAGIC STATE CLAIM RELEASE BUSY","LOAN"),stopped.loan,5u);
     retail_display_values(CE_DIAG_LABEL("FIRSTFAULT REGION RESULT","FAULT REGION RESULT"),stopped.loan+5u,3u);
     retail_display_values(CE_DIAG_LABEL("RAW CEVA PHYSICAL PROC RECORDS","OWNER"),stopped.owner,5u);

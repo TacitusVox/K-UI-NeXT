@@ -41,6 +41,12 @@ OPTIONS = {
     "--plasma-e": "KUI_NATIVE_PLASMA_E",
     # reader sm, docs/cdda-sound-memory-games-study.md 8.3
     "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
+    # reader sm2, docs/cdda-few-tracks-failures.md
+    "--sound-rows-2": "KUI_NATIVE_SOUND_ROWS2",
+    # reader sm3, docs/cdda-nba-showtime.md
+    "--nba-showtime": "KUI_NATIVE_NBA_SHOWTIME",
+    # reader r2r, docs/stragglers-for-3.0-study.md, 2
+    "--ready-2-rumble": "KUI_NATIVE_READY_2_RUMBLE",
     # more halfwords in two of those rows, docs/cdda-roadsters-reboot.md
     "--roadsters-room": "KUI_NATIVE_ROADSTERS_ROOM",
     # --rogue-spear
@@ -49,6 +55,9 @@ OPTIONS = {
     # --v-rally
     # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
     "--v-rally": "KUI_NATIVE_VRALLY",
+    # --quake3
+    # reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2)
+    "--quake3": "KUI_NATIVE_QUAKE3",
     # --mk-gold
     # reader mk, docs/cdda-mk-gold-study.md
     "--mk-gold": "KUI_NATIVE_MK_GOLD",
@@ -56,6 +65,9 @@ OPTIONS = {
     "--mk-channels": "KUI_NATIVE_MK_CHANNELS",
     # reader mke, the European disc's row; with both.
     "--mk-europe": "KUI_NATIVE_MK_EUROPE",
+    # reader hs, docs/stragglers-for-3.0-study.md, 5
+    "--hoopz": "KUI_NATIVE_HOOPZ",
+    "--soccer": "KUI_NATIVE_SOCCER",
     # reader ggx, docs/cdda-unknown-sound-driver-study.md 5.2
     "--ggx": "KUI_NATIVE_GGX_FIT",
     # reader ggs, section 6 of the same file

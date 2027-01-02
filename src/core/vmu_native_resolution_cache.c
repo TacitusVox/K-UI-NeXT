@@ -850,7 +850,15 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #if KUI_NATIVE_ISLAND_PAIR
         && !kui_vmu_native_exit_discover_pair(image,n,load,windows,3u,bits,r->driver.image_sha256,&r->exits)
 #endif
-        ) || !schema(r)) return false;
+        ))
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+        /* Last of all, so that no other program's answer can change: Sydney
+         * 2000's second start-up routine, which nothing leads to. */
+        return kui_vmu_native_exit_discover_leftover(image,n,load,windows,3u,&r->exits) && schema(r);
+#else
+        return false;
+#endif
+    if(!schema(r)) return false;
     if(proof) *proof=true;
     return true;
 #else

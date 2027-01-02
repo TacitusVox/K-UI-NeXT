@@ -1,0 +1,8 @@
+# q3 against mk-channels, both built by build.sh with the label 80b31282e52c
+same      resident-sci.bin 14304 bytes
+same      resident-legacy.bin 15124 bytes
+same      native-worker.bin 55584 bytes
+same      native-ra-aux.bin 30752 bytes
+same      native-worker.reloc 7456 bytes
+same      native-ra-aux.reloc 2784 bytes
+different stage.bin 370292 bytes, now 370528

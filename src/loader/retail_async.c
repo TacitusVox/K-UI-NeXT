@@ -13,14 +13,15 @@
 #endif
 #if KUI_SMASH_MENU_LOADER
 #include "smash_menu_handoff_symbols.h"
+#include "kui/smash_menu_music.h"
 #endif
 #if KUI_NATIVE_GD_VRAM_DMA
 #include "kui/retail_vram_dma.h"
 #include "retail_vram_copy.h"
 #endif
 #if KUI_NATIVE_GD_WAVE_DMA
-#if !KUI_NATIVE_STANDALONE_FOREGROUND
-#error "Wave-memory DMA needs the foreground reader: delivery only inside masked GD calls"
+#if !KUI_NATIVE_STANDALONE_FOREGROUND && !KUI_BG_RUN
+#error "Wave-memory DMA needs the foreground or the run reader: delivery only inside masked GD calls"
 #endif
 #include "kui/retail_wave_dma.h"
 __asm__(".global __kui_native_gd_wave_dma\n.set __kui_native_gd_wave_dma,1\n");
@@ -347,6 +348,11 @@ static bool sdk_sci_ready(void) {
 #endif
 }
 static uint32_t sdk_sci_level(void) {
+#if KUI_NATIVE_GD_WAVE_DMA && !KUI_NATIVE_STANDALONE_FOREGROUND
+    /* wave_write's bus rules hold inside masked GD calls only: a read into
+     * wave memory never asks for the interrupt (docs/pack-new-spec.md). */
+    if((e.destination>>24)==0xa0u)return 0u;
+#endif
     return sdk_sci_ready()?SCI_LEVEL:0u;
 }
 #if KUI_NATIVE_STANDALONE_READER
@@ -1904,10 +1910,14 @@ void __attribute__((noipa)) kui_retail_async_trace(uint32_t exit,uint32_t functi
 uint32_t __attribute__((noinline,noclone,externally_visible,section(".vc2_late_raw")))
 kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
 #if KUI_SMASH_MENU_LOADER
-    ,uint32_t count
+    ,uint32_t asked
 #endif
     ) {
-#if !KUI_SMASH_MENU_LOADER
+#if KUI_SMASH_MENU_LOADER
+    /* The menu's music reads through here too, beside the menu's own work
+     * (docs/smash-menu-music-spec.md). */
+    const uint32_t count=asked&~(KUI_SMASH_MENU_MUSIC_SOFT|KUI_SMASH_MENU_MUSIC_PROGRAMMED|KUI_SMASH_MENU_PROBE);
+#else
     const uint32_t count=1u;
 #endif
     const struct kui_retail_manifest *m=e.manifest;
@@ -1939,11 +1949,13 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
         return KUI_SCI_STREAM_BUSY;
     enum kui_sci_stream_result result=KUI_SCI_STREAM_RESET;
 #if KUI_SMASH_MENU_LOADER
+    /* Nothing is read: whether the card is free for its other user. */
+    if(asked&KUI_SMASH_MENU_PROBE)return KUI_SCI_STREAM_OK;
     bool dma_failed=false;
 #endif
     if(open_bus()) for(uint32_t i=0u;i<count;i++) {
 #if KUI_SMASH_MENU_LOADER
-        result=kui_sci_stream_fetch(card_lba+i,TOKEN_LIMIT,false);
+        result=kui_sci_stream_fetch(card_lba+i,TOKEN_LIMIT,(asked&KUI_SMASH_MENU_MUSIC_PROGRAMMED)!=0u);
 #else
         /* The accepted CE helper hydration is a masked one-block read.
          * Retain its programmed receive policy; outer capsule runs keep
@@ -1975,7 +1987,9 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
      * existing foreground teardown latches the fault until reinitialization. */
     native_foreground_complete();
 #if KUI_SMASH_MENU_LOADER
-    if(dma_failed)R.shared.port.fault=true;
+    /* A block of music that the menu's traffic cut short is asked for again.
+     * The teardown above has latched any card it could not stop. */
+    if(dma_failed && !(asked&KUI_SMASH_MENU_MUSIC_SOFT))R.shared.port.fault=true;
 #endif
     return R.shared.port.fault?KUI_SCI_STREAM_RESET:(uint32_t)result;
 }

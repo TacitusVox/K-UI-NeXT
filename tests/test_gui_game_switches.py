@@ -22,10 +22,13 @@ ENTRY = {HEAP, LAYOUT, RECORD, RETAIL}
 SWITCHES = {
     'KUI_NATIVE_B1_ARENA': {HEAP, RECORD, RETAIL},                          # round B1's six discs
     'KUI_NATIVE_ROGUE_SPEAR': {HEAP, 'src/core/native_direct_start', RETAIL},
+    'KUI_NATIVE_QUAKE3': {HEAP, 'src/core/native_direct_start', RETAIL},    # Quake III Arena (US)
     'KUI_NATIVE_VRALLY': {HEAP, RETAIL},                                    # both V-Rally discs
     'KUI_NATIVE_B2_ARENA': ENTRY | {EXIT, PATCH},                           # round B2's four discs
     'KUI_NATIVE_MK_GOLD': ENTRY | {EXIT},                                   # Mortal Kombat Gold (US)
     'KUI_NATIVE_MK_EUROPE': ENTRY | {EXIT},                                 # and Europe
+    'KUI_NATIVE_HOOPZ': {HEAP, LAYOUT, RETAIL},                             # NBA Hoopz
+    'KUI_NATIVE_SOCCER': {HEAP, LAYOUT, RETAIL},                            # Sega Worldwide Soccer 2000
     'KUI_NATIVE_EARLY_ROWS': {LAYOUT, RECORD, RETAIL},                      # Marionette Handler, Seventh Cross Evolution
     'KUI_NATIVE_RALLY_LOCK': {'src/core/vmu_native_discovery', LAYOUT, RECORD, RETAIL},  # South Park Rally (US)
     'KUI_NATIVE_RALLY_EUROPE': {'src/core/vmu_native_discovery', HEAP, EXIT, LAYOUT, RECORD, RETAIL},  # and Europe
@@ -40,6 +43,7 @@ SWITCHES = {
     'KUI_NATIVE_SHORT_START': {RETAIL},                                     # 4 Wheel Thunder
     'KUI_NATIVE_POOL_BUFFERS': ENTRY,                                       # 4 Wheel Thunder
     'KUI_NATIVE_SWAP_ROOT': ENTRY,                                          # Speed Devils Online
+    'KUI_NATIVE_EXIT_LEFTOVER': {EXIT, RECORD},                             # Sydney 2000
 }
 
 

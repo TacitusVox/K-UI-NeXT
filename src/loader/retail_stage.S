@@ -25,6 +25,13 @@ __smash_menu_handoff_start:
     .incbin KUI_SMASH_MENU_HANDOFF_BIN
 __smash_menu_handoff_end:
     .popsection
+    .pushsection .rodata.smash_menu_music,"a"
+    .balign 4
+    .global __smash_menu_music_start,__smash_menu_music_stop
+__smash_menu_music_start:
+    .incbin KUI_SMASH_MENU_MUSIC_BIN
+__smash_menu_music_stop:
+    .popsection
 #endif
 #if KUI_SMASH_CE_CHILD && KUI_SMASH_CE_RETURN_PROBE
     .pushsection .rodata.smash_ce_return_probe,"a"

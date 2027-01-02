@@ -159,10 +159,14 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-cdda-ggs.kui","0:/KUI/apps/games/retail-native-cdda-mke.kui",
         "0:/KUI/apps/games/retail-native-cdda-spe.kui","0:/KUI/apps/games/retail-native-cdda-df.kui",
         "0:/KUI/apps/games/retail-native-cdda-few.kui","0:/KUI/apps/games/retail-native-cdda-sdo.kui",
-        "0:/KUI/apps/games/retail-native-cdda-sdu.kui","0:/KUI/apps/games/retail-native-cdda-us.kui"
+        "0:/KUI/apps/games/retail-native-cdda-sdu.kui","0:/KUI/apps/games/retail-native-cdda-us.kui",
+        "0:/KUI/apps/games/retail-native-cdda-q3.kui","0:/KUI/apps/games/retail-native-cdda-sm2.kui",
+        "0:/KUI/apps/games/retail-native-cdda-sm3.kui","0:/KUI/apps/games/retail-native-cdda-r2r.kui",
+        "0:/KUI/apps/games/retail-native-cdda-hs.kui",
+        "0:/KUI/apps/games/retail-native-foreground.kui","0:/KUI/apps/games/retail-native-pack.kui"
     };
-    static char text[5632]; /* one report at a time; too large for the worker's stack */size_t used=0u;
-    /* A line is at most 118 bytes: a path of 44 and its header's fields. */
+    static char text[7168]; /* one report at a time; too large for the worker's stack */size_t used=0u;
+    /* A line is at most 120 bytes: a path of 46 and its header's fields. */
     _Static_assert(sizeof(paths)/sizeof(paths[0])*120u+80u<=sizeof(text),"module header lines");
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;
     for(unsigned i=0u;i<sizeof(paths)/sizeof(paths[0]);++i) {

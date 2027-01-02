@@ -1,0 +1,107 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Stragglers-2-01JAN2027-2309-CST-6c99cbb0ce0a.zip",
+  "prepared": "2027-01-01 23:09 CST (America/Chicago)",
+  "round": "NBA Hoopz and Sega Worldwide Soccer 2000 (docs/stragglers-for-3.0-build.md)",
+  "packaged_at": "be37899aa4d2b6f984035a7fca729e0f39148dd6",
+  "gui": {
+    "build": "6c99cbb0ce0a",
+    "source": "6c99cbb0ce0adf1c077608ac0d46363b5d5e93a1",
+    "replaced": true,
+    "status": "contains 4c01e6aa9a88"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4153528,
+      "sha256": "e86d456d28c00f46ae01de60f8f74081ac03c5ca41bf89d46445bccd21d0ff2c",
+      "runtime": {
+        "format": 1,
+        "build": "6c99cbb0ce0a",
+        "payload_bytes": 4153464,
+        "memory_bytes": 8180228,
+        "crc32": "542b0f1d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4153528,
+      "sha256": "e86d456d28c00f46ae01de60f8f74081ac03c5ca41bf89d46445bccd21d0ff2c",
+      "runtime": {
+        "format": 1,
+        "build": "6c99cbb0ce0a",
+        "payload_bytes": 4153464,
+        "memory_bytes": 8180228,
+        "crc32": "542b0f1d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-hs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-hs.kui",
+      "bytes": 378012,
+      "sha256": "d36695df7da065082c6b1e0486c70b2a7182d71b98b455ac7de817b3ff887b66",
+      "build": "4681e129be1d",
+      "crc32": "463A0D4C",
+      "note": "new; NBA Hoopz and Sega Worldwide Soccer 2000"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-r2r.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-r2r.kui",
+      "bytes": 376876,
+      "sha256": "a6aec989792b97040f551e70bf294c6902d061e10442b59f49197f46d3ca1e8b",
+      "build": "8a32bd833a64",
+      "crc32": "374A694D",
+      "note": "as in KUI-Stragglers-1; Ready 2 Rumble Boxing"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-pack.kui",
+      "card_path": "KUI/apps/games/retail-native-pack.kui",
+      "bytes": 76968,
+      "sha256": "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de",
+      "build": "e721601c9dd6",
+      "crc32": "66B19DCB",
+      "note": "as in KUI-Pack-Games-2"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-foreground.kui",
+      "card_path": "KUI/apps/games/retail-native-foreground.kui",
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78",
+      "build": "9e2427c951f6",
+      "crc32": "6A38D18E",
+      "note": "as in the first pack ZIP"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-menu.kui",
+      "bytes": 105384,
+      "sha256": "1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01",
+      "build": "cc81e63ca4d2",
+      "crc32": "174F9594",
+      "note": "as in KUI-Smash-Menu-Music 985db8db993a; K-UI is linked with it"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4150188,
+      "sha256": "8dcfdca91f248b4cec2cc21e916881e2543ade77a949fd6d17f9fd096a1f599c",
+      "build": "4c01e6aa9a88"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4150188,
+      "sha256": "8dcfdca91f248b4cec2cc21e916881e2543ade77a949fd6d17f9fd096a1f599c",
+      "build": "4c01e6aa9a88"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

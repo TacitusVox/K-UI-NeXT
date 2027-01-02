@@ -196,6 +196,15 @@ static int smash_ce_return_transport_seal(const struct kui_vc2_vmu_late_seed *se
     return 0;
 }
 #endif
+#if KUI_VC2_MUSIC
+/* The blank seed stands directly before the code: K-UI finds both by it. */
+__asm__(".section .rodata.vc2_music,\"a\"\n.balign 4\n"
+        ".global __vc2_music_seed\n__vc2_music_seed:\n"
+        ".long 0x53565643,32,__vc2_music_blob_end-__vc2_music_blob,0,0,0,0,0\n"
+        "__vc2_music_blob:\n.incbin \"" KUI_VC2_MUSIC_BIN "\"\n"
+        "__vc2_music_blob_end:\n.previous\n");
+extern const uint8_t vc2_music_seed[] __asm__("__vc2_music_seed");
+#endif
 static uint32_t vc2_ce_vmu_persist_prepare(const struct kui_vc2_vmu_late_seed *seed) {
     size_t bytes=(size_t)(vc2_persist_wire_end-vc2_persist_wire);
     if(vc2_persist_started || bytes!=KUI_VMU_PERSIST_PROFILE_WIRE_BYTES ||
@@ -231,6 +240,11 @@ static uint32_t vc2_ce_vmu_persist_prepare(const struct kui_vc2_vmu_late_seed *s
         vc2_persist_config.version=KUI_VC2_PERSIST_CONFIG_VERSION;
         vc2_persist_config.bytes=sizeof(vc2_persist_config);
         vc2_persist_config.handoff_bytes=sizeof(vc2_persist_config.handoff);
+#if KUI_VC2_MUSIC
+        struct kui_vc2_music_seed music;
+        memcpy(&music,vc2_music_seed,sizeof(music));
+        if(kui_vc2_music_seed_filled(&music))memcpy(vc2_persist_config.reserved,&music,sizeof(music));
+#endif
         vc2_persist_config.crc32=kui_vc2_ce_vmu_persist_config_crc(&vc2_persist_config);
         if(!kui_vc2_ce_vmu_persist_config_valid(&vc2_persist_config))result=-100;
     }

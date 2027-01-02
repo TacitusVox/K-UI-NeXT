@@ -1298,6 +1298,99 @@ static void mk_gold_tests(void) {
         "early pair's record; %u changes, each alone, refused\n",(unsigned)MK_PROGRAMS,refused);
 }
 #endif
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+/* Sydney 2000 (docs/stragglers-for-3.0-study.md, 3): the early exit pair and
+ * a whole second start-up routine behind a function's return, in an authored
+ * image. Every other byte is zero. */
+enum {SPARE_BYTES=0x2000u,SPARE=0x1400u,SPARE_PAIR=0x600u};
+static uint8_t spare[SPARE_BYTES+4u];
+static void spare_routine(uint8_t *at) {
+    static const uint16_t routine[26]={0x006a,0xc906,0x406a,0xc70d,0x6f02,0xd50f,0xd40d,0xe000,0x6303,0xa002,0x3548,
+        0x0434,0x7001,0x3507,0x89fb,0xd007,0x400b,0x0009,0xd003,0x400b,0x0009,0xd003,0x400b,0x0009,0xaffe,0x0009};
+    for(unsigned i=0;i<26u;i++) halfword(at+2u*i,routine[i]);
+    word(at+0x34u,UINT32_C(0x8c008300));word(at+0x38u,load+0x720u);word(at+0x3cu,load+0x700u);
+    word(at+0x40u,UINT32_C(0x8cffffe0));word(at+0x44u,load+SPARE_BYTES);word(at+0x48u,UINT32_C(0x8d000000));
+}
+static void spare_fixture(void) {
+    memset(spare,0,sizeof(spare));early_fixture(0u);
+    memcpy(spare+SPARE_PAIR,image+early,0x24u);word(spare+SPARE_PAIR+0x20u,load+0x760u);
+    halfword(spare+SPARE-4u,0x000bu);halfword(spare+SPARE-2u,0x0018u);spare_routine(spare+SPARE);
+}
+static const struct kui_vmu_native_patch_window spare_submit[]={{UINT32_C(0x8c010688),12u}};
+static bool spare_pass(struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover_leftover(spare,SPARE_BYTES,load,spare_submit,1u,out);
+}
+static void leftover_tests(void) {
+    struct kui_vmu_native_exit out,none;unsigned refused=0u;
+#define REFUSED() do {CHECK(!spare_pass(&out));++refused;} while(0)
+    /* Today's check and every rule refuse the program; this one gives the
+     * ordinary early pair, as today's does without the routine's load. */
+    spare_fixture();
+    CHECK(!today(spare,SPARE_BYTES,&out) && !rules_pass(spare,SPARE_BYTES,load,NULL,0u,all_rules,&out) && spare_pass(&out));
+    CHECK(out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR && out.count==2u && kui_vmu_native_exit_shape_valid(&out) &&
+        out.entries[0]==load+SPARE_PAIR && out.entries[1]==load+SPARE_PAIR+8u && !out.entries[2] && !out.exec_thunk &&
+        out.cleanup==load+0x760u && out.image_bytes==SPARE_BYTES);
+    halfword(spare+SPARE+36u,0x0009u);CHECK(today(spare,SPARE_BYTES,&none) && !memcmp(&none,&out,sizeof(out)));
+    /* No such routine, two of them, a part of one: not this rule's. */
+    REFUSED();
+    spare_fixture();memset(spare+SPARE,0,0x4cu);CHECK(today(spare,SPARE_BYTES,&none));REFUSED();
+    spare_fixture();spare_routine(spare+0x1800u);REFUSED();
+    spare_fixture();memcpy(spare+0x1800u,spare+SPARE,10u);REFUSED();
+    /* Each instruction of the routine, and its load of the boot entry. */
+    for(unsigned at=0;at<0x34u;at+=2u) if(at!=6u && at!=10u && at!=12u && at!=30u && at!=42u) {
+        spare_fixture();spare[SPARE+at]^=1u;REFUSED();
+    }
+    spare_fixture();word(spare+SPARE+0x34u,UINT32_C(0x8c008304));REFUSED();
+    /* A way in: a branch of each kind to each of its halfwords, a pointer in
+     * each alias, an address computation; its halt loop alone may be named. */
+    static const uint16_t branches[6]={0xa000u,0xb000u,0x8900u,0x8b00u,0x8d00u,0x8f00u};
+    for(unsigned target=0;target<0x4cu;target+=2u) {
+        for(unsigned b=0;b<6u;b++) {
+            const unsigned at=SPARE-0x40u,d=(SPARE+target-at-4u)/2u;
+            spare_fixture();halfword(spare+at,(uint16_t)(branches[b]|d));
+            if(target==48u) CHECK(spare_pass(&out)); else REFUSED();
+        }
+        spare_fixture();halfword(spare+SPARE+0x60u,(uint16_t)(0xa000u|(((target-0x64u)/2u)&0xfffu)));
+        if(target==48u) CHECK(spare_pass(&out)); else REFUSED();
+        for(unsigned a=0;a<3u;a++) {
+            spare_fixture();word(spare+0x40u,aliases[a]|((load+SPARE+target)&UINT32_C(0x1fffffff)));
+            if(target==48u) CHECK(spare_pass(&out)); else REFUSED();
+        }
+        if(target&3u) continue;
+        spare_fixture();halfword(spare+SPARE-0x20u,(uint16_t)(0xc700u|((target+0x1cu)/4u)));
+        if(target==48u) CHECK(spare_pass(&out)); else REFUSED();
+    }
+    /* The same halfword in a constant that a load before it reads is no way
+     * in: Sydney 2000's BED0 of BED00000. Without the load it is. */
+    spare_fixture();word(spare+SPARE-0x40u,UINT32_C(0xa0220000));REFUSED();
+    halfword(spare+SPARE-0x80u,0xd10fu);CHECK(spare_pass(&out));
+    halfword(spare+SPARE-0x80u,0xd110u);REFUSED();
+    /* What stands before it must not run on into it. */
+    static const uint16_t ends[8]={0x000bu,0x002bu,0xa100u,0x432bu,0x0323u,0x0009u,0x400bu,0x0000u};
+    for(unsigned i=0;i<8u;i++) {
+        spare_fixture();halfword(spare+SPARE-4u,ends[i]);
+        if(i<5u) CHECK(spare_pass(&out)); else REFUSED();
+    }
+    spare_fixture();word(spare+SPARE-4u,UINT32_C(0x8c010010));REFUSED();
+    halfword(spare+SPARE-0x10u,0xd002u);CHECK(spare_pass(&out));
+    /* That one load alone, the pair's own shape, and the hooks' places. */
+    for(unsigned a=0;a<3u;a++) for(unsigned target=0;target<2u;target++) {
+        spare_fixture();word(spare+0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        halfword(spare+0x80u,0xd31fu);REFUSED();
+    }
+    for(unsigned at=0;at<0x1cu;at+=2u) {spare_fixture();spare[SPARE_PAIR+at]^=1u;REFUSED();}
+    spare_fixture();word(spare+0x40u,load+SPARE_PAIR+2u);REFUSED();
+    spare_fixture();word(spare+0x40u,load+0x68au);REFUSED();
+    /* Another load address. */
+    spare_fixture();
+    CHECK(!kui_vmu_native_exit_discover_leftover(spare,SPARE_BYTES,load&0x1fffffffu,spare_submit,1u,&out) &&
+        !kui_vmu_native_exit_discover_leftover(spare,SPARE_BYTES,load+4u,spare_submit,1u,&out) &&
+        !kui_vmu_native_exit_discover_leftover(NULL,SPARE_BYTES,load,spare_submit,1u,&out));
+#undef REFUSED
+    printf("Exit rules: a second start-up routine that nothing leads to; the ordinary early pair's record; %u changes, "
+        "each alone, refused\n",refused);
+}
+#endif
 int main(void) {
     checks=0u;
     proof_tests();
@@ -1325,6 +1418,9 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
     mk_gold_tests();
+#endif
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+    leftover_tests();
 #endif
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;

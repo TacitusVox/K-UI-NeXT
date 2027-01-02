@@ -17,9 +17,13 @@ struct kui_native_direct_start {
     uint32_t ip_crc32;                      /* the boot sectors, as map->ip_crc32 */
     uint32_t launcher_bytes;
     uint8_t launcher_sha256[32];
-    const char *target;                     /* a root file name, at most 16 characters */
+    const char *target;                     /* a file name, at most 16 characters */
     uint32_t target_bytes;
     uint8_t target_sha256[32];
+    /* The root directory's folder that holds the target, at most 16
+     * characters (docs/pack-quake3-cdda-spec.md, 5.1); NULL: the root
+     * directory itself. */
+    const char *folder;
 };
 /* Reads no file: a row for a valid native GD-ROM IP.BIN that is not Windows
  * CE, whose boot file is 1ST_READ.BIN, and whose product, version, area and

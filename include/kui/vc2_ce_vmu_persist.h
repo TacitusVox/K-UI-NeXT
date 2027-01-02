@@ -5,6 +5,12 @@
 #include "kui/retail_image.h"
 #include "kui/vc2_ce_vmu_late_seed.h"
 #include "kui/vmu_game_card.h"
+#ifndef KUI_VC2_MUSIC
+#define KUI_VC2_MUSIC 0
+#endif
+#if KUI_VC2_MUSIC
+#include "kui/vc2_music.h"
+#endif
 #define KUI_VC2_PERSIST_HELPER_BYTES 49152u
 #define KUI_VC2_PERSIST_HELPER_BLOCKS 96u
 #define KUI_VC2_PERSIST_CONFIG_BYTES 1536u
@@ -35,7 +41,8 @@ static inline bool kui_vc2_ce_vmu_persist_config_valid(
        c->handoff_bytes!=sizeof(c->handoff) ||
        kui_vmu_durable_handoff_validate(&c->handoff) ||
        c->crc32!=kui_vc2_ce_vmu_persist_config_crc(c))return false;
-    for(unsigned i=0u;i<sizeof(c->reserved);i++)if(c->reserved[i])return false;
+    /* With the music its seed stands first; the stage has checked it. */
+    for(unsigned i=KUI_VC2_MUSIC?32u:0u;i<sizeof(c->reserved);i++)if(c->reserved[i])return false;
     return true;
 }
 /* The source seed maps the entire99-block capsule. Both readers choose the

@@ -3,6 +3,7 @@
 #include "kui/smash_menu_loader_runtime.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_native_child.h"
+#include "kui/smash_genesis.h"
 #include "kui/native_standalone_foreground.h"
 #include "kui/hash.h"
 #include "smash_menu_loader_symbols.h"
@@ -195,6 +196,12 @@ static void smash_menu_loader_publish(void) {
     memcpy((void *)(uintptr_t)KUI_SMASH_MENU_RUNTIME_P2,&smash_menu_prepared,sizeof(smash_menu_prepared));
     if(memcmp((const void *)(uintptr_t)KUI_SMASH_MENU_RUNTIME_P2,&smash_menu_prepared,sizeof(smash_menu_prepared)))
         stopped("SMASH MENU RUNTIME COPY CHANGED",KUI_SMASH_MENU_RUNTIME_P2);
+    /* The launcher's file read goes through the hand-over, which answers at
+     * once for the emulator. The menu's whole file was checked before. */
+    volatile uint32_t *read=(volatile uint32_t *)(uintptr_t)(KUI_SMASH_GENESIS_READ_WORD|UINT32_C(0x20000000));
+    smash_menu_loader_purge(KUI_SMASH_GENESIS_READ_WORD,KUI_SMASH_GENESIS_READ_WORD+4u);
+    if(*read!=KUI_SMASH_GENESIS_READ)stopped("SMASH MENU LAUNCHER CHANGED",*read);
+    *read=KUI_SMASH_MENU_READ_P2;
 #if KUI_SMASH_PHASE_DIAGNOSTIC
     if(!kui_smash_phase_video_valid(&smash_menu_prepared_video))
         stopped("SMASH TIMING ORIGINAL VIDEO CHANGED",0u);
@@ -203,3 +210,4 @@ static void smash_menu_loader_publish(void) {
         stopped("SMASH TIMING VIDEO COPY CHANGED",KUI_SMASH_MENU_PHASE_VIDEO_P2);
 #endif
 }
+#include "smash_menu_music_stage.inc"

@@ -33,6 +33,38 @@ static bool uefa_image(const struct kui_vmu_native_discovery *d) {
         d->family==KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 && !memcmp(d->image_sha256,sha,32u);
 }
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+#if !(defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J)
+#error "The register roots are bound beside UEFA Dream Soccer's (KUI_NATIVE_EXIT_J)"
+#endif
+/* Sega Worldwide Soccer 2000 and its Euro Edition (docs/stragglers-for-3.0-
+ * study.md 5.2): their buffers hang on R14 too. R14 is loaded at `hold`; the
+ * call's loads start at `root`; RX is R14+`add`, TX R14+`tx`. The record
+ * keeps the two source values, and the two words `rx_at` and `tx_at`. */
+struct register_root {uint32_t bytes,family,hold,root,rx,tx,add,rx_at,tx_at;uint8_t sha256[32];};
+static const struct register_root *register_root_image(const struct kui_vmu_native_discovery *d) {
+    static const struct register_root rows[]={
+        /* Sega Worldwide Soccer 2000, Europe 51031-50 V1.200 */
+        {1089680u,KUI_VMU_NATIVE_FAMILY_EARLY_V1,0x71d9au,0x71e7cu,0x8c11e1b8u,0xc020u,0u,0x8c081e04u,0x8c081fb0u,{
+            0xf9,0xe2,0x88,0xae,0xc7,0x07,0xe7,0x3c,0xed,0x55,0x0d,0xce,0x89,0xa6,0x38,0x8b,
+            0x45,0xf5,0x86,0xb4,0xfc,0xbe,0x26,0x84,0xff,0xf2,0xd2,0x86,0x4f,0xce,0x0e,0x20}},
+        /* V1.300 */
+        {1089744u,KUI_VMU_NATIVE_FAMILY_EARLY_V1,0x71d9au,0x71e7cu,0x8c11e1f8u,0xc020u,0u,0x8c081e04u,0x8c081fb0u,{
+            0x83,0xd2,0x7b,0xd0,0xd0,0xaa,0x35,0x57,0xaf,0x70,0xeb,0xdd,0x5b,0x92,0x46,0x58,
+            0x87,0xb5,0x5e,0xfb,0x50,0x4c,0x26,0x71,0xbf,0xf7,0xec,0xc6,0x12,0xb6,0x2c,0xfa}},
+        /* Euro Edition, MK51083 50 V1.030 */
+        {1386340u,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,0x7a3a6u,0x7a4c8u,0x8c166b40u,0xc040u,32u,0x8c08a408u,0x8c08a5fcu,{
+            0x56,0x77,0xac,0xcc,0x75,0xe2,0xf8,0x99,0x71,0x4b,0xae,0x30,0xb1,0x4e,0x27,0x91,
+            0x4c,0x74,0x6d,0x2e,0xb1,0x99,0xcb,0xd5,0x06,0x7f,0x72,0xd1,0xfc,0x93,0x6e,0x62}}};
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(d->image_bytes==rows[i].bytes && d->load_address==0x8c010000u && d->family==rows[i].family &&
+           !memcmp(d->image_sha256,rows[i].sha256,32u)) return &rows[i];
+    return NULL;
+}
+/* The JSR after the two loads, MOV R14,R5, the wrapper's load, ADD #32,R5
+ * (where RX has an offset) and ADD R14,R6. */
+static uint32_t register_root_call(const struct register_root *g) {return g->root+(g->add?10u:8u);}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
 #if KUI_ON_CONSOLE && !KUI_GUI_DIGEST_REUSE
 #error "The layout rules are for K-UI's record builder and host tests"
@@ -149,6 +181,15 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
         {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6327873u,{
             0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
             0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
+#endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+        /* T9709N and T9713D, NBA Hoopz, US and Europe (docs/stragglers-for-3.0-study.md 5.1) */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11634177u,{
+            0x00,0xd5,0x48,0x03,0xd7,0x8b,0x18,0xe4,0xd5,0x1b,0x80,0xa0,0x0e,0x25,0xd8,0xcc,
+            0x50,0x6d,0xeb,0x80,0x2f,0x2d,0x7b,0x7b,0xe5,0xfd,0xb5,0x88,0x9a,0x8b,0xea,0x3f}},
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11683073u,{
+            0xd9,0xe0,0x62,0x0c,0x55,0x16,0x6d,0x75,0xe1,0x23,0xab,0x02,0x94,0x78,0x18,0xcc,
+            0x2d,0xeb,0x9d,0x0b,0x1c,0x9e,0x95,0xf0,0x52,0x3a,0xfd,0xac,0x90,0x88,0xf7,0x83}},
 #endif
     };
     for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
@@ -858,11 +899,14 @@ static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t 
 static bool uniform_mk_gold_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
     struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
     static const struct witness root[]={{0,0x410b},{2,0xe808},{10,0x410b},{12,0xe400}};
+    const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
-    const size_t s=n==6326337u||n==6327873u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
-#else
-    const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
+        n==6327873u?0x4d722u:
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+        n==11634177u||n==11683073u?0x48498u:
+#endif
+        SIZE_MAX,call=s+10u;
     if(base!=UINT32_C(0x8c010000) || s==SIZE_MAX || !WORDS(p,n,s,root) || !target(p,n,base,s+4u,1u,upper) ||
        !literal(p,n,base,s+6u,5u,rx) || !literal(p,n,base,s+8u,6u,tx)) return false;
     r->input_array=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
@@ -870,6 +914,25 @@ static bool uniform_mk_gold_root(const uint8_t *p,size_t n,uint32_t base,uint32_
     r->initializer_call=base+(uint32_t)call;return true;
 }
 #endif
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+#if !KUI_NATIVE_B2_LAYOUT
+#error "Rule D21 runs on round B2's route (KUI_NATIVE_B2_ARENA)"
+#endif
+/* Rule D21's pass: one exact program's call, every instruction of it.
+ * MOV.L @(d,PC),R14 (at `hold`; R14 survives the calls between); MOV.L
+ * @(d,PC),R6; MOV R14,R5; MOV.L @(d,PC),R2 (the wrapper); ADD #32,R5 in the
+ * Euro Edition; ADD R14,R6; JSR @R2; MOV #0,R4. */
+static bool uniform_register_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    const struct register_root *g,struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    const size_t s=g->root,call=register_root_call(g);
+    if(base!=UINT32_C(0x8c010000) || n!=g->bytes ||
+       !literal(p,n,base,g->hold,14u,rx) || *rx!=g->rx || !literal(p,n,base,s,6u,tx) || *tx!=g->tx ||
+       u16(p+s+2u)!=0x65e3u || !target(p,n,base,s+4u,2u,upper) || (g->add && u16(p+s+6u)!=(0x7500u|g->add)) ||
+       u16(p+call-2u)!=0x36ecu || u16(p+call)!=0x420bu || u16(p+call+2u)!=0xe400u) return false;
+    r->input_array=g->rx_at;r->index_array=g->tx_at;r->initializer_call=base+(uint32_t)call;
+    *tx+=*rx;*rx+=g->add;return true;
+}
 #endif
 /* Rule D9's pass: every entry root from offset 12, counted as the other
  * passes count theirs. Returns 0, 1 or 2 (more than one: refused). */
@@ -1099,6 +1162,11 @@ static bool uniform_from_bound(const void *image,size_t n,
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D15)
         found=uniform_mk_gold_root(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx)?1u:0u;
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    const struct register_root *const held=unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D21?register_root_image(d):NULL;
+    if(!found && held)
+        found=uniform_register_root(p,n,base,base+(uint32_t)upper_site,held,&r,&rx,&tx)?1u:0u;
+#endif
 #endif
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
@@ -1133,6 +1201,9 @@ static bool uniform_from_bound(const void *image,size_t n,
     if(unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_R14) {
         r.input_values[0]=rx-32u;r.indices[0]=tx-r.input_values[0];
     }
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    if(held) {r.input_values[0]=held->rx;r.indices[0]=held->tx;}
+#endif
 #endif
 #endif
     r.rx_base=((rx+31u)&~31u)|0xa0000000u;r.tx_base=((tx+31u)&~31u)|0xa0000000u;
@@ -1364,6 +1435,13 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D15)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D15;
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_B2) && !variable_found && !uniform_found &&
+       register_root_image(d) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D21)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D21;
 #endif
 #endif
 #endif
@@ -1968,6 +2046,15 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         SCHEMA(l->input_values[0],0x8c1b4504u);SCHEMA(l->indices[0],0xc040u);
         tx+=rx;rx+=32u;
     }
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    const struct register_root *const held=uniform?register_root_image(d):NULL;
+    if(held) {
+        SCHEMA(l->initializer_call,d->load_address+register_root_call(held));
+        SCHEMA(l->input_array,held->rx_at);SCHEMA(l->index_array,held->tx_at);
+        SCHEMA(l->input_values[0],held->rx);SCHEMA(l->indices[0],held->tx);
+        tx+=rx;rx+=held->add;
+    }
+#endif
     SCHEMA(l->rx_base,(((uniform?rx:l->input_array)+RAW_ROUND(d))&~31u)|0xa0000000u);
     if(uniform) {SCHEMA(l->tx_base,((tx+RAW_ROUND(d))&~31u)|0xa0000000u);}
 #else

@@ -5,9 +5,10 @@ ENTRY(_kui_smash_ce_return_entry)
 PHDRS { image PT_LOAD FLAGS(7); }
 SECTIONS {
     __kui_smash_ce_return_startup_abi = ABSOLUTE(1);
-    __smash_ce_return_copy_pinned = DEFINED(__kui_smash_swirl_private_return) ? 0xac009a40 : 0xac0099a0;
-    __smash_ce_return_runtime_pinned = DEFINED(__kui_smash_swirl_private_return) ? 0xac009dd4 : 0xac009d34;
-    __smash_ce_return_end_pinned = DEFINED(__kui_smash_swirl_private_return) ? 0xac00a04c : 0xac009fac;
+    /* Swirl's private callback, or VC2's music, needs 160 bytes more. */
+    __smash_ce_return_copy_pinned = DEFINED(__kui_smash_ce_return_wide) ? 0xac009a40 : 0xac0099a0;
+    __smash_ce_return_runtime_pinned = DEFINED(__kui_smash_ce_return_wide) ? 0xac009dd4 : 0xac009d34;
+    __smash_ce_return_end_pinned = DEFINED(__kui_smash_ce_return_wide) ? 0xac00a04c : 0xac009fac;
     . = 0xac008300;
     __smash_ce_return_begin = .;
     .entry : AT(ADDR(.entry)-0x20000000) { KEEP(*(.entry)) } :image

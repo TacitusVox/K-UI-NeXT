@@ -548,6 +548,28 @@ static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+/* Quake III Arena (US) with CD music On: docs/pack-quake3-cdda-spec.md 5.3, in
+ * its own reader only; the program is QUAKE3/Q3_USA.BIN, which K-UI starts in
+ * place of the disc's launcher. The word at the program's end, where the
+ * game's 16 KB pool and behind it its level memory start, goes up by the
+ * lease's 0x47000 bytes: the reader gets the place, and the level memory,
+ * which ends at 8CFF0000, is that much smaller.
+ * The third halfword is the number of the game's looping sounds, 14 instead
+ * of 16 (one immediate): they have the sound channels from 48 up, and the
+ * music plays on 62 and 63.
+ * The last halfword is a branch in the disc library's routine that closes a
+ * file (8C119C80). Behind its real work that routine sets timer 0 to another
+ * rate, with an interrupt; the music's clock is that timer as the library's
+ * own start leaves it, so every play was dropped (console, 1 January 2027).
+ * The branch goes past that stretch, which does nothing else, to the
+ * routine's own end. */
+static const struct kui_game_vga_edit kui_memory_fit_quake3_us[] = {
+    {0x13da94, 0xb460, 0x2460}, {0x13da96, 0x8c54, 0x8c59}, {0x040816, 0xe010, 0xe00e},
+    {0x109cb6, 0x9394, 0xa0cf},
+};
+#endif
+
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
 /* Mortal Kombat Gold (US, V1.006 and V1.001) with CD music On:
  * docs/cdda-mk-gold-study.md, in their own reader only. The game reads its
@@ -609,6 +631,31 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+/* NBA Hoopz (US and Europe; docs/stragglers-for-3.0-study.md 5.1), in its own
+ * reader only: the game's memory manager starts at the program's end plus
+ * 0x67000 instead of 0x20000, above the reader's place. */
+static const struct kui_game_vga_edit kui_memory_fit_nba_hoopz[] = {
+    {0x0488c0, 0x0000, 0x7000}, {0x0488c2, 0x0002, 0x0006},
+};
+#endif
+
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+/* Sega Worldwide Soccer 2000 (Europe, V1.200 and V1.300) and its Euro
+ * Edition (docs/stragglers-for-3.0-study.md 5.2), in their own reader only:
+ * the word that holds the program's end, where the game's memory manager
+ * starts, goes up by 0x47000, above the reader's place. */
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_v1200[] = {
+    {0x108a64, 0x7600, 0xe600}, {0x108a66, 0x8c19, 0x8c1d},
+};
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_v1300[] = {
+    {0x108aa4, 0x7640, 0xe640}, {0x108aa6, 0x8c19, 0x8c1d},
+};
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_euro[] = {
+    {0x1452d0, 0xd840, 0x4840}, {0x1452d2, 0x8c1f, 0x8c24},
+};
+#endif
+
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
 /* Guilty Gear X (Japan) with CD music On, in its own reader only
  * (docs/cdda-unknown-sound-driver-study.md 4): the picture buffer starts at
@@ -659,6 +706,145 @@ static const struct kui_game_vga_edit kui_memory_fit_guilty_gear_x_sample_jp[] =
     {0x05d410, 0x4f26, 0x3e02}, {0x05d412, 0x4f26, 0x4b00}, {0x05d414, 0x000b, 0xb300}, {0x05d416, 0x0009, 0xa080},
     {0x06aa0a, 0x2520, 0x0009}, {0x06aa1e, 0x2262, 0x0009},
 };
+#endif
+
+#if defined(KUI_NATIVE_SOUND_ROWS2) && KUI_NATIVE_SOUND_ROWS2
+/* Five more programs that read their sound banks from the disc straight into
+ * sound memory, in reader sm2 only: docs/cdda-few-tracks-failures.md. The
+ * change is the one of KUI_NATIVE_SOUND_ROWS above. NFL Blitz 2000's three
+ * programs take the same code. NFL Blitz 2001 and Arabian Nights have the
+ * routine from another compiler: its buffer lies at a fixed address, and it
+ * keeps the library's hold on the disc around its reads. Arabian Nights'
+ * first two halfwords make its opaque drawing list 65,536 bytes smaller (all
+ * lists had 6,560,000), so that its 8 MB block fits beside the reader. Never
+ * edited by hand: docs/evidence/cdda-sound-memory-2-build/rows.py --rows FILE. */
+/* NFL Blitz 2000 (US, V2.000) */
+static const struct kui_game_vga_edit kui_memory_fit_nfl_blitz_2000_v2000[] = {
+    {0x0aa280, 0xd320, 0x6d63}, {0x0aa282, 0x6163, 0x6853}, {0x0aa284, 0x430b, 0x7b1f},
+    {0x0aa286, 0x6053, 0xe0e0}, {0x0aa288, 0x6d03, 0x2b09}, {0x0aa28a, 0x2dd8, 0x3d82},
+    {0x0aa28c, 0x8d05, 0x8900}, {0x0aa28e, 0x6053, 0x68d3}, {0x0aa290, 0x6463, 0x60c3},
+    {0x0aa292, 0x345c, 0x66b3}, {0x0aa294, 0x34d8, 0xd31d}, {0x0aa296, 0xa001, 0xe501},
+    {0x0aa298, 0x6143, 0x430b}, {0x0aa29a, 0x6163, 0x049e}, {0x0aa29c, 0xd31a, 0x2008},
+    {0x0aa29e, 0x430b, 0x8b4f}, {0x0aa2a0, 0x0009, 0x64a3}, {0x0aa2a2, 0x2dd8, 0xd342},
+    {0x0aa2a4, 0x8f0c, 0x6043}, {0x0aa2a6, 0x6803, 0x4008}, {0x0aa2a8, 0xd318, 0x4011},
+    {0x0aa2aa, 0x60c3, 0x8900}, {0x0aa2ac, 0x66a3, 0xd315}, {0x0aa2ae, 0x6583, 0x65b3},
+    {0x0aa2b2, 0x049e, 0x6683}, {0x0aa2b4, 0x2008, 0x3a8c}, {0x0aa2b6, 0x8952, 0x3d88},
+    {0x0aa2b8, 0x9422, 0x2dd8}, {0x0aa2ba, 0xd515, 0x8be6}, {0x0aa2bc, 0xa042, 0xa04f},
+    {0x0aa304, 0x6224, 0x0886}, {0x0aa306, 0x8c0b, 0x8c0c},
+};
+/* NFL Blitz 2000 (US, V1.002) */
+static const struct kui_game_vga_edit kui_memory_fit_nfl_blitz_2000_v1002[] = {
+    {0x0ab7a0, 0xd320, 0x6d63}, {0x0ab7a2, 0x6163, 0x6853}, {0x0ab7a4, 0x430b, 0x7b1f},
+    {0x0ab7a6, 0x6053, 0xe0e0}, {0x0ab7a8, 0x6d03, 0x2b09}, {0x0ab7aa, 0x2dd8, 0x3d82},
+    {0x0ab7ac, 0x8d05, 0x8900}, {0x0ab7ae, 0x6053, 0x68d3}, {0x0ab7b0, 0x6463, 0x60c3},
+    {0x0ab7b2, 0x345c, 0x66b3}, {0x0ab7b4, 0x34d8, 0xd31d}, {0x0ab7b6, 0xa001, 0xe501},
+    {0x0ab7b8, 0x6143, 0x430b}, {0x0ab7ba, 0x6163, 0x049e}, {0x0ab7bc, 0xd31a, 0x2008},
+    {0x0ab7be, 0x430b, 0x8b4f}, {0x0ab7c0, 0x0009, 0x64a3}, {0x0ab7c2, 0x2dd8, 0xd342},
+    {0x0ab7c4, 0x8f0c, 0x6043}, {0x0ab7c6, 0x6803, 0x4008}, {0x0ab7c8, 0xd318, 0x4011},
+    {0x0ab7ca, 0x60c3, 0x8900}, {0x0ab7cc, 0x66a3, 0xd315}, {0x0ab7ce, 0x6583, 0x65b3},
+    {0x0ab7d2, 0x049e, 0x6683}, {0x0ab7d4, 0x2008, 0x3a8c}, {0x0ab7d6, 0x8952, 0x3d88},
+    {0x0ab7d8, 0x9422, 0x2dd8}, {0x0ab7da, 0xd515, 0x8be6}, {0x0ab7dc, 0xa042, 0xa04f},
+    {0x0ab824, 0x7740, 0x1500}, {0x0ab826, 0x8c0b, 0x8c0c},
+};
+/* NFL Blitz 2000 (Europe) */
+static const struct kui_game_vga_edit kui_memory_fit_nfl_blitz_2000_eu[] = {
+    {0x0aa2c0, 0xd320, 0x6d63}, {0x0aa2c2, 0x6163, 0x6853}, {0x0aa2c4, 0x430b, 0x7b1f},
+    {0x0aa2c6, 0x6053, 0xe0e0}, {0x0aa2c8, 0x6d03, 0x2b09}, {0x0aa2ca, 0x2dd8, 0x3d82},
+    {0x0aa2cc, 0x8d05, 0x8900}, {0x0aa2ce, 0x6053, 0x68d3}, {0x0aa2d0, 0x6463, 0x60c3},
+    {0x0aa2d2, 0x345c, 0x66b3}, {0x0aa2d4, 0x34d8, 0xd31d}, {0x0aa2d6, 0xa001, 0xe501},
+    {0x0aa2d8, 0x6143, 0x430b}, {0x0aa2da, 0x6163, 0x049e}, {0x0aa2dc, 0xd31a, 0x2008},
+    {0x0aa2de, 0x430b, 0x8b4f}, {0x0aa2e0, 0x0009, 0x64a3}, {0x0aa2e2, 0x2dd8, 0xd342},
+    {0x0aa2e4, 0x8f0c, 0x6043}, {0x0aa2e6, 0x6803, 0x4008}, {0x0aa2e8, 0xd318, 0x4011},
+    {0x0aa2ea, 0x60c3, 0x8900}, {0x0aa2ec, 0x66a3, 0xd315}, {0x0aa2ee, 0x6583, 0x65b3},
+    {0x0aa2f2, 0x049e, 0x6683}, {0x0aa2f4, 0x2008, 0x3a8c}, {0x0aa2f6, 0x8952, 0x3d88},
+    {0x0aa2f8, 0x9422, 0x2dd8}, {0x0aa2fa, 0xd515, 0x8be6}, {0x0aa2fc, 0xa042, 0xa04f},
+    {0x0aa344, 0x6260, 0xf650},
+};
+/* NFL Blitz 2001 (US) */
+static const struct kui_game_vga_edit kui_memory_fit_nfl_blitz_2001_us[] = {
+    {0x105afe, 0xd33f, 0x6a63}, {0x105b00, 0x6463, 0x7d1f}, {0x105b02, 0x6583, 0xe0e0},
+    {0x105b04, 0x430b, 0x2d09}, {0x105b06, 0x0009, 0xd03e}, {0x105b08, 0x025a, 0x400b},
+    {0x105b0a, 0x0287, 0xe401}, {0x105b0c, 0x6a63, 0xd039}, {0x105b0e, 0x011a, 0x4b08},
+    {0x105b10, 0x3a18, 0x0bbe}, {0x105b12, 0x2aa8, 0x3a82}, {0x105b14, 0x8905, 0x8900},
+    {0x105b16, 0x36a8, 0x68a3}, {0x105b18, 0x6463, 0x64b3}, {0x105b1a, 0x6583, 0x66d3},
+    {0x105b1c, 0x348c, 0xd339}, {0x105b1e, 0xa002, 0x430b}, {0x105b20, 0x0009, 0xe501},
+    {0x105b22, 0x6463, 0x2008}, {0x105b24, 0x6583, 0x8b3f}, {0x105b26, 0x430b, 0x64c3},
+    {0x105b28, 0x0009, 0xd338}, {0x105b2a, 0x095a, 0x6043}, {0x105b2c, 0xd834, 0x4008},
+    {0x105b2e, 0xe401, 0x4011}, {0x105b30, 0x480b, 0x8900}, {0x105b32, 0x0009, 0xd332},
+    {0x105b34, 0x2aa8, 0x65d3}, {0x105b36, 0x8b13, 0x430b}, {0x105b38, 0xd132, 0x6683},
+    {0x105b3a, 0xd02e, 0x3c8c}, {0x105b3c, 0x4b08, 0x3a88}, {0x105b3e, 0x6593, 0x2aa8},
+    {0x105b40, 0x66c3, 0x8be7}, {0x105b42, 0x04be, 0xa046}, {0x105b44, 0x410b, 0x0009},
+    {0x105bfc, 0x4b38, 0xc0f0}, {0x105bfe, 0x8c12, 0x8c11},
+};
+/* Arabian Nights (US) */
+static const struct kui_game_vga_edit kui_memory_fit_arabian_nights_us[] = {
+    {0x059498, 0xb290, 0x9290}, {0x096400, 0xd345, 0x6b63}, {0x096402, 0x430b, 0x7d1f},
+    {0x096404, 0x6583, 0xe0e0}, {0x096406, 0x025a, 0x2d09}, {0x096408, 0x0287, 0xd044},
+    {0x09640a, 0x6b63, 0x400b}, {0x09640c, 0x011a, 0xe401}, {0x09640e, 0x3b18, 0xd040},
+    {0x096410, 0x2bb8, 0x4a08}, {0x096412, 0x8d04, 0x0aae}, {0x096414, 0x6583, 0x3b82},
+    {0x096416, 0x36b8, 0x8900}, {0x096418, 0x6463, 0x68b3}, {0x09641a, 0xa001, 0x64a3},
+    {0x09641c, 0x348c, 0x66d3}, {0x09641e, 0x6463, 0xd340}, {0x096422, 0x0009, 0xe501},
+    {0x096424, 0x095a, 0x2008}, {0x096426, 0xd83d, 0x8b4d}, {0x096428, 0x480b, 0x64c3},
+    {0x09642a, 0xe401, 0xd33f}, {0x09642c, 0x2bb8, 0x6043}, {0x09642e, 0x8b17, 0x4008},
+    {0x096430, 0x4a08, 0x4011}, {0x096432, 0xd13b, 0x8900}, {0x096434, 0xd036, 0xd338},
+    {0x096436, 0x6593, 0x65d3}, {0x096438, 0x66c3, 0x430b}, {0x09643a, 0x410b, 0x6683},
+    {0x09643c, 0x04ae, 0x3c8c}, {0x09643e, 0x6103, 0x3b88}, {0x096440, 0x2118, 0x2bb8},
+    {0x096442, 0x8955, 0x8be7}, {0x096444, 0x480b, 0xa054}, {0x096446, 0xe400, 0x0009},
+    {0x096518, 0x7868, 0xf4f0}, {0x09651a, 0x8c0b, 0x8c0a},
+};
+/* Record of Lodoss War (Japan) lacks room only, in the same reader. Its main
+ * block takes the game's whole pool but for the bytes this word leaves for
+ * the drawing lists. 294,912 more are left, so that both fit beside the
+ * reader, and the block is that much smaller (of 10,198,880). */
+static const struct kui_game_vga_edit kui_memory_fit_lodoss_war_jp[] = {
+    {0x00073c, 0x0b84, 0x8b84}, {0x00073e, 0x000e, 0x0012},
+};
+#endif
+
+#if defined(KUI_NATIVE_NBA_SHOWTIME) && KUI_NATIVE_NBA_SHOWTIME
+/* NBA Showtime (US, V1.003, and Europe, V1.001: one program), in reader sm3
+ * only: docs/cdda-nba-showtime.md. Its sound routine is the one of the rows
+ * above, built without optimisation: every value stands on the stack. Two
+ * halfwords lead from its checks to our body in its padding; the last two
+ * name the sound library's own writer. The first halfword of the list is the
+ * start-up's: it no longer makes the controller library's lock pointer
+ * uncached. The library is NFL Blitz 2000's, and the pointer stays as there.
+ * Never edited by hand: docs/evidence/cdda-nba-showtime-build/rows.py
+ * --rows FILE. */
+static const struct kui_game_vga_edit kui_memory_fit_nba_showtime[] = {
+    {0x0d0652, 0x2312, 0x0009},
+    {0x0e9e80, 0x51f8, 0xa022}, {0x0e9e82, 0x50f6, 0x0009}, {0x0e9ec8, 0x0009, 0xd31e},
+    {0x0e9eca, 0x0009, 0x430b}, {0x0e9ecc, 0x0009, 0xe401}, {0x0e9ece, 0x0009, 0x52f8},
+    {0x0e9ed0, 0x0009, 0x51f6}, {0x0e9ed2, 0x0009, 0x3212}, {0x0e9ed4, 0x0009, 0x8b00},
+    {0x0e9ed6, 0x0009, 0x6213}, {0x0e9ed8, 0x0009, 0x1f27}, {0x0e9eda, 0x0009, 0x56f3},
+    {0x0e9edc, 0x0009, 0x761f}, {0x0e9ede, 0x0009, 0xe0e0}, {0x0e9ee0, 0x51f8, 0x2609},
+    {0x0e9ee2, 0x50f6, 0x1f63}, {0x0e9ee4, 0xd216, 0x54fa}, {0x0e9ee6, 0x420b, 0x4408},
+    {0x0e9ee8, 0x0009, 0xd017}, {0x0e9eea, 0x1f07, 0x044e}, {0x0e9eec, 0xe401, 0xd317},
+    {0x0e9eee, 0xd315, 0x430b}, {0x0e9ef0, 0x430b, 0xe501}, {0x0e9ef2, 0x0009, 0x2008},
+    {0x0e9ef4, 0x52f4, 0x8b46}, {0x0e9ef6, 0x2228, 0x54f9}, {0x0e9ef8, 0x8b32, 0x6043},
+    {0x0e9efa, 0x56f9, 0x4008}, {0x0e9efc, 0x55f7, 0xd353}, {0x0e9efe, 0x54fa, 0x4011},
+    {0x0e9f00, 0x4408, 0x8900}, {0x0e9f02, 0xd011, 0xd30f}, {0x0e9f04, 0x044e, 0x55f3},
+    {0x0e9f06, 0xd311, 0x430b}, {0x0e9f08, 0x430b, 0x56f7}, {0x0e9f0a, 0x0009, 0x52f7},
+    {0x0e9f0c, 0x2008, 0x51f9}, {0x0e9f0e, 0x8908, 0x312c}, {0x0e9f10, 0xe400, 0x1f19},
+    {0x0e9f12, 0xd30c, 0x51f8}, {0x0e9f14, 0x430b, 0x3128}, {0x0e9f16, 0x0009, 0x2118},
+    {0x0e9f18, 0xe000, 0x8fd9}, {0x0e9f1a, 0x7f2c, 0x1f18}, {0x0e9f1c, 0x4f26, 0xa07d},
+    {0x0e9f1e, 0x000b, 0x0009}, {0x0e9f40, 0xb0f0, 0x7a4c}, {0x0e9f42, 0x8c0e, 0x8c0f},
+};
+#endif
+
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+/* Ready 2 Rumble Boxing, six discs, in reader r2r only
+ * (docs/stragglers-for-3.0-study.md, 2). The start-up makes the controller
+ * library's lock pointer uncached; the library is NFL Blitz 2000's, and the
+ * pointer stays as there, as in NBA Showtime above. Its one store becomes a
+ * NOP. K-UI starts these programs without the 8,224 zero bytes at their end,
+ * where the game's pool begins, and the rows below name that shorter
+ * program's size and CRC-32. */
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_eu[] = {{0x050984, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_early[] = {{0x03bc44, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_us[] = {{0x04f0e4, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_us2[] = {{0x04f3a4, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_jp[] = {{0x052424, 0x2422, 0x0009}};
 #endif
 
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
@@ -796,6 +982,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         sizeof(kui_memory_fit_vrally2_eu) / sizeof(kui_memory_fit_vrally2_eu[0]),
         NULL, 0, NULL, 0},
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    {"MK-51061", "V0.800", 'U', 1316164u, 0x21b6b077u,
+        kui_memory_fit_quake3_us,
+        sizeof(kui_memory_fit_quake3_us) / sizeof(kui_memory_fit_quake3_us[0]),
+        NULL, 0, NULL, 0},
+#endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
     {"T-9701N", "V1.006", 'U', 6326337u, 0x8ffa4f89u,
         kui_memory_fit_mortal_kombat_gold_v1006,
@@ -812,6 +1004,20 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         sizeof(kui_memory_fit_mortal_kombat_gold_eu) / sizeof(kui_memory_fit_mortal_kombat_gold_eu[0]),
         NULL, 0, NULL, 0},
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    {"T9709N", "V2.000", 'U', 11634177u, 0xd2146285u,
+        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+    {"T9713D", "V1.000", 'E', 11683073u, 0xcc072ddfu,
+        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    {"51031-50", "V1.200", 'E', 1089680u, 0x50c5418bu,
+        kui_memory_fit_soccer_2000_v1200, 2, NULL, 0, NULL, 0},
+    {"51031-50", "V1.300", 'E', 1089744u, 0x97756a82u,
+        kui_memory_fit_soccer_2000_v1300, 2, NULL, 0, NULL, 0},
+    {"MK51083 50", "V1.030", 'E', 1386340u, 0xef16c821u,
+        kui_memory_fit_soccer_2000_euro, 2, NULL, 0, NULL, 0},
+#endif
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
     {"T-2402M", "V2.000", 'J', 1480640u, 0x8e04d305u,
         kui_memory_fit_guilty_gear_x_jp,
@@ -823,5 +1029,56 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         kui_memory_fit_guilty_gear_x_sample_jp,
         sizeof(kui_memory_fit_guilty_gear_x_sample_jp) / sizeof(kui_memory_fit_guilty_gear_x_sample_jp[0]),
         NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SOUND_ROWS2) && KUI_NATIVE_SOUND_ROWS2
+    {"T-9703N", "V2.000", 'U', 2510532u, 0x8781a65eu,
+        kui_memory_fit_nfl_blitz_2000_v2000,
+        sizeof(kui_memory_fit_nfl_blitz_2000_v2000) / sizeof(kui_memory_fit_nfl_blitz_2000_v2000[0]),
+        NULL, 0, NULL, 0},
+    {"T-9703N", "V1.002", 'U', 2525092u, 0x3209e0dfu,
+        kui_memory_fit_nfl_blitz_2000_v1002,
+        sizeof(kui_memory_fit_nfl_blitz_2000_v1002) / sizeof(kui_memory_fit_nfl_blitz_2000_v1002[0]),
+        NULL, 0, NULL, 0},
+    {"T-9703D-50", "V1.006", 'E', 2521060u, 0xf58d2338u,
+        kui_memory_fit_nfl_blitz_2000_eu,
+        sizeof(kui_memory_fit_nfl_blitz_2000_eu) / sizeof(kui_memory_fit_nfl_blitz_2000_eu[0]),
+        NULL, 0, NULL, 0},
+    {"T9712N", "V1.001", 'U', 1955320u, 0x247c466eu,
+        kui_memory_fit_nfl_blitz_2001_us,
+        sizeof(kui_memory_fit_nfl_blitz_2001_us) / sizeof(kui_memory_fit_nfl_blitz_2001_us[0]),
+        NULL, 0, NULL, 0},
+    {"T41405N", "V1.001", 'U', 759680u, 0x2555b9c2u,
+        kui_memory_fit_arabian_nights_us,
+        sizeof(kui_memory_fit_arabian_nights_us) / sizeof(kui_memory_fit_arabian_nights_us[0]),
+        NULL, 0, NULL, 0},
+    {"T27903M", "V1.001", 'J', 3483108u, 0x55d54262u,
+        kui_memory_fit_lodoss_war_jp,
+        sizeof(kui_memory_fit_lodoss_war_jp) / sizeof(kui_memory_fit_lodoss_war_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_NBA_SHOWTIME) && KUI_NATIVE_NBA_SHOWTIME
+    {"T-9706N", "V1.003", 'U', 3175076u, 0x26543994u,
+        kui_memory_fit_nba_showtime,
+        sizeof(kui_memory_fit_nba_showtime) / sizeof(kui_memory_fit_nba_showtime[0]),
+        NULL, 0, NULL, 0},
+    {"T-9706D-50", "V1.001", 'E', 3175076u, 0x26543994u,
+        kui_memory_fit_nba_showtime,
+        sizeof(kui_memory_fit_nba_showtime) / sizeof(kui_memory_fit_nba_showtime[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+    {"T9704D  50", "V1.000", 'E', 2052096u, 0xa3b50242u,
+        kui_memory_fit_ready_2_rumble_eu, 1, NULL, 0, NULL, 0},
+    {"T9704D  05", "V1.000", 'E', 2052000u, 0xcd7200fcu,
+        kui_memory_fit_ready_2_rumble_eu, 1, NULL, 0, NULL, 0},
+    /* an early disc; its area is JUE */
+    {"T9704N", "V1.000", 'U', 1927296u, 0x547e30b1u,
+        kui_memory_fit_ready_2_rumble_early, 1, NULL, 0, NULL, 0},
+    {"T9704N", "V1.000", 'U', 2042816u, 0x12991c4cu,
+        kui_memory_fit_ready_2_rumble_us, 1, NULL, 0, NULL, 0},
+    {"T9704N", "V1.000", 'U', 2052640u, 0x1f68ea9bu,
+        kui_memory_fit_ready_2_rumble_us2, 1, NULL, 0, NULL, 0},
+    {"HDR-0051", "V1.001", 'J', 2075584u, 0x7e4fd1cfu,
+        kui_memory_fit_ready_2_rumble_jp, 1, NULL, 0, NULL, 0},
 #endif
 };

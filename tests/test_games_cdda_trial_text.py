@@ -39,9 +39,9 @@ def main():
     retail = (ROOT / 'src/apps/games_retail.c').read_text()
     console = (ROOT / 'src/dreamcast/main.c').read_text()
     names = sorted(set(re.findall(r'cdda_trial_reader (trial_\w+)=', trials)))
-    switches = sorted(set(re.findall(r'#if defined\((KUI_NATIVE_\w+)\)', trials)))
+    switches = sorted(set(re.findall(r'#if (?:!\()?defined\((KUI_NATIVE_\w+)\)', trials)))
     paths = sorted(set(re.findall(r'"(0:/KUI/apps/games/[^"]+\.kui)"', trials)))
-    assert len(names) == len(paths) >= 19 and len(switches) == 16, (names, switches)
+    assert len(names) == len(paths) >= 19 and len(switches) == 19, (names, switches)
     with tempfile.TemporaryDirectory(prefix='kui-trial-text-') as folder:
         binary = Path(folder) / 'text'
         subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-I.',

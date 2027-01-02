@@ -52,9 +52,17 @@ uint32_t kui_vc2_ce_vmu_install_body_relocated(uint8_t *body,size_t bytes,
        !disjoint(report,sizeof(*report),out,out_bytes))
         return refuse(report,KUI_VC2_PREPARE_ARGUMENT,(uint32_t)out_bytes,
                       KUI_SWIRL_CE_MAPLE_RELOCATE_BYTES);
-    report->phase=1u;report->kernel_crc=kui_vc2_ce_maple_crc32(body,bytes);
+    report->phase=1u;
+#if KUI_SMASH_CE_FAST_CHECK
+    /* The checksum of the whole body is part of source_valid: once is enough. */
+    report->kernel_crc=kui_vc2_ce_maple_source_valid(body,bytes)?KUI_VC2_CE_KERNEL_BODY_CRC32:
+        kui_vc2_ce_maple_crc32(body,bytes);
+    if(report->kernel_crc!=KUI_VC2_CE_KERNEL_BODY_CRC32)
+#else
+    report->kernel_crc=kui_vc2_ce_maple_crc32(body,bytes);
     if(report->kernel_crc!=KUI_VC2_CE_KERNEL_BODY_CRC32 ||
        !kui_vc2_ce_maple_source_valid(body,bytes))
+#endif
         return refuse(report,KUI_VC2_PREPARE_KERNEL,report->kernel_crc,KUI_VC2_CE_KERNEL_BODY_CRC32);
     uint32_t callback=read_word(bridge+0x54u);
     if((callback&3u) || callback<KUI_VC2_VMU_RESERVE_P2 ||
@@ -120,9 +128,16 @@ uint32_t kui_vc2_ce_vmu_install_body_mode(uint8_t *body,size_t bytes,
         return refuse(report,KUI_VC2_PREPARE_ARGUMENT,(uint32_t)bytes,
                       KUI_VC2_CE_KERNEL_BODY_BYTES);
     report->phase=1u;
+#if KUI_SMASH_CE_FAST_CHECK
+    /* The checksum of the whole body is part of source_valid: once is enough. */
+    report->kernel_crc=kui_vc2_ce_maple_source_valid(body,bytes)?KUI_VC2_CE_KERNEL_BODY_CRC32:
+        kui_vc2_ce_maple_crc32(body,bytes);
+    if(report->kernel_crc!=KUI_VC2_CE_KERNEL_BODY_CRC32)
+#else
     report->kernel_crc=kui_vc2_ce_maple_crc32(body,bytes);
     if(report->kernel_crc!=KUI_VC2_CE_KERNEL_BODY_CRC32 ||
        !kui_vc2_ce_maple_source_valid(body,bytes))
+#endif
         return refuse(report,KUI_VC2_PREPARE_KERNEL,report->kernel_crc,
                       KUI_VC2_CE_KERNEL_BODY_CRC32);
     /* The bridge is independently linked authored code within the admitted

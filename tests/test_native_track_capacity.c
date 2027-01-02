@@ -91,7 +91,7 @@ int main(int argc,char **argv) {
     for(int extended=0;extended<=1;extended++) {
         unsigned capacity=module_capacity(extended);
         bool audio=false;
-        enum map_result r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,&audio);
+        enum map_result r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,0u,&audio);
         unsigned data_slots=tracks+pieces+2u,all_slots=tracks*2u+pieces-1u;
         if(data_slots>capacity) {
             assert(r==MAP_FULL);
@@ -112,7 +112,7 @@ int main(int argc,char **argv) {
             snprintf(total,sizeof(total),"Track 3 is in %u pieces: copy its file again, then delete the old one.",pieces);
             assert(!strcmp(action+strcspn(action,".")+2u,tracks*2u<=capacity?total:
                 "Copy the game again, then delete the old copy. Set CD music Off and Background loading Off"));
-            r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,&audio);assert(r==MAP_OK && !audio);
+            r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,0u,&audio);assert(r==MAP_OK && !audio);
         }
         assert(disc.track_count+disc.extent_count==(audio?all_slots:data_slots));
         assert(disc.slots[2].track.extent_count==pieces);

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Smash Pack's Genesis start on the PC (docs/smash-genesis-start-spec.md).
+# GENESIS and MENU: the builds of Makefile.smash-genesis and
+# Makefile.smash-menu-loader with one SMASH_SET_ID. DISC_FILES: a folder with
+# the owner's 1ST_READ.BIN, GINXFER.BIN and MDE_US.BIN, for the start test.
+CC := cc
+BUILD ?= build/smash-genesis-tests
+GENESIS ?= build/smash-genesis
+MENU ?= build/smash-menu-loader
+CFLAGS := -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+ -ffunction-sections -Iinclude -Isrc/loader -Isrc/loader/vmu_lean -I.deps/fatfs/source -DKUI_RETAIL_FAST_IO=1 -DKUI_VMU_PERSIST_PROOF=1 -Wl,--gc-sections
+.PHONY: host start
+host:
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -DLEAN_HOST_TEST tests/test_smash_genesis_card.c src/loader/vmu_lean/lean_list.c src/loader/vmu_lean/lean_card.c \
+	 src/loader/vmu_lean/lean_sd.c src/core/vmu_emulation.c src/core/vmu_store.c src/core/retail_image.c -o $(BUILD)/card
+	$(CC) $(CFLAGS) tests/test_smash_genesis_reads.c src/loader/smash_genesis/card_io.c src/core/retail_cursor.c \
+	 src/core/retail_image.c -o $(BUILD)/reads
+	$(BUILD)/card
+	$(BUILD)/reads
+start:
+	python3 tests/test_smash_genesis_start.py $(GENESIS) $(MENU) $(DISC_FILES)

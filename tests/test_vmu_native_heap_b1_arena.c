@@ -6,7 +6,9 @@
  * KUI_NATIVE_VRALLY=1 the two V-Rally programs', with KUI_NATIVE_B2_ARENA=1
  * the four of docs/cdda-b2-build.md, with KUI_NATIVE_MK_GOLD=1 the two of
  * docs/cdda-mk-gold-study.md, with KUI_NATIVE_GGX_ARENA=1 Guilty Gear X's
- * (docs/cdda-unknown-sound-driver-study.md).
+ * (docs/cdda-unknown-sound-driver-study.md), with KUI_NATIVE_QUAKE3=1 Quake
+ * III's (docs/pack-quake3-cdda-spec.md), with KUI_NATIVE_HOOPZ=1 and
+ * KUI_NATIVE_SOCCER=1 the five of docs/stragglers-for-3.0-study.md.
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines; a
  * program that LIST leaves out is not checked, and the last line says so. */
@@ -49,6 +51,10 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     {"1314",2401060u,0x8c0b32a2u,0x8c0b3388u,0x8c20c484u,0x8c35fa80u,true},
     {"1393",2399460u,0x8c0b2c72u,0x8c0b2d58u,0x8c20be44u,0x8c35f360u,true},
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* docs/pack-quake3-cdda-spec.md 5.2: QUAKE3/Q3_USA.BIN. */
+    {"q3u",1316164u,0x8c055058u,0x8c055174u,0x8c11c208u,0x8c54b460u,true},
+#endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
     /* docs/cdda-b2-build.md. */
     {"989",1819524u,0x8c016c78u,0x8c016d58u,0x8c141424u,0x8cf99000u,true},
@@ -63,6 +69,16 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
 #endif
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
     {"757",6327873u,0x8c05d700u,0x8c05d7b4u,0x8c046114u,0x8cdb9000u,true},
+#endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    /* docs/stragglers-for-3.0-study.md, 5: NBA Hoopz has a memory manager of its own. */
+    {"026",11634177u,0x8c058488u,0x8c05853cu,0x8c0348a4u,0x8cb48600u,false},
+    {"025",11683073u,0x8c058488u,0x8c05853cu,0x8c0348a4u,0x8cb54500u,false},
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    {"049",1089680u,0x8c081e50u,0x8c081f94u,0x8c0f64c8u,0x8c197600u,true},
+    {"050",1089744u,0x8c081e50u,0x8c081f94u,0x8c0f6508u,0x8c197640u,true},
+    {"051",1386340u,0x8c08a49au,0x8c08a5dcu,0x8c10edd8u,0x8c1fd840u,true},
 #endif
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
     /* docs/cdda-south-park-lock.md. */

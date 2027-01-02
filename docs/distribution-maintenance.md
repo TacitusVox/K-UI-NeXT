@@ -13,13 +13,16 @@ Use the full member hashes in the distribution lock to identify software. The em
 | World Party and Bust-A-Move kernel variants | Eleven World Party-group modules from `1c71ba3afa17`, including the later Ducati fix at `d7fd810eb837`. Seven Bust-A-Move-group modules from `9e89e778370f`, including the later Virtua Cop 2 JPN fix at `949be40865cf`. The per-kernel records identify their full SHA-256 and image length. | [World Party group](wince-cdda-wwp-group-test.md), [Ducati](wince-cdda-ducati-repeat-test.md), [Bust-A-Move group](wince-cdda-bam4-group-test.md) |
 | Native Standard, A1, disc readers, compression and legacy native CD music | Ordinary software package `KUI-Armada-VMU-Off-Fix-07NOV2026-1325-CST-4d893b3.zip`, SHA-256 prefix `a0ff7a4aa3b1d122`. Standard `retail-boot.kui` has build `9e3295bcfaec` and hash prefix `13791d32f34d6597`. The original MDK2 and Toy Story raw/cooked CD-music aliases have byte-identical partners. | [Delivery inventory](evidence/reader-corrections/delivery.json) and [Standard VMU binding](../resources/updater-bindings/installed-standard-9e3295bcfaec.json) |
 | Native A2 and standalone MDK2 | A2 `f8807cb16561`, hash prefix `09c1480c6c470166`, from `KUI-Shared-Game-Launch-06NOV2026-2210-UTC-f8807cb.zip` (archive `dc607c3e89ab6bac`). Standalone 128-slot `e5af01888606`, hash prefix `a80bddb8eae8570b`, from `KUI-Test83-MDK2-Omikron-20NOV2026-1109-CST-2cc57af0a920.zip` (archive `aeacc57a471f8337`). The selected member is the standalone reader. Test 84's survey reader remains experimental. | [Regular-games console and host results](cdda-background-test-84.md) |
+| Pack discs | `retail-native-pack.kui`, build `e721601c9dd6`, 76,968 bytes, hash prefix `9b82e9a9e1dbe9fb`, from `KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip`. `Makefile.native-standalone-pack` gives its bytes. | [Evidence and console run](evidence/pack-new/README.md) |
 | Smash stages and helpers | `cc81e63ca4d2`, from `K-UI-Smash-cc81e63ca4d2-SCI-DAMAGED-BLOCK-CANDIDATE.zip` (archive `eb469340a2a6732a`). Four stages go both into the GUI and onto the card. Two distinct 48 KiB VMU helpers remain external. | [Delivered member hashes](evidence/reader-corrections/delivery.json) |
 | Loader probe, selected-image probe and tools | Source-built from `d3c8472d8302`. `probe.dat` is the deterministic G3 fixture from `tools/make_loader_probe.py`. | [Loader probe ABI](games-loader-probe.md) and [selected-image probe](games-image-probe.md) |
 
 ## CD music readers of regular games
 
-Added on 27 December 2026 by the owner's decision: 35 files, 13,157,316 bytes, each the last one delivered for its name and
-[accepted](accepted-progress.md). The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
+Added on 27 December 2026 by the owner's decision, each the last one delivered for its name and [accepted](accepted-progress.md). Since
+1 January 2027 also `sm2`, after [its console round](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027), `q3` for Quake III Arena (US), a
+pack disc, after [its own](pack-quake3-cdda-spec.md), and `sm3` for NBA Showtime, after [its run](evidence/cdda-nba-showtime-build/README.md#the-console-run-1-january-2027):
+38 files, 14,293,128 bytes. The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
 reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", the version they were built with. Rebuilt at RC2's version, the
 `us` reader differs from its delivered file in that one digit and the header's checksums, and at RC1's version not at all.
 
@@ -45,6 +48,7 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 | `retail-native-cdda-mk.kui` | `dfd2c53fd015` | [cdda-mk-gold-channels](evidence/cdda-mk-gold-channels/retail-native-cdda-mk-dfd2c53fd015.kui) | `c51f7e57fd9645b6` |
 | `retail-native-cdda-mke.kui` | `174f6ed7ddbc` | [cdda-mk-gold-europe-build](evidence/cdda-mk-gold-europe-build/retail-native-cdda-mke-174f6ed7ddbc.kui) | `8ebd149cb718c751` |
 | `retail-native-cdda-pd202.kui` | `2109d2a0ef78` | [cdda-cleopatra-build](evidence/cdda-cleopatra-build/retail-native-cdda-pd202-2109d2a0ef78.kui) | `6681ed9e9cfd5ac9` |
+| `retail-native-cdda-q3.kui` | `e87ba30e1b83` | [pack-quake3-cdda-build](evidence/pack-quake3-cdda-build/retail-native-cdda-q3-e87ba30e1b83.kui) | `e946d585d01f8609` |
 | `retail-native-cdda-r.kui` | `1a35e65b2b25` | [cdda-rogue-spear-build](evidence/cdda-rogue-spear-build/retail-native-cdda-r-1a35e65b2b25.kui) | `3b1b9f0d4d4d0104` |
 | `retail-native-cdda-rd.kui` | `e4f2d9876aca` | [cdda-b2-build](evidence/cdda-b2-build/retail-native-cdda-rd-e4f2d9876aca.kui) | `72a532495c4704a6` |
 | `retail-native-cdda-rows.kui` | `1d2c1d1df3ee` | [cdda-rows-early-shutdown](evidence/cdda-rows-early-shutdown/retail-native-cdda-rows-1d2c1d1df3ee.kui) | `1034bcfe673f7c65` |
@@ -52,6 +56,8 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 | `retail-native-cdda-sdo.kui` | `3e028b33f6ed` | [cdda-speed-devils-online-europe-build](evidence/cdda-speed-devils-online-europe-build/retail-native-cdda-sdo-3e028b33f6ed.kui) | `9135b131930908dd` |
 | `retail-native-cdda-sdu.kui` | `46dd1d7d0211` | [cdda-speed-devils-online-us-build](evidence/cdda-speed-devils-online-us-build/retail-native-cdda-sdu-46dd1d7d0211.kui) | `5dd11e5e8f5be2c3` |
 | `retail-native-cdda-sm.kui` | `1b8a1fb3dd39` | [cdda-sound-memory-build](evidence/cdda-sound-memory-build/retail-native-cdda-sm-1b8a1fb3dd39.kui) | `74c449c0a39cd861` |
+| `retail-native-cdda-sm2.kui` | `9f5c2a7d1a29` | [cdda-sound-memory-2-build](evidence/cdda-sound-memory-2-build/retail-native-cdda-sm2-9f5c2a7d1a29.kui) | `359dd73b2c8fb641` |
+| `retail-native-cdda-sm3.kui` | `23d4e4e0b050` | [cdda-nba-showtime-build](evidence/cdda-nba-showtime-build/retail-native-cdda-sm3-23d4e4e0b050.kui) | `eaed787fc1df10cb` |
 | `retail-native-cdda-spe.kui` | `d94198d6b3f1` | [cdda-deep-fighter-build](evidence/cdda-deep-fighter-build/retail-native-cdda-spe-d94198d6b3f1.kui) | `7e4dc831fc96df7a` |
 | `retail-native-cdda-t.kui` | `2d1c156bc592` | [cdda-shutokou-trial-build](evidence/cdda-shutokou-trial-build/retail-native-cdda-t-2d1c156bc592.kui) | `9d91e1a0b97f874f` |
 | `retail-native-cdda-us.kui` | `81bc89e6b7a3` | [cdda-us-twins-build](evidence/cdda-us-twins-build/retail-native-cdda-us-81bc89e6b7a3.kui) | `3e1aabf9fcd2f702` |

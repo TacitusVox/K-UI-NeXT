@@ -16,6 +16,53 @@ static void standalone_publish(uint32_t address) {
     __asm__ volatile("ocbp @%0"::"r"(address&~UINT32_C(31)):"memory");
 #endif
 }
+#if KUI_NATIVE_STANDALONE_REBIND
+/* A disc whose program starts another one (docs/pack-new-spec.md): the
+ * new program's SDK builds its own table, and the source the stage published
+ * is the old program's. Derive the new roles from the live table, and let
+ * the binder below prove and publish them as it does the first.
+ * The copied INTEVT vector names the SDK's event word, which ends the
+ * family's code: vector, handlers, two saved words, event. So a layout's
+ * distance from vector to event gives the vector's address. The code from
+ * there must have the layout's sum, its pointers left out, and the handler
+ * in both SCI slots must hold the same event word's first literal: it is the
+ * SDK's own default. The last layout is the early SDK's. tools/
+ * pack_rebind_layouts.py derives them from programs the image proof admits. */
+static const uint16_t rebind_event[]={0x338u,0x398u,0x3a0u,0x308u};
+static const uint32_t rebind_sum[]={UINT32_C(0xa5831874),UINT32_C(0xf40761ea),
+    UINT32_C(0x840c91ee),UINT32_C(0x5d0b90ef)};
+/* A word's address in the program's RAM, by P1 or U0. */
+static bool rebind_pointer(uint32_t p) {
+    return (p<<1>>1)-UINT32_C(0x0c010000)<UINT32_C(0xfe0000);
+}
+static void standalone_rebind(void) {
+    const uint32_t owner=vbr_get();
+    if(!kui_native_sdk_sci_vbr_address(owner) || owner<KUI_RETAIL_IP_ADDRESS)return;
+    const uint32_t original=rd32(owner+KUI_NATIVE_SDK_SCI_ERI_SLOT_OFFSET);
+    if(!rebind_pointer(original) || (original&3u))return;
+    for(unsigned i=0u;i<4u;++i) {
+        const bool early=i==3u;
+        const uint32_t event=rd32(owner+(early?UINT32_C(0x628):UINT32_C(0x64c)));
+        const uint32_t vector=event-rebind_event[i],literal=original+(early?0xb8u:0xe8u);
+        if(!rebind_pointer(vector) || (vector&3u))continue;
+        uint32_t sum=0u;
+        for(uint32_t at=vector;at!=event-8u;at+=4u) {
+            const uint32_t word=rd32(at|UINT32_C(0x80000000));
+            if(!rebind_pointer(word))sum+=word;
+        }
+        if(sum!=rebind_sum[i] || rd32(literal|UINT32_C(0x80000000))!=event+4u)continue;
+        struct kui_native_standalone_source *source=(void *)R.vector100;
+        source->vector=vector|UINT32_C(0x80000000);
+        source->normal=vector+(early?0x34u:0x8cu);
+        source->fpu=vector+(early?0x180u:rebind_event[i]/2u+0x28u);
+        source->original=original;
+        R.vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX]=0u;
+        R.vector600[KUI_NATIVE_SDK_SCI_VBR_INDEX]=0u;
+        R.vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX]=original;
+        return;
+    }
+}
+#endif
 void __attribute__((noipa)) kui_native_standalone_bind(void) {
     const volatile struct kui_native_standalone_source *source=
         (const void *)R.vector100;
@@ -24,6 +71,12 @@ void __attribute__((noipa)) kui_native_standalone_bind(void) {
     uint32_t sr=kui_native_standalone_test_sr();
 #else
     uint32_t sr;__asm__ volatile("stc sr,%0":"=r"(sr)::"memory");
+#endif
+#if KUI_NATIVE_STANDALONE_REBIND
+    /* Another program's table, or none yet: the route is not ready. Only
+     * an idle reader may change whose table it is. */
+    if((sr&UINT32_C(0x400000f0))==UINT32_C(0x400000f0) && !sdk_sci_ready() &&
+       !e.active && !e.in_irq && !e.hooked && !e.release.armed)standalone_rebind();
 #endif
     /* Before SDK initialization bootstrap reads remain foreground-only.
      * Once a route has been installed, a changed/reset route is never

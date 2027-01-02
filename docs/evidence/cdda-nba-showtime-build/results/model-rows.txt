@@ -1,0 +1,10 @@
+nba_showtime
+  as it is, alone: 138 reads, 2046 sectors, 5 reads outside main memory (BALLETC.KAT, CURSORS1.KAT, TUNTRAN5.KAT, PLAYERS.KAT, STARTUNE.KAT); pool requests that got nothing: 0; 400 screens, 4 frames, 0 vertices; step limit at 8c0201c2
+  with the rows, beside the reader: 725 reads, 2046 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 4 frames, 0 vertices; step limit at 8c0201c2
+  sound memory at the end: 599 blocks of 2 KB in use, 0 longwords differ, sha256 4822d5e2ce4ba3fb
+  files in the same order: True (23 and 23); drawing lists: 3 and 3 different ones, 3 the same at the same place
+nba_showtime
+  as it is, alone: 138 reads, 2046 sectors, 5 reads outside main memory (BALLETC.KAT, CURSORS1.KAT, TUNTRAN5.KAT, PLAYERS.KAT, STARTUNE.KAT); pool requests that got nothing: 0; 400 screens, 4 frames, 0 vertices; step limit at 8c0201c2
+  with the rows, beside the reader: 725 reads, 2046 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 4 frames, 0 vertices; step limit at 8c0201c2
+  sound memory at the end: 599 blocks of 2 KB in use, 0 longwords differ, sha256 4822d5e2ce4ba3fb
+  files in the same order: True (23 and 23); drawing lists: 3 and 3 different ones, 3 the same at the same place

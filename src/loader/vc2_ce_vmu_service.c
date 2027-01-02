@@ -89,6 +89,23 @@ uint32_t kui_vc2_ce_vmu_service_validate(void *region,uint32_t token) {
     return 0u;
 }
 
+#if KUI_VC2_MUSIC
+/* The game's CD music (docs/smash-vc2-music-spec.md): the first block of its
+ * file into the 32 KiB below this helper. Its code there loads and checks the
+ * rest. What is not right leaves the kernel as it is: no music, no refusal.
+ * The reader's address is not an argument: GCC takes a call to a constant
+ * address it finds through one for a call that cannot be, and drops it. */
+static void music_load_and_clear(void) {
+    struct kui_vc2_ce_vmu_persist_config *c=(void *)(uintptr_t)KUI_ARMADA_CE_VMU_WORKER_STACK_BOTTOM;
+    const struct kui_vc2_music_seed *s=(const void *)c->reserved;
+    const kui_vc2_vmu_late_read_block read=(kui_vc2_vmu_late_read_block)(uintptr_t)KUI_VC2_LATE_RAW_P2;
+    uint8_t *to=(uint8_t *)(uintptr_t)KUI_VC2_MUSIC_P2;
+    /* The stage copies a whole seed or none. */
+    if(s->first_lba && !read(s->first_lba,to) && kui_retail_crc32(0u,to,512u)==s->head_crc32)
+        ((kui_vc2_music_boot_fn)(uintptr_t)(to+sizeof(struct kui_vc2_music_header)))(s,read);
+    memset(c,0,sizeof(*c));
+}
+#endif
 /* The installer calls this only after every source check and successful
  * hook publication. P2 matches the low region's publication contract; its
  * map_guest callback treats this marker as the retained high-gap owner. */
@@ -120,7 +137,11 @@ uint32_t kui_vc2_ce_vmu_service_own(void) {
            (volatile uint32_t *)((uintptr_t)m+240u),
            UINT32_C(0x8c004000),UINT32_C(0x8c007ea0)))
         return KUI_VC2_VMU_GATE_OWNERSHIP;
+#if KUI_VC2_MUSIC
+    music_load_and_clear();
+#else
     memset(c,0,sizeof(*c));
+#endif
 #endif
     return r->shared.service.ops.context==(void *)(uintptr_t)1u?
         0u:KUI_VC2_VMU_GATE_OWNERSHIP;

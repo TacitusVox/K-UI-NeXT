@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
 # Both distributions link identical reader bindings. The GUI records its channel.
+# SMASH_TEST=FOLDER: a test K-UI with the Smash Pack files in that folder.
 set -eo pipefail
 case "$1" in
     --nightly) nightly=1 ;;
@@ -10,7 +11,7 @@ esac
 source .deps/kos/environ.sh
 bundle_dir=$(mktemp -d)
 trap 'rm -rf "$bundle_dir"' EXIT
-python3 tools/stage_distribution.py --gui-inputs "$bundle_dir"
+python3 tools/stage_distribution.py --gui-inputs "$bundle_dir" ${SMASH_TEST:+--smash-test "$SMASH_TEST"}
 revision=$(git rev-parse HEAD)
 make -j2 -f Makefile.dc build/kui-runtime.elf BUILD_ID="${revision:0:12}" \
     RUNTIME_MODULE_BUNDLE="$bundle_dir" \

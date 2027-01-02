@@ -117,7 +117,18 @@ build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pa
 test-pack-hook: build/test-pack-hook
 	./build/test-pack-hook
 	python3 tests/test_pack_hook_stub.py
+	python3 tests/test_pack_rebind.py
 test: test-pack-hook
+
+# The list of pack discs (docs/pack-auto-route-spec.md). The launcher's route
+# is tests/test_games_pack_auto_route.py.
+.PHONY: test-pack-route
+build/test-pack-route: tests/test_pack_route.c src/core/pack_route.c include/kui/pack_route.h include/kui/game_metadata.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude tests/test_pack_route.c -o $@
+test-pack-route: build/test-pack-route
+	./build/test-pack-route
+test: test-pack-route
 
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
@@ -635,21 +646,28 @@ test-games-native-route:
 .PHONY: test-games-native-cdda-route
 test-games-native-cdda-route:
 	python3 tests/test_games_cdda_trial_text.py
+	python3 tests/test_games_native_trial_lookup.py
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
+	python3 tests/test_games_silent_reader_route.py
 # A reviewed pack disc's launch (docs/pack-quake3-background-spec.md, 7.3).
 .PHONY: test-games-pack-route
 test-games-pack-route:
 	python3 tests/test_games_pack_route.py
 .PHONY: test-native-direct-start
-test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
+test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear build/test-native-direct-start-quake3
 	./build/test-native-direct-start
 	./build/test-native-direct-start-rogue-spear
+	./build/test-native-direct-start-quake3
+	python3 tests/test_games_direct_folder_route.py
 build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
 build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 $(SANITIZERS) -Iinclude $< -o $@
+build/test-native-direct-start-quake3: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 -DKUI_NATIVE_QUAKE3=1 $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-native-short-start
 test-native-short-start: build/test-native-short-start
 	./build/test-native-short-start
