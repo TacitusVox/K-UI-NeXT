@@ -1,0 +1,38 @@
+{
+ "status": "parked: run after K-UI 3.0",
+ "prepared": "2027-01-01T19:38-06:00",
+ "test_build": "036c5b91b917",
+ "changed_on_card": [
+  "KUI/apps/games/retail-physical.kui"
+ ],
+ "retained": "everything else on the card",
+ "not_included": "K-UI, KUP, game data, saves, settings, banks",
+ "files": {
+  "README.txt": {
+   "bytes": 2919,
+   "sha256": "a277877859b49d12ad0688da800d397326af778455b188fe652aaeb9323f60b3"
+  },
+  "1-TEST/KUI/apps/games/retail-physical.kui": {
+   "bytes": 106548,
+   "sha256": "3f42304e3f4a7d947cc6003a0c0518726904a1de8aae5ca2f7b9bfb6235eae76",
+   "module": {
+    "format": 1,
+    "build": "036c5b91b917",
+    "payload_bytes": 106484,
+    "memory_bytes": 106484,
+    "crc32": "3edc65a2"
+   }
+  },
+  "2-PUT-BACK/KUI/apps/games/retail-physical.kui": {
+   "bytes": 100284,
+   "sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+   "module": {
+    "format": 1,
+    "build": "9209cc9e1e42",
+    "payload_bytes": 100220,
+    "memory_bytes": 100220,
+    "crc32": "08a51045"
+   }
+  }
+ }
+}

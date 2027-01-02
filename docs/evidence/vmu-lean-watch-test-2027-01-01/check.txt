@@ -1,0 +1,53 @@
+ok   one look for each frame
+ok   a loop that waits for the chip
+ok   the address written only once
+ok   other registers touched first
+ok   the address written in the slot after a jump
+ok   two lists back to back
+ok   a driver that never looks at the chip
+ok   the other register bank, all address forms
+ok   addresses through GBR
+ok   accesses while exceptions are blocked
+ok   a list ending in a NOP
+ok   a list that is not understood
+ok   a game that uses our number itself
+ok   a list changed after its address was written
+ok   the slot announced for 120 hand-overs
+ok   the slot sent to a number no device has
+ok   a real card already there
+ok   a real card put in while the slot is announced
+ok   a write sent to the announced slot
+ok   a write sent to the re-addressed slot
+ok   times without a card request
+ok   a loop that never ends: the watch lets go after 3001 stops
+ok   the debug unit already in use: left alone
+ok   the page after A+B+X+Y+Start
+ok   the page when the game goes to the ROM by itself
+  20 K-UI V2.0.0 LAUNCH
+  42 BUILD 036c5b91b917
+  64 NATIVE GD IMAGE
+  86 GAMECR 12345678 SECOND 0000007D STOPS  00000030
+ 108 START  0000000C HAND   0000000C LOST   00000000
+ 130 NOADDR 00000000 LATE   00000000 UNSURE 00000000
+ 152 MASK   00000000 AGAIN  00000000 MOVED  00000000
+ 174 ODDLIS 00000000 LISTCH 00000000 MOST   0000000E
+ 196 EMPTY  FFFFFFFF ANNOUN 00000000 NOBODY 00000000
+ 218 ASKED  00000000 CHANGE 00000000 BACK   00000000
+ 240 TIME1  00000000 TIME2  00000000 TIME3  00000000
+ 262 REAL   00000000 WRITE  00000000 KEPT   00001111
+ 284 ROMDIF 00000006 USED   00000000 USEDAT 00000000
+ 306 LOWEST 8C003B80 REFS   00000000 COPY   00000000
+ 328 MENU   00000000 TRIG   00000000 SCAN   00000000
+ 350 ADDRAT 8C01001A STARAT 8C010022 DONEAT 8C010024
+ 372 FIRST  04201420        18211810 SPARE  00000220
+ 394 NEXT   04201420        18211810        04201420
+ 416 WENT TO ROM - TAKE THE PHOTO NOW
+ 438 LEFT BY WATCH
+ok   launch stage: installs the watch
+ok   launch stage: marks without the routine
+ok   launch stage: the routine without the marks
+ok   launch stage: the copy would fire, nothing installed
+ok   launch stage: no room, nothing installed
+ok   launch stage: the resident that uses DBR itself, nothing installed
+Virtual VMU Off loads 0:/KUI/apps/games/retail-physical.kui: delivered 1, test 1 (1 is the plain Standard reader, 0 is refused)
+handler stack used 236 of 768

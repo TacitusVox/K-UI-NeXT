@@ -1,0 +1,451 @@
+{
+ "stack_bytes_used": 236,
+ "stack_bytes": 768,
+ "cases": [
+  {
+   "case": "one look for each frame",
+   "driver": "plain",
+   "counts": {
+    "stops": 48,
+    "starts": 12,
+    "handed": 12,
+    "most": 14,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "a loop that waits for the chip",
+   "driver": "polling",
+   "counts": {
+    "stops": 155,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "the address written only once",
+   "driver": "address_once",
+   "counts": {
+    "stops": 168,
+    "starts": 1,
+    "handed": 12,
+    "no_address": 11,
+    "most": 15,
+    "odd": 1,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "other registers touched first",
+   "driver": "others_first",
+   "counts": {
+    "stops": 191,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "the address written in the slot after a jump",
+   "driver": "slot_store",
+   "counts": {
+    "stops": 179,
+    "handed": 12,
+    "no_address": 12,
+    "unsure": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "two lists back to back",
+   "driver": "two_lists",
+   "counts": {
+    "stops": 148,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "a driver that never looks at the chip",
+   "driver": "no_look",
+   "counts": {
+    "stops": 36,
+    "starts": 12,
+    "lost": 11,
+    "most": 14
+   }
+  },
+  {
+   "case": "the other register bank, all address forms",
+   "driver": "bank1",
+   "counts": {
+    "stops": 154,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "addresses through GBR",
+   "driver": "gbr",
+   "counts": {
+    "stops": 144,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "accesses while exceptions are blocked",
+   "driver": "blocked",
+   "counts": {
+    "stops": 154,
+    "handed": 12,
+    "no_address": 12,
+    "masked": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "a list ending in a NOP",
+   "driver": "polling",
+   "counts": {
+    "stops": 144,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "a list that is not understood",
+   "driver": "polling",
+   "counts": {
+    "stops": 179,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "odd": 12
+   }
+  },
+  {
+   "case": "a game that uses our number itself",
+   "driver": "polling",
+   "counts": {
+    "stops": 179,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "odd": 12,
+    "empty": 4294967295,
+    "nobody": 4294967295
+   }
+  },
+  {
+   "case": "a list changed after its address was written",
+   "driver": "late_flush",
+   "counts": {
+    "stops": 155,
+    "starts": 12,
+    "handed": 12,
+    "most": 15,
+    "changed": 12,
+    "empty": 4294967295
+   }
+  },
+  {
+   "case": "the slot announced for 120 hand-overs",
+   "driver": "polling",
+   "counts": {
+    "stops": 1665,
+    "starts": 140,
+    "handed": 1936,
+    "most": 16,
+    "empty": 4294967295,
+    "announced": 4294967295,
+    "asked": 120
+   },
+   "time": [
+    149,
+    149,
+    141,
+    141,
+    0,
+    0
+   ]
+  },
+  {
+   "case": "the slot sent to a number no device has",
+   "driver": "polling",
+   "counts": {
+    "stops": 1665,
+    "starts": 140,
+    "handed": 3736,
+    "most": 15,
+    "empty": 4294967295,
+    "nobody": 4294967295,
+    "asked": 120,
+    "readdressed": 120,
+    "back": 120
+   },
+   "time": [
+    149,
+    149,
+    0,
+    0,
+    140,
+    140
+   ]
+  },
+  {
+   "case": "a real card already there",
+   "driver": "polling",
+   "counts": {
+    "stops": 1656,
+    "starts": 140,
+    "handed": 1936,
+    "most": 15,
+    "empty": 4294967295,
+    "announced": 4294967295,
+    "asked": 139,
+    "real": 1
+   },
+   "time": [
+    149,
+    0,
+    140,
+    140,
+    0,
+    0
+   ]
+  },
+  {
+   "case": "a real card put in while the slot is announced",
+   "driver": "polling",
+   "counts": {
+    "stops": 1649,
+    "starts": 140,
+    "handed": 1936,
+    "most": 16,
+    "empty": 4294967295,
+    "announced": 4294967295,
+    "asked": 136,
+    "real": 1
+   },
+   "time": [
+    149,
+    149,
+    141,
+    141,
+    0,
+    0
+   ]
+  },
+  {
+   "case": "a write sent to the announced slot",
+   "driver": "polling",
+   "counts": {
+    "stops": 1792,
+    "starts": 140,
+    "handed": 1936,
+    "most": 15,
+    "empty": 4294967295,
+    "announced": 4294967295,
+    "asked": 1,
+    "writes": 1
+   },
+   "time": [
+    149,
+    149,
+    141,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "case": "a write sent to the re-addressed slot",
+   "driver": "polling",
+   "counts": {
+    "stops": 1792,
+    "starts": 140,
+    "handed": 3736,
+    "most": 15,
+    "empty": 4294967295,
+    "nobody": 4294967295,
+    "asked": 1,
+    "readdressed": 1,
+    "back": 1,
+    "writes": 1
+   },
+   "time": [
+    149,
+    149,
+    0,
+    0,
+    140,
+    0
+   ]
+  },
+  {
+   "case": "times without a card request",
+   "driver": "polling",
+   "counts": {
+    "stops": 1801,
+    "starts": 140,
+    "handed": 740,
+    "most": 15,
+    "empty": 4294967295
+   },
+   "time": [
+    149,
+    149,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "case": "a loop that never ends",
+   "stops": 3001
+  },
+  {
+   "case": "the debug unit already in use"
+  },
+  {
+   "case": "the page after A+B+X+Y+Start",
+   "rows": [
+    "K-UI V2.0.0 LAUNCH",
+    "BUILD 036c5b91b917",
+    "NATIVE GD IMAGE",
+    "GAMECR 12345678 SECOND 0000007D STOPS  00000030",
+    "START  0000000C HAND   0000000C LOST   00000000",
+    "NOADDR 00000000 LATE   00000000 UNSURE 00000000",
+    "MASK   00000000 AGAIN  00000000 MOVED  00000000",
+    "ODDLIS 00000000 LISTCH 00000000 MOST   0000000E",
+    "EMPTY  FFFFFFFF ANNOUN 00000000 NOBODY 00000000",
+    "ASKED  00000000 CHANGE 00000000 BACK   00000000",
+    "TIME1  00000000 TIME2  00000000 TIME3  00000000",
+    "REAL   00000000 WRITE  00000000 KEPT   00001111",
+    "ROMDIF 00000006 USED   00000000 USEDAT 00000000",
+    "LOWEST 8C003B80 REFS   00000000 COPY   00000000",
+    "MENU   00000000 TRIG   00000000 SCAN   00000000",
+    "ADDRAT 8C01001A STARAT 8C010022 DONEAT 8C010024",
+    "FIRST  04201420        18211810 SPARE  00000220",
+    "NEXT   04201420        18211810        04201420",
+    "TAKE THE PHOTO NOW - 60 SECONDS",
+    "LEFT BY WATCH"
+   ]
+  },
+  {
+   "case": "the page when the game goes to the ROM by itself",
+   "rows": [
+    "K-UI V2.0.0 LAUNCH",
+    "BUILD 036c5b91b917",
+    "NATIVE GD IMAGE",
+    "GAMECR 12345678 SECOND 0000007D STOPS  00000030",
+    "START  0000000C HAND   0000000C LOST   00000000",
+    "NOADDR 00000000 LATE   00000000 UNSURE 00000000",
+    "MASK   00000000 AGAIN  00000000 MOVED  00000000",
+    "ODDLIS 00000000 LISTCH 00000000 MOST   0000000E",
+    "EMPTY  FFFFFFFF ANNOUN 00000000 NOBODY 00000000",
+    "ASKED  00000000 CHANGE 00000000 BACK   00000000",
+    "TIME1  00000000 TIME2  00000000 TIME3  00000000",
+    "REAL   00000000 WRITE  00000000 KEPT   00001111",
+    "ROMDIF 00000006 USED   00000000 USEDAT 00000000",
+    "LOWEST 8C003B80 REFS   00000000 COPY   00000000",
+    "MENU   00000000 TRIG   00000000 SCAN   00000000",
+    "ADDRAT 8C01001A STARAT 8C010022 DONEAT 8C010024",
+    "FIRST  04201420        18211810 SPARE  00000220",
+    "NEXT   04201420        18211810        04201420",
+    "WENT TO ROM - TAKE THE PHOTO NOW",
+    "LEFT BY WATCH"
+   ]
+  },
+  {
+   "case": "launch stage: installs the watch",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000000",
+    "ROM MARKS MATCH 00000000",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003B80",
+    "WATCH INSTALLED"
+   ]
+  },
+  {
+   "case": "launch stage: marks without the routine",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000000",
+    "ROM MARKS MATCH 00000001",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003B80",
+    "WATCH INSTALLED"
+   ]
+  },
+  {
+   "case": "launch stage: the routine without the marks",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000001",
+    "ROM MARKS MATCH 00000000",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003B80",
+    "WATCH INSTALLED"
+   ]
+  },
+  {
+   "case": "launch stage: the copy would fire, nothing installed",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000001",
+    "ROM MARKS MATCH 00000001",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003B80",
+    "THIS GAME COPIES THE ROM - WATCH NOT USED",
+    "TAKE THE PHOTO NOW - 30 SECONDS"
+   ]
+  },
+  {
+   "case": "launch stage: no room, nothing installed",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000000",
+    "ROM MARKS MATCH 00000000",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003000",
+    "NO ROOM - WATCH NOT USED",
+    "TAKE THE PHOTO NOW - 30 SECONDS"
+   ]
+  },
+  {
+   "case": "launch stage: the resident that uses DBR itself, nothing installed",
+   "lines": [
+    "VMU WATCH TEST - NO SAVES",
+    "GAME CRC32 CAFEF00D",
+    "COPY ROUTINE 00000000",
+    "ROM MARKS MATCH 00000000",
+    "ROM WORDS DIFFERENT 00000006",
+    "LOWEST SERVICE 8C003B80",
+    "WRONG READER SETTING - WATCH NOT USED",
+    "TAKE THE PHOTO NOW - 30 SECONDS"
+   ]
+  }
+ ]
+}

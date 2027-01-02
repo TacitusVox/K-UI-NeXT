@@ -23,8 +23,8 @@ it ran there. No independent review. The evidence is in
 > [`evidence/vmu-lean-sizing-2027-01-02/`](evidence/vmu-lean-sizing-2027-01-02/README.md).
 > The build ran on Opus 5.6 at high. It is a prototype: no reader contains
 > it, and it has never run on a console. The console test now has a spec,
-> [vmu-lean-console-test-spec.md](vmu-lean-console-test-spec.md); its test
-> reader is not built.
+> [vmu-lean-console-test-spec.md](vmu-lean-console-test-spec.md). Its test
+> reader is built and checked on the PC, and parked until after 3.0.
 
 This is the study the last row of [shelved.md](shelved.md) names. It answers
 two questions from the owner: how the space reserved for the virtual VMU can
@@ -594,7 +594,9 @@ launch.
 ## 7. The console test that would settle it
 
 The full spec is [vmu-lean-console-test-spec.md](vmu-lean-console-test-spec.md).
-Where the two differ, the spec holds.
+Where the two differ, the spec holds. They do differ: the test reader that
+was built runs with Virtual VMU Off in all three games, shows one page
+instead of writing a report, and uses NFL Blitz 2000 as the control.
 
 One test reader on the Standard path, three games, one launch each. It
 watches, counts and writes a report to the SD card. It carries no virtual
@@ -623,7 +625,7 @@ module's home is the lease, and row C of section 3 applies instead of row D.
 | Step | What | Console | Model, effort, ultracode |
 | --- | --- | --- | --- |
 | 0 | **Done 2 January 2027.** Sizing build of the lean module on the host, linked alone: 7,054 bytes with its stack | none | Ran on Opus 5.6 at high. Ultracode off |
-| 1 | The test of section 7: spec (written 2 January), test reader (not built), three launches | three launches | Spec at max: none of its three mechanisms has an accepted precedent. Opus 5.6 first; Fable 5.2 only on the owner's word, if Opus leaves it unsettled. Build on Opus 5.6 at high. Ultracode off |
+| 1 | The test of section 7: spec and test reader (both done 2 January, [evidence](evidence/vmu-lean-watch-test-2027-01-01/README.md)), three launches after 3.0 | three launches | Spec at max: none of its three mechanisms has an accepted precedent. Opus 5.6 first; Fable 5.2 only on the owner's word, if Opus leaves it unsettled. Build on Opus 5.6 at high. Ultracode off |
 | 2 | The lean module called from today's hook: virtual VMU with CD music for the games that have the virtual VMU today | an acceptance round | Spec at high once step 1 has shown that answering after the fact works; at max if step 2 goes first. Build on Opus 5.6 at high. Ultracode off |
 | 3 | The debug unit as the trigger on the Standard reader, opened game by game | rounds by game family | Spec at max, build on Opus 5.6 at high. Ultracode off |
 | 4 | Windows CE sharing the card core; the physical-disc module | their own rounds | High. Ultracode off |

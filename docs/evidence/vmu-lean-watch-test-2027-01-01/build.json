@@ -1,0 +1,30 @@
+{
+ "test_build": "036c5b91b917",
+ "base_build": "9209cc9e1e42",
+ "base_source": "9209cc9e1e4215e6e676af4252df06f6bbc022c2",
+ "base_baseline": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+ "delivered_sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+ "delivered_reproduced": true,
+ "test_sha256": "3f42304e3f4a7d947cc6003a0c0518726904a1de8aae5ca2f7b9bfb6235eae76",
+ "test_bytes": 106548,
+ "info": {
+  "format": 1,
+  "build": "036c5b91b917",
+  "payload_bytes": 106484,
+  "memory_bytes": 106484,
+  "crc32": "3edc65a2"
+ },
+ "residents_unchanged": {
+  "scif": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854",
+  "sci": "9beda78098f65383338402b0bbf515759ed14dbff4b9c8b4a5b7638875e41815",
+  "ide": "8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19",
+  "scia": "fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b"
+ },
+ "watch": {
+  "address": "8C002000",
+  "image_bytes": 5092,
+  "memory_bytes": 6152,
+  "code_bytes": 5092,
+  "sha256": "617d0ef8f2b2167b1cbd1d1eafef7ecf4abac14cb56bdac6bd2ecbbe5bf2aa30"
+ }
+}
