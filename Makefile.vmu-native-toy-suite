@@ -339,6 +339,9 @@ TOY_MEMORY_FIT_OWN_SIZE ?= 0
 # docs/cdda-sound-memory-games-study.md 8.3: Hydro Thunder, Centipede and
 # Roadsters read their sound banks through their own buffer (stage only).
 TOY_SOUND_ROWS ?= 0
+# docs/cdda-few-tracks-failures.md: NFL Blitz 2000 and 2001 and Arabian
+# Nights, the same change for reader sm2 (stage only).
+TOY_SOUND_ROWS2 ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
 TOY_ROADSTERS_ROOM ?= 0
@@ -2000,6 +2003,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SOUND_ROWS),0)
 $(error TOY_SOUND_ROWS must be 0 or 1)
 endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+# docs/cdda-few-tracks-failures.md: the rows of five more such programs.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_SOUND_ROWS2 needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SOUND_ROWS2=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOUND_ROWS2),0)
+$(error TOY_SOUND_ROWS2 must be 0 or 1)
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 # docs/cdda-roadsters-reboot.md: more halfwords in Roadsters' two memory-fit rows.
 ifneq ($(TOY_SOUND_ROWS),1)
@@ -2462,6 +2475,9 @@ ifeq ($(TOY_MEMORY_FIT_OWN_SIZE),1)
 endif
 ifeq ($(TOY_SOUND_ROWS),1)
 	@printf '%s\n' 'TOY_SOUND_ROWS=1' >> $@.tmp
+endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+	@printf '%s\n' 'TOY_SOUND_ROWS2=1' >> $@.tmp
 endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 	@printf '%s\n' 'TOY_ROADSTERS_ROOM=1' >> $@.tmp
