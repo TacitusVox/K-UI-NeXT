@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # The everyday Windows CE readers, rebuilt together (1 January 2027)
 
-**62 readers from one source, `d39d3920a6c8`. Checked on a PC; not run on a console, but for Resident Evil 2's file.** Nothing went to Main.
+**62 readers from one source, `d39d3920a6c8`. All three recipes have run well on the console (Sega Rally 2 Europe, 4x4 Evolution US with CD
+music On and Off; Resident Evil 2's file before); no reader fault found** ([record](evidence/wince-everyday-set/console-2027-01-01/README.md)).
+Super Runabout (Europe) stays black because it asks for a picture a US console on composite does not have. Nothing went to Main.
 
 ## What was built
 
@@ -60,15 +62,14 @@ All on a PC, at this source:
   under all of them, and its search adds up to six seconds to each launch. It is a step of its own, with its own console round.
   Until then: play it with CD music On.
 - KISS Psycho Circus (US) stops for lack of memory with CD music On. Use CD music Off.
-- KISS Psycho Circus (Europe) asks for a 50 Hz picture and ends with a black screen.
+- **European discs that insist on 50 Hz** end with a black screen on a US console: KISS Psycho Circus with any cable, Super Runabout with a
+  television cable (VGA should work [program]), and by its program The Next Tetris with any cable. The US discs are not affected.
 - Wild Metal has no fitting CD music reader.
 - `ce-armada-all-on.kui` (Armada with the virtual VMU) is not part of this set and keeps its slowdown.
 
 ## Open
 
-- **Console.** The README in the ZIP asks for five launches: Super Runabout (Europe), which loses the most bytes; Sega Rally 2 (Europe)
-  V1.001; Rainbow Six (Europe); 4x4 Evolution (US) with CD music On as the control, and Off for `ce-boot.kui`. A separate round, after the
-  Quake III one.
+- **Console.** Rainbow Six (US) and Super Runabout (US) with CD music On: the least memory and the most lost bytes. Neither has run with CD music.
 - **`config/distribution.json` still lists the shipped files.** New ones take their place only when the owner accepts them.
 
 ## Evidence
