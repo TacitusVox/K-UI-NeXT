@@ -71,6 +71,8 @@ class Console(Start):
             return {0xFFD80004: 4, 0xFFD80020: 0xFFFFFFFF, 0xFFD80024: self.timer, 0xFFD80028: 0}[a]
         if 0xA0700000 <= a < 0xA0703000:
             return self.chip.get(a, 0) & 0x7FFF
+        if a == 0xA05F7814:  # the game's sound driver leaves its channel enabled
+            return 1
         return super().read(a, w)
 
     def write(self, a, v, w):

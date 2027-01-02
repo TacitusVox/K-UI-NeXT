@@ -216,9 +216,12 @@ static bool room(void) {
     M.off=1u;
     return false;
 }
+/* Only the start word says that a transfer runs. The game's SNDCORE.DLL never
+ * sets the bit that clears the enable word at the end, and clears that word
+ * itself only right before its next transfer: it stays 1 between them. */
 static bool bus(void) {
     for(uint32_t at=G2_DMA;at<G2_DMA+0x80u;at+=0x20u)
-        if((read32(at+0x14u)|read32(at+0x18u))&1u)return false;
+        if(read32(at+0x18u)&1u)return false;
     return room();
 }
 static uint32_t first(unsigned side) {

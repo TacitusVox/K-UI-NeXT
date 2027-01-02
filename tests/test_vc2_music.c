@@ -39,7 +39,7 @@ static struct {
     uint8_t memory[0x10000];
     uint16_t channel[2][32];
     bool on[2];
-    bool masked, lent, game_has_card, dma;
+    bool masked, lent, game_has_card, dma, enabled;
     uint32_t loans, runs, slow_runs, keyed, position, ticks, fifo;
     uint32_t loss_odds, corrupt_odds, token_odds, purged;
     uint64_t clock;       /* frames since the start, times 498752/1764 */
@@ -91,7 +91,9 @@ static bool sound_bus(uint32_t a) { return a - 0xa0700000u < 0x120000u || a - 0x
 uint32_t music_test_read(uint32_t a, unsigned width) {
     (void)width;
     if(a == 0xa05f688cu) { w.fifo = 0; return rnd(50) ? 0u : 1u; }
-    if(a >= 0xa05f7800u && a < 0xa05f7880u) return w.dma && (a & 0x1fu) == 0x18u && (a & 0x60u) == 0x20u;
+    /* The sound driver's channel: its enable word stays 1 after a transfer. */
+    if(a == 0xa05f7814u) return w.enabled;
+    if(a >= 0xa05f7800u && a < 0xa05f7880u) return w.dma && a == 0xa05f7818u;
     if(a == 0xffd00008u) return 0;
     if(a == 0xffd80004u) return 5;
     if(a == 0xffd80028u) return 0;
@@ -242,6 +244,7 @@ static void life(uint32_t seed, bool clean) {
         if(busy) --busy;
         if(dma) --dma;
         w.dma = dma == 1u;
+        w.enabled = w.enabled || w.dma;
         pass(rnd(100));
         kui_vc2_music_before();
         CHECK(!w.lent && !w.masked);

@@ -2673,6 +2673,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(reporting && !report_safe)
         log("Launch report skipped: selected image shares the reserved report directory");
     if(reporting && report_safe && !stopped(&files)) {
+#if KUI_VMU_GAME_CARDS
+        char smash_profile[64];
+        snprintf(smash_profile,sizeof(smash_profile),"Smash Pack menu: track 39 %s%s",
+            map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?"mapped":"not mapped",smash_vc2_music_note);
+#endif
         struct kui_game_launch_report report={
             .version=KUI_VERSION,.build_id=KUI_BUILD_ID,.image_path=source_path,
             .reader=silent?"CD music reader, silent (chosen by K-UI)":
@@ -2685,8 +2690,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .encoding=ce?"Windows CE prefix + body":(map->flags&KUI_RETAIL_IMAGE_SCRAMBLED)?"Scrambled (decode)":"Plain",
             .cdda=(cdda && !silent) || ce_excerpt,.cdda_profile=silent?"Off":
 #if KUI_VMU_GAME_CARDS
-                smash_native_menu?(map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?
-                    "Smash Pack menu: track 39 mapped":"Smash Pack menu: track 39 did not fit"):
+                smash_native_menu?smash_profile:
 #endif
                 all_on?"Armada CD music + virtual A2":
                 ce_kernel_module?ce_kernel_label:ce_excerpt?kui_wince_cdda_disc(music_profile)->name:

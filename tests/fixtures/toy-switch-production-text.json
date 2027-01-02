@@ -60,7 +60,7 @@
     },
     "src/loader/retail_async.c": {
       "mode": "exact",
-      "sha256": "a3ba658e070f02338bdb7b739dc0a3ea334cfe110ef1fb90b5cbed9a9fa29614"
+      "sha256": "e2b90196c4c749554e937ed89a743517ea9202fa1e19590cba13717f86832a1b"
     },
     "src/loader/retail_async.h": {
       "mode": "code",
