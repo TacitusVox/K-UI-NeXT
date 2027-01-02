@@ -42,8 +42,15 @@ measured: no console run has counted the game's requests.
 The low reader had 28 bytes free. The track map and the fault page are compiled with
 three settings that make them smaller, and one fault-page label went from
 `PG WHY ADDR VAL` to `PG` (the four values stay). The reader's place, its region and its size
-are the same as before. The deepest call path is 288 of the 352 bytes of its guarded
-stack (244 before), which leaves the 64 bytes the other readers are held to.
+are the same as before.
+
+The guarded stack is 352 bytes. The entry pushes nothing on it, its lowest word is the
+guard, and the compiler's division takes 4 more. The deepest path by the call graph is
+288 bytes (244 before), so 56 bytes stay free (100 before). The rule in
+`tools/check_retail_stack.py`, 64 bytes spare in a room of 304, allows 240: the
+reader was 4 bytes over it before and is 48 over it now. The start-up gate's indirect
+call is left out of that walk. An overrun would be seen by the guard after the call.
+
 `VC2_FAST_READS=0` gives the module before this change, byte for byte. Swirl and every
 other reader are unchanged.
 
@@ -67,6 +74,12 @@ the new reader only its three callback addresses differ, so it has its own copy
 - `tests/test_vc2_read_events_linked.py` runs the finished machine code: the answer in word
   3, the interrupt queued once, and neither for a read that is done, a command 38 read or a
   caller without the MMU. The earlier reader fails it.
+
+- `tests/run_vc2_music.sh` (40 games) and `tests/test_vc2_music_start.py` with the new module
+  pass, and K-UI's preparation accepts the four files.
+- Not covered: `tests/test_smash_ce_return_loader.py` and `test_smash_ce_return_raw_image.py` stop on
+  the delivered module as they do on this one, so they say nothing about it. The build's own
+  check of the reviewed routine against the reader and the return controller passes.
 
 Estimated from these counts and the measured costs of a block and a start, a scattered
 file takes a little over half of the time it took. This is not a console result.
