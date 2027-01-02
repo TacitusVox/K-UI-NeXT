@@ -759,9 +759,10 @@ build/dc/mk-gold.config: force-mk-gold-config
 	@printf 'mk-gold=%s\n' '$(GUI_MK_GOLD)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
-# NBA Hoopz (US and Europe; docs/stragglers-for-3.0-study.md 5): its places in
-# round B1's table and its launch rule, on Mortal Kombat Gold's. K-UI
-# withdraws them by 0.
+# NBA Hoopz (US and Europe) and Sega Worldwide Soccer 2000 (Europe, two
+# versions and the Euro Edition; docs/stragglers-for-3.0-study.md 5): their
+# places in round B1's table and their launch rules, on Mortal Kombat Gold's.
+# K-UI withdraws them by 0.
 GUI_ARENA_STRAGGLERS ?= $(GUI_MK_GOLD)
 GUI_ARENA_STRAGGLERS_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
     build/dc/src/apps/games_retail.o
@@ -769,7 +770,7 @@ ifeq ($(GUI_ARENA_STRAGGLERS),1)
 ifneq ($(GUI_MK_GOLD),1)
 $(error GUI_ARENA_STRAGGLERS=1 needs GUI_MK_GOLD=1)
 endif
-$(GUI_ARENA_STRAGGLERS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOPZ=1
+$(GUI_ARENA_STRAGGLERS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOPZ=1 -DKUI_NATIVE_SOCCER=1
 else ifneq ($(GUI_ARENA_STRAGGLERS),0)
 $(error GUI_ARENA_STRAGGLERS is 0 or 1)
 endif

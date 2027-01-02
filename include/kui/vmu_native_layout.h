@@ -111,6 +111,11 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
  * routine. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D15 11u
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+/* D21, Sega Worldwide Soccer 2000 and its Euro Edition alone
+ * (docs/stragglers-for-3.0-study.md 5.2): R14's form, with other facts. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D21 17u
+#endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment); round B2's, on its reader's route. */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u

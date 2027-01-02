@@ -216,6 +216,10 @@ TOY_MK_EUROPE ?= 0
 # docs/stragglers-for-3.0-study.md 5.1: the B1 reader for NBA Hoopz (US and
 # Europe): their place and the word that frees it; stage only.
 TOY_HOOPZ ?= 0
+# docs/stragglers-for-3.0-study.md 5.2: and for Sega Worldwide Soccer 2000 (two
+# versions) and its Euro Edition: their place, the word that frees it, and
+# their controller buffers, which hang on a register.
+TOY_SOCCER ?= 0
 # docs/cdda-unknown-sound-driver-study.md 5.2: the sound driver AICADRV is given
 # output too, for a game whose own rows take channels 62 and 63 out of its list.
 TOY_CDDA_AICADRV ?= 0
@@ -2342,6 +2346,19 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_HOOPZ),0)
 $(error TOY_HOOPZ must be 0 or 1)
 endif
+ifeq ($(TOY_SOCCER),1)
+# docs/stragglers-for-3.0-study.md 5.2: three rows of round B1's table and
+# three of the memory-fit catalog in the stage; the buffers in every object
+# that binds a program's record, as UEFA Dream Soccer's (TOY_EXIT_J).
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE)$(TOY_EXIT_J),1111)
+$(error TOY_SOCCER is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1, TOY_MEMORY_FIT_OWN_SIZE=1 and TOY_EXIT_J=1)
+endif
+FLAGS += -DKUI_NATIVE_SOCCER=1
+NATIVE_FLAGS += -DKUI_NATIVE_SOCCER=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOCCER),0)
+$(error TOY_SOCCER must be 0 or 1)
+endif
 ifeq ($(TOY_RALLY_LOCK),1)
 # docs/cdda-south-park-lock.md: one start-up row, the stage alone.
 ifneq ($(TOY_B2_ARENA)$(TOY_EARLY_P2_FORM3),11)
@@ -2623,6 +2640,9 @@ ifeq ($(TOY_MK_EUROPE),1)
 endif
 ifeq ($(TOY_HOOPZ),1)
 	@printf '%s\n' 'TOY_HOOPZ=1' >> $@.tmp
+endif
+ifeq ($(TOY_SOCCER),1)
+	@printf '%s\n' 'TOY_SOCCER=1' >> $@.tmp
 endif
 ifeq ($(TOY_RALLY_LOCK),1)
 	@printf '%s\n' 'TOY_RALLY_LOCK=1' >> $@.tmp
