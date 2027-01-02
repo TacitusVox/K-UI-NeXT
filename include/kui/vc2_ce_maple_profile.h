@@ -85,6 +85,27 @@
  * interval, no kernel instruction has run, and this is a stable snapshot.
  * CRC binds accidental version/copy changes; it is not an authenticity API.
  * In particular, a successful result authorizes no patch or memory claim. */
+#ifndef KUI_SMASH_CE_FAST_CHECK
+#define KUI_SMASH_CE_FAST_CHECK 0
+#endif
+#if KUI_SMASH_CE_FAST_CHECK
+/* The helper reads 1.8 MB past the cache: whole words, four bits at a time. */
+static inline uint32_t kui_vc2_ce_maple_crc32(const uint8_t *data,size_t bytes) {
+    static const uint32_t step[16]={
+        0x00000000u,0x1db71064u,0x3b6e20c8u,0x26d930acu,0x76dc4190u,0x6b6b51f4u,0x4db26158u,0x5005713cu,
+        0xedb88320u,0xf00f9344u,0xd6d6a3e8u,0xcb61b38cu,0x9b64c2b0u,0x86d3d2d4u,0xa00ae278u,0xbdbdf21cu};
+    uint32_t crc=UINT32_MAX;
+    for(size_t i=0;i<bytes;) {
+        unsigned nibbles=2u;
+        if(!((uintptr_t)(data+i)&3u) && bytes-i>=4u) {
+            uint32_t word;__builtin_memcpy(&word,__builtin_assume_aligned(data+i,4),sizeof(word));
+            crc^=word;i+=4u;nibbles=8u;
+        } else crc^=data[i++];
+        do crc=(crc>>4)^step[crc&15u];while(--nibbles);
+    }
+    return ~crc;
+}
+#else
 static inline uint32_t kui_vc2_ce_maple_crc32(const uint8_t *data,size_t bytes) {
     uint32_t crc=UINT32_MAX;
     for(size_t i=0;i<bytes;i++) {
@@ -94,6 +115,7 @@ static inline uint32_t kui_vc2_ce_maple_crc32(const uint8_t *data,size_t bytes) 
     }
     return ~crc;
 }
+#endif
 static inline bool kui_vc2_ce_maple_source_valid(const uint8_t *body,size_t bytes) {
     if(!body || bytes!=KUI_VC2_CE_KERNEL_BODY_BYTES ||
        (uintptr_t)body>UINTPTR_MAX-bytes ||

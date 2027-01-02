@@ -16,9 +16,10 @@ import re
 REFERENCE_BUILD = "ab1b145b33b4"
 VC2_ARBITRATION_BUILD = "91fa7cc6922b"
 VC2_ARBITRATION_SHA256 = "430562b98c41f5dcb8d7861300d3c4c8d37f2c4f4cc3f2edfdba10a5c90d92c0"
-# The same helper, which also loads the game's CD music.
-VC2_MUSIC_BUILD = "b086b113e349"
-VC2_MUSIC_SHA256 = "8c88309f8b0b7ea23a079e9700e149854a19cd1b3f53d45cf99d79c452319847"
+# Helpers that check the kernel once, by words; Virtua Cop 2's also loads the
+# game's CD music.
+FAST_BUILD = "b086b113e349"
+FAST_SHA256 = {1: "8c88309f8b0b7ea23a079e9700e149854a19cd1b3f53d45cf99d79c452319847", 2: ""}
 PINS = {
     1: {"raw_bytes": 41152, "prepared_bytes": 49152, "tag_offset": 4082,
         "reference_sha256": "85e864ae8d386b4b2d5cec731f788441367fdf9f2bef86f57ccd12a430e214e8",
@@ -44,13 +45,12 @@ def validate_arbitration(raw, kind, build):
             "raw_sha256": sha(raw), "byte_exact_91fa": True}
 
 
-def validate_music(raw, kind, build):
-    """Admit the exact helper that loads Virtua Cop 2's CD music."""
-    if (kind != 1 or build != VC2_MUSIC_BUILD or len(raw) != 41152 or
-            sha(raw) != VC2_MUSIC_SHA256 or
+def validate_fast(raw, kind, build):
+    """Admit the exact helpers that check the kernel once."""
+    if (build != FAST_BUILD or len(raw) != 41152 or sha(raw) != FAST_SHA256.get(kind) or
             raw.count(b"BUILD " + build.encode() + b"\0") != 1):
-        raise ValueError(f"VC2 helper {sha(raw)} differs from the component that loads the CD music")
-    return {"schema": "kui.smash.helper-music-component.v1", "status": "PASS",
+        raise ValueError(f"helper {sha(raw)} differs from the component with one kernel check")
+    return {"schema": "kui.smash.helper-fast-component.v1", "status": "PASS",
             "kind": kind, "build": build, "raw_bytes": len(raw), "raw_sha256": sha(raw)}
 
 
@@ -88,12 +88,12 @@ def main():
     parser.add_argument("raw", type=Path)
     parser.add_argument("--kind", required=True, choices=(1, 2), type=int)
     parser.add_argument("--build", required=True)
-    parser.add_argument("--component", choices=("legacy", "vc2-arbitration", "vc2-music"), default="legacy")
+    parser.add_argument("--component", choices=("legacy", "vc2-arbitration", "vc2-music", "swirl-fast"), default="legacy")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
         validator = {"legacy": validate, "vc2-arbitration": validate_arbitration,
-                     "vc2-music": validate_music}[args.component]
+                     "vc2-music": validate_fast, "swirl-fast": validate_fast}[args.component]
         text = json.dumps(validator(args.raw.read_bytes(), args.kind, args.build), indent=2) + "\n"
         if args.output:
             args.output.write_text(text)
