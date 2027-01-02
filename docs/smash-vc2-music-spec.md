@@ -49,15 +49,15 @@ The child module carries the code and a blank seed (`include/kui/vc2_music.h`).
 K-UI writes the code and a table of the audio tracks and their card runs to
 `/KUI/apps/games/smash-vc2-music.bin` and fills the seed. The stage puts the
 seed into the reserved bytes of the save helper's launch record. The helper
-loads the file before Windows CE starts, checks its CRC and calls its install.
-Install looks at all 26 words of the kernel image first; if one is not as
+loads the file's first block before Windows CE starts and checks its CRC; the
+code there loads and checks the rest. Then it looks at all 26 words of the kernel image to be changed; if one is not as
 expected nothing is changed and the game starts without music.
 
 Older K-UI with this module, and this K-UI with an older module: no music,
 nothing else changes.
 
-On the way back to the menu the return loader sets the player's halt word, so
-that the card comes free, and keys both channels off.
+On the way back to the menu the return loader calls the player's end until it
+answers that the card and both channels are free.
 
 ## Checks
 

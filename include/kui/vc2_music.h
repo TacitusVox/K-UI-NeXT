@@ -33,45 +33,39 @@ struct kui_vc2_music_table {
     struct kui_vc2_music_extent extent[KUI_VC2_MUSIC_EXTENTS];
 };
 _Static_assert(sizeof(struct kui_vc2_music_table)==1928u,"VC2 music table");
-/* First in the image. halt: written by the way back to the menu, through P2;
- * the player then ends and starts nothing more. */
+/* First in the image. finish: called by the way back to the menu, interrupts
+ * masked, until it answers that the card and the channels are free; the
+ * player starts nothing more. installed: the save helper's
+ * hook, once the game's kernel has been changed for the music. */
 struct kui_vc2_music_header {
-    uint32_t magic,bytes,table,install,halt,reserved[3];
+    uint32_t magic,bytes,table,finish,installed,reserved[3];
 };
 _Static_assert(sizeof(struct kui_vc2_music_header)==32u,"VC2 music header");
 #define KUI_VC2_MUSIC_P2 (UINT32_C(KUI_VC2_MUSIC_P1)+UINT32_C(0x20000000))
-#define KUI_VC2_MUSIC_HALT (KUI_VC2_MUSIC_P2+offsetof(struct kui_vc2_music_header,halt))
+
+#define KUI_VC2_MUSIC_INSTALLED (KUI_VC2_MUSIC_P2+offsetof(struct kui_vc2_music_header,installed))
 
 /* In the child module, before the code: blank as built. K-UI fills the file's
  * place; the same record, filled, stands at the start of the launch record's
  * reserved bytes (struct kui_vc2_ce_vmu_persist_config). */
 struct kui_vc2_music_seed {
-    uint32_t magic,bytes,code_bytes,first_lba,first_blocks,second_lba,file_blocks,file_crc32;
+    uint32_t magic,bytes,code_bytes,first_lba,first_blocks,second_lba,head_crc32,file_crc32;
 };
 _Static_assert(sizeof(struct kui_vc2_music_seed)==32u,"VC2 music seed");
 static inline bool kui_vc2_music_seed_blank(const struct kui_vc2_music_seed *s) {
     return s->magic==KUI_VC2_MUSIC_SEED_MAGIC && s->bytes==sizeof(*s) &&
         s->code_bytes>=sizeof(struct kui_vc2_music_header)+sizeof(struct kui_vc2_music_table) &&
         !(s->code_bytes&511u) && s->code_bytes<=512u*KUI_VC2_MUSIC_FILE_BLOCKS &&
-        !s->first_lba && !s->first_blocks && !s->second_lba && !s->file_blocks && !s->file_crc32;
+        !s->first_lba && !s->first_blocks && !s->second_lba && !s->head_crc32 && !s->file_crc32;
 }
 static inline bool kui_vc2_music_seed_filled(const struct kui_vc2_music_seed *s) {
-    return s->magic==KUI_VC2_MUSIC_SEED_MAGIC && s->bytes==sizeof(*s) && s->code_bytes==512u*s->file_blocks &&
-        s->file_blocks && s->file_blocks<=KUI_VC2_MUSIC_FILE_BLOCKS && s->first_lba && s->first_blocks &&
-        s->first_blocks<=s->file_blocks && (s->first_blocks==s->file_blocks)==(s->second_lba==0u) && s->file_crc32;
+    const uint32_t blocks=s->code_bytes/512u;
+    return s->magic==KUI_VC2_MUSIC_SEED_MAGIC && s->bytes==sizeof(*s) && !(s->code_bytes&511u) &&
+        blocks && blocks<=KUI_VC2_MUSIC_FILE_BLOCKS && s->first_lba && s->first_blocks &&
+        s->first_blocks<=blocks && (s->first_blocks==blocks)==(s->second_lba==0u);
 }
-/* The launch record's place for it: the seed and nothing, or nothing. */
-static inline bool kui_vc2_music_seat_valid(const uint8_t *reserved,size_t bytes) {
-    struct kui_vc2_music_seed s;
-    memcpy(&s,reserved,sizeof(s));
-    size_t at=s.magic?sizeof(s):0u;
-    if(s.magic && !kui_vc2_music_seed_filled(&s))return false;
-    for(;at<bytes;at++)if(reserved[at])return false;
-    return true;
-}
-/* What the save helper gives the player before Windows CE starts. */
-struct kui_vc2_music_start {
-    uint32_t hook,loan_begin,loan_end,copy_area;
-};
+/* Right behind the header, in the first block: the save helper calls it, by
+ * the uncached address and before Windows CE starts, with the card's reader. */
+typedef void (*kui_vc2_music_boot_fn)(const struct kui_vc2_music_seed *,uint32_t (*)(uint32_t,uint8_t *));
 #endif
 #endif

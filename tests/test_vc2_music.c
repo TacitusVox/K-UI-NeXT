@@ -32,13 +32,14 @@ struct kui_vc2_music_table music_test_table;
 extern void music_test_start(void);
 extern void kui_vc2_music_before(void);
 extern void kui_vc2_music_after(void);
+extern uint32_t kui_vc2_music_finish(void);
 extern void kui_vc2_music_call(uint32_t, const uint32_t *, uint32_t);
 
 static struct {
     uint8_t memory[0x10000];
     uint16_t channel[2][32];
     bool on[2];
-    bool masked, lent, game_has_card, dma, halt;
+    bool masked, lent, game_has_card, dma;
     uint32_t loans, runs, slow_runs, keyed, position, ticks, fifo;
     uint32_t loss_odds, corrupt_odds, token_odds, purged;
     uint64_t clock;       /* frames since the start, times 498752/1764 */
@@ -59,7 +60,6 @@ static void frame_at(uint32_t n, uint8_t out[4]) {
 }
 uint32_t music_test_mask(void) { uint32_t sr = w.masked ? 0xf0u : 0u; w.masked = true; return sr; }
 void music_test_unmask(uint32_t sr) { w.masked = sr != 0u; }
-uint32_t music_test_halt(void) { return w.halt; }
 int music_test_loan_begin(struct kui_loader_sd *out) {
     CHECK(!w.masked && !w.lent);
     if(w.game_has_card) return 1;
@@ -252,9 +252,15 @@ static void life(uint32_t seed, bool clean) {
         CHECK(!w.masked);
         pass(620u + (clean ? 0u : rnd(60)));
     }
-    w.halt = true;
+    const bool lent = w.lent;
     w.dma = false;
+    w.masked = true;
+    CHECK(kui_vc2_music_finish() == !lent);
+    w.masked = false;
     kui_vc2_music_before();
+    w.masked = true;
+    CHECK(kui_vc2_music_finish());
+    w.masked = false;
     kui_vc2_music_after();
     CHECK(!w.lent && !w.on[0] && !w.on[1]);
     if(clean) {

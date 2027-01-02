@@ -6,8 +6,38 @@ SMASH_CE_RETURN ?= 1
 VC2_SWIRL := 0
 VC2_LATE := 1
 VC2_PERSIST := 1
+# The game's own CD music (docs/smash-vc2-music-spec.md). 0: the module as
+# delivered before it, byte for byte.
+VC2_MUSIC ?= 0
 include Makefile.vc2-ce-vmu
 FLAGS += -DKUI_SMASH_CE_CHILD=1
+ifeq ($(VC2_MUSIC),1)
+FLAGS += -DKUI_VC2_MUSIC=1
+STAGE_FLAGS += -DKUI_VC2_MUSIC_BIN='"$(BUILD)/vc2-music.bin"'
+VC2_MUSIC_DIR := src/loader/vc2_music
+VC2_MUSIC_OBJ := $(BUILD)/vc2-music/sci3.o $(BUILD)/vc2-music/vc2_music.o $(BUILD)/vc2-music/vc2_music_entry.o
+VC2_MUSIC_FLAGS := -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul \
+ -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage \
+ -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_CE=1 -DKUI_SCI3=1 \
+ -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_ARMADA_CE_STREAM_RUNS=1 \
+ -I$(VC2_MUSIC_DIR) -Iinclude -Isrc/loader
+$(BUILD)/vc2-music/sci3.o: src/experimental/sci3/sci3.c
+$(BUILD)/vc2-music/vc2_music.o: $(VC2_MUSIC_DIR)/vc2_music.c
+$(BUILD)/vc2-music/vc2_music_entry.o: $(VC2_MUSIC_DIR)/vc2_music_entry.S
+$(VC2_MUSIC_OBJ): Makefile.smash-vc2-child $(VC2_MUSIC_DIR)/retail_async.h include/kui/vc2_music.h
+	@mkdir -p $(@D)
+	$(CC) $(VC2_MUSIC_FLAGS) -MMD -MP -c $(firstword $(filter %.c %.S,$^)) -o $@
+$(BUILD)/vc2-music.elf: $(VC2_MUSIC_OBJ) $(VC2_MUSIC_DIR)/vc2_music.ld $(VC2_VMU_DIR)/helper.elf
+	$(CC) -m4-single -ml -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,--no-warn-rwx-segments -Wl,-u,_kui_vc2_music_boot \
+	 -T$(VC2_MUSIC_DIR)/vc2_music.ld -Wl,-Map,$(BUILD)/vc2-music.map -o $@ $(VC2_MUSIC_OBJ) \
+	 -Wl,-R,$(VC2_VMU_DIR)/helper.elf -lgcc
+$(BUILD)/vc2-music.bin: $(BUILD)/vc2-music.elf
+	$(OBJCOPY) -O binary --only-section=.header --only-section=.boot --only-section=.text --only-section=.rodata --only-section=.table $< $@
+$(BUILD)/stage/src/loader/retail_stage.o: $(BUILD)/vc2-music.bin include/kui/vc2_music.h
+-include $(VC2_MUSIC_OBJ:.o=.d)
+else ifneq ($(VC2_MUSIC),0)
+$(error VC2_MUSIC must be zero or one)
+endif
 STAGE_SRC += src/core/smash_ce_child.c src/core/smash_native_child.c src/core/smash_menu_return.c src/core/smash_menu_loader.c
 include Makefile.smash-ce-return-probe
 $(BUILD)/stage.elf: $(STAGE_OBJ)

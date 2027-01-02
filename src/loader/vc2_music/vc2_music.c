@@ -21,6 +21,7 @@
 #include <string.h>
 #include "kui/vc2_music.h"
 #include "retail_async.h"
+#include "kui/vc2_ce_vmu_loan.h"
 
 #define FRAMES 16256u          /* the ring: 127 blocks */
 #define BLOCK_FRAMES 128u
@@ -65,7 +66,6 @@ extern uint32_t music_test_mask(void);
 extern void music_test_unmask(uint32_t);
 extern int music_test_loan_begin(struct kui_loader_sd *);
 extern int music_test_loan_end(bool);
-extern uint32_t music_test_halt(void);
 extern uint8_t music_test_bank[];
 extern const struct kui_vc2_music_table music_test_table;
 extern void music_test_purge(uint32_t);
@@ -76,7 +76,6 @@ extern enum kui_sci_stream_result music_test_run(uint32_t,uint32_t,bool);
 #define write32 music_test_write
 #define mask music_test_mask
 #define unmask music_test_unmask
-#define halted music_test_halt
 #define bank music_test_bank
 #define table music_test_table
 #define purge music_test_purge
@@ -96,7 +95,6 @@ static inline uint32_t mask(void) {
 static inline void unmask(uint32_t sr) {
     __asm__ volatile("ldc %0,sr"::"r"(sr):"memory");
 }
-#define halted() read32(KUI_VC2_MUSIC_HALT)
 static uint8_t bank[BANK_BYTES] __attribute__((aligned(32),section(".cached")));
 const struct kui_vc2_music_table kui_vc2_music_table __attribute__((used,section(".table")))={0};
 #define table (*(const volatile struct kui_vc2_music_table *)&kui_vc2_music_table)
@@ -117,7 +115,6 @@ struct kui_vc2_music_card kui_retail_async_region;
  * base: the frame of the request the ring began with; written, played and
  * ring_at count from there. left: frames of the request not yet in the ring. */
 static struct {
-    struct kui_vc2_music_start start;
     struct kui_loader_sd card;
     uint32_t busy,held,wanted,called,off;
     uint32_t asked,from,to,playing,paused,seen;
@@ -134,16 +131,17 @@ static uint16_t crc_table[256] __attribute__((section(".cached")));
 #else
 /* The loan writes the card's record only to the save worker's stack. What
  * stood there is put back: that worker may be waiting with the stack in use. */
+extern uint8_t __kui_vmu_worker_stack_bottom[] __asm__("__kui_vmu_worker_stack_bottom");
 static int loan_begin(struct kui_loader_sd *out) {
     uint32_t saved[(sizeof(struct kui_loader_sd)+3u)/4u];
-    volatile uint32_t *const area=(volatile uint32_t *)(uintptr_t)M.start.copy_area;
+    volatile uint32_t *const area=(volatile uint32_t *)__kui_vmu_worker_stack_bottom;
     for(unsigned i=0u;i<sizeof(saved)/4u;++i)saved[i]=area[i];
-    const int result=((int (*)(struct kui_loader_sd *))(uintptr_t)M.start.loan_begin)((struct kui_loader_sd *)(uintptr_t)M.start.copy_area);
+    const int result=kui_vc2_ce_vmu_loan_begin((struct kui_loader_sd *)(void *)__kui_vmu_worker_stack_bottom);
     if(!result)for(unsigned i=0u;i<sizeof(saved)/4u;++i)((uint32_t *)(void *)out)[i]=area[i];
     for(unsigned i=0u;i<sizeof(saved)/4u;++i)area[i]=saved[i];
     return result;
 }
-#define loan_end(ok) ((int (*)(bool))(uintptr_t)M.start.loan_end)(ok)
+#define loan_end kui_vc2_ce_vmu_loan_end
 #endif
 
 /* ------------------------------------------------------------- the card --- */
@@ -412,7 +410,6 @@ static bool sort(void) {
     return true;
 }
 static void work(void) {
-    if(halted())M.off=1u;
     if(M.off) {(void)quiet();return;}
     if(M.seen!=M.asked) {
         if(!quiet())return;
@@ -491,6 +488,13 @@ void kui_vc2_music_after(void) {
     private_call(visit);
     M.busy=0u;
 }
+/* On the way back to the menu, interrupts masked, again and again until the
+ * card and the channels are free. The card comes back at the next visit. */
+uint32_t kui_vc2_music_finish(void);
+uint32_t kui_vc2_music_finish(void) {
+    M.off=1u;
+    return !M.busy && !M.held && quiet();
+}
 /* Before a call of the game's to the drive, on the caller's own stack. */
 void kui_vc2_music_call(uint32_t,const uint32_t *,uint32_t);
 void kui_vc2_music_call(uint32_t command,const uint32_t *parameters,uint32_t function) {
@@ -521,38 +525,49 @@ void kui_vc2_music_call(uint32_t command,const uint32_t *parameters,uint32_t fun
 extern uint8_t __vc2_music_bss[] __asm__("__vc2_music_bss"),__vc2_music_bss_end[] __asm__("__vc2_music_bss_end");
 extern void kui_vc2_music_tap(void);
 extern void kui_vc2_music_wrapper(void);
-extern uint32_t kui_vc2_music_hook;
-#define BODY(at) ((volatile uint32_t *)(uintptr_t)((at)|UINT32_C(0x20000000)))
+extern void kui_armada_ce_maple_hook(void);
+#define P2(at) ((uintptr_t)(at)|UINT32_C(0x20000000))
+#define BODY(at) ((volatile uint32_t *)P2(at))
 #define BRIDGE_CALLBACK (KUI_VC2_CE_MAPLE_PADDING_P1+0x54u)
 #define SOUND_HEAP UINT32_C(0x8c0ffa58)
-/* Runs uncached, once, before Windows CE: no call, no cached store. The
- * kernel image is the one the helper has just checked whole; the words to
- * change are looked at once more, all before the first is written. */
-int __attribute__((noinline)) kui_vc2_music_install(const struct kui_vc2_music_start *);
-int kui_vc2_music_install(const struct kui_vc2_music_start *start) {
+/* Uncached, once, before Windows CE: no call, no cached store. The kernel
+ * image is the one the helper has just checked whole; the words to change are
+ * looked at once more, all before the first is written. */
+void __attribute__((noinline,used)) kui_vc2_music_install(void);
+void kui_vc2_music_install(void) {
     static const uint32_t taps[KUI_VC2_MUSIC_TAPS]={
         0x8c0ac5a0u,0x8c0ac7acu,0x8c0ac8c4u,0x8c0ac9b4u,0x8c0acb3cu,0x8c0acc38u,0x8c0acefcu,0x8c0ad05cu,
         0x8c0ad400u,0x8c0ad49cu,0x8c0ad5f8u,0x8c0ad64cu,0x8c0ad698u,0x8c0ad72cu,0x8c0ad774u,0x8c0ad7bcu,
         0x8c0ad804u,0x8c0ad84cu,0x8c0ad8c0u,0x8c0ada74u,0x8c0addf0u,0x8c0ae1c4u,0x8c0ae26cu};
-    const volatile uint32_t *const at=(const volatile uint32_t *)((uintptr_t)taps|UINT32_C(0x20000000));
+    const volatile uint32_t *const at=(const volatile uint32_t *)P2(taps);
+    const uint32_t hook=(uint32_t)(uintptr_t)kui_armada_ce_maple_hook;
     if(*BODY(KUI_VC2_CE_RAMEND_WORD_P1)!=UINT32_C(KUI_VC2_MUSIC_END_P1) ||
-       *BODY(SOUND_HEAP)!=UINT32_C(0x200000) || *BODY(BRIDGE_CALLBACK)!=start->hook)return -1;
-    for(unsigned i=0u;i<KUI_VC2_MUSIC_TAPS;++i)if(*BODY(at[i])!=UINT32_C(0x8c0010f0))return -2;
+       *BODY(SOUND_HEAP)!=UINT32_C(0x200000) || *BODY(BRIDGE_CALLBACK)!=hook)return;
+    for(unsigned i=0u;i<KUI_VC2_MUSIC_TAPS;++i)if(*BODY(at[i])!=UINT32_C(0x8c0010f0))return;
     for(volatile uint32_t *p=(volatile uint32_t *)__vc2_music_bss;p<(volatile uint32_t *)__vc2_music_bss_end;++p)*p=0u;
-    M.start.loan_begin=start->loan_begin;
-    M.start.loan_end=start->loan_end;
-    M.start.copy_area=start->copy_area;
-    kui_vc2_music_hook=start->hook;
     for(unsigned i=0u;i<256u;++i) {
         uint32_t crc=i<<8;
         for(unsigned bit=0u;bit<8u;++bit)crc=crc&0x8000u?crc<<1^0x1021u:crc<<1;
-        *(volatile uint16_t *)((uintptr_t)&crc_table[i]|UINT32_C(0x20000000))=(uint16_t)crc;
+        *(volatile uint16_t *)P2(&crc_table[i])=(uint16_t)crc;
     }
     *BODY(KUI_VC2_CE_RAMEND_WORD_P1)=UINT32_C(KUI_VC2_MUSIC_P1);
     *BODY(SOUND_HEAP)=RING;
     *BODY(BRIDGE_CALLBACK)=(uint32_t)(uintptr_t)kui_vc2_music_wrapper;
     for(unsigned i=0u;i<KUI_VC2_MUSIC_TAPS;++i)*BODY(at[i])=(uint32_t)(uintptr_t)kui_vc2_music_tap;
-    return 0;
+    write32(KUI_VC2_MUSIC_INSTALLED,hook);
+}
+/* The rest of the file behind this block, and the whole of it checked. */
+void __attribute__((used,section(".boot"))) kui_vc2_music_boot(const struct kui_vc2_music_seed *,uint32_t (*)(uint32_t,uint8_t *));
+void kui_vc2_music_boot(const struct kui_vc2_music_seed *s,uint32_t (*read)(uint32_t,uint8_t *)) {
+    uint8_t *const to=(uint8_t *)(uintptr_t)KUI_VC2_MUSIC_P2;
+    for(uint32_t i=1u;i<s->code_bytes/512u;++i)
+        if(read(i<s->first_blocks?s->first_lba+i:s->second_lba+i-s->first_blocks,to+512u*i))return;
+    uint32_t crc=UINT32_MAX;
+    for(uint32_t i=0u;i<s->code_bytes;i+=4u) {
+        crc^=*(volatile const uint32_t *)(const void *)(to+i);
+        for(unsigned bit=0u;bit<32u;++bit)crc=crc>>1^(crc&1u?UINT32_C(0xedb88320):0u);
+    }
+    if(~crc==s->file_crc32)((void (*)(void))P2(kui_vc2_music_install))();
 }
 #else
 void music_test_start(void) {

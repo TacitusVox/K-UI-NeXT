@@ -10,7 +10,7 @@ _kui_vc2_music_header:
     .long 0x314d5656                    /* KUI_VC2_MUSIC_MAGIC */
     .long __vc2_music_code_bytes
     .long __vc2_music_table_offset
-    .long _kui_vc2_music_install+0x20000000
+    .long _kui_vc2_music_finish
     .long 0,0,0,0
 
     .text
@@ -56,12 +56,10 @@ _kui_vc2_music_wrapper:
     mov.l @r15+,r4
     lds.l @r15+,pr
     mov.l .Lhook,r0
-    mov.l @r0,r0
     jmp @r0
     nop
 .Lafter:
     mov.l .Lhook,r0
-    mov.l @r0,r0
     jsr @r0
     nop
     lds.l @r15+,pr
@@ -87,11 +85,5 @@ _kui_vc2_music_private:
 .Ldrive: .long 0x8c0010f0
 .Lbefore: .long _kui_vc2_music_before
 .Lmusic: .long _kui_vc2_music_after
-.Lhook: .long _kui_vc2_music_hook
+.Lhook: .long _kui_armada_ce_maple_hook
 .Lstack: .long __vc2_music_stack_top
-
-    .section .bss.hook,"aw",@nobits
-    .align 2
-    .global _kui_vc2_music_hook
-_kui_vc2_music_hook:
-    .space 4

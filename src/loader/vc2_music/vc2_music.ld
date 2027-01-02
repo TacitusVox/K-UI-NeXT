@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Virtua Cop 2's music, in the 32 KiB below the save helper's memory
- * (docs/smash-vc2-music-spec.md). Code, constants and the bank by the cached
+ * (docs/smash-vc2-music-spec.md). Linked against that helper, whose hook,
+ * loan and stack it uses. Code, constants and the bank by the cached
  * address; everything written besides, the stack included, by the uncached
  * one: what is set before Windows CE starts must not wait in a cache that it
  * throws away. */
@@ -11,6 +12,8 @@ PHDRS { image PT_LOAD FLAGS(7); work PT_LOAD FLAGS(6); }
 SECTIONS {
     . = 0x8cfb8000;
     .header : { KEEP(*(.header)) } :image
+    .boot : { KEEP(*(.boot)) } :image
+    ASSERT(_kui_vc2_music_boot == 0x8cfb8020 && . <= 0x8cfb8200, "the boot must stand in the first block")
     .text : { *(.text .text.*) } :image
     .rodata : { *(.rodata .rodata.*) . = ALIGN(4); } :image
     .table : { KEEP(*(.table)) . = ALIGN(512); } :image

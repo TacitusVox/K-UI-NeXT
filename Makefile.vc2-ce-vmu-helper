@@ -7,6 +7,7 @@ VC2_PERSIST ?= 0
 VC2_DIAGNOSTIC_MODE ?= 0
 VC2_TEXTURE_PROBE ?= 0
 VC2_SWIRL ?= 0
+VC2_MUSIC ?= 0
 ifneq ($(words $(VC2_DIAGNOSTIC_MODE)),1)
 $(error VC2_DIAGNOSTIC_MODE must be 0, 1, 3 or 4)
 endif
@@ -26,12 +27,16 @@ BUILD_ID ?= $(shell git rev-parse --short=12 HEAD)
 ifeq ($(SMASH_CE_CHILD):$(VC2_PERSIST):$(VC2_DIAGNOSTIC_MODE):$(VC2_TEXTURE_PROBE),1:1:0:0)
 ifeq ($(VC2_SWIRL),1)
 VC2_HELPER_COMPONENT_BUILD := ab1b145b33b4
+else ifeq ($(VC2_MUSIC),1)
+VC2_HELPER_COMPONENT_BUILD := $(VC2_MUSIC_HELPER_BUILD)
 else
 VC2_HELPER_COMPONENT_BUILD := 91fa7cc6922b
 endif
 else
 VC2_HELPER_COMPONENT_BUILD := $(BUILD_ID)
 endif
+# The helper that also loads the game's CD music (docs/smash-vc2-music-spec.md).
+VC2_MUSIC_HELPER_BUILD ?= 000000000000
 CROSS_COMPILE ?= sh-elf-
 VC2_VMU_CC := $(CROSS_COMPILE)gcc
 VC2_VMU_OBJCOPY := $(CROSS_COMPILE)objcopy
@@ -49,6 +54,9 @@ VC2_VMU_FLAGS := -std=c11 -Os -g -Wall -Wextra -Werror $(VC2_VMU_CPU) \
  -DKUI_ARMADA_CE_MAPLE_AUTO_LIMIT=$(if $(filter 1,$(VC2_PERSIST)),0,1200) -DKUI_ARMADA_CE_MAPLE_DIAGNOSTIC_MODE=$(VC2_DIAGNOSTIC_MODE) \
  -DKUI_SMASH_SWIRL_VMU=$(VC2_SWIRL) \
  -DKUI_VMU_READONLY_ADDRESS=$(if $(filter 1,$(VC2_SWIRL)),1,2) -DKUI_ARMADA_CE_CACHE_SNAPSHOT_NATIVE=1
+ifeq ($(VC2_MUSIC),1)
+VC2_VMU_FLAGS += -DKUI_VC2_MUSIC=1
+endif
 VC2_VMU_C_SRC := src/loader/vc2_ce_vmu_prepare.c \
  src/loader/vc2_ce_vmu_service.c \
  src/loader/vc2_ce_vmu_diagnostic.c src/loader/retail_display.c \
