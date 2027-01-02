@@ -11,3 +11,23 @@ direct exit 0 PASS direct start from a folder: 20 cases on FAT32 and exFAT
 vga exit 0 PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
 shared exit 0 }
 test-shell, short start, problem report images: exit 0
+
+The exit and layout rules in each of 24 build states (run_native_exit_rules.sh), for round 1's source: every state exit 0.
+
+Round 2, at b4f50956 (K-UI 6c99cbb0ce0a's source and one commit to tests/):
+sm exit 0 PASS twice six pressings and two, the programs of the readers' rows, each once in the table; and 6 that K-UI starts shorter, one program in all three tables
+direct exit 0 PASS direct start from a folder: 20 cases on FAT32 and exFAT
+vga exit 0 PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+auto exit 0 PASS K-UI chooses a pack disc's reader: 116 cases on FAT32 and exFAT
+silent exit 0 PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+rows exit 0 test_games_native_large_rows: ok (rows and fixtures only)
+cdda exit 0 PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the
+pack exit 0 PASS pack disc routes: 34 cases on FAT32 and exFAT
+b1 exit 0 PASS round B1's route in K-UI, every reader of that route by its delivered module
+shared exit 0, its parts again and the launch preparation tests: 37 lines of PASS
+shell exit 0 (102 lines of PASS, none failed)
+exit and layout rules, K-UI's build state: Layout rules: 18150 checks passed;Exit rules: 6757814 checks passed; each rule's program under its own bit only, each named ;
+B1 arena route with the owner's five programs: PASS round B1's arena route: 5 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code; B1 route: 512 checks passed PASS round B1's route in K-UI 
+trial table: PASS 37 readers: both refusals name the file, whole in one row of the log page; PASS 85 rows, 1 pairs with the same names: each found by its names, and a pair by the size too
+problem report images, toy test switches, identity inspection: exit 0
+K-UI's build manifest (--verify-gui): 1556 checks passed
