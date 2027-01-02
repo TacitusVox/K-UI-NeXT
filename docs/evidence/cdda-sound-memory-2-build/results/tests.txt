@@ -1,6 +1,6 @@
 K-UI e6383b4df9b7, every test on the PC at e6383b4d unless noted. "PASS" and the counts are the tests' own words.
 
-python3 tools/check_gui_lines.py e6383b4df9b7          PASS (two lines lack commits that hold documentation only)
+python3 tools/check_gui_lines.py --commit e6383b4d     PASS (two lines lack commits that hold documentation only)
 python3 tools/stage_distribution.py --verify-gui       PASS, 1556 checks
 make test-game-vga                                     PASS
 make test-shared-game-launch                           no error, 31 PASS lines: shared-launch.txt

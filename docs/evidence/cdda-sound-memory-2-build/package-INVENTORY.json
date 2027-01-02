@@ -1,0 +1,71 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip",
+  "prepared": "2027-01-01 19:20 CST (America/Chicago)",
+  "round": "CD music reader sm2: five programs that load sounds into sound memory, and one that is short of memory (docs/cdda-few-tracks-failures.md)",
+  "packaged_at": "1163d4882a1f68752287e1e2611bde0ae05024e3",
+  "gui": {
+    "build": "e6383b4df9b7",
+    "source": "e6383b4df9b7c8fcd24d9f865788c19d3ce663e6",
+    "replaced": true,
+    "status": "contains a7c675bbcd79"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4145196,
+      "sha256": "f86d91f41bbd3435a03d7db35b114d3d5a5afe639286ebf948e1a4a09c983332",
+      "runtime": {
+        "format": 1,
+        "build": "e6383b4df9b7",
+        "payload_bytes": 4145132,
+        "memory_bytes": 8170436,
+        "crc32": "1bc1e1b2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4145196,
+      "sha256": "f86d91f41bbd3435a03d7db35b114d3d5a5afe639286ebf948e1a4a09c983332",
+      "runtime": {
+        "format": 1,
+        "build": "e6383b4df9b7",
+        "payload_bytes": 4145132,
+        "memory_bytes": 8170436,
+        "crc32": "1bc1e1b2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-sm2.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-sm2.kui",
+      "bytes": 378228,
+      "sha256": "359dd73b2c8fb6411e6a27b904dc7a8438c7dc0220f8ae30de1951874bbffc82",
+      "build": "9f5c2a7d1a29",
+      "crc32": "BAEF57DD",
+      "note": "new; NFL Blitz 2000 and 2001, Arabian Nights, Record of Lodoss War (Japan)"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144712,
+      "sha256": "539b8129f589fb77b69756fd42e3a09b7cabe460a696d1f345fbbbf1f4c65244",
+      "build": "a7c675bbcd79"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144712,
+      "sha256": "539b8129f589fb77b69756fd42e3a09b7cabe460a696d1f345fbbbf1f4c65244",
+      "build": "a7c675bbcd79"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

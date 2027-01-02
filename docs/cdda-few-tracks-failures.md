@@ -3,7 +3,10 @@
 
 1 January 2027. Two games from [the quick test list](cdda-few-tracks-tests.md) failed on the console. The causes below come from
 the owner's photos, launch files and report, and from running the games' own programs on the PC
-([record](evidence/cdda-few-tracks-failures-2027-01-01/README.md)). Nothing was built.
+([record](evidence/cdda-few-tracks-failures-2027-01-01/README.md)).
+
+**The fix was built the same evening** as the reader file `sm2` with K-UI `e6383b4df9b7`, for NFL Blitz 2000 and 2001, Arabian Nights and
+Record of Lodoss War (Japan). It was checked on the PC and waits for its console run: [What was built](#what-was-built).
 
 Tags: [console] seen there, [PC] the game's own program run on the PC, [code] read in K-UI, [program] read in the game's program.
 
@@ -15,7 +18,7 @@ Tags: [console] seen there, [PC] the game's own program run on the PC, [code] re
 - **Arabian Nights stops for another reason first.** It asks for an 8 MB block of memory. Beside our reader that block is 5 KB
   too big. The game gets nothing and waits for ever with a black screen. Past that point it would meet the sound problem too.
 - **NFL Blitz 2001 has the sound problem as well.** Its page of 11 December fits that exactly.
-- **Mr. Driller (Japan) has the memory problem,** and K-UI turns CD music on for it by default. It was never run.
+- **Mr. Driller (Japan) has the memory problem,** and K-UI turned CD music on for it by default, until `e6383b4df9b7`. It was never run.
 - **It was my mistake to list the two games first.** I checked that they ask for the music, not that they get past their start.
 
 ## NFL Blitz 2000
@@ -51,11 +54,13 @@ Tags: [console] seen there, [PC] the game's own program run on the PC, [code] re
 
 ## Which other games would fail
 
+This is with the readers of that day. NFL Blitz 2000 (Europe) and Lodoss War have the new file now.
+
 | Game | Expected | Why |
 | --- | --- | --- |
 | NFL Blitz 2000 (Europe) | Blue page at the start | The same read [PC] |
 | NBA Showtime (US, Europe) | Blue page at the start | The same kind of read, `BALLETC.KAT` into `00820080` [PC], beside the driver problem already known |
-| Mr. Driller (Japan, V1.002) | Black screen or a crash | One block of 14.5 MB gets nothing: 175,328 bytes are missing [PC]. **CD music is on for it by default** |
+| Mr. Driller (Japan, V1.002) | Black screen or a crash | One block of 14.5 MB gets nothing: 175,328 bytes are missing [PC]. CD music was on for it by default |
 | Record of Lodoss War (Japan, V1.001) | Black screen | Its drawing lists get no memory: 290,208 bytes are missing [PC] |
 | Soldier of Fortune (US, Europe) | Stops at the start | Its second program is loaded over the reader's memory [program] |
 
@@ -68,24 +73,26 @@ Tags: [console] seen there, [PC] the game's own program run on the PC, [code] re
 **Settings that help today** [code, not run]:
 
 - Mr. Driller and Lodoss War (Japan): CD music Off and Background loading Off. Background loading On takes memory from the game too.
-- The sound problem: none. Every reader refuses these reads, also with CD music Off. Hydro Thunder (Europe) showed that on the
+  K-UI `e6383b4df9b7` offers Mr. Driller (Japan) that way.
+- The sound problem: none without the new file. Every other reader refuses these reads, also with CD music Off. Hydro Thunder (Europe) showed that on the
   console on 11 December.
 
-## What a fix would take
+## What was built
 
-Three kinds of change, all in the reader's list of per-game number changes. The games' files on the card stay as they are.
+One reader file, `KUI/apps/games/retail-native-cdda-sm2.kui`, build `9f5c2a7d1a29`, and K-UI `e6383b4df9b7`, which picks it for these discs only
+([record](evidence/cdda-sound-memory-2-build/README.md)). The reader changes a short piece of the program in memory at its start. The games'
+files on the card stay as they are. **Not run on a console.**
 
-| Game | Change | Size of the job |
+| Game | Change | What stays open |
 | --- | --- | --- |
-| NFL Blitz 2000 (3 programs) | Send the sound reads through main memory, as for Hydro Thunder. K-UI must also pick the special reader for these discs | One build. The method is proven on the console, and all three programs have Hydro Thunder's loading routine. The addresses differ in each |
-| NFL Blitz 2001 | The same idea, but its loading routine came from another compiler, so it needs its own version | In the same build, with more work |
-| Arabian Nights | Its 8 MB block 64 KB smaller (one number), and the version made for NFL Blitz 2001 | In the same build. Whether the game ever needs those 64 KB is not known |
-| Record of Lodoss War | Its main block 288 KB smaller (one number) | In the same build. Whether the game needs that memory is not known |
-| Mr. Driller (Japan) | First take it off the default list, in K-UI. Later a smaller block | The list is one line. The block is divided into fixed parts, so what can shrink needs its own look |
-| NBA Showtime | The sound change and a fix for its controller driver | Leave out for now |
-| Soldier of Fortune | A reader that survives a second program | A separate project |
+| NFL Blitz 2000 (3 programs) | The sound reads go through main memory, one sector at a time, as in Hydro Thunder. All three have Hydro Thunder's loading routine, at other addresses | Single wrong frames while a screen loads, as Hydro Thunder shows |
+| NFL Blitz 2001 | The same idea, in its own version, because another compiler made its loading routine | The same |
+| Arabian Nights | The version made for NFL Blitz 2001. One of its drawing lists is 64 KB smaller, so that its 8 MB block fits | Whether a scene ever fills that list |
+| Record of Lodoss War | Its main block is 288 KB smaller | Whether the game ever needs that memory |
+| Mr. Driller (Japan) | In K-UI: it starts with Background loading Off and CD music Off | CD music would need a smaller block. Its block is divided into fixed parts, so what can shrink needs its own look |
 
-- On the PC the two one-number changes work: both programs then get every block and draw the same frames as without the reader.
-- **Recommended:** one reader build for NFL Blitz 2000, NFL Blitz 2001, Arabian Nights and Lodoss War, with the stop page that
-  prints the refused request, and the K-UI line for Mr. Driller. Test NFL Blitz 2000 first. One launch for each game.
-- No further photo or file is needed for this.
+- The reader's stop page now prints a request that it refuses, so a further stop of this kind names itself.
+- On the PC all six programs load every file in the same order as without a reader, end with the same sound memory and draw the same. None
+  asked for its CD track in the 6.7 seconds that were run.
+- **Left out:** NBA Showtime also needs a fix for its controller driver. Soldier of Fortune needs a reader that survives a second program, which is
+  a separate project.
