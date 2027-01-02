@@ -48,15 +48,17 @@ The list is `src/core/pack_route.c`. It compares IP.BIN's product number, and no
 | A game of several programs | Sengoku Turb F.I.D. | Its menu entries stop on the CD music reader [console] |
 | A demo behind a launcher | The Rush 2049 and Demolition Racer demos | The survey's reader choice [record] |
 | Its own ways with New (X) kept | Quake III Arena (US): steps B and C. With Background loading Off or Legacy it takes the pack reader | [console] |
+| A game behind a launcher | Rogue Spear (US), ESPN NBA 2Night (US), Striker Pro 2000 (US), UEFA Striker (Europe), Quake III Arena (Europe), Resident Evil 3 (French and Spanish) | The everyday New reader knows the launcher, and the game is then loaded over that reader ([study](stragglers-for-3.0-study.md), section 4). Not run on a console yet |
 
 **Run on a console with this reader:** Generator (US), Quake III (US) and King of Fighters [console]. DreamOn 4 and Dorimaga
 GD Vol. 1 (`6107140`) ran on the build before it, which differs in the sound-memory rule and the placement [record]. Every
 other disc is an inference.
 
-Not listed: Unreal Tournament (US), Looney Tunes Space Race, Rogue Spear and Le Mans. K-UI gives their launchers the
+Not listed: Unreal Tournament (US), Looney Tunes Space Race and Le Mans. K-UI gives their launchers the
 stand-alone New reader, which also lies below the games; Unreal Tournament plays that way [console]. Visual Park, and every
-disc of a single program. Taken off after the first form, as no console has run them: Quake III Arena (E), Striker Pro 2000,
-NBA 2Night, and GD Vol. 3, whose number Vol. 2-2, one large program, has too.
+disc of a single program. Taken off after the first form, as no console has run them: Quake III Arena (E), Striker Pro 2000 and
+NBA 2Night, which are back since the stragglers' build ([record](stragglers-for-3.0-build.md)), and GD Vol. 3, whose number
+Vol. 2-2, one large program, has too.
 
 ## 4. The rule
 

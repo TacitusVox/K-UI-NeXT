@@ -1,0 +1,113 @@
+Round 1's discs through the actual Games launcher on the PC (whole_launch.py): the new source against K-UI a70a9d79a899's, the same files on
+the card. Each launch twice: first, and again with its saved record. 041 042 043 044 198 399 are Ready 2 Rumble Boxing, 065 066 277-281 552 Sydney 2000,
+062 Striker Pro 2000, 190 Quake III Arena (Europe), 214 Resident Evil 3 (French and Spanish), 300 UEFA Striker.
+
+041 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+041 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+041 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+041 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+041 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+041 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+042 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+042 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+042 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+042 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+042 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+042 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+043 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+043 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+043 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+043 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+043 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+043 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+044 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+044 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+044 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+044 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+044 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+044 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+062 CD music Off, Background Off, again: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+062 CD music Off, Background Off, first: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+062 CD music Off, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+062 CD music Off, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+062 CD music On, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+062 CD music On, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+065 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+065 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+065 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+065 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+065 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+065 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+066 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+066 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+066 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+066 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+066 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+066 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+190 CD music Off, Background Off, again: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+190 CD music Off, Background Off, first: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+190 CD music Off, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+190 CD music Off, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+190 CD music On, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+190 CD music On, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+198 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+198 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+198 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+198 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+198 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+198 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+214 CD music Off, Background Off, again: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+214 CD music Off, Background Off, first: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+214 CD music Off, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+214 CD music Off, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+214 CD music On, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+214 CD music On, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+277 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+277 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+277 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+277 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+277 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+277 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+278 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+278 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+278 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+278 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+278 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+278 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+279 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+279 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+279 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+279 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+279 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+279 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+280 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+280 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+280 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+280 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+280 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+280 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+281 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+281 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+281 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+281 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+281 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+281 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+300 CD music Off, Background Off, again: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+300 CD music Off, Background Off, first: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | before: ready, reader 9209cc9e1e42, Standard
+300 CD music Off, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+300 CD music Off, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 5032d31d211d, Background New (X)
+300 CD music On, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+300 CD music On, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | before: ready, reader 39945c20773a, CD music reader, New (X)
+399 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+399 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+399 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+399 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+399 CD music On, New (X), again: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+399 CD music On, New (X), first: ready, reader 8a32bd833a64, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+552 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+552 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+552 CD music Off, New (X), again: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+552 CD music Off, New (X), first: not started: Background loading cannot recognize this game's system library. Set Background loading Off | the same in every answer, report, log line and staged byte
+552 CD music On, New (X), again: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+552 CD music On, New (X), first: ready, reader 39945c20773a, CD music reader, New (X) | before: not started: The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off
+with CD music Off 16 launches differ

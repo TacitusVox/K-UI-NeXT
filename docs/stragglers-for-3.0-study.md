@@ -40,7 +40,9 @@ Three tracks, 307 s; T9704D 50 and 05, HDR-0051, and two US pressings of T9704N.
 - K-UI: a `trial` reader and six rows in `src/apps/games_cdda_trials.inc`, and the file's name in `src/apps/problem_report.c`.
 
 **Mind this:** after a short start the launch map, the boot CRC and the record all see the short program (`src/apps/games_retail.c`, "Short start").
-So the reader's rows and K-UI's trial rows carry the **short** size, CRC-32 and SHA-256, and the short-start rows carry the long size beside them.
+So the reader's rows carry the **short** size and CRC-32, and the short-start rows carry the long size beside the short one. K-UI's trial rows are mixed: K-UI
+picks the reader by the file's **whole** size before the short start, and compares the CRC-32 and the SHA-256 of the **short** program after it. (Corrected while
+building, 1 January 2027: this paragraph first asked for the short size there too, and K-UI would then have refused all six discs for their size.)
 
 **Shown on the PC.**
 - With the short program, all six are READY on the everyday reader `39945c20773a`, at the first and at the repeat launch.
@@ -65,7 +67,8 @@ exactly one such routine, all its witness halfwords, and no way into it, and the
 it: `BED0` at `8C01B71A` looks like a branch into the routine, but it is half of the constant `BED00000`, which a PC-relative load names.
 - Call it in `src/core/vmu_native_resolution_cache.c` where the checks with a rule bit stand, never for a deferred controller start-up.
 - No reader changes. The reader takes the exit record from K-UI (`src/loader/vmu_native_passive_stage.inc:393`) and doesn't search again [code].
-- It needs a rule bit, and only the CD music readers have one. So at the default settings Sydney 2000 stays on the stand-alone New reader, as today [PC].
+- It needs a rule bit, and only the CD music readers have one. So with CD music Off and Background loading New K-UI goes on refusing Sydney 2000 and asks for
+  Background loading Off, as today [PC]. (Corrected while building: this line first said that the stand-alone New reader takes it at these settings.)
 
 **Shown on the PC.** Over all 729 programs, nine answers change and 720 answers and records stay the same
 ([launch-check.txt](evidence/stragglers-for-3.0/launch-check.txt)). The nine are the eight discs and Dragon's Blood (T12503D 50), which has no CD music.
