@@ -19,6 +19,12 @@ __asm__(".section .rodata.smash_card_session_config,\"a\"\n.balign 4\n"
     ".global __smash_card_session_config\n__smash_card_session_config:\n"
     ".ascii \"KUISCF01\"\n.long 1,4224\n.zero 4208\n.previous\n");
 extern const struct kui_smash_card_config smash_card_config_seed __asm__("__smash_card_session_config");
+/* K-UI writes the set's id, the one in the four modules' headers, into every
+ * config. A module may carry its own build id in its text (SMASH_SET_ID). */
+#ifndef KUI_SMASH_SET_ID
+#define KUI_SMASH_SET_ID KUI_BUILD_ID
+#endif
+_Static_assert(sizeof(KUI_SMASH_SET_ID)>=13u,"the Smash set id has 12 digits");
 static struct kui_smash_card_config smash_card_config;
 static struct kui_smash_card_receipt smash_card_receipt;
 static struct kui_vmu_fs_witness_binding smash_card_binding;
@@ -64,7 +70,7 @@ static void smash_card_session_import(const uint8_t *wire) {
     transition=transition || kui_smash_card_receipt_ce_return_valid(&smash_card_receipt);
 #endif
     if(!kui_smash_card_config_valid(&smash_card_config) || smash_card_config.role!=role ||
-       memcmp(smash_card_config.build,KUI_BUILD_ID,12u) ||
+       memcmp(smash_card_config.build,KUI_SMASH_SET_ID,12u) ||
        (!kui_smash_card_receipt_blank(&smash_card_receipt) &&
         !transition))
         stopped("SMASH ALLOCATION EPOCH CONFIG REFUSED",role);

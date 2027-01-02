@@ -203,6 +203,12 @@ static void actual_modules(const char *const paths[4]) {
         CHECK(!memcmp(original[i],module->data,offsets[i]));
         size_t after=offsets[i]+sizeof(config);
         CHECK(!memcmp(original[i]+after,(const uint8_t *)module->data+after,module->info.payload_bytes-after));
+        /* The menu module as K-UI hands it over, for tests/test_smash_menu_start.py. */
+        const char *prepared_path=i?NULL:getenv("KUI_SMASH_PREPARED_MENU");
+        if(prepared_path) {
+            FILE *out=fopen(prepared_path,"wb");CHECK(out);
+            CHECK(fwrite(module->data,1u,module->info.payload_bytes,out)==module->info.payload_bytes && !fclose(out));
+        }
         /* Reopen the same source read-only after patching to prove no package
          * or its envelope was modified while exercising the production GUI. */
         struct kui_runtime_image reread={0};read_actual_module(paths[i],&reread);
