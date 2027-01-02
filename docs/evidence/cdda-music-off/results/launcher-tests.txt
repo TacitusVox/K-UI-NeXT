@@ -1,0 +1,18 @@
+K-UI's launcher tests on 92f61280's tree (test_games_retail.py: on d10ceaf5 and, before the change, b7019276)
+
+sm-route: passed
+cdda-identity: passed
+track-capacity: passed
+pack-auto: passed
+pack-route: passed
+trial-text: passed
+problem-report: passed
+switches: passed
+cdda-route: passed
+direct-folder: passed
+test_games_retail.py: passed before and after (414 and 414 cases)
+
+tests/test_games_silent_reader_route.py
+PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+the same on a merge with the stragglers' branch (b046e5cc)
+PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say

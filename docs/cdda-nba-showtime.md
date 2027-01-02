@@ -75,4 +75,5 @@ One launch of the US disc, on the evening of 1 January 2027 ([numbers](evidence/
 - The largest memory use during a match. At the start the game holds 4.8 of its 11.8 MB, and the reader needs 0.3 MB. All streams of the disc together would
   still fit (estimate).
 - Single wrong frames while a screen loads, as Hydro Thunder shows with the same change.
-- CD music Off still stops the game: the other readers do not have the change. A saved choice of Off wins over the new default.
+- CD music Off: since `4c01e6aa9a88` K-UI starts the game on this reader without its CD track ([how](cdda-music-off.md)). No console has run that yet. Older
+  K-UIs stop, because the other readers do not have the change. A saved choice of Off still wins over the new default.

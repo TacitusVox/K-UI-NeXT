@@ -17,8 +17,8 @@ You ran these five on 1 January, and all of them work. The seconds come from you
 | NFL Blitz 2000 (US, V1.002) | 2 s in one piece, no dropout |
 | Record of Lodoss War (Japan) | None. The game never asks for its track, so the music in it comes from its own files |
 
-- **Keep** Background loading on New (X) and CD music On for these games. With CD music Off and Background loading on New (X) they still stop at the start.
-- **On by default:** K-UI starts the NFL Blitz games, Arabian Nights and Lodoss War that way since `d1fc94b852bd`. NBA Showtime follows with the next K-UI.
+- **Keep** Background loading on New (X) and CD music On for these games. K-UI `4c01e6aa9a88`, from the stragglers' round 1, starts them with CD music Off too, without the sound from their CD track. Older ones stop at the start.
+- **On by default:** K-UI starts the NFL Blitz games, Arabian Nights and Lodoss War that way since `d1fc94b852bd`. NBA Showtime since `a70a9d79a899`.
 - **Not run:** NBA Showtime (Europe, T-9706D-50 V1.001), NFL Blitz 2000 V2.000 (US, `8781A65E`) and NFL Blitz 2000 (Europe, T-9703D-50 V1.006, `F58D2338`). They have the same fixes. The title and a few minutes of play are enough, if you want to try them.
 
 ## Test these next

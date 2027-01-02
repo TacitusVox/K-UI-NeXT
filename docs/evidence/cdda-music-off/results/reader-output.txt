@@ -1,0 +1,50 @@
+tests/test_toy_cdda_output.c on b24aabbd: VOLUME, ADPCM, SPARE, AUDIO64, RETURN, LEND, RESERVE. The delivered readers are built with 1111111.
+
+== 1111111
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3679738 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3679728 frames, every one silence
+PASS a track the card does not hold, on AUDIO64 1.80d.2: 20 pieces, a play for ever and a pause: 3676840 frames, every one silence
+CD-music output: 2897279915 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host model only
+
+== 111111
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3677383 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3680324 frames, every one silence
+PASS a track the card does not hold, on AUDIO64 1.80d.2: 20 pieces, a play for ever and a pause: 3679288 frames, every one silence
+CD-music output: 3057335642 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1, LEND 1); host model only
+
+== 11111
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3680297 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3678469 frames, every one silence
+PASS a track the card does not hold, on AUDIO64 1.80d.2: 20 pieces, a play for ever and a pause: 3677580 frames, every one silence
+CD-music output: 2957212342 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1); host model only
+
+== 1111
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3680832 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3677666 frames, every one silence
+PASS a track the card does not hold, on AUDIO64 1.80d.2: 20 pieces, a play for ever and a pause: 3678516 frames, every one silence
+CD-music output: 2885248835 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 0); host model only
+
+== 111
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3679193 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3679587 frames, every one silence
+CD-music output: 1789902860 checks passed (VOLUME 1, ADPCM 1, SPARE 1); host model only
+
+== 011
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3679604 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3677365 frames, every one silence
+CD-music output: 1776803688 checks passed (VOLUME 0, ADPCM 1, SPARE 1); host model only
+
+== 110
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3677218 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3674533 frames, every one silence
+CD-music output: 2507338300 checks passed (VOLUME 1, ADPCM 1, SPARE 0); host model only
+
+== 100
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3669921 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3668342 frames, every one silence
+CD-music output: 1782080753 checks passed (VOLUME 1, ADPCM 0, SPARE 0); host model only
+
+== 000
+PASS a track the card does not hold, on MANATEE 2.00.09: 20 pieces, a play for ever and a pause: 3670514 frames, every one silence
+PASS a track the card does not hold, on MANATEE 1.01.3b: 20 pieces, a play for ever and a pause: 3671400 frames, every one silence
+CD-music output: 1772197824 checks passed (VOLUME 0, ADPCM 0, SPARE 0); host model only

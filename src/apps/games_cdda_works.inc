@@ -56,6 +56,7 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T-9701N",1006u,6326337u}, /* Mortal Kombat Gold (U) */
     {"T-9702D-50",1009u,1888290u}, /* Hydro Thunder (E) */
     {"T-9702N",1002u,1922582u}, /* Hydro Thunder (U) */
+    {"T-9702N",1020u,1888290u}, /* Hydro Thunder (U) */
     {"T-9703D-50",1006u,2521060u}, /* NFL Blitz 2000 (E) */
     {"T-9703N",1002u,2525092u}, /* NFL Blitz 2000 (U) */
     {"T-9703N",2000u,2510532u}, /* NFL Blitz 2000 (U) */
