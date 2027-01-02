@@ -357,7 +357,7 @@ static void preview_waits(void) {
         assert(sci2_write(&writer, &card, 17, 3, source) == SCI2_OK);
         assert(p.starts == 3 && p.waits == 3 && p.pos == p.size);
         assert(writer.blocks == 3 && writer.busy_bytes == p.busy + busy[i]);
-        assert(writer.late_ready == (i != 0));
+        assert(writer.late_ready == (i != 0) && writer.late_blocks == (i != 0));
     }
     /* Even a successful extended wait still needs a clean CMD13. */
     setup(FRAME_POLL, true);

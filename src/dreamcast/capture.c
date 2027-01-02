@@ -98,6 +98,11 @@ static void allocate_windows(struct kui_capture_options *options) {
     else kui_log("SCI2 working memory busy, using 32-sector buffers");
 }
 
+/* SCI2 only. The other drivers keep their own limits. */
+static void allow_card_pauses(void) {
+    if(!kui_sci2_capture_wait()) kui_log("SCI2 capture: normal card wait limit");
+}
+
 static bool reopen_saved(void *ctx,bool writable) {
     struct capture_target *target=ctx;
 #if KUI_SCI2_SPECIAL_GUI
@@ -110,6 +115,7 @@ static bool reopen_saved(void *ctx,bool writable) {
     target->active=kui_sci2_saved_open(writable);
     if(!target->active) return false;
 #endif
+    if(writable) allow_card_pauses();
     /* Prefix reads benefit from the large windows even with optical DMA
      * disabled. The engine separately checks eligibility for wide writes. */
     if(last_stats.format==KUI_CAPTURE_FORMAT_GDI)
@@ -215,6 +221,7 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
 #else
     struct capture_target target={.options=&options,.active=trial};
 #endif
+    if(trial) allow_card_pauses();
     if(trial && !raw) {
         /* Conversions and CD jobs retain their own sector checks, ordinary
          * buffers and mandatory readbacks. Only the card driver changes. */

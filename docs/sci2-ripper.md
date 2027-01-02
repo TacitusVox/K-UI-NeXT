@@ -41,6 +41,24 @@ Run `bash tests/run_sci2_ripper.sh` and `bash tests/run_sci2_special_rip.sh`
 for host checks of the adapters and protected capture sessions. Hardware
 tests in these scripts use models.
 
+## Trouble with the drive or the card
+
+Changed 2 January 2027 (CST), not yet run on a console:
+
+- **A slow drive.** A read may take 30 s and its stop 5 s, as in salvage
+  (before: 5 s and 1 s). After 3 s the screen names the sector. B still
+  stops at once. An answer that arrives with the deadline counts.
+- **DMA.** A failed DMA read turns DMA off for 2,048 clean sectors, then it
+  is tried again, at most three times per start. Before, one failure meant
+  slow reads until the next reboot.
+- **A sector that will not read.** A quarter second between retries, from
+  the second on. When all fail, one drive restart. The rip goes on only if
+  the track layout and the last good data sector are the same as before.
+  Otherwise it stops with the job saved, as it always did.
+- **A card that pauses.** An accepted data block may keep the card busy for
+  about 5 s (before: 1.25 s). Stops, syncs and refused blocks keep the
+  short limit. The log counts the long pauses.
+
 ## Console evidence, 15 December 2026
 
 A five-track Frogger 2 US capture on exFAT measured 1,285 KiB/s for capture

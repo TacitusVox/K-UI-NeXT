@@ -27,7 +27,7 @@ static struct {
     struct kui_capture_stats stats;
     unsigned engine_calls, simulated_writes;
     unsigned storage, dma_ends;
-    bool sci2_active, fail_sci2_open, fail_sci2_close, admitted, other_selected;
+    bool long_wait, sci2_active, fail_sci2_open, fail_sci2_close, admitted, other_selected;
     bool exercise_dma, dma_pending, first_tx, verify_enabled;
     enum kui_read_result dma_result;
     bool load_format;
@@ -175,6 +175,10 @@ bool kui_disc_read_pending(void *ctx) {(void)ctx;return fake.dma_pending;}
 void kui_sci2_schedule(void (*step)(void *,uint32_t),void *arg) {
     (void)step;(void)arg;assert(!"unexpected transfer");
 }
+bool kui_sci2_capture_wait(void) {
+    assert(fake.sci2_active && fake.mode!=KUI_CAPTURE_VERIFY && !fake.long_wait);
+    return fake.long_wait=true;
+}
 #if KUI_SCI2_SPECIAL_GUI
 bool kui_sci2_storage_faulted(void) {return false;}
 bool kui_sci2_native_verify_reads(bool enable) {
@@ -248,6 +252,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     assert(ops->read_phase==kui_disc_timing_phase && ops->read_begin && ops->read_end);
     assert(ops->options && ops->stats);
     assert(ops->recover==kui_disc_recover && ops->pause && !ops->pause(ops->ctx,0)==fake.stop);
+    assert(fake.long_wait==(fake.sci2_active && mode!=KUI_CAPTURE_VERIFY));
     bool wide=fake.sci2_active && !fake.cd && kui_options.capture_format==KUI_CAPTURE_FORMAT_GDI &&
         kui_options.capture_dma[0] && kui_options.capture_crc_only[0]
         && !kui_options.sample_readback[0] && !kui_options.capture_strict_sectors;
@@ -282,6 +287,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
             assert(!ops->options->windows && !fake.sci2_active);
             return KUI_CAPTURE_FAILED;
         }
+        assert(fake.long_wait==(mode==KUI_CAPTURE_RESUME));
 #if KUI_SCI2_SPECIAL_GUI
         assert(fake.verify_enabled==(mode==KUI_CAPTURE_VERIFY));
 #endif

@@ -26,7 +26,7 @@ static struct {
     unsigned attempts, opens, closes, index, bounded, stream, writes, syncs, prepares;
     bool missing, pending, reset;
     unsigned pins, guards, suspends, cids;
-    bool masked;
+    bool masked, long_wait;
 } fake;
 static struct kui_vmu_sd_identity id = {
     .cid = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15},
@@ -183,6 +183,7 @@ enum sci2_result sci2_write(struct sci2_writer *w, struct sci2_card *c,
     assert(w->tables && w->tables->slots && !w->preerase && w->pipeline);
     assert(w->frame == sci2_sh4_tx_frame && w->prepare == sci2_sh4_tx_prepare);
     assert(w->finish == sci2_sh4_tx_finish && w->poll == sci2_sh4_tx_poll);
+    assert(w->preview_wait == fake.long_wait);
     ++fake.writes;
     if (fake.fault == POISON_ARM) {
         fake.owner->arm_issue = (struct sci2_arm_issue){.site="CH1.set",.value=0x1811};
@@ -243,6 +244,22 @@ static void successful(void) {
     assert(fake.stream == stream + 2 && fake.bounded == bounded + 2);
     assert(disk_initialize(0) & STA_NOINIT);
 }
+#if KUI_SCI2_RIPPER
+/* The longer card wait belongs to one writable session. */
+static void capture_wait(void) {
+    assert(!kui_sci2_capture_wait());
+    assert(kui_sci2_open(false, true, BLOCKS) && !kui_sci2_capture_wait() && kui_sci2_close());
+    for (unsigned i = 0; i < 2; ++i) {
+        assert(kui_sci2_open(true, true, BLOCKS) && !disk_initialize(0));
+        assert(disk_write(0, bytes, 1, 147) == RES_OK);
+        fake.long_wait = kui_sci2_capture_wait();
+        assert(fake.long_wait && disk_write(0, bytes, 1, 147) == RES_OK);
+        assert(kui_sci2_close());
+        fake.long_wait = false;
+    }
+    fake.writes = fake.syncs = 0;
+}
+#endif
 static void errors(void) {
     for (enum fault f=READ; f<=SYNC; ++f) {
         assert(kui_sci2_open(true, true, BLOCKS) && !disk_initialize(0));
@@ -323,6 +340,10 @@ int main(int argc, char **argv) {
 #endif
     admission();
     successful();
+#if KUI_SCI2_RIPPER
+    fake.writes=fake.syncs=0;
+    capture_wait();
+#endif
     errors();
     *failure=0;
     bool bounded=argc>1 && !strcmp(argv[1],"bounded");
