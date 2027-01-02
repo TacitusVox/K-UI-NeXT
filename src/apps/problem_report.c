@@ -145,7 +145,7 @@ static bool module_headers(struct builder *b) {
          * native_background_route.h, then games_cdda_trials.inc's. */
         "0:/KUI/apps/games/retail-native-cdda-cart.kui","0:/KUI/apps/games/retail-native-cdda-exp.kui",
         "0:/KUI/apps/games/retail-native-cdda-c.kui","0:/KUI/apps/games/retail-native-cdda-f.kui",
-        "0:/KUI/apps/games/retail-native-cdda-g.kui","0:/KUI/apps/games/retail-native-cdda-h.kui",
+        "0:/KUI/apps/games/retail-native-cdda-g.kui","0:/KUI/apps/games/retail-native-cdda-v8.kui",
         "0:/KUI/apps/games/retail-native-cdda-i.kui","0:/KUI/apps/games/retail-native-cdda-j.kui",
         "0:/KUI/apps/games/retail-native-cdda-l.kui","0:/KUI/apps/games/retail-native-cdda-m.kui",
         "0:/KUI/apps/games/retail-native-cdda-r.kui","0:/KUI/apps/games/retail-native-cdda-s.kui",
@@ -162,7 +162,7 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-cdda-sdu.kui","0:/KUI/apps/games/retail-native-cdda-us.kui",
         "0:/KUI/apps/games/retail-native-cdda-q3.kui","0:/KUI/apps/games/retail-native-cdda-sm2.kui",
         "0:/KUI/apps/games/retail-native-cdda-sm3.kui","0:/KUI/apps/games/retail-native-cdda-r2r.kui",
-        "0:/KUI/apps/games/retail-native-cdda-hs.kui",
+        "0:/KUI/apps/games/retail-native-cdda-hs.kui","0:/KUI/apps/games/retail-native-cdda-ht.kui",
         "0:/KUI/apps/games/retail-native-foreground.kui","0:/KUI/apps/games/retail-native-pack.kui"
     };
     static char text[7168]; /* one report at a time; too large for the worker's stack */size_t used=0u;
