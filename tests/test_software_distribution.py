@@ -74,6 +74,31 @@ class SoftwareDistributionTests(unittest.TestCase):
         self.produce()
         self.assertEqual(distribution.digest(self.sd), first)
 
+    def test_final_release_pair_is_what_the_stable_feed_accepts(self):
+        """The release feed's own check, on the files as release_candidate.py names them."""
+        import publish_stable_feed as feed
+        kup, sd = self.package.with_name("kui-3.0.0-full.kup"), self.sd.with_name("kui-3.0.0-release.zip")
+        report = distribution.write_distribution(self.stage, kup, sd, revision=self.revision, label="K-UI 3.0",
+                                                 boot_cdi=self.boot, version="3.0.0")
+        self.assertEqual(report["channel"], "stable")
+        sums = self.package.with_name("SHA256SUMS.txt")
+        sums.write_text("".join(f"{distribution.digest(p)}  {p.name}\n" for p in (kup, sd)), encoding="ascii")
+        assets = [dict(id=i, name=p.name, size=p.stat().st_size) for i, p in enumerate((kup, sd, sums))]
+        release = dict(draft=False, prerelease=False, published_at="2027-01-03T12:00:00Z",
+                       tag_name="v3.0.0", assets=assets)
+        chosen = feed.assets_for(release)
+        self.assertEqual(feed.verify_files(kup.parent, chosen, self.revision, "v3.0.0")[0], distribution.digest(kup))
+        with self.assertRaisesRegex(ValueError, "does not identify"):
+            feed.verify_files(kup.parent, chosen, self.revision, "v3.0.1")
+        with zipfile.ZipFile(sd) as archive:
+            self.assertNotIn(b"testing", archive.read("START-HERE.md"))
+        # Neither channel's pair passes as the other's.
+        with self.assertRaisesRegex(ValueError, "testing package"):
+            distribution.verify_distribution(kup, sd, revision=self.revision)
+        self.produce()
+        with self.assertRaisesRegex(ValueError, "stable package"):
+            distribution.verify_distribution(self.package, self.sd, revision=self.revision, version="3.0.0")
+
     def test_full_kup_and_sd_install_ship_identical_managed_media(self):
         import stage_distribution as dist
         import update_package
