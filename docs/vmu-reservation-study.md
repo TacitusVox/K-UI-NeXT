@@ -16,6 +16,16 @@ it ran there. No independent review. The evidence is in
 > now names what really changes, and section 2.2 records the owner's note
 > on DreamShell's size.
 
+> **Updated 2 January 2027: step 0 is done.** The lean card module was built
+> on the host for its size. In its safe form it is **7,054 bytes with its
+> stack**, not the estimated 11 to 13 KB. Sections 2.2, 2.3, 3, 6, 8 and 9
+> carry the measured numbers; the evidence is in
+> [`evidence/vmu-lean-sizing-2027-01-02/`](evidence/vmu-lean-sizing-2027-01-02/README.md).
+> The build ran on Opus 5.6 at high. It is a prototype: no reader contains
+> it, and it has never run on a console. The console test now has a spec,
+> [vmu-lean-console-test-spec.md](vmu-lean-console-test-spec.md); its test
+> reader is not built.
+
 This is the study the last row of [shelved.md](shelved.md) names. It answers
 two questions from the owner: how the space reserved for the virtual VMU can
 safely shrink, and whether one design can bring the virtual VMU to the whole
@@ -56,8 +66,8 @@ Nothing here needs a decision for 3.0. For 3.2, in the order they come up:
    guarantee and add that step. The slot itself has to be physically empty
    either way, as it has to be today.
 3. **The target for virtual VMU with CD music.** Recommended: the lean card
-   module (section 3, rows C and D), decided after a host-only sizing build.
-   The fallback is today's code trimmed, at about 80 KiB.
+   module (section 3, rows C and D). Its size is now measured. The fallback
+   is today's code trimmed, at about 80 KiB.
 4. **What "universal" means for the menu.** Recommended: the mechanism
    becomes general, and the option still opens game by game as console
    evidence comes in, as today. The other choice is to offer it wherever the
@@ -78,15 +88,17 @@ Nothing here needs a decision for 3.0. For 3.2, in the order they come up:
 - **Today's design trims to about 60 KiB, no further** (64 to 68 KiB in
   the Standard reader) [estimate from measured parts]. Every trim changes
   bytes the console has accepted.
-- **A lean card module would be 11 to 13 KB** [estimate], if it stops
-  rewriting the game's requests and answers after the fact instead
-  (section 5.1). That is the real saving, and it is a design change, not a
-  trim.
+- **A lean card module is about 7 KB with its stack** [measured on a host
+  prototype, 2 January], if it stops rewriting the game's requests and
+  answers after the fact instead (section 5.1). That is the real saving, and
+  it is a design change, not a trim. The save journal, the card check and
+  the guard for a real card are all in that number. Leaving them out would
+  save 356, 32 and 100 bytes, so nothing is gained by making it less safe.
 - **Virtual VMU with CD music needs** a 92 KiB worker as the code is today
-  (24 KiB more than the CD music reader has), about 80 KiB trimmed, 76 to
-  80 KiB with the lean module in the lease, and 68 KiB, no growth, if the
-  lean module's code can live in the BIOS's unused disc driver
-  (section 2.3) [estimates from measured parts].
+  (24 KiB more than the CD music reader has), about 80 KiB trimmed, 72 to
+  76 KiB with the lean module in the lease, and 68 KiB, no growth, if the
+  lean module can live in the BIOS's unused disc driver (section 2.3)
+  [estimates from measured parts].
 - **Size is not what keeps games out.** Shrinking the lease from 284 KiB to
   72 KiB admits 7 more games worldwide [record]. Games are refused because
   K-UI does not recognise their controller driver, its buffers, their memory
@@ -148,6 +160,10 @@ The working data is two 4 KiB copies of the game's request list (8,192),
 the save journal's state (4,160), the launch configuration (2,304), the
 reply overlay (2,348) and small records.
 
+> Corrected 2 January: the next paragraph left out the check of the SD
+> card's identity, 644 bytes, which also runs for each card transaction. The
+> run-time code is therefore 7,546 bytes.
+
 The code that runs for each card command is 6,902 bytes: command handling
 1,628, the store 756, the save journal 2,524, and SD sector read and write
 1,994. The rest of the card's own 7,390 bytes opens the card file and checks
@@ -182,28 +198,63 @@ its own acceptance run. None of them changes what limits coverage
 (section 4). **This is 12 KiB for five rounds of re-testing, and it is not
 the route recommended here.**
 
-### 2.2 A lean card module [estimate]
+### 2.2 A lean card module [measured on a host prototype]
 
 If the card core does not rewrite the game's requests (section 5.1), it
 needs neither the copies of the request list, nor the code that builds the
-rewritten list, nor the proof checks around them. What is left:
+rewritten list, nor the proof checks around them. The first issue of this
+page estimated what is left at 11 to 13 KB. It has now been built, linked
+alone, in its safe form:
 
-| Piece | Bytes | Basis |
-| --- | ---: | --- |
-| Card command handling | 1,628 | today's code [measured] |
-| Card store | 756 | today's code [measured] |
-| Save journal | 2,524 | today's code [measured] |
-| SD sector read and write | 1,994 | today's code [measured] |
-| New: read the finished request list, write the answers, announce the card | 1,500 to 2,000 | today's nearest equivalents are 1,632 |
-| Data: three 512-byte buffers, a 1,024-byte check table, state | 2,000 to 3,000 | |
-| Stack | 750 to 1,000 | |
-| **Total** | **about 11,000 to 13,000** | |
+| Piece | Bytes |
+| --- | ---: |
+| Card command handling (today's file, unchanged) | 1,628 |
+| Save journal and SD transaction | 836 |
+| SD commands: identity, sector read, sector write | 852 |
+| Request list: re-address, put back, answer, announce the card | 896 |
+| Checksum and small helpers | 286 |
+| Data: one 512-byte sector, a 1,024-byte check table, state | 1,788 |
+| **Module** | **6,286** |
+| Stack | 768 |
+| **Total** | **7,054** |
 
-Opening the card file and checking it (about 3 KB today) moves to the launch
-stage, which already runs before the game and is thrown away.
+The deepest measured chain of calls needs about 490 bytes of stack [count
+from the compiler's frame sizes]; 768 leaves room. The draft trigger for the
+debug unit adds 284 bytes of code and data: **7,338 in all**.
 
-No such module was built. A sizing build on the host, with no console run,
-would replace the estimate with a number (section 8, step 0).
+It is smaller than the estimate because the sector buffer serves every
+step, one command path serves every SD access, and the journal's records
+are made while they are sent. Today's accepted card code, unchanged under
+the same new list code, comes to 15,444 bytes before its stack.
+
+**What the safety pieces cost.** Each row is the same module with one piece
+left out or made smaller. Bytes before the stack:
+
+| Variant | Bytes | Saves | What it gives up |
+| --- | ---: | ---: | --- |
+| **Safe (recommended)** | **6,286** | | |
+| Smaller check table | 5,774 | 512 | the check of a block read back after a save misses 1 error in 65,536 instead of 1 in 4 billion, behind the SD card's own check |
+| No check table | 5,166 | 1,120 | no check of a card read against what was stored |
+| No save journal | 5,930 | 356 | a power cut during a save can leave a half-written block. The host test shows it |
+| No re-addressing | 6,186 | 100 | a real card pushed into the virtual slot can take one write |
+| No SD identity check | 6,254 | 32 | a swapped SD card can be written to |
+| None of them | 4,554 | 1,732 | all of the above |
+
+**Only the first two rows are fit for use, and the first is the
+recommendation.** The module is under any limit named on this page in its
+safe form, so there is no reason to go lower.
+
+Checked on the host: authored request lists, SD faults, a swapped SD card,
+and a power cut at each of 4,104 points during a save. After every cut the
+accepted store code opened the card with the whole old block or the whole
+new one. These are host results on an authored SD card model.
+
+Not in the number: the loan of the SD bus and the failure screen, which the
+reader in memory already has; the code that connects the module to a
+reader, which is not written; and opening the card file, which stays in the
+launch stage and is thrown away. The module also moves SD data a byte at a
+time where today's worker reads by block, so reads from the card would be
+slower. By how much is not measured.
 
 For scale: the owner has been told that DreamShell's code, by SWAT, takes
 about 32 to 40 KB [hearsay: the owner, 1 January 2027; not checked here,
@@ -235,9 +286,9 @@ What supports this:
   [code: `retail_resident.c:1234, 1241, 1460`], and the ROM builds the area
   again [public]. Nothing has to be put back.
 
-The lean module's code (8.4 to 8.9 KB) fits in 10,884 bytes. Code, data and
-stack together (11 to 13 KB) are at the edge, so the data or the stack may
-have to go elsewhere.
+The whole lean module fits there: code, data, stack and the draft trigger
+are 7,338 of the 10,884 bytes, which leaves 3,546 [measured on the
+prototype].
 
 What is not established:
 
@@ -301,8 +352,13 @@ What comes back if the virtual VMU returns unchanged:
 | --- | ---: | ---: | --- |
 | A. Today's code, put back | 92 KiB (96 if the estimated part is larger) | +24 KiB | needs the recipe's refusal lifted and one acceptance run |
 | B. Today's code with the trims of 2.1 | about 80 KiB | +12 KiB | several acceptance runs |
-| C. The lean module, inside the lease | 76 to 80 KiB | +8 to +12 KiB | new design (sections 5 and 7) |
-| D. The lean module, code in the BIOS area | 68 KiB, 72 if its data stays in the lease | 0 to +4 KiB | new design, and the home of 2.3 must hold |
+| C. The lean module, inside the lease | 72 KiB, 76 if the connecting code is large | +4 to +8 KiB | new design (sections 5 and 7) |
+| D. The lean module, all of it in the BIOS area | 68 KiB | none | new design, and the home of 2.3 must hold |
+
+Row C: the worker has 3,202 bytes free and the module needs 6,286, so one
+more 4 KiB step covers it with 1,012 bytes left. Those have to hold the
+connecting code, and the module's own 768-byte stack if it cannot use the
+worker's. That is tight, hence the 76.
 
 The worker's extra KiB come out of the 284 KiB lease, so they are taken from
 read-ahead unless the lease grows. A larger lease was not surveyed. The
@@ -388,7 +444,8 @@ What this costs:
   save could take one list of requests before the core stops the game. A
   write meant for the virtual card could then land on the real card
   [inference].
-- **A step that closes this gap** [design; not worked out further]. Just
+- **A step that closes this gap** [design; in the prototype since 2 January,
+  100 bytes]. Just
   before the list goes out, the core changes the slot number in each
   request for the virtual card to one that no device has. Nothing real can
   then answer or take a write, and the "no answer" mark comes back all the
@@ -523,17 +580,21 @@ launch.
 | The BIOS disc driver body is never entered under a K-UI reader | code and count for 463 programs; not run |
 | Nine programs may copy the ROM over it | count and one reading each; whether the copy fires on a console is unknown |
 | A real device in the virtual card's slot stops the game today | code and record; seen by the owner on the console |
-| No request for the virtual card reaches a real card | true today, by design. In the lean design only with the re-addressing step of section 5.1, which is not designed further |
+| No request for the virtual card reaches a real card | true today, by design. In the lean design only with the re-addressing step of section 5.1, which the prototype contains and the host test covers; not run on a console |
 | The chip's start register reads back the list's address after the chip has finished | console, in every accepted game, through the worker's own check |
 | A request to an empty slot comes back marked "no answer" after about a millisecond | public knowledge; not measured here |
 | The game accepts an answer written after the fact | **not tested** |
 | The debug unit fires on a read of the chip's status register inside a game's driver | **not tested**; the unit itself has fired on this console once, on an instruction |
 | The debug unit and a game's own exception handling live side by side | **not tested** |
-| The lean module is 11 to 13 KB | estimate; nothing built |
+| The lean module is 7,054 bytes with its stack | measured on a host prototype; not connected to a reader |
+| A power cut during a save leaves a whole block | host test of the prototype, 4,104 cut points; not run on a console |
 | 384 of 400 programs have nothing against the design | count; Japanese discs almost only |
 | The BIOS's own menu routine stays out of the disc driver's body | **not known** (section 2.3) |
 
 ## 7. The console test that would settle it
+
+The full spec is [vmu-lean-console-test-spec.md](vmu-lean-console-test-spec.md).
+Where the two differ, the spec holds.
 
 One test reader on the Standard path, three games, one launch each. It
 watches, counts and writes a report to the SD card. It carries no virtual
@@ -561,20 +622,25 @@ module's home is the lease, and row C of section 3 applies instead of row D.
 
 | Step | What | Console | Model, effort, ultracode |
 | --- | --- | --- | --- |
-| 0 | Sizing build of the lean module on the host: today's card code with a new list reader, linked alone. Replaces the 11 to 13 KB estimate | none | Opus 5.6. Spec at high (it reuses accepted card code), build at high. Ultracode off |
-| 1 | The test of section 7: spec, test reader, three launches | three launches | Spec at max: none of its three mechanisms has an accepted precedent. Opus 5.6 first; Fable 5.2 only on the owner's word, if Opus leaves it unsettled. Build on Opus 5.6 at high. Ultracode off |
+| 0 | **Done 2 January 2027.** Sizing build of the lean module on the host, linked alone: 7,054 bytes with its stack | none | Ran on Opus 5.6 at high. Ultracode off |
+| 1 | The test of section 7: spec (written 2 January), test reader (not built), three launches | three launches | Spec at max: none of its three mechanisms has an accepted precedent. Opus 5.6 first; Fable 5.2 only on the owner's word, if Opus leaves it unsettled. Build on Opus 5.6 at high. Ultracode off |
 | 2 | The lean module called from today's hook: virtual VMU with CD music for the games that have the virtual VMU today | an acceptance round | Spec at high once step 1 has shown that answering after the fact works; at max if step 2 goes first. Build on Opus 5.6 at high. Ultracode off |
 | 3 | The debug unit as the trigger on the Standard reader, opened game by game | rounds by game family | Spec at max, build on Opus 5.6 at high. Ultracode off |
 | 4 | Windows CE sharing the card core; the physical-disc module | their own rounds | High. Ultracode off |
 
-Steps 0 and 1 do not depend on each other. Step 2 is the one that answers
+Step 2 is the one that answers
 "virtual VMU with CD music", and it does not need the debug unit.
 
 ## 9. Not measured, and limits
 
 - **No console run.** Every claim about behaviour on the console is from
   earlier records or is marked untested.
-- **No lean module was built**, and no prototype of the debug-unit trigger.
+- **The lean module is a prototype.** It was linked alone and tested on the
+  host. No reader contains it, the connecting code is not written, and the
+  debug-unit trigger in it is a draft that was compiled for its size only.
+- **A request list the module does not understand is left as it is.** Its
+  requests for the virtual card then go out unchanged and the card does not
+  answer. The guard for a real card does not cover that list.
 - **The US and PAL regular programs were not swept.** They are not in the
   project files as programs. The worldwide figures in section 4 are the
   repository's.
@@ -598,6 +664,6 @@ Steps 0 and 1 do not depend on each other. Step 2 is the one that answers
 - **Whether a third-party controller answers for an empty slot** instead of
   staying silent is not known. The same goes for a slot number that no
   device has.
-- **The re-addressing step of section 5.1 was not designed further**, and
-  DreamShell's size was not checked.
+- **DreamShell's size was not checked**, and its source was not opened for
+  the study or the prototype.
 - Nothing in the scratch builds or the private programs was committed.
