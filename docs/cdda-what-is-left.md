@@ -35,6 +35,9 @@ Wrestling D and Roadsters were added later the same day.
 | **Done** (27 December) | **164** |
 | **Left** | **19** |
 
+Of the 17 copies in the first line, four US discs ran on 1 January 2027, and all play with music: Sega GT, Soul Fighter, Xtreme Sports and Kao the
+Kangaroo ([the runs](evidence/cdda-default-on/console-2027-01-01/README.md)). Mr. Driller (Japan) starts without CD music since that day. 12 are left.
+
 | Left | Discs | What it needs |
 |---|---:|---|
 | What's Shenmue, Idol Janshi | 2 | Not worth a build |

@@ -19,7 +19,8 @@ listen to the music."
   Off. "Restore defaults" (Options, Advanced) turns the music on.
 - **When it stays Off:** a disc that is not listed, an image that is not a GDI in the SCI card slot, a card without
   `KUI/apps/games/retail-native-cdda.kui` (regular discs only), and the temporary baseline.
-- 20 of the 176 are other versions of games that were heard, and were not run themselves. Hydro Thunder US V1.020 is one: it has the program of the European
+- 16 of the 176 are other versions of games that were heard, and were not run themselves. Four more of them ran on 1 January 2027 and play
+  ([the runs](evidence/cdda-default-on/console-2027-01-01/README.md)). Hydro Thunder US V1.020 is one of the 16: it has the program of the European
   disc, which played its music on 26 December. Six never ask for a CD track, Record of Lodoss War
   (Japan) among them.
 - **The six of reader `sm2`** are NFL Blitz 2000 (US V2.000 and V1.002, Europe), NFL Blitz 2001 (US), Arabian Nights (US) and Record of Lodoss War

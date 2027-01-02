@@ -3214,7 +3214,7 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 
 ## The fix for a read that never ends, 39945c20773a, 1 January 2027
 
-After a CRC error on a card that then answers late, a Toy Commander movie read on the standard CD music reader `1897440c59f4` can repeat for ever. This is shown on the host only; no console run is known to have hit it. The fix is a switch, off by default, so no accepted reader changes. The reader with it, `39945c20773a`, ran Toy Commander (US) on the console on 1 January; the owner: "as good as before. I'm happy with it." On the owner's word it takes the place of `1897440c59f4` in the distribution ([record](late-reread-fix.md)).
+After a CRC error on a card that then answers late, a Toy Commander movie read on the standard CD music reader `1897440c59f4` can repeat for ever. This is shown on the host only; no console run is known to have hit it. The fix is a switch, off by default, so no accepted reader changes. The reader with it, `39945c20773a`, ran Toy Commander (US) on the console on 1 January; the owner: "as good as before. I'm happy with it." On the owner's word it takes the place of `1897440c59f4` in the distribution ([record](late-reread-fix.md)). That evening four more US discs played their CD music on it with no dropout, on K-UI `a70a9d79a899`: Sega GT, Soul Fighter, Xtreme Sports and Kao the Kangaroo ([runs](evidence/cdda-default-on/console-2027-01-01/README.md)). The owner noted a small lag in Sega GT; its cause is not known.
 
 ## CD music reader sm2, 9f5c2a7d1a29: on the console and accepted, 1 January 2027
 
