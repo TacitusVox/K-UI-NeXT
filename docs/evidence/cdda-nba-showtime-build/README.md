@@ -55,7 +55,7 @@ How to run them: `GAMES` and `RECORDS` name the private folders of the programs 
   settings that `8C08A360` takes, and the menu draws that one as ANNOUNCER VOLUME. 312 of the 349 scripts have neither a `.KAT` nor a `.STR` of their name.
 - **The next piece waits for the drive** (`8C0E63E0`): the counter `8C2D0974` holds the last piece's length in screens and 15 more, and its last step waits until `8C2D08F8`
   says that the drive does not play.
-- **`ALLZEKE.KAT`** has 2,134,064 bytes, more than the sound memory. Where it is used was not looked for.
+- **`ALLZEKE.KAT`** has 2,134,064 bytes, more than the sound memory. The program never names it.
 - **A pack K-UI follows** from "Get pack games working", with this branch in it. It carries the same reader file, so the console run may use either.
 
 ## Not done, not established
