@@ -79,6 +79,8 @@ static void cdda_defaults(void) {
         CHECK(!works(row->product,version,row->boot_bytes+4u,!row->version,true));
         CHECK(!works(row->product,"V9.999",row->boot_bytes,false,true));
     }
+    /* Resident Evil 2 (US) as its disc names it; the European disc has not run on a console. */
+    CHECK(works("T1205N","V1.001",1206272u,true,true) && !works("T7004D  50","V1.000",1206272u,true,true));
     /* Sega Smash Pack, Quake III, no product; another card slot; a K-UI without the reader. */
     CHECK(!works("MK-51146","V1.002",0u,false,true) && !works("MK-51061","V0.800",98692u,false,true) && !works("","",0u,false,true));
     CHECK(!works("T40219N","V1.000",849824u,false,false));
