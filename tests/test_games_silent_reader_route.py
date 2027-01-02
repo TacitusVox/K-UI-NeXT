@@ -24,7 +24,7 @@ LINE = "CD music Off: this game still takes its own CD music reader, without mus
 SILENT, MUSIC = "CD music reader, silent (chosen by K-UI)", "CD music reader, New (X)"
 OFF = (("New (X)", NEW_X), ("Legacy (Y)", LEGACY_Y), ("Background Off", 0))
 # The readers whose games read into sound memory, and the one game of theirs that is here for its memory.
-READERS, LODOSS = ("trial_sm", "trial_rd", "trial_sm2", "trial_sm3"), "T27903M"
+READERS, LODOSS = ("trial_sm", "trial_ht", "trial_rd", "trial_sm2", "trial_sm3"), "T27903M"
 MISSING = "This game's own CD music reader file is missing or unreadable. Copy KUI/apps/games/retail-native-cdda-%s.kui"
 WRONG = "This game's own CD music reader file does not match this K-UI. Recopy KUI/apps/games/retail-native-cdda-%s.kui"
 MUSIC_OFF = ", or set CD music Off"
@@ -67,8 +67,9 @@ def audit():
         others = [(DUAL_PATH, combined), (STANDALONE_PATH, INSTALLED / "retail-native-standalone.kui"), (CDDA_PATH, combined),
                   (PHYSICAL_PATH, INSTALLED / "retail-physical.kui")]
         names = {row: row[6].removeprefix("trial_") for row in ours}
-        files = {name: INSTALLED / f"retail-native-cdda-{name}.kui" for name in names.values()}
-        readers = [(GAMES + path.name, path) for path in files.values()]
+        files = {name: INSTALLED / f"retail-native-cdda-{name}.kui" for name in names.values() if name != "ht"}
+        [files["ht"]] = (ROOT / "docs/evidence/lag-fixes-build").glob("retail-native-cdda-ht-*.kui")       # not in the release yet
+        readers = [(GAMES + f"retail-native-cdda-{name}.kui", path) for name, path in files.items()]
         discs = {row: disc(work / f"disc-{n}", row) for n, row in enumerate(ours)}
         volumes = {}
         for kind in ("fat32", "exfat"):
