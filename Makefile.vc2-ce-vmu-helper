@@ -21,7 +21,7 @@ endif
 endif
 BUILD_ID ?= $(shell git rev-parse --short=12 HEAD)
 # The helper that also loads the game's CD music (docs/smash-vc2-music-spec.md).
-VC2_MUSIC_HELPER_BUILD := c24fa5ef5d45
+VC2_MUSIC_HELPER_BUILD := b086b113e349
 # Preserve each unchanged collection helper's actual component identity.
 # VC2 owns the91fa GD-control arbitration implementation; Swirl owns ab1.
 # A stage/GUI-only change must not stamp a new identity into either helper:
