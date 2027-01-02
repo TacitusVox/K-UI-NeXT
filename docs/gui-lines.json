@@ -56,12 +56,12 @@
     }
   ],
   "installed": {
-    "build": "dc86edb9afec",
-    "source": "dc86edb9afec866b6083bcb51b611f1ca82f180f",
-    "line": "claude/project-thread-cz8p4l",
-    "source_branch": "claude/project-thread-cz8p4l",
-    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0059-CST-dc86edb9afec.zip: Hydro Thunder's picture, the controller queue of Vigilante 8 and Star Wars Demolition, Panzer Front on the pack readers (docs/evidence/lag-fixes-build/README.md), with every file of the Smash Pack ZIP deb300738a2a and both straggler ZIPs, which it replaces. Host checked. Console: not run yet.",
-    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at dc86edb9, then tools/runtime_package.py build. Cold boot from CD.",
+    "build": "bf49d4932a9a",
+    "source": "bf49d4932a9a1ac8a8a394c459e386c9d0e5eb48",
+    "line": "claude/project-thread-cm51px",
+    "source_branch": "claude/project-thread-cm51px",
+    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0113-CST-bf49d4932a9a.zip: dc86edb9afec's package with Virtua Cop 2's CD music put right (docs/evidence/smash-vc2-music/README.md), which it replaces. Host checked. Console: not run yet; of its parts, Smash Pack's faster starts, small virtual card and menu music were accepted on deb300738a2a.",
+    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at bf49d493, then tools/runtime_package.py build. Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -128,7 +128,8 @@
       "Smash Pack's menu music (docs/smash-menu-music-spec.md): the player, the module's part and K-UI's map c1661344, the set's id in the module's header, the launch report's line e9d82c44; NBA Showtime with CD music On by default daa97b35 and sm3 in the distribution 891b6ff5; Main through 46aaa91a (pull requests 48 and 49), merged as a70a9d79.",
       "Stragglers for 3.0 (docs/stragglers-for-3.0-build.md): Sydney 2000's launch check b8610cc5, reader r2r and Ready 2 Rumble's short start 0275b03d, a6cc11cc, 31d5388d, 28baa317, six discs behind a launcher ebfab740, games that only their own CD music reader starts with CD music Off d10ceaf5, the corrected Smash Pack menu 985db8db; reader hs 1df38fa5, 04f507a4, 98712b28; Hydro Thunder's later US pressing with CD music On by default ddb37f45.",
       "Smash Pack's Genesis start (docs/smash-genesis-start-spec.md): 4f894bd2, 557953eb, 7d4b8f7c, f4b07b5e; Virtua Cop 2's CD music (docs/smash-vc2-music-spec.md) and the shorter kernel check 687e542b; the save card's line on the disc's page 7767291d.",
-      "Lag fixes (docs/evidence/lag-fixes-build/README.md): the reader switches 08dea632 and f81f40b0, the recipes fb162ddc and e3efc81f, K-UI's rows 7db75c93, Panzer Front on the pack list 33fe029d, the reader-inputs record 7f914a72, the release check's record of the accepted Smash Pack menu dc86edb9."
+      "Lag fixes (docs/evidence/lag-fixes-build/README.md): the reader switches 08dea632 and f81f40b0, the recipes fb162ddc and e3efc81f, K-UI's rows 7db75c93, Panzer Front on the pack list 33fe029d, the reader-inputs record 7f914a72, the release check's record of the accepted Smash Pack menu dc86edb9.",
+      "Virtua Cop 2's CD music: the sound bus is free when no transfer runs, ecd2b26e; its preparation named in the launch report, c2d8dc23."
     ],
     "check_gui_lines": "Passes at dc86edb9, 2 January 2027.",
     "previous": {

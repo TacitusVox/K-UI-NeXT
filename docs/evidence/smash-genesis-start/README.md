@@ -60,3 +60,8 @@ Source: Mike's `smash-native-phases.txt`, 1 January 2027, Sonic, module set
 
 Child to worker: 5073 ms. Not in the file: the time before the emulator's
 first byte, and the game's own file.
+
+## Console, 2 January 2027, K-UI deb300738a2a
+
+Owner: everything worked and loaded more quickly, the virtual card worked. Only
+Virtua Cop 2's CD music was not heard ([cause](../smash-vc2-music/README.md)).
