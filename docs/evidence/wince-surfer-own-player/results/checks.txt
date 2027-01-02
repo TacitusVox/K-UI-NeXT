@@ -1,0 +1,114 @@
+== checks.py edits
+PASS the reader's table is the kit's five counter edits, 144 bytes, in three 2 KiB windows; the program becomes 6b0784b5a265a993ac47279bcc163014282afd044bd7d64f1985180e82593fac
+rc 0
+
+== checks.py counter
+Counter storage in original zero-fill, both original thread-ID accesses replaced
+PASS 514 getter comparisons with all flags and null/error paths
+PASS CreateThread parameters, normal launch, null handle, priority error
+PASS 5040 cursor updates including wraparound, equality, saturation and out-of-range ordinals
+PASS five launches, natural or skipped cleanup, double joins, one close each and sentinel persistence
+rc 0
+
+== checks.py piece
+admit 0x8ce3dfc8 ['763d1734ad15a798458c62a4d99e41850c0dde2551b34ec72944891b2c5ec1cc']
+{
+ "stage": "f8c374dd28c406500dfb5d288a8e599d26520ea24b2cf4557117fd6637cffbd2",
+ "resident": "46d237db02f469b816dbf9ae6aa0f130cf19cea08928a22309781a66d5cc68ad",
+ "helper": "331cf994b43fd08a3499c2feeff3b66f8cd6930d915d3ae665d3ce274200246d",
+ "original": "763d1734ad15a798458c62a4d99e41850c0dde2551b34ec72944891b2c5ec1cc",
+ "patched": "6b0784b5a265a993ac47279bcc163014282afd044bd7d64f1985180e82593fac",
+ "writes_before_dma_end": [
+  0,
+  144,
+  0
+ ],
+ "stack_max_observed": 84,
+ "protected_bytes": 262144,
+ "extra_pool_bytes": 0,
+ "corrupt_exe_refused": true,
+ "stale_publish_refused": true,
+ "split_refused": true,
+ "stale_reload_failed_closed": true,
+ "write_fault_restored": true,
+ "restore_failure_io_error": true,
+ "cases": [
+  "token",
+  "idle",
+  "wrong command",
+  "lba",
+  "count",
+  "quartz count",
+  "raw",
+  "virtual",
+  "closed",
+  "error",
+  "incomplete",
+  "no transfer",
+  "cursor",
+  "low",
+  "music pool",
+  "straddles music",
+  "alignment",
+  "wrap",
+  "disabled",
+  "binding LBA",
+  "binding mode",
+  "binding bytes",
+  "binding checksum",
+  "0x84000",
+  "0x84184",
+  "0x841e0",
+  "0x8421c",
+  "0x84230",
+  "0x847fc",
+  "0x84800",
+  "0x84d90",
+  "0x85800",
+  "0x85840",
+  "0x85864",
+  "0x85ffc"
+ ]
+}
+PASS
+rc 0
+
+== checks.py token
+reference 1179648 SHA256 08e4dc55f47e72d90102de54789a865d0d00606c6aa799195379a55bddbb95ae
+mode1 1354752 SHA256 18fcc2517c8dca72d21dfc428c04bcc6c8495f0e50f8599e3e0dd14bdb61453b
+Saved rows PASS
+DirectSound samples and late-latched shortfalls PASS
+SFD LIVE Mattel 17 0 336 17 5 CRC 1 overruns 2
+attached, music queue idle: attach 1/1 enter 6612/6612 block 0/2516 take 0/2521 irq 0/3754 idle 0/318 prefetch 2500/2500 (answered 1/calls)
+Surfer DMA load passed, 9637 checks.
+rc 0
+
+== checks.py transport
+reference 714752 SHA256 2ed084eb182400f6e6152f47a2d36646ed16e78bc59c872d3820dbdd97c46e57
+mode1 820848 SHA256 b746c8aeeddb3abb36003a00a7205d2402f9b8dd081d9a115902313751ac8ed5
+pass 0 irq=12 dma_end=3 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 1 irq=0 dma_end=76 terminal=1 dma_blocks=1456 crc=0 overrun=0
+pass 2 irq=1 dma_end=3 terminal=1 dma_blocks=1457 crc=1 overrun=2
+attached, music queue idle: attach 3/3 enter 8855/8855 block 0/4368 take 0/4375 irq 0/4355 idle 0/112 prefetch 4366/4366 (answered 1/calls)
+Surfer DMA load passed, 16473 checks.
+Reconstructed executable after each pass 6b0784b5a265a993ac47279bcc163014282afd044bd7d64f1985180e82593fac
+rc 0
+
+== checks.py observer
+DirectSound stereo pairs 1296, latch 0x00000001
+Snapshot stock rate 22050 Hz selector 1 cap 576 ready 32 late 0 seen 1 matched 1 observer_reads 87
+Simulated installed result SFD LIVE
+DirectSound stereo pairs 1296, latch 0x00000001
+Snapshot stock rate 44100 Hz selector 1 cap 1152 ready 32 late 0 seen 1 matched 1 observer_reads 87
+Simulated installed result SFD LIVE
+PASS monotonic latch, stale mapping, 3-movie terminal update and DS cursor guards
+All three request ranges, tick rollover, queue bounds, six distinct result labels and untouched ABI fields PASS
+Invalid CE mappings, kernel markers, player state, driver, sound and queue rejected PASS
+PASS 146 checks
+rc 0
+
+== checks.py report
+PASS WinCE CD music saved report: hold, end, save, text (host model; console tests separate)
+PASS the movie rows come back from a saved slot with every other row in place
+rc 0
+

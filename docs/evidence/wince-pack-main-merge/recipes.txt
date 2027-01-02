@@ -1,0 +1,27 @@
+# compare_recipes.py: Main ca2ea46b against cf89c2e6, one build ID on both sides
+same      standalone-general       rc 0/0 6 linked files, 1 modules, 8s retail-native-standalone.kui:d345b677dce6
+same      standalone-foreground    rc 0/0 6 linked files, 1 modules, 8s retail-native-foreground.kui:349966a21be5
+same      sci4-physical            rc 0/0 20 linked files, 1 modules, 15s retail-physical.kui:c6867ee903f8
+same      standalone-bgtime        rc 0/0 6 linked files, 1 modules, 9s retail-native-standalone.kui:d56273e66780
+same      standalone-sci3          rc 0/0 6 linked files, 1 modules, 8s retail-native-standalone.kui:2f2ebcdb7b49
+same      standalone-ram-map-run   rc 0/0 6 linked files, 1 modules, 8s retail-native-standalone.kui:48341eca1c44
+same      standalone-deep-fighter  rc 0/0 6 linked files, 1 modules, 8s retail-native-standalone.kui:187ffef5dbf9
+same      dc-physical-zso-lzo      rc 0/0 30 linked files, 1 modules, 25s retail-physical.kui:2cd9b457ac99
+same      disc                     rc 0/0 4 linked files, 1 modules, 5s native-disc.kui:b6b747f72776
+same      standard-vmu             rc 0/0 14 linked files, 4 modules, 33s retail-maple-observe.kui:2378ff5ea9ed
+same      background               rc 0/0 17 linked files, 3 modules, 39s retail-maple-observe.kui:7b95f5677460
+same      background-a1            rc 0/0 17 linked files, 3 modules, 38s retail-maple-observe.kui:66af8ca53559
+same      loader-probes            rc 0/0 10 linked files, 0 modules, 7s
+same      mdk2-cdda                rc 0/0 8 linked files, 1 modules, 11s retail-mdk2-cdda.kui:8180acfdf3e2
+same      toy-cdda                 rc 0/0 8 linked files, 1 modules, 10s retail-toy-pilot.kui:70270f58c57e
+same      toy-raw                  rc 0/0 8 linked files, 1 modules, 13s retail-toy-pilot.kui:a3f9940bc58c
+same      toy-cooked               rc 0/0 8 linked files, 1 modules, 12s retail-toy-pilot.kui:ce3c80085140
+same      mdk2-compat              rc 0/0 8 linked files, 1 modules, 9s retail-mdk2-cdda.kui:fa9c5902c85b
+same      disc-vmu-a1              rc 0/0 9 linked files, 2 modules, 36s native-disc-vmu.kui:198ecb4673fc
+same      disc-vmu                 rc 0/0 8 linked files, 1 modules, 36s native-disc-vmu.kui:19951108f3e3
+same      smash-menu-loader        rc 0/0 9 linked files, 1 modules, 20s retail-smash-menu.kui:963a3b7d33c6
+same      toy-suite                rc 0/0 17 linked files, 3 modules, 36s retail-maple-observe.kui:5c0834b1d773
+same      smash-native-child       rc 0/0 15 linked files, 5 modules, 30s retail-maple-observe.kui:7434765bff05
+same      smash-native-menu        rc 0/0 21 linked files, 6 modules, 38s retail-maple-observe.kui:b28865f2aea2
+same      smash-swirl-child        rc 0/0 16 linked files, 2 modules, 28s retail-smash-swirl-child.kui:ed6ae4f8d26f
+same      smash-vc2-child          rc 0/0 16 linked files, 2 modules, 27s retail-native-foreground.kui:ecffac7999de

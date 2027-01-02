@@ -68,6 +68,20 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 
 ## Replay or prepare a WinCE change
 
+**The Windows CE readers shipped since 1 January 2027** are the set in `config/wince-readers.json`, built by `tools/build_wince_set.py`
+([record](wince-everyday-set.md)). To build the same bytes again:
+
+```sh
+source .deps/kos/environ.sh
+python3 tools/build_wince_set.py ../ce-set --build-id d39d3920a6c8
+```
+
+A change to one of them is a change to its options there or to the source; then build the whole set again under one commit, so that all
+carry one build ID. Resident Evil 2's file is pinned by its own ID and hash. Only `ce-armada-all-on.kui` is not in the set.
+
+The rest of this section is about the 24 readers shipped before. `tools/rebuild_distribution_wince.py` compares with the release pins of the
+checkout it runs in, so run it from `01039326` or older.
+
 For an exact reproduction of the 24 installed readers, follow the
 [original launch label comparison](evidence/sci2-reader-comparison-2026-12-17/version-replay.md).
 These files use the 2.0.0 launch text. The current 3.0.0-rc.1 text adds

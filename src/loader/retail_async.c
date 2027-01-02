@@ -516,6 +516,11 @@ static void failure(enum kui_sci_stream_result result) {
       ) e.early_polled = 1;
 #endif
     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+#if KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+    /* SCI3 has no in-place repairs. Show the attempt and result in the
+     * unused ahead word on the terminal page, no IRQ logging. */
+    if(e.failed) R.shared.stream.stats.ahead = (e.retries << 8) | result;
+#endif
 #if KUI_NATIVE_STOP_STEP
     if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
 #endif
@@ -1154,12 +1159,16 @@ deliver_work(uint32_t wait) {
 #ifdef KUI_RETAIL_CE
             e.early_polled = 0;
 #endif
-#if KUI_NATIVE_STOP_STEP
+#if KUI_NATIVE_STOP_STEP || (KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS)
             {
                 enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
                 if(fed != KUI_GAME_OK) {
                     e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
                     stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
+#else
+                    R.shared.stream.stats.ahead = 0x1200u | (uint32_t)fed;
+#endif
                 }
             }
 #else
@@ -1301,6 +1310,20 @@ static void report(void) {
     /* A DMA stream: the bytes written of its transfers. A PIO stream's
      * pieces are reported by the service (read_part). */
     if(s->command == KUI_RETAIL_GD_DMAREAD_STREAM) {
+#if KUI_CE_QUARTZ
+        /* After final placement, before exposing DMA_END. The stream
+         * destination cursor may have moved since the piece began. */
+        extern volatile uint32_t kui_ce_quartz_lba;
+        if(s->count==248u && s->sector_bytes==2048u &&
+           s->lba>=45000u && s->lba==kui_ce_quartz_lba &&
+           e.piece_set && e.piece_physical && !e.failed && s->xfer_left &&
+           e.piece_filled==e.piece_bytes &&
+           e.piece_begin+e.piece_bytes==s->completed_bytes+s->xfer_left) {
+            extern int qsk_entry(uint32_t,uint32_t,uint32_t,uint32_t);
+            if(qsk_entry(e.piece_destination,e.piece_begin,e.piece_bytes,s->lba))
+                e.failed=KUI_GD_ERROR_IO;
+        }
+#endif
         if(e.piece_set || e.failed)
             kui_retail_gd_stream_progress(s, e.piece_begin + e.piece_filled, e.failed);
         return;
@@ -1432,6 +1455,8 @@ static void start(void) {
         e.failed = KUI_GD_ERROR_IO;
 #if KUI_NATIVE_STOP_STEP
         stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
+#elif KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+        R.shared.stream.stats.ahead = e.opened ? 0x1100u : 0x1000u;
 #endif
         return;
     }

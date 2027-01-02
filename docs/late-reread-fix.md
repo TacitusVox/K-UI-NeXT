@@ -36,7 +36,8 @@ driver `sci_stream.c`, and it is off by default, so the accepted readers keep th
 turns it on for the old driver.
 
 When the CE line merges: `#if CE_FORM` (from `aa40ef99`) and `#if KUI_LATE_REREAD_FIX` stand at the same place in
-`sci3.c` and do the same thing. Make them one condition.
+`sci3.c` and do the same thing. Make them one condition. Done on `claude/project-thread-1og1n7`
+([record](wince-pack-main-merge.md)).
 
 ## Checks, all on the host
 

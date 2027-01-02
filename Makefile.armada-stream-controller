@@ -40,7 +40,7 @@ $(ARMADA_AUDIO_DIR)/stream-report-write.o: src/dreamcast/sci_sd_storage.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(ARMADA_STREAM_FLAGS) -MMD -MP -c $< -o $@
 $(ARMADA_AUDIO_DIR)/bind-probe.elf: $(ARMADA_STREAM_OBJS) src/loader/armada_ce_stream.ld
-	sh-elf-gcc $(RETAIL_LINK) -Wl,--defsym,_kui_stream_code_base=$(WINCE_CDDA_CONTROLLER_BEGIN) -Tsrc/loader/armada_ce_stream.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(ARMADA_STREAM_OBJS) -lgcc
+	sh-elf-gcc $(RETAIL_LINK) -Wl,--defsym,_kui_stream_code_base=$(WINCE_CDDA_CONTROLLER_BEGIN) $(if $(filter 1,$(KUI_CE_CDDA_QUARTZ)),-Xlinker --defsym=_kui_quartz_music=1) -Tsrc/loader/armada_ce_stream.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(ARMADA_STREAM_OBJS) -lgcc
 $(ARMADA_AUDIO_DIR)/bind-probe.bin: $(ARMADA_AUDIO_DIR)/bind-probe.elf
 	sh-elf-objcopy -O binary $< $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/bind-probe.elf

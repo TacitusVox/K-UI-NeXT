@@ -40,8 +40,15 @@ MAX_OPERANDS = 3   # the tree's asm has 0 to 1; KOS's failing helper had 9
 # - src/loader/sci_stream.c, the per-word CRC16 of Toy modes 53 to 66 (FAST_CRC16 without
 #   TABLE_CRC16), which Tests 76 to 82 carry: eight register operands. A wrong CRC fails every
 #   block, so each movie those tests played checked it.
+# And the generic Windows CE reader's faster block check (src/loader/sci_stream_fast.h,
+# KUI_CE_FAST_CHECK, off in every shipped recipe): seven register operands, two of them only
+# read, and "memory" because it reads the block and the tables. The pinned GCC 15.2.0 compiles
+# it; test_ce_fast_check_linked.py runs the linked loop of every such module against a bitwise
+# reference, and it ran on the console (docs/evidence/wince-fast-check-run).
 REVIEWED_ASM = {("src/loader/sci_stream_check.h",
                  "676118afd27f1b67ca778a744f52c0f671bd396a0ff7f232e5b2488e11459708"): 6,
+                ("src/loader/sci_stream_fast.h",
+                 "c2a63e748ab94910566dcb50efbb1341c78b1517090ccc6d104eb353fe062abe"): 7,
                 ("src/core/hash.c",
                  "fda08d4213db9ae77bfa2e023149beb546adcdf0a67936121023d3dfd5aaad02"): 4,
                 ("src/loader/sci_stream.c",

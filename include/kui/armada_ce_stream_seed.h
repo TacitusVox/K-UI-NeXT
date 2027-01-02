@@ -13,15 +13,35 @@
 #define KUI_ARMADA_CE_STREAM_SEED_WORDS 16u
 #define KUI_ARMADA_CE_STREAM_SEED_BYTES 64u
 #define KUI_ARMADA_CE_STREAM_SOURCE_BEGIN (KUI_ARMADA_CE_EXCERPT_POOL_BEGIN+64u)
-#define KUI_ARMADA_CE_STREAM_SOURCE_BYTES 352800u
+/* K-UI writes the legacy CEX2 wire description. After the stage checks
+ * that exact description, only the live source start and extent change.
+ * Anchor the controller, map and workspace at the unchanged upper end. */
+#define KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES 352800u
+#if KUI_CE_CDDA_COMPACT
+#if !KUI_WINCE_CDDA_WWP || KUI_ARMADA_CE_STREAM_MANATEE || KUI_ARMADA_CE_CDDA_VMU
+#error "compact layout requires a standalone WWP DirectSound stream"
+#endif
+#define KUI_ARMADA_CE_STREAM_SOURCE_BYTES (KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES-0x40000u)
+#else
+#define KUI_ARMADA_CE_STREAM_SOURCE_BYTES KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES
+#endif
 #define KUI_ARMADA_CE_STREAM_RING_BYTES 352768u
-#define KUI_ARMADA_CE_STREAM_CODE_BEGIN (KUI_ARMADA_CE_EXCERPT_POOL_BEGIN+0x57000u)
-#define KUI_ARMADA_CE_STREAM_CODE_END (KUI_ARMADA_CE_EXCERPT_POOL_BEGIN+0x6f000u)
+#define KUI_ARMADA_CE_STREAM_CODE_BEGIN (KUI_ARMADA_CE_EXCERPT_POOL_END-0x29000u)
+#define KUI_ARMADA_CE_STREAM_CODE_END (KUI_ARMADA_CE_EXCERPT_POOL_END-0x11000u)
 #define KUI_ARMADA_CE_STREAM_MAP_BEGIN KUI_ARMADA_CE_STREAM_CODE_END
-#define KUI_ARMADA_CE_STREAM_WORK_BEGIN (KUI_ARMADA_CE_EXCERPT_POOL_BEGIN+0x70000u)
-#define KUI_ARMADA_CE_STREAM_WORK_END (KUI_ARMADA_CE_EXCERPT_POOL_BEGIN+0x7f000u)
+#define KUI_ARMADA_CE_STREAM_WORK_BEGIN (KUI_ARMADA_CE_EXCERPT_POOL_END-0x10000u)
+#define KUI_ARMADA_CE_STREAM_WORK_END (KUI_ARMADA_CE_EXCERPT_POOL_END-0x1000u)
 #define KUI_ARMADA_CE_STREAM_GUARD_END KUI_ARMADA_CE_EXCERPT_POOL_END
 #define KUI_ARMADA_CE_STREAM_MAP_CRC_WORD 6u
+#if KUI_CE_CDDA_COMPACT
+_Static_assert(KUI_ARMADA_CE_EXCERPT_POOL_BEGIN==0x8cf90000u &&
+    KUI_ARMADA_CE_STREAM_CODE_BEGIN==0x8cfa7000u &&
+    KUI_ARMADA_CE_STREAM_MAP_BEGIN==0x8cfbf000u &&
+    KUI_ARMADA_CE_STREAM_WORK_BEGIN==0x8cfc0000u &&
+    KUI_ARMADA_CE_STREAM_WORK_END==0x8cfcf000u &&
+    KUI_ARMADA_CE_STREAM_GUARD_END==0x8cfd0000u,
+    "compact pool moved outside the checked high RAM layout");
+#endif
 struct kui_armada_ce_stream_seed {
     uint32_t words[KUI_ARMADA_CE_STREAM_SEED_WORDS];
     uint8_t wire[KUI_RETAIL_IMAGE_WIRE_BYTES];
@@ -32,7 +52,7 @@ struct kui_armada_ce_stream_seed {
  * the two addresses there before it checks and copies the seed. */
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
 #define KUI_ARMADA_CE_STREAM_BLANK_POOL ((uint32_t)KUI_WINCE_CDDA_WWP_POOL_BEGIN)
-#if KUI_WINCE_CDDA_WWP_POOL_END-KUI_WINCE_CDDA_WWP_POOL_BYTES != KUI_WINCE_CDDA_WWP_POOL_BEGIN
+#if KUI_CE_CDDA_COMPACT || KUI_WINCE_CDDA_WWP_POOL_END-KUI_WINCE_CDDA_WWP_POOL_BYTES != KUI_WINCE_CDDA_WWP_POOL_BEGIN
 #define KUI_ARMADA_CE_STREAM_MOVED_POOL 1
 #endif
 #else
@@ -42,7 +62,7 @@ struct kui_armada_ce_stream_seed {
 #define KUI_ARMADA_CE_STREAM_BLANK_MAP (KUI_ARMADA_CE_STREAM_BLANK_POOL+0x6f000u)
 #define KUI_ARMADA_CE_STREAM_BLANK_WORDS \
     {KUI_ARMADA_CE_STREAM_MAGIC,KUI_ARMADA_CE_STREAM_VERSION, \
-     KUI_ARMADA_CE_STREAM_BLANK_SOURCE,KUI_ARMADA_CE_STREAM_SOURCE_BYTES, \
+     KUI_ARMADA_CE_STREAM_BLANK_SOURCE,KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES, \
      KUI_ARMADA_CE_STREAM_BLANK_MAP,KUI_RETAIL_IMAGE_WIRE_BYTES,0, \
      KUI_ARMADA_CE_STREAM_RING_BYTES,0,0,0,0,0,0,0,0}
 _Static_assert(sizeof(struct kui_armada_ce_stream_seed)==4160u,"stream seed ABI");
@@ -66,6 +86,10 @@ static inline bool kui_armada_ce_stream_seed_header_valid(const uint32_t *words)
 static inline bool kui_armada_ce_stream_seed_move(uint32_t *words) {
     if(!words || words[2]!=KUI_ARMADA_CE_STREAM_BLANK_SOURCE ||
        words[4]!=KUI_ARMADA_CE_STREAM_BLANK_MAP) return false;
+#if KUI_CE_CDDA_COMPACT
+    if(words[3]!=KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES) return false;
+    words[3]=KUI_ARMADA_CE_STREAM_SOURCE_BYTES;
+#endif
     words[2]=KUI_ARMADA_CE_STREAM_SOURCE_BEGIN;words[4]=KUI_ARMADA_CE_STREAM_MAP_BEGIN;
     return true;
 }
@@ -83,7 +107,7 @@ static inline bool kui_wince_cdda_seed_header_valid(const uint32_t *words,
     uint32_t pool=kui_wince_cdda_seed_pool(profile);
     if(!words || !kui_wince_cdda_disc(profile) ||
        words[0]!=KUI_ARMADA_CE_STREAM_MAGIC || words[1]!=KUI_ARMADA_CE_STREAM_VERSION ||
-       words[2]!=pool+64u || words[3]!=KUI_ARMADA_CE_STREAM_SOURCE_BYTES ||
+       words[2]!=pool+64u || words[3]!=KUI_ARMADA_CE_STREAM_WIRE_SOURCE_BYTES ||
        words[4]!=pool+0x6f000u || words[5]!=KUI_RETAIL_IMAGE_WIRE_BYTES ||
        words[7]!=KUI_ARMADA_CE_STREAM_RING_BYTES) return false;
     for(unsigned i=8u;i<KUI_ARMADA_CE_STREAM_SEED_WORDS;i++) if(words[i]) return false;

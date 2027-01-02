@@ -1,0 +1,109 @@
+ce-cdda-04f9b8cd872e.kui 96caf34c4214 music  151960 926df0983e2eb5c8 10s
+ce-cdda-0974f36c0dfe.kui 96caf34c4214 music_small  152252 625122618a473d07 10s
+ce-cdda-0fe894cfd697.kui 96caf34c4214 music  152244 03f443858c623635 10s
+ce-cdda-018e747e54e5.kui 96caf34c4214 music  154396 00e6f65d794ee0bb 10s
+ce-cdda-25e68cedcd08.kui 96caf34c4214 music  151612 0487b34054d1063f 10s
+ce-cdda-1955aeed9d30.kui 96caf34c4214 music  152252 aa770531282c1328 10s
+ce-cdda-1e092410c41e.kui 96caf34c4214 music_small  152252 2d3756d37c418796 10s
+ce-cdda-24b52a5953d2.kui 96caf34c4214 music  152252 1a52146793678755 10s
+ce-cdda-27f83ff9c9cf.kui 96caf34c4214 music  147840 cbd12ff7ea764473 10s
+ce-cdda-26fd1b380981.kui 96caf34c4214 music  154460 96e4e77acec04eb5 10s
+ce-cdda-28ed98cbb3b9.kui 96caf34c4214 music_small  152252 edb1a16ef00cde4f 10s
+ce-cdda-3408e1ee7e3f.kui 96caf34c4214 music  152252 cb2a9e432ded23b0 10s
+ce-cdda-3b2dd28facb6.kui 96caf34c4214 music  152252 f2eec7f5c669ab02 10s
+ce-cdda-3bc1b35610c9.kui 96caf34c4214 music  152540 9b725b4f99ea90f5 10s
+ce-cdda-3c7b808ed105.kui 96caf34c4214 music  152252 1d385ed6b1e2efbb 10s
+ce-cdda-41b0fe340c3a.kui 96caf34c4214 music  152252 8312721b9dc618d3 10s
+ce-cdda-46d1ef5e8559.kui 96caf34c4214 music  152268 8b0cf6c77e4381dd 11s
+ce-cdda-4a6246a5f39b.kui 96caf34c4214 music  152252 43be019356c9aac0 11s
+ce-cdda-45ffe778a6d0.kui 96caf34c4214 music  152508 dcbc8682c92c8812 11s
+ce-cdda-562da08daac5.kui 96caf34c4214 music  152540 d6aff295bd17b383 11s
+ce-cdda-65807058c3fb.kui 96caf34c4214 music  147840 9f5e6d76321c73f8 10s
+ce-cdda-5908b5d30c5f.kui 96caf34c4214 music  152284 8aacdc8930764194 10s
+ce-cdda-5a02ed6b8ad7.kui 96caf34c4214 music  152252 71a3f8046e050254 10s
+ce-cdda-6c09543a5680.kui 96caf34c4214 music  151952 3632ce72b7058d33 9s
+ce-cdda-6f6a72907071.kui 96caf34c4214 music  152252 c7fb93f477fb728a 10s
+ce-cdda-70202952058f.kui 96caf34c4214 music  152252 0b8447cfb1b86fee 10s
+ce-cdda-76e49e9f4cb7.kui 96caf34c4214 music_small  152252 45519007c6c96e7a 10s
+ce-cdda-76f0d197dc6b.kui 96caf34c4214 music  152600 e6d892bb1a8ce2a4 11s
+ce-cdda-7a97c174199d.kui 96caf34c4214 music  148348 a3a6efa63e35c62a 10s
+ce-cdda-774e2e170096.kui 96caf34c4214 music  152284 5995079f4b7988ed 11s
+ce-cdda-877c91cd3930.kui 96caf34c4214 music  151612 e3599ac5c1a534cb 10s
+ce-cdda-8cbfba9fc5e4.kui 96caf34c4214 music  151952 b9dd46d4f2845625 10s
+ce-cdda-9d0ea356bd66.kui 96caf34c4214 music  151612 a91e3cbba2d34d96 11s
+ce-cdda-a77326593383.kui 96caf34c4214 music  152508 3a781a08f4128b65 11s
+ce-cdda-984f72230b9a.kui 96caf34c4214 music  152252 d3d64dbc9920d0b1 11s
+ce-cdda-ae7b13b52064.kui 96caf34c4214 music  151612 9bd34907aeb0c63a 11s
+ce-cdda-b4bb0c6a5ca3.kui 96caf34c4214 music  147840 56f28b3102f23c79 10s
+ce-cdda-armada.kui 96caf34c4214 music  151628 41bef2de4e7948f5 10s
+ce-cdda-b15c6fac7ad8.kui 96caf34c4214 music  148348 505e07d087af9f36 10s
+ce-cdda-b68a732a30ce.kui 96caf34c4214 music_small  152252 e2dc49112b321fac 10s
+ce-cdda-c5424ab1c12c.kui 96caf34c4214 music  147840 bf3238f05ffb2926 10s
+ce-cdda-bam4.kui 96caf34c4214 music  151612 6eae66bc1f2b8c84 10s
+ce-cdda-c625a8811ab2.kui 96caf34c4214 music_small  152252 84058577d1191dff 10s
+ce-cdda-de8965255018.kui 96caf34c4214 music  147808 7664a08ace036e06 10s
+ce-cdda-e10fc4a68442.kui 96caf34c4214 music  151960 639657027dc3cf34 10s
+ce-cdda-f567fb8938cc.kui 96caf34c4214 music  152540 4398db612c791163 10s
+ce-cdda-e6f4e1b3830e.kui 96caf34c4214 music  152252 32e3eed24f50fea3 11s
+ce-cdda-f75dcac5de8c.kui 96caf34c4214 music  152244 f54cce641a9dc22f 11s
+ce-cdda-wwp.kui 96caf34c4214 music  152252 3808f38ea1fb2619 12s
+ce-cdda-f9fc0db1cda9.kui 96caf34c4214 music  152268 601b0b65896c9799 13s
+ce-cdda-worms.kui 96caf34c4214 music  152540 313fc83830463cf7 12s
+ce-boot.kui 27923cdf4ae7 general  104552 f4df4239d16ded82 9s
+same      ce-cdda-018e747e54e5.kui 00e6f65d794ee0bb
+same      ce-cdda-04f9b8cd872e.kui 926df0983e2eb5c8
+same      ce-cdda-0974f36c0dfe.kui 625122618a473d07
+same      ce-cdda-0fe894cfd697.kui 03f443858c623635
+same      ce-cdda-1955aeed9d30.kui aa770531282c1328
+same      ce-cdda-1e092410c41e.kui 2d3756d37c418796
+same      ce-cdda-24b52a5953d2.kui 1a52146793678755
+same      ce-cdda-25e68cedcd08.kui 0487b34054d1063f
+same      ce-cdda-26fd1b380981.kui 96e4e77acec04eb5
+same      ce-cdda-27f83ff9c9cf.kui cbd12ff7ea764473
+same      ce-cdda-28ed98cbb3b9.kui edb1a16ef00cde4f
+same      ce-cdda-3408e1ee7e3f.kui cb2a9e432ded23b0
+same      ce-cdda-3b2dd28facb6.kui f2eec7f5c669ab02
+same      ce-cdda-3bc1b35610c9.kui 9b725b4f99ea90f5
+same      ce-cdda-3c7b808ed105.kui 1d385ed6b1e2efbb
+same      ce-cdda-41b0fe340c3a.kui 8312721b9dc618d3
+same      ce-cdda-45ffe778a6d0.kui dcbc8682c92c8812
+same      ce-cdda-46d1ef5e8559.kui 8b0cf6c77e4381dd
+same      ce-cdda-4a6246a5f39b.kui 43be019356c9aac0
+same      ce-cdda-562da08daac5.kui d6aff295bd17b383
+same      ce-cdda-5908b5d30c5f.kui 8aacdc8930764194
+same      ce-cdda-5a02ed6b8ad7.kui 71a3f8046e050254
+same      ce-cdda-65807058c3fb.kui 9f5e6d76321c73f8
+same      ce-cdda-6c09543a5680.kui 3632ce72b7058d33
+same      ce-cdda-6f6a72907071.kui c7fb93f477fb728a
+same      ce-cdda-70202952058f.kui 0b8447cfb1b86fee
+same      ce-cdda-76e49e9f4cb7.kui 45519007c6c96e7a
+same      ce-cdda-76f0d197dc6b.kui e6d892bb1a8ce2a4
+same      ce-cdda-774e2e170096.kui 5995079f4b7988ed
+same      ce-cdda-7a97c174199d.kui a3a6efa63e35c62a
+same      ce-cdda-877c91cd3930.kui e3599ac5c1a534cb
+same      ce-cdda-8cbfba9fc5e4.kui b9dd46d4f2845625
+same      ce-cdda-984f72230b9a.kui d3d64dbc9920d0b1
+same      ce-cdda-9d0ea356bd66.kui a91e3cbba2d34d96
+same      ce-cdda-a77326593383.kui 3a781a08f4128b65
+same      ce-cdda-ae7b13b52064.kui 9bd34907aeb0c63a
+same      ce-cdda-armada.kui 41bef2de4e7948f5
+same      ce-cdda-b15c6fac7ad8.kui 505e07d087af9f36
+same      ce-cdda-b4bb0c6a5ca3.kui 56f28b3102f23c79
+same      ce-cdda-b68a732a30ce.kui e2dc49112b321fac
+same      ce-cdda-bam4.kui 6eae66bc1f2b8c84
+same      ce-cdda-c5424ab1c12c.kui bf3238f05ffb2926
+same      ce-cdda-c625a8811ab2.kui 84058577d1191dff
+same      ce-cdda-de8965255018.kui 7664a08ace036e06
+same      ce-cdda-e10fc4a68442.kui 639657027dc3cf34
+same      ce-cdda-e6f4e1b3830e.kui 32e3eed24f50fea3
+same      ce-cdda-f567fb8938cc.kui 4398db612c791163
+same      ce-cdda-f75dcac5de8c.kui f54cce641a9dc22f
+same      ce-cdda-f9fc0db1cda9.kui 601b0b65896c9799
+same      ce-cdda-worms.kui 313fc83830463cf7
+same      ce-cdda-wwp.kui 3808f38ea1fb2619
+same      ce-boot.kui of 27923cdf4ae7
+51 of 51 CD music readers are the files of 96caf34c4214
+
+real	2m26.681s
+user	8m18.680s
+sys	0m28.338s

@@ -1,0 +1,28 @@
+New reader against 0148eafcadc1
+174316 out/window.kui
+174052 own/own.kui
+resident-ide.bin: 10456 and 10456 bytes, 12 differ
+resident-sci.bin: 13348 and 13348 bytes, 12 differ
+resident-scia.bin: 16634 and 16634 bytes, 14 differ
+resident-scif.bin: 10696 and 10696 bytes, 12 differ
+qsk.bin: 3004 and 2468 bytes, 667 differ
+stage.bin: 166060 and 165796 bytes, 119741 differ
+resident-scia.bin, the part that runs beside the game (offset, old, new, octal): the build ID and one address
+  145 150 170
+  146 113 114
+15455  60 141
+15456  61 142
+15457  64 142
+15458  70  63
+15459 145  60
+15460 141  61
+15461 146  62
+15462 143  67
+15463 141  66
+15464 144  66
+15465 143  61
+15466  61  71
+8cfb4b68 A _kui_wwp_cdda_drive_status
+8c008388 t _wwp_ce_stream_drive_status
+8cfb4c78 A _kui_wwp_cdda_drive_status
+8c008388 t _wwp_ce_stream_drive_status

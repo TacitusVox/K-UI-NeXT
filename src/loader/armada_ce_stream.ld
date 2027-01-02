@@ -38,6 +38,9 @@ SECTIONS {
            "stream controller footer must finish initialized bytes")
     ASSERT(__armada_bind_bss_begin == __armada_bind_binary_end,
            "stream controller BSS must follow initialized bytes")
+    ASSERT(!DEFINED(_kui_quartz_music) || (__stream_code_begin == 0x8cfa7000 &&
+           __armada_bind_bss_end <= 0x8cfba000 && __stream_code_end == 0x8cfbf000),
+           "stream controller overlaps the Quartz helper")
     ASSERT(__armada_bind_bss_end <= __stream_code_end, "stream controller exceeds reserved code/state budget")
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

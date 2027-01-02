@@ -1,0 +1,5 @@
+slot 028 reader abb301276619: state 1, samples 1447, own clock and budget 1447, RUN 3, EXIT 3
+  blocks 165472, half speed 13.8%, lost 48.7 per 1,000; sectors 36220, last 506274; error 0, pending 0
+  Mattel     SHORT 0  N 100  LATE 2  MINPCM 6624  MINDS 1488  LOW10 0  empty 0  reads 103  ms 9725   late 2%
+  Krome      SHORT 1  N 78  LATE 27  MINPCM 3616  MINDS 1520  LOW10 0  empty 0  reads 81  ms 6475   late 35%
+  Live intro SHORT 1  N 1269  LATE 20  MINPCM 3744  MINDS 752  LOW10 0  empty 0  reads 1273  ms 86525   late 2%
