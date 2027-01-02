@@ -1,10 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""NBA Hoopz's search for its music's first sound, the game's own routine run on the PC (tests/sh4_mini.py), as it is and
-with reader hs's changed numbers. The disc calls are answered here: the gap before track 4 is silent, and the track holds
-one sound at a chosen sample. Both must give the same sector, and the changed one must ask for no sector before the track.
-usage: python3 hoopz_start.py 1ST_READ.BIN FAD [1ST_READ.BIN FAD ..]   (the owner's programs; FAD is track 4's start + 150)"""
+"""NBA Hoopz's search for its music's first sound: the game's own routine (tests/sh4_mini.py) against the reader's real
+disc service and run reader (tests/bgrun_music_read.c, on a model of the card). It runs with each of the two earlier
+builds' changes and with today's. The game's own call for the kind of sector goes through the drive's vector, as on the
+console. Its library's open, read and wait are answered here with the request the console's stop page shows: DMAREAD,
+150 sectors, flags 0. The track holds silence up to a chosen sample, then sound.
+usage: python3 hoopz_start.py SERVICE 1ST_READ.BIN FAD [1ST_READ.BIN FAD ..]
+  SERVICE is test-bgrun-demand-ubsan from tests/run_bgrun_demand.py --music; the programs are the owner's; FAD is track
+  4's start + 150."""
 import re
 import struct
+import subprocess
 import sys
 import zlib
 from pathlib import Path
@@ -50,46 +55,102 @@ def edits(name):
     return [tuple(int(v, 16) for v in e) for e in re.findall(r"\{(0x\w+), (0x\w+), (0x\w+)\}", body)]
 
 
-def run(program, entry, fad, first):
-    """first: the sample of the track that holds its first sound, or None. Returns the routine's answer and its one read."""
-    m, asked = Machine(), []
+class Refused(Exception):
+    pass
+
+
+class Service:
+    """The reader's disc service and run reader, in a program of their own."""
+    def __init__(self, path, lba, silence):
+        self.p = subprocess.Popen([path, "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        assert self.ask(f"S {lba} {silence}") == [0]
+
+    def ask(self, line):
+        self.p.stdin.write(line.encode() + b"\n")
+        self.p.stdin.flush()
+        return [int(x) for x in self.p.stdout.readline().split()]
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait()
+
+
+def run(service, program, entry, fad, silence):
+    """silence: samples before the track's first sound. Returns the routine's answer, the kinds asked for, and the read."""
+    m, kinds, asked = Machine(), [], []
     m.map(LOAD, program)
     m.map(0x8C00E000, bytes(0x2000))
+    m.map(0x8C0000BC, struct.pack("<I", VECTOR))
     literal = lambda k: struct.unpack_from("<I", program, entry - LOAD + k)[0]
-    toc, mode, opened, read, state, close = (literal(k) for k in (0x12C, 0x134, 0x138, 0x140, 0x148, 0x14C))
+    toc, opened, read, state, close = (literal(k) for k in (0x12C, 0x138, 0x140, 0x148, 0x14C))
+    disc = Service(service, fad - 150, silence)
 
     def get_toc(area, out, _):
         m.write(out + 4 * 3, 0x01000000 | fad, 4)
         return 0
 
-    def request(_handle, _count, buffer):
+    def vector(address, *_):
+        assert (m.r[6], m.r[7]) == (0, 10)                         # DATATYPE, the only call that reaches the vector here
+        words = [m.read(address + 4 * k, 4) for k in range(4)]
+        result, *now = disc.ask("M " + " ".join(map(str, words)))
+        for k, word in enumerate(now):
+            m.write(address + 4 * k, word, 4)
+        kinds.append((words, now, result))
+        return result
+
+    def request(_handle, _size, buffer):
         start, count = asked[-1]
-        data = bytearray(count * 2352)
-        if first is not None:
-            word = (fad - start) * SAMPLES + first
-            if 0 <= word < len(data) // 4:
-                struct.pack_into("<I", data, 4 * word, 0x00010001)
-        store, offset = m._find(buffer, len(data))
-        store[offset:offset + len(data)] = data
+        size = count * 2352
+        assert not buffer & 31
+        token, status = disc.ask(f"R {start} {count}")
+        if token <= 0:
+            raise Refused(f"DMAREAD of {count} sectors at LBA {start - 150:08X} refused")
+        assert status == 2
+        store, offset = m._find(buffer, size)
+        store[offset:offset + size] = disc.p.stdout.read(size)
         return count
 
-    m.stubs = {toc: get_toc, mode: lambda *a: 0, opened: lambda a, n, _: asked.append((a, n)) or 1, read: request,
+    m.stubs = {toc: get_toc, VECTOR: vector, opened: lambda a, n, _: asked.append((a, n)) or 1, read: request,
                state: lambda *a: 1, close: lambda *a: 0}
-    return m.call(entry, 4, stack=0x8C00FF00), asked
+    try:
+        return m.call(entry, 4, stack=0x8C00FF00), kinds, asked
+    finally:
+        disc.close()
 
 
-for path, fad in zip(sys.argv[1::2], map(int, sys.argv[2::2])):
+def patched(original, rows):
+    program = bytearray(original)
+    for offset, old, new in rows:
+        assert struct.unpack_from("<H", program, offset)[0] == old
+        struct.pack_into("<H", program, offset, new)
+    return bytes(program)
+
+
+VECTOR = 0x8C001000
+service = sys.argv[1]
+for path, fad in zip(sys.argv[2::2], map(int, sys.argv[3::2])):
     original = Path(path).read_bytes()
     entry, name = PROGRAMS[zlib.crc32(original)]
-    changed = bytearray(original)
-    for offset, old, new in edits(name):
-        assert struct.unpack_from("<H", changed, offset)[0] == old
-        struct.pack_into("<H", changed, offset, new)
-    places = [0, 1, 587, 588, 589, 1175, 1176, 5000, 22050, 44098, 44099, None]
+    rows = [e for e in edits(name) if 0 <= e[0] - (entry - LOAD) < 0x160]
+    kind = [e for e in rows if e[1] == 0x0200]
+    assert len(rows) == 4 and len(kind) == 1
+    print(f"{path.split('/')[-2]}, track 4 at LBA {fad - 150:08X}")
+    for label, chosen in (("as the game is (reader 4681e129be1d)", []),
+                          ("reading from the track (reader 073694024ec2)", [e for e in rows if e not in kind]),
+                          ("the kind of sector alone", kind)):
+        try:
+            run(service, patched(original, chosen), entry, fad, 0)
+        except Refused as stop:
+            print(f"  {label}: {stop}")
+        else:
+            raise SystemExit("not refused: " + label)
+    places = [0, 1, 587, 588, 589, 1175, 1176, 5000, 22050, 44098, 44099, 88000]
     for first in places:
-        (a, was), (b, now) = run(original, entry, fad, first), run(bytes(changed), entry, fad, first)
-        assert was == [(fad - 75, 150)] and now == [(fad, 150)], (was, now)
-        want = fad + (75 if first is None else first // SAMPLES)
-        print(f"{'no sound' if first is None else 'first sound at sample ' + str(first)}: {a - fad:+d} and {b - fad:+d} sectors")
-        assert abs(a - want) <= 1 and a == b, (first, a, b, want)
-    print(f"PASS {path.split('/')[-2]}: the same answer in {len(places)} cases; the read begins at the track, not 75 before it")
+        answer, kinds, asked = run(service, patched(original, rows), entry, fad, first)
+        assert asked == [(fad, 150)] and [k[2] for k in kinds] == [0, 0, 0], (kinds, asked)
+        before, music, after = kinds
+        assert music[0] == [0, 0x1000, 0, 2352] and after[0][0] == 0 and after[0][1:] == before[1][1:], kinds
+        want = fad + min(first // SAMPLES, 75)
+        print(f"  today's changes, first sound at sample {first}: {answer - fad:+d} sectors")
+        assert abs(answer - want) <= 1, (first, answer, want)
+    print(f"PASS {path.split('/')[-2]}: three ways refused, and {len(places)} searches that end at the right sector")
