@@ -1,7 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
 # The reader files of the straggler games (docs/stragglers-for-3.0-build.md). r2r: the everyday CD music reader with its
-# three later fixes, as sm3 has them, and the rows of Ready 2 Rumble Boxing.
+# three later fixes, as sm3 has them, and the rows of Ready 2 Rumble Boxing. hs: the round B1 reader with the rows of NBA
+# Hoopz and Sega Worldwide Soccer 2000.
 # usage: build.sh NAME BUILD_DIR [LABEL]
 #   LABEL defaults to the commit that added recipes/NAME (the reader's build ID).
 #   REPO (default: this repository) is the tree to build in, a clean worktree with .deps.
