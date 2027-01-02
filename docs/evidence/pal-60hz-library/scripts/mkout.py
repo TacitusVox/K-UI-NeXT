@@ -41,8 +41,8 @@ def lines(st):
     if n and n<400: n*=2
     return '%s %d lines y%d'%(st[0],int(n)&~1,st[3])
 HD=['entry','title','product','version','area','program','bytes','crc32','group','change','why the speed is right','TV cable, US console, as sold','TV cable, European console, as sold','movies on the disc','movie rate at 60']
-GN=dict(A='starts at 50',R='refuses',F='60, a fifth too fast',U='60, uneven',Q='asks 50 or 60',S='60 by itself',M='60, main program not seen',D='menu or browser')
-FX={'n':'picture numbers','r':'picture numbers and routine','c':'picture and clock numbers','k':'K-UI has it or it is built','t':'routine','w':'own 50 set','u':'own 60 set (read only)','p':'answer changed','q':'answer changed (read only)','h':'not in the list: choose 60','m':'movie number','o':'optional picture number','-':'','':''}
+GN=dict(A='starts at 50',B='60, drops to 50 at its main menu',R='refuses',F='60, a fifth too fast',U='60, uneven',Q='asks 50 or 60',S='60 by itself',M='60, main program not seen',D='menu or browser')
+FX={'n':'picture numbers','r':'picture numbers and routine','c':'picture and clock numbers','k':'K-UI has it or it is built','t':'routine','w':'own 50 set','u':'own 60 set (read only)','p':'every answer gives 60','s':'50/60 page left out','m':'movie number','o':'optional picture number','-':'','':''}
 L=['\t'.join(HD)];rows=[]
 for r in table.ROWS:
     for n in r[1].split():
@@ -80,6 +80,6 @@ open(out+'/changes.txt','w').write('''# Every change of the European library stu
 #     class: ADDRESS:OLD:NEW (halfwords, little-endian; file offset = address - 8C010000). The one-in-six routine is written out.
 # classes: num picture numbers (and clock numbers for Code: Veronica); stub picture numbers and the one-in-six routine; refuse for a game
 # that turns a US console away; row already in K-UI or built; fast for a game at 60 that runs too fast; uneven Chicken Run (read only);
-# page an answer of the 50/60 page (tried); page-read the same, read only; movie the movie player's number.
+# page the 50/60 page left out, or both of its answers 60; movie the movie player's number.
 '''+'\n'.join(S)+'\n')
 print(len(rows),'discs',len(S),'programs changed')

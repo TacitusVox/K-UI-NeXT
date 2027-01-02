@@ -1,0 +1,151 @@
+region	title	product	crc32	entry	sorted as	pictures a second	looks that read the card	KiB of music	seconds of music	times the music ran dry	report
+E	4WHEELTHUNDER	T-9706D-50	3AD7C449			59.9	11052	31809	185	0	evidence/kui-3.0-rc2/console-2026-12-27/STREAM-slot-094-4-wheel-thunder.txt slot 094
+E	AQUA GT	T40509D 50	F5D2B919	014	60 by itself	59.7	3717	10729	62	0	evidence/cdda-class-launch-2026-12-09/STREAM.TXT slot 008
+E	BANGAI-O	T7011D  50	C987EA8C	016	asks 50 or 60	58.5	2567	7553	44	0	evidence/cdda-stream-ports-round-1/console-2026-12-12/STREAM.TXT slot 004
+E	DAVE MIRRA FREESTYLE BMX	T8120D  50	94735121	034	60 by itself	59.8	6937	19983	116	0	evidence/cdda-c-l/ReVolt-E1b/STREAM.TXT.gz slot 003
+E	DEADLY SKIES	T9501N-50	59A75104	038	starts at 50	49.4	2682	9355	54	0	evidence/cdda-cl-batch2-port/console-2026-12-19b/STREAM.TXT slot 003
+E	DEEP FIGHTER	T17704D 18	2C76F727	043	60 by itself	58.3	931	2749	16	0	evidence/cdda-deep-fighter-build/console-2026-12-27/STREAM-slot-087-deep-fighter-germany.txt slot 087
+E	DEEP FIGHTER	T17704D 09	6244609A	041	60 by itself	58.9	1476	4315	25	0	evidence/cdda-deep-fighter-build/console-2026-12-27/STREAM-slot-086-deep-fighter-france.txt slot 086
+E	DEEP FIGHTER	T17704D 05	A0CB8AAD	039	60 by itself	59.0	1719	5016	29	0	evidence/cdda-deep-fighter-build/console-2026-12-27/STREAM-slot-085-deep-fighter-europe.txt slot 085
+E	EOS	T22903D 50	B460B199	118	60 by itself	59.9	13141	37818	220	0	evidence/cdda-bd-round/console-2026-12-09/decoded.txt slot 004
+E	F1 RACING CHAMPIONSHIP	17706D-50	69A8D955	119	starts at 50	49.7	3657	12677	74	0	evidence/cdda-f1-later-round-3/console-2026-12-14/STREAM.TXT slot 004
+E	F1 WORLD GRAND PRIX II	T3002M  50	FFFCF091	121	60 by itself	59.6	5563	16076	93	0	evidence/cdda-background-test-102/console-2026-12-04-sweep/reports.txt slot 013
+E	FREESTYLE SCOOTER	T40214D 50	E3BBD1F1	128	60 by itself	59.8	4447	12803	74	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 031
+E	GIGA WING	T7008D  50	F9217D1D	132	starts at 50	47.3	440	1602	9	0	evidence/cdda-b2-round-1/console-2026-12-05/reports.txt slot 011
+E	HYDRO THUNDER	T-9702D-50	55E9B520	143	60 by itself	59.8	7721	22254	129	0	evidence/lag-fixes-build/console-2027-01-02/STREAM-slots-57-58.txt slot 057
+E	INCOMING	T40701D-50	03BAB3EF	144	60 by itself	59.8	24222	69737	405	0	evidence/cdda-fixes-delivery/console-2026-12-27-incoming-europe/STREAM-slot-081-incoming.txt slot 081
+E	KAO THE KANGAROO	T22902D 50	34DF44D3	149	60 by itself	59.7	6113	17639	102	0	evidence/cdda-bd-round/console-2026-12-09/decoded-2.txt slot 009
+E	LOONEY TUNES SPACE RACE	T15108D	BDDED551			59.3	5878	17083	99	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 036
+E	MAGFORCE RACING	T40207D 50	A367AE01	163	60 by itself	59.8	13023	37489	218	0	evidence/cdda-run-build/console-2026-12-24/control-STREAM.TXT slot 008
+E	MDK2	T12501D 50	E1852F48	158	60 by itself	58.3	1697	5018	29	0	evidence/cdda-class-launch-2026-12-09/STREAM.TXT slot 010
+E	MILLENNIUM SOLDIER	T15101D-50	BE13080C	167	60 by itself	59.7	5058	14599	85	0	evidence/kui-sd-menu-release/console-18dec/STREAM.TXT slot 001
+E	MONACO GRAND PRIX RACING S	T-45006D50	1679BBC1	193	starts at 50	59.9	5534	15920	92	0	evidence/cdda-wait-all-round-1/console-2026-12-11/report-decoded.txt slot 002
+E	MONACO GRAND PRIX RACING S	17701D	99D4954C	192	starts at 50	49.9	2862	9875	57	1	evidence/cdda-wait-all-round-1/console-2026-12-11/report-decoded.txt slot 004
+E	MORTAL KOMBAT GOLD	T9701D	5E5E3C93	169	60 by itself	58.8	11832	34662	201	0	evidence/cdda-mk-gold-europe-build/console-2026-12-27/STREAM-slot-079-mk-gold-europe.txt slot 079
+E	PENPEN	T15103D 50	CE0BE9DF	180	starts at 50	49.5	4673	16271	94	0	evidence/cdda-f1-f2-round-1/console-2026-12-11/STREAM.TXT slot 007
+E	PLASMA SWORD	T7005D  50	F28415D1	184	starts at 50	59.5	8326	24091	140	0	evidence/cdda-sg2-room-build/console-2026-12-26/survey-read.txt slot 057
+E	POD 2	T-17710D50	3D621DBF	179	60, drops to 50 at its main menu	49.6	1884	6548	38	0	evidence/cdda-data-word-round-2/console-2026-12-06/STREAM-2.TXT slot 002
+E	REVOLT	T8107D  50	73EB47AF	197	60 by itself	59.7	3771	10884	63	0	evidence/cdda-c-l/ReVolt-E1b/STREAM.TXT.gz slot 000
+E	ROADSTERS	T22901D 50	702D56A6	218	60 by itself	59.8	6428	18519	108	0	evidence/cdda-roadsters-drawing-buffer/console-2026-12-26/STREAM-slot-065-roadsters-europe.txt slot 065
+E	ROGUE SPEAR	T45002D-05	CDA7D79C	408	starts at 50	49.1	1130	3961	23	0	evidence/wince-everyday-set/console-2027-01-01/slot-038.txt slot 038
+E	SEGA EXTREME SPORTS	MK-5108150	67E1AA49	223	60 by itself	59.1	11163	32559	189	0	evidence/cdda-magforce-stack-round-1/console-2026-12-11-repeat/STREAM.TXT slot 004
+E	SEGA WORLD WIDE SOCCER 200	51031-50	97756A82	410	60, a fifth too fast	58.8	625	1830	11	0	the owner's STREAM.TXT of 2 January 2027, not in the repository, slot 052
+E	SEGAGT	MK-5105350	6959F113	224	starts at 50	59.6	3237	9359	54	0	evidence/cdda-bd-round/console-2026-12-09/decoded.txt slot 005
+E	SNOW SURFERS	MK-5101050	D3654606	245	60, a fifth too fast	59.7	1089	3141	18	0	evidence/cdda-f1-later-round-2/console-2026-12-14/decoded.txt slot 001
+E	SOUL FIGHTER	T41401D 50	FE12C0AD	251	starts at 50	49.5	4745	16508	96	0	evidence/cdda-bd-round/console-2026-12-09/decoded.txt slot 007
+E	SOUTH PARK RALLY	T-8112D-50	5577BBF5	253	refuses	59.5	10195	29495	171	0	evidence/cdda-deep-fighter-build/console-2026-12-27/STREAM-slot-084-south-park-europe.txt slot 084
+E	SPEC OPS2: OMEGA SQUAD	T45004D 50	FAE050B6	257	60 by itself	59.5	12775	36998	215	0	evidence/cdda-f1-later-round-2/console-2026-12-14/decoded.txt slot 002
+E	SPEED DEVILS	T17702D 50	18EB83DA	258	60, drops to 50 at its main menu	59.7	2599	7501	44	0	evidence/cdda-rows-early-shutdown/console-2026-12-26/STREAM-slot-60.txt slot 060
+E	SPEED DEVILS ONLINE	T17713D 50	50B0DEFC			59.9	11628	33449	194	0	evidence/cdda-speed-devils-online-europe-build/console-2026-12-27/STREAM-slot-090-speed-devils-online.txt slot 090
+E	STAR WARS:DEMOLITION	T13010D 05	ED2B99ED	262	60 by itself	60.7	2842	8064	47	7	evidence/cdda-f1-later-round-1b/console-2026-12-14/STREAM.TXT slot 003
+E	STUNT GP	T22904D 50	350C57B6	268	60 by itself	59.5	4016	11630	68	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 032
+E	SUZUKI ALSTARE EXTREME RAC	T17703D 50	5EF8662C	275	starts at 50	49.7	2489	8632	50	0	evidence/cdda-f1-later-round-3/console-2026-12-14/STREAM.TXT slot 002
+E	SWWS 2000 EE	MK51083 50	EF16C821	412	60, a fifth too fast	58.4	501	1479	9	0	the owner's STREAM.TXT of 2 January 2027, not in the repository, slot 053
+E	TOKYO HIGHWAY CHALLENGE	T40201D 50	B74B25AB	285	60 by itself	57.1	922	2783	16	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 053
+E	TOY COMMANDER	MK-5102050	8D0D37B1	293	60 by itself	59.8	52020	149805	870	0	evidence/cdda-background-test-101/console-2026-12-04-regression/STREAM.TXT slot 000
+E	TOY RACER	MK-5114950	D272292B	294	60 by itself	59.9	9592	27579	160	1	evidence/cdda-b2-round-1/console-2026-12-05/reports.txt slot 000
+E	TRICKSTYLE	T-8101D-50	D5AAE6AC	295	starts at 50	49.7	4300	14902	87	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 055
+E	UEFA DREAM SOCCER	MK-5109505	8F9E3F5F	296	60, a fifth too fast	59.6	2756	7963	46	0	evidence/cdda-ab-r3-port/console-18dec/STREAM.TXT slot 001
+E	UNREAL TOURNAMENT	T15113D 50	BF52882D	302	60 by itself	59.2	17497	50906	296	0	evidence/cdda-unreal-round-3/console-2026-12-07/reports.txt slot 001
+E	V-RALLY 2 EXPERT EDITION	T15105D 50	9AD00B70	303	60 by itself	59.6	2686	7766	45	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 056
+E	VANISHING POINT	T-8110D-50	B0499FC2	304	60 by itself	59.7	4407	12712	74	0	evidence/cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT slot 003
+E	VIGILANTE 8 SECOND OFFENSE	T13002D	8B124A00	305	60 by itself	59.3	2281	6625	38	0	evidence/cdda-f1-later-round-1b/console-2026-12-14/STREAM.TXT slot 000
+E	VIVA ROCK VEGAS	T-45003D50	148A42B9	125	60 by itself	59.8	5342	15394	89	0	evidence/cdda-all-tests-19dec/console-2026-12-19/STREAM.TXT slot 004
+J	AIRFORCE DELTA	T9502M	29AC1786			59.6	7834	22639	131	0	evidence/cdda-cl-batch2-port/console-2026-12-19b/STREAM.TXT slot 001
+J	BOKU NO TENNIS JINSEI	T41202M	95B30DF7			59.5	3262	9445	55	0	evidence/cdda-stream-ports-round-1/console-2026-12-12/STREAM.TXT slot 002
+J	CLEOPATRA FORTUNE	T16603M	07C9DEEF			59.7	5536	15970	93	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 026
+J	COOL BOARDERS BURRRN	T36901M	9807B549			59.9	10052	28929	168	0	evidence/cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT slot 005
+J	EXPENDABLE	T15003M	D1F8F4F2			59.8	8472	24405	142	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 033
+J	F1 WORLD GRAND PRIX FOR DR	T3001M	07696FC5			59.5	3665	10607	62	0	evidence/cdda-bd-round/console-2026-12-09/decoded.txt slot 001
+J	F1 WORLD GRAND PRIX FOR DR	T3001M	600D1381			59.5	3294	9538	55	0	evidence/cdda-b2-round-1/console-2026-12-05/reports-3.txt slot 016
+J	FIRE PROWRESTLING D	T18805M	BA71A856			59.7	9676	27932	162	0	evidence/cdda-fire-pro-at-once/console-2026-12-26/STREAM-slot-063-fire-pro.txt slot 063
+J	FISHEYESWILD	T9105M	84C1BC63			59.4	5687	16504	96	0	evidence/cdda-fisheyes-wild-build/console-2026-12-27/STREAM-slot-089-fisheyes-wild.txt slot 089
+J	GIGAWING	T1208M	73E38620			55.7	422	1306	8	0	evidence/cdda-b2-round-1/console-2026-12-05/reports.txt slot 012
+J	GIGAWING	6107358	9FDCB4C0			56.8	593	1798	10	0	evidence/cdda-data-word-round-2/console-2026-12-06/STREAM-2.TXT slot 001
+J	GODZILLA GENERATIONS	HDR-0004	34014C5F			59.7	7318	21126	123	0	evidence/cdda-early-sdk-pd107-round-4/console-2026-12-14/decoded.txt slot 001
+J	GUILTY GEAR X SAMPLE	6107937	3D6E0E02			59.7	13715	39603	230	0	evidence/cdda-ggs-timer-build/console-2026-12-27/STREAM-slot-080-taikenban.txt slot 080
+J	HEISEI MAJANSOU	T2202M	70C44995			63.3	4507	12275	71	37	evidence/cdda-h1/console-2026-12-08/reports.txt slot 005
+J	INCOMING	T15001M	FD435943			59.4	2411	6992	41	0	evidence/cdda-early-sdk-pd107-round-3/console-2026-12-13/STREAM.TXT slot 000
+J	JAH-MONG	T-43401M	4A950885			59.8	4643	13378	78	0	evidence/cdda-background-test-102/console-2026-12-04-sweep/reports.txt slot 015
+J	JETCOASTER DREAM	T40902M	8075A988			59.3	3857	11210	65	0	evidence/cdda-run-build/console-2026-12-24/control-STREAM.TXT slot 009
+J	JETCOASTER DREAM2	T41201M	9CAE595A			59.5	2224	6442	37	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 030
+J	L.O.L.	T2106M	B71E6D11			59.9	7963	22901	133	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 034
+J	MARIONETTE HANDLER	T2201M	2A88BA17			58.9	3044	8905	52	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 025
+J	MARIONETTE HANDLER2	T2204M	0C19FAEA			59.7	31976	92272	536	0	evidence/cdda-r3-merge/console-19dec/STREAM.TXT slot 000
+J	MONACO GRAND PRIX RACING S	T17701M	67EE1F51			59.6	3604	10421	60	0	evidence/cdda-early-sdk-pd107-round-4/console-2026-12-14/decoded.txt slot 000
+J	PENPEN TRIAL VERSION	6107102	40DA2A27			58.7	2587	7593	44	0	evidence/cdda-early-sdk-pd107-round-2/console-2026-12-13/decoded.txt slot 001
+J	PENPEN TRIICELON	T17001M	3684CC07			58.5	2673	7871	46	0	evidence/cdda-early-sdk-pd107-round-2/console-2026-12-13/decoded.txt slot 000
+J	PENPEN TRIICELON	T17001M	DA92B511			57.6	1630	4874	28	0	evidence/cdda-early-sdk-pd107-round-2/console-2026-12-13/decoded.txt slot 002
+J	PUYO4	6107109	A864D045			58.6	1433	4213	24	0	evidence/cdda-early-sdk-pd107-round-3/console-2026-12-13/STREAM.TXT slot 002
+J	PUYOPUYO4	HDR-0014	8D92B768			57.7	1389	4149	24	0	evidence/cdda-early-sdk-pd107-round-3/console-2026-12-13/STREAM.TXT slot 001
+J	RE-VOLT	T-8101M	778C5BF7			59.7	4917	14178	82	0	evidence/cdda-c-l/ReVolt-E1b/STREAM.TXT.gz slot 001
+J	REDLINE RACER	T15002M	48F9DCCB			59.7	4037	11658	68	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 016
+J	SEGAGT HOMOLOGATION SPECIA	HDR-0054	978105A9			59.7	6168	17801	103	0	evidence/cdda-background-test-102/console-2026-12-04-regression/reports.txt slot 007
+J	SEVENTH CROSS	T38802M	461136BD			58.2	344	1019	6	0	evidence/cdda-early-sdk-pd107-round-3/console-2026-12-13/STREAM.TXT slot 003
+J	SHIN HONKAKU HANAFUDA	T16601M	5166951E			58.4	2430	7171	42	0	evidence/cdda-data-word-round-2/console-2026-12-06/STREAM-2.TXT slot 007
+J	SHUTOKOU BATTLE	T30801M	7B126775			56.5	471	1435	8	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 048
+J	SHUTOKOU BATTLE	6107134	8001924A			60.1	2821	8092	47	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 049
+J	SPEED DEVILS	T17702M	6D8D7037			59.7	3132	9032	52	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 051
+J	STAR GLADIATOR 2	T1204M	3235BBF6			59.7	5068	14618	85	0	evidence/cdda-sg2-room-build/console-2026-12-26/survey-read.txt slot 059
+J	STAR GLADIATOR 2	6107181	780DCABA			59.5	4355	12602	73	0	evidence/cdda-all-tests-diagnosis-2026-12-19/outputs/stream-slots-000-003.txt slot 001
+J	SUPER SPEED RACING	HDR-0013	0F4FD98F			59.6	3313	9583	56	0	evidence/cdda-early-sdk-cart-lease/console-2026-12-13/STREAM.TXT slot 001
+J	TETSUMAN MENKYOKAIDEN	T18701M	783B9B2C			59.7	9366	27041	157	0	evidence/cdda-background-test-92/console-2026-11-29/STREAM.TXT slot 004
+J	TOY RANGER	HDR-0052	21564E43			59.2	1534	4462	26	0	evidence/cdda-class-launch-2026-12-09/STREAM.TXT slot 011
+J	VIGILANTE8 SECOND BATTLE	T36501M	6F076661			59.6	4761	13750	80	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 011
+J	YAMAZAKI	HDR-0050	D6A1CBD6			58.5	4488	13223	77	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 029
+J	ZUSAR VASAR	T43301M	2FDE83D2			59.8	5639	16256	94	0	evidence/cdda-background-test-102/console-2026-12-04-sweep/reports.txt slot 019
+U	4WHEELTHUNDER	T-9708N	7375AAB7			59.8	6688	19262	112	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 027
+U	AIRFORCE DELTA	T9501N	AE3D4807			59.5	6497	18798	109	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 018
+U	ARABIAN NIGHTS - PRINCE OF	T41405N	2555B9C2			59.9	12199	35106	204	0	evidence/cdda-sound-memory-2-build/console-2027-01-01/STREAM-slot-042-arabian-nights.txt slot 042
+U	BANGAI-O	T40217N	9AFC1E31			59.3	10503	30510	177	0	evidence/cdda-stream-ports-round-1/console-2026-12-12/STREAM.TXT slot 003
+U	CART RACING	MK-51007	FAB286DD			59.7	4425	12775	74	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 009
+U	CENTIPEDE	T40602N	711A898A			59.9	6613	19020	110	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 042
+U	CHUCHU ROCKET	MK-51049	83E2CA42			59.2	9188	26722	155	0	evidence/cdda-background-test-104/console-2026-12-05/reports.txt slot 001
+U	COASTER WORKS	T15128N	DD2A8B75			59.6	3934	11376	66	0	evidence/cdda-stream-ports-round-1/console-2026-12-12/STREAM.TXT slot 000
+U	DAVE MIRRA FREESTYLE BMX	T-8120N	77D187B2			59.7	6884	19875	115	0	evidence/cdda-disc-check-a1/console-2026-12-15/STREAM.TXT slot 001
+U	DEEP FIGHTER	T17705N	B30FAF5A			56.5	422	1286	7	0	evidence/cdda-deep-fighter-build/console-2026-12-27/STREAM-slot-088-deep-fighter-us.txt slot 088
+U	EXPENDABLE	T15104N	593BB9E7			59.8	9075	26144	152	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 008
+U	F1 WORLD GRAND PRIX	T3001N	8514227A			59.8	9557	27534	160	0	evidence/cdda-background-test-102/console-2026-12-04-sweep/reports.txt slot 012
+U	GIGAWING	T1209N	F6BE0309			55.4	396	1232	7	0	evidence/cdda-b2-round-1/console-2026-12-05/reports.txt slot 013
+U	HYDRO THUNDER	T-9702N	0BD36DCB			59.8	5894	16986	99	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 044
+U	INCOMING	T12503N	2BDD1F10			59.8	10934	31517	183	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 028
+U	KAO THE KANGAROO	T22903N	BE7612A8			59.6	6570	19004	110	0	evidence/cdda-default-on/console-2027-01-01/STREAM-slot-050-kao-the-kangaroo-us.txt slot 050
+U	LOONEY TUNES SPACE RACE	T15116N	D530F1A4			59.4	5205	15086	88	0	evidence/cdda-us-twins-build/console-2026-12-27/STREAM-slot-093-looney-tunes.txt slot 093
+U	MAGFORCE RACING	T40208N	FF1143D5			59.7	3923	11315	66	0	evidence/cdda-combined-19dec/console-2026-12-19/STREAM.TXT slot 003
+U	MONACO GRAND PRIX	17701N	01CEF63A			59.6	3739	10803	63	0	evidence/cdda-wait-all-round-1/console-2026-12-11/report-decoded.txt slot 003
+U	MORTAL KOMBAT GOLD	T-9701N	556A02EF			58.7	8595	25228	146	0	evidence/cdda-mk-gold-channels/console-2026-12-27/STREAM-slot-074-mortal-kombat-v1001.txt slot 074
+U	MORTAL KOMBAT GOLD	T-9701N	8FFA4F89			58.7	13295	39018	226	0	evidence/cdda-mk-gold-channels/console-2026-12-27/STREAM-slot-073-mortal-kombat-v1006.txt slot 073
+U	MR.DRILLER	T1402N	36FF13AA			59.7	8771	25295	147	0	evidence/cdda-background-test-102/console-2026-12-04-regression/reports.txt slot 005
+U	MS. PAC-MAN MAZE MADNESS	T1404N	70C0296D			59.8	12707	36583	212	0	evidence/cdda-class-launch-2026-12-09/STREAM.TXT slot 000
+U	NBA SHOWTIME:NBA ON NBC	T-9706N	26543994	404		45.4	2368	8978	52	0	the owner's STREAM.TXT of 2 January 2027, not in the repository, slot 056
+U	NFL BLITZ 2001	T9712N	247C466E			52.1	959	3171	18	0	evidence/cdda-sound-memory-2-build/console-2027-01-01/STREAM-slot-043-nfl-blitz-2001.txt slot 043
+U	PENPEN TRIICELON	T15105N	E022E015			59.1	3859	11248	65	0	evidence/cdda-f1-f2-round-1/console-2026-12-11/STREAM.TXT slot 004
+U	PLASMA SWORD	T1207N	0B9BD71C			59.6	8185	23661	137	0	evidence/cdda-sg2-room-build/console-2026-12-26/survey-read.txt slot 058
+U	POD SPEEDZONE	T-17713N	E41C2053			59.6	10327	29859	173	0	evidence/cdda-background-test-102/console-2026-12-04/STREAM.TXT slot 000
+U	QUAKE III ARENA	MK-51061	21B6B077			59.6	10622	30686	178	0	the owner's STREAM.TXT of 2 January 2027, not in the repository, slot 040
+U	RAZOR FREESTYLE SCOOTER	T40219N	E3BBD1F1	128		59.9	5692	16381	95	0	evidence/kui-3.0-rc2/console-2026-12-27/STREAM-slot-095-razor.txt slot 095
+U	RE-VOLT	T-8109N	070F7850			59.8	7759	22346	130	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 003
+U	RIPPIN' RIDERS	MK-51010	21E782DA			59.8	4811	13862	80	0	evidence/cdda-f1-later-round-2/console-2026-12-14/decoded.txt slot 000
+U	ROADSTERS RC7	T22901N	F918AAE8			59.8	5652	16290	95	0	evidence/cdda-roadsters-drawing-buffer/console-2026-12-26/STREAM-slot-066-roadsters-us.txt slot 066
+U	SEGAGT	MK-51053	F4119599			59.4	3173	9209	53	0	evidence/cdda-default-on/console-2027-01-01/STREAM-slot-047-sega-gt-us.txt slot 047
+U	SEVENTH CROSS EVOLUTION	T41301N	84379C0C			57.8	373	1112	6	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 035
+U	SOUL FIGHTER	T41401N	359C1E31			59.2	11002	31996	186	0	evidence/cdda-default-on/console-2027-01-01/STREAM-slot-048-soul-fighter-us.txt slot 048
+U	SOUTH PARK RALLY	T-8116N	0DE05EEF			59.6	19150	55383	321	0	evidence/cdda-mk-gold-build/console-2026-12-27/STREAM-slot-071-south-park.txt slot 071
+U	SPECOPS OMEGA SQUAD	T41704N	EF3E33EA			59.8	17630	50786	295	0	evidence/cdda-h2a/console-2026-12-09/STREAM.TXT slot 007
+U	SPEED DEVILS	T17702N	5CC79176			59.8	10148	29226	170	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 039
+U	SPEED DEVILS ONLINE	T17718N	2520A748			59.7	5323	15361	89	0	evidence/cdda-speed-devils-online-us-build/console-2026-12-27/STREAM-slot-091-speed-devils-online.txt slot 091
+U	STAR WARS DEMOLITION	T23003N	9252350F			60.7	5677	16113	94	9	evidence/cdda-f1-later-round-1/console-2026-12-14/STREAM.TXT slot 003
+U	SUZUKI ALSTARE EXTREME RAC	T17703N	3F0D3574			59.6	4359	12590	73	0	evidence/cdda-f1-later-round-3/console-2026-12-14/STREAM.TXT slot 003
+U	SYDNEY 2000	T36808N	2900A2D6			58.6	942	2769	16	0	the owner's STREAM.TXT of 2 January 2027, not in the repository, slot 055
+U	TEST DRIVE V-RALLY	T15110N	4F65A454			59.9	11551	33238	193	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-2/STREAM.TXT slot 052
+U	THE KING OF FIGHTERS DREAM	T3101N	961A5FE5			59.4	11568	33553	195	0	evidence/cdda-background-test-91/console-2026-11-29/reports.txt slot 004
+U	TOKYO XTREME RACER	T40202N	F129E73B			58.1	510	1513	9	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 021
+U	TOY COMMANDER	MK-57020	CDC493B3			59.8	8673	24972	145	0	evidence/cdda-run-build/console-2026-12-24/control-STREAM.TXT slot 007
+U	TRICKSTYLE	T-8102N	F62E4CAC			59.6	7924	22893	133	0	evidence/cdda-fixes-delivery/console-2026-12-26-round-1/STREAM.TXT slot 022
+U	UNREAL TOURNAMENT	T15125N	46509B88			59.2	10377	30179	175	0	evidence/cdda-f1-f2-round-1/console-2026-12-11/STREAM.TXT slot 010
+U	VANISHING POINT	T-8110N	417459B1			59.8	4630	13347	77	0	evidence/cdda-run-readers/console-2026-12-24-last-six/STREAM.TXT slot 010
+U	VIGILANTE 8 SECOND OFFENSE	T13002N	4553A3B1			59.2	2187	6360	37	0	evidence/cdda-f1-later-round-1b/console-2026-12-14/STREAM.TXT slot 001
+U	WALT DISNEY WORLD QUEST MA	T36804N	F3C7105E			73.6	2378	5564	32	55	evidence/cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT slot 009
+U	WETRIXPLUS	T8111N	BAF2C701			59.7	5962	17197	100	0	evidence/cdda-early-sdk-round-1/console-2026-12-12-controls/STREAM.TXT slot 000
+U	XTREME SPORTS	T15126N	17B15660			59.4	7548	21904	127	0	evidence/cdda-default-on/console-2027-01-01/STREAM-slot-049-xtreme-sports-us.txt slot 049
+UE	WALT DISNEY WORLD QUEST MA	T36809D 50	35B5983A			76.7	4637	10416	60	123	evidence/cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT slot 008

@@ -18,8 +18,8 @@ a TV cable, and again on a European one. Six games stop on the US console:
 | Urban Chaos | T36810D 50 V1.001 | Marked `EUROPE_ONLY`: it returns to the console's menu unless the console's country is Europe |
 
 The first four stay on the Sega and Windows CE logo, and so does Championship Surfer. Urban
-Chaos restarts the console. The last three were not known before this run: the first edition of
-the [study](pal-60hz-automatic-study.md) had Championship Surfer and Urban Chaos as fine.
+Chaos restarts the console. KISS and Super Runabout did not start on the owner's console either
+([runs](#the-other-european-windows-ce-games)).
 
 ## The change
 
@@ -83,12 +83,21 @@ test, rebuild them on the 3.0 commit.
 
 ## The other European Windows CE games
 
+- **No change needed, and seen running on the owner's US console:** Sega Rally 2 (V1.001, "works"),
+  Nightmare Creatures II ("starts and plays"), Sno-Cross, Taxi 2, Giant Killers, and Spirit of Speed
+  1937 (one clean run).
 - **No change needed, seen in the emulator or read:** Resident Evil 2, the Tomb Raider discs,
-  Giant Killers, StarLancer, Sno-Cross, Sega Rally 2, South Park, Quarterback Club 2000, Ducati
-  World, both Worms games, Caesars Palace, Hidden & Dangerous, Nightmare Creatures II.
+  StarLancer, South Park, Quarterback Club 2000, Ducati World, both Worms games, Caesars Palace,
+  Hidden & Dangerous.
 - **No difference between the two consoles, but the run does not prove it:** Bust-A-Move 4,
-  Jimmy White, Midway, Rainbow Six, Spirit of Speed, Taxi 2, Wild Metal. Without their data they
-  show the same black screen or logo on both.
+  Jimmy White, Midway, Rainbow Six, Wild Metal. Without their data they show the same black screen
+  or logo on both.
+
+The console runs are recorded for [Sega Rally 2 and Super
+Runabout](evidence/wince-everyday-set/console-2027-01-01/README.md), [Nightmare Creatures II and
+KISS](evidence/wince-slow-window-2/README.md), [Sno-Cross, Taxi 2 and Giant
+Killers](wince-pickup-2026-12-31.md) and [Spirit of
+Speed](evidence/wince-cd-music-report-save/console-2026-12-28-slots-96-99.txt) (product T-8117D-50).
 
 ## Regular games
 

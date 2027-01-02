@@ -19,6 +19,10 @@ static const struct kui_game_vga_edit kui_tv60_eu_005[] = {
     {0x03add2, 0x0009, 0xafc3}, {0x03add4, 0x0009, 0x2c82}, {0x03add6, 0x0009, 0xac83}, {0x03addc, 0x0009, 0x0006},
     {0x03adde, 0x0009, 0x0000}, {0x067b28, 0x001b, 0x000f},
 };
+/* Army Men: Sarge's Heroes: answers its 50 or 60 question */
+static const struct kui_game_vga_edit kui_tv60_eu_015[] = {
+    {0x02494c, 0xe032, 0xe03c}, {0x025158, 0xe332, 0xe33c},
+};
 /* Bangai-O: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_016[] = {
     {0x005b62, 0xe402, 0xe400}, {0x005b66, 0xe201, 0xe200},
@@ -43,7 +47,7 @@ static const struct kui_game_vga_edit kui_tv60_eu_020[] = {
     {0x0ca3f8, 0x0900, 0x0009}, {0x0ca3fa, 0x0900, 0x0009}, {0x0ca3fc, 0x0900, 0x0006}, {0x0ca3fe, 0x0900, 0x0000},
     {0x387cf8, 0x6542, 0xe514},
 };
-/* Capcom vs. SNK: answers its 50 or 60 question, read only */
+/* Capcom vs. SNK: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_022[] = {
     {0x05fef8, 0x8b26, 0x0009},
 };
@@ -65,6 +69,10 @@ static const struct kui_game_vga_edit kui_tv60_eu_026[] = {
 /* ChuChu Rocket!: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_027[] = {
     {0x008aca, 0x8f29, 0x0009}, {0x008ad6, 0xe431, 0xe438},
+};
+/* Coaster Works: answers its 50 or 60 question */
+static const struct kui_game_vga_edit kui_tv60_eu_028[] = {
+    {0x0003d4, 0xb013, 0x0009},
 };
 /* Dead or Alive 2: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_037[] = {
@@ -116,7 +124,7 @@ static const struct kui_game_vga_edit kui_tv60_eu_105[] = {
 /* ECW Anarchy Rulz: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_106[] = {
     {0x0b9ff6, 0xe43a, 0xe438}, {0x0c44ac, 0xe43a, 0xe438}, {0x0c44ee, 0xe33a, 0xe338}, {0x0c4742, 0xe43a, 0xe438},
-    {0x13fdb0, 0x0000, 0x0001},
+    {0x11fde4, 0x0001, 0x0000}, {0x13fdb0, 0x0000, 0x0001},
 };
 /* ECW Hardcore Revolution: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_107[] = {
@@ -128,7 +136,7 @@ static const struct kui_game_vga_edit kui_tv60_eu_108[] = {
 };
 /* ESPN International Track & Field: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_109[] = {
-    {0x08b064, 0xe002, 0xe000},
+    {0x08b024, 0xe43a, 0xe438}, {0x08b02c, 0xe202, 0xe200}, {0x08b064, 0xe002, 0xe000},
 };
 /* European Super League: the one in six routine, or its own 50 Hz set */
 static const struct kui_game_vga_edit kui_tv60_eu_111[] = {
@@ -140,23 +148,27 @@ static const struct kui_game_vga_edit kui_tv60_eu_119[] = {
 };
 /* Fighting Vipers 2: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_123[] = {
-    {0x01869a, 0xe132, 0xe13c}, {0x01869c, 0xed1a, 0xed09}, {0x0186a2, 0x410b, 0x0009},
+    {0x01869a, 0xe132, 0xe13c}, {0x01869c, 0xed1a, 0xed09}, {0x0186a2, 0x410b, 0x0009}, {0x01be20, 0x8b0a, 0x0009},
 };
 /* Giga Wing: in K-UI already */
 static const struct kui_game_vga_edit kui_tv60_eu_132[] = {
     {0x01d400, 0xe43a, 0xe438}, {0x01d402, 0xe33a, 0xe338},
 };
-/* Grand Theft Auto 2: answers its 50 or 60 question, read only */
+/* Grand Theft Auto 2: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_133[] = {
     {0x0c9900, 0xe17a, 0xe138},
 };
-/* Grand Theft Auto 2: answers its 50 or 60 question, read only */
+/* Grand Theft Auto 2: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_134[] = {
     {0x0c9960, 0xe17a, 0xe138},
 };
 /* Gunbird 2: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_137[] = {
     {0x00e7e4, 0xe402, 0xe400},
+};
+/* Heavy Metal: Geomatrix: answers its 50 or 60 question */
+static const struct kui_game_vga_edit kui_tv60_eu_140[] = {
+    {0x002a06, 0xb17c, 0x0009},
 };
 /* MTV Sports: Skateboarding: starts on a US console */
 static const struct kui_game_vga_edit kui_tv60_eu_162[] = {
@@ -176,11 +188,15 @@ static const struct kui_game_vga_edit kui_tv60_eu_172[] = {
 };
 /* NHL 2K: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_174[] = {
-    {0x0364a4, 0x410b, 0x0009},
+    {0x036402, 0xe102, 0xe100}, {0x036408, 0xe17a, 0xe138}, {0x0364a4, 0x410b, 0x0009}, {0x0364c0, 0xe10c, 0xe100},
 };
 /* Outtrigger: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_178[] = {
     {0x069248, 0xe113, 0xe109}, {0x102e2e, 0x8802, 0x0008},
+};
+/* POD 2: picture numbers */
+static const struct kui_game_vga_edit kui_tv60_eu_179[] = {
+    {0x080eda, 0x6430, 0xe401},
 };
 /* PenPen: picture numbers and the one in six routine */
 static const struct kui_game_vga_edit kui_tv60_eu_180[] = {
@@ -200,12 +216,12 @@ static const struct kui_game_vga_edit kui_tv60_eu_188[] = {
 };
 /* Psychic Force 2012: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_189[] = {
-    {0x0c093a, 0xe43a, 0xe438}, {0x1c35e8, 0x5000, 0x4e00}, {0x1c35ea, 0x4c41, 0x5354}, {0x1c35ec, 0x0000, 0x0043},
-    {0x1c35f0, 0x5000, 0x4e00}, {0x1c35f2, 0x4c41, 0x5354}, {0x1c35f4, 0x0000, 0x0043},
+    {0x02ec4a, 0x8d07, 0x0009}, {0x0c093a, 0xe43a, 0xe438}, {0x1c35e8, 0x5000, 0x4e00}, {0x1c35ea, 0x4c41, 0x5354},
+    {0x1c35ec, 0x0000, 0x0043}, {0x1c35f0, 0x5000, 0x4e00}, {0x1c35f2, 0x4c41, 0x5354}, {0x1c35f4, 0x0000, 0x0043},
 };
 /* Who Wants to Be a Millionaire / Qui veut gagner des millions: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_191[] = {
-    {0x00b73c, 0xee72, 0xee70},
+    {0x00b73c, 0xee72, 0xee70}, {0x02f6d8, 0x0072, 0x0070},
 };
 /* Monaco Grand Prix Racing Simulation 2: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_192[] = {
@@ -218,15 +234,15 @@ static const struct kui_game_vga_edit kui_tv60_eu_193[] = {
 };
 /* Record of Lodoss War: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_201[] = {
-    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138},
+    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138}, {0x00baec, 0xe406, 0xe400}, {0x0ff2f8, 0x0000, 0x0001},
 };
 /* Record of Lodoss War: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_202[] = {
-    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138},
+    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138}, {0x00baec, 0xe406, 0xe400}, {0x0fdad8, 0x0000, 0x0001},
 };
 /* Record of Lodoss War: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_203[] = {
-    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138},
+    {0x0003fe, 0xe43a, 0xe438}, {0x00b9a6, 0xe13a, 0xe138}, {0x00baec, 0xe406, 0xe400}, {0x0fe598, 0x0000, 0x0001},
 };
 /* Resident Evil Code: Veronica: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_205[] = {
@@ -418,7 +434,12 @@ static const struct kui_game_vga_edit kui_tv60_eu_221[] = {
 };
 /* Sega GT: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_224[] = {
-    {0x0011ea, 0x8b19, 0x0009}, {0x001204, 0x007a, 0x0038}, {0x001206, 0x0002, 0x0000},
+    {0x0011ea, 0x8b19, 0x0009}, {0x001204, 0x007a, 0x0038}, {0x001206, 0x0002, 0x0000}, {0x02cc54, 0x007a, 0x0038},
+    {0x02cc56, 0x0002, 0x0000},
+};
+/* Shenmue, discs 1 to 3: answers its 50 or 60 question */
+static const struct kui_game_vga_edit kui_tv60_eu_227[] = {
+    {0x176b64, 0x890c, 0x0009},
 };
 /* Skies of Arcadia: picture numbers and the one in six routine */
 static const struct kui_game_vga_edit kui_tv60_eu_240[] = {
@@ -436,7 +457,7 @@ static const struct kui_game_vga_edit kui_tv60_eu_245[] = {
 };
 /* Soul Fighter: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_251[] = {
-    {0x02095e, 0xe43a, 0xe438}, {0x020962, 0xe201, 0xe200},
+    {0x01cc16, 0x8b02, 0x0009}, {0x02095e, 0xe43a, 0xe438}, {0x020962, 0xe201, 0xe200},
 };
 /* Soulcalibur: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_252[] = {
@@ -548,9 +569,9 @@ static const struct kui_game_vga_edit kui_tv60_eu_315[] = {
 };
 /* Who Wants to Be a Millionaire / Qui veut gagner des millions: picture numbers */
 static const struct kui_game_vga_edit kui_tv60_eu_320[] = {
-    {0x00add4, 0xee72, 0xee70},
+    {0x00add4, 0xee72, 0xee70}, {0x0311c8, 0x0072, 0x0070},
 };
-/* NBA Hoopz: answers its 50 or 60 question, read only */
+/* NBA Hoopz: answers its 50 or 60 question */
 static const struct kui_game_vga_edit kui_tv60_eu_403[] = {
     {0x04a58e, 0x410b, 0x0009},
 };
@@ -596,6 +617,7 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"MK-5106450", "V1.700", 'E', 2162688u, 0x730518c4u, kui_tv60_eu_002, sizeof(kui_tv60_eu_002) / sizeof(kui_tv60_eu_002[0]), NULL, 0, NULL, 0},
     {"T40202D 50", "V1.001", 'E', 4177746u, 0x4f38c225u, kui_tv60_eu_004, sizeof(kui_tv60_eu_004) / sizeof(kui_tv60_eu_004[0]), NULL, 0, NULL, 0},
     {"T40209D 50", "V1.001", 'E', 2957402u, 0xeeb92811u, kui_tv60_eu_005, sizeof(kui_tv60_eu_005) / sizeof(kui_tv60_eu_005[0]), NULL, 0, NULL, 0},
+    {"T9708D  50", "V1.001", 'E', 1609084u, 0xe9cd36fau, kui_tv60_eu_015, sizeof(kui_tv60_eu_015) / sizeof(kui_tv60_eu_015[0]), NULL, 0, NULL, 0},
     {"T7011D  50", "V1.001", 'E', 564160u, 0xc987ea8cu, kui_tv60_eu_016, sizeof(kui_tv60_eu_016) / sizeof(kui_tv60_eu_016[0]), NULL, 0, NULL, 0},
     {"T13001D-05", "V1.000", 'E', 1975524u, 0x57e03b50u, kui_tv60_eu_017, sizeof(kui_tv60_eu_017) / sizeof(kui_tv60_eu_017[0]), NULL, 0, NULL, 0},
     {"T13001D 09", "V1.000", 'E', 1979364u, 0x585551e8u, kui_tv60_eu_018, sizeof(kui_tv60_eu_018) / sizeof(kui_tv60_eu_018[0]), NULL, 0, NULL, 0},
@@ -606,6 +628,7 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"T36814D 87", "V1.000", 'E', 945732u, 0xf5caeda1u, kui_tv60_eu_025, sizeof(kui_tv60_eu_025) / sizeof(kui_tv60_eu_025[0]), NULL, 0, NULL, 0},
     {"T36814D 05", "V1.000", 'E', 945540u, 0x53ce621fu, kui_tv60_eu_026, sizeof(kui_tv60_eu_026) / sizeof(kui_tv60_eu_026[0]), NULL, 0, NULL, 0},
     {"MK-5104950", "V1.014", 'E', 1587424u, 0x5290af8au, kui_tv60_eu_027, sizeof(kui_tv60_eu_027) / sizeof(kui_tv60_eu_027[0]), NULL, 0, NULL, 0},
+    {"T44903D 50", "V1.002", 'E', 1135424u, 0x08724eb5u, kui_tv60_eu_028, sizeof(kui_tv60_eu_028) / sizeof(kui_tv60_eu_028[0]), NULL, 0, NULL, 0},
     {"T8116D  50", "V1.000", 'E', 1832808u, 0x04ad72a0u, kui_tv60_eu_037, sizeof(kui_tv60_eu_037) / sizeof(kui_tv60_eu_037[0]), NULL, 0, NULL, 0},
     {"T9501N-50", "V1.003", 'E', 1864896u, 0x59a75104u, kui_tv60_eu_038, sizeof(kui_tv60_eu_038) / sizeof(kui_tv60_eu_038[0]), NULL, 0, NULL, 0},
     {"T13005D 05", "V1.001", 'E', 993060u, 0xebe9a451u, kui_tv60_eu_054, sizeof(kui_tv60_eu_054) / sizeof(kui_tv60_eu_054[0]), NULL, 0, NULL, 0},
@@ -633,12 +656,14 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"T40502D 93", "V1.003", 'E', 4553284u, 0x1f61e11cu, kui_tv60_eu_133, sizeof(kui_tv60_eu_133) / sizeof(kui_tv60_eu_133[0]), NULL, 0, NULL, 0},
     {"T40502D 09", "V1.000", 'E', 4554564u, 0x4c2d6af9u, kui_tv60_eu_134, sizeof(kui_tv60_eu_134) / sizeof(kui_tv60_eu_134[0]), NULL, 0, NULL, 0},
     {"T7018D  50", "V1.000", 'E', 1117124u, 0x2ea787d8u, kui_tv60_eu_137, sizeof(kui_tv60_eu_137) / sizeof(kui_tv60_eu_137[0]), NULL, 0, NULL, 0},
+    {"T46602D 50", "V1.000", 'E', 1229953u, 0x43a68fe3u, kui_tv60_eu_140, sizeof(kui_tv60_eu_140) / sizeof(kui_tv60_eu_140[0]), NULL, 0, NULL, 0},
     {"T10001D 50", "V1.002", 'E', 922532u, 0x2e46c7e3u, kui_tv60_eu_162, sizeof(kui_tv60_eu_162) / sizeof(kui_tv60_eu_162[0]), NULL, 0, NULL, 0},
     {"MK-5105050", "V1.000", 'E', 1884160u, 0x26084349u, kui_tv60_eu_164, sizeof(kui_tv60_eu_164) / sizeof(kui_tv60_eu_164[0]), NULL, 0, NULL, 0},
     {"T7002D 50", "V1.000", 'E', 4933028u, 0xf45ab6c2u, kui_tv60_eu_165, sizeof(kui_tv60_eu_165) / sizeof(kui_tv60_eu_165[0]), NULL, 0, NULL, 0},
     {"MK-51178", "V1.001", 'E', 3309316u, 0xd41ae987u, kui_tv60_eu_172, sizeof(kui_tv60_eu_172) / sizeof(kui_tv60_eu_172[0]), NULL, 0, NULL, 0},
     {"MK-5102550", "V1.000", 'E', 1458952u, 0x65f0c98du, kui_tv60_eu_174, sizeof(kui_tv60_eu_174) / sizeof(kui_tv60_eu_174[0]), NULL, 0, NULL, 0},
     {"MK-5110250", "V1.001", 'E', 2861868u, 0xb86c088bu, kui_tv60_eu_178, sizeof(kui_tv60_eu_178) / sizeof(kui_tv60_eu_178[0]), NULL, 0, NULL, 0},
+    {"T-17710D50", "V1.004", 'E', 1723140u, 0x3d621dbfu, kui_tv60_eu_179, sizeof(kui_tv60_eu_179) / sizeof(kui_tv60_eu_179[0]), NULL, 0, NULL, 0},
     {"T15103D 50", "V1.030", 'E', 2286684u, 0xce0be9dfu, kui_tv60_eu_180, sizeof(kui_tv60_eu_180) / sizeof(kui_tv60_eu_180[0]), NULL, 0, NULL, 0},
     {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u, kui_tv60_eu_184, sizeof(kui_tv60_eu_184) / sizeof(kui_tv60_eu_184[0]), NULL, 0, NULL, 0},
     {"T7022D  50", "V1.001", 'E', 3014632u, 0xb602cf6du, kui_tv60_eu_188, sizeof(kui_tv60_eu_188) / sizeof(kui_tv60_eu_188[0]), NULL, 0, NULL, 0},
@@ -657,6 +682,7 @@ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
     {"9D-0800-50", "V1.000", 'E', 1131300u, 0x4567201cu, kui_tv60_eu_219, sizeof(kui_tv60_eu_219) / sizeof(kui_tv60_eu_219[0]), NULL, 0, NULL, 0},
     {"T-9709D-50", "V1.002", 'E', 1122692u, 0x21d65c79u, kui_tv60_eu_221, sizeof(kui_tv60_eu_221) / sizeof(kui_tv60_eu_221[0]), NULL, 0, NULL, 0},
     {"MK-5105350", "V1.001", 'E', 1956804u, 0x6959f113u, kui_tv60_eu_224, sizeof(kui_tv60_eu_224) / sizeof(kui_tv60_eu_224[0]), NULL, 0, NULL, 0},
+    {"MK-5105950", "V1.001", 'E', 2755492u, 0xbb855202u, kui_tv60_eu_227, sizeof(kui_tv60_eu_227) / sizeof(kui_tv60_eu_227[0]), NULL, 0, NULL, 0},
     {"MK-51052", "V1.000", 'E', 4855536u, 0xebd91758u, kui_tv60_eu_240, sizeof(kui_tv60_eu_240) / sizeof(kui_tv60_eu_240[0]), NULL, 0, NULL, 0},
     {"MK-5101050", "V1.001", 'E', 1396352u, 0xd3654606u, kui_tv60_eu_245, sizeof(kui_tv60_eu_245) / sizeof(kui_tv60_eu_245[0]), NULL, 0, NULL, 0},
     {"T41401D 50", "V1.000", 'E', 677220u, 0xfe12c0adu, kui_tv60_eu_251, sizeof(kui_tv60_eu_251) / sizeof(kui_tv60_eu_251[0]), NULL, 0, NULL, 0},

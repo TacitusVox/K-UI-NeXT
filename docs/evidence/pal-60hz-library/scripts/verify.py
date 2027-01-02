@@ -4,11 +4,11 @@ import table,routes
 T={r['entry']:r for r in csv.DictReader(open('/tmp/eu/out/library.tsv'),delimiter='\t')}
 R=table.ROWS
 print('titles',len(R),'discs',len(T),'programs',len({(r['bytes'],r['crc32']) for r in T.values()}))
-for g in 'ARFUQSMD':
+for g in 'ABRFUQSMD':
     rs=[r for r in R if r[0]==g];print(g,len(rs),'titles',sum(len(r[1].split()) for r in rs),'discs')
-need=[r for r in R if r[0] in 'ARFU'];print('need something',len(need))
+need=[r for r in R if r[0] in 'ABRFU'];print('need something',len(need))
 pic=[r for r in need if r[3] in 'nk'];print('only the picture',len(pic),'| also or only speed',len(need)-len(pic),[r[2][:24] for r in need if r[3] not in 'nk'])
-done=('Giga Wing','Monaco Grand Prix On-line','South Park Rally','Rogue Spear')
+done=('Giga Wing','Monaco Grand Prix On-line','South Park Rally','Rogue Spear','Speed Devils')
 wait=[r for r in need if not r[2].startswith(done)];print('waiting',len(wait))
 C=collections.defaultdict(set)
 for r in wait:

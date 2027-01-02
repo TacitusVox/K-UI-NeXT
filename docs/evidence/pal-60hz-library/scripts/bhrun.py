@@ -10,6 +10,6 @@ def job(r):
         ch.append('%08x:%08x:%08x'%(a,o,v))
     x=subprocess.run(['python3','/tmp/eu/try.py','N',n,'bh']+ch+['-s','16','-p','9000:3 11000:0 13000:3 15000:0'],capture_output=True,text=True).stdout
     return n,r['title'],[l for l in x.splitlines() if l.startswith('N [')] or x[-200:]
-R=list(csv.DictReader(open('/tmp/eu/out/by-hand.tsv'),delimiter='\t'))
+R=[r for r in csv.DictReader(open('/tmp/eu/out/by-hand.tsv'),delimiter='\t') if len(sys.argv)<2 or r['entries'].split()[0] in sys.argv[1:]]
 with cf.ThreadPoolExecutor(4) as ex:
     for n,t,l in ex.map(job,R): print(l[0] if isinstance(l,list) else (n,l),flush=True)
