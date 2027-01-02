@@ -33,7 +33,7 @@ a transfer runs; since `ecd2b26e` only that one is asked.
 - K-UI bf49d4932a9a, 4,038,212 bytes. `launch-timing.txt`'s profile line gives
   the audio tracks and their pieces on the card, or `VC2 none at ...`.
 - ZIP `KUI-All-Tests-02JAN2027-0113-CST-bf49d4932a9a.zip`, [inventory](INVENTORY.json).
-  Not run on a console yet.
+  On the console on 2 January 2027 through K-UI e253e01639cb: the owner heard the CD music; accepted.
 
 ## Where the game plays its tracks
 
