@@ -1,10 +1,10 @@
 {
  "schema": "kui.manual-copy-inventory.v1",
- "package": "KUI-WinCE-Everyday-Readers-01JAN2027-1749-CST-d39d3920a6c8.zip",
- "prepared": "2027-01-01 17:49 CST (America/Chicago)",
+ "package": "KUI-WinCE-Everyday-Readers-01JAN2027-1804-CST-d39d3920a6c8.zip",
+ "prepared": "2027-01-01 18:04 CST (America/Chicago)",
  "round": "every Windows CE reader from one source (docs/wince-everyday-set.md)",
  "source": "d39d3920a6c8a573b8df7b43df9ba9de0f3ebd5c",
- "packaged_at": "d39d3920a6c8a573b8df7b43df9ba9de0f3ebd5c",
+ "packaged_at": "b14bf014c0cb88b7ca8558dd4bb53b34ccfccaef",
  "gui": {
   "replaced": false,
   "status": "K-UI stays as it is: 14a69ce948c1 or 62f1fa7166a0"

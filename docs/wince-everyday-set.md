@@ -30,6 +30,12 @@ Against the last reader given to the owner for each game:
 
 The Makefile defaults stay at 16 and 2, so that the shipped files still rebuild.
 
+## The package
+
+`KUI-WinCE-Everyday-Readers-01JAN2027-1804-CST-d39d3920a6c8.zip`, 10863081 bytes, SHA-256
+`fd7c39cd425e6d49af71a0227bf0bc77a7c43526547dfdd989214e10883eca20`. 1-COPY: the 62 files. 2-BACK: 53 older
+readers, the last given for each game. No K-UI, so the one on the card stays.
+
 ## Checks
 
 All on a PC, at this source:
