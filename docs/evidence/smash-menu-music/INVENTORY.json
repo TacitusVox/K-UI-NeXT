@@ -1,7 +1,7 @@
 {
   "kui": {
-    "build": "a70a9d79a899",
-    "bytes": 4149028,
+    "build": "985db8db993a",
+    "bytes": 4149036,
     "before": {
       "build": "3b35c985ca2e",
       "bytes": 4147152
@@ -9,20 +9,20 @@
   },
   "smash_menu_module": {
     "header_id": "cc81e63ca4d2",
-    "own_build": "ed59a5402f67"
+    "own_build": "5e8eaa8f7b3e"
   },
   "files": {
     "1-COPY/KUI/boot.kui": {
-      "bytes": 4149028,
-      "sha256": "e052ef58a0b6425745d6011bceb11aaa73b7fc7c112e762b08731762fd8e0ecb"
+      "bytes": 4149036,
+      "sha256": "ad98428b69b1cb510666bd959567fe11a1265afbc5345afb8f53d6db0bd35080"
     },
     "1-COPY/KUI/runtime.kui": {
-      "bytes": 4149028,
-      "sha256": "e052ef58a0b6425745d6011bceb11aaa73b7fc7c112e762b08731762fd8e0ecb"
+      "bytes": 4149036,
+      "sha256": "ad98428b69b1cb510666bd959567fe11a1265afbc5345afb8f53d6db0bd35080"
     },
     "1-COPY/KUI/apps/games/retail-smash-menu.kui": {
       "bytes": 105384,
-      "sha256": "b399e4781ae53c5445042070f49d51434b09edd89d78dcb369c70d57c5381c55"
+      "sha256": "1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01"
     },
     "4-BACK/KUI/boot.kui": {
       "bytes": 4147152,

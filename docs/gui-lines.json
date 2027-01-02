@@ -52,12 +52,12 @@
     }
   ],
   "installed": {
-    "build": "a70a9d79a899",
-    "source": "a70a9d79a899bf161bdc707c887c573e52ffd23d",
+    "build": "985db8db993a",
+    "source": "985db8db993a0a1065da467943de3b084af3d17f",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Smash-Menu-Music-01JAN2027-2225-CST-a70a9d79a899.zip: Smash Pack's menu plays its CD track (docs/evidence/smash-menu-music/README.md), on top of K-UI 3b35c985ca2e. Host checked. Console: not run yet.",
-    "recipe": "GUI_PACK_ROUTE=1 SMASH_MENU_TEST=<the module> tools/build_distribution_gui.sh --candidate at a70a9d79, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "delivered": "1 January 2027 (CST). KUI-Smash-Menu-Music-01JAN2027-2235-CST-985db8db993a.zip: Smash Pack's menu plays its CD track, its start corrected (docs/evidence/smash-menu-music/README.md), on top of K-UI a70a9d79a899. Host checked. Console: not run yet.",
+    "recipe": "GUI_PACK_ROUTE=1 SMASH_MENU_TEST=<the module> tools/build_distribution_gui.sh --candidate at 985db8db, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -125,10 +125,10 @@
     ],
     "check_gui_lines": "Passes at a70a9d79a899, 1 January 2027.",
     "previous": {
-      "build": "3b35c985ca2e",
-      "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",
+      "build": "a70a9d79a899",
+      "source": "a70a9d79a899bf161bdc707c887c573e52ffd23d",
       "line": "claude/project-thread-cm51px",
-      "history": "1 January 2027 (CST). KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip: every listed pack disc on the pack New reader, Smash Pack on its own save card, NBA Showtime. Console-run the same evening: DreamOn 4, Generator and Ready 2 Rumble play well, Smash Pack's games too, its menu silent (docs/evidence/pack-new/README.md). No ordinary game was tried. It is the way back in the new ZIP."
+      "history": "1 January 2027 (CST). KUI-Smash-Menu-Music-01JAN2027-2225-CST-a70a9d79a899.zip: Smash Pack's menu module of ed59a540 stopped at its start (SMASH ALLOCATION EPOCH CONFIG REFUSED, docs/evidence/smash-menu-music/README.md); Toy Commander played well. Before it 3b35c985ca2e, pack games accepted."
     },
     "seen": "Not yet."
   },

@@ -1,14 +1,23 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: the music of Smash Pack's menu
 
-For [the spec](../../smash-menu-music-spec.md). Not run on a console yet.
+For [the spec](../../smash-menu-music-spec.md). The corrected ZIP has not run on a console yet.
 
 | | |
 |---|---|
-| ZIP | `KUI-Smash-Menu-Music-01JAN2027-2225-CST-a70a9d79a899.zip`, 12,272,336 bytes, SHA-256 `730122bdec6eb3971e2f3afd3c5f2c773ec13fbaa42da1df875a194e4b620a1c` |
-| `KUI/boot.kui` = `KUI/runtime.kui` | build `a70a9d79a899`, 4,149,028 bytes (`3b35c985ca2e`: 4,147,152; +1,876) |
-| `retail-smash-menu.kui` | source `ed59a540`, header id `cc81e63ca4d2` (the set's), 105,384 bytes (before: 103,092), CRC-32 `633E4D13`, SHA-256 `b399e4781ae53c5445042070f49d51434b09edd89d78dcb369c70d57c5381c55` |
+| ZIP | `KUI-Smash-Menu-Music-01JAN2027-2235-CST-985db8db993a.zip`, 12,272,279 bytes, SHA-256 `78d3e0be61e33548407e2f888bc4b0768d098574f43e630494a38ee5f54af3c8` |
+| `KUI/boot.kui` = `KUI/runtime.kui` | build `985db8db993a`, 4,149,036 bytes (`a70a9d79a899`: 4,149,028; +8) |
+| `retail-smash-menu.kui` | source `5e8eaa8f`, header id `cc81e63ca4d2` (the set's), 105,384 bytes (without music: 103,092), CRC-32 `174F9594`, SHA-256 `1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01` |
 | Way back | K-UI `3b35c985ca2e` and the menu module without music |
+
+## The first ZIP stopped at Smash Pack's start
+
+`a70a9d79a899` with the module of `ed59a540` (1 January 2027, CRC-32 `633E4D13`): the console showed
+`SMASH ALLOCATION EPOCH CONFIG REFUSED`, detail 1. K-UI writes the id of the modules' headers into each card config; this
+module had the set's id there, but compared the config with its own. `5e8eaa8f` compares it with the set's
+(`KUI_SMASH_SET_ID`). `make -f Makefile.smash-card-session-tests smash-menu-start-test` now runs the module's linked start-up
+on the payload K-UI prepares: the first module fails with the console's message, the corrected one passes.
+With the same K-UI, the full Toy Commander played well: the ordinary game check.
 
 The module's recipe: `make -f Makefile.smash-menu-loader SMASH_CARD_SESSION=1 SMASH_PHASE_DIAGNOSTIC=2 SMASH_SET_ID=cc81e63ca4d2 all`.
 
