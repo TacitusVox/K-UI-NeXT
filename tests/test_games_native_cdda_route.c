@@ -29,7 +29,10 @@
  * -DROUTE_PACK_DISC=1 (tests/test_games_pack_route.py), pack.row gives the
  * test its own pack disc row: "PRODUCT VERSION REGION IP-CRC32 LAUNCHER-BYTES
  * LAUNCHER-SHA256 TRANSFER-BYTES TRANSFER-SHA256 PROGRAMS", then seven hex
- * words for each program.
+ * words for each program. Built with -DROUTE_OWN_PROGRAM=1
+ * (tests/test_games_silent_reader_route.py), own.row makes an authored program
+ * stand for one of games_cdda_trials.inc's, whose size and CRC-32 it has:
+ * "ITS-OWN-SHA256 THE-LISTED-SHA256".
  *
  * The fixture directory holds the packages tests/test_games_retail.py makes,
  * disc.gdi and cdda.files: the disc's files in GDI order, each optionally
@@ -215,6 +218,28 @@ static void pack_load(const char *directory) {
         pack_row.programs[i]=(struct kui_pack_program){w[0],w[1],w[2],w[3],w[4],w[5],w[6]};
     }
     assert(!fclose(file));pack_row_loaded=true;
+}
+#endif
+#if ROUTE_OWN_PROGRAM
+/* One hash is answered with another: the authored program's with the listed
+ * program's. Every other hash is as it is. */
+static uint8_t own_is[32],own_listed[32];
+static bool own_loaded;
+void __real_kui_sha256_digest(const struct kui_sha256 *,uint8_t[32]);
+void __wrap_kui_sha256_digest(const struct kui_sha256 *hash,uint8_t digest[32]) {
+    __real_kui_sha256_digest(hash,digest);
+    if(own_loaded && !memcmp(digest,own_is,32u))memcpy(digest,own_listed,32u);
+}
+static void own_load(const char *directory) {
+    char path[1024];assert(snprintf(path,sizeof(path),"%s/own.row",directory)<(int)sizeof(path));
+    FILE *file=fopen(path,"r");if(!file)return;
+    char is[80],listed[80];
+    assert(fscanf(file,"%79s %79s",is,listed)==2 && !fclose(file) && strlen(is)==64u && strlen(listed)==64u);
+    for(unsigned i=0;i<32u;i++) {
+        unsigned a,b;assert(sscanf(is+2u*i,"%2x",&a)==1 && sscanf(listed+2u*i,"%2x",&b)==1);
+        own_is[i]=(uint8_t)a;own_listed[i]=(uint8_t)b;
+    }
+    own_loaded=true;
 }
 #endif
 static uint32_t cdda_le32(const uint8_t *p) {
@@ -437,6 +462,9 @@ int main(int argc,char **argv) {
 #endif
 #if ROUTE_PACK_DISC
         pack_load(argv[2]);
+#endif
+#if ROUTE_OWN_PROGRAM
+        own_load(argv[2]);
 #endif
         char *end=NULL;const unsigned long reader=strtoul(argv[7],&end,16);
         assert(end && end!=argv[7] && !*end && reader<=UINT32_MAX);

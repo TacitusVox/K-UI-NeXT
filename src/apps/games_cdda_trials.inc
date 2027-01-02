@@ -291,6 +291,15 @@ static unsigned cdda_exp_reader(const struct kui_runtime_info *info) {
     }
     return 0u;
 }
+/* Whether only its own CD music reader starts the game, so that it takes it
+ * with CD music Off too, and hears nothing (docs/cdda-music-off.md). `reader`
+ * is what the settings ask for. Every other reader refuses a disc read into
+ * sound memory. Lodoss War (Japan) asks for none: its main block does not fit
+ * beside another background reader. */
+static bool cdda_trial_always(const struct cdda_trial *t,uint32_t reader) {
+    return t->reader==&trial_sm || t->reader==&trial_rd || t->reader==&trial_sm3 ||
+        (t->reader==&trial_sm2 && (reader!=KUI_RETAIL_READER_STANDARD || strcmp(t->product,"T27903M")));
+}
 #endif
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
