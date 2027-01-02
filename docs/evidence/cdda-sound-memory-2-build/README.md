@@ -47,7 +47,7 @@ it has checked the whole program.
 | `model-rows.txt` | `model_rows.py`: each program's own start for 400 screens (6.7 s), as it is, and with the rows beside the reader's memory | Reads outside main memory: 5, 6, 5, 3, 1 and 0 before, 0 after. Every memory request answered. Sound memory and drawing lists the same |
 | `reader-checks.txt` | The two table tests, the VGA check, the page's offsets and the stack on the built file. Its last script prints "pd 2.02" for the second file, which is sm2 | Pass |
 | `programs-check.txt`, `launch-check.jsonl` | The launch check, the start-up part's own check and the linked table on the owner's programs | Six times READY, with the everyday reader's launch records, and six times "the wanted program". One changed byte is refused |
-| `other-readers.txt` | `other_readers.py`: every CD music reader by its recipe | 35 of 35 have the delivered bytes. The Windows CE files were not rebuilt: nothing that they use changed |
+| `other-readers.txt` | `other_readers.py`: every CD music reader by its recipe | 35 of 35 have the delivered bytes, and so has Quake III's `e87ba30e1b83`. The Windows CE files were not rebuilt: nothing that they use changed |
 | `trial-routes.txt` | `trial_routes.py`: every game with a file of its own | 78 lines, 0 wrong: each keeps its file, the six take this one, a missing or wrong file is refused |
 | `whole-launch.txt` | `whole_launch.py`: the six programs through the whole launcher, against K-UI `a7c675bbcd79` | CD music On: all ready with this file. CD music Off: nothing differs |
 | `inspect-defaults.txt` | `inspect_defaults.py`: what the options show | Mr. Driller (Japan): both Off. The US version: both On, as before |

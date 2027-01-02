@@ -34,3 +34,4 @@ same      retail-native-cdda-w.kui         f82e93563063 cdda-hidden-start-build/
 same      retail-native-cdda-y.kui         091554d03891 cdda-yamazaki-build/y version 3.0.0-rc.1 sha256 a10b32db87e5e4cc 12s
 same      retail-native-cdda.kui           39945c20773a cdda-late-reread/standard version 3.0.0-rc.2 sha256 3690f71fe1cfa19c 13s
 35 of 35 identical at 9f5c2a7d1a2901bb31c7b44f1adeff902624df09
+same      retail-native-cdda-q3.kui        e87ba30e1b83 pack-quake3-cdda-build/q3-clock version 3.0.0-rc.2 sha256 e946d585d01f8609 (by hand, against the file in that folder; not in the distribution yet)
