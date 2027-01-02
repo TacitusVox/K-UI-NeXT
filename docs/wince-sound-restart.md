@@ -114,7 +114,7 @@ routine that closes the ports:
 | Rainbow Six | not exposed: its ports load no bank |
 | The other CD music games at hand | not exposed: no MIDI call in the program |
 
-Sega Rally 2 (PAL) is not at hand; the same program would be exposed. The programs of Net de Para and Yukigatari can also
+Sega Rally 2 (PAL, both versions) has the US disc's sound libraries, so it needs the restart too ([record](wince-pal-jpn-discs.md)). The programs of Net de Para and Yukigatari can also
 use DirectMusic, whose library was not read; of the two kernels only Yukigatari's carries it.
 
 ## Limits

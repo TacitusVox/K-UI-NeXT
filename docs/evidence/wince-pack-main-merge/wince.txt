@@ -1,0 +1,66 @@
+# docs/evidence/wince-accepted-rebuild/rebuild.py shipped 9e0c3be8
+IDENTICAL 9e0c3be8        ce-boot.kui 91b0540103f0 7s
+IDENTICAL 9e0c3be8        ce-cdda-04f9b8cd872e.kui 9e89e778370f 10s
+IDENTICAL 9e0c3be8        ce-armada-all-on.kui 1ba2fa7e7040 16s
+IDENTICAL 9e0c3be8        ce-cdda-0974f36c0dfe.kui 1c71ba3afa17 11s
+IDENTICAL 9e0c3be8        ce-cdda-24b52a5953d2.kui 1c71ba3afa17 12s
+IDENTICAL 9e0c3be8        ce-cdda-25e68cedcd08.kui 9e89e778370f 13s
+IDENTICAL 9e0c3be8        ce-cdda-28ed98cbb3b9.kui 1c71ba3afa17 12s
+IDENTICAL 9e0c3be8        ce-cdda-3408e1ee7e3f.kui 1c71ba3afa17 12s
+IDENTICAL 9e0c3be8        ce-cdda-3b2dd28facb6.kui 1c71ba3afa17 13s
+IDENTICAL 9e0c3be8        ce-cdda-3c7b808ed105.kui 1c71ba3afa17 14s
+IDENTICAL 9e0c3be8        ce-cdda-41b0fe340c3a.kui d7fd810eb837 13s
+IDENTICAL 9e0c3be8        ce-cdda-4a6246a5f39b.kui 1c71ba3afa17 13s
+IDENTICAL 9e0c3be8        ce-cdda-5a02ed6b8ad7.kui 1c71ba3afa17 12s
+IDENTICAL 9e0c3be8        ce-cdda-6c09543a5680.kui 949be40865cf 13s
+IDENTICAL 9e0c3be8        ce-cdda-76e49e9f4cb7.kui 1c71ba3afa17 14s
+IDENTICAL 9e0c3be8        ce-cdda-774e2e170096.kui 1c71ba3afa17 16s
+IDENTICAL 9e0c3be8        ce-cdda-877c91cd3930.kui 9e89e778370f 17s
+IDENTICAL 9e0c3be8        ce-cdda-8cbfba9fc5e4.kui 9e89e778370f 21s
+IDENTICAL 9e0c3be8        ce-cdda-9d0ea356bd66.kui 9e89e778370f 21s
+IDENTICAL 9e0c3be8        ce-cdda-ae7b13b52064.kui 9e89e778370f 19s
+IDENTICAL 9e0c3be8        ce-cdda-armada.kui 1ba2fa7e7040 17s
+IDENTICAL 9e0c3be8        ce-cdda-bam4.kui 1ba2fa7e7040 16s
+IDENTICAL 9e0c3be8        ce-cdda-worms.kui 1ba2fa7e7040 16s
+IDENTICAL 9e0c3be8        ce-cdda-wwp.kui 1ba2fa7e7040 12s
+24 of 24 identical to the delivered files
+
+# shipped 8459b787, the first merge
+IDENTICAL 8459b787        ce-boot.kui 91b0540103f0 6s
+IDENTICAL 8459b787        ce-cdda-04f9b8cd872e.kui 9e89e778370f 9s
+IDENTICAL 8459b787        ce-cdda-0974f36c0dfe.kui 1c71ba3afa17 9s
+IDENTICAL 8459b787        ce-armada-all-on.kui 1ba2fa7e7040 15s
+IDENTICAL 8459b787        ce-cdda-24b52a5953d2.kui 1c71ba3afa17 9s
+IDENTICAL 8459b787        ce-cdda-25e68cedcd08.kui 9e89e778370f 11s
+IDENTICAL 8459b787        ce-cdda-28ed98cbb3b9.kui 1c71ba3afa17 11s
+IDENTICAL 8459b787        ce-cdda-3408e1ee7e3f.kui 1c71ba3afa17 14s
+IDENTICAL 8459b787        ce-cdda-3b2dd28facb6.kui 1c71ba3afa17 17s
+IDENTICAL 8459b787        ce-cdda-3c7b808ed105.kui 1c71ba3afa17 18s
+IDENTICAL 8459b787        ce-cdda-41b0fe340c3a.kui d7fd810eb837 18s
+IDENTICAL 8459b787        ce-cdda-4a6246a5f39b.kui 1c71ba3afa17 19s
+IDENTICAL 8459b787        ce-cdda-5a02ed6b8ad7.kui 1c71ba3afa17 20s
+IDENTICAL 8459b787        ce-cdda-6c09543a5680.kui 949be40865cf 22s
+IDENTICAL 8459b787        ce-cdda-76e49e9f4cb7.kui 1c71ba3afa17 23s
+IDENTICAL 8459b787        ce-cdda-774e2e170096.kui 1c71ba3afa17 21s
+IDENTICAL 8459b787        ce-cdda-877c91cd3930.kui 9e89e778370f 20s
+IDENTICAL 8459b787        ce-cdda-8cbfba9fc5e4.kui 9e89e778370f 17s
+IDENTICAL 8459b787        ce-cdda-9d0ea356bd66.kui 9e89e778370f 18s
+IDENTICAL 8459b787        ce-cdda-ae7b13b52064.kui 9e89e778370f 19s
+IDENTICAL 8459b787        ce-cdda-armada.kui 1ba2fa7e7040 17s
+IDENTICAL 8459b787        ce-cdda-bam4.kui 1ba2fa7e7040 17s
+IDENTICAL 8459b787        ce-cdda-worms.kui 1ba2fa7e7040 16s
+IDENTICAL 8459b787        ce-cdda-wwp.kui 1ba2fa7e7040 13s
+24 of 24 identical to the delivered files
+
+# the newer readers of the handoff, built from 2d67331f instead of their own snapshots
+IDENTICAL ce-boot.kui 27923cdf4ae7
+IDENTICAL ce-cdda-76e49e9f4cb7.kui cf9c7e21b842
+IDENTICAL ce-cdda-1b480b32bcb3.kui cf9c7e21b842
+IDENTICAL ce-cdda-b68a732a30ce.kui cf9c7e21b842
+IDENTICAL ce-cdda-93db3411b4c0.kui cf9c7e21b842
+IDENTICAL ce-cdda-1e092410c41e.kui cf9c7e21b842
+IDENTICAL ce-cdda-0974f36c0dfe.kui cf9c7e21b842
+DIFFERS   ce-cdda-c625a8811ab2.kui f8aeff3c3a14
+
+# the same, built from cf89c2e6
+IDENTICAL ce-boot.kui 27923cdf4ae7; the other seven differ

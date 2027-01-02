@@ -23,6 +23,7 @@
 #include "kui/native_short_start.h"
 #include "kui/pack_hook.h"
 #include "kui/smash_menu_loader.h"
+#include "kui/smash_menu_music.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
 #include "kui/smash_menu_collection.h"
@@ -568,18 +569,21 @@ static enum map_result map_cdda_tracks(struct files *files,FATFS *fs,const struc
     return result;
 }
 /* Maps every track's file within capacity slots when they fit; otherwise
- * lists audio tracks without their files: K-UI plays no disc audio, and
- * games read audio tracks only to play them. *audio says which. */
+ * the data tracks' and, where one audio track is asked for by its number
+ * (wanted), that one's; otherwise lists audio tracks without their files:
+ * K-UI plays no disc audio, and games read audio tracks only to play them.
+ * *audio says whether every file is there. */
 static enum map_result map_tracks(struct files *files,FATFS *fs,const struct kui_volume *volume,
-    const struct kui_game_image *image,struct kui_retail_manifest *map,uint32_t capacity,bool *audio) {
+    const struct kui_game_image *image,struct kui_retail_manifest *map,uint32_t capacity,unsigned wanted,bool *audio) {
     enum map_result result=MAP_FULL;*audio=false;
     if(image->count>capacity) return MAP_FULL;
-    for(int with_audio=1;with_audio>=0 && result==MAP_FULL;--with_audio) {
+    for(int with_audio=2;with_audio>=0 && result==MAP_FULL;--with_audio) {
+        if(with_audio==1 && !wanted)continue;
         memset(map->slots,0,sizeof(map->slots));map->extent_count=0;result=MAP_OK;
         for(unsigned i=0;i<image->count && result==MAP_OK;i++)
             result=map_track(files,fs,volume,&image->tracks[i],map,i,capacity,
-                with_audio || image->tracks[i].control,NULL);
-        *audio=with_audio;
+                with_audio==2 || image->tracks[i].control || (with_audio && i+1u==wanted),NULL);
+        *audio=with_audio==2;
     }
     return result;
 }
@@ -917,7 +921,7 @@ static bool map_session_source(FATFS *fs,const struct kui_volume *volume,
     if(r!=KUI_GAME_OK) {*problem=kui_game_result_name(r);goto done_session_map;}
     if(!close_reader(&files)) {*problem="cannot close disc-set metadata reader";goto done_session_map;}
     bool audio_mapped=false;
-    if(map_tracks(&files,fs,volume,image,map,KUI_RETAIL_ASYNC_SLOTS,&audio_mapped)!=MAP_OK ||
+    if(map_tracks(&files,fs,volume,image,map,KUI_RETAIL_ASYNC_SLOTS,0u,&audio_mapped)!=MAP_OK ||
        kui_retail_manifest_validate(map)!=KUI_GAME_OK) {
         *problem="disc-set member does not fit its checked 64-slot map";goto done_session_map;
     }
@@ -2121,7 +2125,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 (unsigned)slots,(unsigned)image->count);
             problem=refusal;goto done;
         }
-        mapped=map_tracks(&files,&fs,&volume,image,map,slots,&audio);
+        mapped=map_tracks(&files,&fs,&volume,image,map,slots,0u,&audio);
         if(mapped==MAP_FULL) {
             if(ce || native_dual || cdda_reader) {
                 problem=background_map_refusal(ce?"Windows CE background":cdda_reader?"CD music reader":"Background",slots,
@@ -2135,11 +2139,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     }
     if(!zso && !cdda && !background && mapped!=MAP_FAILED) {
         uint32_t capacity=LEGACY_MAP_SLOTS;
+        unsigned music_track=0u;
 #if KUI_VMU_GAME_CARDS
+        if(smash_native_menu)music_track=KUI_SMASH_MENU_MUSIC_TRACK;
         capacity=(smash_native || smash_native_menu)?48u:
             foreground_control?foreground_slots:kui_native_standard_map_capacity(false);
 #endif
-        mapped=map_tracks(&files,&fs,&volume,image,map,capacity,&audio);
+        /* The menu of Smash Pack plays one track (docs/smash-menu-music-spec.md). */
+        mapped=map_tracks(&files,&fs,&volume,image,map,capacity,music_track,&audio);
     }
     if(mapped!=MAP_OK) {
         if(cdda && !cdda_reader && mapped==MAP_FULL) {
@@ -2492,7 +2499,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             /* The selected standalone reader can have a smaller map than
              * the dual reader. Reuse the normal all-tracks/data-only retry. */
             if(map->track_count+map->extent_count>background_slots) {
-                enum map_result remapped=map_tracks(&files,&fs,&volume,image,map,background_slots,&audio);
+                enum map_result remapped=map_tracks(&files,&fs,&volume,image,map,background_slots,0u,&audio);
                 if(remapped!=MAP_OK) {
                     kui_runtime_free(&candidate);
                     problem=remapped==MAP_FULL?
@@ -2632,7 +2639,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .storage=map->storage_transport==KUI_STORAGE_SCIF?"SCIF microSD":
                 map->storage_transport==KUI_STORAGE_SCI?"SCI microSD":"IDE / CF",
             .encoding=ce?"Windows CE prefix + body":(map->flags&KUI_RETAIL_IMAGE_SCRAMBLED)?"Scrambled (decode)":"Plain",
-            .cdda=cdda || ce_excerpt,.cdda_profile=all_on?"Armada CD music + virtual A2":
+            .cdda=cdda || ce_excerpt,.cdda_profile=
+#if KUI_VMU_GAME_CARDS
+                smash_native_menu?(map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?
+                    "Smash Pack menu: track 39 mapped":"Smash Pack menu: track 39 did not fit"):
+#endif
+                all_on?"Armada CD music + virtual A2":
                 ce_kernel_module?ce_kernel_label:ce_excerpt?kui_wince_cdda_disc(music_profile)->name:
                 cdda_reader?"CD music reader":cdda_adapter_kept?"Native admitted profile (New (X) chosen)":
                 cdda?"Native admitted profile":"Off",.package_path=launch_package,

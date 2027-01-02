@@ -40,9 +40,20 @@ BASELINE_HASHES={
 # Later native background reader switches, off in this control's builds and
 # in every CE build, resolve off like the Toy switches: the CD music reader's
 # sound-memory read (KUI_NATIVE_GD_SOUND_READ), the run reader (KUI_BG_RUN)
-# and the tail trials (KUI_BG_TAIL, KUI_BG_TAIL_WIDE).
-LATER_SWITCHES=('KUI_NATIVE_GD_SOUND_READ','KUI_BG_RUN','KUI_BG_TAIL','KUI_BG_TAIL_WIDE','KUI_NATIVE_STOP_STEP')
+# and the tail trials (KUI_BG_TAIL, KUI_BG_TAIL_WIDE). So do the foreground
+# reader's reads into sound memory (KUI_NATIVE_GD_WAVE_DMA) and the newer
+# Windows CE readers' switches: reads into video memory
+# (KUI_RETAIL_CE_VRAM_READ), the music by runs (KUI_ARMADA_CE_STREAM_RUNS),
+# its 256 KiB pool (KUI_CE_CDDA_COMPACT) and the Quartz player (KUI_CE_QUARTZ).
+LATER_SWITCHES=('KUI_NATIVE_GD_SOUND_READ','KUI_BG_RUN','KUI_BG_TAIL','KUI_BG_TAIL_WIDE','KUI_NATIVE_STOP_STEP',
+    'KUI_NATIVE_GD_WAVE_DMA','KUI_RETAIL_CE_VRAM_READ','KUI_ARMADA_CE_STREAM_RUNS','KUI_CE_CDDA_COMPACT','KUI_CE_QUARTZ')
 LATER_HUNKS={'src/loader/retail_async.c':(
+    # What is left of the sound-memory and 256 KiB pool switches, resolved off.
+    ('#if defined(KUI_RETAIL_CE)\nextern void kui_retail_async_test_write32(uint32_t, uint32_t);\n',
+     '#ifdef KUI_RETAIL_CE\nextern void kui_retail_async_test_write32(uint32_t, uint32_t);\n'),
+    ('#if defined(KUI_RETAIL_CE)\n#define wr32 kui_retail_async_test_write32\n',
+     '#ifdef KUI_RETAIL_CE\n#define wr32 kui_retail_async_test_write32\n'),
+    ('#if defined(KUI_RETAIL_CE)\nstatic void wr32(','#ifdef KUI_RETAIL_CE\nstatic void wr32('),
     ('#include "kui/native_stop_step.h"\n',''),
     ('    if(result == KUI_SCI_STREAM_OVERRUN\n#if KUI_CE_SCI_SLOW_AFTER_OVERRUN\n'
      '       /* A fast overrun is refetched by DMA at the slower clock first. */\n'

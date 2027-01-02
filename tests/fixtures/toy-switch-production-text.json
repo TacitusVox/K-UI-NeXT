@@ -60,7 +60,7 @@
     },
     "src/loader/retail_async.c": {
       "mode": "exact",
-      "sha256": "8a26e77f062f646bd9b2ead9e391e7a974c231f56ded11019c3a625321e31aea"
+      "sha256": "a3ba658e070f02338bdb7b739dc0a3ea334cfe110ef1fb90b5cbed9a9fa29614"
     },
     "src/loader/retail_async.h": {
       "mode": "code",
@@ -72,15 +72,15 @@
     },
     "src/loader/retail_resident.S": {
       "mode": "code",
-      "sha256": "ab8ca65ee457300913d5ea3d1b5e40759df0918a7919a6c9bb364e34c1488b55"
+      "sha256": "8b262a72b89f98057f15977ee37973d629e8a08ba3b7584bac43a60dfff4e74d"
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "8250810400a060a0fb0a4b2c9a41152f7ded47710b423debce5827de4729d49f"
+      "sha256": "3710097a040ba4df48d671bd2156d6d821303c65150e1b2cd5aa986ba5fc5ed8"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "485f286e8cc84e9cfa24c1a4ab9cc382f58155f8bb2f3dc2aa87083490308d5a"
+      "sha256": "7041e41509988d340f74830d4bfce7737078271869aee0830c6faa44d2e755eb"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",

@@ -316,6 +316,12 @@ test-wince-report-save:
 	HOST_CC="$(CC)" python3 tests/test_ce_report.py
 test: test-wince-report-save
 
+# Changes in a Windows CE game's own program (include/kui/armada_ce_program_change.h).
+.PHONY: test-wince-program-change
+test-wince-program-change:
+	HOST_CC="$(CC)" python3 tests/test_ce_program_change.py
+test: test-wince-program-change
+
 # The WinCE data probe (docs/wince-data-probe.md): its FAT lookup, the stage,
 # reader and dump end to end on FatFs cards, and the miner. The GUI admission
 # of a built module is tests/test_wce_probe_admission.py MODULE.
@@ -2274,7 +2280,7 @@ $(foreach k,$(WWP_MANATEE_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/
 WWP_GROUP_BOOT2_TESTS := $(foreach k,HELLO_KITTY_COOKIES $(WWP_MANATEE_KERNELS),build/wwp-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-wwp-group
 test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS) $(WWP_GROUP_BOOT2_TESTS)
-	@test $(words $(WWP_GROUP_KERNELS)) -ge 35
+	@test $(words $(WWP_GROUP_KERNELS)) -ge 40
 	@for t in $(WWP_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	@for t in $(WWP_GROUP_BOOT2_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t || { echo "FAIL $$t"; exit 1; }; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_wwp_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['WORMS_WORLD_PARTY']['kernel_sha256'] == w.REFERENCE_SHA256 and r['WORMS_WORLD_PARTY']['data_shift'] == 0"
@@ -2307,9 +2313,9 @@ build/wwp-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada
 # the runtime admission, the generic sound binder and the native lease with each
 # record, as for World Party's group above.
 BAM4_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_BAM4_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_bam4_kernels.h)
-# Four of them have no DirectSound: the binder of their CD music's other output
+# Six of them play without DirectSound: the binder of their CD music's other output
 # (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md) in the sound binder's place.
-BAM4_MANATEE_KERNELS := SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2
+BAM4_MANATEE_KERNELS := SUPER_RUNABOUT SUPER_RUNABOUT_JPN SUPER_RUNABOUT_PAL SUPER_RUNABOUT_TRIAL RESIDENT_EVIL_2 BIOHAZARD_2
 BAM4_DSOUND_KERNELS := $(filter-out $(BAM4_MANATEE_KERNELS),$(BAM4_GROUP_KERNELS))
 BAM4_GROUP_TESTS := $(foreach k,$(BAM4_GROUP_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/native-$(k)) \
 	$(foreach k,$(BAM4_DSOUND_KERNELS),build/bam4-group/sound-$(k)) $(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/manatee-$(k))
@@ -2317,7 +2323,7 @@ $(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/runtime-$(k) build/bam4-gro
 BAM4_GROUP_BOOT2_TESTS := $(foreach k,VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,build/bam4-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-bam4-group
 test-wince-cdda-bam4-group: $(BAM4_GROUP_TESTS) $(BAM4_GROUP_BOOT2_TESTS)
-	@test $(words $(BAM4_GROUP_KERNELS)) -ge 8
+	@test $(words $(BAM4_GROUP_KERNELS)) -ge 14
 	@for t in $(BAM4_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	@for t in $(BAM4_GROUP_BOOT2_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t || exit 1; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_bam4_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['BUST_A_MOVE_4']['kernel_sha256'] == w.REFERENCE_SHA256 and r['BUST_A_MOVE_4']['data_shift'] == 0"
@@ -2370,7 +2376,7 @@ build/test-armada-ce-stream-manatee: tests/test_armada_ce_stream_manatee.c src/l
 # The kernels of Worms Armageddon's CD music group (include/kui/wince_cdda_worms_kernels.h):
 # the same three tests with each record, and the derivation tool on authored images.
 WORMS_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WORMS_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_worms_kernels.h)
-# One of them has no DirectSound, as four of Bust-A-Move 4's group above.
+# One of them has no DirectSound, as six of Bust-A-Move 4's group above.
 WORMS_MANATEE_KERNELS := UNDERCOVER
 WORMS_DSOUND_KERNELS := $(filter-out $(WORMS_MANATEE_KERNELS),$(WORMS_GROUP_KERNELS))
 WORMS_GROUP_TESTS := $(foreach k,$(WORMS_GROUP_KERNELS),build/worms-group/runtime-$(k) build/worms-group/native-$(k)) \
@@ -2378,7 +2384,7 @@ WORMS_GROUP_TESTS := $(foreach k,$(WORMS_GROUP_KERNELS),build/worms-group/runtim
 $(foreach k,$(WORMS_MANATEE_KERNELS),build/worms-group/runtime-$(k) build/worms-group/native-$(k)): WORMS_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
 .PHONY: test-wince-cdda-worms-group
 test-wince-cdda-worms-group: $(WORMS_GROUP_TESTS)
-	@test $(words $(WORMS_GROUP_KERNELS)) -ge 9
+	@test $(words $(WORMS_GROUP_KERNELS)) -ge 12
 	@for t in $(WORMS_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	python3 tests/test_wince_cdda_worms_kernels.py
 	@echo "PASS Worms Armageddon CD music group: $(words $(WORMS_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"

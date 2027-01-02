@@ -10,7 +10,7 @@ Showtime (US and Europe) joined it on 1 January 2027, after `3b35c985ca2e`: **th
 "Every game we have marked as working, I want the DEFAULT to be CD Music on. I didn't do all this work for people to not
 listen to the music."
 
-- **The list** is [`src/apps/games_cdda_works.inc`](../src/apps/games_cdda_works.inc): 175 regular discs and 9 Windows CE discs, by
+- **The list** is [`src/apps/games_cdda_works.inc`](../src/apps/games_cdda_works.inc): 175 regular discs and 10 Windows CE discs, by
   product number, version and program size. [`table.py`](evidence/cdda-default-on/table.py) makes it from the records.
   To add a disc, change that script or the triage it reads, run it, and never edit the list by hand.
 - **What it does:** such a disc opens with Background loading On - New (X) and CD music On.
@@ -27,7 +27,8 @@ listen to the music."
   does not fit beside any reader with Background loading ([why](cdda-few-tracks-failures.md)). It is in a second list in the same file, which the same
   script writes. Both options can still be turned on by hand, and a saved choice wins here too. The US version keeps both On.
 - **Windows CE:** Armada, Bust-A-Move 4, Worms Armageddon, Worms World Party, Railroad Tycoon II, 4x4 Evolution (US), Ducati World
-  (US; music in its first race only), Puzzle Bobble 4 and Virtua Cop 2 (Japan).
+  (US; music in its first race only), Puzzle Bobble 4 and Virtua Cop 2 (Japan), and since 1 January 2027 Resident Evil 2 (US), whose
+  movies can stand still with the music Off. Its European discs use the same reader but have not run on a console: they start Off.
 
 ## Virtual VMU
 

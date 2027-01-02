@@ -75,6 +75,22 @@ class Distribution(unittest.TestCase):
         files = json.loads((ROOT / dist.CONFIG).read_text())["files"]
         self.assertEqual(set(), {name.decode() for name in named} - set(files))
 
+    def test_the_windows_ce_readers_are_the_one_built_set(self):
+        """Every distributed Windows CE reader but Armada's with the virtual VMU is in config/wince-readers.json, from one build or pinned there."""
+        rows = json.loads((ROOT / "config/wince-readers.json").read_text())["files"]
+        listed = {"apps/games/" + row["file"]: row for row in rows if not row.get("not_shipped")}
+        files = json.loads((ROOT / dist.CONFIG).read_text())["files"]
+        shipped = {name for name in files if name.startswith("apps/games/ce-")} - {"apps/games/ce-armada-all-on.kui"}
+        self.assertEqual(shipped, set(listed))
+        builds = set()
+        for name, row in listed.items():
+            build = (ROOT / dist.SOFTWARE / name).read_bytes()[40:52].decode()
+            if row.get("build"):
+                self.assertEqual((build, files[name]), (row["build"], row["sha256"]))
+            else:
+                builds.add(build)
+        self.assertEqual(1, len(builds))
+
     def test_user_data_cannot_be_staged(self):
         for name in ("apps/games/vmu-session.bin", "assets/guides/player.kdm",
                      "assets/other.kav", "assets/guides/12345678.kdm.bak"):

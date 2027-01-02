@@ -203,3 +203,4 @@ static void smash_menu_loader_publish(void) {
         stopped("SMASH TIMING VIDEO COPY CHANGED",KUI_SMASH_MENU_PHASE_VIDEO_P2);
 #endif
 }
+#include "smash_menu_music_stage.inc"

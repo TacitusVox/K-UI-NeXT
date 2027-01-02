@@ -47,12 +47,13 @@ static void fixture(void) {
         snprintf(t->name,sizeof(t->name),"track%02u.bin",i+1);
     }
 }
+static unsigned wanted_track;
 static enum map_result exercise_capacity(unsigned capacity,unsigned expected,bool audio_expected) {
     struct kui_retail_manifest map={0};map.track_count=40;
     struct files files={0};strcpy(files.root,"/Games/Map");
     const struct kui_volume volume={.start=2048,.count=200000};bool audio=false;
     enum map_result result=map_tracks(&files,&fixture_fs,&volume,&fixture_image,&map,
-        capacity,&audio);
+        capacity,wanted_track,&audio);
     assert(opens==closes);
     /* The actual mapper must refuse excess extents before storing any slot
      * beyond this module's capacity, even though the UI's struct is larger. */
@@ -66,7 +67,7 @@ static enum map_result exercise_capacity(unsigned capacity,unsigned expected,boo
             assert(t->start_lba==fixture_image.tracks[i].start_lba &&
                 t->end_lba==fixture_image.tracks[i].end_lba &&
                 kui_retail_track_control(t)==fixture_image.tracks[i].control);
-            assert(t->extent_count==((audio || fixture_image.tracks[i].control)?pieces_for(i):0));
+            assert(t->extent_count==((audio || i+1u==wanted_track || fixture_image.tracks[i].control)?pieces_for(i):0));
         }
         map.reader=KUI_RETAIL_READER_STANDARD;map.storage_transport=KUI_STORAGE_SCI;
         assert(kui_native_foreground_manifest_valid(&map)==
@@ -90,7 +91,7 @@ int main(void) {
     cap[5]=48u;cap[7]=KUI_NATIVE_FOREGROUND_CAP_VC2_LATE;
     assert(kui_native_foreground_descriptor_valid(cap,sizeof(cap)));
     cap[5]=64u;assert(!kui_native_foreground_descriptor_valid(cap,sizeof(cap)));
-    cap[5]=48u;cap[7]=3u;assert(!kui_native_foreground_descriptor_valid(cap,sizeof(cap)));
+    cap[5]=48u;cap[7]=5u;assert(!kui_native_foreground_descriptor_valid(cap,sizeof(cap)));
     cap[7]=1u;cap[6]=1u;assert(!kui_native_foreground_descriptor_valid(cap,sizeof(cap)));
     fixture();assert(kui_native_standard_map_capacity(false)==160 &&
         kui_native_standard_map_capacity(true)==64);
@@ -99,6 +100,19 @@ int main(void) {
     fragments=2;
     assert(exercise_capacity(44u,0u,false)==MAP_FULL); /* Reproduce the old launch refusal. */
     assert(exercise_capacity(48u,6u,false)==MAP_OK); /* User's46-slot shape, unchanged40-track TOC. */
+    /* The one audio track a launch asks for comes along while it fits. */
+    wanted_track=39u;fragments=1u;
+    assert(exercise_capacity(48u,4u,false)==MAP_OK);
+    track_fragments[38]=5u;assert(exercise_capacity(48u,8u,false)==MAP_OK);
+    track_fragments[38]=6u;{
+        const unsigned asked=wanted_track;wanted_track=0u;
+        assert(exercise_capacity(48u,3u,false)==MAP_OK);wanted_track=asked;
+        struct kui_retail_manifest map={0};map.track_count=40;struct files files={0};strcpy(files.root,"/Games/Map");
+        const struct kui_volume volume={.start=2048,.count=200000};bool audio=true;
+        assert(map_tracks(&files,&fixture_fs,&volume,&fixture_image,&map,48u,39u,&audio)==MAP_OK);
+        assert(!audio && map.extent_count==3u && !map.slots[38].track.extent_count);
+    }
+    track_fragments[38]=0u;wanted_track=0u;fragments=2u;
     track_fragments[0]=4u;
     assert(exercise_capacity(48u,8u,false)==MAP_OK); /* Exact48-slot capacity boundary. */
     track_fragments[0]=0u;fragments=3u;

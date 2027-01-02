@@ -1,0 +1,65 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-WinCE-Movie-Freezes-01JAN2027-1449-CST-5b054bec2fa4.zip",
+  "prepared": "2027-01-01 14:49 CST",
+  "round": "Windows CE movies follow their sound; a report at any time (docs/evidence/wince-movie-freezes/README.md)",
+  "source": "5b054bec2fa4c9c86f839753b6da4d17bab51215",
+  "changed": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "game": "Resident Evil 2",
+      "bytes": 152216,
+      "sha256": "a9c514ba0b9695ce8a86c0389115374af7d7d642c53123ccc01670aa386b770c",
+      "build": "5b054bec2fa4",
+      "crc32": "70382B40"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "game": "KISS Psycho Circus (US)",
+      "bytes": 156620,
+      "sha256": "18cc830a4edec5d5b36a154fcf99dfe1a4ab03cb3b56c151c4924aa82a1c7f06",
+      "build": "5b054bec2fa4",
+      "crc32": "B85D20DF"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "game": "KISS Psycho Circus (Europe)",
+      "bytes": 156620,
+      "sha256": "a378e95b93b64859e3caa45ef39007546a4c811a70085d29d7602d9e1312a8bb",
+      "build": "5b054bec2fa4",
+      "crc32": "B84D488C"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "game": "Resident Evil 2",
+      "bytes": 147840,
+      "sha256": "9f5e6d76321c73f87ed76562c764bd4cab12b54b813ea3dd55c85fe674699e35",
+      "build": "96caf34c4214"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "game": "KISS Psycho Circus (US)",
+      "bytes": 152244,
+      "sha256": "03f443858c6236356a64f06b1bcfbbd17f70f8c59067c747de13cc7aeda53c03",
+      "build": "96caf34c4214"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "game": "KISS Psycho Circus (Europe)",
+      "bytes": 152244,
+      "sha256": "f54cce641a9dc22f9956d0f4f420e509a1a2c550d3a66414c6100791ae38061f",
+      "build": "96caf34c4214"
+    }
+  ],
+  "retained": "K-UI, every other reader, STREAM.TXT, settings, saves and games",
+  "excluded": "KUPs, banks, settings, game and user data",
+  "console": "not run on a console; host and emulator checks only"
+}

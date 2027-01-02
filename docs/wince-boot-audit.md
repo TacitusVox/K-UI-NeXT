@@ -54,7 +54,8 @@ So no fix was needed.
 
 - Anything after Windows CE's first instruction: the game's picture, sound, saves and speed.
 - The BIOS calls of bootstrap 2 as the console times them, and the real registers. The interpreter answers for them.
-- The other 43 images (38 PAL, 5 Japanese; 19 more kernels). They are CHD files, which need an import to GDI first.
+- The other 43 images (38 PAL, 5 Japanese; 19 more kernels), which are CHD files. They passed the same check on 1 January
+  2027 ([record](wince-pal-jpn-discs.md)).
 - A card with fragmented files. The slots column gives the room: 96 less the number shown.
 
 ## The discs
