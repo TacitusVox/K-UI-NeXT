@@ -1,0 +1,63 @@
+## safe, by object and by largest section
+output sections: {'.text': 4312, '.rodata': 186, '.bss': 1788} sum 6286
+object                                  .bss   .rodata     .text     total
+lean_card.o                             1776         4       832      2612
+vmu_emulation.o                            0       114      1514      1628
+lean_list.o                               12         0       896       908
+lean_sd.o                                  0         0       852       852
+minic.o                                    0         0       132       132
+retail_image.o                             0        64        64       128
+lean_exports.o                             0         0        20        20
+*fill*                                     0         4         2         6
+
+largest input sections:
+   1776  .bss       .bss.lean_card                                             lean_card.o
+   1460  .text      .text.kui_vmu_emulation_handle                             vmu_emulation.o
+    612  .text      .text.lean_transaction                                     lean_card.o
+    424  .text      .text.lean_after                                           lean_list.o
+    372  .text      .text.walk                                                 lean_list.o
+    336  .text      .text.lean_sd_out                                          lean_sd.o
+    264  .text      .text.lean_sd_in                                           lean_sd.o
+    192  .text      .text.lean_run                                             lean_card.o
+    148  .text      .text.lean_command                                         lean_sd.o
+    100  .text      .text.lean_before                                          lean_list.o
+     96  .text      .text.lean_wait                                            lean_sd.o
+     72  .text      .text.memcpy                                               minic.o
+     64  .text      .text.kui_retail_crc32                                     retail_image.o
+     64  .rodata    .rodata.table.0                                            retail_image.o
+     56  .rodata    .rodata.version.0                                          vmu_emulation.o
+     39  .rodata    .rodata.producer.1                                         vmu_emulation.o
+     34  .text      .text.memcmp                                               minic.o
+     28  .text      .text.kui_vmu_emulation_reset                              vmu_emulation.o
+     26  .text      .text.memset                                               minic.o
+     26  .text      .text.put32                                                vmu_emulation.o
+     20  .text      .lean_exports                                              lean_exports.o
+     16  .text      .text.lean_commit                                          lean_card.o
+     14  .rodata    .rodata.name.2                                             vmu_emulation.o
+     12  .text      .text.lean_read                                            lean_card.o
+     12  .bss       .bss.lean_list                                             lean_list.o
+      8  .text      .text.lean_byte                                            lean_sd.o
+      5  .rodata    .rodata                                                    vmu_emulation.o
+      4  .rodata    .rodata.zero.0                                             lean_card.o
+      3  .rodata    *fill*                                                     *fill*
+      2  .text      *fill*                                                     *fill*
+
+## stack frames over 20 bytes (gcc -fstack-usage), safe
+124 lean_card.c:47:5:lean_transaction
+72 retail_image.c:448:22:kui_retail_image_read_part
+68 retail_image.c:417:22:kui_retail_image_read
+56 retail_image.c:399:29:data_header
+56 lean_list.c:97:5:lean_after
+52 lean_sd.c:70:5:lean_sd_out
+48 vmu_emulation.c:111:5:kui_vmu_emulation_handle
+48 lean_list.c:34:12:walk
+36 retail_image.c:351:29:file_read
+32 lean_sd.c:53:5:lean_sd_in
+28 lean_sd.c:25:12:lean_command
+28 lean_sd.c:12:12:lean_wait
+28 lean_card.c:67:12:lean_run
+24 lean_list.c:70:5:lean_before
+
+## the reader's loan path, Standard resident
+80 src/loader/vmu_sd_lease.inc:37:53:kui_vmu_observe_sd_lease
+32 src/loader/sci_sd_bus.c:212:6:kui_sci_sd_release

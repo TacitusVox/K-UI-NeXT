@@ -1,0 +1,10 @@
+== check table 32 bits (exit 0)
+power cuts: 4104, saved block whole in all (old 3076, new 1028)
+lean prototype: 21407804 checks passed
+== check table 16 bits (exit 0)
+power cuts: 4104, saved block whole in all (old 3076, new 1028)
+lean prototype: 21407804 checks passed
+== LEAN_JOURNAL=0, power cuts only: must fail (exit 1)
+line 254: is_new || !memcmp(durable[lba_of(200)],old,512)
+== LEAN_IDENTITY=0, all: must fail (exit 1)
+line 235: load(5,d)==0xfb

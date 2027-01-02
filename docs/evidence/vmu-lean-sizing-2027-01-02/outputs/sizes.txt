@@ -1,0 +1,11 @@
+variant        text rodata data bss total   (bytes; no private stack; outputs of make all)
+accepted       11072 200 0 4172 15444
+safe           4312 186 0 1788 6286
+crc16          4312 186 0 1276 5774
+trap           4592 186 0 1792 6570
+trap-crc16     4592 186 0 1280 6058
+no-readdress   4212 186 0 1788 6186
+no-table       4216 186 0 764 5166
+no-identity    4280 186 0 1788 6254
+no-journal     3960 182 0 1788 5930
+bare           3672 118 0 764 4554
