@@ -2,6 +2,7 @@
 #include "kui/smash_menu_collection.h"
 #include "kui/smash_ce_child.h"
 #include "kui/smash_ce_profile.h"
+#include "kui/smash_genesis.h"
 
 #include "smash_menu_collection_files.inc"
 #include "smash_card_session_prepare.inc"
@@ -69,6 +70,12 @@ static bool smash_collection_ce_map(const struct kui_game_metadata_ops *ops,
     child->flags|=KUI_RETAIL_IMAGE_BOOT_CRC;
     memset(child->bootfile,0,sizeof(child->bootfile));memcpy(child->bootfile,"SAMPLE.BIN",sizeof("SAMPLE.BIN"));
     return true;
+}
+/* K-UI's own start of the Genesis games reads and checks the emulator itself
+ * (docs/smash-genesis-start-spec.md): no emulator to read and search here. */
+static bool smash_collection_genesis(const struct kui_runtime_image *child) {
+    return child->info.payload_bytes>=KUI_SMASH_GENESIS_LAUNCH_OFFSET &&
+        !memcmp((const uint8_t *)child->data+KUI_SMASH_GENESIS_CAP_OFFSET,"KUISGEN1\1\0\0\0\20\0\0",16u);
 }
 static bool smash_menu_collection_prepare(struct files *files,const struct kui_game_image *image,
     const struct kui_game_metadata_ops *ops,const struct kui_game_metadata *metadata,
@@ -151,8 +158,8 @@ static bool smash_menu_collection_prepare(struct files *files,const struct kui_g
             if(kui_game_metadata_find(ops,&engine,"MDE_US.BIN",KUI_SMASH_NATIVE_ENGINE_BYTES,&lba,&bytes)!=KUI_GAME_METADATA_OK ||
                bytes!=KUI_SMASH_NATIVE_ENGINE_BYTES || !close_reader(files))goto done;
             *child_map=*map;smash_native_boot_target(&engine,child_map,lba,bytes);child_map->flags|=KUI_RETAIL_IMAGE_BOOT_CRC;
-            struct native_cache_source_proof proof={0};bool deferred=false;
-            enum native_cache_result result=smash_native_mapping_prepare(image,child_map,child,files->root,
+            struct native_cache_source_proof proof={0};bool deferred=smash_collection_genesis(child);
+            enum native_cache_result result=deferred?NATIVE_CACHE_READY:smash_native_mapping_prepare(image,child_map,child,files->root,
                 log,cancel,&proof,&deferred);
             if(result!=NATIVE_CACHE_READY || (!deferred && (!proof.complete ||
                proof.crc32!=KUI_SMASH_NATIVE_ENGINE_CRC32 || !kui_smash_native_child_engine_owner(bytes,proof.sha256))) ||
