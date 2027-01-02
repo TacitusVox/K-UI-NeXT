@@ -15,7 +15,14 @@ def git(*a): return subprocess.check_output(["git", "-C", REPO, *a], text=True)
 def envelope(d):
     crc = struct.unpack_from("<I", d, 32)[0]; assert crc == zlib.crc32(d[64:]); return d[40:52].decode(), "%08X" % crc
 def runtime(p): return json.loads(subprocess.check_output([sys.executable, os.path.join(REPO, "tools/runtime_package.py"), "verify", p], text=True))
-k# The reader file that the replaced K-UI already needs, as its own ZIP's record names it.
+kn = read(new_kui); rn = runtime(new_kui); GUI = rn["build"]; source = git("rev-parse", GUI).strip(); assert source.startswith(GUI)
+# Only documentation may follow the commit K-UI was built from.
+extra = [x for x in git("diff", "--name-only", source, "HEAD").split() if not x.startswith(("docs/", "tests/"))]
+assert not extra, extra
+for line in (READER, OLDGUI): assert subprocess.call(["git", "-C", REPO, "merge-base", "--is-ancestor", line, GUI]) == 0
+r = read(os.path.join(E, "retail-native-foreground-%s.kui" % READER)); assert sha(r) == READER_SHA and envelope(r) == (READER, "6A38D18E") and len(r) == 73728
+ko = read(old_kui); assert sha(ko) == OLD_SHA and envelope(ko)[0] == OLDGUI
+# The reader file that the replaced K-UI already needs, as its own ZIP's record names it.
 m = read(sm2); M = [x for x in json.loads(read(os.path.join(E, "..", "cdda-sound-memory-2-build", "package-INVENTORY.json")))["changed"] if x["path"].endswith("-sm2.kui")]
 assert len(M) == 1 and sha(m) == M[0]["sha256"] and len(m) == M[0]["bytes"]
 files, changed, back = [], [], []
