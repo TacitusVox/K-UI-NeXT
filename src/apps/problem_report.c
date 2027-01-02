@@ -160,9 +160,9 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-cdda-spe.kui","0:/KUI/apps/games/retail-native-cdda-df.kui",
         "0:/KUI/apps/games/retail-native-cdda-few.kui","0:/KUI/apps/games/retail-native-cdda-sdo.kui",
         "0:/KUI/apps/games/retail-native-cdda-sdu.kui","0:/KUI/apps/games/retail-native-cdda-us.kui",
-        "0:/KUI/apps/games/retail-native-cdda-q3.kui"
+        "0:/KUI/apps/games/retail-native-cdda-q3.kui","0:/KUI/apps/games/retail-native-cdda-sm2.kui"
     };
-    static char text[5760]; /* one report at a time; too large for the worker's stack */size_t used=0u;
+    static char text[5888]; /* one report at a time; too large for the worker's stack */size_t used=0u;
     /* A line is at most 118 bytes: a path of 44 and its header's fields. */
     _Static_assert(sizeof(paths)/sizeof(paths[0])*120u+80u<=sizeof(text),"module header lines");
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;
