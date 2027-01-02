@@ -73,6 +73,8 @@ BRING BACK
 TO GO BACK
   Copy the KUI folder inside 4-BACK: K-UI @OLDGUI@, round 1's.
   The other files may stay.
+  If round 1 never ran well on your console, go back further, with
+  the 4-BACK folder of round 1's ZIP.
 
 SIZE OF K-UI
   @OLDGUI@: @OLDBYTES@ bytes. This one: @GUIBYTES@ bytes
