@@ -20,6 +20,8 @@ $(error VC2 diagnostic controls require the complete persistent helper profile)
 endif
 endif
 BUILD_ID ?= $(shell git rev-parse --short=12 HEAD)
+# The helper that also loads the game's CD music (docs/smash-vc2-music-spec.md).
+VC2_MUSIC_HELPER_BUILD := b19397057ae0
 # Preserve each unchanged collection helper's actual component identity.
 # VC2 owns the91fa GD-control arbitration implementation; Swirl owns ab1.
 # A stage/GUI-only change must not stamp a new identity into either helper:
@@ -35,8 +37,6 @@ endif
 else
 VC2_HELPER_COMPONENT_BUILD := $(BUILD_ID)
 endif
-# The helper that also loads the game's CD music (docs/smash-vc2-music-spec.md).
-VC2_MUSIC_HELPER_BUILD ?= 000000000000
 CROSS_COMPILE ?= sh-elf-
 VC2_VMU_CC := $(CROSS_COMPILE)gcc
 VC2_VMU_OBJCOPY := $(CROSS_COMPILE)objcopy
@@ -137,6 +137,9 @@ ifeq ($(VC2_HELPER_COMPONENT_BUILD),ab1b145b33b4)
 endif
 ifeq ($(VC2_HELPER_COMPONENT_BUILD),91fa7cc6922b)
 	python3 tools/check_smash_helper_body.py $@ --kind 1 --build $(VC2_HELPER_COMPONENT_BUILD) --component vc2-arbitration --output $(VC2_VMU_DIR)/accepted-component.json
+endif
+ifeq ($(VC2_HELPER_COMPONENT_BUILD),$(VC2_MUSIC_HELPER_BUILD))
+	python3 tools/check_smash_helper_body.py $@ --kind 1 --build $(VC2_HELPER_COMPONENT_BUILD) --component vc2-music --output $(VC2_VMU_DIR)/accepted-component.json
 endif
 $(VC2_VMU_DIR)/bridge.bin: $(VC2_VMU_DIR)/helper.elf
 	$(VC2_VMU_OBJCOPY) -O binary --only-section=.vc2_maple_bridge $< $@
