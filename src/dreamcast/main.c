@@ -949,11 +949,16 @@ static void measure_operation(void) {
     const unsigned device=kui_storage_selected();
     bool good=kui_measure_card(device);
     kui_sd_set_params(device,true);
+#if KUI_PACK_TIMES
+    /* src/packtime: the same way to start and save, and no disc. */
+    save_report("compressed sector times",good?"complete":"incomplete",true);
+#else
     save_report("boot disc measuring, first part",good?"complete":"incomplete",true);
     if(kui_cancelled() || kui_boot_storage_halted()) return;
     good&=kui_measure_disc();
     kui_sd_set_params(device,true);
     save_report("boot disc measuring",good?"complete":"incomplete",true);
+#endif
 }
 #endif
 #ifdef KUI_SD_RUNTIME
