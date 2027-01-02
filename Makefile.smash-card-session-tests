@@ -23,6 +23,14 @@ smash-card-session-actual-tests: smash-card-session-prepare-build
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-prepare $(BUILD)/template.bin \
 	 $(MENU_LOADER) $(MENU_NATIVE) $(MENU_VC2) $(MENU_SWIRL)
 
+# The menu module's own start-up code, as linked, on the payload K-UI prepared
+# from the four modules. MENU_STAGE is that module's stage.elf.
+.PHONY: smash-menu-start-test
+smash-menu-start-test: export KUI_SMASH_PREPARED_MENU=$(BUILD)/prepared-menu.bin
+smash-menu-start-test: smash-card-session-actual-tests
+	@test -n "$(MENU_STAGE)"
+	python3 tests/test_smash_menu_start.py $(BUILD)/prepared-menu.bin $(MENU_STAGE)
+
 smash-card-session-prepare-build:
 	@mkdir -p $(BUILD)
 	python3 tools/vmu_persist_profile.py --template $(BUILD)/template.bin > $(BUILD)/template-report.json

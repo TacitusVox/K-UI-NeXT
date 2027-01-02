@@ -72,8 +72,10 @@ STAGE_FLAGS += -DKUI_SMASH_MENU_RAW_BIN='"$(BUILD)/smash-menu-raw.bin"' \
  -DKUI_SMASH_MENU_HANDOFF_BIN='"$(BUILD)/handoff.bin"'
 # K-UI and the games' own modules know Smash Pack's four modules as one set,
 # by the build id in their headers. SMASH_SET_ID gives a menu module that goes
-# with delivered children their id; its own stays in its text.
+# with delivered children their id; its own stays in its text. Its start-up
+# compares K-UI's card config with the set's id too.
 SMASH_SET_ID ?= $(BUILD_ID)
+STAGE_FLAGS += -DKUI_SMASH_SET_ID='"$(SMASH_SET_ID)"'
 $(BUILD)/retail-smash-menu.kui: $(BUILD)/entry.elf
 	python3 tools/runtime_package.py build $< $@ --build-id $(SMASH_SET_ID)
 	python3 tools/runtime_package.py verify $@
@@ -85,7 +87,7 @@ all: $(BUILD)/retail-smash-menu.kui
 .PHONY: smash-outer-phase-config-force
 $(BUILD)/smash-outer-phase-config: smash-outer-phase-config-force
 	@mkdir -p $(@D)
-	@echo 'SMASH_PHASE_DIAGNOSTIC=$(if $(filter 2,$(SMASH_PHASE_DIAGNOSTIC)),2,$(if $(filter 1,$(SMASH_PHASE_DIAGNOSTIC)),1,0))' > $@.tmp
+	@echo 'SMASH_PHASE_DIAGNOSTIC=$(if $(filter 2,$(SMASH_PHASE_DIAGNOSTIC)),2,$(if $(filter 1,$(SMASH_PHASE_DIAGNOSTIC)),1,0)) SMASH_SET_ID=$(SMASH_SET_ID)' > $@.tmp
 	@cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
 $(RESIDENT_OBJ) $(STAGE_OBJ) $(SMASH_HANDOFF_OBJ): $(BUILD)/smash-outer-phase-config
 
