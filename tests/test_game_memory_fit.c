@@ -565,6 +565,36 @@ static const struct spec_entry spec[] = {
             CHANNELS({0x0506D4, 0x8840, 0x883E}, {0x050858, 0x8840, 0x883E})),
         LITERALS({0x05116C, 0x8c1791c8u, 0x8c174b9au})},
 #endif
+    /* --hoopz */
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    /* docs/stragglers-for-3.0-study.md 5.1: the distance from the program's
+     * end to the game's memory manager. */
+    {"T9709N    ", "V2.000", 'U', 11634177u, 0xd2146285u,
+        "00d54803d78b18e4d51b80a00e25d8cc506deb802f2d7b7be5fdb5889a8bea3f",
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+    {"T9713D    ", "V1.000", 'E', 11683073u, 0xcc072ddfu,
+        "d9e0620c55166d75e123ab02947818cc2deb9d0b1c9e95f0523afdac9088f783",
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+#endif
+    /* --soccer */
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    /* 5.2 of the same file: the word with the program's end, where the
+     * game's memory manager starts. */
+    {"51031-50  ", "V1.200", 'E', 1089680u, 0x50c5418bu,
+        "f9e288aec707e73ced550dce89a6388b45f586b4fcbe2684fff2d2864fce0e20",
+        EDITS({0x108A64, 0x7600, 0xE600}, {0x108A66, 0x8C19, 0x8C1D}),
+        LITERALS({0x108A64, 0x8c197600u, 0x8c1de600u})},
+    {"51031-50  ", "V1.300", 'E', 1089744u, 0x97756a82u,
+        "83d27bd0d0aa3557af70ebdd5b92465887b55efb504c2671bff7ecc612b62cfa",
+        EDITS({0x108AA4, 0x7640, 0xE640}, {0x108AA6, 0x8C19, 0x8C1D}),
+        LITERALS({0x108AA4, 0x8c197640u, 0x8c1de640u})},
+    {"MK51083 50", "V1.030", 'E', 1386340u, 0xef16c821u,
+        "5677accc75e2f899714bae30b14e27914c746d2eb199cbd5067f72d1fc936e62",
+        EDITS({0x1452D0, 0xD840, 0x4840}, {0x1452D2, 0x8C1F, 0x8C24}),
+        LITERALS({0x1452D0, 0x8c1fd840u, 0x8c244840u})},
+#endif
     /* --ggx */
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
     /* docs/cdda-unknown-sound-driver-study.md 5.2: the picture buffer's

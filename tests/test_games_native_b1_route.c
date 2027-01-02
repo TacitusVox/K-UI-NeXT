@@ -93,6 +93,16 @@ static void selector(void) {
         CHECK(!find("T9701D","V1.001","E") && !find("T9701D","V1.006","U") && !find("T-9701N","V1.006","E"));
     }
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    /* NBA Hoopz and Sega Worldwide Soccer 2000 share one reader. */
+    static const char *const hs[5][3]={{"T9709N","V2.000","U"},{"T9713D","V1.000","E"},{"51031-50","V1.200","E"},
+        {"51031-50","V1.300","E"},{"MK51083 50","V1.030","E"}};
+    for(unsigned i=0;i<5u;++i) {
+        const struct cdda_trial *t=find(hs[i][0],hs[i][1],hs[i][2]);CHECK(t && t->reader==&trial_hs);
+        CHECK(!cdda_trial_runs_build(t->reader,&(struct kui_runtime_info){.build="174f6ed7ddbc"}));
+        CHECK(!find(hs[i][0],"V9.999",hs[i][2]) && !find(hs[i][0],hs[i][1],"J"));
+    }
+#endif
 #if defined(KUI_NATIVE_GGX_ARENA) && KUI_NATIVE_GGX_ARENA
     /* Guilty Gear X (docs/cdda-unknown-sound-driver-study.md 5.2). */
     {
@@ -150,12 +160,14 @@ static void programs(uint32_t published,int count,char **paths) {
             kui_vmu_native_resolution_cache_inspect_config(wire,KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,&r));
         CHECK(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA && r.call.entry_bytes==UINT32_C(0x47000));
         /* Round B2's two controller rules (D14, D20) and Mortal Kombat Gold's
-         * (D15) leave no stored record: those launches run the whole check
-         * again. */
-        const bool kept=n!=1819524 && n!=1816900 && n!=1182628 && n!=1184772 && n!=6326337 && n!=6290273 && n!=6327873;
-        /* Mortal Kombat Gold's three programs have a reviewed record in K-UI
+         * and NBA Hoopz's (D15) leave no stored record, nor does the soccer
+         * games' (D21): those launches run the whole check again. */
+        const bool hoopz=n==11634177 || n==11683073;
+        const bool kept=n!=1819524 && n!=1816900 && n!=1182628 && n!=1184772 && n!=6326337 && n!=6290273 && n!=6327873 &&
+            !hoopz && n!=1089680 && n!=1089744 && n!=1386340;
+        /* Mortal Kombat Gold's three programs and NBA Hoopz's two have a reviewed record in K-UI
          * (games_native_large_rows.inc): no launch builds one. */
-        const bool reviewed=n==6326337 || n==6290273 || n==6327873;
+        const bool reviewed=n==6326337 || n==6290273 || n==6327873 || hoopz;
         CHECK((io.builds==0u)==reviewed);
         CHECK(launch(boot,(size_t)n,true,&hit)==NATIVE_CACHE_READY && hit==kept && (io.builds==0u)==(kept || reviewed));
         native_cache_b1_route=false;

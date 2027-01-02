@@ -1484,6 +1484,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this program takes Mortal Kombat Gold's European reader");
             }
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+            if(trial && trial->reader==&trial_hs) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes the NBA Hoopz and Worldwide Soccer reader");
+            }
+#endif
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
             if(trial && trial->reader==&trial_spe) {
                 native_cache_b1_route=true;

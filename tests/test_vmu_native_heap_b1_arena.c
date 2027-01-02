@@ -7,7 +7,8 @@
  * the four of docs/cdda-b2-build.md, with KUI_NATIVE_MK_GOLD=1 the two of
  * docs/cdda-mk-gold-study.md, with KUI_NATIVE_GGX_ARENA=1 Guilty Gear X's
  * (docs/cdda-unknown-sound-driver-study.md), with KUI_NATIVE_QUAKE3=1 Quake
- * III's (docs/pack-quake3-cdda-spec.md).
+ * III's (docs/pack-quake3-cdda-spec.md), with KUI_NATIVE_HOOPZ=1 and
+ * KUI_NATIVE_SOCCER=1 the five of docs/stragglers-for-3.0-study.md.
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines; a
  * program that LIST leaves out is not checked, and the last line says so. */
@@ -68,6 +69,16 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
 #endif
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
     {"757",6327873u,0x8c05d700u,0x8c05d7b4u,0x8c046114u,0x8cdb9000u,true},
+#endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    /* docs/stragglers-for-3.0-study.md, 5: NBA Hoopz has a memory manager of its own. */
+    {"026",11634177u,0x8c058488u,0x8c05853cu,0x8c0348a4u,0x8cb48600u,false},
+    {"025",11683073u,0x8c058488u,0x8c05853cu,0x8c0348a4u,0x8cb54500u,false},
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    {"049",1089680u,0x8c081e50u,0x8c081f94u,0x8c0f64c8u,0x8c197600u,true},
+    {"050",1089744u,0x8c081e50u,0x8c081f94u,0x8c0f6508u,0x8c197640u,true},
+    {"051",1386340u,0x8c08a49au,0x8c08a5dcu,0x8c10edd8u,0x8c1fd840u,true},
 #endif
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
     /* docs/cdda-south-park-lock.md. */

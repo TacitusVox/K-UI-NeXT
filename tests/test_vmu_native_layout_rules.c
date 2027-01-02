@@ -483,6 +483,9 @@ static void d13_tests(void) {
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D15
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D21
+#endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
     /* Nor do two of the named rules share a number. */
@@ -703,6 +706,9 @@ static void d15_tests(void) {
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
         {6327873u,0x4d72cu},
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+        {11634177u,0x484a2u},{11683073u,0x484a2u},
+#endif
     };
     enum {PROGRAMS=sizeof(programs)/sizeof(programs[0])};
     static const uint16_t code_[7]={0x410b,0xe808,0,0,0,0x410b,0xe400};
@@ -743,6 +749,63 @@ static void d15_tests(void) {
     printf("Layout rules: D15's call at its place in each of %u programs' sizes, no other pass's; %u changed bits refused\n",(unsigned)PROGRAMS,refusals);
 }
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+/* D21's root (docs/stragglers-for-3.0-study.md 5.2): each program's call in
+ * an authored image of its size, and the pin of its identity. */
+static void d21_tests(void) {
+    static const struct {uint32_t bytes,family,hold,root,call,r14,tx,add,rx_at,tx_at;uint8_t first;} programs[3]={
+        {1089680u,KUI_VMU_NATIVE_FAMILY_EARLY_V1,0x71d9au,0x71e7cu,0x71e84u,0x8c11e1b8u,0xc020u,0u,0x8c081e04u,0x8c081fb0u,0xf9},
+        {1089744u,KUI_VMU_NATIVE_FAMILY_EARLY_V1,0x71d9au,0x71e7cu,0x71e84u,0x8c11e1f8u,0xc020u,0u,0x8c081e04u,0x8c081fb0u,0x83},
+        {1386340u,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,0x7a3a6u,0x7a4c8u,0x7a4d2u,0x8c166b40u,0xc040u,32u,0x8c08a408u,0x8c08a5fcu,0x56}};
+    static const char *const shas[3]={"f9e288aec707e73ced550dce89a6388b45f586b4fcbe2684fff2d2864fce0e20",
+        "83d27bd0d0aa3557af70ebdd5b92465887b55efb504c2671bff7ecc612b62cfa",
+        "5677accc75e2f899714bae30b14e27914c746d2eb199cbd5067f72d1fc936e62"};
+    unsigned refusals=0u;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D21==17u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D21)==4u);
+    for(unsigned i=0;i<3u;i++) {
+        const size_t n=programs[i].bytes,s=programs[i].root,hold=programs[i].hold,end=programs[i].call+4u;
+        struct kui_vmu_native_discovery good={0},d;const struct register_root *g;
+        good.family=programs[i].family;good.load_address=BASE;good.image_bytes=(uint32_t)n;
+        for(unsigned k=0;k<32u;k++) {unsigned v;CHECK(sscanf(shas[i]+2u*k,"%2x",&v)==1);good.image_sha256[k]=(uint8_t)v;}
+        g=register_root_image(&good);CHECK(g && good.image_sha256[0]==programs[i].first);
+        CHECK(g->bytes==n && g->hold==hold && g->root==s && register_root_call(g)==programs[i].call);
+        d=good;d.image_bytes-=4u;CHECK(!register_root_image(&d));
+        d=good;d.load_address+=0x20000000u;CHECK(!register_root_image(&d));
+        for(uint32_t family=0u;family<8u;family++) {d=good;d.family=family;CHECK((register_root_image(&d)!=NULL)==(family==good.family));}
+        for(unsigned k=0;k<32u;k++) {d=good;d.image_sha256[k]^=1u;CHECK(!register_root_image(&d));}
+        for(uint32_t rule=0u;rule<32u;rule++) CHECK(!b2_layout_image(&good,rule));
+        struct kui_vmu_native_layout r;uint32_t rx,tx;size_t at=s;
+        mk=calloc(n+4u,1u);CHECK(mk);
+        const size_t hold_word=((hold+4u)&~(size_t)3u)+0x40u,tx_word=((s+4u)&~(size_t)3u)+0x100u,upper_word=((s+8u)&~(size_t)3u)+0x140u;
+        m_op(hold,(uint16_t)(0xde00u|0x10u));m_word(hold_word,programs[i].r14);
+        m_op(at,(uint16_t)(0xd600u|0x40u));m_word(tx_word,programs[i].tx);at+=2u;
+        m_op(at,0x65e3u);at+=2u;m_op(at,(uint16_t)(0xd200u|0x50u));m_word(upper_word,UPPER);at+=2u;
+        if(programs[i].add) {m_op(at,(uint16_t)(0x7500u|programs[i].add));at+=2u;}
+        m_op(at,0x36ecu);m_op(at+2u,0x420bu);m_op(at+4u,0xe400u);CHECK(at+6u==end);
+#define R(size_,base_) (memset(&r,0,sizeof(r)),rx=tx=0u,uniform_register_root(mk,(size_),(base_),UPPER,g,&r,&rx,&tx))
+        CHECK(R(n,BASE) && rx==programs[i].r14+programs[i].add && tx==programs[i].r14+programs[i].tx &&
+            r.initializer_call==BASE+programs[i].call && r.input_array==programs[i].rx_at && r.index_array==programs[i].tx_at &&
+            ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
+        CHECK(!R(n-1u,BASE) && !R(n+1u,BASE) && !R(n,BASE+0x20000000u) && !R(n,BASE+4u));
+        /* Every bit of every instruction, and of the three words. */
+        for(size_t w=s;w<=end;w+=2u) for(unsigned bit=0;bit<16u;bit++) {
+            const size_t x=w==end?hold:w;const uint16_t was=u16(mk+x);
+            m_op(x,(uint16_t)(was^1u<<bit));CHECK(!R(n,BASE));++refusals;m_op(x,was);
+        }
+        const size_t words[3]={hold_word,tx_word,upper_word};
+        for(unsigned k=0;k<3u;k++) for(unsigned bit=0;bit<32u;bit++) {
+            const uint32_t was=u32(mk+words[k]);m_word(words[k],was^UINT32_C(1)<<bit);
+            /* A wrapper named by another RAM window is the same address. */
+            if(R(n,BASE)) CHECK(k==2u && phys(was)==phys(was^UINT32_C(1)<<bit));else ++refusals;
+            m_word(words[k],was);
+        }
+        CHECK(R(n,BASE));
+#undef R
+        free(mk);
+    }
+    printf("Layout rules: D21's register root in each of three programs' sizes, each by its own identity; %u changed bits refused\n",refusals);
+}
+#endif
 /* The pin: a rule asks for its own program's size, load address, driver
  * family and every byte of the SHA-256. */
 static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
@@ -774,6 +837,14 @@ static const struct {uint32_t rule,family,bytes;uint8_t sha256[32];} b2_rows[]={
     {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_EARLY_V1,6327873u,{
         0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
         0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
+#endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11634177u,{
+        0x00,0xd5,0x48,0x03,0xd7,0x8b,0x18,0xe4,0xd5,0x1b,0x80,0xa0,0x0e,0x25,0xd8,0xcc,
+        0x50,0x6d,0xeb,0x80,0x2f,0x2d,0x7b,0x7b,0xe5,0xfd,0xb5,0x88,0x9a,0x8b,0xea,0x3f}},
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11683073u,{
+        0xd9,0xe0,0x62,0x0c,0x55,0x16,0x6d,0x75,0xe1,0x23,0xab,0x02,0x94,0x78,0x18,0xcc,
+        0x2d,0xeb,0x9d,0x0b,0x1c,0x9e,0x95,0xf0,0x52,0x3a,0xfd,0xac,0x90,0x88,0xf7,0x83}},
 #endif
 };
 static void b2_pin_tests(void) {
@@ -1072,6 +1143,9 @@ int main(int argc,char **argv) {
     d20_tests();
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
     d15_tests();
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    d21_tests();
 #endif
     b2_pin_tests();
 #endif
