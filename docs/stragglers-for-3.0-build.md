@@ -2,7 +2,7 @@
 # Stragglers for 3.0: the build
 
 The owner chose both rounds of [the study](stragglers-for-3.0-study.md) on 1 January 2027. This is what was built. Results, files and the ZIPs:
-[evidence](evidence/stragglers-for-3.0-build/README.md). **Checked on a PC, not run on a console yet.** Nothing here is On by default before its console run.
+[evidence](evidence/stragglers-for-3.0-build/README.md). **Checked on a PC. On the console NBA Hoopz has run once and stopped; the rest has not run yet.** Nothing here is On by default before its console run.
 
 ## Round 1
 
@@ -48,3 +48,27 @@ Each boot screen names the change: `MEMORY FIT:` and the disc's number. Whether 
 picture that is missing late in a match would be the sign.
 
 K-UI grows by 1,152 bytes in round 1 (to 4,150,188) and by 3,340 in round 2 (to 4,153,528).
+
+## NBA Hoopz's start
+
+**Console, 2 January 2027, 01:09 CST, K-UI with reader `4681e129be1d`:** the game stopped right after "bootstrap 2", on the reader's own stop page: WHICH `0000000B`
+(the game's disc request was refused), code `00000100` (the reader has no error of its own), sector 119217, 150 sectors, to 0C7931E0.
+
+**Cause.** At its start the game looks for the place where the first track's music begins (routine 8C05FCC0, in the European program 8C05FD80). It reads 150 raw sectors
+from 75 sectors **before** track 4, finds the first sample that is not zero, and counts all its later music positions from there. Those 75 sectors are the silent gap between
+two tracks. A real disc has them; no disc image holds them, so the reader refused the read. The study's search looked for the program's reads of its own files and for its
+music calls, and did not see this one.
+
+**Repair.** Three more halfwords per disc, next to the two rows that reader `hs` already had:
+
+| | US | Europe | Was | Is |
+| --- | --- | --- | --- | --- |
+| First sector, file offset | 0x4FD4A | 0x4FE0A | `add #-75,r4` | `add #0,r4` |
+| Where the count starts | 0x4FE10 | 0x4FED0 | -44,100 samples | 0 |
+
+The read now begins at the track's first sector, and the answer is the same place on the disc as before. `hoopz_start.py` runs the game's own routine on the PC, before and
+after: 12 places of the first sound for each program, the same answer each time. Both look no further than 75 sectors into the track, and answer that place if all of it
+is silent.
+
+Reader `hs` is now build `073694024ec2`. The three soccer programs hold no such routine. This is the first time that a game on K-UI's reader reads a music track as data on
+the console: on the PC the reader's engine gives those sectors byte for byte.

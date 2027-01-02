@@ -1,0 +1,41 @@
+same      retail-native-cdda-b1.kui        f4515fbd0d9d cdda-b1-fire-pro/b1 version 3.0.0-rc.1 sha256 fe2c5021d8531628 20s
+same      retail-native-cdda-b2.kui        ff76b427d4c2 cdda-b2-build/b2 version 3.0.0-rc.1 sha256 e999d2b1f36ed0d6 20s
+same      retail-native-cdda-c.kui         0c291a75ec0c cdda-run-fix/c version 3.0.0-rc.1 sha256 d8909ce6880e7573 20s
+same      retail-native-cdda-cart.kui      39128c094353 cdda-run-fix/cart version 3.0.0-rc.1 sha256 e6f169997bd8ae8a 19s
+same      retail-native-cdda-exp.kui       8bcc660ce96e cdda-run-fix/exp version 3.0.0-rc.1 sha256 578decb029173a3d 21s
+same      retail-native-cdda-df.kui        1b6534f3ce23 cdda-deep-fighter-build/df version 3.0.0-rc.1 sha256 3d81b4880182ec6b 21s
+same      retail-native-cdda-f.kui         43846b92db87 cdda-run-fix/f version 3.0.0-rc.1 sha256 cc630df9a57fab59 20s
+same      retail-native-cdda-few.kui       cd09ed622edc cdda-fisheyes-wild-build/few version 3.0.0-rc.1 sha256 8933807842ce8470 20s
+same      retail-native-cdda-fp.kui        9f98ffd68fd3 cdda-fire-pro-at-once/fp version 3.0.0-rc.1 sha256 28657971eb42bdd1 21s
+same      retail-native-cdda-g.kui         85afe0144d57 cdda-run-fix/g version 3.0.0-rc.1 sha256 5122bb7d6a03a32b 20s
+same      retail-native-cdda-ggx.kui       264290f1b7ce cdda-ggx-clock-build/ggx version 3.0.0-rc.1 sha256 936ba9e4de57184d 19s
+same      retail-native-cdda-ggs.kui       419e4b7611b9 cdda-ggs-timer-build/ggs version 3.0.0-rc.1 sha256 bc4f3a16db7d2d6a 20s
+same      retail-native-cdda-h.kui         74331c5ed4bb cdda-run-fix/h version 3.0.0-rc.1 sha256 81e975e400b69eed 20s
+same      retail-native-cdda-j.kui         c8cc4d6aa6c2 cdda-run-fix/j version 3.0.0-rc.1 sha256 1aef9f9141574196 20s
+same      retail-native-cdda-i.kui         e2ee7a3bd001 cdda-run-fix/i version 3.0.0-rc.1 sha256 28247e69965d6da7 21s
+same      retail-native-cdda-l.kui         398ae0c8307d cdda-run-fix/l version 3.0.0-rc.1 sha256 1369aecba8ae8cb8 20s
+same      retail-native-cdda-m.kui         38a776620a43 cdda-sg2-room-build/m version 3.0.0-rc.1 sha256 2db512aa8c80112a 18s
+same      retail-native-cdda-mk.kui        dfd2c53fd015 cdda-mk-gold-build/mk-channels version 3.0.0-rc.1 sha256 c51f7e57fd9645b6 19s
+same      retail-native-cdda-mke.kui       174f6ed7ddbc cdda-mk-gold-europe-build/mke version 3.0.0-rc.1 sha256 8ebd149cb718c751 21s
+same      retail-native-cdda-pd202.kui     2109d2a0ef78 cdda-cleopatra-build/pd202 version 3.0.0-rc.1 sha256 6681ed9e9cfd5ac9 21s
+same      retail-native-cdda-r.kui         1a35e65b2b25 cdda-rogue-spear-build/r version 3.0.0-rc.1 sha256 3b1b9f0d4d4d0104 22s
+same      retail-native-cdda-rows.kui      1d2c1d1df3ee cdda-rows-early-shutdown/rows version 3.0.0-rc.1 sha256 1034bcfe673f7c65 24s
+same      retail-native-cdda-rd.kui        e4f2d9876aca cdda-b2-build/rd4 version 3.0.0-rc.1 sha256 72a532495c4704a6 25s
+same      retail-native-cdda-s.kui         5708ddc599b8 cdda-run-fix/s version 3.0.0-rc.1 sha256 2aefc249cc0c2c19 24s
+same      retail-native-cdda-sdo.kui       3e028b33f6ed cdda-speed-devils-online-europe-build/sdo version 3.0.0-rc.1 sha256 9135b131930908dd 19s
+same      retail-native-cdda-sdu.kui       46dd1d7d0211 cdda-speed-devils-online-us-build/sdu version 3.0.0-rc.1 sha256 5dd11e5e8f5be2c3 19s
+same      retail-native-cdda-sm.kui        1b8a1fb3dd39 cdda-sound-memory-build/sm version 3.0.0-rc.1 sha256 74c449c0a39cd861 19s
+same      retail-native-cdda-spe.kui       d94198d6b3f1 cdda-deep-fighter-build/spe version 3.0.0-rc.1 sha256 7e4dc831fc96df7a 19s
+same      retail-native-cdda-t.kui         2d1c156bc592 cdda-shutokou-trial-build/t version 3.0.0-rc.1 sha256 9d91e1a0b97f874f 19s
+same      retail-native-cdda-v.kui         c957e13a1490 cdda-run-fix/v version 3.0.0-rc.1 sha256 005f87340c17d1e6 18s
+same      retail-native-cdda-us.kui        81bc89e6b7a3 cdda-us-twins-build/us version 3.0.0-rc.1 sha256 3e1aabf9fcd2f702 18s
+same      retail-native-cdda-vr.kui        597176e37754 cdda-v-rally-build/vr version 3.0.0-rc.1 sha256 b7d90f4c61ade3da 18s
+same      retail-native-cdda-w.kui         f82e93563063 cdda-hidden-start-build/w version 3.0.0-rc.1 sha256 4e539f954d0d4e15 19s
+same      retail-native-cdda-y.kui         091554d03891 cdda-yamazaki-build/y version 3.0.0-rc.1 sha256 a10b32db87e5e4cc 13s
+same      retail-native-cdda.kui           39945c20773a cdda-late-reread/standard version 3.0.0-rc.2 sha256 3690f71fe1cfa19c 13s
+35 of 35 identical at 9379c3521d108e233f7b01bd91dfd679343827fb
+same      retail-native-cdda-sm2.kui 9f5c2a7d1a29 cdda-sound-memory-2-build/sm2 version 3.0.0-rc.2 sha256 359dd73b2c8fb641 (by hand, at the same commit)
+same      retail-native-cdda-sm3.kui 23d4e4e0b050 cdda-nba-showtime-build/sm3 version 3.0.0-rc.2 sha256 eaed787fc1df10cb (by hand, at the same commit)
+same      retail-native-cdda-r2r.kui 8a32bd833a64 stragglers-for-3.0-build/r2r version 3.0.0-rc.2 sha256 a6aec989792b9704 (by hand, at the same commit)
+same      retail-native-cdda-q3.kui e87ba30e1b83 pack-quake3-cdda-build/q3-clock version 3.0.0-rc.2 sha256 e946d585d01f8609 (by hand, at the same commit)
+ALL DONE at 9379c3521d108e233f7b01bd91dfd679343827fb
