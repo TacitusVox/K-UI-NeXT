@@ -93,8 +93,11 @@ static void cdda_defaults(void) {
         CHECK(!whole(row->product,version,row->boot_bytes+4u) && !whole(row->product,"V9.999",row->boot_bytes));
     }
     CHECK(whole("T1402M","V1.002",936608u) && !whole("T1402N","V1.001",939488u) && works("T1402N","V1.001",939488u,false,true));
-    /* Arabian Nights, started by reader sm2. NBA Showtime has a track too: Off until its reader, sm3, is accepted. */
-    CHECK(works("T41405N","V1.001",759680u,false,true) && !works("T-9706N","V1.003",3175076u,false,true));
+    /* Arabian Nights, started by reader sm2, and NBA Showtime, started by sm3. In Europe 4Wheelthunder has NBA Showtime's
+     * product number: the version and the size tell them apart. */
+    CHECK(works("T41405N","V1.001",759680u,false,true) && works("T-9706N","V1.003",3175076u,false,true));
+    CHECK(works("T-9706D-50","V1.001",3175076u,false,true) && !works("T-9706D-50","V1.002",3175076u,false,true) &&
+          works("T-9706D-50","V1.002",3662048u,false,true) && !works("T-9706D-50","V1.001",3662048u,false,true));
     /* Sega Smash Pack, Quake III, no product; another card slot; a K-UI without the reader. */
     CHECK(!works("MK-51146","V1.002",0u,false,true) && !works("MK-51061","V0.800",98692u,false,true) && !works("","",0u,false,true));
     CHECK(!works("T40219N","V1.000",849824u,false,false));
