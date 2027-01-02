@@ -11,6 +11,9 @@ WHAT THIS IS
   the pack reader: Rogue Spear (US), ESPN NBA 2Night (US), Striker
   Pro 2000 (US), UEFA Striker (Europe), Quake III Arena (Europe),
   Resident Evil 3 (French and Spanish).
+  And one change from the CD music thread: NBA Showtime, NFL Blitz
+  2000 and 2001, Arabian Nights, Hydro Thunder, Centipede, Roadsters
+  and Lodoss War (Japan) now also start with CD music Off, silent.
   Every other game keeps the reader it had. No game file is touched.
 
 COPY
@@ -22,16 +25,16 @@ COPY
     KUI/apps/games/retail-smash-menu.kui         105,384 bytes
   Copy all of it. The last three are the files of the pack ZIPs.
   Start cold from the boot disc (power on, not Restart K-UI).
-  This K-UI holds everything of @OLDGUI@, Smash Pack's menu music.
-  If you have not run that ZIP yet, copy only this one and run its
-  test on this K-UI.
+  This K-UI holds everything of @OLDGUI@, with the corrected
+  Smash Pack menu. If you have not run that ZIP yet, copy only this
+  one and run its test here: the result counts the same.
 
 SETTINGS
   Games, Options, for tests 1 and 2:
     Background loading: On - New (X)
     CD music for this game: On     (not on by default, set it)
     RAM patches: Off
-  For test 3 leave the options as they are.
+  For test 3 leave the options as they are. Test 4 says its own.
   VMU tools, "Use virtual VMU": Off.
 
 THE TEST, ONE START EACH
@@ -57,10 +60,16 @@ THE TEST, ONE START EACH
      such a disc could go back to the start when the game itself
      loaded. There is no CD music, and saves go to a real card.
 
+  4. NBA Showtime (US)   T-9706N V1.003
+       1ST_READ.BIN CRC-32 26543994
+     Options: CD music Off, Background loading On - New (X).
+     It used to stop at the start this way. Play a part of a match:
+     it should run with its sounds and without CD music. Put CD music
+     back On afterwards.
+
 CONTROL
-  One ordinary game with CD music, its usual settings, if none has
-  run since K-UI 3b35c985ca2e. K-UI now looks up a game's own reader
-  file by its size too, and this shows that nothing else moved.
+  None. You ran Toy Commander on a70a9d79a899, and PC checks show
+  that every other game that started there starts the same way here.
 
 IF IT STOPS
   A page of text: one photo with every line sharp.

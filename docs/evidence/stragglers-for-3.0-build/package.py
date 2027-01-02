@@ -6,7 +6,7 @@ usage: package.py OUTDIR KUI_RUNTIME OLD_KUI_RUNTIME"""
 import datetime, hashlib, json, os, struct, subprocess, sys, zipfile, zlib, zoneinfo
 out, new_kui, old_kui = sys.argv[1:]; os.makedirs(out, exist_ok=True)
 E = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(E, "../../.."))
-OLDGUI = "a70a9d79a899"
+OLDGUI = "985db8db993a"
 READERS = (
     ("KUI/apps/games/retail-native-cdda-r2r.kui", os.path.join(E, "retail-native-cdda-r2r-8a32bd833a64.kui"),
      "a6aec989792b97040f551e70bf294c6902d061e10442b59f49197f46d3ca1e8b", "new; Ready 2 Rumble Boxing"),
@@ -14,8 +14,8 @@ READERS = (
      "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de", "as in KUI-Pack-Games-2"),
     ("KUI/apps/games/retail-native-foreground.kui", os.path.join(E, "../pack-auto-route/retail-native-foreground-9e2427c951f6.kui"),
      "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78", "as in the first pack ZIP"),
-    ("KUI/apps/games/retail-smash-menu.kui", os.path.join(E, "../smash-menu-music/retail-smash-menu-ed59a5402f67.kui"),
-     "b399e4781ae53c5445042070f49d51434b09edd89d78dcb369c70d57c5381c55", "as in KUI-Smash-Menu-Music; K-UI is linked with it"),
+    ("KUI/apps/games/retail-smash-menu.kui", os.path.join(E, "../smash-menu-music/retail-smash-menu-5e8eaa8f7b3e.kui"),
+     "1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01", "as in KUI-Smash-Menu-Music 985db8db993a; K-UI is linked with it"),
 )
 def sha(d): return hashlib.sha256(d).hexdigest()
 def read(p): return open(p, "rb").read()
