@@ -17,6 +17,12 @@ Not covered, their programs are not on hand: Hydro Thunder (US) V1.002, which is
 144 more than `deb300738a2a`. It also holds every file of KUI-Smash-Pack `deb300738a2a` and of both straggler ZIPs, and takes their place, with one test
 list for all. Its way back is `985db8db993a`, the last K-UI that ran on the owner's console.
 
+**Second build of v8** (2 January 2027, the owner's choice, to try once): `retail-native-cdda-v8-e26b05161460.kui`, 377,404 bytes, turns the player's
+wheels twice as fast in both Vigilante 8 games (`TOY_QUICK_STEER`): full lock in 0.37 s instead of 0.72 s. Star Wars Demolition's row is unchanged.
+K-UI takes it from `08219a65`. It has no ZIP of its own: it is in
+`KUI-All-Tests-02JAN2027-0207-CST-36556d490d6b.zip` of `claude/project-thread-0yp3i2` (checked: both v8 files and K-UI's pin), with `fb162ddcb7d8` to go back. Results on the PC:
+`reader-checks.txt` (its end), `steering.txt`, `other-readers-steering.txt`, `whole-launch-steering.txt`, `tests-steering.txt`. Not yet run on a console.
+
 `build.sh` and `recipes/` build the readers, `package.py` the ZIP. K-UI: `SMASH_TEST=<the six Smash Pack files> tools/build_distribution_gui.sh --candidate`
 at `dc86edb9`, then `tools/runtime_package.py build`. The same steps at `deb30073` gave that K-UI's delivered bytes but for the build date of KallistiOS.
 

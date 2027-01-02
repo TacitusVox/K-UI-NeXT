@@ -1,0 +1,33 @@
+Reader v8 e26b05161460 in K-UI, 08219a65, against the launches of dc86edb9 (whole_launch.py --compare)
+
+143 CD music Off, Background Off, again: ready, reader e3efc81f3c45, CD music reader, silent (chosen by K-UI) | the same in every answer, report, log line and staged byte
+143 CD music Off, Background Off, first: ready, reader e3efc81f3c45, CD music reader, silent (chosen by K-UI) | the same in every answer, report, log line and staged byte
+143 CD music Off, New (X), again: ready, reader e3efc81f3c45, CD music reader, silent (chosen by K-UI) | the same in every answer, report, log line and staged byte
+143 CD music Off, New (X), first: ready, reader e3efc81f3c45, CD music reader, silent (chosen by K-UI) | the same in every answer, report, log line and staged byte
+143 CD music On, New (X), again: ready, reader e3efc81f3c45, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+143 CD music On, New (X), first: ready, reader e3efc81f3c45, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+262 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+262 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+262 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+262 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+262 CD music On, New (X), again: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+262 CD music On, New (X), first: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+305 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+305 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+305 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+305 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+305 CD music On, New (X), again: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+305 CD music On, New (X), first: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+353 CD music Off, Background Off, again: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | the same in every answer, report, log line and staged byte
+353 CD music Off, Background Off, first: ready, reader 9e2427c951f6, Pack reader (chosen by K-UI) | the same in every answer, report, log line and staged byte
+353 CD music Off, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | the same in every answer, report, log line and staged byte
+353 CD music Off, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | the same in every answer, report, log line and staged byte
+353 CD music On, New (X), again: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | the same in every answer, report, log line and staged byte
+353 CD music On, New (X), first: ready, reader e721601c9dd6, Background New (X) for a pack disc (chosen by K-UI) | the same in every answer, report, log line and staged byte
+587 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+587 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+587 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+587 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+587 CD music On, New (X), again: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+587 CD music On, New (X), first: ready, reader e26b05161460, CD music reader, New (X) | before: ready, reader fb162ddcb7d8, CD music reader, New (X)
+with CD music Off 0 launches differ

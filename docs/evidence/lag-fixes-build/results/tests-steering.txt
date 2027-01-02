@@ -1,0 +1,24 @@
+K-UI's launcher tests at 08219a65 (Vigilante 8's steering), on the PC: 22 of 22 end with 0. Each log's last line.
+
+auto: PASS K-UI chooses a pack disc's reader: 116 cases on FAT32 and exFAT
+b1: PASS round B1's route in K-UI (no programs given)
+cdda: PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual
+cdid: PASS inspector identity IO: 2104 checks; generated unknown SHA never tested or profile-matched, cached handles close on read/short-read/seek/open/close/cancel failures, noncandidates read no images
+direct: PASS direct start from a folder: 20 cases on FAT32 and exFAT
+early: PASS the early rows reader's route in K-UI (no programs given)
+fit: test_game_memory_fit --sg2 --sg2-room --viva --space-race --space-race-us --yamazaki --plasma-e --sound-rows --sound-rows-2 --nba-showtime --ready-2-rumble --pad-queue --quick-steer --roadsters-room -
+guilines: PASS check_gui_lines: a build lacking a line's code is refused and names the branch; merged it passes; docs-only commits warn; code inside a merge counts; a missing line fails; the installed K-UI chec
+large: test_games_native_large_rows: ok (rows and fixtures only)
+pack: PASS pack disc routes: 34 cases on FAT32 and exFAT
+packroute: PASS pack disc list: 72 discs
+pd202: PASS the pd 2.02 reader's route in K-UI (no programs given)
+report: PASS independent JSON and per-file CRC verification: FAT32-REPORT-000002-manifest.json
+route: PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is 
+rows: PASS trial_rows 1d2c1d1df3ee: nine rows, the programs of the reader's lists
+short: Short start table: 3273 checks passed; each of the 8 rows is found for its product, version, area, boot file name and size and boot sectors only; the program check takes exactly the row's own size and
+silent: PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+switches: PASS K-UI's compile lines: 23 switches of named games, each on exactly its objects, of 265 objects
+text: PASS 38 readers: both refusals name the file, whole in one row of the log page
+twin: PASS reader T's route in K-UI (no programs given)
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+witness: PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's check
