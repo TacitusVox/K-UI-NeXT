@@ -573,9 +573,10 @@ OPTIONS.append(Option('--mk-europe', 'TOY_MK_EUROPE', [european()], says='its Eu
 # Reader hs, docs/stragglers-for-3.0-study.md, 5: where each game's memory manager starts.
 OPTIONS.append(Option('--hoopz', 'TOY_HOOPZ', [
     (*row, '_kui_memory_fit_nba_hoopz' + end, [(0x0488C0, 0x0000, 0x7000), (0x0488C2, 0x0002, 0x0006),
-        (read, 0x74B5, 0x7400), (count, 0x53BC, 0x0000), (count + 2, 0xFFFF, 0x0000)])
-    for row, end, read, count in ((('T9709N', 'V2.000', 'U', 11634177, 0xD2146285), '', 0x04FD4A, 0x04FE10),
-                                  (('T9713D', 'V1.000', 'E', 11683073, 0xCC072DDF), '_eu', 0x04FE0A, 0x04FED0))
+        (read, 0x74B5, 0x7400), (kind, 0x0200, 0x0000), (count, 0x53BC, 0x0000), (count + 2, 0xFFFF, 0x0000)])
+    for row, end, read, kind, count in (
+        (('T9709N', 'V2.000', 'U', 11634177, 0xD2146285), '', 0x04FD4A, 0x04FDE6, 0x04FE10),
+        (('T9713D', 'V1.000', 'E', 11683073, 0xCC072DDF), '_eu', 0x04FE0A, 0x04FEA6, 0x04FED0))
 ], says="NBA Hoopz's two rows"))
 OPTIONS.append(Option('--soccer', 'TOY_SOCCER', [
     ('51031-50', 'V1.200', 'E', 1089680, 0x50C5418B, '_kui_memory_fit_soccer_2000_v1200',
