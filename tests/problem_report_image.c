@@ -70,7 +70,7 @@ static bool module_path(const char *path) {
         "0:/KUI/apps/games/ce-cdda-armada.kui","0:/KUI/apps/games/ce-cdda-bam4.kui",
         "0:/KUI/apps/games/ce-cdda-worms.kui","0:/KUI/apps/games/ce-cdda-wwp.kui",
         "0:/KUI/apps/games/retail-physical.kui","0:/KUI/apps/games/retail-native-cdda.kui",
-        "0:/KUI/apps/games/retail-native-foreground.kui"};
+        "0:/KUI/apps/games/retail-native-foreground.kui","0:/KUI/apps/games/retail-native-sound.kui"};
     for(unsigned i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(path,allowed[i]))return true;
     /* The CD music readers made for listed games; test_problem_report_images.py holds the list. */
     return !strncmp(path,"0:/KUI/apps/games/retail-native-cdda-",37u);

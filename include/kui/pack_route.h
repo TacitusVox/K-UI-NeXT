@@ -9,11 +9,14 @@
  * them on one that keeps none, whatever the settings say: the standalone New
  * reader, or the pack reader below. */
 #define KUI_GAMES_RETAIL_PACK_PACKAGE "0:/KUI/apps/games/retail-native-foreground.kui"
+/* The stand-alone New reader that also reads into sound memory
+ * (docs/pack-sound-new-spec.md). */
+#define KUI_GAMES_RETAIL_PACK_SOUND_PACKAGE "0:/KUI/apps/games/retail-native-sound.kui"
 
 enum kui_pack_route_kind {
     KUI_PACK_ROUTE_UNLISTED,
     KUI_PACK_ROUTE_MENU,        /* either reader */
-    KUI_PACK_ROUTE_SOUND        /* Generator's start-up program reads into sound memory: the pack reader */
+    KUI_PACK_ROUTE_SOUND        /* Generator's start-up program reads into sound memory */
 };
 /* A listed disc, by IP.BIN's product number (spaces and hyphens aside, and
  * with or without the European "50" at its end). Reads no file. UNLISTED for

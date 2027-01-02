@@ -21,8 +21,11 @@ from test_games_pack_route import HOOK_FILE, PHYSICAL_PATH, Cards, make_pack_dis
 PACK_PATH = "0:/KUI/apps/games/retail-native-foreground.kui"
 SMASH_PATH = "0:/KUI/apps/games/retail-smash-menu.kui"
 MODULE = ROOT / "docs/evidence/pack-auto-route/retail-native-foreground-9e2427c951f6.kui"
+SOUND_PATH = "0:/KUI/apps/games/retail-native-sound.kui"
+SOUND_MODULE = ROOT / "docs/evidence/pack-sound-new/retail-native-sound-453c73e5fba5.kui"
 NEW_MODULE = INSTALLED / "retail-native-standalone.kui"
 NEW = "Pack disc: its first program starts others; taking the standalone New reader"
+NEW_SOUND = NEW + " with sound-memory reads"
 NEW_UNKNOWN = "Pack disc: the standalone New reader does not know its first program"
 NO_MUSIC = "Pack disc: CD music does not apply to it"
 TAKEN = "Pack disc: its first program starts others; taking the pack reader"
@@ -48,14 +51,15 @@ def audit():
         work = Path(folder)
         binary, without_route = build(work, pack=True, route=True), build(work, pack=True)
         formatter = private_formatter(work)
-        pack, new = (dict(zip(("build", "crc32", "payload"), identity(path.read_bytes()))) for path in (MODULE, NEW_MODULE))
-        assert pack["build"] == "9e2427c951f6" and new["build"] == "8ba142e721b5"
+        pack, new, sound = (dict(zip(("build", "crc32", "payload"), identity(path.read_bytes())))
+                            for path in (MODULE, NEW_MODULE, SOUND_MODULE))
+        assert (pack["build"], new["build"], sound["build"]) == ("9e2427c951f6", "8ba142e721b5", "453c73e5fba5")
         combined = work / "combined.kui"
         combined.write_bytes(synthetic_cdda_module())
         before = [(DUAL_PATH, combined), (STANDALONE_PATH, NEW_MODULE), (CDDA_PATH, combined),
                   (PHYSICAL_PATH, INSTALLED / "retail-physical.kui")]
-        everything = before + [(PACK_PATH, MODULE)]
-        no_new = [row for row in everything if row[0] != STANDALONE_PATH]
+        everything = before + [(PACK_PATH, MODULE), (SOUND_PATH, SOUND_MODULE)]
+        no_new, no_sound = ([row for row in everything if row[0] != path] for path in (STANDALONE_PATH, SOUND_PATH))
         discs = {}
         for name, pressing in (("menu", DREAMON), ("generator", GENERATOR), ("game", ORDINARY),
                                *((pressing[0], pressing) for pressing in LAUNCHERS)):
@@ -81,12 +85,13 @@ def audit():
                 assert got.report["reader"] == PACK_READER and got.report["cd music"] == "off"
                 assert got.report["package"] == "/kui/apps/games/retail-native-foreground.kui" and got.map["reader"] == 0
 
-            def on_new(got, flags):
+            def on_new(got, flags, module=new, text=NEW, path=STANDALONE_PATH):
                 assert got.prepared and not got.refusal, (got.refusal, got.log[-4:])
-                assert got.staged == new and got.log.count(NEW) == 1 and got.opened(STANDALONE_PATH) == 1
+                assert got.staged == module and got.log.count(text) == 1
+                assert [got.opened(other) for other in (STANDALONE_PATH, SOUND_PATH)] == [path == STANDALONE_PATH, path == SOUND_PATH]
                 assert got.log.count(NO_MUSIC) == bool(flags & CDDA) and not got.opened(PACK_PATH) and not got.opened(CDDA_PATH)
                 assert got.report["reader"] == NEW_READER and got.report["cd music"] == "off"
-                assert got.report["package"] == "/kui/apps/games/retail-native-standalone.kui" and got.map["reader"] == NEW_X
+                assert got.report["package"] == path[2:].lower() and got.map["reader"] == NEW_X
                 # The program is read once, and the combined reader's check is not made.
                 assert got.route["builds"] == 0 and got.route["family"] == 1
                 assert not any("GMCACHE" in path for mode, path in got.opens if mode == "write")
@@ -101,9 +106,9 @@ def audit():
                     if flags & NEW_X:
                         assert exec_reads(got, 4096) == [1], got.reads
                     cases.append((kind, f"a menu disc, {name}, Virtual VMU {vmu}"))
-                    # Generator keeps the pack reader: New has no sound-memory rule yet.
+                    # Generator: New with the sound-memory rule.
                     got = cards.launch(generator, everything, flags=flags, vmu=vmu, case=KNOWN)
-                    on_pack(got, flags)
+                    on_new(got, flags, sound, NEW_SOUND, SOUND_PATH) if flags & NEW_X else on_pack(got, flags)
                     cases.append((kind, f"Generator, {name}, Virtual VMU {vmu}"))
             for name, flags in NEW_SETTINGS:
                 # New does not know the program, or is not on the card.
@@ -113,6 +118,13 @@ def audit():
                 got = cards.launch(menu, no_new + [(STANDALONE_PATH, None)], flags=flags, case=KNOWN)
                 on_pack(got, flags)
                 assert NEW not in got.log
+                # Generator: likewise, and never on the New reader without the sound-memory rule.
+                got = cards.launch(generator, everything, flags=flags)
+                on_pack(got, flags)
+                assert got.log.count(NEW_SOUND) == got.log.count(NEW_UNKNOWN) == 1
+                got = cards.launch(generator, no_sound + [(SOUND_PATH, None)], flags=flags, case=KNOWN)
+                on_pack(got, flags)
+                assert NEW_SOUND not in got.log
                 # And no pack reader either: the launch the settings ask for.
                 got = cards.launch(menu, before + [(PACK_PATH, None)], flags=flags)
                 old = plain.launch(menu, before + [(PACK_PATH, None)], flags=flags)
