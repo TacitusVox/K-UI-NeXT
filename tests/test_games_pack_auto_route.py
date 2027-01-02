@@ -33,6 +33,7 @@ NOT_ASKED = "Pack disc: Background loading and CD music do not apply to it"
 ABSENT = "Pack disc: no retail-native-foreground.kui on this card; starts as before"
 SMASH_TAKEN = "Pack disc: Smash Pack takes its own reader, whatever the settings say"
 NEW_READER, PACK_READER = "Background New (X) for a pack disc (chosen by K-UI)", "Pack reader (chosen by K-UI)"
+OWN_CARD = "Smash Pack: its own save card, whatever the Virtual VMU setting says"
 SMASH = ("MK-51146", "V1.002", "U")
 DREAMON, GENERATOR = ("8320040 50", "V1.000", "E"), ("51034", "V1.000", "U")
 QUAKE, ORDINARY = ("MK-51061", "V0.800", "U"), ("T1203N", "V1.000", "U")
@@ -151,21 +152,22 @@ def audit():
             on_pack(got, 0)
             assert not got.opened(HOOK_FILE)
             cases.append((kind, "Quake III (US), New (X) and Off"))
-            # Smash Pack with Virtual VMU On: the launch that Off chooses.
-            off = cards.launch(smash, everything + loader, flags=0, vmu="on")
-            assert off.opened(SMASH_PATH) and SMASH_TAKEN not in off.log
-            for name, flags in SETTINGS[1:]:
-                got = cards.launch(smash, everything + loader, flags=flags, vmu="on")
-                assert got.log.count(SMASH_TAKEN) == 1 and got.opened(SMASH_PATH) == off.opened(SMASH_PATH), name
-                assert (got.prepared, got.refusal, got.staged, got.payload, got.report) == (
-                    off.prepared, off.refusal, off.staged, off.payload, off.report), name
-            # With it Off, as any menu disc: the real card, and no refusal.
+            # Smash Pack: with every setting, Virtual VMU On or Off, the launch
+            # that Background Off with Virtual VMU On always was.
+            old = plain.launch(smash, everything + loader, flags=0, vmu="on")
+            assert old.opened(SMASH_PATH) and not any("Pack disc" in line for line in old.log)
             for name, flags in SETTINGS:
-                got = cards.launch(smash, everything + loader, flags=flags, case=KNOWN)
+                for vmu in ("off", "on"):
+                    got = cards.launch(smash, everything + loader, flags=flags, vmu=vmu)
+                    assert got.log.count(SMASH_TAKEN) == (flags != 0) and got.opened(SMASH_PATH) == old.opened(SMASH_PATH), name
+                    assert (OWN_CARD in got.log) == (vmu == "off"), (name, vmu)
+                    assert (got.prepared, got.refusal, got.staged, got.payload, got.report) == (
+                        old.prepared, old.refusal, old.staged, old.payload, old.report), (name, vmu)
+            # Without its loader on the card, Virtual VMU Off: as any menu disc.
+            for name, flags in SETTINGS:
+                got = cards.launch(smash, everything + [(SMASH_PATH, None)], flags=flags, case=KNOWN)
                 (on_new if flags & NEW_X else on_pack)(got, flags)
-                got = cards.launch(smash, everything + loader, flags=flags)
-                on_pack(got, flags)
-                assert not got.opened(SMASH_PATH)
+                assert OWN_CARD not in got.log and not got.opened(SMASH_PATH)
             cases.append((kind, "Smash Pack"))
             # K-UI built without the route.
             for disc in (menu, generator, smash):

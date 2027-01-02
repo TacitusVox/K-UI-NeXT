@@ -1312,6 +1312,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     enum kui_game_metadata_status ms=kui_game_metadata_read(&metadata_ops,image->data_lba,&metadata);
     if(ms!=KUI_GAME_METADATA_OK) {problem=kui_game_metadata_status_text(ms);goto done;}
 #if KUI_VMU_GAME_CARDS
+#if KUI_PACK_ROUTE
+    if(!emulation_enabled && !smash_native && pack_route_own_card(&metadata,image,map->storage_transport,
+       requested_options,patched,log))emulation_enabled=true;
+#endif
     /* On covers the games run with it on a console. Every other game is
      * launched exactly as with the preference Off. */
     if(emulation_enabled && !ce && !ce_excerpt && !smash_native && !kui_game_vmu_tested(metadata.product)) {

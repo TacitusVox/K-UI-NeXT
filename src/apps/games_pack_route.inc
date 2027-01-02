@@ -30,15 +30,30 @@ static enum pack_route pack_route_foreground(enum pack_route otherwise,kui_log_f
     log("Pack disc: its first program starts others; taking the pack reader");
     return PACK_ROUTE_READER;
 }
+/* A disc image any of this applies to. */
+static bool pack_route_image(const struct kui_game_image *image,uint32_t transport,uint32_t options,bool patched) {
+    const uint32_t reader=options&~KUI_GAMES_RETAIL_CDDA;
+    return !patched && transport==KUI_STORAGE_SCI && image->format==KUI_GAME_IMAGE_GDI && !image->compressed &&
+        !image->scrambled && !image->cd_image && (reader==KUI_RETAIL_READER_STANDARD ||
+        reader==KUI_RETAIL_READER_ASYNC || reader==KUI_RETAIL_READER_ASYNC_EAGER);
+}
+/* Smash Pack's own modules start its menu and all its games only with their
+ * own save card, so it has that card whatever the Virtual VMU setting says
+ * (Mike's choice, 1 January 2027). */
+static bool pack_route_own_card(const struct kui_game_metadata *metadata,const struct kui_game_image *image,
+    uint32_t transport,uint32_t options,bool patched,kui_log_fn log) {
+    if(!kui_smash_native_child_candidate(metadata) || !pack_route_image(image,transport,options,patched) ||
+       !pack_route_installed(KUI_SMASH_MENU_LOADER_PACKAGE))return false;
+    log("Smash Pack: its own save card, whatever the Virtual VMU setting says");
+    return true;
+}
 /* `options` are the reader's bits as asked for, the card's slot aside. */
 static enum pack_route pack_route_choose(const struct kui_game_metadata *metadata,
     const struct kui_game_image *image,uint32_t transport,uint32_t options,bool patched,
     bool emulation_enabled,kui_log_fn log) {
     const bool cdda=(options&KUI_GAMES_RETAIL_CDDA)!=0u;
     const uint32_t reader=options&~KUI_GAMES_RETAIL_CDDA;
-    if(patched || transport!=KUI_STORAGE_SCI || image->format!=KUI_GAME_IMAGE_GDI || image->compressed ||
-       image->scrambled || image->cd_image || (reader!=KUI_RETAIL_READER_STANDARD &&
-       reader!=KUI_RETAIL_READER_ASYNC && reader!=KUI_RETAIL_READER_ASYNC_EAGER))return PACK_ROUTE_NONE;
+    if(!pack_route_image(image,transport,options,patched))return PACK_ROUTE_NONE;
     enum kui_pack_route_kind kind=kui_pack_route_disc(metadata);
     if(kui_smash_native_child_candidate(metadata)) {
         if(emulation_enabled) {
