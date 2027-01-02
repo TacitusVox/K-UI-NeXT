@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Build or publish an explicitly requested K-UI prerelease."""
+"""Build or publish an explicitly requested K-UI release candidate or final release.
+
+The checked-out version decides which: X.Y.Z-rc.N is a testing prerelease, X.Y.Z a
+stable release whose files the console's release feed (publish_stable_feed.py) accepts."""
 import argparse
 import json
 import os
@@ -19,16 +22,21 @@ REVIEW_REF = "refs/heads/codex/3-0-rc1-full-nightlies"
 REVIEW_TAG = "v3.0.0-rc.1"
 
 
+def final_version(metadata):
+    """The version of a final release, or None for a candidate."""
+    return None if "-rc." in metadata["version"] else metadata["version"]
+
+
 def candidate():
     metadata = release_metadata()
     version = metadata["version"]
-    if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)-rc\.[1-9][0-9]*", version):
-        raise ValueError("The checked-out GUI version is not a release candidate")
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc\.[1-9][0-9]*)?", version):
+        raise ValueError("The checked-out GUI version is not a release candidate or a final release")
     revision = git("rev-parse", "HEAD")
     if os.environ.get("GITHUB_SHA", revision) != revision or git("status", "--porcelain", "--untracked-files=normal"):
         raise ValueError("The candidate must come from a clean checkout of the requested revision")
     prefix = metadata["artifact_prefix"]
-    return metadata, revision, prefix + "-full.kup", prefix + "-sd.zip"
+    return metadata, revision, prefix + "-full.kup", prefix + ("-release.zip" if final_version(metadata) else "-sd.zip")
 
 
 def acceptance(tag, head, kup, sd):
@@ -56,6 +64,8 @@ def check_accepted_hashes(directory, accepted):
 
 def request_matches(message, tag, review):
     title = message.partition("\n")[0]
+    if "-rc." not in tag:
+        return not review and title == "Final release: " + tag
     return title == ("Draft release candidate: " if review else "Release candidate: ") + tag
 
 
@@ -74,7 +84,7 @@ def build(directory):
         build_gui(revision, software)
         verify_linked_gui(software / "runtime.kui", software)
         write_distribution(software, directory / kup, directory / sd,
-                           revision=revision, label=metadata["name"])
+                           revision=revision, label=metadata["name"], version=final_version(metadata))
     (directory / "SHA256SUMS.txt").write_text(checksums(directory, (kup, sd)), encoding="ascii")
     check_assets(directory, revision, kup, sd)
 
@@ -87,7 +97,8 @@ def check_assets(directory, revision, kup, sd):
         raise ValueError("Candidate assets differ from the two distributions and their checksums")
     if (directory / names[2]).read_text(encoding="ascii") != checksums(directory, names[:2]):
         raise ValueError("Candidate SHA256SUMS differs from the supplied files")
-    report = verify_distribution(directory / kup, directory / sd, revision=revision)
+    report = verify_distribution(directory / kup, directory / sd, revision=revision,
+                                 version=final_version(release_metadata()))
     inventory = checked_inventory()
     verify_routes(inventory)
     recipe = read_recipe(revision)
@@ -124,14 +135,19 @@ def verify_remote(tag, directory, revision, names, *, compare_local=True):
 
 
 def check_draft(tag, revision):
+    prerelease = "-rc." in tag
     checked = view(tag)
-    if (not checked or not checked["isDraft"] or not checked["isPrerelease"] or
+    if (not checked or not checked["isDraft"] or checked["isPrerelease"] != prerelease or
             checked["targetCommitish"] != revision or checked["tagName"] != tag):
-        raise ValueError("Draft prerelease target or state changed during upload")
+        raise ValueError("Draft release target or state changed during upload")
 
 
 def publish(directory, tag, *, draft):
     metadata, revision, kup, sd = candidate()
+    prerelease = not final_version(metadata)
+    # A final release becomes GitHub's latest only in the last step, when it goes public.
+    kind = ["--prerelease", "--latest=false"] if prerelease else ["--prerelease=false", "--latest=false"]
+    public = kind if prerelease else ["--prerelease=false", "--latest"]
     ref = os.environ.get("GITHUB_REF")
     review_draft = ref == REVIEW_REF and draft and tag == REVIEW_TAG
     if os.environ.get("GITHUB_REPOSITORY") != "TacitusVox/K-UI-NeXT" or \
@@ -148,7 +164,7 @@ def publish(directory, tag, *, draft):
     info = view(tag)
     if review_draft and info and not info["isDraft"]:
         raise ValueError("A review branch can only create or verify a draft prerelease")
-    if info and (info["tagName"] != tag or not info["isPrerelease"]):
+    if info and (info["tagName"] != tag or info["isPrerelease"] != prerelease):
         raise ValueError("Existing candidate identifies another release or source")
     notes = Path("docs") / ("release-v" + metadata["version"].split("-rc.")[0] + "-notes.md")
     if info and info["targetCommitish"] != revision:
@@ -158,9 +174,9 @@ def publish(directory, tag, *, draft):
             raise ValueError("Existing candidate identifies another release or source")
     if not info:
         subprocess.run(["gh", "release", "create", tag, "--target", revision, "--title", metadata["name"],
-                        "--draft", "--prerelease", "--latest=false", "--notes-file", str(notes)], check=True)
+                        "--draft", *kind, "--notes-file", str(notes)], check=True)
     elif accepted and info["isDraft"]:
-        subprocess.run(["gh", "release", "edit", tag, "--draft", "--prerelease", "--latest=false",
+        subprocess.run(["gh", "release", "edit", tag, "--draft", *kind,
                         "--target", revision, "--notes-file", str(notes)], check=True)
         check_draft(tag, revision)
     if not info or info["isDraft"]:
@@ -175,12 +191,12 @@ def publish(directory, tag, *, draft):
         tag_ref = git("ls-remote", "--refs", "origin", "refs/tags/" + tag)
         if tag_ref and tag_ref.split()[0] != revision:
             raise ValueError("The requested candidate tag changed during upload")
-        subprocess.run(["gh", "release", "edit", tag, "--draft=false", "--prerelease", "--latest=false"], check=True)
+        subprocess.run(["gh", "release", "edit", tag, "--draft=false", *public], check=True)
     # Public assets are immutable to this workflow. Also verify an already-published retry.
     published = view(tag)
-    if not published or published["isDraft"] or not published["isPrerelease"] or \
+    if not published or published["isDraft"] or published["isPrerelease"] != prerelease or \
             git("ls-remote", "--refs", "origin", "refs/tags/" + tag).split()[:1] != [revision]:
-        raise ValueError("The published prerelease does not identify the requested commit")
+        raise ValueError("The published release does not identify the requested commit")
     verify_remote(tag, directory, revision, names, compare_local=bool(accepted) or not info or info["isDraft"])
 
 

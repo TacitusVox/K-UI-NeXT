@@ -77,10 +77,11 @@ def vga_files(revision):
             for name, oid in objects.items()}
 
 
-def require_software(report, revision):
+def require_software(report, revision, version=None):
+    channel = "stable" if version else "testing"
     if not COMMIT.fullmatch(revision) or report["format"] != 2 or not report["full"] or \
-            report["channel"] != "testing" or report["engine_minimum"] != ENGINE_CURRENT:
-        raise ValueError("A full, current-engine testing package and exact source commit are required")
+            report["channel"] != channel or report["engine_minimum"] != ENGINE_CURRENT:
+        raise ValueError(f"A full, current-engine {channel} package and exact source commit are required")
     members = {member["path"]: member for member in report["members"]}
     if any(row["policy"] not in (SELF_KUI, RAW_SOFTWARE) for row in members.values()):
         raise ValueError("A self-contained distribution must supply all its managed files")
@@ -104,7 +105,8 @@ def rebuild_v4(tools, target):
         raise ValueError("Rebuilt V4 disc differs from the tested image")
 
 
-def install_guide(label, revision, disc, *, vga=False):
+def install_guide(label, revision, disc, *, vga=False, version=None):
+    update = "full\nKUP" if version else "full\ntesting KUP"
     burn = f"For a new disc, burn {disc.path} as a disc image."
     if disc == V4:
         burn = ("Existing V3 discs still work. The optional V4 disc adds SCI2 startup.\n"
@@ -118,8 +120,7 @@ the card root. Replace the supplied files. Keep your games, virtual memory cards
 and preferences. Cold boot with your working independent K-UI boot disc.
 {burn}
 
-For a console with the current software updater, install the separate full
-testing KUP in Settings → Updates, then choose Restart K-UI to use its bank.
+For a console with the current software updater, install the separate {update} in Settings → Updates, then choose Restart K-UI to use its bank.
 After a manual copy, a previously selected bank can still start from Restart
 K-UI. To use this build on both cold boot and Restart, also install the matching
 full KUP from the new GUI.
@@ -134,8 +135,10 @@ individual component builds are in build.json.
     return guide
 
 
-def record(label, revision, report, disc):
-    return {"label": label, "commit": revision, "source": "https://github.com/TacitusVox/K-UI-NeXT/tree/" + revision,
+def record(label, revision, report, disc, version=None):
+    # The stable feed reads these two fields; candidates and nightlies stay as they were.
+    final = {"kind": "release", "release": {"version": version}} if version else {}
+    return {**final, "label": label, "commit": revision, "source": "https://github.com/TacitusVox/K-UI-NeXT/tree/" + revision,
             "updater": {"channel": report["channel"], "full": report["full"], "build": report["build"],
                         "manifest_sha256": report["manifest_sha256"]},
             "software": report["members"],
@@ -152,9 +155,10 @@ def put(archive, name, stream):
         shutil.copyfileobj(stream, dest, 1024 * 1024)
 
 
-def verify_distribution(package_path, sd_zip_path, *, revision):
+def verify_distribution(package_path, sd_zip_path, *, revision, version=None):
+    """`version` is a final release's own number; without it the pair is a testing one."""
     report = verify(package_path)
-    members = require_software(report, revision)
+    members = require_software(report, revision, version)
     tools_sha = members.get("tools.kui", {}).get("sha256")
     disc = next((d for d in (V4, V3) if d.tools_sha256 == tools_sha), None)
     if disc is None:
@@ -184,13 +188,13 @@ def verify_distribution(package_path, sd_zip_path, *, revision):
         actual = json.loads(archive.read("build.json"))
         label = actual["label"]
         if not isinstance(label, str) or not label.isprintable() or not 1 <= len(label) <= 120 or \
-                actual != record(label, revision, report, disc) or \
-                archive.read("START-HERE.md") != install_guide(label, revision, disc, vga=bool(vga)).encode():
+                actual != record(label, revision, report, disc, version) or \
+                archive.read("START-HERE.md") != install_guide(label, revision, disc, vga=bool(vga), version=version).encode():
             raise ValueError("SD ZIP metadata differs from the checked KUP")
     return report
 
 
-def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boot_cdi=None):
+def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boot_cdi=None, version=None):
     stage, package_path, sd_zip_path = map(Path, (stage, package_path, sd_zip_path))
     if not isinstance(label, str) or not label.isprintable() or not 1 <= len(label) <= 120:
         raise ValueError("Invalid distribution label")
@@ -202,8 +206,8 @@ def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boo
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".kui-distribution-", dir=parent) as work:
         kup, sd_zip = Path(work) / "software.kup", Path(work) / "sd.zip"
-        report = make_update(stage, kup, full=True, channel="testing")
-        members = require_software(report, revision)
+        report = make_update(stage, kup, full=True, channel="stable" if version else "testing")
+        members = require_software(report, revision, version)
         if members.get("tools.kui", {}).get("sha256") != V4.tools_sha256:
             raise ValueError("New distributions require the approved V4 Card tools")
         if boot_cdi is None:
@@ -221,9 +225,10 @@ def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boo
                 put(archive, name, BytesIO(data))
             with Path(boot_cdi).open("rb") as stream:
                 put(archive, V4.path, stream)
-            put(archive, "START-HERE.md", BytesIO(install_guide(label, revision, V4, vga=bool(vga)).encode()))
-            put(archive, "build.json", BytesIO((json.dumps(record(label, revision, report, V4), indent=2) + "\n").encode()))
-        verify_distribution(kup, sd_zip, revision=revision)
+            put(archive, "START-HERE.md", BytesIO(install_guide(label, revision, V4, vga=bool(vga),
+                                                                  version=version).encode()))
+            put(archive, "build.json", BytesIO((json.dumps(record(label, revision, report, V4, version), indent=2) + "\n").encode()))
+        verify_distribution(kup, sd_zip, revision=revision, version=version)
         kup.replace(package_path)
         sd_zip.replace(sd_zip_path)
     return report
