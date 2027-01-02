@@ -213,6 +213,9 @@ TOY_MK_GOLD ?= 0
 TOY_MK_CHANNELS ?= 0
 # docs/cdda-mk-gold-study.md: and the European disc; needs both, stage only.
 TOY_MK_EUROPE ?= 0
+# docs/stragglers-for-3.0-study.md 5.1: the B1 reader for NBA Hoopz (US and
+# Europe): their place and the word that frees it; stage only.
+TOY_HOOPZ ?= 0
 # docs/cdda-unknown-sound-driver-study.md 5.2: the sound driver AICADRV is given
 # output too, for a game whose own rows take channels 62 and 63 out of its list.
 TOY_CDDA_AICADRV ?= 0
@@ -2328,6 +2331,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_MK_EUROPE),0)
 $(error TOY_MK_EUROPE must be 0 or 1)
 endif
+ifeq ($(TOY_HOOPZ),1)
+# docs/stragglers-for-3.0-study.md 5.1: two rows of round B1's table and two of
+# the memory-fit catalog, the stage alone.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),111)
+$(error TOY_HOOPZ is built on the B1 reader: it needs TOY_B1_ARENA=1, TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HOOPZ=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_HOOPZ),0)
+$(error TOY_HOOPZ must be 0 or 1)
+endif
 ifeq ($(TOY_RALLY_LOCK),1)
 # docs/cdda-south-park-lock.md: one start-up row, the stage alone.
 ifneq ($(TOY_B2_ARENA)$(TOY_EARLY_P2_FORM3),11)
@@ -2606,6 +2620,9 @@ ifeq ($(TOY_MK_CHANNELS),1)
 endif
 ifeq ($(TOY_MK_EUROPE),1)
 	@printf '%s\n' 'TOY_MK_EUROPE=1' >> $@.tmp
+endif
+ifeq ($(TOY_HOOPZ),1)
+	@printf '%s\n' 'TOY_HOOPZ=1' >> $@.tmp
 endif
 ifeq ($(TOY_RALLY_LOCK),1)
 	@printf '%s\n' 'TOY_RALLY_LOCK=1' >> $@.tmp

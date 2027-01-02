@@ -106,8 +106,9 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D20 16u
 #endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
-/* D15, Mortal Kombat Gold (US) alone, V1.006 and V1.001
- * (docs/cdda-mk-gold-study.md): D10's call behind another routine. */
+/* D15, Mortal Kombat Gold (docs/cdda-mk-gold-study.md) and NBA Hoopz
+ * (docs/stragglers-for-3.0-study.md 5.1) alone: D10's call behind another
+ * routine. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D15 11u
 #endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that

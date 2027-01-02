@@ -150,6 +150,15 @@ static bool b2_layout_image(const struct kui_vmu_native_discovery *d,uint32_t ru
             0x7a,0x7d,0x07,0xf5,0x6d,0xd5,0xd7,0xa5,0x6e,0xc6,0x0a,0x8f,0x37,0x01,0x68,0xb3,
             0x3e,0xef,0xda,0x74,0xbf,0xfd,0xcc,0x17,0x3f,0x38,0xf2,0x7a,0x97,0xfb,0x34,0x4e}},
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+        /* T9709N and T9713D, NBA Hoopz, US and Europe (docs/stragglers-for-3.0-study.md 5.1) */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11634177u,{
+            0x00,0xd5,0x48,0x03,0xd7,0x8b,0x18,0xe4,0xd5,0x1b,0x80,0xa0,0x0e,0x25,0xd8,0xcc,
+            0x50,0x6d,0xeb,0x80,0x2f,0x2d,0x7b,0x7b,0xe5,0xfd,0xb5,0x88,0x9a,0x8b,0xea,0x3f}},
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D15,KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,11683073u,{
+            0xd9,0xe0,0x62,0x0c,0x55,0x16,0x6d,0x75,0xe1,0x23,0xab,0x02,0x94,0x78,0x18,0xcc,
+            0x2d,0xeb,0x9d,0x0b,0x1c,0x9e,0x95,0xf0,0x52,0x3a,0xfd,0xac,0x90,0x88,0xf7,0x83}},
+#endif
     };
     for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
         if(rows[i].rule==rule && d->family==rows[i].family && d->load_address==0x8c010000u &&
@@ -858,11 +867,14 @@ static bool uniform_rally_root(const uint8_t *p,size_t n,uint32_t base,uint32_t 
 static bool uniform_mk_gold_root(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
     struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
     static const struct witness root[]={{0,0x410b},{2,0xe808},{10,0x410b},{12,0xe400}};
+    const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:
 #if defined(KUI_NATIVE_MK_EUROPE) && KUI_NATIVE_MK_EUROPE
-    const size_t s=n==6326337u||n==6327873u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
-#else
-    const size_t s=n==6326337u?0x4d722u:n==6290273u?0x4d002u:SIZE_MAX,call=s+10u;
+        n==6327873u?0x4d722u:
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+        n==11634177u||n==11683073u?0x48498u:
+#endif
+        SIZE_MAX,call=s+10u;
     if(base!=UINT32_C(0x8c010000) || s==SIZE_MAX || !WORDS(p,n,s,root) || !target(p,n,base,s+4u,1u,upper) ||
        !literal(p,n,base,s+6u,5u,rx) || !literal(p,n,base,s+8u,6u,tx)) return false;
     r->input_array=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
