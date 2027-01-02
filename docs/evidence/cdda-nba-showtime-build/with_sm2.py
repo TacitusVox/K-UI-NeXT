@@ -19,7 +19,11 @@ CHANGES = {
     # r15 at the borrowed call, from the PC model
     "stage_start.py": [('STACK = {"030": "8C00F3B4", "031": "8C00F3B4", "029": "8C00F3B4", "032": "8C00F38C", "039": "8C00F364", '
                         '"984": "8C00F3D8"}', 'STACK = {"028": "8C00F3C0", "027": "8C00F3C0"}')],
-    "whole_launch.py": [("'030 031 029 032 039 984'", "'028 027'"), ("retail-native-cdda-sm2.kui", "retail-native-cdda-sm3.kui")],
+    # these two and sm2's six, with sm2's file on the card too
+    "whole_launch.py": [("'030 031 029 032 039 984'", "'028 027 030 031 029 032 039 984'"),
+                        ("installs += [('0:/KUI/apps/games/retail-native-cdda-sm2.kui', sm2)] if sm2 else []",
+                         "installs += [('0:/KUI/apps/games/retail-native-cdda-sm2.kui', readers / 'retail-native-cdda-sm2.kui')]\n"
+                         "        installs += [('0:/KUI/apps/games/retail-native-cdda-sm3.kui', sm2)] if sm2 else []")],
 }
 name = sys.argv[1]
 text = (SM2 / name).read_text()
