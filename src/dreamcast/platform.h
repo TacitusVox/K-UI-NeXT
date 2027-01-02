@@ -118,7 +118,7 @@ int kui_disc_controls_speed_select(void *ctx,unsigned selection);
  * poisons normal drive use until a console restart. */
 bool kui_disc_g1_probe_begin(void);
 bool kui_disc_g1_probe_end(bool restored);
-/* Explicit salvage/repair only. Refuses poisoned, media-changed, cancelled or
+/* Salvage, repair and a rip whose retries ran out. Refuses poisoned, media-changed, cancelled or
  * command-owned state; never clears poison or rearms disabled DMA. Reinitializes
  * with bounded commands and checks the fresh profile/layout against expected.
  * Content anchors remain the recovery worker's responsibility after success. */

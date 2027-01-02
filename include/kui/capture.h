@@ -152,13 +152,16 @@ struct kui_capture_ops {
     enum kui_read_result (*read_end)(void *);
     const struct kui_capture_options *options;   /* NULL = defaults */
     struct kui_capture_stats *stats;             /* NULL = not wanted */
-    /* Explicit recovery workers only. Called after a completed read returned
+    /* Explicit recovery workers, and the capture engine once a sector's
+     * retries are exhausted. Called after a completed read returned
      * RETRY, or between recovery passes; never while a split read is live.
      * true means bounded drive reinitialization finished and its fresh TOC
      * matches expected. The worker must then recheck its exact saved content
      * anchors before changing saved bytes. false stops the operation. A failed
      * abort/poisoned adapter must remain unavailable until console reset. */
     bool (*recover)(void *,const struct kui_capture_plan *expected);
+    /* Optional wait between rereads of one sector. false means cancelled. */
+    bool (*pause)(void *,unsigned ms);
 };
 struct kui_checkpoint {
     uint64_t sequence;

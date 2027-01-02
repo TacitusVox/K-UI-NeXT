@@ -16,6 +16,7 @@
 #include "kui/network_bba.h"
 #include "kui/network_w5500.h"
 #include "kui/network_wifi.h"
+#include <kos/thread.h>
 #include <kos/timer.h>
 #include <string.h>
 
@@ -58,6 +59,14 @@ static struct kui_capture_network *open_pc_volume(void) {
     else if(!remote && !kui_cancelled())
         kui_log("PC destination refused: %s",problem[0]?problem:"local configuration unavailable");
     return remote;
+}
+
+/* Sleeps, so the screen and controller keep running. B ends it at once. */
+static bool retry_wait(void *ctx,unsigned ms) {
+    (void)ctx;
+    for(uint64_t start=timer_ms_gettime64();timer_ms_gettime64()-start<ms;thd_sleep(10))
+        if(kui_cancelled()) return false;
+    return !kui_cancelled();
 }
 
 #if KUI_SCI2_RIPPER
@@ -225,7 +234,7 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .ctx=&target,.read=kui_disc_read_capture,.cancelled=cancelled,.now_ms=now,
         .progress=kui_capture_status,.log=kui_log,.build=build,.now_us=now_us,
         .read_phase=kui_disc_timing_phase,.read_begin=capture_read_begin,.read_end=capture_read_end,
-        .options=&options,.stats=&last_stats
+        .options=&options,.stats=&last_stats,.recover=kui_disc_recover,.pause=retry_wait
     };
 #if KUI_SCI2_RIPPER
 #if KUI_SCI2_SPECIAL_GUI

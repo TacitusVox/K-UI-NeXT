@@ -81,6 +81,8 @@ bool kui_options_refresh(void) {
 bool kui_cancelled(void) {return fake.stop;}
 bool kui_disc_reset_required(void) {return fake.reset_required;}
 uint64_t timer_ms_gettime64(void) {return 1234;}
+void thd_sleep(unsigned ms) {(void)ms;assert(!"unexpected wait");}
+bool kui_disc_recover(void *ctx,const struct kui_capture_plan *plan) {(void)ctx;(void)plan;assert(!"unexpected restart");return false;}
 uint64_t timer_us_gettime64(void) {return 1234567;}
 void kui_log(const char *format,...) {
     va_list args;va_start(args,format);
@@ -245,6 +247,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     assert(ops->now_ms(ops->ctx)==1234 && ops->now_us(ops->ctx)==1234567);
     assert(ops->read_phase==kui_disc_timing_phase && ops->read_begin && ops->read_end);
     assert(ops->options && ops->stats);
+    assert(ops->recover==kui_disc_recover && ops->pause && !ops->pause(ops->ctx,0)==fake.stop);
     bool wide=fake.sci2_active && !fake.cd && kui_options.capture_format==KUI_CAPTURE_FORMAT_GDI &&
         kui_options.capture_dma[0] && kui_options.capture_crc_only[0]
         && !kui_options.sample_readback[0] && !kui_options.capture_strict_sectors;

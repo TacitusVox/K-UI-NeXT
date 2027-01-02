@@ -175,7 +175,7 @@ static enum kui_capture_result capture_run(void *p, uint32_t fad, unsigned secto
     assert(t.linked);
     assert(opt->retry_limit == 5);
     struct kui_capture_ops cops = {NULL, read_valid, cancelled, now_ms, NULL, quiet_log, "0123456789ab",
-                                   now_us, NULL, read_begin, read_end, opt, st, NULL};
+                                   now_us, NULL, read_begin, read_end, opt, st, NULL, NULL};
     return kui_capture_bench(&cops, fad, sectors, audio, mode);
 }
 /* Job directories still on the card: the bench must leave none behind. */

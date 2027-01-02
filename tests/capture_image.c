@@ -19,7 +19,7 @@ static struct {
     const char *fault;bool stop,injected,manifest_written;enum kui_capture_phase phase;
     /* Split DMA. `pend` is a read in flight; the harness asserts it is always ended. */
     bool pend;uint32_t pend_fad;unsigned pend_n;uint8_t *pend_out;
-    unsigned begins,ends,end_fails,tail_reads;
+    unsigned begins,ends,end_fails,tail_reads,recovers,pauses;
     uint8_t *live_buffer;size_t live_bytes;
     struct kui_capture_plan plan;
 } test;
@@ -155,6 +155,17 @@ static void sector(uint32_t fad,bool data,uint8_t *out) {
         else put32(out+2064,kui_cd_edc(out,2064));
     }
 }
+/* restart-*: the bad sector reads only after the drive was restarted. */
+static bool recover_fake(void *p,const struct kui_capture_plan *expected) {
+    (void)p;assert(!test.pend && expected->count==test.plan.count);
+    assert(!memcmp(expected->tracks,test.plan.tracks,sizeof(expected->tracks)));
+    ++test.recovers;return !fault("restart-refused");
+}
+static bool pause_fake(void *p,unsigned ms) {
+    (void)p;assert(ms==KUI_CAPTURE_RETRY_PAUSE_MS && !test.pend);
+    if(++test.pauses==4u && fault("restart-stop")) test.stop=true;
+    return !test.stop;
+}
 static enum kui_read_result read_disc(void *p,uint32_t fad,unsigned count,uint8_t *out) {
     (void)p;++test.ticks;test.profile_ticks+=17000;
     assert(count && count<=KUI_CAPTURE_CHUNK);
@@ -177,6 +188,8 @@ static enum kui_read_result read_disc(void *p,uint32_t fad,unsigned count,uint8_
     if(hits) {
         if(fad==test.bad_fad) ++test.bad_attempts;
         if(fault("disc-fail") || fault("dma-first-fail")) return KUI_READ_RETRY;
+        if(test.fault && !strncmp(test.fault,"restart-",8u) &&
+           (!test.recovers || fault("restart-useless"))) return KUI_READ_RETRY;
         if(fault("disc-change")) {++test.failures;return KUI_READ_FATAL;}
         if(fault("transient") && test.failures++<2) return KUI_READ_RETRY;
     }
@@ -185,6 +198,11 @@ static enum kui_read_result read_disc(void *p,uint32_t fad,unsigned count,uint8_
         if(fault("wrong-address") && fad+i==test.bad_fad && track->control==4)
             sector(fad+i+1,true,out+i*KUI_RAW_BYTES);
         if(fault("edc-fail") && fad+i==test.bad_fad) out[i*KUI_RAW_BYTES+40]^=1;
+    }
+    /* A different copy: valid sectors whose bytes are not the saved ones. */
+    if(test.recovers && fault("restart-other-disc")) {
+        out[40]^=1;
+        if(track->control==4) put32(out+2064,kui_cd_edc(out,2064));
     }
     test.live_buffer=out;test.live_bytes=count*KUI_RAW_BYTES;
     return KUI_READ_OK;
@@ -472,7 +490,8 @@ int main(int argc,char **argv) {
     if(!strcmp(argv[2],"bench")) {   /* bench new|resume <sectors>: the benchmark entry point, real engine */
         assert(argc==5);
         struct kui_capture_options opts=test_options();struct kui_capture_stats stats;
-        struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL};
+        struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL,NULL};
+        if(test.fault && !strncmp(test.fault,"restart-",8u)) {ops.recover=recover_fake;ops.pause=pause_fake;}
         enum kui_capture_result r=kui_capture_bench(&ops,45150,(unsigned)atoi(argv[4]),false,
             !strcmp(argv[3],"resume")?KUI_CAPTURE_RESUME:KUI_CAPTURE_NEW);
         printf("RESULT %u\n",r);print_stats(&stats);
@@ -508,7 +527,8 @@ int main(int argc,char **argv) {
         enum kui_capture_mode mode=!strcmp(argv[2],"new")?KUI_CAPTURE_NEW:
             !strcmp(argv[2],"resume")?KUI_CAPTURE_RESUME:KUI_CAPTURE_VERIFY;
         struct kui_capture_options opts=test_options();struct kui_capture_stats stats;
-        struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL};
+        struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL,NULL};
+        if(test.fault && !strncmp(test.fault,"restart-",8u)) {ops.recover=recover_fake;ops.pause=pause_fake;}
 #if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
         if(mode!=KUI_CAPTURE_NEW) opts.reopen_saved=reopen_saved;
 #endif
@@ -527,6 +547,7 @@ int main(int argc,char **argv) {
             assert(receipt.cd==(test.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC));
             char key[65];kui_hex(receipt.key,32,key);printf("RECEIPT %s\n",key);
         }
+        if(ops.recover) printf("RESTARTS %u PAUSES %u\n",test.recovers,test.pauses);
         printf("RESULT %u WRITES %u BAD_ATTEMPTS %u FATAL %u OPTICAL_READS %llu\n",r,test.writes,test.bad_attempts,test.failures,(unsigned long long)test.ticks);
         printf("FAULT_INJECTED %u\n",test.injected?1u:0u);
         /* Every begun read must have been ended: an unfinished one still owns its buffer. */

@@ -127,6 +127,28 @@ def main():
             assert stats["verify"]["buckets"]["sha256"]["bytes"] == total
             print(f"PASS {kind}: six-track capture, independent hashes/GDI, fsck, read-only verification", flush=True)
 
+            # A sector that fails every retry gets one drive restart. The rip
+            # goes on only if the last good sector still has the same bytes.
+            for name, code, attempts, restarts in (
+                ("restart-ok", 0, 12, 1), ("restart-useless", 1, 14, 1),
+                ("restart-refused", 1, 11, 1), ("restart-other-disc", 1, 11, 1),
+                ("restart-stop", 3, 5, 0),
+            ):
+                image = base / f"{kind}-{name}.img"
+                shutil.copyfile(clean, image)
+                output = run(BINARY, str(image), "new", name, expected=code)
+                assert f"BAD_ATTEMPTS {attempts} " in output, output
+                assert f"RESTARTS {restarts} " in output, output
+                assert ("SAVED DATA VERIFIED" in output) == (code == 0)
+                assert ("Disc content differs" in output) == (name == "restart-other-disc")
+                if code:
+                    output = run(BINARY, str(image), "resume")
+                    assert "SAVED DATA VERIFIED" in output
+                folder = export(image, base / f"{kind}-{name}")[0]
+                assert [t["sha256"] for t in verify_dump.verify(folder)] == [t["sha256"] for t in expected]
+                run(checker, "-n", str(image))
+            print(f"PASS {kind}: one drive restart after the last retry, same content required", flush=True)
+
             # Stop at early/middle/complete-capture/readback points. The resumed
             # files must equal an uninterrupted run under independent hashing.
             for stop in ("stop-early", "stop-middle", "stop-late", "stop-verify"):
