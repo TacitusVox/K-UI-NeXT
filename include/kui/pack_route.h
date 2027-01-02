@@ -6,11 +6,17 @@
 
 /* Discs whose first program starts others (docs/pack-auto-route-spec.md): a
  * reader that keeps memory of the game does not outlive that. K-UI starts
- * them on the pack reader, which keeps none, whatever the settings say. */
+ * them on one that keeps none, whatever the settings say: the standalone New
+ * reader, or the pack reader below. */
 #define KUI_GAMES_RETAIL_PACK_PACKAGE "0:/KUI/apps/games/retail-native-foreground.kui"
 
+enum kui_pack_route_kind {
+    KUI_PACK_ROUTE_UNLISTED,
+    KUI_PACK_ROUTE_MENU,        /* either reader */
+    KUI_PACK_ROUTE_SOUND        /* Generator's start-up program reads into sound memory: the pack reader */
+};
 /* A listed disc, by IP.BIN's product number (spaces and hyphens aside, and
- * with or without the European "50" at its end). Reads no file. False for
+ * with or without the European "50" at its end). Reads no file. UNLISTED for
  * Windows CE and for a disc that is not a valid native GD-ROM. */
-bool kui_pack_route_disc(const struct kui_game_metadata *);
+enum kui_pack_route_kind kui_pack_route_disc(const struct kui_game_metadata *);
 #endif
