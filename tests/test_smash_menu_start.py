@@ -16,6 +16,7 @@ Usage: test_smash_menu_start.py PREPARED-PAYLOAD STAGE.ELF
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in ('tests', 'tools')]
@@ -26,10 +27,36 @@ BASE, STAGE = 0x8C010000, 0x8CE00000
 NM = ROOT / '.deps/sh-elf/bin/sh-elf-nm'
 
 
+class Start(SH4):
+    """The hand-over model with the unsigned division and long product GCC uses here."""
+    q = m = 0
+
+    def _execute(self, op, in_slot):
+        if op == 0x0019:                                    # div0u
+            self.q = self.m = self.t = 0
+        elif op & 0xF00F == 0x3004:                         # div1 Rm,Rn
+            r, n, d = self.r, op >> 8 & 15, self.r[op >> 4 & 15]
+            old, top = self.q, r[n] >> 31
+            v = (r[n] << 1 | self.t) & 0xFFFFFFFF
+            if old == self.m:
+                carry, v = v < d, (v - d) & 0xFFFFFFFF
+            else:
+                carry, v = v + d > 0xFFFFFFFF, (v + d) & 0xFFFFFFFF
+            r[n] = v
+            self.q = top ^ self.m ^ carry
+            self.t = int(self.q == self.m)
+        elif op & 0xF00F == 0x3005:                         # dmulu.l Rm,Rn
+            v = self.r[op >> 4 & 15] * self.r[op >> 8 & 15]
+            self.mach, self.macl = v >> 32, v & 0xFFFFFFFF
+        else:
+            super()._execute(op, in_slot)
+
+
 def stage_image(elf):
-    out = subprocess.run([str(NM).replace('-nm', '-objcopy'), '-O', 'binary', str(elf), '/dev/stdout'],
-                         check=True, capture_output=True)
-    return out.stdout
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / 'stage.bin'
+        subprocess.run([str(NM).replace('-nm', '-objcopy'), '-O', 'binary', str(elf), str(out)], check=True)
+        return out.read_bytes()
 
 
 def main():
@@ -48,7 +75,7 @@ def main():
     assert payload[at + config + config_bytes:at + len(image)] == image[config + config_bytes:]
     assert payload[at + config:at + config + config_bytes] != image[config:config + config_bytes], 'the config is blank'
 
-    m = SH4()
+    m = Start()
     ram = BASE & 0xFFFFFF
     m.ram[ram:ram + len(payload)] = payload
     m.ram[STAGE & 0xFFFFFF:(STAGE & 0xFFFFFF) + len(image)] = payload[at:at + len(image)]
