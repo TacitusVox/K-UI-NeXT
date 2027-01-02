@@ -77,7 +77,8 @@
 #          9.3); every test the pool state runs, it runs
 #   kui    the swap state with hydro's and earlyrows' switches and round B2's
 #          (KUI_NATIVE_B2_ARENA, docs/cdda-b2-build.md) and Mortal Kombat
-#          Gold's (KUI_NATIVE_MK_GOLD, docs/cdda-mk-gold-study.md) as well:
+#          Gold's (KUI_NATIVE_MK_GOLD, docs/cdda-mk-gold-study.md) and Sydney
+#          2000's (KUI_NATIVE_EXIT_LEFTOVER) as well:
 #          every row and layout rule at once, as K-UI's own build has them
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
@@ -158,7 +159,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     if [ "$state" = store ]; then flags="$flags -DKUI_NATIVE_ZERO_TAIL_STORE=1"; fi
     case $state in pool|swap|kui) flags="$flags -DKUI_NATIVE_POOL_BUFFERS=1" ;; esac
     case $state in swap|kui) flags="$flags -DKUI_NATIVE_SWAP_ROOT=1" ;; esac
-    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_RALLY_EUROPE=1 -DKUI_NATIVE_FISHEYES=1"; fi
+    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_RALLY_EUROPE=1 -DKUI_NATIVE_FISHEYES=1 -DKUI_NATIVE_EXIT_LEFTOVER=1"; fi
     # The call state is the zero tail's with the call rows, the form2 state
     # the call state's with the second start-up form, and the late state the
     # form2 state's with the late route bind: every test the zero tail's

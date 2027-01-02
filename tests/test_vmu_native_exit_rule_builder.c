@@ -43,6 +43,9 @@
 #define kui_vmu_native_exit_discover_half fake_half
 #endif
 #endif
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+#define kui_vmu_native_exit_discover_leftover fake_leftover
+#endif
 #define kui_vmu_native_heap_metadata_valid fake_metadata
 #define kui_vmu_native_early_p2_calls_valid fake_p2
 #define kui_vmu_native_exit_literal_pool_valid fake_pool
@@ -335,6 +338,18 @@ bool fake_third(const void *image,size_t n,uint32_t address,const struct kui_vmu
     if(!family)return false;
     exits(out,n,family);return true;
 }
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+/* Sydney 2000 (docs/stragglers-for-3.0-study.md, 3): asked last of all, once. */
+static bool leftover_gives;static unsigned leftover_calls;
+bool fake_leftover(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,struct kui_vmu_native_exit *out) {
+    (void)image;CHECK(address==load && count==3u);windows_checked(w,count);
+    CHECK(io.first_calls==io.second_calls && io.third_calls%2u==0u);
+    ++leftover_calls;memset(out,0,sizeof(*out));
+    if(!leftover_gives)return false;
+    exits(out,n,KUI_VMU_NATIVE_EXIT_FAMILY);return true;
+}
+#endif
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA && defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
 /* Round B2's row (docs/cdda-b2-build.md): only after today's check refused,
  * before any rule, with the submit window and the program's own digest. */
@@ -400,6 +415,9 @@ static bool proof_out;
 static bool run(uint32_t rules,struct kui_vmu_native_resolution *out) {
     io.first_calls=io.second_calls=io.first_windows=io.second_windows=0u;io.second_rules=0u;
     io.third_calls=io.third_windows=0u;io.third_rules[0]=io.third_rules[1]=0u;
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+    leftover_calls=0u;
+#endif
     struct kui_sha256_prefix marks={0};uint8_t whole[32];
     kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
     memset(wire,0xa5,sizeof(wire));
@@ -526,6 +544,35 @@ int main(void) {
         CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
             io.first_calls==1u && !io.second_calls && !io.third_calls);
     }
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+    /* The second start-up routine: an ordinary record, and only where a rule
+     * bit stands and every other pass refuses. */
+    {
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;leftover_gives=true;
+        CHECK(run(63u|P,&out) && leftover_calls==1u && io.third_calls==2u && !proof_out);
+        CHECK(out.exits.family==KUI_VMU_NATIVE_EXIT_FAMILY && wire[20]==1u);
+        CHECK(run(63u,&out) && leftover_calls==1u && !io.third_calls && wire[20]==1u);
+        {
+            uint8_t record[1024];memcpy(record,wire,sizeof(record));io.first_calls=io.second_calls=leftover_calls=0u;
+            CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
+                io.first_calls==1u && !leftover_calls);
+        }
+        CHECK(!run(0u,&out) && !leftover_calls && !run(P,&out) && !leftover_calls);
+        io.deferred=true;CHECK(!run(63u|P,&out) && !leftover_calls);io.deferred=false;
+        io.heap=KUI_VMU_NATIVE_HEAP_NONE;CHECK(!run(63u|P,&out) && !leftover_calls);io.heap=KUI_VMU_NATIVE_HEAP_FOUND;
+        io.third_family_rules=12u;CHECK(run(63u|P,&out) && !leftover_calls && out.exits.family==12u && proof_out);
+        io.third_family_rules=0u;io.third_family_plain=KUI_VMU_NATIVE_EXIT_FAMILY;
+        CHECK(run(63u|P,&out) && !leftover_calls && proof_out);
+        /* A result of theirs that makes no record is refused, as before. */
+        io.third_family_plain=0u;io.third_family_rules=18u;CHECK(!run(63u|P,&out) && !leftover_calls && !proof_out);
+        io.third_family_rules=0u;io.second_family=12u;CHECK(run(63u|P,&out) && !leftover_calls);
+        io.second_family=0u;io.first_passes=true;CHECK(run(63u|P,&out) && !leftover_calls);
+        io.first_passes=false;leftover_gives=false;
+        CHECK(!run(63u|P,&out) && leftover_calls==1u && !proof_out);
+        puts("Exit rule builder: the second start-up routine last of all, with a rule bit, where every other pass refuses; "
+            "never for the deferred start-up; an ordinary record, and none through the strict path");
+    }
+#endif
     /* The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.3 and
      * 7.6 check 3). The row is asked only with its flag, beside the proof's
      * bit and a rule bit, where the ordinary call proof fails on a heap with

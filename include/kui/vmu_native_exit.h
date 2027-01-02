@@ -324,6 +324,13 @@ bool kui_vmu_native_exit_discover_mk_gold(const void *image,size_t bytes,uint32_
     const struct kui_vmu_native_patch_window *additional,size_t count,
     const uint8_t sha256[32],struct kui_vmu_native_exit *out);
 #endif
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+/* Sydney 2000 (docs/stragglers-for-3.0-study.md, 3): today's check, with the
+ * one load of the boot entry passed by that lies in a second start-up
+ * routine which nothing leads to. The result is the ordinary early pair's. */
+bool kui_vmu_native_exit_discover_leftover(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,struct kui_vmu_native_exit *out);
+#endif
 /* The rules' check for Virtual-On (US) alone, under rule g's bit and family:
  * the data pool that refuses it is proved beside the earlier pool that one
  * apparent load of it comes from. */
