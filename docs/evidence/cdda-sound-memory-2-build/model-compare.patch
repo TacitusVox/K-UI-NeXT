@@ -1,0 +1,22 @@
+--- a/emu_rd.c
++++ b/emu_rd.c
+@@ -195,8 +195,9 @@
+         else ta_feed(ram+(src-0x0c000000u),len);}
+     ++ta_dma;ta_dma_bytes+=len;
+     {static uint32_t kept;const char *q=getenv("EMU_TADUMP");if(q&&len>kept&&len<0x200000u&&src>=0x0c000000u){kept=len;FILE *z=fopen(q,"wb");if(z){fwrite(ram+(src-0x0c000000u),1,len,z);fclose(z);}}}
+-    if(talog)fprintf(talog,"{\"list_transfer\":\"%08x\",\"bytes\":%u,\"to\":\"%08x\",\"list_before\":%d,\"vertices\":%llu,\"ends\":%llu,\"bad\":%llu,\"list_after\":%d,\"step\":%llu,\"screen\":%u}\n",
+-        src|0x80000000u,len,dst,(int)open0,(unsigned long long)(ta_verts-v0),(unsigned long long)(ta_eol-e0),(unsigned long long)(ta_bad-b0),(int)ta_open,(unsigned long long)steps,vcount);
++    uint32_t sum=2166136261u;if(talog&&src>=0x0c000000u&&src+len<=0x0d000000u)for(uint32_t i=0;i<len;i++)sum=(sum^ram[src-0x0c000000u+i])*16777619u;
++    if(talog)fprintf(talog,"{\"list_transfer\":\"%08x\",\"sum\":\"%08x\",\"bytes\":%u,\"to\":\"%08x\",\"list_before\":%d,\"vertices\":%llu,\"ends\":%llu,\"bad\":%llu,\"list_after\":%d,\"step\":%llu,\"screen\":%u}\n",
++        src|0x80000000u,sum,len,dst,(int)open0,(unsigned long long)(ta_verts-v0),(unsigned long long)(ta_eol-e0),(unsigned long long)(ta_bad-b0),(int)ta_open,(unsigned long long)steps,vcount);
+     ev(19,300);
+ }
+ static int hw_read(uint32_t a,unsigned n,uint32_t *v){
+@@ -794,6 +795,7 @@
+         (unsigned long long)gd_n[0],(unsigned long long)gd_n[1],(unsigned long long)gd_n[2],(unsigned long long)gd_n[3],(unsigned long long)gd_n[4],(unsigned long long)gd_sectors,gd_play);
+         if(refused_n){fprintf(stderr,"{\"refused\":%u,\"step\":%llu,\"screen\":%u,\"command\":%u,\"lba\":%u,\"sectors\":%u,\"to\":\"%08x\",\"file\":\"%s\",\"caller\":\"%08x\",\"sp\":\"%08x\",\"stack\":[",refused_n,(unsigned long long)refused_step,refused_screen,refused_cmd,refused_fad-150u,refused_cnt,refused_dst,refused_file,refused_pr,refused_sp);
+             for(unsigned i=0;i<96u;i++)fprintf(stderr,"%s\"%08x\"",i?",":"",refused_stack[i]);fprintf(stderr,"]}\n");}
++        {const char *q=getenv("EMU_SNDDUMP");FILE *z=q?fopen(q,"wb"):NULL;if(z){fwrite(ar,1,0x200000u,z);fclose(z);}}   /* sound memory at the end */
+         if(talog)fclose(talog);if(gdlog)fclose(gdlog);}
+     for(unsigned i=0;i<rg_n;i++)fprintf(stderr,"{\"writer\":\"%08x\",\"called_from\":\"%08x\",\"writes\":%llu,\"low\":\"%08x\",\"high\":\"%08x\",\"first_step\":%llu,\"last_step\":%llu}\n",
+         rg[i].pc,rg[i].pr,(unsigned long long)rg[i].n,rg[i].lo,rg[i].hi,(unsigned long long)rg[i].first,(unsigned long long)rg[i].last);

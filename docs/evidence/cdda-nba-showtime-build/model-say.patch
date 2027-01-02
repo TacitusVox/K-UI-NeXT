@@ -1,0 +1,41 @@
+--- emu_rd.c
++++ emu_say.c
+@@ -310,6 +310,7 @@
+     fclose(z);disc_build();}
+ static uint64_t refused_step;static uint32_t refused_n,refused_screen,refused_cmd,refused_fad,refused_cnt,refused_dst,refused_pr,refused_sp,refused_stack[96];static char refused_file[128];
+ static uint32_t gd_status_word=1u;static uint32_t gd_handle;
++static uint32_t say_end;
+ static uint32_t gd_call(uint32_t r4,uint32_t r5,uint32_t r7,uint32_t caller){uint8_t k;++gd_n[r7&7u];
+     if(r7==0u&&(r4==16u||r4==17u||r4==28u||r4==37u||r4==32u)){uint32_t q=rd(r5+8u,4,&k),z=q&0xff000000u;int bad=r4<=17u&&z!=0x0c000000u&&z!=0x8c000000u&&z!=0xac000000u;
+         if(bad&&!refused_n++){refused_step=steps;refused_screen=vcount;refused_cmd=r4;refused_fad=rd(r5,4,&k);refused_cnt=rd(r5+4u,4,&k);refused_dst=q;refused_pr=caller;refused_sp=r[15];
+@@ -327,7 +328,7 @@
+             for(unsigned i=0;i<102u;i++)wr(buf+4u*i,0xffffffffu,4,0);
+             unsigned f=area?3u:1u,l=area?trk_last:2u;for(unsigned t_=f;t_<=l;t_++)wr(buf+4u*(t_-1u),(t_==1u||t_==3u||t_==trk_last?0x41000000u:0x01000000u)|(trk[t_]+150u),4,0);
+             wr(buf+4u*99u,(area?0x41000000u:0x41000000u)|f<<16,4,0);wr(buf+4u*100u,0x41000000u|l<<16,4,0);wr(buf+4u*101u,0x41000000u|(area?549150u:45000u),4,0);}
+-        else if(r4==20u||r4==21u){gd_status_word=3u;++gd_play;}
++        else if(r4==20u||r4==21u){gd_status_word=3u;++gd_play;if(r4==21u)say_end=vcount+1u+(rd(r5+4u,4,&k)-rd(r5,4,&k))*60u/75u;}
+         else if(r4==22u)gd_status_word=1u; else if(r4==23u)gd_status_word=3u;
+         else if(r4==34u){uint32_t buf=rd(r5+8u,4,&k);(void)buf;}
+         return ++gd_handle;}
+@@ -336,10 +337,20 @@
+     if(r7==4u){wr(r4,gd_status_word,4,0);wr(r4+4u,0x80u,4,0);return 0;}
+     return 0;
+ }
++/* EMU_SAY=screen:start:end;... : at that screen the three words that the game's own player entry sets (8C0E17E0), offsets from track 4.
++   A piece ends after its length (75 sectors a second, 60 screens a second): then the drive answers "pause". */
++static void say_screen(void){static char *e;static int got;uint8_t k;
++    if(!got){e=getenv("EMU_SAY");got=1;}
++    if(say_end&&vcount>=say_end){say_end=0;gd_status_word=1u;if(gdlog)fprintf(gdlog,"{\"piece_ended\":1,\"screen\":%u}\n",vcount);}
++    while(e&&*e){unsigned at,a,b;if(sscanf(e,"%u:%u:%u",&at,&a,&b)!=3){fprintf(stderr,"EMU_SAY?\n");exit(2);}
++        if(vcount<at)break;
++        uint32_t t=trk[4]+150u;wr(0x8c3b5948u,t+a,4,0);wr(0x8c3b594cu,t+b,4,0);wr(0x8c2d08f4u,1u,4,0);
++        if(gdlog)fprintf(gdlog,"{\"say\":[%u,%u],\"screen\":%u,\"busy\":%u}\n",t+a,t+b,vcount,rd(0x8c2ce478u,4,&k));
++        e=strchr(e,';');if(e)++e;}}
+ static void hw_step(void){
+     if(!hw_on)return;
+     if(arm_at&&steps>=arm_at){arm_at=0;ar32(0xecu,0x10000u);ar32(0xd0u,0x12000u);ar32(0xc8u,0x14000u);ar32(0xe4u,0x16000u);}
+-    if(steps>=nextv){nextv=steps+frame_steps;++vcount;istnrm|=1u<<3;ev(4,frame_steps/12u);}
++    if(steps>=nextv){nextv=steps+frame_steps;++vcount;istnrm|=1u<<3;ev(4,frame_steps/12u);say_screen();}
+     for(unsigned i=0;i<32;i++)if(ev_at[i]&&steps>=ev_at[i]){istnrm|=1u<<i;ev_at[i]=0;}
+     if(sr&0x10000000u)return;
+     unsigned level=istnrm&iml6?6u:istnrm&iml4?4u:istnrm&iml2?2u:0u;

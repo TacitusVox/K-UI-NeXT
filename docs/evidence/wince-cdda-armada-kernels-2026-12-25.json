@@ -1,0 +1,65 @@
+{
+  "schema": "kui.wince.cdda-armada-kernels.v1",
+  "reference": "ARMADA",
+  "reference_sha256": "a7628c78090fce2c93012d5e4db6142096e138dceb7ebbf555142e902ca03c1f",
+  "kernels": {
+    "ARMADA": {
+      "kernel_bytes": 1253376,
+      "prefix_crc": 1644196508,
+      "body_crc": 3119994300,
+      "data_shift": 0,
+      "nk_words_differing": 0,
+      "nk_words_moved": 0,
+      "romhdr": 2350126112,
+      "romhdr_crc": 2111666081,
+      "ram_start": 2350129152,
+      "ram_free": 2350186496,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350126228,
+      "sndcore_toc": 2350126740,
+      "dsound_toc": 2350126772,
+      "dll_bases": {
+        "coredll.dll": 31784960,
+        "sndcore.dll": 30736384,
+        "dsound.dll": 30670848,
+        "wsegacd.dll": 31326208
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3849,
+        "dsound.dll": 6249,
+        "wsegacd.dll": 4956
+      },
+      "kernel_sha256": "a7628c78090fce2c93012d5e4db6142096e138dceb7ebbf555142e902ca03c1f"
+    },
+    "HELLO_KITTY_LOVELY_FRUIT_PARK": {
+      "kernel_bytes": 1261568,
+      "prefix_crc": 1541565036,
+      "body_crc": 1646227530,
+      "data_shift": 0,
+      "nk_words_differing": 0,
+      "nk_words_moved": 0,
+      "romhdr": 2350134324,
+      "romhdr_crc": 1070226591,
+      "ram_start": 2350137344,
+      "ram_free": 2350186496,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350134440,
+      "sndcore_toc": 2350134952,
+      "dsound_toc": 2350134984,
+      "dll_bases": {
+        "coredll.dll": 31719424,
+        "sndcore.dll": 30670848,
+        "dsound.dll": 30605312,
+        "wsegacd.dll": 31260672
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3849,
+        "dsound.dll": 6249,
+        "wsegacd.dll": 4956
+      },
+      "kernel_sha256": "e10fc4a684424b6fec8eb33f3dba24e7747a3b0799994b684bd12328e8c7bf38"
+    }
+  }
+}

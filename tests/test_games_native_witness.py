@@ -56,6 +56,9 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # after that block, the stage stops a program at one of them unless its own
 # memory row is the one matched and will apply. It can only refuse a program;
 # no other reader has the block.
+# Quake III's place (docs/pack-quake3-cdda-spec.md 7.2, TOY_QUAKE3): right
+# after that one, the same stop for one more place and its own row. It can
+# only refuse a program; no other reader has the block.
 # South Park Rally (docs/cdda-south-park-lock.md, KUI_NATIVE_RALLY_LOCK): like
 # kit I, it acts only after sdk_at has matched, and names the call sites of one
 # program by its size and SHA-256. It can only reclassify a found driver. The
@@ -73,7 +76,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "25fa877e5a80ba80025f016f5a683349829dd8b33addceb8d87fca306bdd9d63"),
+     "57990e4931d190823bc01b67bfdc49d3173e51d90d4fcc030d695cd5567faf84"),
 )
 
 

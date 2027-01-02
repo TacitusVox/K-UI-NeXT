@@ -1,0 +1,3 @@
+MK-51061 V0.800: row found by product, version, area, size and CRC-32 21B6B077; three halfwords checked; 3 bytes changed; edited program 0FA92117; refused with another product, version or area, another CRC-32, another size or any one halfword different, and then nothing is written
+without the switch: the catalog compiles to the same object as today's
+without the switch (-DKUI_NATIVE_QUAKE3=0): the catalog compiles to the same object as today's

@@ -199,6 +199,9 @@ TOY_ROGUE_SPEAR ?= 0
 # docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
 # V-Rally 2 Expert Edition (E): their two places and the rows that free them.
 TOY_VRALLY ?= 0
+# docs/pack-quake3-cdda-spec.md: the B1 reader for Quake III Arena (US), whose
+# game program K-UI starts itself: its place and the row that frees it.
+TOY_QUAKE3 ?= 0
 # docs/cdda-b2-build.md: the B1 reader for Reel Fishing Wild (US), South Park
 # Rally (US) and Virtual-On (Japan, US): their four places; stage only.
 TOY_B2_ARENA ?= 0
@@ -336,6 +339,14 @@ TOY_MEMORY_FIT_OWN_SIZE ?= 0
 # docs/cdda-sound-memory-games-study.md 8.3: Hydro Thunder, Centipede and
 # Roadsters read their sound banks through their own buffer (stage only).
 TOY_SOUND_ROWS ?= 0
+# docs/cdda-few-tracks-failures.md: NFL Blitz 2000 and 2001 and Arabian
+# Nights, the same change for reader sm2, and Record of Lodoss War (Japan)'s
+# smaller main block (stage only).
+TOY_SOUND_ROWS2 ?= 0
+# docs/cdda-nba-showtime.md: NBA Showtime, the same change for reader sm3, and
+# its controller library's lock pointer left as the program has it (stage
+# only).
+TOY_NBA_SHOWTIME ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
 TOY_ROADSTERS_ROOM ?= 0
@@ -1997,6 +2008,27 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SOUND_ROWS),0)
 $(error TOY_SOUND_ROWS must be 0 or 1)
 endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+# docs/cdda-few-tracks-failures.md: the rows of five more such programs, and
+# of one that lacks room only.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_SOUND_ROWS2 needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SOUND_ROWS2=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOUND_ROWS2),0)
+$(error TOY_SOUND_ROWS2 must be 0 or 1)
+endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+# docs/cdda-nba-showtime.md: the rows of one more such program.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_NBA_SHOWTIME needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_NBA_SHOWTIME=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_NBA_SHOWTIME),0)
+$(error TOY_NBA_SHOWTIME must be 0 or 1)
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 # docs/cdda-roadsters-reboot.md: more halfwords in Roadsters' two memory-fit rows.
 ifneq ($(TOY_SOUND_ROWS),1)
@@ -2231,6 +2263,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_VRALLY),0)
 $(error TOY_VRALLY must be 0 or 1)
 endif
+ifeq ($(TOY_QUAKE3),1)
+# docs/pack-quake3-cdda-spec.md 7.2: the stage alone. One switch for the place
+# and for the row that frees it, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT),11)
+$(error TOY_QUAKE3 is built on the B1 reader: it needs TOY_B1_ARENA=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_QUAKE3=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_QUAKE3),0)
+$(error TOY_QUAKE3 must be 0 or 1)
+endif
 ifeq ($(TOY_B2_ARENA),1)
 # docs/cdda-b2-build.md: four more rows of round B1's table, the stage alone.
 ifneq ($(TOY_B1_ARENA),1)
@@ -2449,6 +2492,12 @@ endif
 ifeq ($(TOY_SOUND_ROWS),1)
 	@printf '%s\n' 'TOY_SOUND_ROWS=1' >> $@.tmp
 endif
+ifeq ($(TOY_SOUND_ROWS2),1)
+	@printf '%s\n' 'TOY_SOUND_ROWS2=1' >> $@.tmp
+endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+	@printf '%s\n' 'TOY_NBA_SHOWTIME=1' >> $@.tmp
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 	@printf '%s\n' 'TOY_ROADSTERS_ROOM=1' >> $@.tmp
 endif
@@ -2526,6 +2575,9 @@ ifeq ($(TOY_ROGUE_SPEAR),1)
 endif
 ifeq ($(TOY_VRALLY),1)
 	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp
+endif
+ifeq ($(TOY_QUAKE3),1)
+	@printf '%s\n' 'TOY_QUAKE3=1' >> $@.tmp
 endif
 ifeq ($(TOY_B2_ARENA),1)
 	@printf '%s\n' 'TOY_B2_ARENA=1' >> $@.tmp

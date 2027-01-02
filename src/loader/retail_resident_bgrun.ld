@@ -44,7 +44,7 @@ SECTIONS
     } :resident
     /* tools/native_standalone_symbols.py reads the region's size here. */
     __bgrun_region_bytes = 0x760;
-    __retail_hook_stack_bottom = DEFINED(__kui_native_standalone_map_slots) ? 0x8c007ea0 : 0x8c007ba0;
+    __retail_hook_stack_bottom = (DEFINED(__kui_native_standalone_map_slots) || DEFINED(__kui_native_gd_wave_dma)) ? 0x8c007ea0 : 0x8c007ba0;
     __retail_hook_stack = __retail_hook_stack_bottom + 352;
     ASSERT(__retail_hook_stack <= 0x8c008000, "private stack overlaps IP.BIN")
     ASSERT(_start == 0x8c004000, "resident entry moved")

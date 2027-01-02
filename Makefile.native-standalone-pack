@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The pack New reader (docs/pack-new-spec.md): the delivered stand-alone
+# New reader's recipe (tools/build_standalone_runs.py), for discs whose first
+# program starts others.
+#   KUI_NATIVE_GD_WAVE_DMA=1: DMA reads into AICA wave memory, as
+#     Makefile.native-foreground-wave has them (Dreamcast Generator).
+#   KUI_NATIVE_STANDALONE_REBIND=1: the card's interrupt reaches the reader
+#     in the second program too.
+# 64 map slots in place of 128 make room for both.
+KUI_BG_RUN := 1
+KUI_NATIVE_STANDALONE_MAP128 := 0
+BUILD ?= build/native-standalone-pack
+include Makefile.native-standalone-bgtime-test
+FLAGS += -DKUI_NATIVE_GD_WAVE_DMA=1 -DKUI_NATIVE_STANDALONE_REBIND=1

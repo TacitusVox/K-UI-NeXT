@@ -44,6 +44,8 @@ class Machine:
         self.pc = 0
         self.pr = 0
         self.t = 0
+        # SR without its T bit, which is self.t. Privileged, as games run.
+        self.sr = 0x40000000
         self.macl = 0
         self.mach = 0
         self.executed = 0
@@ -386,6 +388,15 @@ class Machine:
             c("sts.l pr"); r[n] = (r[n] - 4) & M32; self.write(r[n], self.pr, 4)
         elif top == 0x4 and op & 0xFF == 0x26:
             c("lds.l pr"); self.pr = self.read(r[n], 4); r[n] = (r[n] + 4) & M32
+        elif top == 0x0 and op & 0xFF == 0x02:
+            c("stc sr"); r[n] = self.sr | self.t
+        elif top == 0x4 and op & 0xFF == 0x0E:
+            # Illegal in a delay slot. MD and RB choose what r0 to r7 are;
+            # no register bank is modelled, so they must stay as they were.
+            forbid(); c("ldc sr"); value = r[n] & 0x700083F3
+            if (value ^ self.sr) & 0x60000000:
+                raise Fault(f"ldc to sr of {value:#x} at {pc:#x} changes MD or RB: not modelled")
+            self.sr, self.t = value & ~1, value & 1
         elif top == 0x0 and op & 0xFF == 0x2A:
             c("sts pr"); r[n] = self.pr
         elif top == 0x4 and op & 0xFF == 0x2A:

@@ -679,9 +679,11 @@ static void test_ce_slow_after_overrun(void) {
     assert(slow_block(lba, false) == 1u && card.cmd18 == cmd18 + 1u);
     assert(st->slow_blocks - b.slow_blocks == 1u && st->overruns - b.overruns == 1u && st->polled == b.polled);
     m.overrun_after = 0;
-    /* The window: 64 completed receptions, programmed ones included. */
+    /* The window: 64 completed receptions, programmed ones included (the
+     * tenth here, or the last of a shorter window). */
+    const unsigned programmed = KUI_SCI_STREAM_SLOW_BLOCKS > 10u ? 10u : KUI_SCI_STREAM_SLOW_BLOCKS - 1u;
     for(unsigned i = 1; i < KUI_SCI_STREAM_SLOW_BLOCKS; ++i)
-        assert(slow_block(++lba, i == 10u) == (i == 10u ? 0xffu : 1u));
+        assert(slow_block(++lba, i == programmed) == (i == programmed ? 0xffu : 1u));
     assert(!kui_sci_stream_slow_pending() && st->slow_blocks - b.slow_blocks == KUI_SCI_STREAM_SLOW_BLOCKS - 1u);
     assert(slow_block(++lba, false) == 0);
     /* A data byte lost at 12.5 MHz: its resumed reception and refetch run

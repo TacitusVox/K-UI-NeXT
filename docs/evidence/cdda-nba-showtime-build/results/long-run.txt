@@ -1,0 +1,22 @@
+4,000 screens, as it is, without the rows: 166 reads, 5 outside main memory BALLETC.KAT CURSORS1.KAT PLAYERS.KAT STARTUNE.KAT TUNTRAN5.KAT
+  files: 27 in this order: directory /PLYRDAT NBAFN4.WMS NBAFN3.WMS NBAFN2.WMS NBAFN0.WMS NBAFN1.WMS SCA_MISC.BNK SCA_TAKE.BNK BALLETC.BNK BALLETC.KAT CURSORS1.BNK CURSORS1.KAT TUNTRAN5.BNK TUNTRAN5.KAT PLAYERS.BNK PLAYERS.KAT STARTUNE.BNK STARTUNE.KAT MOV_STA2.BNK GEN_SEQ.ANI LEGLPG00.WMS LEGLPG01.WMS LEGLPG02.WMS PLRCRD01.WMS
+  pool requests 1929 that got nothing: 0
+  screens 4000 frames 3739 vertices 14554404
+4,000 screens, with the rows: 753 reads, 0 outside main memory 
+  files: 27 in this order: directory /PLYRDAT NBAFN4.WMS NBAFN3.WMS NBAFN2.WMS NBAFN0.WMS NBAFN1.WMS SCA_MISC.BNK SCA_TAKE.BNK BALLETC.BNK BALLETC.KAT CURSORS1.BNK CURSORS1.KAT TUNTRAN5.BNK TUNTRAN5.KAT PLAYERS.BNK PLAYERS.KAT STARTUNE.BNK STARTUNE.KAT MOV_STA2.BNK GEN_SEQ.ANI LEGLPG00.WMS LEGLPG01.WMS LEGLPG02.WMS PLRCRD01.WMS
+  pool requests 1932 that got nothing: 0
+  screens 4000 frames 3737 vertices 14546580
+420 screens with three pieces of the CD track, as it is, without the rows: 166 reads, 5 outside main memory BALLETC.KAT CURSORS1.KAT PLAYERS.KAT STARTUNE.KAT TUNTRAN5.KAT
+  files: 27 in this order: directory /PLYRDAT NBAFN4.WMS NBAFN3.WMS NBAFN2.WMS NBAFN0.WMS NBAFN1.WMS SCA_MISC.BNK SCA_TAKE.BNK BALLETC.BNK BALLETC.KAT CURSORS1.BNK CURSORS1.KAT TUNTRAN5.BNK TUNTRAN5.KAT PLAYERS.BNK PLAYERS.KAT STARTUNE.BNK STARTUNE.KAT MOV_STA2.BNK GEN_SEQ.ANI LEGLPG00.WMS LEGLPG01.WMS LEGLPG02.WMS PLRCRD01.WMS
+  pool requests 1929 that got nothing: 0
+  screens 420 frames 159 vertices 549444
+  piece 118783 to 118933, asked for at screen 200: command 21 with [[118783, 118933, 0]]; questions for the position (34): 97; reads meanwhile: 12; over at screen 321
+  piece 119783 to 119883, asked for at screen 330: command 21 with [[119783, 119883, 0]]; questions for the position (34): 14; reads meanwhile: 0; over at screen None
+  piece 318783 to 318843, asked for at screen 345: command 21 with [[318783, 318843, 0]]; questions for the position (34): 48; reads meanwhile: 0; over at screen 394
+420 screens with three pieces of the CD track, with the rows: 753 reads, 0 outside main memory 
+  files: 27 in this order: directory /PLYRDAT NBAFN4.WMS NBAFN3.WMS NBAFN2.WMS NBAFN0.WMS NBAFN1.WMS SCA_MISC.BNK SCA_TAKE.BNK BALLETC.BNK BALLETC.KAT CURSORS1.BNK CURSORS1.KAT TUNTRAN5.BNK TUNTRAN5.KAT PLAYERS.BNK PLAYERS.KAT STARTUNE.BNK STARTUNE.KAT MOV_STA2.BNK GEN_SEQ.ANI LEGLPG00.WMS LEGLPG01.WMS LEGLPG02.WMS PLRCRD01.WMS
+  pool requests 1744 that got nothing: 0
+  screens 420 frames 159 vertices 549444
+  piece 118783 to 118933, asked for at screen 200: command 21 with [[118783, 118933, 0]]; questions for the position (34): 96; reads meanwhile: 12; over at screen 321
+  piece 119783 to 119883, asked for at screen 330: command 21 with [[119783, 119883, 0]]; questions for the position (34): 14; reads meanwhile: 0; over at screen None
+  piece 318783 to 318843, asked for at screen 345: command 21 with [[318783, 318843, 0]]; questions for the position (34): 48; reads meanwhile: 0; over at screen 394

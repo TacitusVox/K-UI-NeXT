@@ -1,0 +1,20 @@
+nfl_blitz_2000_v2000: ok, 77 reads alike, 64 of them into sound memory (57 sizes of sound files); 8 failing reads answered 0
+  into sound memory: longwords only, by the library's checked writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file: before 2 disc reads, 264 sectors straight into sound memory; after 265 reads of one sector, none; own stack at most 2128 bytes before, 2164 after
+nfl_blitz_2000_v1002: ok, 76 reads alike, 63 of them into sound memory (56 sizes of sound files); 8 failing reads answered 0
+  into sound memory: longwords only, by the library's plain writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file: before 2 disc reads, 264 sectors straight into sound memory; after 265 reads of one sector, none; own stack at most 2128 bytes before, 2128 after
+nfl_blitz_2000_eu: ok, 77 reads alike, 64 of them into sound memory (57 sizes of sound files); 8 failing reads answered 0
+  into sound memory: longwords only, by the library's checked writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file: before 2 disc reads, 264 sectors straight into sound memory; after 265 reads of one sector, none; own stack at most 2128 bytes before, 2156 after
+nfl_blitz_2001_us: ok, 33 reads alike, 20 of them into sound memory (13 sizes of sound files); 8 failing reads answered 0
+  into sound memory: longwords only, by the library's checked writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file: before 2 disc reads, 272 sectors straight into sound memory; after 273 reads of one sector, none; own stack at most 44 bytes before, 68 after
+arabian_nights_us: ok, 36 reads alike, 23 of them into sound memory (16 sizes of sound files); 8 failing reads answered 0
+  into sound memory: longwords only, by the library's checked writer; the untouched routine's own tail copy wrote [4] bytes at a time
+  nothing else in the program jumps into the replaced code; the literal that is pointed at the writer was loaded 1 time(s), all in the replaced code
+  largest sound file: before 2 disc reads, 488 sectors straight into sound memory; after 489 reads of one sector, none; own stack at most 44 bytes before, 68 after

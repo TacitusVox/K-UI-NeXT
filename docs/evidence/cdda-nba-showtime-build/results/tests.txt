@@ -1,0 +1,24 @@
+K-UI cd5c23ea5103, every test on the PC at cd5c23ea. "PASS" and the counts are the tests' own words.
+
+python3 tools/check_gui_lines.py --commit cd5c23ea     PASS at 21:21 Chicago time, when K-UI was built. Since then the pack line
+                                                       has three newer commits with K-UI or reader code (83bc0b1a, 5c54b325,
+                                                       98d67786): its own next K-UI holds them and this branch.
+python3 tools/stage_distribution.py --verify-gui       PASS, 1556 checks
+make test-game-vga                                     PASS, 64 profiles
+make test-shared-game-launch                           exit 0, 35 PASS lines: shared-launch.txt
+make test-games-cdda-identity-io                       PASS, 2089 checks
+build/test-shell                                       exit 0
+tests/test_gui_game_switches.py                        PASS, 20 switches
+tests/test_problem_report_images.py                    exit 0 (50 files in the report's list)
+tests/test_games_cdda_trial_text.py                    PASS, 35 readers
+tests/test_toy_test_switches.py                        PASS, 30 shared sources
+tests/test_games_native_b1_route.py --module-q3        PASS (without the owner's programs)
+tests/test_games_native_sm_route.py, four modules      PASS
+tests/test_game_memory_fit.py --each                   ok, every option alone and all together
+trial_routes.py                                        80 lines ok, 0 bad: trial-routes.txt
+with_sm2.py whole_launch.py, against d1fc94b852bd      PASS: whole-launch.txt
+
+tests/test_stage_distribution.py                       11 of 12. K-UI names retail-native-cdda-sm3.kui, which the release does
+                                                       not hold: a reader goes in when it is accepted.
+
+The whole of "make test" was not run.

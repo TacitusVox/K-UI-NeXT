@@ -33,7 +33,7 @@ Wild Metal (US T42101N and PAL T40501D-50, one kernel `4b01a13620c9`) has Armada
   - games that open slot A1;
   - PAL and 50 Hz.
 
-**CD music for Wild Metal is unproven.** Its kernel side is placement-only. But its program `wmc_d6.exe` imports no `DSOUND.DLL`, and no module in its ROM does, whereas `ARMADA.EXE` does. Its ROM also adds 13 modules that Armada lacks (DirectShow, MIDI, CEMM and others). The adapter needs a game process with DirectSound attached. A Wild Metal CD music test would answer that for Wild Metal and for 11 other DirectSound rows without a static import: KISS, Super Runabout, Sega Rally 2 JPN, Maximum Pool, Rune Jade and Daisessen.
+**CD music for Wild Metal is unproven.** (24 Dec 2026: [data session 1](wince-data-session-1.md) ended with no `dsound.dll` loaded in Wild Metal, Super Runabout and Maximum Pool; Sega Rally 2 JPN had it.) Its kernel side is placement-only. But its program `wmc_d6.exe` imports no `DSOUND.DLL`, and no module in its ROM does, whereas `ARMADA.EXE` does. Its ROM also adds 13 modules that Armada lacks (DirectShow, MIDI, CEMM and others). The adapter needs a game process with DirectSound attached. A Wild Metal CD music test would answer that for Wild Metal and for 11 other DirectSound rows without a static import: KISS, Super Runabout, Sega Rally 2 JPN, Maximum Pool, Rune Jade and Daisessen.
 
 **Even Wild Metal is not ready in source (verified):**
 - `CE_FAMILY7_KERNEL=1` moves only the bridge and one header.
@@ -111,16 +111,16 @@ In practice that means one test game per family and per group (section 4), not o
 | BAM4 group, other kernels | placement only | 6 (5) | Puzzle Bobble 4, Caesars Palace 2000 x2, Get Colony, Marionette Company 2, Virtua Cop 2 JPN; also Hello Kitty: Magical Block (one track). Corrected 21 Nov 2026 ([round 2](wince-cdda-bam4-group-test.md)): Super Runabout x6 plays its sound through `MANATEE.DRV` without DirectSound and belongs to the MANATEE class |
 | WWP group, other kernels | placement only | 17 (8) | 4x4 Evolution, Championship Surfer, Ducati World, Railroad Tycoon II, Next Tetris Online, Net de Para, Hidden and Dangerous PAL, Starlancer PAL; other RAM end: Q*bert, Tomb Raider Chronicles, Rainbow Six PAL x3 |
 | Worms group, other kernels | placement only | 4 (2) | Sega Rally 2 US and PAL x2, Space Griffon VF-9 |
-| Armada group, other kernels | placement only | 3 (2) | Wild Metal US/PAL, Hello Kitty Lovely Fruit Park |
+| Armada group, other kernels | placement only | 3 (2) | Wild Metal US/PAL, Hello Kitty Lovely Fruit Park. 25 Dec 2026: Wild Metal does not play through DirectSound ([finding](wince-cdda-armada-group-test.md)) |
 | NC2-PAL group | new; WWP's code with a moved vtable | 7 (3) | NC2 PAL, Urban Chaos x2, Spirit of Speed 1937 x3, Taxi 2 |
 | NC2-US group | new contract | 5 (5) | NC2 US, GAH 2, NFL QBC 2001, HK Waku Waku Cookies, Rainbow Six US (other RAM end) |
 | Giant Killers group | new contract | 5 (2) | Bang! Gunship Elite, Miss Moonlight, Giant Killers x2, Next Tetris PAL |
-| WebTV x CE2-B | new contract, unreviewed kernel build | 3 (3) | Kitahei Gold, Eisei Meijin III, Super Producers |
+| WebTV x CE2-B | reviewed 25 Dec 2026: an older link of Worms' build, other places ([record](evidence/wince-cdda-worms-older-build-2026-12-25.md)) | 3 (3) | Kitahei Gold, Eisei Meijin III, Super Producers |
 | KISS | new contract, RAM end 0x8cff0000 | 2 (1) | KISS Psycho Circus US/PAL |
 | Sno-Cross | new; WWP's code with moved vtables | 2 (1) | Sno-Cross US/PAL |
 | QBC 2000 | new; close to Worms' | 2 (1) | NFL Quarterback Club 2000 US/PAL |
-| Sega Rally 2 JPN | new contract, unreviewed kernel build | 1 (1) | Sega Rally 2 JPN |
-| No DirectSound (`MANATEE.DRV`) | no adapter type exists | 9 (7) | Resident Evil 2 US/PAL (4 discs), Biohazard 2 Value Plus (2), Hundred Swords x2, Undercover AD2025 Kei |
+| Sega Rally 2 JPN | module built and host checked 25 Dec 2026, console not run: an older link still, and a player change for its DirectSound's stop ([record](evidence/wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md)) | 1 (1) | Sega Rally 2 JPN |
+| No DirectSound (`MANATEE.DRV`) | an output through the game's own driver, built and host checked 25 Dec 2026, console not run ([record](wince-cdda-manatee.md)); Super Runabout too | 9 (7) | Resident Evil 2 US/PAL (4 discs), Biohazard 2 Value Plus (2), Hundred Swords x2, Undercover AD2025 Kei |
 
 Two of the 8 new groups, NC2-PAL and Sno-Cross, look like constant-level variants of WWP's contract. A stricter grouping, which also splits on `sndcore`/`coredll` class, gives 13 compiled groups.
 

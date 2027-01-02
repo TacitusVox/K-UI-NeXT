@@ -1,0 +1,71 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip",
+  "prepared": "2027-01-01 21:31 CST (America/Chicago)",
+  "round": "CD music reader sm3 for NBA Showtime, US and Europe (docs/cdda-nba-showtime.md)",
+  "packaged_at": "9747bb0b2f810f964f13d1a3d3ca97498c699a40",
+  "gui": {
+    "build": "cd5c23ea5103",
+    "source": "cd5c23ea51037b466990e19eef7c90d140a84727",
+    "replaced": true,
+    "status": "contains d1fc94b852bd"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4147020,
+      "sha256": "fb29586a8b88279cd7b0bf79d5f73f645bc6477dca768aacbdaee66729b61415",
+      "runtime": {
+        "format": 1,
+        "build": "cd5c23ea5103",
+        "payload_bytes": 4146956,
+        "memory_bytes": 8172548,
+        "crc32": "4e4584e3"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4147020,
+      "sha256": "fb29586a8b88279cd7b0bf79d5f73f645bc6477dca768aacbdaee66729b61415",
+      "runtime": {
+        "format": 1,
+        "build": "cd5c23ea5103",
+        "payload_bytes": 4146956,
+        "memory_bytes": 8172548,
+        "crc32": "4e4584e3"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-sm3.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-sm3.kui",
+      "bytes": 378728,
+      "sha256": "eaed787fc1df10cb258280115cbb90c8b59e1ecd252c4e7e3f82f8e04b48eefd",
+      "build": "23d4e4e0b050",
+      "crc32": "E5442D78",
+      "note": "new; NBA Showtime, US and Europe"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "build": "d1fc94b852bd"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "build": "d1fc94b852bd"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

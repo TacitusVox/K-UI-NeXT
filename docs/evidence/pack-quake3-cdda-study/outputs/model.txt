@@ -1,0 +1,63 @@
+
+== the pool's start (routine 8C11B720: R4 its first address, R5 its size)
+ as on the disc:
+  reached 8C11B720 after 5679826 steps: R4 8C54B460 R5 00004000, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 0, all zero at the call: yes, writes after it 0
+ with the three halfwords:
+  reached 8C11B720 after 7133906 steps: R4 8C592460 R5 00004000, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+
+== the level memory's start (routine 8C0746B8: R4 its first address, R5 its size)
+ as on the disc:
+  reached 8C0746B8 after 5730680 steps: R4 8C54F460 R5 00AA0BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 0, all zero at the call: yes, writes after it 2 (first by 8C11B75A at 0C54B464)
+ with the three halfwords:
+  reached 8C0746B8 after 7184760 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+
+== to where the model stops (the game's shutdown, 8C054FB8, after a file it cannot open)
+ as on the disc:
+  reached 8C054FB8 after 6032649 steps: R4 8CFFFE30 R5 0000007F, stack 8CFFFE28
+  0C54B460-0C592460: writes before the borrowed call 0, all zero at the call: yes, writes after it 102 (first by 8C11B75A at 0C54B464)
+ with the three halfwords:
+  reached 8C054FB8 after 7486729 steps: R4 8CFFFE30 R5 0000007F, stack 8CFFFE28
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+
+== with the three halfwords, from other starting states, to the level memory's start
+ random memory, seed 1:
+  reached 8C0746B8 after 7184760 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+ random memory, seed 2:
+  reached 8C0746B8 after 7184760 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+ random memory, seed 3:
+  reached 8C0746B8 after 7184760 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+ random memory, registers and hardware answers, seed 1:
+  reached 8C0746B8 after 7186951 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+ random memory, registers and hardware answers, seed 2:
+  reached 8C0746B8 after 7184693 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+ random memory, registers and hardware answers, seed 3:
+  reached 8C0746B8 after 7184658 steps: R4 8C596460 R5 00A59BA0, stack 8CFFFFD4
+  0C54B460-0C592460: writes before the borrowed call 290816 (first by 8C1183B4), all zero at the call: yes, writes after it 0
+
+== with the three halfwords, the reader's other memory, to where the model stops
+ its low memory:
+  reached 8C054FB8 after 7486729 steps: R4 8CFFFE30 R5 0000007F, stack 8CFFFE28
+  0C004000-0C00C000: writes before the borrowed call 0, all zero at the call: no, writes after it 0
+ the window of its start-up part:
+  reached 8C054FB8 after 7486729 steps: R4 8CFFFE30 R5 0000007F, stack 8CFFFE28
+  0CE00000-0CF00000: writes before the borrowed call 0, all zero at the call: yes, writes after it 0
+ the launch's stack area under 8CFF0000:
+  reached 8C054FB8 after 7486729 steps: R4 8CFFFE30 R5 0000007F, stack 8CFFFE28
+  0CFE0000-0CFF0000: writes before the borrowed call 0, all zero at the call: yes, writes after it 0
+
+== the interrupt table at 8C00F400 around the borrowed call (with the three halfwords)
+ counted from the call:
+  reached 8C055070 after 7133904 steps: R4 FFD80004 R5 00004000, stack 8CFFFFD4
+  0C00F400-0C00FC00: writes before the borrowed call 0, all zero at the call: yes, writes after it 130 (first by 8C11F872 at 0C00F400)
+ counted from its return, 8C05505E:
+  reached 8C055070 after 7133904 steps: R4 FFD80004 R5 00004000, stack 8CFFFFD4
+  0C00F400-0C00FC00: writes before the borrowed call 130 (first by 8C11F872), all zero at the call: no, writes after it 0

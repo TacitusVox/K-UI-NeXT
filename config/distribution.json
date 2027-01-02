@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reader_inputs_sha256": "e03b1503c78d88481992bba76c75f53df4793b76122bcacdc531f370340f78cd",
+  "reader_inputs_sha256": "70d41be1ff372c78867f670a59f78b09546e4cac19f59378a470ee0a45aa833d",
   "files": {
     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
@@ -59,6 +59,7 @@
     "apps/games/retail-native-cdda-mk.kui": "c51f7e57fd9645b62c7ac8a4c8d0b5c84242dca7444265b5e81dbf7cb47fad1d",
     "apps/games/retail-native-cdda-mke.kui": "8ebd149cb718c75182096e6a8c1c81d8cdaf4cebe3b9d6be84d0f554a762df2b",
     "apps/games/retail-native-cdda-pd202.kui": "6681ed9e9cfd5ac976920d38c657257c72e63b9934aa40558e53547c8e73c75a",
+    "apps/games/retail-native-cdda-q3.kui": "e946d585d01f86092ce72adf2966fcc0fc0455b0f8fe3b237bc3835bb32cb0bd",
     "apps/games/retail-native-cdda-r.kui": "3b1b9f0d4d4d0104ef98924713272f9abaaaa6a36c1bd45c54d2cf21cd3be050",
     "apps/games/retail-native-cdda-rd.kui": "72a532495c4704a635c3b78157c358230226ba8dc9e686f4660cf4378cb5bc7a",
     "apps/games/retail-native-cdda-rows.kui": "1034bcfe673f7c65ab953d2374cc95dedb18464f85712050e608e1ef34173112",
@@ -66,6 +67,7 @@
     "apps/games/retail-native-cdda-sdo.kui": "9135b131930908dd662e0193451ffeee7dd5b445f9f1c8ce5a190879868ef662",
     "apps/games/retail-native-cdda-sdu.kui": "5dd11e5e8f5be2c3a24a4a9bbcd565e2c21314eac1fc7547b59be528eed69f13",
     "apps/games/retail-native-cdda-sm.kui": "74c449c0a39cd8618bfbe22c2dfea666efc09e2d5052b66b2801ec1d2ebfcd9a",
+    "apps/games/retail-native-cdda-sm2.kui": "359dd73b2c8fb6411e6a27b904dc7a8438c7dc0220f8ae30de1951874bbffc82",
     "apps/games/retail-native-cdda-spe.kui": "7e4dc831fc96df7ae83343089f1ce4a8ec0dc950d08feb25f4850c4dc31e731a",
     "apps/games/retail-native-cdda-t.kui": "9d91e1a0b97f874f8ead8788f0d4d5222cd496be8eea7d8cc70f52761d55e0d1",
     "apps/games/retail-native-cdda-us.kui": "3e1aabf9fcd2f70266f72b6337750ae3b9c24fc9aafa308988ae7cd2f0b40050",

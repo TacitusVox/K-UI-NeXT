@@ -1,0 +1,49 @@
+027 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+027 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+027 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+027 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+027 CD music On, New (X), again: ready, reader 23d4e4e0b050, CD music reader, New (X) | before: ready, reader 39945c20773a, CD music reader, New (X)
+027 CD music On, New (X), first: ready, reader 23d4e4e0b050, CD music reader, New (X) | before: ready, reader 39945c20773a, CD music reader, New (X)
+028 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+028 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+028 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+028 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+028 CD music On, New (X), again: ready, reader 23d4e4e0b050, CD music reader, New (X) | before: ready, reader 39945c20773a, CD music reader, New (X)
+028 CD music On, New (X), first: ready, reader 23d4e4e0b050, CD music reader, New (X) | before: ready, reader 39945c20773a, CD music reader, New (X)
+029 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+029 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+029 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+029 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+029 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+029 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+030 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+030 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+030 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+030 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+030 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+030 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+031 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+031 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+031 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+031 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+031 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+031 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+032 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+032 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+032 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+032 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+032 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+032 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+039 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+039 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+039 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+039 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+039 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+039 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+984 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+984 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+984 CD music Off, New (X), again: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+984 CD music Off, New (X), first: ready, reader 5032d31d211d, Background New (X) | the same in every answer, report, log line and staged byte
+984 CD music On, New (X), again: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+984 CD music On, New (X), first: ready, reader 9f5c2a7d1a29, CD music reader, New (X) | the same in every answer, report, log line and staged byte
+PASS with CD music Off nothing differs

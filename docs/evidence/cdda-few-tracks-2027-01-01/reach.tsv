@@ -1,0 +1,62 @@
+program	place	answer	why
+025-T9713D-NBA-HOOPZ	8C064058	used	reached from the first routine, 4 calls down
+026-T9709N-NBA-HOOPZ	8C063F98	used	reached from the first routine, 4 calls down
+027-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC	8C0E1952	used	868 routines lead to it, 1420 words in tables name them
+028-T-9706N-NBA-SHOWTIME-NBA-ON-NBC	8C0E1952	used	868 routines lead to it, 1420 words in tables name them
+029-T-9703D-50-NFL-BLITZ-2000	8C0B3FFA	used	7 routines lead to it, 3 words in tables name them
+030-T-9703N-NFL-BLITZ-2000	8C0B3FDA	used	7 routines lead to it, 3 words in tables name them
+031-T-9703N-NFL-BLITZ-2000	8C0B4492	used	246 routines lead to it, 838 words in tables name them
+032-T9712N-NFL-BLITZ-2001	8C0FFE6A	used	reached from the first routine, 4 calls down
+039-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA	8C0A8158	used	reached from the first routine, 2 calls down
+039-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA	8C0A8164	used	reached from the first routine, 2 calls down
+041-T9704D-50-READY-2-RUMBLE-BOXING	8C031B68	used	478 routines lead to it, 52 words in tables name them
+042-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC	8C02A0EC	used	380 routines lead to it, 20 words in tables name them
+043-T9704N-READY-2-RUMBLE-BOXING	8C0311A8	used	819 routines lead to it, 58 words in tables name them
+044-T9704N-READY-2-RUMBLE-BOXING	8C0313E8	used	512 routines lead to it, 70 words in tables name them
+049-51031-50-SEGA-WORLD-WIDE-SOCCER-2000	8C0D7814	used	reached from the first routine, 7 calls down
+050-51031-50-SEGA-WORLD-WIDE-SOCCER-2000	8C0D7854	used	1741 routines lead to it, 205 words in tables name them
+051-MK51083-50-SWWS-2000-EE	8C0ECF94	used	reached from the first routine, 10 calls down
+065-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	8C12BDCE	used	3504 routines lead to it, 1366 words in tables name them
+066-T36808N-SYDNEY-2000	8C12BD1A	used	3437 routines lead to it, 1311 words in tables name them
+240-T14305M-NASUBI-NO-HEYA	8C028B5E	used	29 routines lead to it, 7 words in tables name them
+240-T14305M-NASUBI-NO-HEYA	8C028BEA	NOT USED	nothing names the routine 8C0283A6 to 8C0294D2
+240-T14305M-NASUBI-NO-HEYA	8C028D38	NOT USED	nothing names the routine 8C0284FA to 8C02960A
+265-T9101M-DOGU-SENKI-HAOH	8C012378	not settled	8 routines lead to it, and nothing names the last of them
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER	8C161420	used	735 routines lead to it, 1043 words in tables name them
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER	8C161628	used	773 routines lead to it, 1083 words in tables name them
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER	8C16162E	used	773 routines lead to it, 1083 words in tables name them
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER	8C161640	used	773 routines lead to it, 1083 words in tables name them
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER	8C161674	used	773 routines lead to it, 1083 words in tables name them
+658-T9905M-KONOHANA-TRUEREPORT	8C0625C0	used	1 routines lead to it, 1 words in tables name them
+699-HDR-0116-MAGIC-THE-GATHERING	8C015598	NOT USED	nothing names the routine 8C01558A to 8C0155A8
+733-T19702M-MEMORIES-OFF-COMPLETE	8C03CD98	used	2 routines lead to it, 1 words in tables name them
+760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU	8C012D9C	NOT USED	nothing names the routine 8C012D98 to 8C012DDA
+881-T20109M-WELCOME-TO-PIACARROT2-5	8C074836	used	1 routines lead to it, 1 words in tables name them
+898-T6806M-POWER-JET-RACING-2001	8C26C2D2	used	3221 routines lead to it, 1269 words in tables name them
+898-T6806M-POWER-JET-RACING-2001	8C26C9A6	NOT USED	nothing names the routine 8C26C99E to 8C26CA02
+918-T22002M-PRISMATICALLIZATION	8C010D00	used	reached from the first routine, 6 calls down
+918-T22002M-PRISMATICALLIZATION	8C010D18	used	reached from the first routine, 6 calls down
+919-T16801M-PRO-MAHJONG-KIWAME-D	8C036AB0	used	476 routines lead to it, 801 words in tables name them
+921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET	8C0112CC	NOT USED	nothing names the routine 8C0112C8 to 8C01130A
+924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU	8C012BCC	NOT USED	nothing names the routine 8C012BC8 to 8C012C0A
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU	8C01EEFA	NOT USED	nothing names the routine 8C01EEF6 to 8C01EF34
+928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU	8C01EF3E	NOT USED	nothing names the routine 8C01EF3A to 8C01EF78
+973-HDR-0051-READY-2-RUMBLE-BOXING	8C032808	used	1423 routines lead to it, 91 words in tables name them
+984-T27903M-RECODE-OF-LODOSS-WAR	8C017C56	NOT USED	nothing names the routine 8C017C2E to 8C017C76
+984-T27903M-RECODE-OF-LODOSS-WAR	8C017CE4	NOT USED	nothing names the routine 8C017C8A to 8C017CF6
+1033-HDR-0126-SAKATUKUTOKUDAIGO	8C161770	used	743 routines lead to it, 599 words in tables name them
+1033-HDR-0126-SAKATUKUTOKUDAIGO	8C161776	used	743 routines lead to it, 599 words in tables name them
+1033-HDR-0126-SAKATUKUTOKUDAIGO	8C161788	used	743 routines lead to it, 599 words in tables name them
+1033-HDR-0126-SAKATUKUTOKUDAIGO	8C1617BC	used	743 routines lead to it, 599 words in tables name them
+1035-HDR-0183-SAKATUKUTOKUDAIGO2	8C16176C	used	765 routines lead to it, 665 words in tables name them
+1035-HDR-0183-SAKATUKUTOKUDAIGO2	8C161772	used	765 routines lead to it, 665 words in tables name them
+1035-HDR-0183-SAKATUKUTOKUDAIGO2	8C161784	used	765 routines lead to it, 665 words in tables name them
+1035-HDR-0183-SAKATUKUTOKUDAIGO2	8C1617B8	used	765 routines lead to it, 665 words in tables name them
+1264-T15006M-SUPER-EURO-SOCCER-2000	8C03CBEA	used	610 routines lead to it, 66 words in tables name them
+1264-T15006M-SUPER-EURO-SOCCER-2000	8C03CC44	NOT USED	nothing names the routine 8C03CC3A to 8C03CC4A
+1294-T1237M-SYDNEY2000	8C12EF5E	used	3589 routines lead to it, 1068 words in tables name them
+1315-T20801M-TETRIS-4D	8C012C20	used	12 routines lead to it, 3 words in tables name them
+1315-T20801M-TETRIS-4D	8C012D3A	NOT USED	nothing names the routine 8C012D22 to 8C012D6C
+1474-T27801M-PERPETUAL-BLUE	8C055B74	used	1 routines lead to it, 1 words in tables name them
+9057-SOF	8C13A1BE	used	4963 routines lead to it, 2567 words in tables name them
+9058-SOF	8C13A10E	used	reached from the first routine, 6 calls down

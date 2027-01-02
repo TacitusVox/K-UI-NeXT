@@ -1,0 +1,46 @@
+==== SLOT 043 PART 0 ==== ID 0D162C990AF3F877211B8027BC1A37C7 ==== LAUNCH ====
+SURVEY 83 BUILD 9f5c2a7d1a29
+PRODUCT T9712N
+TITLE NFL BLITZ 2001
+BOOT 1ST_READ.BIN REGION U
+IPCRC 188BB018 GDICRC B6B1614E BOOTCRC 247C466E BOOTBYTES 001DD5F8
+EXECCRC 247C466E EXECBYTES 001DD5F8
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 7
+SESSION 0000AFC8 BOOTLBA 00085CCD
+CLEAR 8C1ED5F8 8CE00000 VB 09
+                                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 9f5c2a7d1a29
+HEX / 781250 HZ
+CD W BL AH CU
+0 180000 15E00B1
+CD P P2 PA RE END LAP
+0 8 0 0 7 0
+CD ST RD KEEP REF LOST PJ
+4001003 1 0 0 0 413
+CD O ST V ID RT N
+500 665A01 3F3ECB0C 0 3002F80
+CD O KEY RST UND CLK DRP TK
+8 0 0 0 0 0
+CD O HB KB SKIP
+401 C63 0
+CD O MX LOST
+C1F0C0F 0
+CD C BLK RB RR PIO WAIT YLD
+16B0 19B 18 20 20 0
+CD C HD HO HX REF DCL ERR
+1 1E 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+C43 BA743 3BF 90C 17A 4F3E
+CD T ON OFF ST LS COR CNT
+C4 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+6A 0 0 2 0 1
+RUN ARM SHORT BLK BAD
+3BB 0 99F5 0
+                                                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT

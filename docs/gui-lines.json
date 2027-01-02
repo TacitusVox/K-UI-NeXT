@@ -19,6 +19,10 @@
       "thread": "Windows CE: CD music, the generic reader, CE routes"
     },
     {
+      "branch": "claude/project-thread-eulyl2",
+      "thread": "Windows CE: CD music on SCI3 with the music by runs, new kernels, the 96-slot map for CD music modules; continues from main"
+    },
+    {
       "branch": "codex/gui-priority-fixes",
       "thread": "Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback"
     },
@@ -33,15 +37,23 @@
     {
       "branch": "claude/project-thread-f3qmr9",
       "thread": "SCI3 and SCI4: the read-only SD driver for the SD game readers (SCI3 stage 1 on the stand-alone, SCI4 in the distributed Standard reader 9209cc9e1e42), run probes; merged into claude/hopeful-franklin-iw92h9 as 088fd7bb (head 814d9fb7) on 21 December 2026"
+    },
+    {
+      "branch": "claude/project-thread-cm51px",
+      "thread": "Pack discs: Quake III Arena (US) on the stand-alone New reader through its hand-overs (docs/pack-quake3-background-spec.md) and with CD music (docs/pack-quake3-cdda-spec.md), after the foreground reader's sound-memory reads and step A (docs/pack-hook-proof-spec.md); continued from claude/cool-pasteur-kxjg6b at 6e5f8644, which it contains"
+    },
+    {
+      "branch": "claude/project-thread-rwpmcn",
+      "thread": "CD music readers sm2 for NFL Blitz 2000 and 2001, Arabian Nights (US) and Record of Lodoss War (Japan), and Mr. Driller (Japan)'s default settings (docs/cdda-few-tracks-failures.md), and sm3 for NBA Showtime (docs/cdda-nba-showtime.md); continued from claude/project-thread-cm51px at 070ec958, which it contains, and merged with it up to ebe1b99d"
     }
   ],
   "installed": {
-    "build": "a41ab75b56b9",
-    "source": "a41ab75b56b954831d11034ae3db02a53b9dd5bb",
-    "line": "claude/great-darwin-yjmgfi",
-    "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2, public on GitHub since 27 December (release 500087287, build run 52182732098, publish run 52190384697): kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; console-run the same day, see docs/evidence/kui-3.0-rc2/README.md.",
-    "recipe": "Power off, back up the KUI folder, merge the SD ZIP's KUI folder into the card root, then cold boot from CD. Built by .github/workflows/release-candidate.yml with tools/build_distribution_gui.sh --candidate at a41ab75b (resources/updater-bindings/vga-standard.h).",
+    "build": "3b35c985ca2e",
+    "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",
+    "line": "claude/project-thread-cm51px",
+    "source_branch": "claude/project-thread-cm51px",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip: every listed pack disc on the pack New reader, Smash Pack on its own save card, and NBA Showtime, on top of K-UI cd5c23ea5103 (docs/evidence/pack-new/README.md). Host checked. Console: not run yet.",
+    "recipe": "GUI_PACK_ROUTE=1 tools/build_distribution_gui.sh --candidate at 3b35c985, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -93,15 +105,27 @@
       "Speed Devils Online (US) (docs/evidence/cdda-speed-devils-online-us-build/README.md): the race block 99a2f02c, the recipe 46dd1d7d, K-UI's route 41b493c7, the reader-inputs record 9c99ac45.",
       "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907.",
       "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546.",
-      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0."
+      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0.",
+      "K-UI 3.0 RC2 a41ab75b and Main through cc6e7405, merged as fd3df5a0 with the Windows CE CD music line: the 96-slot map for modules that ask for it 465e0a39.",
+      "The pack-disc line: the hand-over hook for a foreground launch with a switch file b0cb56ea; merged with claude/project-thread-eulyl2 at cff5c30d as 3a1d5ff7.",
+      "Main through ca2ea46b and the Windows CE line, merged as 8459b787.",
+      "Launch settings for more than 128 games: claude/project-thread-iomhn8 at 1850ca0b (pull request 47).",
+      "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more.",
+      "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md).",
+      "CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build/README.md): the sound rows of NFL Blitz 2000 and 2001 and Arabian Nights 7dc4a510, Record of Lodoss War (Japan)'s room b1562cd5, the recipe 9f5c2a7d, K-UI's six rows 1d66dacb, the problem report's file list f21ae6e0, Mr. Driller (Japan) without Background loading and CD music by default 3276c222, the reader-inputs record e6383b4d.",
+      "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b.",
+      "Pack discs on the standalone New reader (docs/pack-auto-route-spec.md): 091e2388, behind GUI_PACK_ROUTE=1 (0 by default), the reader-inputs record d1fc94b8; CD music readers sm2 and q3 in the distribution and sm2's six discs in the defaults 44b32cdb, 0e46714c, 992433ee.",
+      "CD music reader sm3 (docs/evidence/cdda-nba-showtime-build/README.md): NBA Showtime's sound rows baaa16a4 and its controller lock 1b10d6d2, the recipe 23d4e4e0, K-UI's two rows b0c09781, the problem report's file list 481ff6b0, the reader-inputs record 1e895632; the pack line through ebe1b99d, two pack discs as they spell their numbers 24993f44, merged as cd5c23ea.",
+      "The pack New reader (docs/pack-new-spec.md): the sound rule with runs 83bc0b1a, the interrupt in later programs e721601c, K-UI's route 5c54b325, 4076a01c, Smash Pack's own save card 98d67786; merged with claude/project-thread-rwpmcn as 73a57601 and 3b35c985."
     ],
-    "check_gui_lines": "Passes at 7334ef607bf1; only the menu picture check and its recorded pictures differ at a41ab75b56b9.",
+    "check_gui_lines": "Passes at 3b35c985ca2e, 1 January 2027.",
     "previous": {
-      "build": "d245d546e405",
-      "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
-      "line": "claude/great-darwin-yjmgfi",
-      "history": "27 December 2026 (CST). KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip: K-UI 1b6339077629 with CD music On by default for the 177 discs it plays on, and the virtual VMU only for the 21 games tested with it; docs/evidence/cdda-default-on, docs/game-defaults.md. No reader changed. Host verified; not run on a console."
-    }
+      "build": "cd5c23ea5103",
+      "source": "cd5c23ea51037b466990e19eef7c90d140a84727",
+      "line": "claude/project-thread-rwpmcn",
+      "history": "1 January 2027 (CST). KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip: NBA Showtime with CD music reader sm3, on top of K-UI d1fc94b852bd. Replaced by the next ZIP before a console result. d1fc94b852bd itself ran the same evening: DreamOn 4 played without lag except Sonic Adventure's opening movie at about 10 fps; Smash Pack's menu silent. It is the way back in the new ZIP."
+    },
+    "seen": "Not yet."
   },
   "test_builds": [
     {

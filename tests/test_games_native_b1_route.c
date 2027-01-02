@@ -34,6 +34,14 @@ static void selector(void) {
     CHECK(!cdda_trial_runs_build(spear->reader,&(struct kui_runtime_info){.build="1897440c59f4"}));
     CHECK(!find("T45002D-05","V1.000","E") && !find("T45002D-05","V1.001","U") && !find("T45002D","V1.001","E"));
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* Quake III Arena, US (docs/pack-quake3-cdda-spec.md 7.3): the launcher's
+     * size, the game program's CRC-32, a reader of its own. */
+    const struct cdda_trial *quake=find("MK-51061","V0.800","U");
+    CHECK(quake && quake->reader==&trial_q3 && quake->bytes==98692u && quake->crc==UINT32_C(0x21b6b077));
+    CHECK(!cdda_trial_runs_build(quake->reader,&(struct kui_runtime_info){.build="dfd2c53fd015"}));
+    CHECK(!find("MK-51061","V0.801","U") && !find("MK-51061","V0.800","E") && !find("MK-5106150","V0.800","U"));
+#endif
 #if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
     CHECK(find("T15110N","V1.001","U")->reader==&trial_vr && find("T15105D 50","V0.002","E")->reader==&trial_vr);
     CHECK(!find("T15110N","V1.001","E") && !find("T15105D 50","V0.001","E") && !find("T15105D","V0.002","E"));

@@ -1,0 +1,25 @@
+nba_showtime, as it is:
+  lock cell 8c2d9768 holds ac2d976c, the reader wants 8c2d976c; the reader's memory at 8c4c1240
+  23 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: lock cell = lock_pointer(family)
+  the check itself, before the transfer: -3; with what the transfer writes: -3 at 8c2d9768, which holds ac2d976c
+nba_showtime, with the rows:
+  lock cell 8c2d9768 holds 8c2d976c, the reader wants 8c2d976c; the reader's memory at 8c4c1240
+  24 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: none
+  the check itself, before the transfer: -4; with what the transfer writes: 0
+nba_showtime, as it is:
+  lock cell 8c2d9768 holds ac2d976c, the reader wants 8c2d976c; the reader's memory at 8c4c1240
+  23 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: lock cell = lock_pointer(family)
+  the check itself, before the transfer: -3; with what the transfer writes: -3 at 8c2d9768, which holds ac2d976c
+nba_showtime, with the rows:
+  lock cell 8c2d9768 holds 8c2d976c, the reader wants 8c2d976c; the reader's memory at 8c4c1240
+  24 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: none
+  the check itself, before the transfer: -4; with what the transfer writes: 0
+nfl_blitz_2000_v2000, as it is:
+  lock cell 8c23d930 holds 8c23d934, the reader wants 8c23d934; the reader's memory at 8c527440
+  24 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: none
+  the check itself, before the transfer: -4; with what the transfer writes: 0
+nfl_blitz_2000_v2000, with the rows:
+  lock cell 8c23d930 holds 8c23d934, the reader wants 8c23d934; the reader's memory at 8c527440
+  24 terms hold; not yet set by the transfer: manager+0x10b0 = source (P2), lock byte = 0x80 (held by the server); REFUSED: none
+  the check itself, before the transfer: -4; with what the transfer writes: 0
+PASS

@@ -28,6 +28,7 @@ SOURCE_FILES=(
     'Makefile.native-ocram-bootstrap','include/kui/retail_ocram.h','include/kui/retail_gd.h',
     'include/kui/native_ocram_diagnostic.h','src/loader/native_ocram_diagnostic.inc',
     'include/kui/retail_vram_dma.h','src/loader/retail_vram_copy.h','docs/vc2-vram-dma.md',
+    'include/kui/retail_wave_dma.h','Makefile.native-foreground-wave','docs/pack-sound-memory-dma-spec.md',
     'tests/test_native_legacy_stream.c','tools/run_native_legacy_stream.py',
     'tests/test_native_mmu_buffers.c','tools/run_native_mmu_buffers.py',
     'include/kui/native_ce_dma_events.h','src/loader/native_ce_dma_events.inc',
@@ -244,8 +245,11 @@ def audit(args):
     pio=rs.get('__kui_native_gd_pio_stream')==(1,0,0,0xfff1)
     transfer=rs.get('__kui_native_transfer_diagnostic')==(1,0,0,0xfff1)
     vram=rs.get('__kui_native_gd_vram_dma')==(1,0,0,0xfff1)
-    stack_bottom=0x8c007ea0 if vram else 0x8c007e20 if pio and transfer else 0x8c007dc0 if pio else 0x8c007ba0
-    stack_top=0x8c008000 if vram else 0x8c007f80 if pio and transfer else 0x8c007f20 if pio else 0x8c007d00
+    wave=rs.get('__kui_native_gd_wave_dma')==(1,0,0,0xfff1)
+    stack_bottom=0x8c007ea0 if vram or wave else 0x8c007e20 if pio and transfer else 0x8c007dc0 if pio else 0x8c007ba0
+    stack_top=0x8c008000 if vram or wave else 0x8c007f80 if pio and transfer else 0x8c007f20 if pio else 0x8c007d00
+    require(not wave or not (vram or pio or ocram),
+            'Wave-memory DMA belongs only to the plain foreground profile')
     if args.require_ocram:
         require(ocram,'Missing native OCRAM bootstrap compile marker')
         require('_kui_retail_ce_kernel' not in rs and '_kui_retail_ce_deferred' not in rs,
@@ -381,7 +385,8 @@ def audit(args):
         build=str(build),capability=dict(reader='STANDARD',slots=64,heap_lease_bytes=0,
                                         sdk_callbacks_published=False,cpu_ocram_bootstrap=ocram,
                                         native_legacy_dma_stream=ocram,cpu_virtual_buffers=ocram,
-                                        native_scatter_dma_stream=dma,native_pio_stream=pio),
+                                        native_scatter_dma_stream=dma,native_pio_stream=pio,
+                                        native_wave_dma=wave),
         low_geometry={n:hex(rs[n][0]) for n in ('__retail_resident_binary_end',
             '__retail_resident_bss_end','__retail_hook_stack_bottom','__retail_hook_stack',
             '_manifest','_standalone_reader_region')},

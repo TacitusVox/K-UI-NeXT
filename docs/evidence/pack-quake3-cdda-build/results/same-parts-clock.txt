@@ -1,0 +1,8 @@
+q3-clock against q3, both built with the label 80b31282e52c:
+  native-ra-aux.bin same
+  native-worker.bin same
+  resident-legacy.bin same
+  resident-sci.bin same
+  stage.bin 370528 -> 370536 bytes, differs
+  vmu-sd-profile.bin same
+  worker.bin same
