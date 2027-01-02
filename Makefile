@@ -107,11 +107,11 @@ test-sci4-physical:
 	python3 tests/test_sci4_physical_account.py
 test: test-sci4-physical
 
-# The pack-disc hand-over hook (docs/pack-hook-proof-spec.md, section 6):
-# authored data only. tests/test_pack_hook_original.py is run by hand with
-# the owner's transfer file.
+# The pack-disc hand-over hook (docs/pack-quake3-background-spec.md, section
+# 7): authored data only. tests/test_pack_hook_original.py is run by hand with
+# the owner's files.
 .PHONY: test-pack-hook
-build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pack_hook.h src/apps/pack_hook_stub.inc src/core/retail_image.c include/kui/retail_image.h include/kui/native_standalone_foreground.h src/core/hash.c src/core/data.c
+build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pack_hook.h src/apps/pack_hook_stub.inc src/core/retail_image.c include/kui/retail_image.h src/core/hash.c src/core/data.c
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude src/core/retail_image.c src/core/hash.c src/core/data.c tests/test_pack_hook.c -o $@
 test-pack-hook: build/test-pack-hook
@@ -247,7 +247,7 @@ test-native-twin-start:
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
 
 .PHONY: test-shared-game-launch
-test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start test-native-short-start test-games-native-large-rows
+test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-pack-route test-games-native-witness test-native-direct-start test-native-short-start test-games-native-large-rows
 	python3 tests/test_wince_kernel_read_reuse.py
 	python3 tests/test_game_reader_provenance.py
 	python3 tests/test_native_cold_discovery.py
@@ -636,6 +636,10 @@ test-games-native-route:
 test-games-native-cdda-route:
 	python3 tests/test_games_cdda_trial_text.py
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
+# A reviewed pack disc's launch (docs/pack-quake3-background-spec.md, 7.3).
+.PHONY: test-games-pack-route
+test-games-pack-route:
+	python3 tests/test_games_pack_route.py
 .PHONY: test-native-direct-start
 test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
 	./build/test-native-direct-start

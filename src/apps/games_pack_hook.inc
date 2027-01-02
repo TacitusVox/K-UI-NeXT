@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The pack-disc hand-over hook in a foreground launch
- * (docs/pack-hook-proof-spec.md, 4.1 and 4.8). Every decision is in
- * src/core/pack_hook.c; this file reads and writes files, and logs. Without
- * a switch file on the card pack_hook_begin only looks for the two names,
- * and nothing else here runs. */
+/* The pack-disc hand-over hook in a launch with a reviewed disc's row
+ * (docs/pack-quake3-background-spec.md, 4.3 to 4.5). Every decision is in
+ * src/core/pack_hook.c; this file reads and writes files, and logs. */
 #include "kui/pack_hook.h"
 #include "diskio.h"
 #include "pack_hook_stub.inc"
@@ -11,27 +9,19 @@
 #include <arch/timer.h>
 #endif
 
-#define PACK_HOOK_STOP "0:/KUI/apps/games/pack-hook-stop.txt"
-#define PACK_HOOK_PASS "0:/KUI/apps/games/pack-hook-pass.txt"
+/* With this file on the card the launch goes on without the hook. */
+#define PACK_HOOK_OFF "0:/KUI/apps/games/pack-hook-off.txt"
 /* A generated file: update packages leave *-session.bin to the owner. */
 #define PACK_HOOK_FILE "0:/KUI/apps/games/pack-hook-session.bin"
 
-static const struct kui_pack_hook_code pack_hook_code={
-    .name="GINXFER.BIN",.bytes=8436u,
-    .sha256={0xfa,0x12,0x19,0x69,0x93,0xa7,0xc7,0x57,0xa7,0x85,0x65,0x96,0x3e,0x25,0x7c,0xd3,
-        0x34,0x43,0xf8,0x0b,0x3f,0x22,0x67,0x29,0xfd,0xc1,0xcf,0x7d,0xa5,0x1e,0xd5,0xb3},
-    .stub=kui_pack_hook_stub,.stub_bytes=sizeof(kui_pack_hook_stub)};
 struct pack_hook_launch {
     struct files *files;
     const struct kui_game_image *image;
     FATFS *fs;
     const struct kui_volume *volume;
-    kui_log_fn log;
-    enum kui_pack_hook_result result;
-    uint64_t milliseconds;
-    char reader[KUI_PACK_HOOK_TEXT]; /* The report's text; empty: as today. */
     struct kui_vmu_persist_profile no_card; /* All zero: no virtual card. */
     struct kui_pack_hook hook;
+    uint8_t code[2048],sector[2048]; /* The transfer file's fifth sector, and ours. */
 };
 
 static uint64_t pack_hook_now(void) {
@@ -40,10 +30,6 @@ static uint64_t pack_hook_now(void) {
 #else
     return 0u;
 #endif
-}
-static bool pack_hook_present(const char *path) {
-    FILINFO info;
-    return f_stat(path,&info)==FR_OK && !(info.fattrib&AM_DIR);
 }
 
 static enum kui_game_metadata_io_result pack_hook_sector(void *context,uint32_t lba,uint8_t out[2048]) {
@@ -108,81 +94,64 @@ static enum kui_game_metadata_io_result pack_hook_card(void *context,uint32_t lb
         disk_read(0,out,(LBA_t)(lba-p->volume->start),1u)==RES_OK?
         KUI_GAME_METADATA_IO_OK:KUI_GAME_METADATA_IO_ERROR;
 }
-static struct kui_pack_hook_ops pack_hook_ops(struct pack_hook_launch *p) {
-    return (struct kui_pack_hook_ops){.context=p,.read_sector=pack_hook_sector,.read_blocks=pack_hook_blocks,
+/* Everything up to the changed map. `map` is replaced only when all of it is
+ * done and checked; any other result leaves it as it was. */
+static enum kui_pack_hook_result pack_hook_run(struct pack_hook_launch *p,const struct kui_pack_disc *disc,
+    const struct kui_game_metadata_ops *metadata_ops,struct kui_game_metadata *metadata,
+    struct kui_retail_manifest *map,uint32_t slots,uint32_t *at,kui_log_fn log) {
+    const struct kui_pack_hook_ops ops={.context=p,.read_sector=pack_hook_sector,.read_blocks=pack_hook_blocks,
         .publish=pack_hook_publish,.read_card=pack_hook_card};
-}
-
-static void pack_hook_failed(struct pack_hook_launch *p,enum kui_pack_hook_result result) {
-    p->result=result;
-    p->log("Pack hook: not applied: %s (at %u)",kui_pack_hook_result_text(result),(unsigned)p->hook.at);
-    kui_pack_hook_reader_text(&p->hook,result,p->reader);
-}
-static void pack_hook_free(struct pack_hook_launch *p) {
-    if(p) {kui_pack_hook_free(&p->hook);free(p);}
-}
-/* The reading part, once the foreground map is known. Returns NULL, and has
- * read nothing of the disc, unless a switch file is there and the launch and
- * the disc are ones the hook is for. */
-static struct pack_hook_launch *pack_hook_begin(struct files *files,const struct kui_game_image *image,
-    const struct kui_game_metadata_ops *ops,struct kui_game_metadata *metadata,
-    const struct kui_retail_manifest *map,FATFS *fs,const struct kui_volume *volume,
-    const struct kui_runtime_image *package,bool smash,kui_log_fn log) {
-    const bool stop=pack_hook_present(PACK_HOOK_STOP);
-    if(!stop && !pack_hook_present(PACK_HOOK_PASS))return NULL;
-    const uint64_t begun=pack_hook_now();
-    log("Pack hook: switch file found (%s)",stop?"stop":"pass");
-    size_t at=0u;
-    if(smash || kui_native_foreground_descriptor_find(package->data,package->info.payload_bytes,&at)!=1 ||
-       le32((const uint8_t *)package->data+at+28u)) {
-        log("Pack hook: not applied: a Smash launch or a reader of its own");return NULL;
-    }
-    uint32_t root_lba=0u,root_bytes=0u;
-    enum kui_game_metadata_status found=kui_game_metadata_find(ops,metadata,pack_hook_code.name,UINT32_MAX,
-        &root_lba,&root_bytes);
+    uint32_t lba=0u,bytes=0u;
+    const enum kui_game_metadata_status found=kui_game_metadata_find(metadata_ops,metadata,"GINXFER.BIN",
+        UINT32_MAX,&lba,&bytes);
     if(found!=KUI_GAME_METADATA_OK) {
-        log("Pack hook: not applied: no %s in the disc's root (%s)",pack_hook_code.name,
-            kui_game_metadata_status_text(found));
-        close_reader(files);return NULL;
+        log("Pack hook: GINXFER.BIN in the root directory: %s",kui_game_metadata_status_text(found));
+        return stopped(p->files)?KUI_PACK_HOOK_CANCELLED:
+            found==KUI_GAME_METADATA_IO?KUI_PACK_HOOK_READ:KUI_PACK_HOOK_UNKNOWN;
     }
-    struct pack_hook_launch *p=calloc(1u,sizeof(*p));
-    if(!p) {log("Pack hook: not applied: not enough memory");close_reader(files);return NULL;}
-    p->files=files;p->image=image;p->fs=fs;p->volume=volume;p->log=log;
-    const struct kui_pack_hook_ops calls=pack_hook_ops(p);
-    const enum kui_pack_hook_result result=kui_pack_hook_read(&p->hook,&calls,&pack_hook_code,map,root_lba,stop);
-    const struct kui_pack_hook *h=&p->hook;
-    bool known=false;
-    for(uint32_t i=0;i<h->copy_count;i++)known=known || (h->copies[i].known && h->copies[i].lba==root_lba);
-    log("Pack hook: root file LBA %u, %u bytes: %s",(unsigned)root_lba,(unsigned)root_bytes,
-        known?"the known file":"not the known file");
-    log("Pack hook: %u directories, %u records; %u copies, %u known",(unsigned)h->directories,
-        (unsigned)h->records,(unsigned)h->copy_count,(unsigned)h->hooked);
-    for(uint32_t i=0;i<h->copy_count;i++)
-        log("Pack hook: copy at LBA %u, %u bytes: %s",(unsigned)h->copies[i].lba,(unsigned)h->copies[i].bytes,
-            h->copies[i].known?"known":"left alone");
-    if(h->free_sectors)
-        log("Pack hook: largest free run %u sectors at LBA %u, T%02u, %u-byte sectors",(unsigned)h->free_sectors,
-            (unsigned)h->free_lba,(unsigned)image->tracks[h->free_track].number,(unsigned)h->free_sector_bytes);
-    if(h->spare_lba)
-        log("Pack hook: spare sectors at LBA %u, %u of them",(unsigned)h->spare_lba,KUI_PACK_HOOK_SPARE);
-    if(result!=KUI_PACK_HOOK_OK)pack_hook_failed(p,result);
-    /* The image reader opens again on demand; the next step expects it shut. */
-    if(!close_reader(files) && result==KUI_PACK_HOOK_OK)pack_hook_failed(p,KUI_PACK_HOOK_READ);
-    p->milliseconds=pack_hook_now()-begun;
-    return p;
+    log("Pack hook: GINXFER.BIN at LBA %u, %u bytes",(unsigned)lba,(unsigned)bytes);
+    enum kui_pack_hook_result r=kui_pack_hook_transfer(&ops,disc,lba,bytes,p->code,at);
+    if(r!=KUI_PACK_HOOK_OK)return r;
+    if(!kui_pack_hook_sector(p->code,disc,kui_pack_hook_stub,sizeof(kui_pack_hook_stub),p->sector))
+        return KUI_PACK_HOOK_ARGUMENT;
+    r=kui_pack_hook_read(&p->hook,&ops,map,lba+KUI_PACK_HOOK_CODE_SECTOR,p->sector);
+    /* The image reader is done; the hook file is written with it shut. */
+    if(!close_reader(p->files) && r==KUI_PACK_HOOK_OK)r=KUI_PACK_HOOK_READ;
+    if(r==KUI_PACK_HOOK_OK)r=kui_pack_hook_apply(&p->hook,&ops,map,slots);
+    *at=p->hook.at;
+    return r;
 }
-/* The writing part, just before the map is encoded. Changes the map only
- * when all of it is done and checked. */
-static void pack_hook_finish(struct pack_hook_launch *p,struct kui_retail_manifest *map,uint32_t slots) {
-    if(!p || p->result!=KUI_PACK_HOOK_OK)return;
+/* Prepares the hook for a launch on the standalone New reader, or says why
+ * the launch goes on without it. `reader` is the launch report's text. */
+static void pack_hook_prepare(struct files *files,const struct kui_game_image *image,
+    const struct kui_pack_disc *disc,const struct kui_game_metadata_ops *metadata_ops,
+    struct kui_game_metadata *metadata,struct kui_retail_manifest *map,uint32_t slots,FATFS *fs,
+    const struct kui_volume *volume,char reader[KUI_PACK_HOOK_TEXT],kui_log_fn log) {
     const uint64_t begun=pack_hook_now();
-    const struct kui_pack_hook_ops calls=pack_hook_ops(p);
-    const enum kui_pack_hook_result result=kui_pack_hook_apply(&p->hook,&calls,map,slots);
-    if(result!=KUI_PACK_HOOK_OK) {pack_hook_failed(p,result);return;}
-    const struct kui_pack_hook *h=&p->hook;
-    p->milliseconds+=pack_hook_now()-begun;
-    p->log("Pack hook: file of %u blocks at card block %u; map slots %u, were %u of %u",(unsigned)h->blocks,
-        (unsigned)h->card_lba,(unsigned)h->slots_after,(unsigned)h->slots_before,(unsigned)slots);
-    p->log("Pack hook: applied (%s) in %u ms",h->stop?"stop":"pass",(unsigned)p->milliseconds);
-    kui_pack_hook_reader_text(h,result,p->reader);
+    const char *why=NULL;FILINFO off;
+    log("Pack hook: %s %s %s, %u programs",disc->product,disc->version,disc->region,(unsigned)disc->program_count);
+    if(f_stat(PACK_HOOK_OFF,&off)==FR_OK) {
+        why="pack-hook-off.txt";log("Pack hook: not applied: %s",why);
+    } else {
+        struct pack_hook_launch *p=calloc(1u,sizeof(*p));
+        uint32_t at=0u;
+        enum kui_pack_hook_result r=KUI_PACK_HOOK_MEMORY;
+        if(p) {
+            p->files=files;p->image=image;p->fs=fs;p->volume=volume;
+            r=pack_hook_run(p,disc,metadata_ops,metadata,map,slots,&at,log);
+        }
+        if(r==KUI_PACK_HOOK_OK) {
+            log("Pack hook: file of %u blocks at card block %u; map slots %u, were %u of %u",
+                (unsigned)p->hook.blocks,(unsigned)p->hook.card_lba,(unsigned)p->hook.slots_after,
+                (unsigned)p->hook.slots_before,(unsigned)slots);
+            log("Pack hook: applied in %u ms",(unsigned)(pack_hook_now()-begun));
+        } else {
+            (void)close_reader(files); /* The launch goes on; it was only read. */
+            why=kui_pack_hook_result_text(r);
+            log("Pack hook: not applied: %s (at %u)",why,(unsigned)at);
+        }
+        free(p);
+    }
+    if(why)snprintf(reader,KUI_PACK_HOOK_TEXT,"New (X), hook off: %s",why);
+    else snprintf(reader,KUI_PACK_HOOK_TEXT,"New (X), hook on: %u programs",(unsigned)disc->program_count);
 }

@@ -24,7 +24,11 @@
  * same with -DKUI_NATIVE_SHORT_START=1 and short.row, the test's own short
  * start row (docs/cdda-4-wheel-thunder-study.md, section 5): "PRODUCT VERSION
  * REGION BOOTFILE IP-CRC32 FILE-BYTES PROGRAM-BYTES PROGRAM-SHA256". The
- * environment's CDDA_ROUTE_RAM_PATCH=1 turns one RAM patch on.
+ * environment's CDDA_ROUTE_RAM_PATCH=1 turns one RAM patch on. Built with
+ * -DROUTE_PACK_DISC=1 (tests/test_games_pack_route.py), pack.row gives the
+ * test its own pack disc row: "PRODUCT VERSION REGION IP-CRC32 LAUNCHER-BYTES
+ * LAUNCHER-SHA256 TRANSFER-BYTES TRANSFER-SHA256 PROGRAMS", then seven hex
+ * words for each program.
  *
  * The fixture directory holds the packages tests/test_games_retail.py makes,
  * disc.gdi and cdda.files: the disc's files in GDI order, each optionally
@@ -46,6 +50,7 @@
 #include "kui/native_direct_start.h"
 #include "kui/native_short_start.h"
 #include "kui/game_ram_patches.h"
+#include "kui/pack_hook.h"
 
 /* The virtual-card code links the SD card's identity, its raw reads and the
  * VMU history. The host has no SD controller: the identity is a fixed CID and
@@ -172,6 +177,41 @@ static void short_load(const char *directory) {
         unsigned value;assert(sscanf(program+2u*i,"%2x",&value)==1);short_row.program_sha256[i]=(uint8_t)value;
     }
     short_row_loaded=true;
+}
+#endif
+#if ROUTE_PACK_DISC
+/* The test's own pack disc row, matched as the table matches its rows; the
+ * real table answers first and must give no row for an authored disc. */
+static struct kui_pack_disc pack_row;
+static char pack_product[16],pack_version[16],pack_region[16];
+static bool pack_row_loaded;
+const struct kui_pack_disc *__real_kui_pack_disc_candidate(const struct kui_game_metadata *);
+const struct kui_pack_disc *__wrap_kui_pack_disc_candidate(const struct kui_game_metadata *m) {
+    assert(m && !__real_kui_pack_disc_candidate(m));
+    return pack_row_loaded && m->ip_valid && m->boot_valid && m->native_gd && !m->windows_ce &&
+        !strcmp(m->bootfile,"1ST_READ.BIN") && !strcmp(m->product,pack_row.product) &&
+        !strcmp(m->version,pack_row.version) && !strcmp(m->region,pack_row.region) &&
+        m->boot_bytes==pack_row.launcher_bytes?&pack_row:NULL;
+}
+static void pack_hex(const char *text,uint8_t out[32]) {
+    assert(strlen(text)==64u);
+    for(unsigned i=0;i<32u;i++) {unsigned value;assert(sscanf(text+2u*i,"%2x",&value)==1);out[i]=(uint8_t)value;}
+}
+static void pack_load(const char *directory) {
+    char path[1024];assert(snprintf(path,sizeof(path),"%s/pack.row",directory)<(int)sizeof(path));
+    FILE *file=fopen(path,"r");if(!file)return;
+    char launcher[80],transfer[80];unsigned ip,launcher_bytes,transfer_bytes,programs;
+    assert(fscanf(file,"%15s %15s %15s %x %u %79s %u %79s %u",pack_product,pack_version,pack_region,&ip,
+        &launcher_bytes,launcher,&transfer_bytes,transfer,&programs)==9 && programs<=KUI_PACK_HOOK_PROGRAMS);
+    pack_row=(struct kui_pack_disc){.product=pack_product,.version=pack_version,.region=pack_region,.ip_crc32=ip,
+        .launcher_bytes=launcher_bytes,.transfer_bytes=transfer_bytes,.program_count=programs};
+    pack_hex(launcher,pack_row.launcher_sha256);pack_hex(transfer,pack_row.transfer_sha256);
+    for(unsigned i=0;i<programs;i++) {
+        unsigned w[7];
+        for(unsigned n=0;n<7u;n++)assert(fscanf(file,"%x",&w[n])==1);
+        pack_row.programs[i]=(struct kui_pack_program){w[0],w[1],w[2],w[3],w[4],w[5],w[6]};
+    }
+    assert(!fclose(file));pack_row_loaded=true;
 }
 #endif
 static uint32_t cdda_le32(const uint8_t *p) {
@@ -391,6 +431,9 @@ int main(int argc,char **argv) {
 #endif
 #if KUI_NATIVE_SHORT_START
         short_load(argv[2]);
+#endif
+#if ROUTE_PACK_DISC
+        pack_load(argv[2]);
 #endif
         char *end=NULL;const unsigned long reader=strtoul(argv[7],&end,16);
         assert(end && end!=argv[7] && !*end && reader<=UINT32_MAX);

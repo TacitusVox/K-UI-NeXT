@@ -17,6 +17,7 @@
 #include "kui/smash_native_child.h"
 #include "kui/native_direct_start.h"
 #include "kui/native_short_start.h"
+#include "kui/pack_hook.h"
 #include "kui/smash_menu_loader.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
@@ -1225,7 +1226,6 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     bool standard_virtual_a2=false,foreground_control=false,vc2_late=false,vc2_persist=false;
     bool smash_collection=false,smash_native_menu=false;uint32_t smash_menu_crc=0u;
     uint32_t foreground_slots=KUI_RETAIL_ASYNC_SLOTS;
-    struct pack_hook_launch *pack_hook=NULL; /* Only with a switch file on the card. */
 #endif
     if(native_dual && patched) {
         log("Native virtual-A2 background testing requires RAM patches Off");return false;
@@ -1893,6 +1893,23 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         log("Smash Pack native test: %s; verified original menu, directory and cartridge header",kui_smash_native_child_name(smash_child));
     }
 #endif
+#if KUI_VMU_GAME_CARDS
+    /* A reviewed pack disc (docs/pack-quake3-background-spec.md, 4.2): its
+     * launcher starts more programs, which the combined New reader does not
+     * outlive. With New (X) and Virtual VMU Off it takes the standalone one. */
+    const struct kui_pack_disc *pack_disc=NULL;char pack_reader[KUI_PACK_HOOK_TEXT]="";
+    if(native_dual && reader==KUI_RETAIL_READER_ASYNC && !emulation_enabled && !smash_native &&
+       !smash_collection && !smash_native_menu) {
+        const struct kui_pack_disc *row=kui_pack_disc_candidate(&metadata);
+        if(row) {
+            uint8_t launcher_sha[32];
+            r=extent_sha_crc(image,metadata.boot_lba,metadata.boot_bytes,launcher_sha,NULL);
+            if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
+            if(kui_pack_disc_launcher(row,map->ip_crc32,launcher_sha))pack_disc=row;
+            else log("Pack disc: this launcher is not the reviewed one; it starts as any game");
+        }
+    }
+#endif
 #if KUI_NATIVE_DIRECT_START
     /* Direct start (docs/cdda-f2-handover-spec.md, 5.3): with the CD music
      * reader, a reviewed launcher disc starts its game program in place of
@@ -2123,9 +2140,6 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             problem="foreground control needs a plain SCI Standard map with at most64 slots";goto done;
         }
         log("Foreground control selected: %s; physical VMUs, no SDK callbacks",launch_package);
-        pack_hook=pack_hook_begin(&files,image,&metadata_ops,&metadata,map,&fs,&volume,package,
-            smash_native || smash_native_menu || smash_collection,log);
-        if(pack_hook && stopped(&files)) {problem="cancelled before retail handoff";goto done;}
     }
 #endif
     if(cdda && !cdda_reader) {
@@ -2258,6 +2272,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MDE_BYTES,map->boot_bytes);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_CACHE_HIT,1u);
     }
+#if KUI_VMU_GAME_CARDS
+    /* The check is for the combined reader, which a pack disc does not use. */
+    if(pack_disc)standalone_candidate=true;
+    else
+#endif
     if(cache==NATIVE_CACHE_SKIPPED) {
         bool ordinary_reader=(native_dual || native_standard || cdda_reader) && !smash_native && !vmu_package;
 #if KUI_VMU_GAME_CARDS
@@ -2379,6 +2398,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(present!=FR_OK && cache==NATIVE_CACHE_READER_TOO_OLD) {
             problem="Install the updated Background or standalone New reader for this game";goto done;
         }
+#if KUI_VMU_GAME_CARDS
+        if(present!=FR_OK && pack_disc) {
+            problem="This disc starts more programs after its launcher." NATIVE_CACHE_SET_INSTALL;goto done;
+        }
+#endif
         refused=native_cache_refusal(cache,emulation_enabled,true,present==FR_OK);
         if(refused) {problem=refused;goto done;}
         if(present==FR_OK) {
@@ -2409,6 +2433,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             }
             kui_runtime_free(package);*package=candidate;
             launch_package=KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE;native_standalone=true;
+#if KUI_VMU_GAME_CARDS
+            if(pack_disc)log("New reader: this disc starts %u more programs; using standalone New without virtual VMU",
+                (unsigned)pack_disc->program_count);
+            else
+#endif
             log("New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU");
             log("Standalone New supports gameplay without recording a stream survey");
         }
@@ -2496,8 +2525,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(smash_native && !smash_native_seed_fill(package,smash_child,&problem))goto done;
     if(vc2_late && !vc2_ce_vmu_late_prepare(&fs,&volume,package,&problem,log,cancel))goto done;
     if(vc2_persist && !vc2_ce_vmu_persist_prepare_launch(&fs,&volume,map,package,&problem,log,cancel))goto done;
-    if(pack_hook) {
-        pack_hook_finish(pack_hook,map,foreground_slots);
+    if(pack_disc && native_standalone) {
+        pack_hook_prepare(&files,image,pack_disc,&metadata_ops,&metadata,map,background_slots,&fs,&volume,pack_reader,log);
         if(stopped(&files)) {problem="cancelled before retail handoff";goto done;}
     }
 #endif
@@ -2538,7 +2567,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .ip_crc32=map->ip_crc32,.ip_bytes=KUI_RETAIL_IP_BYTES,
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
 #if KUI_VMU_GAME_CARDS
-        if(pack_hook && pack_hook->reader[0])report.reader=pack_hook->reader;
+        if(pack_reader[0])report.reader=pack_reader;
 #endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
@@ -2573,9 +2602,6 @@ done:
 #endif
     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);
-#if KUI_VMU_GAME_CARDS
-    pack_hook_free(pack_hook);
-#endif
     if(stopped(&files)) {ok=false;problem="cancelled before retail handoff";}
     if(!ok) {
         if(cdda_reader_admitted)

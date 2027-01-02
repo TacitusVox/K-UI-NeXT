@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The pack-disc hand-over stub as assembled (docs/pack-hook-proof-spec.md, 6.3).
+"""The pack-disc hand-over stub as committed (docs/pack-quake3-background-spec.md, 7.1).
 
-The committed bytes of src/apps/pack_hook_stub.inc run in tests/sh4_mini.py
-against the reader of tests/pack_hook_model.py. The sector around them is
-authored: 244 bytes that begin with the transfer program's first two
-instructions, no byte of a game.
+The bytes of src/apps/pack_hook_stub.inc run in tests/sh4_mini.py against the
+delivered standalone New reader, whose own code makes the interrupt route
+before and after. The programs and the transfer file are authored: no byte of
+a game is here. tests/test_pack_hook_original.py runs the owner's files.
 """
+import random
+import re
 import shutil
 import struct
 import sys
@@ -16,205 +18,168 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 import make_pack_hook_stub as tool
-from pack_hook_model import AREA, BORDER, RAM, STEP, VIDEO, Page, Reader, Stuck, machine, pattern, run
+from pack_hook_model import BLOCK, FLAG, LOAD, VBR, Hand, parameters, place, poke, word
 from sh4_delay_slots import delayed_branch, validate_delay_slot
-from sh4_mini import M32
 
 STUB = tool.committed()
-BASE = 0x8CFD2000                     # where the launchers stage the file
-OTHER = 0x8CE41020 + 0x2000           # 32-byte aligned, no more
-STAGED = 0x8CF00000
-FAD, N = 300000 + 150, 32
-SEED = 0x4B504831 + FAD
-SR = 0x40000000 | 0x300 | 0x50 | 2    # M, Q and S set, mask 5; T comes apart
-STATS = {'stack': 0}
+SOURCE = 0x53524431
+OTHER = 0x8CFD8800                      # another place for the transfer file
+TRANSFER = bytes(0x2000) + b'\x00\xb0\x09\x00' + b'\x09\x00' * 120   # its first two instructions, then nops
 
 
-def sector_with(stop, flash=3, rounds=64, magic=b'KPH1', count=N):
-    code = b'\x7e\xa0\x09\x00' + b'\x09\x00' * 120
-    block = magic + struct.pack('<7I', FAD, count, SEED, int(stop), flash, rounds, 0)
-    body = code.ljust(0x100, b'\0') + STUB[:4] + block + STUB[4 + len(block):]
-    return body.ljust(2048, b'\0')
+class Program:
+    """Its four interrupt roles and a word that holds the restart byte's address."""
+
+    def __init__(self, seed, staged, size, family, exit_word):
+        self.staged, self.exit_word = staged, exit_word
+        self.roles = tuple(LOAD + family + offset for offset in (0x0, 0x8C, 0x1F4, -0x130))
+        data = bytearray(random.Random(seed).randbytes(size))
+        struct.pack_into('<I', data, exit_word, FLAG)
+        struct.pack_into('<I', data, family + 88, self.roles[1])   # the vector's own word for its handler
+        self.data, self.sectors = bytes(data), (size + 2047) // 2048
+        self.row = (staged, self.sectors, *self.roles, exit_word, 0)
+
+    def start(self, hand):
+        """As the transfer's copy leaves it, and as its own start makes its table."""
+        m = hand.m
+        place(m, LOAD, bytes(m.ram[self.staged & 0xFFFFFF:][:self.sectors * 2048]))
+        vector, normal, _, original = self.roles
+        for i in range(24):
+            poke(m, VBR + 0x600 + 4 * i, word(m, vector + 4 * i))
+        poke(m, VBR + 0x658, normal)
+        poke(m, VBR + 0x25C, original)
+        poke(m, VBR + 0x260, original)
 
 
-def spare():
-    data = pattern(SEED, 0, N * 512)
-    return {FAD + i: data[i * 2048:i * 2048 + 2048] for i in range(N)}
+LAUNCHER = Program(1, 0x8CF80000, 40000, 0x4000, 0x100)
+INTRO = Program(2, 0x8CF70000, 174 * 2048 - 700, 0x3DEF8, 0x238D4)
+GAME = Program(3, 0x8CE80000, 643 * 2048, 0x118054, 0x10DFF8)
+ROWS = (INTRO.row, GAME.row)
+
+
+def sector_with(rows=ROWS, **block):
+    body = TRANSFER[0x2000:]
+    body = b'\x7e\xa0' + body[2:]
+    stub = STUB[:4] + parameters(rows, **block) + STUB[148:]
+    return (body.ljust(0x100, b'\0') + stub).ljust(2048, b'\0')
 
 
 class Case(unittest.TestCase):
-    base = BASE
+    def launcher(self):
+        hand = Hand(LAUNCHER.roles)
+        place(hand.m, LAUNCHER.staged, LAUNCHER.data)
+        LAUNCHER.start(hand)
+        hand.first_call()
+        self.assertTrue(hand.bound())
+        return hand
 
-    def start(self, stop=False, sectors=40, staged=STAGED, disc=None, base=None, t=1, reader=None, **block):
-        self.at = base or self.base
-        header = struct.pack('<6I', 0x47494E53, 1, 0x3AC59E76, 0x2000, staged, sectors)
-        self.sector = sector_with(stop, **block)
-        self.m = machine(self.at, self.sector, header)
-        self.m.sr, self.m.t = SR, t
-        self.before = bytes(self.m.ram)
-        self.reader = Reader(self.m, spare() if disc is None else disc, **(reader or {}))
-        return self.m
-
-    def run_on(self):
-        run(self.m, self.reader, self.at + 4)
-
-    def page(self):
-        with self.assertRaises(Page) as caught:
-            self.run_on()
-        self.memory(self.m_n)
-        return caught.exception.values
-
-    m_n = N
-
-    def memory(self, n):
-        """Only the test area and the tail's scratch and stack changed."""
-        tail = self.at - RAM + 0x700
-        allowed = [(AREA - RAM, AREA - RAM + n * 2048), (tail, tail + 0x100)]
-        at = 0
-        for begin, end in sorted(allowed) + [(len(self.before),) * 2]:
-            self.assertEqual(self.before[at:begin], bytes(self.m.ram[at:begin]))
-            at = end
-        if self.reader.calls:
-            STATS['stack'] = max(STATS['stack'], self.at + 0x800 - self.reader.lowest_stack)
-
-    def stub_page(self, code, detail, other, n=N):
-        """A page of the stub's own: INIT, then the refused request."""
-        self.m_n = n
-        got = self.page()
-        want = ((self.at & 0xFFFF0000) | code << 8 | n, detail, other)
-        self.assertEqual(['%08X' % v for v in got], ['%08X' % v for v in (0, 17, *want)])
-        self.assertEqual(self.reader.calls[-2], ('INIT', 0, 0))
-        self.assertEqual(self.reader.calls[-1], ('REQUEST', 17, want[0] + 150, detail, other, 1))
-
-    def read_calls(self, *reads):
-        """The calls as tuples with each read's rounds left out."""
-        calls = [c for c in self.reader.calls if c[0] not in ('EXEC', 'CHECK')]
-        self.assertEqual(calls, [('INIT', 0, 0)] + [('REQUEST', 17, *r, 0) for r in reads])
-        rounds = [c for c in self.reader.calls if c[0] in ('EXEC', 'CHECK')]
-        self.assertEqual(rounds[::2], [('EXEC', 0, 0)] * (len(rounds) // 2))
-        for i, (name, token, status) in enumerate(rounds[1::2]):
-            self.assertEqual((name, status), ('CHECK', self.at + 0x710))
-            self.assertIn(token, range(41, 41 + len(reads)))
+    def stage(self, hand, program, block=BLOCK, sectors=None, **sector):
+        hand.stage(program.staged, program.data, TRANSFER, sector_with(**sector), block, sectors)
 
 
-class Hook(Case):
-    def test_pass_mode_reads_twice_compares_and_goes_on(self):
-        m = self.start()
-        mach, macl = m.mach, m.macl = 0x1234, 0x5678
-        self.run_on()
-        self.read_calls((FAD, 1, AREA), (FAD + 1, 31, AREA + 0x800))
-        self.assertGreater(sum(c[0] == 'EXEC' for c in self.reader.calls), 6)
-        self.assertEqual((m.pc, m.pr, m.sr, m.t), (self.at + 4, self.at + 4, SR, 1))
-        self.assertEqual((m.mach, m.macl), (mach, macl))
-        self.assertEqual(m.video_writes, [(BORDER, 0xFF00), (VIDEO, 0x00160008),
-                                          (VIDEO, 0x00160000), (BORDER, 0x00123456)])
-        self.assertEqual(bytes(m.ram[AREA - RAM:AREA - RAM + N * 2048]), pattern(SEED, 0, N * 512))
-        self.assertEqual(bytes(m.ram[self.at - RAM:self.at - RAM + 0x700]), self.sector[:0x700])
-        self.memory(N)
+class HandOver(Case):
+    block = BLOCK
 
-    def test_pass_mode_restores_a_clear_t_and_can_leave_the_flash_out(self):
-        m = self.start(t=0, flash=0)
-        self.run_on()
-        self.assertEqual((m.pr, m.sr, m.t, m.video_writes), (self.at + 4, SR, 0, []))
+    def test_two_hand_overs_in_a_row(self):
+        hand = self.launcher()
+        code = bytes(hand.m.ram[0x4000:0x6F00])
+        for program in (INTRO, GAME):
+            with self.subTest(sectors=program.sectors):
+                m = hand.m
+                self.stage(hand, program, self.block)
+                before, stack = bytes(m.ram), m.r[15]
+                log = hand.through_stub(self.block)
+                self.assertEqual([tuple(map(hex, w)) for w in log],
+                                 [tuple(map(hex, w)) for w in hand.writes(program.staged, program.roles, program.exit_word)])
+                # The route's line goes to memory before the magic says it is valid, then the magic's.
+                self.assertEqual(m.cache_ops, [('ocbp', hand.region + 0x530), ('ocbp', hand.region)])
+                self.assertEqual(m.pushed, [0] * 8 + [1, 2])
+                self.assertEqual((m.sr, m.r[15]), (0x400000F0, stack))
+                # Nothing else changed.
+                after = bytearray(m.ram)
+                for address, _ in log:
+                    at = address & 0xFFFFFF
+                    after[at:at + 4] = before[at:at + 4]
+                self.assertEqual(bytes(after), before)
+                self.assertFalse(hand.bound())
+                program.start(hand)
+                hand.first_call()
+                self.assertTrue(hand.bound())
+                self.assertEqual(word(m, LOAD + program.exit_word), hand.exports)
+                self.assertNotEqual(m.ram[hand.exports & 0xFFFFFF], 1)
+                self.assertEqual(bytes(m.ram[0x4000:0x6F00]), code)
 
-    def test_stop_mode_ends_on_the_pass_page(self):
-        self.start(stop=True)
-        self.stub_page(0, 40, STAGED)
-        self.assertEqual(self.m.video_writes, [])
+    def test_without_the_stub_there_is_no_route(self):
+        hand = self.launcher()
+        self.stage(hand, INTRO, self.block)
+        INTRO.start(hand)
+        hand.first_call()
+        self.assertFalse(hand.bound())
 
-    def test_the_test_never_exceeds_the_program_about_to_start(self):
-        for sectors, n in ((0, 0), (1, 1), (5, 5), (32, 32), (1000, 32)):
-            with self.subTest(sectors=sectors):
-                self.start(sectors=sectors, flash=1)
-                self.run_on()
-                reads = [(FAD, 1, AREA), (FAD + 1, n - 1, AREA + 0x800)]
-                if n:
-                    self.read_calls(*reads[:1 if n == 1 else 2])
-                else:
-                    self.assertEqual(self.reader.calls, [])
-                self.memory(n)
-                self.start(stop=True, sectors=sectors)
-                self.stub_page(0, sectors, STAGED, n=n)
-
-    def test_code_1_no_parameter_block(self):
-        self.start(magic=b'\0\0\0\0')
-        self.stub_page(1, 0, 0, n=0)
-        self.start(magic=b'KPH2')
-        self.stub_page(1, 0x3248504B, 0, n=0)
-
-    def test_code_2_a_request_not_accepted_and_no_page(self):
-        for read in (1, 2):
-            for result in (0, -1):
-                with self.subTest(read=read, result=result):
-                    self.start()
-                    self.reader.refuse_silently[read] = result
-                    self.stub_page(2, result & M32, read)
-
-    def test_code_3_a_read_that_failed(self):
-        for read in (1, 2):
-            with self.subTest(read=read):
-                self.start()
-                self.reader.fail_read[read] = 0x1D
-                self.stub_page(3, M32, 0x1D)
-
-    def test_code_4_a_read_that_does_not_finish(self):
-        self.start(rounds=3, reader={'per_exec': 512})
-        self.stub_page(4, 1, 1536)
-        # A read that needs exactly the rounds allowed is not a failure.
-        self.start(rounds=4, count=1, reader={'per_exec': 512})
-        self.run_on()
-        # The first read done, the second out of rounds.
-        self.start(rounds=2, reader={'per_exec': 2048})
-        self.stub_page(4, 1, 4096)
-
-    def test_code_5_bytes_that_differ(self):
-        disc = spare()
-        for sector, byte in ((0, 0), (0, 2047), (1, 4), (31, 2047)):
-            with self.subTest(sector=sector, byte=byte):
-                bad = bytearray(disc[FAD + sector])
-                bad[byte] ^= 0x10
-                self.start(disc={**disc, FAD + sector: bytes(bad)})
-                word = byte & ~3
-                self.stub_page(5, sector * 2048 + word, int.from_bytes(bad[word:word + 4], 'little'))
-        # Two sectors in each other's place.
-        self.start(disc={**disc, FAD + 7: disc[FAD + 8], FAD + 8: disc[FAD + 7]})
-        self.stub_page(5, 7 * 2048, (SEED + 8 * 512 * STEP) & M32)
-
-    def test_code_6_something_staged_where_the_test_reads(self):
-        end = AREA + N * 2048
-        self.start(staged=end - 4)
-        self.stub_page(6, end - 4, 40)
-        self.assertEqual([c[0] for c in self.reader.calls], ['INIT', 'REQUEST'])
-        self.start(staged=end)
-        self.run_on()
-        # The transfer file itself below the end of the test, then just above.
-        self.start(base=end - 0x20 + 0x2000)
-        self.stub_page(6, STAGED, 40)
-        self.start(base=end + 0x2000)
-        self.run_on()
-
-    def test_the_reader_refuses_a_real_read(self):
-        disc = spare()
-        del disc[FAD + 9]
-        self.start(disc=disc)
-        self.assertEqual(self.page(), (0, 17, FAD + 1 - 150, 31, AREA + 0x800))
-        self.start(disc={})
-        self.assertEqual(self.page(), (0, 17, FAD - 150, 1, AREA))
-
-    def test_a_reader_without_the_page_leaves_a_colour(self):
-        for stop, colour in ((True, 0xFF00), (False, 0xFF0000)):
-            with self.subTest(stop=stop):
-                self.start(stop=stop, **({} if stop else {'magic': b'none'}))
-                self.reader.no_page = True
-                with self.assertRaises(Stuck):
-                    self.run_on()
-                self.assertEqual(self.m.video_writes, [(BORDER, colour), (VIDEO, 0x00160008)])
-                self.memory(N if stop else 0)
+    def test_interrupts_open_at_entry(self):
+        hand = self.launcher()
+        self.stage(hand, INTRO, self.block)
+        hand.m.sr = 0x40000302
+        self.assertEqual(len(hand.through_stub(self.block)), 10)
+        self.assertEqual(hand.m.sr & 0x700003F2, 0x400003F2)
 
 
-class HookElsewhere(Hook):
-    """The same at a load address that is not 64 KiB aligned."""
-    base = OTHER
+class HandOverElsewhere(HandOver):
+    block = OTHER
+
+
+class Refuse(Case):
+    def nothing(self, name, *changes, program=INTRO, sectors=None, **sector):
+        with self.subTest(name):
+            hand = self.launcher()
+            for change in changes:
+                poke(hand.m, *change)
+            self.stage(hand, program, sectors=sectors, **sector)
+            before = bytes(hand.m.ram)
+            self.assertEqual(hand.through_stub(), [])
+            self.assertEqual(bytes(hand.m.ram), before)
+
+    def test_each_mismatch_writes_nothing(self):
+        hand = self.launcher()
+        e, r, cell = hand.exports, hand.region, word(hand.m, hand.exports + 16)
+        self.nothing('wrong magic in the parameter block', magic=b'KPH1')
+        self.nothing('no rows', count=0)
+        self.nothing('five rows', count=5)
+        self.nothing('a negative number of rows', count=0xFFFFFFFF)
+        self.nothing('no row for this program', rows=(GAME.row,))
+        self.nothing('a row past the count', rows=(GAME.row, INTRO.row), count=1)
+        self.nothing('the right place, another size', sectors=INTRO.sectors + 1)
+        self.nothing('exports not on a word', (0x8C004024, e + 1))
+        self.nothing('exports above', (0x8C004024, 0x8C010000))
+        self.nothing('exports in the last line', (0x8C004024, 0x8C007FE4))
+        self.nothing('exports below', (0x8C004024, 0x8C003FFC))
+        self.nothing('exports of another kind', (e, 0))
+        self.nothing('exports of another version', (e + 4, 2))
+        self.nothing('exports of another size', (e + 8, 24))
+        self.nothing('region cell outside', (e + 16, 0x0C000000))
+        self.nothing('region cell not on a word', (e + 16, cell + 2))
+        self.nothing('region outside', (cell, 0x8C010000))
+        self.nothing('region not on a line', (cell, r + 4), (r + 4 + 16, SOURCE))
+        self.nothing('the route words outside', (cell, 0x8C007C00), (0x8C007C00 + 16, SOURCE))
+        self.nothing('no source words', (r + 16, 0))
+
+    def test_every_row_is_looked_at(self):
+        filler = (0x8C100000, 1, 4, 8, 12, 16, 0, 0)
+        hand = self.launcher()
+        self.stage(hand, INTRO, rows=(filler, filler, filler, INTRO.row))
+        self.assertEqual(hand.through_stub(), hand.writes(INTRO.staged, INTRO.roles, INTRO.exit_word))
+
+    def test_an_exit_word_that_is_not_there(self):
+        for name, offset in (('another word', INTRO.exit_word - 4), ('not on a word', INTRO.exit_word + 2), ('none', 0)):
+            with self.subTest(name):
+                hand = self.launcher()
+                row = INTRO.row[:6] + (offset, 0)
+                self.stage(hand, INTRO, rows=(row,))
+                self.assertEqual(hand.through_stub(), hand.writes(INTRO.staged, INTRO.roles, 0)[:-1])
+                self.assertEqual(word(hand.m, INTRO.staged + INTRO.exit_word), FLAG)
+                INTRO.start(hand)
+                hand.first_call()
+                self.assertTrue(hand.bound())
 
 
 class Object(unittest.TestCase):
@@ -229,38 +194,50 @@ class Object(unittest.TestCase):
             self.assertEqual(tool.array(tool.assemble(assembler)), tool.OUTPUT.read_text(), assembler)
 
     def test_size_and_shape(self):
-        self.assertLessEqual(len(STUB), 0x600)
-        self.assertEqual(STUB[4:36], bytes(32))
+        self.assertLessEqual(len(STUB), 1536)
         self.assertEqual(struct.unpack_from('<H', STUB)[0] >> 12, 0xA)
+        self.assertEqual(STUB[4:148], bytes(144))
+
+    def test_the_constants_are_the_readers(self):
+        runtime = (ROOT / 'include/kui/native_sdk_sci_runtime.h').read_text()
+        source = (ROOT / 'include/kui/native_standalone_reader.h').read_text()
+        stub = tool.SOURCE.read_text()
+
+        def header(text, name):
+            return int(re.search(r'#define %s (?:UINT32_C\()?(\w+)' % name, text).group(1).rstrip('u'), 0)
+
+        def sdk(name):
+            return header(runtime, 'KUI_NATIVE_SDK_SCI_' + name)
+
+        def mine(label):
+            return int(re.search(r'^%s:\s+\.(?:long|word)\s+(\w+)' % label, stub, re.M).group(1), 0)
+
+        self.assertEqual(mine('exports'), 0x8C004000 + sdk('DESCRIPTOR_ENTRY_OFFSET'))
+        self.assertEqual(mine('kind'), sdk('DESCRIPTOR_MAGIC'))
+        self.assertEqual((sdk('DESCRIPTOR_VERSION'), sdk('DESCRIPTOR_BYTES')), (1, 20))
+        self.assertRegex(stub, r'@\(4,r10\),r0\n\s+cmp/eq\s+#1,r0')
+        self.assertRegex(stub, r'@\(8,r10\),r0\n\s+cmp/eq\s+#20,r0')
+        self.assertEqual(mine('source'), header(source, 'KUI_NATIVE_STANDALONE_SOURCE_MAGIC'))
+        self.assertEqual(header(source, 'KUI_NATIVE_STANDALONE_SOURCE_OFFSET'), 0)
+        self.assertEqual(mine('route'), sdk('COOKIE_OFFSET'))
+        self.assertEqual((sdk('DEFAULT_OFFSET'), sdk('VBR_OFFSET')), (mine('route') + 4, mine('route') + 8))
 
     def test_only_the_instructions_the_rules_allow(self):
-        end = STUB.index(b'KPH1')
+        end = STUB.index(b'KPH2')
         words = struct.unpack('<%dH' % (end // 2), STUB[:end])
-        for i, word in enumerate(words):
-            if 2 <= i < 18:
+        for i, op in enumerate(words):
+            if 2 <= i < 74:
                 continue
-            low, tail = word & 15, word & 0xFF
-            self.assertNotEqual(word >> 12, 0xF, 'an FPU instruction at %#x' % (2 * i))
-            self.assertNotIn(word, (0x002B, 0x001B), 'rte or sleep at %#x' % (2 * i))
-            self.assertFalse(word >> 12 == 0 and low in (7, 0xF) or word >> 12 == 4 and low == 0xF or
-                             word >> 12 == 2 and low in (0xE, 0xF) or word >> 12 == 3 and low in (5, 0xD),
-                             'a multiply at %#x' % (2 * i))
-            if word >> 12 == 4 and low == 0xE:
-                self.assertEqual(tail, 0x0E, 'ldc to another register than SR at %#x' % (2 * i))
-            if delayed_branch(word):
+            at = 'at %#x' % (2 * i)
+            self.assertNotEqual(op >> 12, 0xF, 'an FPU instruction ' + at)
+            self.assertNotIn(op, (0x002B, 0x001B), 'rte or sleep ' + at)
+            self.assertFalse(op >> 12 in (2, 4, 6) and 15 in (op >> 8 & 15, op >> 4 & 15) and op >> 12 != 4,
+                             'the stack ' + at)
+            self.assertNotIn(op & 0xF0FF, (0x4022, 0x4026, 0x4003, 0x4007), 'the stack ' + at)
+            if op & 0xF00F == 0x400E:
+                self.assertEqual(op & 0xFF, 0x0E, 'ldc to another register than SR ' + at)
+            if delayed_branch(op):
                 validate_delay_slot(words[i + 1], 2 * i)
-
-
-class Stack(Case):
-    def test_half_the_stack_stays_free(self):
-        self.start()
-        self.run_on()
-        self.memory(N)
-        self.start(rounds=1)
-        self.stub_page(4, 1, 10240)
-        self.assertLessEqual(STATS['stack'], 224 // 2)
-        print('stub: %d bytes of 1536; deepest stack %d of 224 bytes, the reader\'s 36 included'
-              % (len(STUB), STATS['stack']))
 
 
 if __name__ == '__main__':

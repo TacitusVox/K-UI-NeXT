@@ -40,16 +40,16 @@
     },
     {
       "branch": "claude/project-thread-cm51px",
-      "thread": "Pack discs (Quake III, Generator): the foreground reader's sound-memory reads and the hand-over hook (docs/pack-hook-proof-spec.md); K-UI prepares the hook only for a switch file on the card; continued from claude/cool-pasteur-kxjg6b at 6e5f8644, which it contains"
+      "thread": "Pack discs: Quake III Arena (US) on the stand-alone New reader through its hand-overs (docs/pack-quake3-background-spec.md), after the foreground reader's sound-memory reads and step A (docs/pack-hook-proof-spec.md); continued from claude/cool-pasteur-kxjg6b at 6e5f8644, which it contains"
     }
   ],
   "installed": {
-    "build": "3a1d5ff7043f",
-    "source": "3a1d5ff7043f6182022d017ce7091024aa112c58",
+    "build": "14a69ce948c1",
+    "source": "14a69ce948c1ed33b408af2998a492ef681bc4fa",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "31 December 2026 (CST). KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip: pack discs, step A (docs/pack-hook-proof-spec.md, 17.7). Host checked. Console: launch reports 1449 and 1450 of 1 January 2027 name it (17.8).",
-    "recipe": "tools/build_distribution_gui.sh --candidate at fd3df5a0, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-Background-01JAN2027-1528-CST-14a69ce948c1.zip: pack discs, step B (docs/pack-quake3-background-spec.md, 18), with the settings change of pull request 47. Host checked. Console, the same day: step B passed (18.6), and the settings files hold games past the first 128.",
+    "recipe": "tools/build_distribution_gui.sh --candidate at 14a69ce9, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -103,15 +103,19 @@
       "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546.",
       "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0.",
       "K-UI 3.0 RC2 a41ab75b and Main through cc6e7405, merged as fd3df5a0 with the Windows CE CD music line: the 96-slot map for modules that ask for it 465e0a39.",
-      "The pack-disc line: the hand-over hook for a foreground launch with a switch file b0cb56ea; merged with claude/project-thread-eulyl2 at cff5c30d as 3a1d5ff7."
+      "The pack-disc line: the hand-over hook for a foreground launch with a switch file b0cb56ea; merged with claude/project-thread-eulyl2 at cff5c30d as 3a1d5ff7.",
+      "Main through ca2ea46b and the Windows CE line, merged as 8459b787.",
+      "Launch settings for more than 128 games: claude/project-thread-iomhn8 at 1850ca0b (pull request 47).",
+      "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more."
     ],
-    "check_gui_lines": "Passes at 3a1d5ff7043f.",
+    "check_gui_lines": "Passes at 14a69ce948c1.",
     "previous": {
-      "build": "fd3df5a0f801",
-      "source": "fd3df5a0f80122a25198eacdffd713b29495bd38",
-      "line": "claude/project-thread-eulyl2",
-      "history": "28 December 2026 (CST), a manual-copy ZIP with 49 Windows CE CD music modules and ce-boot.kui of 3745ff510b53. Host checked, not run on a console, see docs/evidence/wince-cd-music-rc2/README.md. Delivered again at 20:29 the same day, the same file, with the modules of 227448f3f7fa that save their report: docs/evidence/wince-cd-music-report-save/README.md. The way back is K-UI 3.0 RC2 a41ab75b56b9."
-    }
+      "build": "3a1d5ff7043f",
+      "source": "3a1d5ff7043f6182022d017ce7091024aa112c58",
+      "line": "claude/project-thread-cm51px",
+      "history": "31 December 2026 (CST). KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip: pack discs, step A (docs/pack-hook-proof-spec.md, 17.7). Host checked. Console: launch reports 1449 and 1450 of 1 January 2027 name it (17.8). The way back is in the new ZIP."
+    },
+    "seen": "Launch reports 1461 and 1462 of 1 January 2027."
   },
   "test_builds": [
     {

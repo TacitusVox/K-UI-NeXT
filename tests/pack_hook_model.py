@@ -1,179 +1,181 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The pack-disc hand-over on the host: a reader's disc entry in Python, and
-the prepared sector in the small SH-4 interpreter.
+"""A pack disc's hand-over on the PC: the delivered standalone New reader, the
+prepared sector with K-UI's stub, and the programs, in tests/sh4_mini.py
+(docs/pack-quake3-background-spec.md, 2.6 and 7).
 
-The entry follows the foreground reader's rules (docs/pack-hook-proof-spec.md,
-2.3 and 2.4): INIT clears an owned command; a request made while one is owned
-returns 0 and shows no page; a refused request shows the page with the three
-values it was given; the bytes arrive during EXEC and CHECK; CHECK writes four
-status words and gives the command back when it is complete or failed. It
-also takes 36 bytes of the caller's stack and leaves junk in r1 to r7.
-
-It checks the stub's code as assembled. It does not check the Dreamcast.
+The reader's own code makes the interrupt route here. No cache, interrupt,
+disc or card is modelled. tests/test_pack_hook_stub.py gives it authored
+programs, tests/test_pack_hook_original.py the owner's.
 """
-import random
+import hashlib
 import struct
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sh4_mini import Fault, M32, Machine
+import make_pack_hook_stub as tool
+from sh4_mini import M32, Fault, Machine
 
-VECTOR, ENTRY = 0x8C0000BC, 0x8C004100
-AREA = 0x8C010000
-BORDER, VIDEO = 0xA05F8040, 0xA05F80E8
-RAM, RAM_BYTES = 0x8C000000, 0x1000000
-READER_STACK = 36
-STEP = 0x9E3779B1
-
-
-class Page(Exception):
-    """The reader's stop page: (function, command, LBA, COUNT, DEST)."""
-
-    def __init__(self, *values):
-        super().__init__(' '.join('%08X' % v for v in values))
-        self.values = values
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / 'resources/distribution/apps/games/retail-native-standalone.kui'
+MODULE_SHA = '0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0'
+RESIDENT = (62220, 14012)               # the low resident in the module
+FLAG, BLOCK = 0x8C0080FC, 0x8CFD0000    # the restart byte; the staged transfer file
+ENTRY, CALLBACK, MENU, PAGE = 0x8C006C7C, 0x8C006D88, 0x8C006D4C, 0x8C00596C
+SAVED_FIRMWARE, FIRMWARE = 0x8C007750, 0x8C00E0E0   # the second is a stand-in
+BOUND, SOURCE = 0x53434931, 0x53524431
+VBR, STACK, LOAD = 0x8C00F400, 0x8C00F300, 0x8C010000
 
 
-class Stuck(Exception):
-    """The machine reached a branch to itself."""
+class SH4(Machine):
+    """tests/sh4_mini.py with the system registers a hand-over uses."""
 
+    def __init__(self):
+        super().__init__()
+        self.vbr, self.gbr, self.ssr, self.spc = 0x8C00F400, 0x8C000000, 0, 0
+        self.fpscr, self.fpul, self.ccr = 0x40001, 0, 0x905
+        self.ram = bytearray(16 << 20)
+        self.regions.append((0x0C000000, self.ram))
+        self.stop, self.rte, self.log = set(), False, None
 
-def pattern(seed, first_word, words):
-    return b''.join(struct.pack('<I', (seed + w * STEP) & M32) for w in range(first_word, first_word + words))
-
-
-class Reader:
-    """Mode-1 sectors by FAD, served as the foreground reader serves them."""
-
-    def __init__(self, machine, sectors, per_exec=20 * 512, junk=1):
-        self.m, self.sectors, self.per_exec = machine, sectors, per_exec
-        self.calls, self.token, self.command = [], 40, None
-        self.lowest_stack = M32
-        self.random = random.Random(junk)
-        self.refuse_silently = {}      # request number -> result, with no page
-        self.fail_read = {}            # request number -> error word
-        self.no_page = False
-        self.requests = 0
-
-    def word(self, address):
-        return self.m.read(address, 4)
-
-    def serve(self):
-        m = self.m
-        function, r4, r5, r6 = m.r[7], m.r[4], m.r[5], m.r[6]
-        if r6:
-            raise Fault('r6 is %#x at the disc entry, not 0' % r6)
-        if m.sr & 0xF0 != 0xF0:
-            raise Fault('the disc entry was called with interrupts open')
-        self.lowest_stack = min(self.lowest_stack, m.r[15] - READER_STACK)
-        for at in range(4, READER_STACK + 4, 4):
-            m.write(m.r[15] - at, self.random.getrandbits(32), 4)
-        kept = m.r[8:16]
-        result = {3: self.init, 0: self.request, 2: self.execute, 1: self.check}[function](r4, r5)
-        for i in range(1, 8):
-            m.r[i] = self.random.getrandbits(32)
-        m.t = self.random.getrandbits(1)
-        assert m.r[8:16] == kept
-        m.r[0] = result & M32
-        m.pc = m.pr
-
-    def init(self, r4, r5):
-        self.calls.append(('INIT', r4, r5))
-        self.command = None
-        return 0
-
-    def request(self, command, address):
-        if self.command:
-            self.calls.append(('REQUEST while owned',))
+    def read(self, a, w):
+        a &= M32
+        if a >= 0xE0000000:
+            return self.ccr if a == 0xFF00001C else 0
+        if 0x005F0000 <= (a & 0x1FFFFFFF) < 0x00600000:
             return 0
-        p = [self.word(address + 4 * i) for i in range(4)]
-        self.calls.append(('REQUEST', command, *p))
-        self.requests += 1
-        fad, count, destination, flags = p
-        refused = (command != 17 or flags or not count or destination & 31 or
-                   not 0x8C008000 <= destination <= 0x8D000000 - 2048 * count or
-                   any(fad + i not in self.sectors for i in range(count)))
-        if refused:
-            if self.no_page:
-                return 0
-            raise Page(0, command, (fad - 150) & M32, count, destination)
-        if self.requests in self.refuse_silently:
-            return self.refuse_silently[self.requests]
-        self.token += 1
-        self.command = dict(fad=fad, bytes=count * 2048, to=destination, done=0, error=0)
-        return self.token
+        return super().read(a, w)
 
-    def execute(self, r4, r5):
-        self.calls.append(('EXEC', r4, r5))
-        c = self.command
-        if not c or c['done'] == c['bytes'] or c['error']:
-            return 0
-        if self.requests in self.fail_read:
-            c['error'] = self.fail_read[self.requests]
-            return 0
-        for _ in range(min(self.per_exec, c['bytes'] - c['done']) // 4):
-            sector = self.sectors[c['fad'] + c['done'] // 2048]
-            self.m.write(c['to'] + c['done'], int.from_bytes(sector[c['done'] % 2048:][:4], 'little'), 4)
-            c['done'] += 4
-        return 0
-
-    def check(self, token, status):
-        self.calls.append(('CHECK', token, status))
-        c = self.command
-        if not c or token != self.token:
-            for i, v in enumerate((5 if token else 0, 0, 0, 0)):
-                self.m.write(status + 4 * i, v, 4)
-            return -1 if token else 0
-        pending = not c['error'] and c['done'] < c['bytes']
-        for i, v in enumerate((int(bool(c['error'])), c['error'], c['done'], 4 if pending else 0)):
-            self.m.write(status + 4 * i, v, 4)
-        if pending:
-            return 1
-        self.command = None
-        return -1 if c['error'] else 2
-
-
-def machine(base, sector, header, border=0x00123456, video=0x00160000):
-    """The state a launcher leaves: the transfer file staged with its sector
-    at `base`, junk registers, the disc entry's address in its place."""
-    m = Machine()
-    ram = m.map(RAM, bytes(RAM_BYTES))
-    filler = random.Random(7)
-    ram[0x8000:] = filler.randbytes(RAM_BYTES - 0x8000)
-    struct.pack_into('<I', ram, VECTOR - RAM, ENTRY)
-    at = base - 0x2000 - RAM
-    ram[at:at + 0x2000] = header.ljust(0x2000, b'\0')
-    ram[base - RAM:base - RAM + 2048] = sector
-    m.video = {BORDER: border, VIDEO: video}
-    m.video_writes = []
-    for register in (BORDER, VIDEO):
-        def read(width, r=register):
-            assert width == 4
-            return m.video[r]
-
-        def write(value, width, r=register):
-            assert width == 4
-            m.video[r] = value
-            m.video_writes.append((r, value))
-        m.devices[register] = (read, write)
-    m.r = [filler.getrandbits(32) for _ in range(16)]
-    m.r[15] = 0x8CFF8000
-    m.pr = 0x8C0109AA
-    m.pc = base
-    m.ram = ram
-    return m
-
-
-def run(m, reader, until, limit=2_000_000):
-    """Run until the machine stands at `until`."""
-    for _ in range(limit):
-        if m.pc == until:
+    def write(self, a, v, w):
+        a &= M32
+        if a >= 0xE0000000:
+            if a == 0xFF00001C:
+                self.ccr = v
             return
-        if m.pc == ENTRY:
-            reader.serve()
-            continue
-        if m.read_code(m.pc) == 0xAFFE:  # bra to itself; step() has no word for it
-            raise Stuck()
-        m.step()
-    raise Fault('step limit reached')
+        if 0x005F0000 <= (a & 0x1FFFFFFF) < 0x00600000:
+            return
+        if self.log is not None:
+            self.log.append((a, v & M32))
+            self.pushed.append(len(self.cache_ops))
+        super().write(a, v, w)
+
+    def _execute(self, op, in_slot):
+        r, n, k = self.r, op >> 8 & 15, op & 0xF0FF
+        get = {0x0012: 'gbr', 0x0022: 'vbr', 0x0032: 'ssr', 0x0042: 'spc', 0x006A: 'fpscr', 0x005A: 'fpul'}
+        put = {0x401E: 'gbr', 0x402E: 'vbr', 0x403E: 'ssr', 0x404E: 'spc', 0x406A: 'fpscr', 0x405A: 'fpul',
+               0x400A: 'mach', 0x401A: 'macl'}
+        push = {0x4012: 'macl', 0x4002: 'mach'}
+        pop = {0x4016: 'macl', 0x4006: 'mach'}
+        if k in get:
+            r[n] = getattr(self, get[k])
+        elif k in put:
+            setattr(self, put[k], r[n])
+        elif k in push or k == 0x4003:
+            r[n] = (r[n] - 4) & M32
+            self.write(r[n], self.sr | self.t if k == 0x4003 else getattr(self, push[k]), 4)
+        elif k in pop or k == 0x4007:
+            v = self.read(r[n], 4)
+            r[n] = (r[n] + 4) & M32
+            if k == 0x4007:
+                self.sr, self.t = v & 0x700083F2, v & 1
+            else:
+                setattr(self, pop[k], v)
+        elif k == 0x400E:
+            self.sr, self.t = r[n] & 0x700083F2, r[n] & 1
+        elif op == 0x002B:
+            self._execute(self.read_code(self.pc + 2), True)
+            self.sr, self.t = self.ssr & 0x700083F2, self.ssr & 1
+            self.pc, self.rte = self.spc, True
+        elif op & 0xF08F == 0x0082:         # stc Rm_BANK: no bank is modelled
+            r[n] = 0
+        elif op & 0xF08F == 0x408E or k in (0x0083, 0x00E3):
+            pass
+        else:
+            super()._execute(op, in_slot)
+
+    def go(self, stop, limit=80_000_000):
+        for _ in range(limit):
+            if self.pc in stop:
+                return
+            self.step()
+        raise Fault('limit')
+
+
+def word(m, a):
+    return struct.unpack_from('<I', m.ram, (a & 0x1FFFFFFF) - 0x0C000000)[0]
+
+
+def poke(m, a, v):
+    struct.pack_into('<I', m.ram, (a & 0x1FFFFFFF) - 0x0C000000, v & M32)
+
+
+def place(m, a, data):
+    at = (a & 0x1FFFFFFF) - 0x0C000000
+    m.ram[at:at + len(data)] = data
+
+
+def resident():
+    module = MODULE.read_bytes()
+    assert hashlib.sha256(module).hexdigest() == MODULE_SHA, 'another standalone New module'
+    return module[RESIDENT[0]:sum(RESIDENT)]
+
+
+def parameters(rows, magic=b'KPH2', count=None):
+    """The block of the spec's 3.3: eight words a row."""
+    block = magic + struct.pack('<3I', len(rows) if count is None else count, 0, 0)
+    block += b''.join(struct.pack('<8I', *row) for row in rows)
+    return block.ljust(144, b'\0')
+
+
+class Hand:
+    """A machine in which a launcher runs on the reader, and its hand-overs."""
+
+    def __init__(self, roles):
+        """roles: the launcher's vector, normal, fpu and original, as the stage publishes them."""
+        self.resident = resident()
+        m = self.m = SH4()
+        place(m, 0x8C004000, self.resident)
+        for i in range(16):
+            poke(m, 0x8C007EA0 + 4 * i, 0x4B554947)
+        self.exports = word(m, 0x8C004024)
+        self.region = word(m, word(m, self.exports + 16))
+        poke(m, self.region + 0x378, 1)     # the GD service is initialised
+        for i, v in enumerate(roles):
+            poke(m, self.region + 4 * i, v)
+        poke(m, self.region + 0x534, roles[3])
+        poke(m, self.region + 16, SOURCE)
+        poke(m, 0x8C0000BC, ENTRY)
+        poke(m, 0x8C0000E0, MENU)
+        poke(m, SAVED_FIRMWARE, FIRMWARE)
+
+    def first_call(self):
+        """The program's first disc call (INIT), after which the reader may have a route."""
+        self.m.sr = 0x40000000
+        self.m.call(ENTRY, 0, 0, 0, 3, stack=STACK)
+
+    def bound(self):
+        m = self.m
+        return (word(m, self.region + 0x530) == BOUND and word(m, self.region + 0x538) == VBR and
+                word(m, VBR + 0x25C) == word(m, VBR + 0x260) == CALLBACK)
+
+    def stage(self, staged, program, transfer, sector=None, block=BLOCK, sectors=None):
+        """Stage a program and the transfer file; stand where a launcher enters it."""
+        m, count = self.m, (len(program) + 2047) // 2048
+        place(m, staged, program.ljust(count * 2048, b'\0'))
+        header = bytearray(transfer[:0x2000])
+        struct.pack_into('<II', header, 16, staged, count if sectors is None else sectors)
+        place(m, block, bytes(header) + (sector or transfer[0x2000:]).ljust(2048, b'\0'))
+        m.sr, m.pr, m.pc = 0x400000F0, 0, block + 0x2000
+
+    def through_stub(self, block=BLOCK):
+        """To the transfer code's second instruction; the writes on the way."""
+        m = self.m
+        m.log, m.pushed, m.cache_ops = [], [], []
+        m.go({block + 0x2004}, 5000)
+        log, m.log = m.log, None
+        assert m.pr == block + 0x2004 and m.sr & 0xF0 == 0xF0
+        return log
+
+    def writes(self, staged, roles, exit_word):
+        """The ten writes of the spec's 3.4, in order."""
+        r = self.region
+        return [(r + 16, 0), *((r + 4 * i, v) for i, v in enumerate(roles)), (r + 0x530, 0), (r + 0x534, roles[3]),
+                (r + 0x538, 0), (r + 16, SOURCE), (staged + exit_word, self.exports)]
