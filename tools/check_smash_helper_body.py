@@ -18,7 +18,7 @@ VC2_ARBITRATION_BUILD = "91fa7cc6922b"
 VC2_ARBITRATION_SHA256 = "430562b98c41f5dcb8d7861300d3c4c8d37f2c4f4cc3f2edfdba10a5c90d92c0"
 # The same helper, which also loads the game's CD music.
 VC2_MUSIC_BUILD = "c24fa5ef5d45"
-VC2_MUSIC_SHA256 = ""
+VC2_MUSIC_SHA256 = "b3793c2e5f5fa63fb6e8a12d08133d62083ade46ff4a969a4f1350ba6ed1ab5e"
 PINS = {
     1: {"raw_bytes": 41152, "prepared_bytes": 49152, "tag_offset": 4082,
         "reference_sha256": "85e864ae8d386b4b2d5cec731f788441367fdf9f2bef86f57ccd12a430e214e8",
@@ -49,7 +49,7 @@ def validate_music(raw, kind, build):
     if (kind != 1 or build != VC2_MUSIC_BUILD or len(raw) != 41152 or
             sha(raw) != VC2_MUSIC_SHA256 or
             raw.count(b"BUILD " + build.encode() + b"\0") != 1):
-        raise ValueError("VC2 helper differs from the component that loads the CD music")
+        raise ValueError(f"VC2 helper {sha(raw)} differs from the component that loads the CD music")
     return {"schema": "kui.smash.helper-music-component.v1", "status": "PASS",
             "kind": kind, "build": build, "raw_bytes": len(raw), "raw_sha256": sha(raw)}
 
