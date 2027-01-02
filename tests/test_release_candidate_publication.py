@@ -146,6 +146,35 @@ class CandidatePublicationTests(unittest.TestCase):
         self.verify.assert_called_once_with(self.tag, directory, self.sha, self.names, compare_local=True)
         self.command.assert_not_called()
 
+    def final(self):
+        """The same publication for a version without -rc.N."""
+        self.tag = "v3.0.0"
+        rc.candidate.return_value = ({"version": "3.0.0", "name": "K-UI 3.0"}, self.sha, *self.names[:2])
+        self.existing = dict(self.existing, tagName=self.tag, isPrerelease=False)
+
+    def test_final_release_is_latest_only_once_public(self):
+        self.final()
+        self.git.side_effect = ["", "", self.sha + "\trefs/tags/" + self.tag]
+        self.view.side_effect = [None, dict(self.existing, isDraft=True), self.existing]
+        rc.publish(Path("."), self.tag, draft=False)
+        create, upload, edit = [call.args[0] for call in self.command.call_args_list]
+        self.assertEqual([create[2], upload[2], edit[2]], ["create", "upload", "edit"])
+        for args in (create, edit):
+            self.assertIn("--prerelease=false", args)
+            self.assertNotIn("--prerelease", args)
+        self.assertIn("--draft", create)
+        self.assertIn("--latest=false", create)
+        self.assertIn("docs/release-v3.0.0-notes.md", create)
+        self.assertIn("--draft=false", edit)
+        self.assertIn("--latest", edit)
+
+    def test_final_release_never_changes_a_prerelease_of_that_name(self):
+        self.final()
+        self.view.return_value = dict(self.existing, isPrerelease=True)
+        with self.assertRaisesRegex(ValueError, "another release"):
+            rc.publish(Path("."), self.tag, draft=False)
+        self.command.assert_not_called()
+
 
 class CandidateAcceptanceTests(unittest.TestCase):
     def test_exact_subject_and_merge_body(self):
@@ -153,6 +182,22 @@ class CandidateAcceptanceTests(unittest.TestCase):
         self.assertTrue(rc.request_matches("Release candidate: " + tag + "\n\nMerge changes from PR 15.", tag, False))
         self.assertFalse(rc.request_matches("Release candidate: " + tag + " temporary", tag, False))
         self.assertFalse(rc.request_matches("Release candidate: " + tag, tag, True))
+        self.assertTrue(rc.request_matches("Final release: v3.0.0\n\nNotes.", "v3.0.0", False))
+        self.assertFalse(rc.request_matches("Release candidate: v3.0.0", "v3.0.0", False))
+        self.assertFalse(rc.request_matches("Final release: " + tag, tag, False))
+        self.assertFalse(rc.request_matches("Final release: v3.0.0", "v3.0.0", True))
+
+    def test_version_decides_the_names_of_the_files(self):
+        for version, sd in (("3.0.0-rc.3", "kui-3.0.0-rc.3-sd.zip"), ("3.0.0", "kui-3.0.0-release.zip"), ("3.0", None)):
+            metadata = {"version": version, "name": "K-UI", "artifact_prefix": "kui-" + version}
+            with patch.object(rc, "release_metadata", return_value=metadata), patch.dict(rc.os.environ), \
+                    patch.object(rc, "git", side_effect=lambda *a: "1"*40 if a[0] == "rev-parse" else ""):
+                rc.os.environ.pop("GITHUB_SHA", None)
+                if sd:
+                    self.assertEqual(rc.candidate()[2:], ("kui-" + version + "-full.kup", sd))
+                else:
+                    with self.assertRaisesRegex(ValueError, "not a release candidate or a final"):
+                        rc.candidate()
 
     def test_accepted_revision_must_be_on_the_checked_out_main_history(self):
         source, head = "1"*40, "2"*40

@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release candidate tag matching the checked-in GUI version
+        description: Release candidate or final release tag matching the checked-in GUI version
         required: true
         type: string
       draft:
-        description: Leave the verified prerelease in draft
+        description: Leave the verified release in draft
         type: boolean
         default: true
 
@@ -27,7 +27,8 @@ jobs:
     if: >-
       github.repository == 'TacitusVox/K-UI-NeXT' &&
       ((github.ref == 'refs/heads/main' &&
-        (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release candidate: v'))) ||
+        (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release candidate: v') ||
+         startsWith(github.event.head_commit.message, 'Final release: v'))) ||
        (github.event_name == 'push' && github.ref == 'refs/heads/codex/3-0-rc1-full-nightlies' &&
         startsWith(github.event.head_commit.message, 'Draft release candidate: v3.0.0-rc.1')))
     runs-on: ubuntu-24.04
@@ -153,7 +154,7 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           merge-multiple: true
           path: ${{ runner.temp }}/candidate
-      - name: Verify and publish the GitHub prerelease
+      - name: Verify and publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_TAG: ${{ needs.build.outputs.tag }}
@@ -163,6 +164,13 @@ jobs:
           flags=()
           if [[ "$LEAVE_DRAFT" == "true" ]]; then flags+=(--draft); fi
           python3 tools/release_candidate.py publish "$RUNNER_TEMP/candidate" --tag "$CANDIDATE_TAG" "${flags[@]}"
+      # A release created by GITHUB_TOKEN starts no other workflow. Candidates stay out of this feed.
+      - name: Index the published final release for consoles
+        if: needs.build.outputs.draft != 'true' && !contains(needs.build.outputs.tag, '-rc.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE_RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: python3 tools/publish_stable_feed.py
 
   update-post:
     if: >-
