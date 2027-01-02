@@ -6,7 +6,7 @@ the owner's photos, launch files and report, and from running the games' own pro
 ([record](evidence/cdda-few-tracks-failures-2027-01-01/README.md)).
 
 **The fix was built the same evening** as the reader file `sm2` with K-UI `e6383b4df9b7`, for NFL Blitz 2000 and 2001, Arabian Nights and
-Record of Lodoss War (Japan). It was checked on the PC and waits for its console run: [What was built](#what-was-built).
+Record of Lodoss War (Japan). **All four ran on the console the same evening and work:** [What was built](#what-was-built).
 
 Tags: [console] seen there, [PC] the game's own program run on the PC, [code] read in K-UI, [program] read in the game's program.
 
@@ -81,7 +81,9 @@ This is with the readers of that day. NFL Blitz 2000 (Europe) and Lodoss War hav
 
 One reader file, `KUI/apps/games/retail-native-cdda-sm2.kui`, build `9f5c2a7d1a29`, and K-UI `e6383b4df9b7`, which picks it for these discs only
 ([record](evidence/cdda-sound-memory-2-build/README.md)). The reader changes a short piece of the program in memory at its start. The games'
-files on the card stay as they are. **Not run on a console.**
+files on the card stay as they are. **Console-run the same evening**, one launch each: NFL Blitz 2000 (US V1.002), NFL Blitz 2001, Arabian Nights
+and Lodoss War. The owner: "all games worked well". The first three played their CD track without a dropout. Lodoss War never asks for its
+track, because nothing in its program uses the routine for it ([results](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027)).
 
 | Game | Change | What stays open |
 | --- | --- | --- |

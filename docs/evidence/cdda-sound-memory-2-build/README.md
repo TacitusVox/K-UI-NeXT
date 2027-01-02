@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: CD music reader sm2, for NFL Blitz 2000 and 2001, Arabian Nights and Lodoss War (Japan)
 
-For [the diagnosis](../../cdda-few-tracks-failures.md), built on 1 January 2027 (Chicago time). **Checked on a PC, not run on a console.**
+For [the diagnosis](../../cdda-few-tracks-failures.md), built on 1 January 2027 (Chicago time). **Checked on a PC, then run on the console the same evening:
+[all four games work](#the-console-round-1-january-2027).**
 The owner's programs are private: read in place, with no program bytes, listings or disc data here.
 
 ## What changes
@@ -39,6 +40,24 @@ it has checked the whole program.
 | `3276c222` | K-UI: Mr. Driller (Japan) starts with Background loading and CD music Off |
 | `e6383b4d` | The reader-inputs record; K-UI's build ID |
 
+## The console round, 1 January 2027
+
+The owner, at 19:57 Chicago time: "I just did the NFL Blitz games, POP, and Lodoss and all games worked well". All four ran on K-UI
+`e6383b4df9b7` with this reader, CD music On, Background loading New (X) [console]. The numbers are from the saved reports:
+
+| Game | Asked for its CD track | Music by the save | Ran dry | Blocks rebuilt from their CRC | K-UI's own time |
+| --- | --- | ---: | ---: | ---: | ---: |
+| NFL Blitz 2000 US **V1.002** ([slot 041](console-2027-01-01/STREAM-slot-041-nfl-blitz-2000.txt)) | once, one stretch | 2.1 s | 0 | 44 of 660 | 8.4 s |
+| Arabian Nights US V1.001 ([slot 042](console-2027-01-01/STREAM-slot-042-arabian-nights.txt)) | twice, one pause | 203.8 s, still playing | 0 | 4,523 of 70,169 | 4.6 s |
+| NFL Blitz 2001 US V1.001 ([slot 043](console-2027-01-01/STREAM-slot-043-nfl-blitz-2001.txt)) | eight times, short stretches | 18.4 s | 0 | 411 of 5,808 | 7.1 s |
+| Record of Lodoss War Japan V1.001 ([slot 044](console-2027-01-01/STREAM-slot-044-lodoss-war.txt)) | **never** | 0 s | 0 | 0 | 15.4 s |
+
+- **The fix holds:** all of them get past the place where they stopped. No report has a read error, and no music started again.
+- **Lodoss War plays without its CD track, and that is the game's own doing** [program]: the routine that would start the track (`8C017C2E`) is
+  named by no word, no branch and no jump in the program. So the music that was heard comes from the game's own files. Its one track is 84 s long.
+- **Not run:** NFL Blitz 2000 US V2.000 and Europe V1.006. They have the same change.
+- **Not said:** whether single wrong frames showed while screens loaded.
+
 ## Checks
 
 | Result file | What ran | Answer |
@@ -66,7 +85,7 @@ it has checked the whole program.
 ## Not done, not established
 
 - No independent read. The whole of `make test` was not run.
-- **On a console, nothing:** whether the games get past their start, their sounds and their music.
+- On the console, a longer session: the four runs are one launch each.
 - **On the PC no game asked for its CD track** in the 400 screens.
 - **Single wrong frames on loading screens** are open for Hydro Thunder with reader `sm`. The same could show here.
 - Whether Arabian Nights ever fills its opaque list, or Lodoss War its main block, is not known.
