@@ -139,7 +139,7 @@ static const struct cdda_trial_reader trial_mke={
  * soccer games, controller buffers. It runs no other program.
  * GUI_ARENA_STRAGGLERS=0 withdraws it: the five are then refused, as before. */
 static const struct cdda_trial_reader trial_hs={
-    "0:/KUI/apps/games/retail-native-cdda-hs.kui","073694024ec2",378012u,0xa69fed3fu};
+    "0:/KUI/apps/games/retail-native-cdda-hs.kui","349448205060",378028u,0x86310578u};
 #endif
 #if defined(KUI_NATIVE_RALLY_EUROPE) && KUI_NATIVE_RALLY_EUROPE
 /* South Park Rally (Europe) (docs/cdda-south-park-lock.md): the US disc's
