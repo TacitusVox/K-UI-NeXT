@@ -23,6 +23,10 @@ static const char menus[][11]={
      * launcher knows the US disc by more than its number) and Resident Evil 3
      * (French and Spanish). */
     "T40402N","T9505N","T15111N","T15102D","MK51061","T7021D72",
+    /* Panzer Front (Japan) is one program, and stays black on the readers that
+     * keep memory of a game and answer its controller calls. These do neither
+     * (docs/lag-study-2027-01-02.md). */
+    "T2102M",
 };
 /* Generator's start-up program, or taken to be the same. */
 static const char sounds[][11]={
