@@ -98,6 +98,9 @@ static void cdda_defaults(void) {
     CHECK(works("T41405N","V1.001",759680u,false,true) && works("T-9706N","V1.003",3175076u,false,true));
     CHECK(works("T-9706D-50","V1.001",3175076u,false,true) && !works("T-9706D-50","V1.002",3175076u,false,true) &&
           works("T-9706D-50","V1.002",3662048u,false,true) && !works("T-9706D-50","V1.001",3662048u,false,true));
+    /* Hydro Thunder's later US pressing has the European disc's program, the first one its own. */
+    CHECK(works("T-9702N","V1.020",1888290u,false,true) && works("T-9702D-50","V1.009",1888290u,false,true) &&
+          works("T-9702N","V1.002",1922582u,false,true) && !works("T-9702N","V1.020",1922582u,false,true));
     /* Resident Evil 2 (US) as its disc names it; the European disc has not run on a console. */
     CHECK(works("T1205N","V1.001",1206272u,true,true) && !works("T7004D  50","V1.000",1206272u,true,true));
     /* Sega Smash Pack, Quake III, no product; another card slot; a K-UI without the reader. */
