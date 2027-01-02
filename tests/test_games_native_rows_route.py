@@ -109,7 +109,10 @@ def main():
     others = {(r[3], r[5]) for r in routes if r[6] != 'rows' and r[:3] != RAZOR_US}
     require(not others & {(r[3], r[5]) for r in ours} and LOL not in [r[5] for r in routes],
             'another route of these programs')
-    require(len({r[:3] for r in routes}) == len(routes), 'a product, version and area with two routes')
+    # K-UI tells two programs with the same names apart by their size; only Ready 2 Rumble's two US pressings need it.
+    require(len({r[:4] for r in routes}) == len(routes), 'a product, version, area and size with two routes')
+    names = [r[:3] for r in routes]
+    require({n for n in names if names.count(n) > 1} == {('T9704N', 'V1.000', 'U')}, 'two routes with the same names')
 
     recipe = dict(w.split('=') for w in (ROOT / 'docs/evidence/cdda-rows-build/recipes/rows').read_text().split())
     everyday = dict(w.split('=') for w in (ROOT / 'docs/evidence/cdda-run-fix/recipes/standard').read_text().split())
