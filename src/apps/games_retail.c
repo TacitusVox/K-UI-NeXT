@@ -17,6 +17,7 @@
 #include "kui/smash_native_child.h"
 #include "kui/native_direct_start.h"
 #include "kui/native_short_start.h"
+#include "kui/pack_hook.h"
 #include "kui/smash_menu_loader.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
@@ -226,7 +227,8 @@ static uint32_t le32(const uint8_t *p) {
 /* Armada's IP.BIN (src/core/game_profile.c). Its Windows CE routes below admit
  * that exact disc, its known layout and its kernel; nothing is chosen by title. */
 #define KUI_ARMADA_IP_CRC32 UINT32_C(0x684f8040)
-/* Record of the generic Windows CE module (src/loader/retail_entry.S). */
+/* Record of the generic Windows CE module, and of a CD music module for one
+ * kernel, whose background reader has the larger map (src/loader/retail_entry.S). */
 #define KUI_CE_MAP_RECORD_OFFSET 0x140u
 /* Record of the Armada all-on module: KUIAVM01, version 1, its profile slot. */
 #define KUI_CE_ARMADA_ALL_ON_RECORD_OFFSET 0x150u
@@ -281,6 +283,16 @@ static bool layout_codec(const struct kui_runtime_image *image,bool ce,bool zso,
     return true;
 }
 static bool layout(const struct kui_runtime_image *image,bool ce) {return layout_codec(image,ce,false,KUI_ZSO_LZ4);}
+/* Slots of a Windows CE module's background map. Blank: the 64-slot reader.
+ * KUICEM01, version 1, 96: the 96-slot reader. Zero for any other record: it
+ * names a reader this GUI cannot map. */
+static uint32_t ce_background_map_slots(const struct kui_runtime_image *package) {
+    static const uint8_t blank[16];
+    const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
+    if(!memcmp(record,blank,sizeof(blank))) return KUI_RETAIL_ASYNC_SLOTS;
+    return !memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
+        le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS?KUI_RETAIL_CE_MAP_SLOTS:0u;
+}
 /* A session-control module also copies maps into its disc-switch worker.
  * Its existing descriptor proves only the 64-slot session ABI. */
 static unsigned native_background_map_slots(const struct kui_runtime_image *package) {
@@ -1121,6 +1133,7 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
     memcpy(map->bootfile,"MDE_US.BIN",sizeof("MDE_US.BIN"));
 }
 #include "smash_menu_capsule_prepare.inc"
+#include "games_pack_hook.inc"
 #endif
 static bool native_repeat_session_safe(const struct kui_native_session_request *session) {
     if(!session)return true;
@@ -1792,15 +1805,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_BYTES,package->info.payload_bytes);
         if(!layout_codec(package,ce,zso,codec)) {problem="unsupported game-launch package layout";goto done;}
-        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE)) {
-            /* Blank: the 64-slot reader. KUICEM01, version 1, 96: the 96-slot
-             * reader. Any other record names a reader this GUI cannot map. */
-            static const uint8_t blank[16];
-            const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
-            if(!memcmp(record,blank,sizeof(blank))) background_slots=KUI_RETAIL_ASYNC_SLOTS;
-            else if(!memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
-                    le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS) background_slots=KUI_RETAIL_CE_MAP_SLOTS;
-            else {problem="unsupported ordinary Windows CE map descriptor";goto done;}
+        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE) &&
+           !(background_slots=ce_background_map_slots(package))) {
+            problem="unsupported ordinary Windows CE map descriptor";goto done;
         }
     }
     if(ce_excerpt) {
@@ -1835,6 +1842,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             if(music_profile==KUI_WINCE_CDDA_NONE) {
                 problem="CD music module record does not name this WinCE runtime";
                 log("Replace %s with the module built for this kernel",launch_package+2);goto done;
+            }
+            if(!(background_slots=ce_background_map_slots(package))) {
+                problem="unsupported CD music module map descriptor";goto done;
             }
             char hex[65];kui_hex(ce_kernel_sha,32u,hex);
             snprintf(ce_kernel_label,sizeof(ce_kernel_label),"%s sound, kernel %.12s",
@@ -1881,6 +1891,23 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         }
         smash_native_boot_target(&metadata,map,engine_lba,engine_bytes);
         log("Smash Pack native test: %s; verified original menu, directory and cartridge header",kui_smash_native_child_name(smash_child));
+    }
+#endif
+#if KUI_VMU_GAME_CARDS
+    /* A reviewed pack disc (docs/pack-quake3-background-spec.md, 4.2): its
+     * launcher starts more programs, which the combined New reader does not
+     * outlive. With New (X) and Virtual VMU Off it takes the standalone one. */
+    const struct kui_pack_disc *pack_disc=NULL;char pack_reader[KUI_PACK_HOOK_TEXT]="";
+    if(native_dual && reader==KUI_RETAIL_READER_ASYNC && !emulation_enabled && !smash_native &&
+       !smash_collection && !smash_native_menu) {
+        const struct kui_pack_disc *row=kui_pack_disc_candidate(&metadata);
+        if(row) {
+            uint8_t launcher_sha[32];
+            r=extent_sha_crc(image,metadata.boot_lba,metadata.boot_bytes,launcher_sha,NULL);
+            if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
+            if(kui_pack_disc_launcher(row,map->ip_crc32,launcher_sha))pack_disc=row;
+            else log("Pack disc: this launcher is not the reviewed one; it starts as any game");
+        }
     }
 #endif
 #if KUI_NATIVE_DIRECT_START
@@ -2245,6 +2272,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MDE_BYTES,map->boot_bytes);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_CACHE_HIT,1u);
     }
+#if KUI_VMU_GAME_CARDS
+    /* The check is for the combined reader, which a pack disc does not use. */
+    if(pack_disc)standalone_candidate=true;
+    else
+#endif
     if(cache==NATIVE_CACHE_SKIPPED) {
         bool ordinary_reader=(native_dual || native_standard || cdda_reader) && !smash_native && !vmu_package;
 #if KUI_VMU_GAME_CARDS
@@ -2366,6 +2398,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(present!=FR_OK && cache==NATIVE_CACHE_READER_TOO_OLD) {
             problem="Install the updated Background or standalone New reader for this game";goto done;
         }
+#if KUI_VMU_GAME_CARDS
+        if(present!=FR_OK && pack_disc) {
+            problem="This disc starts more programs after its launcher." NATIVE_CACHE_SET_INSTALL;goto done;
+        }
+#endif
         refused=native_cache_refusal(cache,emulation_enabled,true,present==FR_OK);
         if(refused) {problem=refused;goto done;}
         if(present==FR_OK) {
@@ -2396,6 +2433,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             }
             kui_runtime_free(package);*package=candidate;
             launch_package=KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE;native_standalone=true;
+#if KUI_VMU_GAME_CARDS
+            if(pack_disc)log("New reader: this disc starts %u more programs; using standalone New without virtual VMU",
+                (unsigned)pack_disc->program_count);
+            else
+#endif
             log("New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU");
             log("Standalone New supports gameplay without recording a stream survey");
         }
@@ -2483,6 +2525,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(smash_native && !smash_native_seed_fill(package,smash_child,&problem))goto done;
     if(vc2_late && !vc2_ce_vmu_late_prepare(&fs,&volume,package,&problem,log,cancel))goto done;
     if(vc2_persist && !vc2_ce_vmu_persist_prepare_launch(&fs,&volume,map,package,&problem,log,cancel))goto done;
+    if(pack_disc && native_standalone) {
+        pack_hook_prepare(&files,image,pack_disc,&metadata_ops,&metadata,map,background_slots,&fs,&volume,pack_reader,log);
+        if(stopped(&files)) {problem="cancelled before retail handoff";goto done;}
+    }
 #endif
     if(zso) {
         zso_map=malloc(sizeof(*zso_map));
@@ -2520,6 +2566,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .product=map->product,.title=map->title,.bootfile=map->bootfile,
             .ip_crc32=map->ip_crc32,.ip_bytes=KUI_RETAIL_IP_BYTES,
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
+#if KUI_VMU_GAME_CARDS
+        if(pack_reader[0])report.reader=pack_reader;
+#endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
     }

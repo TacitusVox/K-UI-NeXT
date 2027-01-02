@@ -129,7 +129,8 @@ STREAM_NATIVE_PATH = frozenset({
     "kui_armada_ce_stream_worker", "kui_armada_ce_stream_native_start",
     "kui_armada_ce_stream_native_reap", "kui_armada_ce_stream_native_ticks",
     "kui_armada_ce_stream_native_sleep", "kui_armada_ce_stream_native_write_begin",
-    "kui_armada_ce_stream_native_write_end", "native_call", "native_publish",
+    "kui_armada_ce_stream_native_write_end", "kui_armada_ce_stream_native_table",
+    "native_call", "native_publish",
     "kui_armada_ce_stream_owner_word", "mapped_word", "read_native",
     "kui_armada_ce_stream_rebind_owner", "kui_armada_ce_stream_rebind_word",
     "worker_mapped_read", "worker_native_read", "worker_address",
@@ -139,7 +140,24 @@ STREAM_NATIVE_PATH = frozenset({
     "kui_armada_ce_stream_trace_event", "kui_armada_ce_stream_trace_sample",
     "kui_armada_ce_stream_trace_source_begin", "kui_armada_ce_stream_trace_source_end",
     "record",
+    "kui_ce_report_visit", "end_game",
 })
+# The saved report (KUI_CE_REPORT_SAVE, src/loader/armada_ce_stream_report.c):
+# the terminal page's save calls the controller's own byte bus, never the low
+# reader's. The hold and the way out of the game run on the worker's stack.
+STREAM_REPORT_VISIT = "kui_ce_report_visit"
+STREAM_REPORT_INDIRECT = {
+    source: ("excerpt:sci_sd_bus.c:select_card", "excerpt:sci_sd_bus.c:transfer",
+             "excerpt:sci_sd_bus.c:loan_ticks", "excerpt:armada_ce_stream_report.c:port_held")
+    for source in ("sd_reader.c", "sci_sd_storage.c", "armada_ce_stream_report.c")}
+# Changes in the game's program (armada_ce_program_change.h): one take of the
+# game's block.
+STREAM_PROGRAM_VISIT = "program_visit"
+# The hold seen from Windows CE's timer (KUI_CE_REPORT_TICK): on a stack of
+# its own (armada_ce_report_tick.inc), below the seven registers saved there.
+# The way out of the game belongs to it.
+STREAM_REPORT_TICK = "kui_ce_report_tick_visit"
+STREAM_REPORT_TICK_STACK = 1536 - 28
 # The immutable resident bus descriptor is separately pinned in the linked
 # audit. These indirect targets cross back to that low image only; they may
 # never resolve to an equal-named controller helper or to a native worker.
@@ -160,11 +178,31 @@ STREAM_BUS_INDIRECT = {
     ("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c"):
         ("kui_sci_stream_busy", "kui_sci_stream_take", "kui_sci_stream_token_budget", "unhook"),
 }
+# The music by runs (docs/wince-music-runs.md): two more callbacks, in a build
+# whose controller has the worker's run visit; an older one admits neither.
+STREAM_BUS_RUN_CALLBACKS = ("kui_sci_stream_run", "kui_sci_stream_stored")
+STREAM_RUN_VISIT = "kui_armada_ce_stream_transport_run_visit"
+STREAM_BUS_RUN_INDIRECT = {
+    ("audio_grant", "armada_ce_stream_transport.c"):
+        ("kui_sci_stream_busy", "kui_sci_stream_take", "kui_sci_stream_discard"),
+    ("run_over", "armada_ce_stream_transport.c"): ("kui_sci_stream_stored",),
+    # The run's next part, from the pumps and the worker's visit alike.
+    ("run_pump", "armada_ce_stream_transport.c"):
+        ("open_bus", "hook", "kui_sci_stream_busy", "kui_sci_stream_poll", "kui_sci_stream_wait",
+         "kui_sci_stream_run"),
+    (STREAM_RUN_VISIT, "armada_ce_stream_transport.c"):
+        ("kui_sci_stream_stored", "kui_sci_stream_wait"),
+    ("pump", "armada_ce_stream_transport.c"):
+        tuple(n for n in STREAM_BUS_CALLBACKS if n != "kui_sci_stream_ready"),
+    ("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c"):
+        STREAM_BUS_INDIRECT[("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c")] +
+        ("kui_sci_stream_wait", "kui_sci_stream_poll"),
+}
 
 
 def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
           armada_stream=False, roots_override=None, armada_maple=False,
-          armada_maple_proof=False, sci3=False):
+          armada_maple_proof=False, sci3=False, leaves=()):
     if armada_maple_proof and not (ce and armada_bind and armada_maple):
         raise ValueError("CE Maple mapping proof requires its isolated metadata controller")
     roots, indirect = (CE_ROOTS, CE_INDIRECT) if ce else (ROOTS, INDIRECT)
@@ -218,9 +256,17 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
             }
             narrow_files = {source for _, source in by_function}
             if armada_stream:
+                bus = dict(STREAM_BUS_INDIRECT)
+                if any(base(f) == STREAM_RUN_VISIT for f in frames):
+                    bus.update(STREAM_BUS_RUN_INDIRECT)
                 by_function.update({key: tuple("resident:" + n for n in values)
-                                    for key, values in STREAM_BUS_INDIRECT.items()})
+                                    for key, values in bus.items()})
+                if any(base(f) == STREAM_PROGRAM_VISIT for f in frames):
+                    by_function[(STREAM_PROGRAM_VISIT, "armada_ce_stream_transport.c")] = (
+                        "resident:kui_sci_stream_take",)
                 narrow_files.add("armada_ce_stream_transport.c")
+                if any(f.startswith("excerpt:") and base(f) == STREAM_REPORT_VISIT for f in frames):
+                    indirect = dict(indirect, **STREAM_REPORT_INDIRECT)
     callbacks = {}
     required_callbacks = {c for targets in list(indirect.values()) + list(by_function.values())
                           for c in targets}
@@ -228,8 +274,11 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
         required_callbacks.add("excerpt:write_audio")
     for callback in sorted(required_callbacks):
         domain, _, target = callback.partition(":")
-        found = ([f for f in frames if base(f) == target and
-                  f.startswith("excerpt:") == (domain == "excerpt")]
+        # A target may name its source: sd_reader.c has a transfer of its own.
+        unit, _, local = target.rpartition(":")
+        found = ([f for f in frames if base(f) == local and
+                  f.startswith("excerpt:") == (domain == "excerpt") and
+                  (not unit or f.rsplit(":", 1)[0].rsplit("/", 1)[-1] == unit)]
                  if domain in ("resident", "excerpt") else
                  [f for f in frames if base(f) == callback])
         if not found:
@@ -238,8 +287,8 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
     memo = {}
 
     def depth(function, path):
-        if armada_excerpt and base(function) in (EXCERPT_NATIVE_PATH |
-                                                 (STREAM_NATIVE_PATH if armada_stream else frozenset())):
+        if armada_excerpt and base(function) not in leaves and base(function) in (
+                EXCERPT_NATIVE_PATH | (STREAM_NATIVE_PATH if armada_stream else frozenset())):
             raise ValueError("Native excerpt path reached private GD stack: " +
                              " -> ".join(path + (function,)))
         if function in path:
@@ -359,9 +408,10 @@ def check(directory, available, ce=False):
             if symbol in frames:
                 raise ValueError("Authored Maple assembly leaf has a compiler frame")
             frames[symbol] = size  # complete bytes are pinned by the Maple audit
+    sci3 = sci3_reader(reports)
     result = worst(frames, calls, ce, armada_bind, armada_excerpt, armada_stream,
                    armada_maple=armada_maple, armada_maple_proof=armada_maple_proof,
-                   sci3=sci3_reader(reports))
+                   sci3=sci3)
     deepest = max(entry["bytes"] for entry in result.values())
     if deepest + MARGIN > available:
         raise ValueError(f"Resident worst-case stack {deepest} + {MARGIN} exceeds {available}")
@@ -375,16 +425,24 @@ def check(directory, available, ce=False):
         # CLI region on its native stack. Retain the real cross-image SCI
         # frames and apply the same native-call prohibition and 2KiB budget.
         worker = worst(frames, calls, ce, armada_bind, armada_excerpt, True,
-                       roots_override={"kui_armada_ce_stream_transport_pump": 0,
+                       roots_override=({STREAM_RUN_VISIT: 0} if any(
+                           base(f) == STREAM_RUN_VISIT for f in frames) else {}) | {"kui_armada_ce_stream_transport_pump": 0,
                                        "kui_armada_ce_stream_transport_pump_worker": 0,
                                        "kui_armada_ce_stream_transport_submit": 0,
                                        "kui_armada_ce_stream_transport_snapshot": 0,
-                                       "kui_armada_ce_stream_transport_cancel": 0})
+                                       "kui_armada_ce_stream_transport_cancel": 0},
+                       sci3=sci3)
         worker_worst = max(entry["bytes"] for entry in worker.values())
         if worker_worst + MARGIN > available:
             raise ValueError("Stream masked worker transport exceeds the admitted private-stack budget")
         checked["stream_masked_worker_transport"] = {
             "worst_bytes": worker_worst, "margin": MARGIN, "available_bytes": available, "paths": worker}
+        if any(base(f) == STREAM_REPORT_TICK for f in frames):
+            tick = worst(frames, calls, ce, armada_bind, armada_excerpt, True,
+                         roots_override={STREAM_REPORT_TICK: 0}, sci3=sci3, leaves=("end_game",))
+            if tick[STREAM_REPORT_TICK]["bytes"] + MARGIN > STREAM_REPORT_TICK_STACK:
+                raise ValueError("The timer's look exceeds its own stack")
+            checked["stream_report_tick"] = {"available_bytes": STREAM_REPORT_TICK_STACK, "paths": tick}
     return checked
 
 

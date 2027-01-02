@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001449
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: 3a1d5ff7043f
+image: /games/pack games/quake iii - arena (usa)/disc.gdi
+reader: Standard, hook pass: files 1, spare 142571+32, free 194983
+storage: SCI microSD
+encoding: Plain
+cd music: off
+profile: Off
+package: /kui/apps/games/retail-physical.kui
+source module build: 9e2427c951f6
+source module payload bytes: 73664
+source module crc32: 6A38D18E
+product: MK-51061
+title: QUAKE III ARENA
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: 6FDA226E
+source executable bytes: 98692
+source executable crc32: 1D36993F
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: CFD4BF48

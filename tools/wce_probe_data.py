@@ -66,6 +66,7 @@ TIMING_ENTRY = struct.Struct("<IIIIHBBHHIIIHH")
 TIMING_WRAPS = struct.Struct("<2I")  # after the ring: carries out of the call and interrupt totals
 TMU_PENDING = 0x80000000  # a kept TMU0 count's flag: an underflow CE had not counted yet
 STAGE_TIMING_BUILD = 2  # stage report flags bit: a timing session's module
+STAGE_MEASURE_BUILD = 8  # a measuring session's: tools/wce_measure.py reads its record
 
 FILE = struct.Struct("<8s6I16s4I")
 SLOT = struct.Struct("<8s6I16s4I")
@@ -141,7 +142,7 @@ def decode_seed(raw):
     runs = [{"lba": v[9 + 2 * i], "sectors": v[10 + 2 * i]} for i in range(SLOT_RUNS)]
     return {"magic_ok": v[0] == 0x53454357, "version": v[1], "slot": v[2], "run_count": v[3],
             "slot_header_lba": v[4], "sequence": v[5], "stage_rtc": v[6], "flags": v[7],
-            "runs": runs[:v[3]], "crc_ok": crc(raw[:SEED.size - 4]) == v[-1]}
+            "runs": runs[:v[3]], "reserved": v[-2], "crc_ok": crc(raw[:SEED.size - 4]) == v[-1]}
 
 
 def decode_counters(raw):

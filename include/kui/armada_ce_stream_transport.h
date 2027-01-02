@@ -7,7 +7,11 @@
 #include <stdint.h>
 
 #define KUI_ARMADA_CE_STREAM_BUS_EVENT UINT32_C(0xfffffffe)
+#if KUI_ARMADA_CE_STREAM_RUNS
+#define KUI_ARMADA_CE_STREAM_BUS_VERSION 2u /* with run and stored */
+#else
 #define KUI_ARMADA_CE_STREAM_BUS_VERSION 1u
+#endif
 /* These visits run masked, without CE APIs. A DATA fence waits for at most
  * the singleton's one in-flight card block, never an audio request. */
 enum kui_armada_ce_stream_bus_event {
@@ -35,6 +39,10 @@ struct kui_armada_ce_stream_bus {
     const uint8_t *(*take)(uint32_t,enum kui_sci_stream_result *);
     void (*discard)(void);
     void (*token_budget)(bool);
+#if KUI_ARMADA_CE_STREAM_RUNS
+    enum kui_sci_stream_result (*run)(uint32_t,uint32_t,uint32_t,bool);
+    uint32_t (*stored)(void);
+#endif
 };
 /* DATA_TAKE supplies a saved checked block to this short-lived low frame.
  * result is a SCI result; copied==0 leaves the ordinary take path intact.
@@ -66,6 +74,15 @@ uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument)
 /* Read-only bootstrap gate. Attachment is authorized by the stage only
  * after the controller's code, zero state and source pool are verified. */
 bool kui_armada_ce_stream_transport_attached(void);
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+/* Changes in the game's program (kui/armada_ce_program_change.h): places known,
+ * blocks changed, blocks refused, files and KiB the stage searched. */
+void kui_armada_ce_stream_transport_program(uint32_t out[5]);
+#endif
+#if KUI_ARMADA_CE_STREAM_REPORT
+/* The low reader's region, read only, for the saved report; NULL until attached. */
+const struct kui_retail_async_region *kui_armada_ce_stream_transport_region(void);
+#endif
 #if KUI_ARMADA_CE_MOVIE_TIMING_HIGH
 /* Diagnostic: read-only views of the low service, the low reader's four
  * timing words and its stream counters, NULL until attached. */
@@ -116,6 +133,14 @@ enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_pump(v
  * block per call. The worker restores IRQs between calls and bounds the
  * visit to its current source job. An in-flight DMA is only polled. */
 enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_pump_worker(void);
+#if KUI_ARMADA_CE_STREAM_RUNS
+/* The source worker's visit to its current job's runs
+ * (docs/wince-music-runs.md), entered with interrupts enabled: it masks them
+ * itself to start or end a run, and checks and copies up to 32 of the run's
+ * blocks with them enabled. Call before the job's pumps, never from an
+ * interrupt or a game call. */
+void kui_armada_ce_stream_transport_run_visit(void);
+#endif
 enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_snapshot(
     uint32_t epoch,struct kui_armada_ce_stream_transport_snapshot *);
 enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_cancel(uint32_t epoch);

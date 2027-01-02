@@ -181,4 +181,5 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T41902N",0u,1116160u}, /* Railroad Tycoon II (U) */
     {"T41903N",0u,1705984u}, /* 4x4 Evolution (U) */
     {"T-8113N",0u,1288192u}, /* Ducati World (U): its first race */
+    {"T1205N",0u,1206272u}, /* Resident Evil 2 (U) */
 };

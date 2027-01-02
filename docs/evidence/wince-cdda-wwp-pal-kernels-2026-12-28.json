@@ -1,0 +1,69 @@
+{
+  "schema": "kui.wince.cdda-wwp-kernels.v1",
+  "reference": "WORMS_WORLD_PARTY",
+  "reference_sha256": "189719d8d3763284f74c5e66704710b9f9968118cb58aeb0a0844bd121a629ab",
+  "kernels": {
+    "NIGHTMARE_CREATURES_2_PAL": {
+      "kernel_bytes": 2437120,
+      "prefix_crc": 1116850720,
+      "body_crc": 3137772003,
+      "data_shift": 606208,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351309468,
+      "romhdr_crc": 2890039995,
+      "ram_start": 2351312896,
+      "ram_free": 2351366144,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351309584,
+      "sndcore_toc": 2351310160,
+      "dsound_toc": 2351310192,
+      "dll_bases": {
+        "coredll.dll": 31522816,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6901,
+        "wsegacd.dll": 4996
+      },
+      "sound": "URBAN_CHAOS",
+      "kernel_sha256": "1955aeed9d305bcf5233c12fa3598b744bdcb47cbd53f9174e9d24abb4f33723"
+    },
+    "KISS_PSYCHO_CIRCUS_PAL": {
+      "kernel_bytes": 1202176,
+      "prefix_crc": 199033985,
+      "body_crc": 3753134127,
+      "data_shift": -622592,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350074636,
+      "romhdr_crc": 741685138,
+      "ram_start": 2350075904,
+      "ram_free": 2350137344,
+      "ram_end": 2365521920,
+      "oem_bytes": 65536,
+      "pool_end": 2365390848,
+      "coredll_toc": 2350074752,
+      "sndcore_toc": 2350075264,
+      "dsound_toc": 2350075296,
+      "dll_bases": {
+        "coredll.dll": 31588352,
+        "sndcore.dll": 30474240,
+        "dsound.dll": 30408704,
+        "wsegacd.dll": 31129600
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6897,
+        "wsegacd.dll": 4956
+      },
+      "sound": "KISS_PSYCHO_CIRCUS",
+      "kernel_sha256": "f75dcac5de8cfed461a52503f6ab9656bd0e36c032bd5617021b203d1a33753a"
+    }
+  }
+}

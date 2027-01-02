@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001472
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: 62f1fa7166a0
+image: /games/wince reader/4x4 evo (usa)/disc.gdi
+reader: Background
+storage: SCI microSD
+encoding: Windows CE prefix + body
+cd music: on
+profile: Worms World Party sound, kernel 76e49e9f4cb7
+package: /kui/apps/games/ce-cdda-76e49e9f4cb7.kui
+source module build: d39d3920a6c8
+source module payload bytes: 170828
+source module crc32: C4C4487D
+product: T41903N
+title: 4X4 EVOLUTION
+bootfile: 0WINCEOS.BIN
+ip bytes: 32768
+ip crc32: EFF9D66F
+source executable bytes: 1705984
+source executable crc32: CBC8B4D4
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: D631BA94

@@ -21,6 +21,10 @@ __asm__(".global __kui_native_gd_vram_dma\n"
 __asm__(".global __kui_retail_ce_vram_dma\n"
         ".set __kui_retail_ce_vram_dma,1\n");
 #endif
+#if KUI_RETAIL_CE_VRAM_READ
+__asm__(".global __kui_retail_ce_vram_read\n"
+        ".set __kui_retail_ce_vram_read,1\n");
+#endif
 #include "kui/retail_image.h"
 #include "kui/native_standalone_foreground.h"
 #include "kui/native_stop_step.h"
@@ -420,7 +424,7 @@ ocram_mapping_done:
     if(!ram_alias(address)) {
 #if KUI_RETAIL_CE_VRAM_DMA
         /* P1 and P2 never name CE's virtual memory, and outside RAM only PVR
-         * memory is usable there: a DMA stream's piece (retail_gd.c
+         * memory is usable there: a DMA's destination (retail_gd.c
          * stream_guest; guest() refuses such CPU pointers), which the
          * background reader's interrupt fills through its P1 alias. Written
          * uncached through P2 and without cache maintenance, as the G1 DMA
@@ -694,12 +698,25 @@ _Static_assert(offsetof(struct kui_retail_async_release, vbr_changes) ==
 static void stream_lines(void) {
     const uint32_t *st = (const uint32_t *)kui_sci_stream_stats();
     retail_display_values("DMA BLKS POLLED   STARTS   KEPT     OVERRUNS", st, 5);
+#if KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+    retail_display_values("CRC ERRS TOKENERR FOREIGN  RESET OK TRY ERR", st + 5, 5);
+#else
     retail_display_values("CRC ERRS TOKENERR FOREIGN  REPAIRED AHEAD", st + 5, 5);
+#endif
 #ifdef KUI_RETAIL_CE
     /* Remaining DMA bytes in incomplete receptions, then late controller
      * snapshots and framing work. Counts only: none are elapsed times. */
+#if KUI_CE_SCI_SLOW_AFTER_OVERRUN && KUI_CE_CDDA_COMPACT
+    /* The blocks read at the slower clock, and those lost there
+     * (sci_stream.h). Every Windows CE reader with the slow window counts
+     * them here; the others keep the old names, so that the delivered files
+     * still rebuild byte for byte. */
+    retail_display_values("LEFT0    LEFT128  LEFT384  LEFT513  SLOW OK", st + 11, 5);
+    retail_display_values("SLOW ERR TOKBYTES TOKMAX   STOPS    TOKYIELD", st + 16, 5);
+#else
     retail_display_values("LEFT0    LEFT128  LEFT384  LEFT513  CH2 LATE", st + 11, 5);
     retail_display_values("DMAORBAD TOKBYTES TOKMAX   STOPS    TOKYIELD", st + 16, 5);
+#endif
 #else
     retail_display_values("DEFERRED", st + 10, 1);
 #endif
@@ -1835,6 +1852,8 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
     uint32_t started=*(volatile const uint32_t *)(uintptr_t)TCNT0;
 #if KUI_WCE_PROBE == 2
     uint32_t probe_started=kui_wce_probe_tmu(started);
+#elif KUI_WCE_PROBE == 3
+    uint32_t probe_started=kui_wce_probe_clock();
 #endif
     if(ce_record(source,r4,r5,r6,r7)) return 0;
 #endif
@@ -1932,7 +1951,7 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
     armada_ce_audio_kick(r7);
 #endif
     meter_call(started);
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
     kui_wce_probe_time_call(probe_started);
 #endif
 #endif
@@ -1949,6 +1968,9 @@ uint32_t kui_retail_ce_irq(void) {
     uint32_t started=*(volatile const uint32_t *)(uintptr_t)TCNT0, sysintr=0;
 #if KUI_WCE_PROBE == 2
     uint32_t probe_started=kui_wce_probe_tmu(started);
+#elif KUI_WCE_PROBE == 3
+    uint32_t probe_started=kui_wce_probe_clock();
+    if(kui_wce_probe_irq_begin()) return 0;
 #endif
     if(!kui_retail_async_irq()) {
         uint32_t raised=service.interrupts;
@@ -1960,7 +1982,7 @@ uint32_t kui_retail_ce_irq(void) {
         }
     }
     meter_busy(started);
-#if KUI_WCE_PROBE == 2
+#if KUI_WCE_PROBE >= 2
     kui_wce_probe_time_irq(probe_started);
 #endif
     return sysintr;

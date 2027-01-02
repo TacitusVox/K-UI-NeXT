@@ -25,7 +25,7 @@ CE = [("T40301N 00", 1253376, "Armada (U)"), ("T-8117N", 1830912, "Bust-A-Move 4
       ("T40601N", 1110016, "Worms Armageddon (U)"), ("T22904N", 1828864, "Worms World Party (U)"),
       ("T42301M", 1830912, "Puzzle Bobble 4 (J)"), ("HDR-0061", 1632256, "Virtua Cop 2 (J)"),
       ("T41902N", 1116160, "Railroad Tycoon II (U)"), ("T41903N", 1705984, "4x4 Evolution (U)"),
-      ("T-8113N", 1288192, "Ducati World (U): its first race")]
+      ("T-8113N", 1288192, "Ducati World (U): its first race"), ("T1205N", 1206272, "Resident Evil 2 (U)")]
 
 
 def rows():

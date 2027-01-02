@@ -90,7 +90,8 @@ static bool native_standalone_selected(void) {
  * file opened is named. No other case reaches these lines. */
 static bool cdda_reader_case(void) {return !strncmp(test.fault,"cdda-reader",11);}
 static bool cdda_reader_written(const char *path) {
-    return !strcmp(path,"0:/KUI") || !strcmp(path,"0:/KUI/GMCACHE") || !strncmp(path,"0:/KUI/GMCACHE/",15);
+    return !strcmp(path,"0:/KUI") || !strcmp(path,"0:/KUI/GMCACHE") || !strncmp(path,"0:/KUI/GMCACHE/",15) ||
+        !strcmp(path,"0:/KUI/apps/games/pack-hook-session.bin"); /* tests/test_games_pack_route.py */
 }
 #define CDDA_READER_SECTORS 262144u
 static unsigned cdda_reader_reads[CDDA_READER_SECTORS];
@@ -367,6 +368,17 @@ FRESULT __wrap_f_write(FIL *file, const void *data, UINT bytes, UINT *written) {
         assert((launch_case() || zso_case() || native_dual_report() || native_standard_case() || cdda_reader_case()) &&
             file==test.report_write);
         if(fault("launch-report-full")) {test.injected=true;*written=0;return FR_OK;}
+        /* The hook file of tests/test_games_pack_route.py, the only one of
+         * whole blocks: no room, or a byte
+         * that lands wrong. */
+        if(!strncmp(test.fault,"cdda-reader-hook-",17) && bytes==5u*512u) {
+            test.injected=true;
+            if(fault("cdda-reader-hook-full")) {*written=0;return FR_OK;}
+            if(fault("cdda-reader-hook-spoil")) {
+                uint8_t wrong[5u*512u];memcpy(wrong,data,sizeof(wrong));wrong[3]^=1u; /* Outside the three sectors. */
+                return __real_f_write(file,wrong,bytes,written);
+            }
+        }
     }
     return __real_f_write(file, data, bytes, written);
 }
