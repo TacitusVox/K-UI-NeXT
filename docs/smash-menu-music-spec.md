@@ -20,7 +20,7 @@ the menu takes ports 0 to 63 in turn for its sounds and uses at most 174 KB of s
 | K-UI | `map_tracks()` in `src/apps/games_retail.c` | The menu's map (48 places) takes the pieces of track 39 as well |
 
 The games' own modules do not change. They and the menu module are one set by the build id in their headers, so the new menu
-module carries the set's id there (`SMASH_SET_ID=cc81e63ca4d2`) and its own in its text; its CRC-32 tells it from the old one. When a game returns, the menu module starts anew with the same map, so the music returns too.
+module carries the set's id there (`SMASH_SET_ID=cc81e63ca4d2`) and its own in its text, and its start-up compares K-UI's card config with the set's (`KUI_SMASH_SET_ID`); its CRC-32 tells it from the old one. When a game returns, the menu module starts anew with the same map, so the music returns too.
 
 ## When something does not fit
 
