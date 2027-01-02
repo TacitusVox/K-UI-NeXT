@@ -1,9 +1,9 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-All-Tests-02JAN2027-0206-CST-36556d490d6b.zip",
-  "prepared": "2027-01-02 02:06 CST (America/Chicago)",
+  "package": "KUI-All-Tests-02JAN2027-0207-CST-36556d490d6b.zip",
+  "prepared": "2027-01-02 02:07 CST (America/Chicago)",
   "round": "NBA Hoopz, Rogue Spear (docs/stragglers-for-3.0-build.md) and Vigilante 8's steering (docs/lag-study-2027-01-02.md), with everything of KUI-All-Tests e253e01639cb",
-  "packaged_at": "36556d490d6b4f4f8958c7194558987cbb7490f5",
+  "packaged_at": "76b2e9f2c9ab699c7ebd89ae2043de4ad83e1a0c",
   "gui": {
     "build": "36556d490d6b",
     "source": "36556d490d6b4f4f8958c7194558987cbb7490f5",

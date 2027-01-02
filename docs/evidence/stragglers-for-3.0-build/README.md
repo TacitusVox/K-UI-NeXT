@@ -39,4 +39,20 @@ Console, 01:09 CST: NBA Hoopz stopped right after "bootstrap 2" with reader `468
 | Package | `package3.py`, `README-3.template.txt`, `package3-*`: one ZIP with everything of KUI-All-Tests bf49d4932a9a |
 
 K-UI `e253e01639cb`, 4,038,212 bytes (no change against `bf49d4932a9a`), ZIP `KUI-All-Tests-02JAN2027-0129-CST-e253e01639cb.zip`, SHA-256
-`64e7dbfa51fa4abe553de585fb0c4b4cc250fa0c4fd702787afaee7614d41dba`. Its source differs from `bf49d4932a9a` in this reader's build, size and CRC-32 only. Not run on a console yet.
+`64e7dbfa51fa4abe553de585fb0c4b4cc250fa0c4fd702787afaee7614d41dba`. Its source differs from `bf49d4932a9a` in this reader's build, size and CRC-32 only.
+
+## NBA Hoopz's second stop, and Rogue Spear (2 January 2027)
+
+Console, 01:44 CST: NBA Hoopz stopped again, reader 073694024EC2, code 100, WHICH 0B, command 11, LBA 0001D1FC, 150 sectors. Rogue Spear (US) was refused:
+98 tracks, and the reader K-UI chose lists 64. Causes and repairs are in [the build's document](../../stragglers-for-3.0-build.md#nba-hoopzs-start).
+
+| | |
+| --- | --- |
+| Reader | `retail-native-cdda-hs-349448205060.kui`, recipe `recipes/hs3`; the same file name on the card |
+| `hoopz_start.py`, `results/hoopz-start-4.txt` | the game's own search against the reader's real disc service and run reader: the console's two stops, and today's rows that end |
+| `results/reader-checks-4.txt`, `results/other-readers-4.txt` | the reader by itself: passed; 41 of 41 other readers the same bytes |
+| `results/whole-launch-4.txt`, `results/tests-4.txt` | the five discs, and Rogue Spear's European launcher under the US number, through the whole launcher; K-UI's tests |
+| Package | `package4.py`, `README-4.template.txt`, `package4-*`: everything of KUI-All-Tests e253e01639cb |
+
+K-UI `36556d490d6b`, 4,038,404 bytes (+192 against `e253e01639cb`), ZIP `KUI-All-Tests-02JAN2027-0207-CST-36556d490d6b.zip`, SHA-256
+`2d2adfee019c6794566a8e9547f315e0fc40c5a410436a8eb14aca79e7f92f69`. It also holds the lag thread's reader v8 `e26b05161460`. Not run on a console yet.
