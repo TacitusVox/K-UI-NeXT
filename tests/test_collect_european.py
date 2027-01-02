@@ -24,10 +24,13 @@ class European(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.games, self.out = Path(temporary.name) / 'games', Path(temporary.name) / 'out'
-        for name, product, region in (('a', b'T00001D 50', b'  E     '), ('z', b'T45002D-05', b'  E     '),
-                                      ('sent', b'T7014D  50', b'  E     '), ('us', b'T00002N   ', b' U      '),
-                                      ('all', b'T00003M   ', b'JUE     ')):
-            make_fixture(self.games / name, title=name.encode())
+        for name, product, region in (('a', b'T00001D 50', b'  E     '), ('z', b'T-8101D-50', b'  E     '),
+                                      ('sent', b'T7014D  50', b'  E     '),
+                                      ('sent2', b'T45002D-05', b'  E     '), ('us', b'T00002N   ', b' U      '),
+                                      ('all', b'T00003M   ', b'JUE     '),
+                                      # every region in the header: the product number, then the name, says Europe
+                                      ('b', b'T00004D 50', b'JUE     '), ('c (Europe)', b'T00005    ', b'JUE     ')):
+            make_fixture(self.games / name, title=b'TRICKSTYLE' if name == 'z' else name.encode())
             patch(self.games / name, 0, 64, product)
             patch(self.games / name, 0, 48, region)
         for track in sorted((self.games / 'z').glob('track*'))[-1:]:
@@ -50,7 +53,7 @@ class European(unittest.TestCase):
 
     def check(self):
         found, log = self.collect()
-        self.assertEqual([product for product, _ in found], [b'T45002D-05', b'T00001D 50'], log)
+        self.assertEqual([product for product, _ in found], [b'T-8101D-50', b'T00001D 50', b'T00004D 50', b'T00005    '], log)
         self.assertEqual(found[0][1].get('RELEASE.BIN'), PROGRAM, log)
 
     def test_gdi(self):
