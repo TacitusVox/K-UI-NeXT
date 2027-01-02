@@ -9,7 +9,8 @@ high. DreamShell's source was not opened for it.
 Tags: [code] this repository; [console] an earlier recorded run; [count]
 the study's host sweep; [host] the prototype's host test
 ([evidence](evidence/vmu-lean-sizing-2027-01-02/README.md)); [manual] the
-processor's hardware manual, see section 8 for what was read at the source;
+processor's hardware manual, SH7750 Group, Renesas R01UH0456EJ0702
+Rev. 7.02, sections 5 and 20, read at the source on 2 January (section 8);
 [public] general knowledge of the console. Untagged choices are the spec.
 
 ## In short
@@ -82,7 +83,11 @@ chip, one on the boot ROM's first instruction.
 | BARB, BAMRB | `A0000000`, `05` | the first 1 KiB of the boot ROM |
 | BBRB | `0014` | instruction fetch |
 | BRCR | `0001` | independent channels; the exception goes through DBR |
-| STBCR2 | bit 0 cleared | the debug unit has a clock |
+| STBCR2 | bit 0 cleared, then read twice | the debug unit has a clock |
+
+Order: the clock first, then BRCR and the address and mask registers, and
+BBRA and BBRB last, since those two switch the channels on. Then at least 11
+instructions before the new values count [manual 20.2.1, 20.3.3, 20.6.2].
 
 The mask, fetch and clock values are those of a reader that has fired on
 the console [code: `src/loader/native_trap_page.inc:40-48`; console:
@@ -93,24 +98,40 @@ the console [code: `src/loader/native_trap_page.inc:40-48`; console:
 BBRA, BBRB and the control bits of BRCR are zero. If they are not, the watch
 stays off and the page says `UNIT IN USE`.
 
-**One channel is enough for both moments.** The unit stops after the access
-has been made [manual], so a stop after the chip's start would be too late
-to change a request. The driver writes the list's address (`A05F6C04`) before
+**One channel is enough for both moments.** The unit stops right after the
+instruction that made the access and before the next one [manual 20.3.7,
+item 4], so a stop after the chip's start would be too late to change a
+request. The driver writes the list's address (`A05F6C04`) before
 it starts the chip (`A05F6C18`) [code for the known drivers:
 `src/core/vmu_native_runtime.c` checks both]. So:
 
 | What the handler sees | Moment |
 | --- | --- |
-| a write, and the list address register was just set, chip idle | **before**: the list may be changed |
+| a write to the list address register `A05F6C04`, chip idle | **before**: the list may be changed |
 | the chip is busy | running; do nothing |
 | the chip was running and is now idle | **after**: the answers are in memory, the game has not read them |
 | stop at the boot ROM | the game is leaving: both channels off |
+
+**Which register was it?** The unit does not say. The handler reads the
+instruction before the saved program counter and works the address out from
+the saved registers. Only a write to `A05F6C04` is a "before" moment. A
+driver may touch the other registers first, while the old list address is
+still in place, and must not have its old list changed. If the access sat in
+the slot after a jump, the saved counter is the jump's target [manual
+20.3.2, 20.3.7] and the instruction cannot be found that way. Such a stop is
+counted as `UNSURE` and nothing is changed. The sizing draft
+(`lean_trap.c`) only looks for a store of any kind. It is not good enough
+for this and must be replaced; its 284 bytes will grow.
 
 **The handler.** Entered with exceptions blocked; it stays that way, since
 it does no SD work and no waiting except the eight timed samples of
 section 4. It saves the registers it uses on a stack of its own, reads only
 addresses it has checked to be RAM, **clears the unit's match flags last**,
-because its own reads of the chip set them again, and returns.
+because its own reads of the chip set them again, and returns. A fault
+inside it would restart the console [manual 5.5.3: a general exception while
+BL is 1], so H5 matters. At the boot ROM the stop comes before the
+instruction and would repeat for ever, so channel B is switched off before
+the handler returns.
 
 **What is counted.**
 
@@ -120,6 +141,7 @@ because its own reads of the chip set them again, and returns.
 | `HAND` | "after" moments |
 | `HOOK` | hand-overs counted by today's exact hook (games 1 and 3) |
 | `LATE` | "before" moments where the chip was already busy |
+| `UNSURE` | stops whose register could not be worked out |
 | `MASK` | the match flag was found set at a disc call although the handler had not run: an access happened with exceptions blocked |
 | `SECONDS` | running time, for the rate |
 | `ORDER` | the first eight stops: register state, the instruction just before, and SR |
@@ -199,9 +221,9 @@ is not covered by this test.
 
 | Result | Meaning |
 | --- | --- |
-| Games 1 and 3: `HAND` equals `HOOK` within 2; `LATE` 0; `MASK` 0 | the debug unit sees every hand-over in a known driver, and the change before the start comes in time |
+| Games 1 and 3: `HAND` equals `HOOK` within 2; `LATE`, `UNSURE` and `MASK` 0 | the debug unit sees every hand-over in a known driver, and the change before the start comes in time |
 | Game 2: `HAND` equals `START` within 1, about 60 for each second, `MASK` 0 | the same in a driver K-UI does not know. **This opens the wide route** |
-| `LATE` above 0 | answers can still be given, but the request cannot be changed in time by this trigger. **Then a real card is not protected, and the debug-unit route is not used for saves** |
+| `LATE` or `UNSURE` above 0 | answers can still be given, but the request cannot be changed in time by this trigger. **Then a real card is not protected, and the debug-unit route is not used for saves** |
 | `MASK` above 0 or `HAND` below the count | the unit misses hand-overs. The card works only where K-UI knows the driver: section 5.2(a) of the study |
 | `EMPTY`, `ANNOUNCED` and `NOBODY` all show `FFFFFFFF` | answering after the fact has its mark, also for the slot no device has |
 | `NOBODY` shows anything else | the controller answers for a slot it does not have. The re-addressing needs another number, or the design stops here |
@@ -233,22 +255,24 @@ Bring back six photos.
 | --- | --- |
 | H1 | Every other reader rebuilds to its delivered bytes. The test code is the same bytes in both places |
 | H2 | The prototype's host test runs on the list code as built, with the announcement, the changed slot, a list ending in a NOP, an odd list, a list changed while the chip runs, and a real device appearing at each step |
-| H3 | The state machine against written orders of register accesses: address before start, address once only, start without address, polling in a loop, two lists back to back |
+| H3 | The state machine against written orders of register accesses: address before start, address once only, start without address, other registers written first, an access in the slot after a jump, polling in a loop, two lists back to back |
 | H4 | The added code holds no SD command and no store outside its own data, the one header byte and the presence bit (read from the disassembly) |
 | H5 | The handler with exceptions blocked reads no address that can fault: RAM range and alignment checked first |
 | H6 | The US programs of all three games: status read present, no debug-unit registers, the copy routine and its two marks in Sonic Adventure 2. Games 1 and 3 still admit a 76 KiB lease |
 | H7 | Stack depth of the handler from the compiler's call graph, with the private stack at twice that |
 | H8 | The pages with the largest values fit the screen |
 
-**Statements on the debug unit to confirm at the manual before the build:**
+**What the manual says about the debug unit** (read 2 January 2027; the
+console's processor is a close relative of the SH7750, not named in it):
 
-| Statement | What rests on it | Read where |
+| Statement | Manual | Standing here |
 | --- | --- | --- |
-| A data access stop comes after the access, before the next instruction or a few later | the "before" moment; `LATE` measures it | not at the source |
-| While SR.BL is 1 no stop is taken, and the match flag is still set | the `MASK` row | the first half: a comment in the repository that cites the manual [code: `vc2_ce_vmu_watch_stage.inc:6-10`]; the second half not at the source |
-| With BRCR bit 0 set, the exception goes to the address in DBR | the handler's entry | the same comment |
-| The bit layout of BBR and BAMR | the watch | the values of section 3 match two readers in the repository; one of them has fired on the console |
-| The address is compared as the program gives it, `A05F6Cxx` and not its `805F6Cxx` twin | the coverage of the watch | not at the source; the sweep found the `A05F6Cxx` form [count] |
+| A data access stop, address only, comes after the instruction and before the next one | 20.3.7, item 4 | confirmed. The "before" moment is exact. Comparing the data too would blur it by up to four instructions, so it is not used |
+| While BL is 1 the match flag is set and no exception starts | 20.3.3, item 3 | confirmed. `MASK` works as written |
+| The flags stay set until a store to BRCR clears them | 20.3.3 | confirmed |
+| With BRCR bit 0 set, the exception goes to the address in DBR, and R15 is kept in SGR | 20.4 | confirmed |
+| The values of BBR, BAMR and BRCR in section 3 | 20.2.4, 20.2.5, 20.2.12 | confirmed |
+| The address compared is the virtual address, all 32 bits but the masked ones | 20.2.2, 20.3.5 | confirmed. **A driver that uses another address for the chip, such as `805F6Cxx` or `005F6Cxx`, is not seen.** The sweep found the `A05F6Cxx` form [count]; H6 checks the three games |
 
 ## 9. Model and effort
 

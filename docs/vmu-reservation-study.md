@@ -646,10 +646,12 @@ Step 2 is the one that answers
   repository's.
 - **The BIOS ROM was not read.** The end of the dead area, and whether the
   kept services reach into it, are open (section 2.3).
-- **The processor manual was read through search results.** The manual's
-  site was blocked from this session. Its statements on the debug unit
-  (what happens while exceptions are blocked, the vector register) must be
-  read at the source before a build spec relies on them.
+- **The processor manual was first read through search results.** Its
+  section on the debug unit was read at the source on 2 January 2027
+  (Renesas R01UH0456EJ0702, section 20). It confirms what sections 5.1 and
+  5.2(b) rely on: a stop on a data access comes before the next instruction,
+  and while exceptions are blocked only the match flag is set. The spec
+  lists the statements one by one.
 - **The 1,900 bytes of card calls in the shared hook object are an
   estimate** (section 3). The two cannot be built together today.
 - **A lease larger than 284 KiB was not surveyed** (section 3, rows A

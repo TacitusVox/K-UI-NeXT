@@ -36,4 +36,6 @@ Limits:
   not counted here.
 - The module moves every byte one at a time. Today's worker reads sectors by
   block transfer. Card reads would be slower; by how much is not measured.
-- The trigger draft was compiled, not tested.
+- The trigger draft was compiled, not tested. It takes any store for the write
+  of the list's address. The console-test spec, section 3, says why that is
+  not good enough; the real one will be larger than its 284 bytes.
