@@ -715,7 +715,7 @@ static void d15_tests(void) {
     unsigned refusals=0u;
     CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D15==11u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D15)==4u);
     for(unsigned i=0;i<PROGRAMS;i++) {
-        const size_t n=programs[i].bytes,other=programs[i==1u?0u:1u].bytes,call=programs[i].call,s=call-10u,pool=call+0x9cu;
+        const size_t n=programs[i].bytes,other=programs[i==1u?0u:1u].bytes,call=programs[i].call,s=call-10u,pool=(call&~(size_t)3u)+0x9cu;
         struct kui_vmu_native_layout r;uint32_t rx,tx;
         mk=calloc(n+4u,1u);CHECK(mk);
         for(unsigned k=0;k<7u;k++) m_op(s+2u*k,code_[k]);
