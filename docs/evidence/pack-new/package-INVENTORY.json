@@ -1,0 +1,78 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip",
+  "prepared": "2027-01-01 21:51 CST (America/Chicago)",
+  "round": "The pack New reader (docs/pack-new-spec.md) and NBA Showtime (docs/evidence/cdda-nba-showtime-build); built with GUI_PACK_ROUTE=1",
+  "packaged_at": "1d1fcdae68046c48055595487bdeee14941ddf5c",
+  "gui": {
+    "build": "3b35c985ca2e",
+    "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",
+    "replaced": true,
+    "status": "contains d1fc94b852bd and cd5c23ea5103"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4147152,
+      "sha256": "751fd91910c575c81a9ee60af9568d3814a4c85caf156ae1c56190d20c47bc11",
+      "runtime": {
+        "format": 1,
+        "build": "3b35c985ca2e",
+        "payload_bytes": 4147088,
+        "memory_bytes": 8172804,
+        "crc32": "6bbc0b1a"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4147152,
+      "sha256": "751fd91910c575c81a9ee60af9568d3814a4c85caf156ae1c56190d20c47bc11",
+      "runtime": {
+        "format": 1,
+        "build": "3b35c985ca2e",
+        "payload_bytes": 4147088,
+        "memory_bytes": 8172804,
+        "crc32": "6bbc0b1a"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-pack.kui",
+      "card_path": "KUI/apps/games/retail-native-pack.kui",
+      "bytes": 76968,
+      "sha256": "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de",
+      "build": "e721601c9dd6",
+      "crc32": "66B19DCB"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-sm3.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-sm3.kui",
+      "bytes": 378728,
+      "sha256": "eaed787fc1df10cb258280115cbb90c8b59e1ecd252c4e7e3f82f8e04b48eefd",
+      "build": "23d4e4e0b050",
+      "crc32": "E5442D78"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "build": "d1fc94b852bd"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4146696,
+      "sha256": "36665d2e3499e979002283ac38633951f9b51a6c7a99c3bb71129dc5056bf531",
+      "build": "d1fc94b852bd"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
