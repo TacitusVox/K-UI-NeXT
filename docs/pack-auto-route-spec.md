@@ -73,6 +73,10 @@ patches Off and the original boot encoding:
 3. Any other listed disc, or Background loading Off or Legacy: if the pack reader's file is on the card, the launch goes on as
    with both settings Off, on that file. If not, K-UI launches as the settings say and notes it in the log.
 
+A listed disc whose tracks and up to 3 data pieces need more than 64 slots (Rogue Spear (US), 98 tracks) fits neither pack reader: with New (X) it takes the standalone
+New reader, 128 slots; without it, or without that file, it starts as its settings say
+([record](stragglers-for-3.0-build.md#rogue-spear-us-98-tracks)).
+
 "Goes on as" is literal: the preparation stops and starts again with the chosen options, so every later check sees what it
 launches. The launch report
 names the reader: `Background New (X) for a pack disc (chosen by K-UI)` or `Pack reader (chosen by K-UI)`.

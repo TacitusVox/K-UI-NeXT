@@ -70,5 +70,47 @@ The read now begins at the track's first sector, and the answer is the same plac
 after: 12 places of the first sound for each program, the same answer each time. Both look no further than 75 sectors into the track, and answer that place if all of it
 is silent.
 
-Reader `hs` is now build `073694024ec2`. The three soccer programs hold no such routine. This is the first time that a game on K-UI's reader reads a music track as data on
+That was build `073694024ec2`. The three soccer programs hold no such routine. This is the first time that a game on K-UI's reader reads a music track as data on
 the console: on the PC the reader's engine gives those sectors byte for byte.
+
+**Console, 2 January 2027, 01:44 CST, reader `073694024ec2`, K-UI `e253e01639cb`:** the same stop, now at sector 119292, the track's first. So the gap was only half of
+the cause, and the test above missed the other half: it answered the game's other drive call itself.
+
+**The other half.** Before the read the game sets the kind of sector with the drive call DATATYPE: 2,352 bytes, type 0x200 (CD-DA). The reader's disc service
+(`datatype()` in `src/core/retail_gd.c`) knows 2,352-byte sectors only with type 0, "any", and turns the call down. The game does not look at the answer. The read that
+follows is then one of 2,048-byte data sectors on a music track, and is refused.
+
+**Repair.** One more halfword per disc, file offset 0x4FDE6 (Europe 0x4FEA6): 0x0200 becomes 0. That word is used only there, and the routine is the only place in either
+program that makes this call. To let the service take type 0x200 would be the general way, but it changes every reader: after 3.0.
+
+**Proof on the PC, without answering for the reader.** `tests/bgrun_music_read.c` (`python3 tests/run_bgrun_demand.py --music`) gives the same two calls to the real disc
+service and the real run reader, over a model of the card: type 0x200 and the read are refused; with type 0 the 150 sectors arrive byte for byte, with the reader's
+interrupts and without, and the game's own 2,048-byte reads work afterwards. `hoopz_start.py` runs the game's own routine against that program, its DATATYPE call
+included: with the rows of `4681e129be1d` and of `073694024ec2` it is refused at sectors 119217 and 119292, the console's two stops, and with today's rows it ends at the
+right sector, 12 places of the first sound on each disc ([results](evidence/stragglers-for-3.0-build/results/hoopz-start-4.txt)).
+
+Reader `hs` is now build `349448205060`. Not run on a console yet.
+
+## Rogue Spear (US): 98 tracks
+
+**Console, 2 January 2027, K-UI `e253e01639cb`:** refused before any reader started: "Background map exceeds 64 slots: 98 tracks + 3 data pieces need 101". The list of
+launcher discs gives it the pack New reader, `retail-native-pack.kui` or the combined one, and both hold 64 slots. I had not looked at the track counts when the disc was listed;
+the other five launcher discs have 20 tracks at most.
+
+**Repair, in K-UI only** (`src/apps/games_pack_route.inc`, `src/apps/games_retail.c`): a listed disc whose tracks and data pieces need more than 64 slots takes the standalone
+New reader, 128 slots, with New (X). Otherwise it starts as its settings say. `tests/test_games_pack_auto_route.py` starts discs with 61, 62 and 98 tracks. The European launcher
+under the US number, with 98 tracks, goes through the whole Games launcher to "ready". The US launcher itself (V1.002, 167,136 bytes) is not on hand.
+
+There is no CD music: 95 of its 98 tracks are audio, and no CD music reader is known to live through a launcher.
+
+## Console results of 2 January 2027
+
+K-UI `dc86edb9afec`, one start each [console]; from the owner's words, STREAM.TXT and the launch reports.
+
+| Disc | Result |
+| --- | --- |
+| Sega Worldwide Soccer 2000 (Europe, CRC-32 97756A82), its Euro Edition | music plays, no gap, no dropped key, no lost channel |
+| Sydney 2000 (US) | the same |
+| Ready 2 Rumble Boxing (US, short CRC 1F68EA9B) | runs; its saved report counts no CD play, so the music is still open |
+| NBA Showtime (US) | clean with CD music **On**; the question of CD music Off is still open |
+| NBA Hoopz (US), twice, and Rogue Spear (US) | stopped and refused, as above |

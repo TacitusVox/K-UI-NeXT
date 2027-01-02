@@ -1,0 +1,36 @@
+NBA Hoopz's own music search against the reader's real disc service and run reader (hoopz_start.py), on the PC.
+
+026-T9709N-NBA-HOOPZ, track 4 at LBA 0001D1FC
+  as the game is (reader 4681e129be1d): DMAREAD of 150 sectors at LBA 0001D1B1 refused
+  reading from the track (reader 073694024ec2): DMAREAD of 150 sectors at LBA 0001D1FC refused
+  the kind of sector alone: DMAREAD of 150 sectors at LBA 0001D1B1 refused
+  today's changes, first sound at sample 0: +0 sectors
+  today's changes, first sound at sample 1: +0 sectors
+  today's changes, first sound at sample 587: +0 sectors
+  today's changes, first sound at sample 588: +1 sectors
+  today's changes, first sound at sample 589: +1 sectors
+  today's changes, first sound at sample 1175: +1 sectors
+  today's changes, first sound at sample 1176: +2 sectors
+  today's changes, first sound at sample 5000: +8 sectors
+  today's changes, first sound at sample 22050: +37 sectors
+  today's changes, first sound at sample 44098: +74 sectors
+  today's changes, first sound at sample 44099: +74 sectors
+  today's changes, first sound at sample 88000: +75 sectors
+PASS 026-T9709N-NBA-HOOPZ: three ways refused, and 12 searches that end at the right sector
+025-T9713D-NBA-HOOPZ, track 4 at LBA 0001C9CB
+  as the game is (reader 4681e129be1d): DMAREAD of 150 sectors at LBA 0001C980 refused
+  reading from the track (reader 073694024ec2): DMAREAD of 150 sectors at LBA 0001C9CB refused
+  the kind of sector alone: DMAREAD of 150 sectors at LBA 0001C980 refused
+  today's changes, first sound at sample 0: +0 sectors
+  today's changes, first sound at sample 1: +0 sectors
+  today's changes, first sound at sample 587: +0 sectors
+  today's changes, first sound at sample 588: +1 sectors
+  today's changes, first sound at sample 589: +1 sectors
+  today's changes, first sound at sample 1175: +1 sectors
+  today's changes, first sound at sample 1176: +2 sectors
+  today's changes, first sound at sample 5000: +8 sectors
+  today's changes, first sound at sample 22050: +37 sectors
+  today's changes, first sound at sample 44098: +74 sectors
+  today's changes, first sound at sample 44099: +74 sectors
+  today's changes, first sound at sample 88000: +75 sectors
+PASS 025-T9713D-NBA-HOOPZ: three ways refused, and 12 searches that end at the right sector
