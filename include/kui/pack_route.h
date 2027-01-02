@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_PACK_ROUTE_H
+#define KUI_PACK_ROUTE_H
+#include "kui/game_metadata.h"
+#include <stdbool.h>
+
+/* Discs whose first program starts others (docs/pack-auto-route-spec.md): a
+ * reader that keeps memory of the game does not outlive that. K-UI starts
+ * them on the pack reader, which keeps none, whatever the settings say. */
+#define KUI_GAMES_RETAIL_PACK_PACKAGE "0:/KUI/apps/games/retail-native-foreground.kui"
+
+/* A listed disc, by IP.BIN's product number (spaces and hyphens aside, and
+ * with or without the European "50" at its end). Reads no file. False for
+ * Windows CE and for a disc that is not a valid native GD-ROM. */
+bool kui_pack_route_disc(const struct kui_game_metadata *);
+#endif

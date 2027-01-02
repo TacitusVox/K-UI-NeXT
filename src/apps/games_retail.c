@@ -1134,6 +1134,7 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
 }
 #include "smash_menu_capsule_prepare.inc"
 #include "games_pack_hook.inc"
+#include "games_pack_route.inc"
 #endif
 static bool native_repeat_session_safe(const struct kui_native_session_request *session) {
     if(!session)return true;
@@ -1149,7 +1150,8 @@ static char last_refusal[192];
 const char *kui_games_retail_last_refusal(void) {return last_refusal;}
 static bool prepare_source(const char *path,uint32_t reader,const struct kui_game_ram_patches *patches,
     const struct kui_vmu_game_selection *selection,const struct kui_native_session_request *session,
-    bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child,bool allow_vga,bool *selected_vga) {
+    bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child,bool allow_vga,bool *selected_vga,unsigned *pack_route) {
+    (void)pack_route;
     last_refusal[0]=0;
     native_cache_cart_route=native_cache_exp_route=false;
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
@@ -1239,7 +1241,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         (kui_game_launch_settings_normalize(report_root,files.root) && strcmp(report_root,"/kui/apps/games"));
     kui_smash_launch_timing_report_allowed(report_safe);
     if(!kui_sd_connect()) {log("Retail boot: storage unavailable");return false;}
-    FATFS fs;bool ok=false;const char *problem="cannot mount storage";
+    FATFS fs;bool ok=false,prepare_again=false;const char *problem="cannot mount storage";
     struct kui_retail_manifest *map=NULL;struct kui_game_image *image=NULL;uint8_t *gdi=NULL;
     struct extent_crc_proof ce_kernel_proof={0};
     struct native_repeat_record *pending_repeat=NULL;
@@ -1305,6 +1307,13 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(emulation_enabled && !ce && !ce_excerpt && !smash_native && !kui_game_vmu_tested(metadata.product)) {
         emulation_enabled=false;
         log("Native VMU emulation: not tested with this game; the real VMU is used");
+    }
+    /* A pack disc's launch is prepared again from the start, as a Standard
+     * one: every check then sees what it launches. */
+    if(*pack_route==PACK_ROUTE_NONE && !smash_native) {
+        const enum pack_route route=pack_route_choose(&metadata,image,map->storage_transport,requested_options,
+            patched,log);
+        if(route!=PACK_ROUTE_NONE) {*pack_route=route;prepare_again=true;goto done;}
     }
 #endif
     map->gdi_crc32=kui_retail_crc32(0,gdi,fingerprint_bytes);
@@ -1503,7 +1512,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         cdda_cart?KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE:KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE;
     if(dual_a1) log("Virtual card in A1 for this game: %s",launch_package);
 #if KUI_VMU_GAME_CARDS
-    if(native_standard) launch_package=smash_native?KUI_SMASH_NATIVE_CHILD_PACKAGE:kui_native_standard_package(emulation_enabled);
+    if(native_standard) launch_package=smash_native?KUI_SMASH_NATIVE_CHILD_PACKAGE:
+        *pack_route==PACK_ROUTE_READER?KUI_GAMES_RETAIL_PACK_PACKAGE:kui_native_standard_package(emulation_enabled);
 #else
     (void)native_standard;
 #endif
@@ -1577,6 +1587,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                     foreground_slots=le32(cap+20u);
                     vc2_late=le32(cap+28u)==KUI_NATIVE_FOREGROUND_CAP_VC2_LATE;
                     vc2_persist=le32(cap+28u)==KUI_NATIVE_FOREGROUND_CAP_VC2_PERSIST;
+                }
+                if(*pack_route==PACK_ROUTE_READER && !foreground_control) {
+                    problem="The file at the pack reader's path is not one that K-UI can use."
+                        " Recopy KUI/apps/games/retail-native-foreground.kui";goto done;
                 }
                 if(foreground_control && patched) {
                     problem="foreground control requires RAM patches Off";goto done;
@@ -2590,6 +2604,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
 #if KUI_VMU_GAME_CARDS
         if(pack_reader[0])report.reader=pack_reader;
+        else if(*pack_route==PACK_ROUTE_READER)report.reader="Pack reader (chosen by K-UI)";
 #endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
@@ -2629,8 +2644,11 @@ done:
         if(cdda_reader_admitted)
             log("%s %s CRC32 %08X %u bytes",cdda_exp?"Expendable lease reader":cdda_cart?"CART lease reader":"CD music reader",cdda_reader_module.build,
                 (unsigned)cdda_reader_module.crc32,(unsigned)cdda_reader_module.payload_bytes);
-        kui_runtime_free(package);log("Retail boot: %s",problem);
-        snprintf(last_refusal,sizeof(last_refusal),"%s",problem);
+        kui_runtime_free(package);
+        if(!prepare_again || stopped(&files)) {
+            log("Retail boot: %s",problem);
+            snprintf(last_refusal,sizeof(last_refusal),"%s",problem);
+        }
     }
     return ok;
 }
@@ -2638,12 +2656,16 @@ done:
 static bool prepare_launch(const char *path,uint32_t reader,const struct kui_game_ram_patches *patches,
     const struct kui_vmu_game_selection *selection,const struct kui_native_session_request *session,
     bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child) {
-    bool used=false;
-    if(prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,true,&used))
-        return true;
+    bool used=false;unsigned route=0u;
+    bool ok=prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,true,&used,&route);
+    if(!ok && route && package && log && cancel && !cancel()) {
+        reader=KUI_RETAIL_READER_STANDARD;
+        ok=prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,true,&used,&route);
+    }
+    if(ok)return true;
     if(!used || cancel())return false;
     log("VGA companion could not be prepared; starting the selected image");
-    return prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,false,&used);
+    return prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,false,&used,&route);
 }
 
 bool kui_games_retail_prepare_reader(const char *path,uint32_t reader,

@@ -119,6 +119,16 @@ test-pack-hook: build/test-pack-hook
 	python3 tests/test_pack_hook_stub.py
 test: test-pack-hook
 
+# The list of pack discs (docs/pack-auto-route-spec.md). The launcher's route
+# is tests/test_games_pack_auto_route.py.
+.PHONY: test-pack-route
+build/test-pack-route: tests/test_pack_route.c src/core/pack_route.c include/kui/pack_route.h include/kui/game_metadata.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude tests/test_pack_route.c -o $@
+test-pack-route: build/test-pack-route
+	./build/test-pack-route
+test: test-pack-route
+
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
 	@mkdir -p build/universal-loader-tests
