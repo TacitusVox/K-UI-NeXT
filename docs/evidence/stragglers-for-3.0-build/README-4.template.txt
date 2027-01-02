@@ -50,14 +50,19 @@ THE TESTS, ONE START EACH
      a. Does it start? Choose the game on its first screen.
      b. Play a few minutes of a mission. There is no CD music, and
         saves go to a real card. Anything else missing or wrong?
-  3. Vigilante 8, the disc you played or both:
+  3. Vigilante 8, one of these is enough:
        Second Battle (Japan)     T36501M   CRC-32 6F076661
        Second Offense (Europe)   T13002D   CRC-32 8B124A00
      The boot screen shows MEMORY FIT: and that number. If the line
      is missing or says NOT APPLIED, stop there and tell me.
-     a. One match: is the gummy feeling gone? Or does the car now
-        turn too sharply?
-     b. Straight ahead at full speed: is it still easy to hold?
+     This changes how the game handles. If you don't like it, say so
+     and it comes out again.
+     a. One match: does the car turn in quickly enough now, or is it
+        too twitchy?
+     b. Does one press of a button still count once?
+     c. REPORT.
+     Star Wars Demolition uses the same file; its steering is as it
+     was.
  IF YOU HAVE TIME
   4. NBA Showtime (US)   T-9706N V1.003   CRC-32 26543994
      CD music: Off for this one. On again afterwards. (Your last run

@@ -1,0 +1,22 @@
+Reader hs 349448205060 (third build, NBA Hoopz's kind of sector), built with recipe hs3 at 34944820. Every check on the PC.
+
+$ python3 tests/test_stage_memory_fit.py --build build/hs3 --hoopz --soccer
+PASS memory-fit catalog linked: 8 entries, 23 edits, both line texts, handoff order, identify loads, stage end 8CED88C8, NBA Hoopz's two rows, the three soccer rows, each row applied with its own size
+$ python3 tests/test_stage_tv60.py --build build/hs3
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED88C8
+$ python3 tools/check_native_test_vga.py build/hs3
+PASS native test reader VGA handoff, catalog and packaged boot stage
+$ python3 -I ../cdda-sound-memory-games-study/page_offsets.py
+33 offsets, 0 wrong
+$ python3 ../cdda-cleopatra-build/stage_stack.py, the second and the third build of hs
+first: stage live end 8CED88A8, limit 8CFE0000, spare 1079128; worker span 11000, stack 1984, free below it 320; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+pd 2.02: stage live end 8CED88C8, limit 8CFE0000, spare 1079096; worker span 11000, stack 1984, free below it 320; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+stage.bin: 369820 -> 369836 (+16)
+native-worker.bin: 56064 -> 56064 (+0)
+native-ra-aux.bin: 30752 -> 30752 (+0)
+retail-toy-test-105.kui: 378076 -> 378092 (+16)
+stage frames that differ, or are in one build only (file, function, standard, pd 2.02):
