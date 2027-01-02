@@ -640,9 +640,19 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_eu[] = {
 #if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
 /* NBA Hoopz (US and Europe; docs/stragglers-for-3.0-study.md 5.1), in its own
  * reader only: the game's memory manager starts at the program's end plus
- * 0x67000 instead of 0x20000, above the reader's place. */
+ * 0x67000 instead of 0x20000, above the reader's place.
+ * Once at its start the game looks for its music's first sound: 150 raw
+ * sectors from 75 before track 4, so half of them from the gap, which no disc
+ * image holds. Here it reads from the track's first sector, and its count of
+ * samples starts at 0 instead of -44100: the same answer, as the gap is
+ * silent (docs/stragglers-for-3.0-build.md, NBA Hoopz's start). */
 static const struct kui_game_vga_edit kui_memory_fit_nba_hoopz[] = {
     {0x0488c0, 0x0000, 0x7000}, {0x0488c2, 0x0002, 0x0006},
+    {0x04fd4a, 0x74b5, 0x7400}, {0x04fe10, 0x53bc, 0x0000}, {0x04fe12, 0xffff, 0x0000},
+};
+static const struct kui_game_vga_edit kui_memory_fit_nba_hoopz_eu[] = {
+    {0x0488c0, 0x0000, 0x7000}, {0x0488c2, 0x0002, 0x0006},
+    {0x04fe0a, 0x74b5, 0x7400}, {0x04fed0, 0x53bc, 0x0000}, {0x04fed2, 0xffff, 0x0000},
 };
 #endif
 
@@ -1034,9 +1044,9 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
 #endif
 #if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
     {"T9709N", "V2.000", 'U', 11634177u, 0xd2146285u,
-        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+        kui_memory_fit_nba_hoopz, 5, NULL, 0, NULL, 0},
     {"T9713D", "V1.000", 'E', 11683073u, 0xcc072ddfu,
-        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+        kui_memory_fit_nba_hoopz_eu, 5, NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
     {"51031-50", "V1.200", 'E', 1089680u, 0x50c5418bu,

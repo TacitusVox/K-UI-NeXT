@@ -593,12 +593,14 @@ static const struct spec_entry spec[] = {
      * end to the game's memory manager. */
     {"T9709N    ", "V2.000", 'U', 11634177u, 0xd2146285u,
         "00d54803d78b18e4d51b80a00e25d8cc506deb802f2d7b7be5fdb5889a8bea3f",
-        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
-        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006},
+            {0x04FD4A, 0x74B5, 0x7400}, {0x04FE10, 0x53BC, 0x0000}, {0x04FE12, 0xFFFF, 0x0000}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u}, {0x04FE10, 0xffff53bcu, 0x00000000u})},
     {"T9713D    ", "V1.000", 'E', 11683073u, 0xcc072ddfu,
         "d9e0620c55166d75e123ab02947818cc2deb9d0b1c9e95f0523afdac9088f783",
-        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
-        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006},
+            {0x04FE0A, 0x74B5, 0x7400}, {0x04FED0, 0x53BC, 0x0000}, {0x04FED2, 0xFFFF, 0x0000}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u}, {0x04FED0, 0xffff53bcu, 0x00000000u})},
 #endif
     /* --soccer */
 #if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
