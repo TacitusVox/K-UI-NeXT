@@ -32,7 +32,20 @@ The Makefile defaults stay at 16 and 2, so that the shipped files still rebuild.
 
 ## Checks
 
-@CHECKS@
+All on a PC, at this source:
+
+- **The table has the right options.** Without the later switches and with that day's build ID, the 51 CD music readers of 28 December come
+  out as the same files, and `ce-boot.kui` at 16 and 2 as the Quartz reader `27923cdf4ae7` (`compare-older.txt`). The new `ce-boot.kui`
+  differs from that one in its label, its checksums and the two slowdown numbers.
+- **K-UI's own launch preparation** takes all 61 CD music readers, 51 of them with the game's real kernel, 10 with a stand-in
+  (`launch-preparation.txt`). `ce-boot.kui` was not put through it; its Quartz form passed the boot audit of the 46 European and Japanese
+  discs on 1 January.
+- **Nothing accepted changed.** The 24 shipped Windows CE files, 35 CD music readers of regular games, Standard, New and the pack reader
+  rebuild byte for byte; 26 of 26 other recipes give Main's files.
+- **The Windows CE reader's suites** (`tests/run_sci3_ce.sh`) pass at 2 and 3.
+- **The project's tests** pass, 1,900 Python tests among them (139 skipped here for want of private files or tools). One record had to be
+  renewed first: the stage's text, for two includes that are off in every shipped reader (`tests/fixtures/toy-switch-production-text.json`).
+- `check-gui-lines` does not pass on this branch: pack step C is not in it. That matters for a K-UI, and this package has none.
 
 ## Known issues
 
