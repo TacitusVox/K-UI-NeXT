@@ -8,7 +8,7 @@
 #include <string.h>
 
 struct fake_command { uint64_t now; int polls, submissions, busy, status, abort_status;
-                      unsigned cancel_at; bool aborted; };
+                      unsigned cancel_at; bool aborted; int finish_on_poll; };
 static uint64_t now(void *p) { return ((struct fake_command *)p)->now; }
 static void yield(void *p) { ++((struct fake_command *)p)->now; }
 static bool cancel(void *p) {
@@ -24,6 +24,7 @@ static int poll(void *p, int handle) {
     assert(handle == 7);
     struct fake_command *f = p;
     ++f->polls;
+    if(f->finish_on_poll && f->polls >= f->finish_on_poll) return 2;
     return f->aborted ? f->abort_status : f->status;
 }
 static void abort_cmd(void *p, int handle) {
@@ -60,12 +61,36 @@ static void test_split_commands(void) {
     assert(kui_command_end(&o, NULL) == KUI_CMD_INVALID);
     assert(kui_command_end(NULL, &a) == KUI_CMD_INVALID);
 
-    /* The deadline spans begin to end, not each call: time passing between them counts. */
+    /* The deadline spans begin to end: time passing between them counts. A command still
+     * running when it is collected late gets one bounded window, here the 10 ms limit. */
     f = (struct fake_command){.status = 1};
     o = ops_for(&f);
     assert(kui_command_begin(&o, 16, NULL, 10, 3, &a) == KUI_CMD_OK);
     f.now = 10;                                          /* the caller was busy elsewhere */
-    assert(kui_command_end(&o, &a) == KUI_CMD_TIMEOUT && f.aborted);
+    assert(kui_command_end(&o, &a) == KUI_CMD_TIMEOUT && f.aborted && f.now == 20);
+    /* One that finished while the caller was busy is not late, and is never aborted. */
+    f = (struct fake_command){.status = 2};
+    o = ops_for(&f);
+    assert(kui_command_begin(&o, 16, NULL, 10, 3, &a) == KUI_CMD_OK);
+    f.now = 60000;
+    assert(kui_command_end(&o, &a) == KUI_CMD_OK && !f.aborted && f.polls == 1);
+    /* The firmware runs only inside poll, so the finished state can take a few of them. */
+    f = (struct fake_command){.status = 4, .finish_on_poll = 3};
+    o = ops_for(&f);
+    assert(kui_command_begin(&o, 16, NULL, 10, 3, &a) == KUI_CMD_OK);
+    f.now = 60000;
+    assert(kui_command_end(&o, &a) == KUI_CMD_OK && !f.aborted && f.polls == 3);
+    /* A late failure stays a failure, and Stop still wins over a late success. */
+    f = (struct fake_command){.status = -1};
+    o = ops_for(&f);
+    assert(kui_command_begin(&o, 16, NULL, 10, 3, &a) == KUI_CMD_OK);
+    f.now = 60000;
+    assert(kui_command_end(&o, &a) == KUI_CMD_FAILED && !f.aborted);
+    f = (struct fake_command){.status = 2, .abort_status = 2};
+    o = ops_for(&f);
+    assert(kui_command_begin(&o, 16, NULL, 10, 3, &a) == KUI_CMD_OK);
+    f.now = f.cancel_at = 60000;
+    assert(kui_command_end(&o, &a) == KUI_CMD_CANCELLED);
 
     /* A drive that never accepts the command fails inside begin, with nothing to end. */
     f = (struct fake_command){.busy = 100};
