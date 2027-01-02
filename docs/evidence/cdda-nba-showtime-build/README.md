@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: CD music reader sm3, for NBA Showtime (US and Europe)
 
-For [the record](../../cdda-nba-showtime.md), built on 1 January 2027 (Chicago time). **Checked on a PC; not run on a console yet.**
+For [the record](../../cdda-nba-showtime.md), built on 1 January 2027 (Chicago time). **Checked on a PC. The US disc ran on the console the same evening
+and works, with its CD track** ([results](#the-console-run-1-january-2027)). The European disc was not run.
 The owner's programs are private: read in place, with no program bytes, listings or disc data here.
 
 ## Files
@@ -29,6 +30,32 @@ The owner's programs are private: read in place, with no program bytes, listings
 | `1e895632` | The reader-inputs record |
 | `cd5c23ea` | The pack line merged; K-UI's build ID |
 
+## The console run, 1 January 2027
+
+The owner, at 21:57 Chicago time: "NBA seems to work just fine". One launch of the US disc on K-UI `cd5c23ea5103` with this reader, CD music On, Background
+loading New (X) [console]. The launch file names the same build and CRC-32 as above. From the saved report ([slot 045](console-2027-01-01/STREAM-slot-045-nba-showtime.txt)):
+
+| What | NBA Showtime US V1.003 |
+| --- | ---: |
+| Asked for its CD track | 35 times |
+| Pieces that came to their own end | 34. The 35th was playing when the report was saved |
+| Music by the save | 49.0 s, so 1.4 s a piece |
+| Ran dry | 0 |
+| Cut off by a disc read of the game's | 0 |
+| Refused, lost, begun again, or dropped by the sound driver | 0 |
+| Blocks rebuilt from their CRC | 978 of 14,383, and 10 read again |
+| The reader's time for the music | 2.33 s for the 49.0 s (4.8%), at most 2.9 ms at once |
+| K-UI's own time before the start | 13.4 s, with a program of 3.2 MB |
+
+- **The change holds:** the game gets past both places where it stopped, the sound loading and the controller library.
+- **Short pieces, one after another,** are what the sound scripts said: the announcer [program]. The songs are files of their own and are not in these numbers.
+- **The game's wait for the drive works with the reader:** every piece that had ended did so by itself, and the next one was played.
+- **Not run:** the European disc. It holds the same program.
+- **Not said:** whether a word came late, the movies, and single wrong frames while screens load.
+
+After this run CD music is On by default for both discs (`daa97b35`), and the reader is in the distribution (`891b6ff5`). A K-UI built from `832ee1b8`, the merge with the pack
+line, has 4,147,192 bytes, 40 more than `3b35c985ca2e`: the two rows. It was built as a check and not delivered.
+
 ## Checks
 
 | Result file | What ran | Answer |
@@ -50,16 +77,17 @@ How to run them: `GAMES` and `RECORDS` name the private folders of the programs 
 
 ## Notes
 
-- **The CD track is most likely the announcer's** [program]. The sound scripts' command 6 (`8C0E7E90`) takes a start and a length, counted from track 4's start, and calls the
+- **The CD track is the announcer's by all signs** [program], and the console's short pieces fit that. The sound scripts' command 6 (`8C0E7E90`) takes a start and a length, counted from track 4's start, and calls the
   player (`8C0E17E0`). The screen interrupt (`8C0E1920`) then sends the play command. The CD's loudness is set by `8C0E6492` alone, for the second of the three
   settings that `8C08A360` takes, and the menu draws that one as ANNOUNCER VOLUME. 312 of the 349 scripts have neither a `.KAT` nor a `.STR` of their name.
 - **The next piece waits for the drive** (`8C0E63E0`): the counter `8C2D0974` holds the last piece's length in screens and 15 more, and its last step waits until `8C2D08F8`
   says that the drive does not play.
 - **`ALLZEKE.KAT`** has 2,134,064 bytes, more than the sound memory. The program never names it.
-- **A pack K-UI follows** from "Get pack games working", with this branch in it. It carries the same reader file, so the console run may use either.
+- **The pack K-UI `3b35c985ca2e`** from "Get pack games working" has this branch in it and carries the same reader file.
 
 ## Not done, not established
 
 - No independent read. The whole of `make test` was not run.
 - The movies, the menus and a match were not run on the PC.
-- The sound scripts themselves are not here, only their names and sizes. Nobody has listened to the track.
+- The sound scripts themselves are not here, only their names and sizes. That the track holds the announcer is read from the program, and the owner has not said
+  which voice or song was heard.
