@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-std=gnu11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
          "-fno-sanitize-recover=all", "-DKUI_RETAIL_CE=1", "-DKUI_ARMADA_CE_PROGRAM_CHANGE=1",
          "-I" + str(ROOT / "include"), "-I" + str(ROOT / "src/loader"), "-I" + str(ROOT / "src")]
-SWITCHES = ("SOFDEC_CLOCK", "SCREEN_WAIT")
+SWITCHES = ("SOFDEC_CLOCK", "SCREEN_WAIT", "TV60")
 TEST = str(ROOT / "tests/test_ce_program_change.c")
 CORE = [str(ROOT / "src/core" / n) for n in ("retail_image.c", "data.c")]
 

@@ -146,7 +146,7 @@ static void program_walk(uint32_t lba,uint32_t bytes,bool root) {
 static void program_stage_prepare(void) {
     memset(&program,0,sizeof(program));
     program_bytes=0u;program_directories=0u;
-    retail_display_line("MOVIE FIX: LOOKING FOR ITS PLACE");
+    retail_display_line(KUI_CE_PROGRAM_NAME ": LOOKING FOR ITS PLACE");
     uint32_t volume=manifest.session_lba+16u;
     if(program_read(volume,1u,program_list) && program_list[0]==1u && !memcmp(program_list+1,"CD001",5u)) {
         program_walk(word(program_list+158),word(program_list+166),true);
@@ -158,7 +158,7 @@ static void program_stage_prepare(void) {
     /* More than the seed holds: not the code that was studied. */
     program.count=program.found<=KUI_CE_PROGRAM_PLACES?program.found:0u;
     program.crc32=kui_retail_crc32(0u,&program,offsetof(struct kui_ce_program_seed,crc32));
-    retail_display_line(program.count?"MOVIE FIX: ON":"MOVIE FIX: NOTHING TO CHANGE");
+    retail_display_line(program.count?KUI_CE_PROGRAM_NAME ": ON":KUI_CE_PROGRAM_NAME ": NOTHING TO CHANGE");
     /* Uncached, as the report's seed: the controller finds it after
      * bootstrap 2, whose changes, if any, the CRC shows. */
     volatile uint32_t *to=(volatile uint32_t *)KUI_CE_PROGRAM_SEED_P2;

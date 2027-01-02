@@ -126,7 +126,7 @@ int main(int argc,char **argv) {
         assert(s->magic[0]==KUI_CE_PROGRAM_MAGIC0 && s->crc32==kui_retail_crc32(0u,s,60u));
         assert(s->count==2u && s->found==2u && s->files==2u && s->kib==(300001u+70000u+1023u)/1024u);
         assert(s->place[0].change==0u && s->place[1].change==KUI_CE_PROGRAM_CHANGES-1u);
-        assert(!strcmp(shown[1],"MOVIE FIX: ON"));
+        assert(!strcmp(shown[1],KUI_CE_PROGRAM_NAME ": ON"));
         FILE *f=fopen(argv[1],"wb");assert(f && fwrite(gap,64u,1u,f)==1u);
         for(unsigned i=0;i<2u;i++) assert(fwrite(disk+(size_t)s->place[i].card_lba*512u,512u,1u,f)==1u);
         assert(!fclose(f));
@@ -177,7 +177,7 @@ int main(int argc,char **argv) {
     for(unsigned i=0;i<4u;i++) code_at(BASE+110u+i,0u);
     press(false);program_stage_prepare();
     assert(s->count==0u && s->found==6u);
-    assert(!strcmp(shown[1],"MOVIE FIX: NOTHING TO CHANGE"));
+    assert(!strcmp(shown[1],KUI_CE_PROGRAM_NAME ": NOTHING TO CHANGE"));
     /* No file system: nothing, and no stop. */
     pvd[1]='X';press(false);program_stage_prepare();
     assert(s->files==0u);

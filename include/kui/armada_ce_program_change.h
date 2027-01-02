@@ -34,6 +34,12 @@ _Static_assert(KUI_CE_PROGRAM_SEED_ADDRESS>=KUI_ARMADA_CE_STREAM_SOURCE_BEGIN+KU
                "the seed lies past the source bank");
 
 #define KUI_CE_PROGRAM_CODE_MOST 14u
+/* What the stage's lines call them. */
+#if KUI_ARMADA_CE_TV60
+#define KUI_CE_PROGRAM_NAME "GAME FIX"
+#else
+#define KUI_CE_PROGRAM_NAME "MOVIE FIX"
+#endif
 struct kui_ce_program_change {
     uint16_t code[KUI_CE_PROGRAM_CODE_MOST]; /* what it is found by */
     uint8_t halfwords;
@@ -70,6 +76,31 @@ static const struct kui_ce_program_change kui_ce_program_changes[]={
     {{0xe048u,0x6492u,0x6242u,0x022eu,0x420bu,0xe502u,0x2008u,0x8bf7u,
       0xe600u,0x6482u,0x6242u,0x522bu,0x420bu,0xe500u},
      14u,7u,2u,{0x0009u,0xe601u}}, /* nop / mov #1,r6 */
+#endif
+#if KUI_ARMADA_CE_TV60
+    /* KUI_CE_TV60 (docs/wince-pal-60hz.md): three European games ask
+     * DirectDraw for a 50 Hz television picture only, which a console set to
+     * NTSC does not have. SetDisplayMode(640,480,16,25,flags) becomes
+     * (640,480,16,0,0), the console's own picture, as the US discs ask for.
+     *
+     * Super Runabout: mov.l r3,@(16,r15) / mov #64,r2 become mov #0,r2 /
+     * mov.l r2,@(16,r15); the shift and store after them then give 0 too. */
+    {{0x60a2u,0x8832u,0x8b01u,0xe119u,0x2a12u,0x6492u,0xe319u,0x1f34u,0xe240u,0x959fu,0x4218u,0x1f25u,0xe054u,0x6342u},
+     14u,7u,2u,{0xe200u,0x1f24u}},
+    /* KISS Psycho Circus, one code for two places: mov #64,r1 and mov #25,r2
+     * become mov #0. Its own question for 50 or 60 Hz comes after. */
+    {{0x2998u,0x8912u,0x51f7u,0xe054u,0x6512u,0xe140u,0x52f6u,0x4118u,0x6622u,0xe219u,0xd31du,0x6482u,0x6732u,0x1f24u},
+     14u,5u,1u,{0xe100u}},
+    {{0x2998u,0x8912u,0x51f7u,0xe054u,0x6512u,0xe140u,0x52f6u,0x4118u,0x6622u,0xe219u,0xd31du,0x6482u,0x6732u,0x1f24u},
+     14u,9u,1u,{0xe200u}},
+    /* The Next Tetris, at its start: mov.l r3,@(16,r15) / mov.l =8000,r2
+     * become mov #0,r2 / mov.l r2,@(16,r15). */
+    {{0xe319u,0x64a2u,0xe054u,0x5582u,0x5683u,0x1f34u,0xd244u,0x1f25u,0x6342u,0x033eu,0x430bu,0xe710u,0x6703u},
+     13u,5u,2u,{0xe200u,0x1f24u}},
+    /* And where it makes its picture anew: mov.l r2,@(16,r15) /
+     * mov.l =8000,r1 become mov #0,r1 / mov.l r1,@(16,r15). */
+    {{0x430bu,0x6583u,0xe219u,0x54f8u,0xe054u,0x1f24u,0xd150u,0x1f15u,0x6242u,0x9597u,0x022eu,0x9698u,0x420bu,0xe710u},
+     14u,5u,2u,{0xe100u,0x1f14u}},
 #endif
 };
 #define KUI_CE_PROGRAM_CHANGES (sizeof(kui_ce_program_changes)/sizeof(kui_ce_program_changes[0]))
