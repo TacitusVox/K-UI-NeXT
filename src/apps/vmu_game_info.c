@@ -217,7 +217,12 @@ void kui_vmu_game_info_run(const char *product,bool native_route,struct kui_vmu_
     if(!opened) {unavailable(out,"Cannot open the SD card; reopen game options to retry.");return;}
     bool ok=kui_vmu_emulation_settings_load(&out->enabled,log);
     if(!ok) unavailable(out,"Virtual VMU preference is unavailable; reload it in VMU tools.");
-    if(ok && !out->enabled) {
+    if(ok && !out->enabled && !strcmp(out->product,"MK-51146")) {
+        /* pack_route_own_card in games_pack_route.inc. */
+        snprintf(out->label,sizeof(out->label),"%s",KUI_VMU_SMASHPACK_LABEL);
+        snprintf(out->notice,sizeof(out->notice),"Smash Pack always saves to its own virtual card, also with Virtual VMU Off.");
+        out->known=true;
+    } else if(ok && !out->enabled) {
         snprintf(out->label,sizeof(out->label),"Physical VMUs");
         snprintf(out->notice,sizeof(out->notice),"Virtual VMU is Off.");out->known=true;
     } else if(ok && !kui_game_vmu_tested(product)) {
