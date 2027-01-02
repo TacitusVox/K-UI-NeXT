@@ -872,14 +872,33 @@ static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_jp[] = {{0x0
  * a step of the game: a slow picture leaves old readings in it, and the
  * controls then answer late. Both places of the queue, the writer's and the
  * reader's, are kept in range by "and #7,r0"; with "and #0,r0" there is one
- * place, which always holds the newest reading. */
+ * place, which always holds the newest reading.
+ * With KUI_NATIVE_QUICK_STEER the two Vigilante 8 games also turn a player's
+ * wheels twice as far in each step: by 32 of 682, not 16, towards where the
+ * stick asks or with the direction pad, and by 64, not 32, with the button
+ * held that makes them turn faster (five halfwords; the last is the upper
+ * half of a float, 32.0 to 64.0). Computer drivers do not come this way. */
 static const struct kui_game_vga_edit kui_memory_fit_vigilante_8_second_battle_jp[] = {
     {0x073f80, 0xc907, 0xc900},
     {0x074054, 0xc907, 0xc900},
+#if defined(KUI_NATIVE_QUICK_STEER) && KUI_NATIVE_QUICK_STEER
+    {0x0c530e, 0x73f0, 0x73e0},
+    {0x0c5348, 0x7310, 0x7320},
+    {0x0c5394, 0xe710, 0xe720},
+    {0x0c5396, 0xe720, 0xe740},
+    {0x0c53ca, 0x4200, 0x4280},
+#endif
 };
 static const struct kui_game_vga_edit kui_memory_fit_vigilante_8_second_offense_eu[] = {
     {0x07a060, 0xc907, 0xc900},
     {0x07a134, 0xc907, 0xc900},
+#if defined(KUI_NATIVE_QUICK_STEER) && KUI_NATIVE_QUICK_STEER
+    {0x0c290e, 0x73f0, 0x73e0},
+    {0x0c2948, 0x7310, 0x7320},
+    {0x0c2994, 0xe710, 0xe720},
+    {0x0c2996, 0xe720, 0xe740},
+    {0x0c29ca, 0x4200, 0x4280},
+#endif
 };
 static const struct kui_game_vga_edit kui_memory_fit_star_wars_demolition_eu[] = {
     {0x03d760, 0xc907, 0xc900},
@@ -1123,9 +1142,11 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
 #endif
 #if defined(KUI_NATIVE_PAD_QUEUE) && KUI_NATIVE_PAD_QUEUE
     {"T36501M", "V1.002", 'J', 3556324u, 0x6f076661u,
-        kui_memory_fit_vigilante_8_second_battle_jp, 2, NULL, 0, NULL, 0},
+        kui_memory_fit_vigilante_8_second_battle_jp,
+        sizeof(kui_memory_fit_vigilante_8_second_battle_jp) / sizeof(kui_memory_fit_vigilante_8_second_battle_jp[0]), NULL, 0, NULL, 0},
     {"T13002D", "V1.000", 'E', 3531172u, 0x8b124a00u,
-        kui_memory_fit_vigilante_8_second_offense_eu, 2, NULL, 0, NULL, 0},
+        kui_memory_fit_vigilante_8_second_offense_eu,
+        sizeof(kui_memory_fit_vigilante_8_second_offense_eu) / sizeof(kui_memory_fit_vigilante_8_second_offense_eu[0]), NULL, 0, NULL, 0},
     {"T13010D 05", "V1.000", 'E', 3812260u, 0xed2b99edu,
         kui_memory_fit_star_wars_demolition_eu, 2, NULL, 0, NULL, 0},
 #endif

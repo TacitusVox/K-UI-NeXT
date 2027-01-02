@@ -227,9 +227,10 @@ static const struct cdda_trial_reader trial_r2r={
  * (docs/lag-study-2027-01-02.md): the everyday reader with Second Battle's
  * driver check, which it took from reader h, and a row for each program, with
  * which the game takes the newest controller reading instead of one that is
- * up to seven refreshes old. */
+ * up to seven refreshes old. In both Vigilante 8 games the player's wheels
+ * also turn twice as fast. */
 static const struct cdda_trial_reader trial_v8={
-    "0:/KUI/apps/games/retail-native-cdda-v8.kui","fb162ddcb7d8",377260u,0x841a9047u};
+    "0:/KUI/apps/games/retail-native-cdda-v8.kui","e26b05161460",377340u,0xe7c2016fu};
 /* Hydro Thunder (Europe) and its later US pressing, one program (the same
  * file): reader sm with one more change, which leaves the picture on while
  * the game loads. */

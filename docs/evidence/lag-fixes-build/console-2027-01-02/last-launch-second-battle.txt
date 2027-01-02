@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001503
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: dc86edb9afec
+image: /games/stragglers/vigilante 8 - 2nd battle (japan)/disc.gdi
+reader: CD music reader, New (X)
+storage: SCI microSD
+encoding: Plain
+cd music: on
+profile: CD music reader
+package: /kui/apps/games/retail-native-cdda-v8.kui
+source module build: fb162ddcb7d8
+source module payload bytes: 377260
+source module crc32: 841A9047
+product: T36501M
+title: VIGILANTE8 SECOND BATTLE
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: 7063F9D9
+source executable bytes: 3556324
+source executable crc32: 6F076661
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 77F71DDA

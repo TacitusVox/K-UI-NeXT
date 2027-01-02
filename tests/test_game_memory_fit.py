@@ -49,6 +49,8 @@ OPTIONS = {
     "--ready-2-rumble": "KUI_NATIVE_READY_2_RUMBLE",
     # reader v8, docs/lag-study-2027-01-02.md
     "--pad-queue": "KUI_NATIVE_PAD_QUEUE",
+    # and five more halfwords in two of those rows
+    "--quick-steer": "KUI_NATIVE_QUICK_STEER",
     # more halfwords in two of those rows, docs/cdda-roadsters-reboot.md
     "--roadsters-room": "KUI_NATIVE_ROADSTERS_ROOM",
     # reader ht, one more halfword in Hydro Thunder's row, docs/lag-study-2027-01-02.md

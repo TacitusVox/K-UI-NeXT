@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001504
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: dc86edb9afec
+image: /games/stragglers/panzer front (japan) (en,ja)/disc.gdi
+reader: Background New (X) for a pack disc (chosen by K-UI)
+storage: SCI microSD
+encoding: Plain
+cd music: off
+profile: Off
+package: /kui/apps/games/retail-native-pack.kui
+source module build: e721601c9dd6
+source module payload bytes: 76904
+source module crc32: 66B19DCB
+product: T2102M
+title: PANZER FRONT
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: 880B3BBA
+source executable bytes: 1396388
+source executable crc32: 9A02A2C6
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 4AAB1CA7

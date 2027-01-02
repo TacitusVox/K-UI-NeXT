@@ -1,0 +1,35 @@
+Vigilante 8's own steering step: as shipped, then as reader v8 e26b05161460 leaves the program (steering.py)
+
+second-battle, as shipped
+  stick, middle to full lock                 43 steps, 0.72 s at 60 a second
+  stick, middle to full lock the other way   43 steps, 0.72 s at 60 a second
+  stick, full left to full right             43 steps, 0.72 s at 60 a second
+  stick let go to half, from full            25 steps, 0.42 s at 60 a second
+  stick, the other button held               22 steps, 0.37 s at 60 a second
+  direction pad left, middle to full         66 steps, 1.10 s at 60 a second
+  direction pad right, middle to full        66 steps, 1.10 s at 60 a second
+second-battle, changed
+  stick, middle to full lock                 22 steps, 0.37 s at 60 a second
+  stick, middle to full lock the other way   22 steps, 0.37 s at 60 a second
+  stick, full left to full right             22 steps, 0.37 s at 60 a second
+  stick let go to half, from full            13 steps, 0.22 s at 60 a second
+  stick, the other button held               11 steps, 0.18 s at 60 a second
+  direction pad left, middle to full         26 steps, 0.43 s at 60 a second
+  direction pad right, middle to full        26 steps, 0.43 s at 60 a second
+
+second-offense, as shipped
+  stick, middle to full lock                 43 steps, 0.72 s at 60 a second
+  stick, middle to full lock the other way   43 steps, 0.72 s at 60 a second
+  stick, full left to full right             43 steps, 0.72 s at 60 a second
+  stick let go to half, from full            11 steps, 0.18 s at 60 a second
+  stick, the other button held               22 steps, 0.37 s at 60 a second
+  direction pad left, middle to full         66 steps, 1.10 s at 60 a second
+  direction pad right, middle to full        66 steps, 1.10 s at 60 a second
+second-offense, changed
+  stick, middle to full lock                 22 steps, 0.37 s at 60 a second
+  stick, middle to full lock the other way   22 steps, 0.37 s at 60 a second
+  stick, full left to full right             22 steps, 0.37 s at 60 a second
+  stick let go to half, from full             6 steps, 0.10 s at 60 a second
+  stick, the other button held               11 steps, 0.18 s at 60 a second
+  direction pad left, middle to full         26 steps, 0.43 s at 60 a second
+  direction pad right, middle to full        26 steps, 0.43 s at 60 a second

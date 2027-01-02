@@ -4,13 +4,13 @@
 # Second Battle's driver check (TOY_V8J) and the one-place controller queues of three programs. ht: reader sm with Hydro
 # Thunder's one more halfword.
 # usage: build.sh NAME BUILD_DIR [LABEL]
-#   LABEL defaults to the commit that added recipes/NAME (the reader's build ID).
+#   LABEL defaults to the last commit that changed recipes/NAME (the reader's build ID).
 #   REPO (default: this repository) is the tree to build in, a clean worktree with .deps.
 set -e
 H=$(cd "$(dirname "$0")" && pwd)
 N=${1:?usage: build.sh NAME BUILD_DIR [LABEL]}; B=${2:?usage: build.sh NAME BUILD_DIR [LABEL]}
 R=${REPO:-$(git -C "$H" rev-parse --show-toplevel)}
-L=${3:-$(git -C "$H" log --diff-filter=A --format=%H -- "$H/recipes/$N" | cut -c1-12)}
+L=${3:-$(git -C "$H" log -1 --format=%H -- "$H/recipes/$N" | cut -c1-12)}
 cd "$R"
 source .deps/kos/environ.sh >/dev/null 2>&1 || true
 export PATH=$R/.deps/sh-elf/bin:$PATH PYTHONDONTWRITEBYTECODE=1

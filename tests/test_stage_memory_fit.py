@@ -552,6 +552,14 @@ OPTIONS.append(Option('--hydro-picture', 'TOY_HYDRO_PICTURE', [
 ], says="Hydro Thunder's picture left on", instead=('--sound-rows',)))
 
 
+# docs/lag-study-2027-01-02.md: the two Vigilante 8 games turn the wheels twice
+# as fast. Its switch needs TOY_PAD_QUEUE=1.
+OPTIONS.append(Option('--quick-steer', 'TOY_QUICK_STEER', [
+    with_more('--pad-queue', 'T36501M', [(0x0C530E, 0x73F0, 0x73E0), (0x0C5348, 0x7310, 0x7320), (0x0C5394, 0xE710, 0xE720), (0x0C5396, 0xE720, 0xE740), (0x0C53CA, 0x4200, 0x4280)]),
+    with_more('--pad-queue', 'T13002D', [(0x0C290E, 0x73F0, 0x73E0), (0x0C2948, 0x7310, 0x7320), (0x0C2994, 0xE710, 0xE720), (0x0C2996, 0xE720, 0xE740), (0x0C29CA, 0x4200, 0x4280)]),
+], says="wheels that turn twice as fast", instead=('--pad-queue',)))
+
+
 # docs/cdda-mk-gold-study.md: Mortal Kombat Gold's sounds stay off channels 62
 # and 63. Its switch needs TOY_MK_GOLD=1.
 OPTIONS.append(Option('--mk-channels', 'TOY_MK_CHANNELS', [
