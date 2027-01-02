@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """../cdda-sound-memory-2-build/whole_launch.py (the owner's programs through the actual Games launcher) on round 1's discs:
 Ready 2 Rumble Boxing (six), Sydney 2000 (eight) and four of the discs behind a launcher whose first programs are on hand.
-usage: GAMES=DIR[:DIR..] GUI_PACK_ROUTE=1 whole_launch.py TREE READERS OUT.json R2R.kui    (KOS's environ.sh sourced)
+Round 2: READER=hs IDS="025 026 049 050 051" with that reader's file: NBA Hoopz and Sega Worldwide Soccer 2000.
+usage: GAMES=DIR[:DIR..] GUI_PACK_ROUTE=1 whole_launch.py TREE READERS OUT.json READER.kui    (KOS's environ.sh sourced)
        whole_launch.py --compare NEW.json OLD.json
   TREE is the K-UI source (with .deps); READERS is resources/distribution/apps/games. IDS and JOBS as that script says.
 What is changed in its text, each exactly once: the real short start table may answer for these discs; the switches are those
@@ -16,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "cdda-sound-memory-2-build/whole_launch.py"
 sys.dont_write_bytecode = True
 os.environ.setdefault("IDS", "041 042 043 044 198 399 065 066 277 278 279 280 281 552 062 190 214 300")
+READER = os.environ.get("READER", "r2r")
 CHANGES = [
     ("        if name == 'games_retail.c':\n",
      "        if name == 'test_games_native_cdda_route.c':\n"
@@ -37,7 +39,7 @@ CHANGES = [
      "names = ('retail-native-dual', 'retail-native-standalone', 'retail-native-cdda', 'retail-physical')\n"
      "        pack = [('0:/KUI/apps/games/retail-native-foreground.kui', PACK[0]), ('0:/KUI/apps/games/retail-native-pack.kui', PACK[1])]"),
     ("installs += [('0:/KUI/apps/games/retail-native-cdda-sm2.kui', sm2)] if sm2 else []",
-     "installs += pack + [('0:/KUI/apps/games/retail-native-cdda-r2r.kui', sm2)]"),
+     "installs += pack + [('0:/KUI/apps/games/retail-native-cdda-' + READER + '.kui', sm2)]"),
     ("        assert on or n == o, name\n", "        changed += not on and n != o\n"),
     ("    assert set(new) == set(old)\n", "    assert set(new) == set(old)\n    changed = 0\n"),
     ("    print('PASS with CD music Off nothing differs')", "    print(f'with CD music Off {changed} launches differ')"),
@@ -52,4 +54,4 @@ OBJECTS = ["build/dc/src/core/" + n + ".o" for n in (
     "vmu_native_heap", "vmu_native_exit", "vmu_native_resolution_cache", "vmu_native_layout",
     "native_short_start", "pack_route")]
 sys.argv[0] = str(SCRIPT)
-exec(compile(text, str(SCRIPT), "exec"), {"__name__": "__main__", "__file__": str(SCRIPT), "OBJECTS": OBJECTS, "PACK": PACK})
+exec(compile(text, str(SCRIPT), "exec"), {"__name__": "__main__", "__file__": str(SCRIPT), "OBJECTS": OBJECTS, "PACK": PACK, "READER": READER})
