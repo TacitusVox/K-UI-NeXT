@@ -70,8 +70,12 @@ $(BUILD)/stage/src/loader/retail_stage.o: src/loader/smash_menu_music_stage.inc 
 STAGE_FLAGS += -DKUI_SMASH_MENU_MUSIC_BIN='"$(BUILD)/music.bin"'
 STAGE_FLAGS += -DKUI_SMASH_MENU_RAW_BIN='"$(BUILD)/smash-menu-raw.bin"' \
  -DKUI_SMASH_MENU_HANDOFF_BIN='"$(BUILD)/handoff.bin"'
+# K-UI and the games' own modules know Smash Pack's four modules as one set,
+# by the build id in their headers. SMASH_SET_ID gives a menu module that goes
+# with delivered children their id; its own stays in its text.
+SMASH_SET_ID ?= $(BUILD_ID)
 $(BUILD)/retail-smash-menu.kui: $(BUILD)/entry.elf
-	python3 tools/runtime_package.py build $< $@ --build-id $(BUILD_ID)
+	python3 tools/runtime_package.py build $< $@ --build-id $(SMASH_SET_ID)
 	python3 tools/runtime_package.py verify $@
 .DEFAULT_GOAL := $(BUILD)/retail-smash-menu.kui
 all: $(BUILD)/retail-smash-menu.kui

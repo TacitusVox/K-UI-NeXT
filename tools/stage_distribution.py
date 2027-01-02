@@ -339,16 +339,14 @@ def empty_output(directory):
 def stage(output, gui_inputs=False, smash_menu=None):
     members = checked_inventory()
     verify_routes(members)
-    label = "cc81e63ca4d2"
     if smash_menu:
         # A test K-UI: its bundle and its stage carry one Smash menu module
         # that is not in the distribution until it has run on the console.
         members[SMASH[0]] = Path(smash_menu).read_bytes()
-        label = member_info_v2("apps/games/retail-smash-menu.kui", members[SMASH[0]])["build"]
     header = media_header(members)
     directory = empty_output(output)
     if gui_inputs:
-        bundle.build({name: members[name] for name in SMASH}, label, directory)
+        bundle.build({name: members[name] for name in SMASH}, "cc81e63ca4d2", directory)
         (directory / "avc_verified.h").write_text(header)
     else:
         # Build the whole new tree beside its destination. An asset validation

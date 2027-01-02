@@ -19,7 +19,8 @@ the menu takes ports 0 to 63 in turn for its sounds and uses at most 174 KB of s
 | Card read | `src/loader/retail_async.c`, inside `KUI_SMASH_MENU_LOADER` | The raw read that loads a game's capsule may be asked not to keep a cut block as a fault, and to read without the DMA channel |
 | K-UI | `map_tracks()` in `src/apps/games_retail.c` | The menu's map (48 places) takes the pieces of track 39 as well |
 
-The games' own modules do not change. When a game returns, the menu module starts anew with the same map, so the music returns too.
+The games' own modules do not change. They and the menu module are one set by the build id in their headers, so the new menu
+module carries the set's id there (`SMASH_SET_ID=cc81e63ca4d2`) and its own in its text; its CRC-32 tells it from the old one. When a game returns, the menu module starts anew with the same map, so the music returns too.
 
 ## When something does not fit
 
@@ -37,4 +38,4 @@ The games' own modules do not change. When a game returns, the menu module start
 - `tests/test_smash_menu_raw_batch.py`: the card read's two new ways beside the old ones.
 - `tests/test_native_foreground_mapping.c`: the map with the one track, and without it where it does not fit.
 
-Only the console can show whether the menu stays as smooth as it was: the reading takes about a quarter of each frame.
+Only the console can show whether the menu stays as smooth as it was: the reading takes time from every frame (estimated 4 to 5 ms of 16.7).
