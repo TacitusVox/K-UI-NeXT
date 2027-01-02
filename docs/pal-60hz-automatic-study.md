@@ -76,8 +76,9 @@ One in six covers them without touching the disc.
 - **Pictures a second, measured.** A CD music reader looks after its music once for every picture
   that the game asks the controllers about, and its report counts those looks. Divided by the
   seconds of music, they give the picture rate
-  ([how](evidence/pal-60hz-library/README.md#the-picture-rate-on-the-console)). 83 US and Japanese
-  discs, which always run at 60, come out at 57.6 to 60.1.
+  ([how](evidence/pal-60hz-library/README.md#the-picture-rate-on-the-console)). Of 84 US and Japanese
+  discs, which always run at 60, 83 come out at 57.6 to 60.1. NBA Showtime plays many short pieces
+  of music and cannot be measured this way.
 
   | European discs on the owner's console | Discs | Pictures a second |
   |---|---:|---:|

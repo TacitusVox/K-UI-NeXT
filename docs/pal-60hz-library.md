@@ -221,7 +221,7 @@ movies), Sonic Shuffle and Time Stalkers. Their first programs were read, those 
 
 37 startups. Six stop on a US console, and a change for each was built or tried:
 KISS Psycho Circus, Super Runabout, The Next Tetris, Railroad Tycoon II, Championship Surfer and Urban Chaos.
-Sixteen titles need nothing, six of them seen running on the console. For five the run does not prove it. Details:
+Seventeen titles need nothing, six of them seen running on the console. For five more the run does not prove it. Details:
 [Windows CE games](wince-pal-60hz.md).
 
 ## Disc menus and browsers
