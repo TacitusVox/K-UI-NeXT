@@ -57,7 +57,6 @@ SECTIONS {
         FILL(0)
         . = ABSOLUTE(0xacfce000);
         KEEP(*(.gd_wait.entry))
-        *(.gd_wait.music) /* VC2_MUSIC=1: the room behind the gate */
         . = ALIGN(4);
         __kui_vc2_gd_wait_end = .;
 #if KUI_VC2_TEXTURE_PROBE

@@ -93,10 +93,9 @@ uint32_t kui_vc2_ce_vmu_service_validate(void *region,uint32_t token) {
 /* The game's CD music (docs/smash-vc2-music-spec.md): the first block of its
  * file into the 32 KiB below this helper. Its code there loads and checks the
  * rest. What is not right leaves the kernel as it is: no music, no refusal.
- * It stands in the room behind the GD wait gate; the other code has none left.
  * The reader's address is not an argument: GCC takes a call to a constant
  * address it finds through one for a call that cannot be, and drops it. */
-static void __attribute__((noinline,section(".gd_wait.music"))) music_load_and_clear(void) {
+static void music_load_and_clear(void) {
     struct kui_vc2_ce_vmu_persist_config *c=(void *)(uintptr_t)KUI_ARMADA_CE_VMU_WORKER_STACK_BOTTOM;
     const struct kui_vc2_music_seed *s=(const void *)c->reserved;
     const kui_vc2_vmu_late_read_block read=(kui_vc2_vmu_late_read_block)(uintptr_t)KUI_VC2_LATE_RAW_P2;
