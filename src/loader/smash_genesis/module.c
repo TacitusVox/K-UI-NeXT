@@ -127,8 +127,13 @@ static void engine_read(void) {
 }
 /* The menu's choice, as GINXFER carries it into the emulator. */
 static void launch_data(void) {
-    static struct kui_smash_native_menu_seed menu={KUI_SMASH_NATIVE_MENU_SEED_MAGIC0,
-        KUI_SMASH_NATIVE_MENU_SEED_MAGIC1,1u,KUI_SMASH_NATIVE_MENU_SEED_BYTES,0u,{0u,0u},0u,{0},{0}};
+    /* A blank record, put together here: K-UI takes a module that holds
+     * exactly one (module.S), so a second must not stand in the image. */
+    static struct kui_smash_native_menu_seed menu;
+    *(volatile uint32_t *)&menu.magic0=KUI_SMASH_NATIVE_MENU_SEED_MAGIC0;
+    *(volatile uint32_t *)&menu.version=1u;
+    *(volatile uint32_t *)&menu.magic1=KUI_SMASH_NATIVE_MENU_SEED_MAGIC1;
+    *(volatile uint32_t *)&menu.bytes=KUI_SMASH_NATIVE_MENU_SEED_BYTES;
     static uint8_t data[KUI_SMASH_NATIVE_CONTEXT_BYTES] __attribute__((aligned(4)));
     uint8_t *to=(uint8_t *)(uintptr_t)(ENGINE+KUI_SMASH_NATIVE_CONTEXT_OFFSET);
     memcpy(data,(const void *)(uintptr_t)P2(KUI_SMASH_GENESIS_GIN),sizeof(data));
