@@ -54,7 +54,8 @@ loading New (X) [console]. The launch file names the same build and CRC-32 as ab
 - **Not said:** whether a word came late, the movies, and single wrong frames while screens load.
 
 After this run CD music is On by default for both discs (`daa97b35`), and the reader is in the distribution (`891b6ff5`). A K-UI built from `832ee1b8`, the merge with the pack
-line, has 4,147,192 bytes, 40 more than `3b35c985ca2e`: the two rows. It was built as a check and not delivered.
+line, has 4,147,192 bytes, 40 more than `3b35c985ca2e`: the two rows. It was built as a check and not delivered. At that commit these tests pass: the identity test (2,096 checks), the shared launch, the shell, the CD music
+route, the `sm` route, the pack route, the trial text, the switches, the problem report, the two distribution tests, and the check of K-UI against the release's readers (1,556).
 
 ## Checks
 
