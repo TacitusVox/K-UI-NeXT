@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Host test of the small virtual VMU (src/loader/vmu_lean) and of the card
- * reads of Smash Pack's Genesis start (src/loader/smash_genesis/card_io.c).
- * The SD card is an authored byte-level model, the streams below card_io are
- * one of calls; recovery after a cut is K-UI's own accepted vmu_store.c. Not
- * a console result. */
+/* Host test of the small virtual VMU (src/loader/vmu_lean). The SD card is an
+ * authored byte-level model; recovery after a cut is K-UI's own accepted
+ * vmu_store.c. Not a console result. */
 #include "lean.h"
 #include "kui/vmu_store.h"
 #include <assert.h>
@@ -254,5 +252,5 @@ static int test_power(void) {
 int main(int argc,char **argv) {
     (void)argv;if(argc>1) return test_power();
     if(test_lists() || test_card() || test_power()) return 1;
-    printf("lean prototype: %lu checks passed\n",checks);return 0;
+    printf("the small virtual VMU: %lu checks\n",checks);return 0;
 }
