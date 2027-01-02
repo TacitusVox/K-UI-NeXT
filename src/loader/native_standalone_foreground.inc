@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* A completed foreground command must not retain the prior executable's
  * serial controls or a paused producer. The completed GD handle/status stay
- * intact; the next request opens the card against its new caller's controls. */
+ * intact; the next request opens the card against its new caller's controls.
+ * KUI_NATIVE_GD_STREAM_KEEP: one request's pieces share one opening. */
 static void native_foreground_complete(void) {
     struct kui_retail_gd *s=&R.shared.service;
     if((s->pending
-#if KUI_NATIVE_GD_DMA_STREAM
+#if KUI_NATIVE_GD_DMA_STREAM && !KUI_NATIVE_GD_STREAM_KEEP
         && !(NATIVE_BYTE_STREAM(s->command) && !s->outputs[0])
 #endif
        ) || s->executing || e.active)return;

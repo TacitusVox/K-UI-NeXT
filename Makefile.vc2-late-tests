@@ -49,3 +49,9 @@ vc2-late-host-tests:
 	 -Wl,--wrap=kui_sci_stream_stop -o $(BUILD)/test-late-asan
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-late-asan
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/test-late-asan --vc2-late-stop
+
+# Virtua Cop 2's faster reads (docs/smash-vc2-read-speed.md): the same reader
+# with the card kept open between the pieces of one scattered read.
+.PHONY: vc2-fast-read-tests
+vc2-fast-read-tests:
+	$(MAKE) -f Makefile.vc2-late-tests vc2-late-host-tests BUILD=$(BUILD)/fast HOST_CC="$(HOST_CC) -DKUI_NATIVE_GD_STREAM_KEEP=1"

@@ -818,6 +818,20 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
     struct kui_retail_gd *s = &R.shared.service;
 #if KUI_NATIVE_GD_DMA_STREAM
     if(NATIVE_BYTE_STREAM(s->command)) {
+#if KUI_NATIVE_GD_STREAM_KEEP
+        /* One cursor serves the whole request; only the current piece is
+         * open. A block that ends one piece and begins the next is fed
+         * again, from the reader's own copy. e.destination is where the
+         * request's first byte would lie on this piece's page. */
+        uint32_t from=s->completed_bytes,end=from+s->outputs[0];
+        if(e.failed || offset+count<=from || offset>=end) return;
+        if(offset<from) {
+            uint32_t n=from-offset;bytes+=n;count-=n;offset=from;
+        }
+        if(count>end-offset) count=end-offset;
+        if(!native_payload_write(e.destination+offset,bytes,count TEXTURE_OFFSET(offset)))e.failed=KUI_GD_ERROR_MEMORY;
+        else kui_retail_gd_native_dma_progress(s,offset+count,0u);
+#else
         /* Each physical scatter piece rereads its bounding sectors. The
          * cursor context retains the piece's original stream offset while
          * progress advances the live destination and byte remainder. */
@@ -845,6 +859,7 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
 #endif
             kui_retail_gd_native_dma_progress(s,begin+offset+count,0u);
         }
+#endif
         return;
     }
 #endif
@@ -1073,7 +1088,13 @@ deliver_work(uint32_t wait) {
                 if(e.active && !e.failed && ra_holds(e.cursor.block)) r = KUI_SCI_STREAM_OK;
                 else {
 #endif
+#if KUI_NATIVE_GD_STREAM_KEEP
+                /* A full piece: the block started ahead is waited for too,
+                 * since nothing may receive between two pieces. */
+                if((!e.active && wait != UINT32_MAX) || e.failed || delivered >= wait) return;
+#else
                 if(!e.active || e.failed || delivered >= wait) return;
+#endif
 #ifdef KUI_RETAIL_CE
                 /* read_part waits for its requested bytes, never for a
                  * speculative refill after its destination is full. */
@@ -1172,7 +1193,18 @@ deliver_work(uint32_t wait) {
                 }
             }
 #else
+#if KUI_NATIVE_GD_STREAM_KEEP
+            const struct kui_retail_cursor before=e.cursor;
+#endif
             if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_GD_STREAM_KEEP
+            /* The piece is full. The next one may begin inside this block:
+             * it is fed again then, from the copy the reader keeps. */
+            if(NATIVE_BYTE_STREAM(R.shared.service.command) && !R.shared.service.outputs[0]) {
+                e.active=0;
+                e.cursor=before;
+            }
+#endif
 #endif
             ++delivered;
             ++e.since;
@@ -1393,10 +1425,17 @@ static void start(void) {
 #if KUI_NATIVE_PACED_CHECK
     e.stats.exec_int=0u;
 #endif
+#if KUI_NATIVE_GD_STREAM_KEEP
+    /* A later piece of the same request: the cursor stands before the block
+     * that filled the piece before it. Every other start, a request's or a
+     * command 28 transfer's, comes with no byte completed. */
+    const uint32_t behind=s->completed_bytes;
+    if(!behind)
+#endif
     e.cursor.done = 0; /* a read that fails here delivered nothing */
     uint32_t lba=s->lba,count=s->count;
     void *context=NULL;
-#if KUI_NATIVE_GD_DMA_STREAM
+#if KUI_NATIVE_GD_DMA_STREAM && !KUI_NATIVE_GD_STREAM_KEEP
     if(NATIVE_BYTE_STREAM(s->command)) {
         context=(void *)(uintptr_t)s->completed_bytes;
         lba+=s->completed_bytes/s->sector_bytes;
@@ -1443,15 +1482,23 @@ static void start(void) {
 #else
         e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
 #endif
+#if KUI_NATIVE_GD_STREAM_KEEP
+    e.destination-=behind;
+#endif
 #endif
     if(
 #if KUI_NATIVE_STANDALONE_FOREGROUND
        R.shared.port.fault ||
 #endif
        (!e.opened && !open_bus()) ||
+#if KUI_NATIVE_GD_STREAM_KEEP
+       (!behind &&
+#else
+       (
+#endif
        kui_retail_cursor_begin(&e.cursor, e.manifest, lba, count,
            s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
-           write_out, context) != KUI_GAME_OK) {
+           write_out, context) != KUI_GAME_OK)) {
         e.failed = KUI_GD_ERROR_IO;
 #if KUI_NATIVE_STOP_STEP
         stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
@@ -2045,7 +2092,11 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
          * CE's DMA thread would sleep with no receiver to wake it. Existing
          * SCI token/CRC/retry limits still govern each delivery visit. */
         if(NATIVE_BYTE_STREAM(s->command)) {
+#if KUI_NATIVE_GD_STREAM_KEEP
+            while((e.active || kui_sci_stream_busy()) && !e.failed) deliver(UINT32_MAX);
+#else
             while(e.active && !e.failed) deliver(UINT32_MAX);
+#endif
             if(e.failed) e.active=0u;
         }
 #endif

@@ -1875,6 +1875,9 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
 #if KUI_NATIVE_GD_PIO_STREAM
        || r4==KUI_RETAIL_GD_PIOREAD_STREAM
 #endif
+#if KUI_NATIVE_CE_READ_EVENTS
+       || (service.cpu_mmu && KUI_NATIVE_CE_PLAIN_READ(r4))
+#endif
        ))
         native_ce_dma_prepare(r7);
 #endif
@@ -1909,7 +1912,7 @@ int32_t kui_retail_resident_dispatch(uint32_t r4, uint32_t r5,
 #if KUI_NATIVE_GD_DMA_STREAM
     /* Native stream pieces finish within FN6, so every completion is drained
      * here before returning to CE or allowing a later CHECK to release it. */
-    native_ce_dma_events(r7);
+    native_ce_dma_events(r7,r5,result);
 #endif
 #if KUI_NATIVE_GD_MMU_BUFFERS
     if(result<0 && service.cpu_mmu && kui_native_ocram_trace.entry[15]>=9u

@@ -30,7 +30,11 @@ static void native_ocram_diagnostic_report(const char *label,uint32_t caller,uin
         retail_display_line("VC2 STOP");
 #endif
         row[0]=page+1u;row[1]=out[15];row[2]=out[3];row[3]=out[14];
+        #if KUI_NATIVE_GD_STREAM_KEEP
+        retail_display_values("PG",row,4u); /* the same four; 12 bytes for the reader */
+#else
         retail_display_values("PG WHY ADDR VAL",row,4u);
+#endif
         for(unsigned at=page*56u;at<(page+1u)*56u;at+=4u) {
             row[0]=at;
             for(unsigned j=0u;j<4u;j++)row[j+1u]=out[at+j];

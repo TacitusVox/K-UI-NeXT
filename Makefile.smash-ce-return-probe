@@ -47,11 +47,13 @@ $(BUILD)/ce-return.elf: $(CE_RETURN_OBJ) src/loader/smash_ce_return_loader.ld
 	$(CC) $(LINK) -Tsrc/loader/smash_ce_return_loader.ld -Wl,-Map,$(BUILD)/ce-return.map -o $@ $(CE_RETURN_OBJ) -lgcc
 $(BUILD)/ce-return.bin: $(BUILD)/ce-return.elf
 	$(OBJCOPY) -O binary $< $@
+# The reader with VC2_FAST_READS=1 has its own reviewed image.
+CE_RETURN_RAW_IMAGE := src/loader/smash_ce_return_raw_image$(if $(filter 1,$(VC2_FAST_READS)),_fast).h
 # The reviewed source asset avoids the resident->helper->controller cycle.
 # Every completed package must still match its FRESH resident and raw file;
 # an old prefix can never silently supply a different current reader ABI.
-$(BUILD)/ce-return-raw-image.ok: $(BUILD)/ce-return.elf $(BUILD)/resident-sci.elf $(BUILD)/vc2-raw.bin src/loader/smash_ce_return_raw_image.h tools/smash_ce_return_raw_image.py
-	python3 tools/smash_ce_return_raw_image.py verify --raw $(BUILD)/vc2-raw.bin --resident $(BUILD)/resident-sci.elf --controller $(BUILD)/ce-return.elf --header src/loader/smash_ce_return_raw_image.h
+$(BUILD)/ce-return-raw-image.ok: $(BUILD)/ce-return.elf $(BUILD)/resident-sci.elf $(BUILD)/vc2-raw.bin $(CE_RETURN_RAW_IMAGE) tools/smash_ce_return_raw_image.py
+	python3 tools/smash_ce_return_raw_image.py verify --raw $(BUILD)/vc2-raw.bin --resident $(BUILD)/resident-sci.elf --controller $(BUILD)/ce-return.elf --header $(CE_RETURN_RAW_IMAGE) $(if $(filter 1,$(VC2_FAST_READS)),--fast)
 	@touch $@
 $(BUILD)/retail-native-foreground.kui: $(BUILD)/ce-return-raw-image.ok
 $(VC2_VMU_DIR)/vc2_ce_vmu_symbols.h: $(BUILD)/ce-return.bin $(BUILD)/ce-return.elf

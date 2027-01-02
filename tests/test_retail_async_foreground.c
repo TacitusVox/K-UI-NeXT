@@ -443,6 +443,28 @@ static void legacy_crc_failures(void) {
 }
 #endif
 #if KUI_NATIVE_GD_DMA_STREAM
+/* Between two pieces the request stays pending. Without KEEP every piece gives
+ * the caller its SCI controls back. With it the card stays open, standing in
+ * its stream with nothing in flight, until the request ends. */
+#if KUI_NATIVE_GD_STREAM_KEEP
+#define PIECE_OPENS(pieces) 1u
+#else
+#define PIECE_OPENS(pieces) (pieces)
+#endif
+static void piece_rest(bool last) {
+#if KUI_NATIVE_GD_STREAM_KEEP
+    if(!last) {
+        CHECK(R.shared.service.pending && !R.engine.active && R.engine.opened && !R.engine.hooked);
+        CHECK(!R.engine.release.armed && !R.engine.release.depth && !R.shared.port.fault);
+        CHECK(R.shared.port.acquired && bus_owned && !kui_sci_stream_busy() && m.cs_high);
+        CHECK(hw.vbr==GAME_VBR && hw.iprb==0x5a4fu);
+        vectors_unchanged();return;
+    }
+#else
+    (void)last;
+#endif
+    quiescent(GAME_VBR,0x5a4fu);
+}
 /* The stream oracle is the independent ordinary image reader. Scatter DMA
  * must concatenate to that byte stream, including partial disc sectors. */
 static int32_t dma_request(uint32_t lba,unsigned sectors) {
@@ -492,9 +514,7 @@ static void dma_piece(int32_t token,uint32_t destination,uint32_t bytes,
     if(offset+bytes==total) {
         CHECK(!R.shared.service.command);
     } else CHECK(R.shared.service.pending);
-    /* The request can remain pending, but each synchronous piece gives
-     * the caller its SCI controls back before the DMA event is consumed. */
-    quiescent(GAME_VBR,0x5a4fu);
+    piece_rest(offset+bytes==total);
     ++dma_pieces;if(bytes%R.shared.service.sector_bytes)++dma_partials;
 }
 static void dma_scatter_sequences(void) {
@@ -515,7 +535,7 @@ static void dma_scatter_sequences(void) {
             dma_piece(token,OUTPUT+offsets[i],parts[i],offset,total,i%3u);
             offset+=parts[i];
         }
-        CHECK(offset==total && hw.acquires==acquired+pieces && bus_releases==released+pieces);
+        CHECK(offset==total && hw.acquires==acquired+PIECE_OPENS(pieces) && bus_releases==released+PIECE_OPENS(pieces));
         offset=0u;
         for(unsigned i=0u;i<pieces;i++) {
             CHECK(!memcmp(ram+OUTPUT+offsets[i]-BEGIN,expected+offset,parts[i]));
@@ -528,6 +548,41 @@ static void dma_scatter_sequences(void) {
         owner_phase(7u,GAME_VBR+0x400u,0x5a2fu);
         read_foreground(raw&&cooked?45300u:45010u,2u,GAME_VBR+0x400u,0x5a2fu);
     }
+}
+/* A whole file as CE's driver asks for it: one request into a buffer that does
+ * not begin on a page, so one piece to the end of its first page and then one
+ * for each 4 KiB page, wherever those lie. What it costs the card is printed. */
+static unsigned page_starts[2],page_blocks[2];
+static void dma_page_scatter(void) {
+    for(unsigned scatter=0u;scatter<2u;scatter++) {
+        setup_foreground(true,scatter!=0u);owner_phase(6u,GAME_VBR,0x5a4fu);
+        const uint32_t lba=45020u,count=32u,total=count*2048u;
+        CHECK(kui_retail_image_read(&reference,lba,count,KUI_GAME_SECTOR_MODE1,
+            expected,sizeof(expected))==KUI_GAME_OK);
+        int32_t token=dma_request(lba,count);
+        const unsigned starts=card.cmd18,clocks=card.clocks,acquired=hw.acquires;
+        uint32_t offset=0u;unsigned pieces=0u;
+        while(offset<total) {
+            uint32_t bytes=offset?4096u:1472u; /* to the page's end from ...a40 */
+            if(bytes>total-offset)bytes=total-offset;
+            uint32_t page=OUTPUT+0x1000u+((pieces*7u)%32u)*0x2000u; /* out of order */
+            dma_piece(token,offset?page:page+4096u-1472u,bytes,offset,total,0u);
+            offset+=bytes;++pieces;
+        }
+        page_starts[scatter]=card.cmd18-starts;
+        page_blocks[scatter]=(card.clocks-clocks)/515u; /* wire bytes */
+        CHECK(hw.acquires==acquired+PIECE_OPENS(pieces));
+#if KUI_NATIVE_GD_STREAM_KEEP
+        /* The file's own extents are the only reason to start over. */
+        if(!scatter)CHECK(page_starts[0]==1u);
+        CHECK(page_starts[scatter]<pieces/2u);
+#else
+        CHECK(page_starts[scatter]>=pieces);
+#endif
+        ++verified;
+    }
+    printf("PAGE_SCATTER_JSON {\"bytes\":65536,\"card_starts\":[%u,%u],\"card_time_in_blocks\":[%u,%u]}\n",
+        page_starts[0],page_starts[1],page_blocks[0],page_blocks[1]);
 }
 static void dma_refusal_and_abort(void) {
     setup_foreground(true,true);owner_phase(6u,GAME_VBR,0x5a4fu);
@@ -699,7 +754,7 @@ static void vram_piece(int32_t token,uint32_t destination,uint32_t bytes,
     CHECK(gd(KUI_GD_CHECK,(uint32_t)token,STATUS)==
         (offset+bytes==total?KUI_GD_COMPLETED:KUI_RETAIL_GD_STREAMING));
     CHECK(get(STATUS+8u)==offset+bytes && !get(STATUS+4u));
-    quiescent(GAME_VBR,0x5a4fu);
+    piece_rest(offset+bytes==total);
 }
 static void vram_observed_sequence(void) {
     for(unsigned view=0u;view<2u;view++) {
@@ -931,7 +986,7 @@ static void pio_piece(int32_t token,uint32_t destination,uint32_t bytes,
     CHECK(gd(KUI_GD_CHECK,(uint32_t)token,PIO_STATUS)==
         (offset+bytes==total?KUI_GD_COMPLETED:KUI_RETAIL_GD_STREAMING));
     CHECK(pio_get(PIO_STATUS+8u)==offset+bytes && !pio_get(PIO_STATUS+4u));
-    quiescent(GAME_VBR,0x5a4fu);
+    piece_rest(offset+bytes==total);
     ++pio_pieces;if(bytes%R.shared.service.sector_bytes)++pio_partials;
 }
 static void pio_scatter_sequences(void) {
@@ -951,7 +1006,7 @@ static void pio_scatter_sequences(void) {
             uint32_t destination=pio_bases[i%3u]+0x1000u+i*0x5000u+2u;
             pio_piece(token,destination,parts[i],offset,total);offset+=parts[i];
         }
-        CHECK(offset==total && hw.acquires==acquired+pieces && bus_releases==released+pieces);
+        CHECK(offset==total && hw.acquires==acquired+PIECE_OPENS(pieces) && bus_releases==released+PIECE_OPENS(pieces));
         CHECK(!pio_offer(token));pio_clear();
         CHECK(gd(KUI_GD_CHECK,(uint32_t)token,PIO_STATUS)==KUI_GD_NOT_FOUND);
         ++verified;
@@ -1474,7 +1529,7 @@ int main(int argc,char **argv) {
     legacy_piece_sequences();legacy_cancellation();legacy_crc_failures();
 #endif
 #if KUI_NATIVE_GD_DMA_STREAM
-    dma_scatter_sequences();dma_refusal_and_abort();dma_crc_failures();dma_bus_refusal();
+    dma_scatter_sequences();dma_page_scatter();dma_refusal_and_abort();dma_crc_failures();dma_bus_refusal();
 #endif
 #if KUI_NATIVE_GD_VRAM_DMA
     vram_observed_sequence();vram_fragments();vram_crc_failures();vram_abort_and_bus_refusal();

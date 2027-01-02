@@ -10,6 +10,20 @@ VC2_PERSIST := 1
 # delivered before it, byte for byte.
 VC2_MUSIC ?= 0
 include Makefile.vc2-ce-vmu
+# Faster disc reads (docs/smash-vc2-read-speed.md). 1: the pieces of one
+# scattered read share one opening of the card, and the steps of one ordinary
+# read follow each other by interrupt. 0: the reader as before, byte for byte.
+VC2_FAST_READS ?= 1
+ifeq ($(VC2_FAST_READS),1)
+FLAGS += -DKUI_SMASH_CE_FAST_READS=1
+RESIDENT_FLAGS += -DKUI_NATIVE_GD_STREAM_KEEP=1 -DKUI_NATIVE_CE_READ_EVENTS=1
+# The low reader has no byte to spare: these two files, the track map and the
+# fault page, come out smaller this way. The card's own code is not touched.
+$(BUILD)/resident/src/core/retail_cursor.o: RESIDENT_FLAGS += -fno-tree-sink
+$(BUILD)/resident/src/loader/retail_display.o: RESIDENT_FLAGS += -fno-move-loop-invariants -fno-ipa-cp
+else ifneq ($(VC2_FAST_READS),0)
+$(error VC2_FAST_READS must be zero or one)
+endif
 FLAGS += -DKUI_SMASH_CE_CHILD=1
 ifeq ($(VC2_MUSIC),1)
 FLAGS += -DKUI_VC2_MUSIC=1

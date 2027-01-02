@@ -11,13 +11,16 @@ from check_vmu_native_worker_gateway import read_elf,symbol_bytes
 
 PREFIX_BYTES,RAW_BYTES=260,512
 ACCEPTED_SHA='e6d55610190b00eab227b25a73289a13aab86a8194a314571022cfdda102e9cc'
+# The faster reader (Makefile.smash-vc2-child, VC2_FAST_READS=1): the same code,
+# only the three callback addresses below differ (docs/smash-vc2-read-speed.md).
+FAST_SHA='56f04282bd450982a8ff8d207d9da1fbc359fcd6cb69287278df7d65bf897f9b'
 SYMBOL='_kui_smash_ce_return_raw_prefix'
 CALLBACK_LITERALS={240:'_open_bus',252:'_native_foreground_complete',256:'_memcpy'}
 
 def require(ok,message):
     if not ok:raise ValueError(message)
 
-def accepted(raw,resident):
+def accepted(raw,resident,sha=ACCEPTED_SHA):
     image=read_elf(resident);address,prefix,section=symbol_bytes(image,'_kui_vc2_ce_vmu_read_card',2)
     require(address==0xac008100 and len(prefix)==PREFIX_BYTES and section[5]==PREFIX_BYTES,
         'Current raw reader changed address, initialized prefix or section geometry')
@@ -26,24 +29,24 @@ def accepted(raw,resident):
     for offset,symbol in CALLBACK_LITERALS.items():
         require(struct.unpack_from('<I',raw,offset)[0]==image[4][symbol][0],
             'Current raw callback literal differs from its fresh resident symbol: '+symbol)
-    require(hashlib.sha256(raw).hexdigest()==ACCEPTED_SHA,
+    require(hashlib.sha256(raw).hexdigest()==sha,
         'Current raw reader differs from the explicitly reviewed image; regenerate/review its ABI')
     return prefix
 
-def header(prefix):
+def header(prefix,sha=ACCEPTED_SHA):
     rows=['    '+','.join(f'0x{x:02x}'for x in prefix[i:i+16])+','for i in range(0,len(prefix),16)]
     return ('/* SPDX-License-Identifier: GPL-3.0-only */\n'
         '/* Generated from the CURRENT accepted raw reader; verify against every fresh resident.\n'
-        f' * Full512-byte SHA256: {ACCEPTED_SHA} */\n'
+        f' * Full512-byte SHA256: {sha} */\n'
         '#ifndef KUI_SMASH_CE_RETURN_RAW_IMAGE_H\n#define KUI_SMASH_CE_RETURN_RAW_IMAGE_H\n'
         '#define KUI_SMASH_CE_RETURN_RAW_PREFIX_BYTES 260u\n'
         '#define KUI_SMASH_CE_RETURN_RAW_ZERO_BYTES 252u\n'
         'const uint8_t kui_smash_ce_return_raw_prefix[KUI_SMASH_CE_RETURN_RAW_PREFIX_BYTES]={\n'+
         '\n'.join(rows)+'\n};\n#endif\n')
 
-def verify(raw,resident,asset,controller):
-    prefix=accepted(raw,resident)
-    require(Path(asset).read_text()==header(prefix),'Canonical source asset differs from the fresh accepted raw image')
+def verify(raw,resident,asset,controller,sha=ACCEPTED_SHA):
+    prefix=accepted(raw,resident,sha)
+    require(Path(asset).read_text()==header(prefix,sha),'Canonical source asset differs from the fresh accepted raw image')
     image=read_elf(controller);address,embedded,section=symbol_bytes(image,SYMBOL,1)
     begin=image[4]['__smash_ce_return_begin'][0];end=image[4]['__smash_ce_return_binary_end'][0]
     require(image[4].get('__kui_smash_ce_return_raw_image')==(1,0,0,0xfff1),
@@ -60,11 +63,12 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('generate','verify'))
     p.add_argument('--raw',type=Path,required=True);p.add_argument('--resident',type=Path,required=True)
     p.add_argument('--header',type=Path,required=True);p.add_argument('--controller',type=Path)
-    a=p.parse_args()
+    p.add_argument('--fast',action='store_true',help='the reader with VC2_FAST_READS=1')
+    a=p.parse_args();sha=FAST_SHA if a.fast else ACCEPTED_SHA
     try:
-        raw=a.raw.read_bytes();prefix=accepted(raw,a.resident)
-        if a.command=='generate':a.header.write_text(header(prefix))
+        raw=a.raw.read_bytes();prefix=accepted(raw,a.resident,sha)
+        if a.command=='generate':a.header.write_text(header(prefix,sha))
         else:
             require(a.controller is not None,'Verification requires the fresh linked controller')
-            print(json.dumps(verify(raw,a.resident,a.header,a.controller),indent=2))
+            print(json.dumps(verify(raw,a.resident,a.header,a.controller,sha),indent=2))
     except (ValueError,OSError)as error:p.error(str(error))

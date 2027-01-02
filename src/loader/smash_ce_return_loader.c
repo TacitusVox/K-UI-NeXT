@@ -4,7 +4,11 @@
 #include "kui/cold_load.h"
 #include "native_return_hardware.h"
 #include "smash_return_fault_display.h"
+#if KUI_SMASH_CE_FAST_READS
+#include "smash_ce_return_raw_image_fast.h"
+#else
 #include "smash_ce_return_raw_image.h"
+#endif
 #include <string.h>
 #ifndef KUI_VC2_MUSIC
 #define KUI_VC2_MUSIC 0
