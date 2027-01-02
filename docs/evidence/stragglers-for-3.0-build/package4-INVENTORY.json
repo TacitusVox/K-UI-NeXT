@@ -1,0 +1,175 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-All-Tests-02JAN2027-0207-CST-36556d490d6b.zip",
+  "prepared": "2027-01-02 02:07 CST (America/Chicago)",
+  "round": "NBA Hoopz, Rogue Spear (docs/stragglers-for-3.0-build.md) and Vigilante 8's steering (docs/lag-study-2027-01-02.md), with everything of KUI-All-Tests e253e01639cb",
+  "packaged_at": "76b2e9f2c9ab699c7ebd89ae2043de4ad83e1a0c",
+  "gui": {
+    "build": "36556d490d6b",
+    "source": "36556d490d6b4f4f8958c7194558987cbb7490f5",
+    "replaced": true,
+    "status": "contains e253e01639cb",
+    "runtime": {
+      "format": 1,
+      "build": "36556d490d6b",
+      "payload_bytes": 4038340,
+      "memory_bytes": 8065188,
+      "crc32": "b89286b7"
+    }
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4038404,
+      "sha256": "1d87a23f52dc539898f9309a97038e6293bf5fbca640520b9bc695b281714001",
+      "note": "new"
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4038404,
+      "sha256": "1d87a23f52dc539898f9309a97038e6293bf5fbca640520b9bc695b281714001",
+      "note": "new"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-ht.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-ht.kui",
+      "bytes": 377996,
+      "sha256": "bcf4965f4dd98e999a3258e659f2eb2fa0056a17d18abda4d80e903f82a9514a",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "e3efc81f3c45",
+      "crc32": "EEA4CB83"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-v8.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-v8.kui",
+      "bytes": 377404,
+      "sha256": "5772ed559bdc08eed8c7c7fea449beb50d0a7f551a0826866f52c1c43e195f57",
+      "note": "new",
+      "build": "e26b05161460",
+      "crc32": "E7C2016F"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-menu.kui",
+      "bytes": 101112,
+      "sha256": "cefb01b137aa0b8acd9b8eafd7a1f421d72fc819c0791dcbbbedf55d219c58e6",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "cc81e63ca4d2",
+      "crc32": "3DDA65C9"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-native-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-native-menu.kui",
+      "bytes": 75196,
+      "sha256": "941d23f91ebe84561df4e808ec407819cb2a197bf86eaf906b59729790c698b6",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "cc81e63ca4d2",
+      "crc32": "CC73A915"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-vc2.kui",
+      "card_path": "KUI/apps/games/retail-smash-vc2.kui",
+      "bytes": 148784,
+      "sha256": "47a58f71326f6c9d9bcf8bc99df66a8f261a77044efb2c3db088daa48f0ecfb4",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "cc81e63ca4d2",
+      "crc32": "1D2FD141"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-swirl.kui",
+      "card_path": "KUI/apps/games/retail-smash-swirl.kui",
+      "bytes": 139436,
+      "sha256": "e925f927eddf46268daae792e9033370fc1931dbdb7bb4406930d38ff637dafe",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "cc81e63ca4d2",
+      "crc32": "F1F722B1"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "9dbbecc286e32efd42cc1e350344381f0ae18b700c88c8ca3a4e38dd7b45924c",
+      "note": "as in KUI-All-Tests e253e01639cb"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "99df64e256d73c6cd35ef650ab2482a803858def0508b68c5385606e311f3437",
+      "note": "as in KUI-All-Tests e253e01639cb"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-hs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-hs.kui",
+      "bytes": 378092,
+      "sha256": "2eb9f1ac4f3ad38d53fc22927ce0dfbd4db4dbf3222e9b01c4776f334a5e014f",
+      "note": "new",
+      "build": "349448205060",
+      "crc32": "86310578"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-r2r.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-r2r.kui",
+      "bytes": 376876,
+      "sha256": "a6aec989792b97040f551e70bf294c6902d061e10442b59f49197f46d3ca1e8b",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "8a32bd833a64",
+      "crc32": "374A694D"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-pack.kui",
+      "card_path": "KUI/apps/games/retail-native-pack.kui",
+      "bytes": 76968,
+      "sha256": "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "e721601c9dd6",
+      "crc32": "66B19DCB"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-foreground.kui",
+      "card_path": "KUI/apps/games/retail-native-foreground.kui",
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78",
+      "note": "as in KUI-All-Tests e253e01639cb",
+      "build": "9e2427c951f6",
+      "crc32": "6A38D18E"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4038212,
+      "sha256": "12a56fba97cc3e5f08a8aad96a0108a7630e0cd753ce5f589aa556a79b059855"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4038212,
+      "sha256": "12a56fba97cc3e5f08a8aad96a0108a7630e0cd753ce5f589aa556a79b059855"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-native-cdda-hs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-hs.kui",
+      "bytes": 378076,
+      "sha256": "a09654aab44350ca454b9f4e57b68da866c7577c0894dc7fc9bfa33dd9fa7e1b",
+      "build": "073694024ec2",
+      "crc32": "A69FED3F"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-native-cdda-v8.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-v8.kui",
+      "bytes": 377324,
+      "sha256": "5440dba2a4f70d044a470e27ed6537e89cd4545ddf5c450e12a913f57fb2cf8a",
+      "build": "fb162ddcb7d8",
+      "crc32": "841A9047"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

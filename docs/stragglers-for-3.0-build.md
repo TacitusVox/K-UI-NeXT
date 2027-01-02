@@ -101,7 +101,9 @@ the other five launcher discs have 20 tracks at most.
 New reader, 128 slots, with New (X). Otherwise it starts as its settings say. `tests/test_games_pack_auto_route.py` starts discs with 61, 62 and 98 tracks. The European launcher
 under the US number, with 98 tracks, goes through the whole Games launcher to "ready". The US launcher itself (V1.002, 167,136 bytes) is not on hand.
 
-There is no CD music: 95 of its 98 tracks are audio, and no CD music reader is known to live through a launcher.
+There is no CD music on this route, and 95 of its 98 tracks are audio. The European disc has a CD music reader of its own, which starts the game program `RELEASE.BIN` in the
+launcher's place ([study](cdda-rogue-spear-study.md)); the US disc needs its own rows, from its own `RELEASE.BIN`, which is not on hand. The same study found that the game loads
+itself again before every mission, so the console test asks for one mission.
 
 ## Console results of 2 January 2027
 

@@ -1,0 +1,18 @@
+K-UI's tests on the PC, source 36556d490d6b (reader hs 349448205060, reader v8 e26b05161460). Every group exit 0.
+lookup: PASS 87 rows, 1 pairs with the same names: each found by its names, and a pair by the size too
+text: PASS 38 readers: both refusals name the file, whole in one row of the log page
+names: PASS trial_rows 1d2c1d1df3ee: nine rows, the programs of the reader's lists
+vga: PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+b1: PASS round B1's route in K-UI (no programs given)
+direct: PASS direct start from a folder: 20 cases on FAT32 and exFAT
+shellrun: PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering
+auto: PASS K-UI chooses a pack disc's reader: 130 cases on FAT32 and exFAT
+silent: PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+rows: test_games_native_large_rows: ok (rows and fixtures only)
+cdda: PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each
+pack: PASS pack disc routes: 34 cases on FAT32 and exFAT
+shared (make test-shared-game-launch): 37 lines of PASS, none failed
+sm: PASS twice six pressings, two and three, the programs of the readers' rows
+game memory fit (host, --hoopz --soccer and --each): ok
+tests/run_bgrun_demand.py, and with --music: PASS, both with the sanitizers
+check_gui_lines.py: PASS, K-UI 36556d490d6b contains every active line

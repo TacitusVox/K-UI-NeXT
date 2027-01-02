@@ -56,12 +56,12 @@
     }
   ],
   "installed": {
-    "build": "e253e01639cb",
-    "source": "e253e01639cbda7a206c55da0e435d71f2bbf0af",
+    "build": "36556d490d6b",
+    "source": "36556d490d6b4f4f8958c7194558987cbb7490f5",
     "line": "claude/project-thread-0yp3i2",
     "source_branch": "claude/project-thread-0yp3i2",
-    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0129-CST-e253e01639cb.zip: bf49d4932a9a's package with NBA Hoopz's start put right (reader hs 073694024ec2, docs/stragglers-for-3.0-build.md), which it replaces. Host checked. Console: not run yet; with reader hs 4681e129be1d NBA Hoopz stopped after bootstrap 2.",
-    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at e253e016, then tools/runtime_package.py build. Cold boot from CD.",
+    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0207-CST-36556d490d6b.zip: e253e01639cb's package with NBA Hoopz's second repair (reader hs 349448205060), Rogue Spear (US) on the standalone New reader (docs/stragglers-for-3.0-build.md) and Vigilante 8's faster steering (reader v8 e26b05161460, docs/lag-study-2027-01-02.md). Host checked. Console: not run yet; e253e01639cb ran on 2 January: NBA Hoopz stopped again and Rogue Spear was refused.",
+    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at 36556d49, then tools/runtime_package.py build. Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -130,7 +130,8 @@
       "Smash Pack's Genesis start (docs/smash-genesis-start-spec.md): 4f894bd2, 557953eb, 7d4b8f7c, f4b07b5e; Virtua Cop 2's CD music (docs/smash-vc2-music-spec.md) and the shorter kernel check 687e542b; the save card's line on the disc's page 7767291d.",
       "Lag fixes (docs/evidence/lag-fixes-build/README.md): the reader switches 08dea632 and f81f40b0, the recipes fb162ddc and e3efc81f, K-UI's rows 7db75c93, Panzer Front on the pack list 33fe029d, the reader-inputs record 7f914a72, the release check's record of the accepted Smash Pack menu dc86edb9.",
       "Virtua Cop 2's CD music: the sound bus is free when no transfer runs, ecd2b26e; its preparation named in the launch report, c2d8dc23.",
-      "NBA Hoopz's start: reader hs 073694024ec2 and its pin 5e23b86b."
+      "NBA Hoopz's start: reader hs 073694024ec2 and its pin 5e23b86b; the third build 349448205060 with its rows 568b0061 and pin b7942147.",
+      "Rogue Spear (US), 98 tracks, on the standalone New reader: 4c1f9bb4. Vigilante 8's steering: 2d168bf6, e26b0516 and the pin 08219a65."
     ],
     "check_gui_lines": "Passes at e253e01639cb, 2 January 2027.",
     "previous": {
