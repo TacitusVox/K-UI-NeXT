@@ -18,8 +18,9 @@ VC2_ARBITRATION_BUILD = "91fa7cc6922b"
 VC2_ARBITRATION_SHA256 = "430562b98c41f5dcb8d7861300d3c4c8d37f2c4f4cc3f2edfdba10a5c90d92c0"
 # Helpers that check the kernel once, by words; Virtua Cop 2's also loads the
 # game's CD music.
-FAST_BUILD = "b086b113e349"
-FAST_SHA256 = {1: "8c88309f8b0b7ea23a079e9700e149854a19cd1b3f53d45cf99d79c452319847", 2: ""}
+FAST_BUILD = "687e542b6570"
+FAST_SHA256 = {1: "ab755f33a92d86d9cadb39a17bb66d0baa00f404bb57596de08dd21b6a795e5a",
+               2: "3da7854141cd25bdbddd1781b3af170f49866e9e80a8f1cad7a75d7fe9b4da09"}
 PINS = {
     1: {"raw_bytes": 41152, "prepared_bytes": 49152, "tag_offset": 4082,
         "reference_sha256": "85e864ae8d386b4b2d5cec731f788441367fdf9f2bef86f57ccd12a430e214e8",
