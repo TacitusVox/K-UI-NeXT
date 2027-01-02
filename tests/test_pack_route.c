@@ -23,7 +23,7 @@ static unsigned plainly(const char (*rows)[11],size_t count) {
 }
 int main(void) {
     /* As the discs spell them (docs/library-compat-world.md, the corpus). */
-    static const char *const menu[]={"8320002 50","8320011 50","8320040 50","8320066","8320015-50",
+    static const char *const menu[]={"8320002 50","8320011 50","8320040 50","8320066","8320015-50","8320006 71","8320031 09",
         "6107110 05","610711001","6107709","610702700","6107140","6107164 06","6107164 12","610716402","D-0009-50",
         "T38805M","9707ND"};
     static const char *const sound[]={"51034","MK-51057","IGN1","IGN11"};
