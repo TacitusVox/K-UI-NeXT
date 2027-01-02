@@ -2,14 +2,15 @@
 # Which games start with CD music, and which may use a virtual VMU
 
 The owner's rules of 27 December 2026, in K-UI since `d245d546e405`. Checked on a PC; [the record](evidence/cdda-default-on/README.md).
-The exception for Mr. Driller (Japan) is in K-UI since `e6383b4df9b7`.
+The exception for Mr. Driller (Japan) is in K-UI since `e6383b4df9b7`. The six discs of CD music reader `sm2` joined the list on 1 January 2027, after
+`de6b722b12a8`: **the next K-UI has them**. Until then their CD music is turned on by hand.
 
 ## CD music
 
 "Every game we have marked as working, I want the DEFAULT to be CD Music on. I didn't do all this work for people to not
 listen to the music."
 
-- **The list** is [`src/apps/games_cdda_works.inc`](../src/apps/games_cdda_works.inc): 167 regular discs and 9 Windows CE discs, by
+- **The list** is [`src/apps/games_cdda_works.inc`](../src/apps/games_cdda_works.inc): 173 regular discs and 9 Windows CE discs, by
   product number, version and program size. [`table.py`](evidence/cdda-default-on/table.py) makes it from the records.
   To add a disc, change that script or the triage it reads, run it, and never edit the list by hand.
 - **What it does:** such a disc opens with Background loading On - New (X) and CD music On.
@@ -17,7 +18,10 @@ listen to the music."
   Off. "Restore defaults" (Options, Advanced) turns the music on.
 - **When it stays Off:** a disc that is not listed, an image that is not a GDI in the SCI card slot, a card without
   `KUI/apps/games/retail-native-cdda.kui` (regular discs only), and the temporary baseline.
-- 16 of the 167 are other versions of games that were heard, and were not run themselves. Five never ask for a CD track.
+- 18 of the 173 are other versions of games that were heard, and were not run themselves. Six never ask for a CD track, Record of Lodoss War
+  (Japan) among them.
+- **The six of reader `sm2`** are NFL Blitz 2000 (US V2.000 and V1.002, Europe), NFL Blitz 2001 (US), Arabian Nights (US) and Record of Lodoss War
+  (Japan). With CD music Off and Background loading On - New (X) they stop at their start, because only `sm2` starts them.
 - **Off for its memory:** Mr. Driller (Japan, V1.002) starts with Background loading Off, and so with CD music Off. Its one block of 14.5 MB
   does not fit beside any reader with Background loading ([why](cdda-few-tracks-failures.md)). It is in a second list in the same file, which the same
   script writes. Both options can still be turned on by hand, and a saved choice wins here too. The US version keeps both On.
