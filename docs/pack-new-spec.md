@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # The pack New reader (spec)
 
-Status: **built and delivered with K-UI `3b35c985ca2e`, not run on a console yet**
+Status: **built and delivered with K-UI `3b35c985ca2e`, accepted on the console on 1 January 2027**
 ([evidence](evidence/pack-new/README.md)). Step two of [the pack route](pack-auto-route-spec.md), which the owner approved on
 1 January 2027, and the cause of a slow movie that the owner reported on step one. Built on Opus 5.6 at high. **No
 independent review was run.**

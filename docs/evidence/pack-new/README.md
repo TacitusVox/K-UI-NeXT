@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: the pack New reader
 
-For [the spec](../../pack-new-spec.md). Not run on a console yet.
+For [the spec](../../pack-new-spec.md). Accepted on the console on 1 January 2027 (at the end).
 
 | | |
 |---|---|
@@ -30,3 +30,14 @@ Against `cd5c23ea5103`: the reader `e721601c`, the route `4076a01c` and Smash Pa
   goes there once NBA Showtime has run.
 
 Not on hand: Dream On 4's own Sonic Adventure. It is an early build of its own; the two in the library stand in for it.
+
+## The console run, 1 January 2027
+
+Mike on K-UI `3b35c985ca2e`: "Dreamon played well, as well as generator and ready 2 rumble. Sega Smash pack still had no sound in the
+main menu but the games played well", and "I did not try a normal game".
+
+- `last-launch-b.txt`, sequence 1486: Generator Vol. 1, reader "Background New (X) for a pack disc (chosen by K-UI)", module
+  `e721601c9dd6`, CRC-32 `66B19DCB`. Sequence 1487: Smash Pack on its own module `cc81e63ca4d2`.
+- So the reader is in the release files, and `GUI_PACK_ROUTE` is 1 by default.
+- The silent menu is the disc's CD track, which no module played ([its spec](../../smash-menu-music-spec.md)).
+- Open: an ordinary game on this K-UI. It is the control of the next ZIP.
