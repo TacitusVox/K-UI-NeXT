@@ -536,6 +536,11 @@ static bool native_cache_f3_extent(const void *boot,size_t bytes,const uint8_t d
     return false;
 }
 #endif
+#if KUI_PACK_ROUTE
+/* A pack disc's first program is asked only for what the standalone New
+ * reader needs; set for that one call. */
+static bool native_cache_standalone_only;
+#endif
 static enum native_cache_result native_cache_prepare_repeat(const struct kui_game_image *image,
     const struct kui_retail_manifest *map,bool native,uint32_t options,bool patched,
     struct kui_runtime_image *package,const char *source_root,bool allow_persistent_cache,kui_log_fn log,kui_cancel_fn cancel,
@@ -657,6 +662,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     kui_native_scan_index_attach(boot,map->boot_bytes);
 #endif
     kui_smash_launch_timing_metric(KUI_SMASH_UI_EXEC_SOURCE_BYTES,map->boot_bytes);
+#if KUI_PACK_ROUTE
+    if(native_cache_standalone_only) {
+        if(source_proof) {source_proof->crc_known=true;source_proof->crc32=kui_crc32(0u,boot,map->boot_bytes);}
+        native_cache_standalone(boot,map,standalone);
+        goto finished;
+    }
+#endif
     KUI_SMASH_TIME_SPAN(source_sha,KUI_SMASH_UI_EXEC_SHA);
     kui_sha256_prefix_hash(&image_marks,boot,map->boot_bytes,image_hash);
     KUI_SMASH_TIME_END(source_sha);

@@ -376,6 +376,20 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
 # K-UI only; K-UI withdraws the route by 0, with no new reader.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
 build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
+# Pack discs (docs/pack-auto-route-spec.md): K-UI chooses their reader by
+# itself. Off until the owner accepts it; the test K-UI is built with 1.
+GUI_PACK_ROUTE ?= 0
+ifeq ($(GUI_PACK_ROUTE),1)
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_PACK_ROUTE=1
+else ifneq ($(GUI_PACK_ROUTE),0)
+$(error GUI_PACK_ROUTE is 0 or 1)
+endif
+build/dc/src/apps/games_retail.o: build/dc/pack-route.config src/apps/games_pack_route.inc include/kui/pack_route.h
+.PHONY: force-pack-route-config
+build/dc/pack-route.config: force-pack-route-config
+	@mkdir -p $(@D)
+	@echo '$(GUI_PACK_ROUTE)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the CD
 # music reader, a reviewed boot file (4 Wheel Thunder, Europe and US) starts
 # without the unused bytes at its end. K-UI only; withdrawn by 0.

@@ -1,49 +1,64 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Which listed pack discs start on the pack reader, and Smash Pack on its
- * own, whatever Background loading and CD music say
- * (docs/pack-auto-route-spec.md). */
+/* Which reader a listed pack disc or Sega Smash Pack starts on, whatever CD
+ * music and the other settings say (docs/pack-auto-route-spec.md). Built in
+ * with KUI_PACK_ROUTE (GUI_PACK_ROUTE=1, Makefile.dc). */
 #include "kui/pack_route.h"
 
-enum pack_route {PACK_ROUTE_NONE,PACK_ROUTE_READER,PACK_ROUTE_SMASH};
-
+enum pack_route {
+    PACK_ROUTE_NONE,        /* not asked, or the launch stays as it is */
+    PACK_ROUTE_NEW,         /* standalone New, if its check knows the first program */
+    PACK_ROUTE_READER,      /* the pack reader */
+    PACK_ROUTE_SMASH,       /* Smash Pack's own modules, with the virtual card */
+    PACK_ROUTE_AS_SET       /* New did not know the program and there is no pack reader: as the settings say */
+};
+static uint32_t pack_route_options(unsigned route,uint32_t asked) {
+    return route==PACK_ROUTE_NEW?KUI_RETAIL_READER_ASYNC:
+        route==PACK_ROUTE_READER || route==PACK_ROUTE_SMASH?KUI_RETAIL_READER_STANDARD:asked;
+}
 static bool pack_route_installed(const char *path) {
     char resolved[192];FILINFO found;
     return kui_runtime_bundle_contains(path) ||
         (kui_runtime_resolve_path(path,resolved,sizeof(resolved)) && f_stat(resolved,&found)==FR_OK);
 }
-/* `options` are the reader's bits as asked for, the card's slot aside. NONE
- * leaves the launch as it is; with `*problem` set it is refused. */
+static enum pack_route pack_route_foreground(enum pack_route otherwise,kui_log_fn log) {
+    if(!pack_route_installed(KUI_GAMES_RETAIL_PACK_PACKAGE)) {
+        log("Pack disc: no retail-native-foreground.kui on this card; starts as before");
+        return otherwise;
+    }
+    log("Pack disc: its first program starts others; taking the pack reader");
+    return PACK_ROUTE_READER;
+}
+/* `options` are the reader's bits as asked for, the card's slot aside. */
 static enum pack_route pack_route_choose(const struct kui_game_metadata *metadata,
     const struct kui_game_image *image,uint32_t transport,uint32_t options,bool patched,
-    bool emulation_enabled,const char **problem,kui_log_fn log) {
+    bool emulation_enabled,kui_log_fn log) {
     const bool cdda=(options&KUI_GAMES_RETAIL_CDDA)!=0u;
     const uint32_t reader=options&~KUI_GAMES_RETAIL_CDDA;
     if(patched || transport!=KUI_STORAGE_SCI || image->format!=KUI_GAME_IMAGE_GDI || image->compressed ||
        image->scrambled || image->cd_image || (reader!=KUI_RETAIL_READER_STANDARD &&
        reader!=KUI_RETAIL_READER_ASYNC && reader!=KUI_RETAIL_READER_ASYNC_EAGER))return PACK_ROUTE_NONE;
-    if(kui_smash_native_child_candidate(metadata) && pack_route_installed(KUI_SMASH_MENU_LOADER_PACKAGE)) {
-        if(!emulation_enabled) {
-            *problem="Smash Pack runs on its own reader, which needs the virtual card."
-                " Set Virtual VMU On";
-            return PACK_ROUTE_NONE;
+    enum kui_pack_route_kind kind=kui_pack_route_disc(metadata);
+    if(kui_smash_native_child_candidate(metadata)) {
+        if(emulation_enabled) {
+            /* With both Off these settings choose it already. */
+            if(!options || !pack_route_installed(KUI_SMASH_MENU_LOADER_PACKAGE))return PACK_ROUTE_NONE;
+            log("Pack disc: Smash Pack takes its own reader, whatever the settings say");
+            return PACK_ROUTE_SMASH;
         }
-        if(!options)return PACK_ROUTE_NONE; /* These settings choose it already. */
-        log("Pack disc: Smash Pack takes its own reader, whatever the settings say");
-        return PACK_ROUTE_SMASH;
-    }
-    if(!kui_pack_route_disc(metadata))return PACK_ROUTE_NONE;
-    if(reader==KUI_RETAIL_READER_ASYNC) {
+        kind=KUI_PACK_ROUTE_MENU;
+    } else if(kui_pack_disc_candidate(metadata)) {
         /* Quake III (US) has its own ways with New (X). */
-        if(!cdda && kui_pack_disc_candidate(metadata))return PACK_ROUTE_NONE;
-#if KUI_NATIVE_DIRECT_START
-        if(cdda && kui_native_direct_start_candidate(metadata))return PACK_ROUTE_NONE;
-#endif
+        if(reader==KUI_RETAIL_READER_ASYNC)return PACK_ROUTE_NONE;
+        kind=KUI_PACK_ROUTE_MENU;
     }
-    if(!pack_route_installed(KUI_GAMES_RETAIL_PACK_PACKAGE)) {
-        log("Pack disc: no retail-native-foreground.kui on this card; starts as before");
-        return PACK_ROUTE_NONE;
+    if(kind==KUI_PACK_ROUTE_UNLISTED)return PACK_ROUTE_NONE;
+    if(kind==KUI_PACK_ROUTE_MENU && reader==KUI_RETAIL_READER_ASYNC &&
+       pack_route_installed(KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE)) {
+        log("Pack disc: its first program starts others; taking the standalone New reader");
+        if(cdda)log("Pack disc: CD music does not apply to it");
+        return PACK_ROUTE_NEW;
     }
-    log("Pack disc: its first program starts others; taking the pack reader");
-    if(options)log("Pack disc: Background loading and CD music do not apply to it");
-    return PACK_ROUTE_READER;
+    const enum pack_route route=pack_route_foreground(PACK_ROUTE_NONE,log);
+    if(route!=PACK_ROUTE_NONE && options)log("Pack disc: Background loading and CD music do not apply to it");
+    return route;
 }

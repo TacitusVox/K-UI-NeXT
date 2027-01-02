@@ -5,6 +5,10 @@
 #include "kui/game_launch_report.h"
 #include "kui/game_launch_settings.h"
 #include "kui/version.h"
+/* Pack discs' readers, chosen by K-UI (docs/pack-auto-route-spec.md). */
+#ifndef KUI_PACK_ROUTE
+#define KUI_PACK_ROUTE 0
+#endif
 #ifndef KUI_BUILD_ID
 #define KUI_BUILD_ID "unknown"
 #endif
@@ -1134,6 +1138,8 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
 }
 #include "smash_menu_capsule_prepare.inc"
 #include "games_pack_hook.inc"
+#endif
+#if KUI_PACK_ROUTE
 #include "games_pack_route.inc"
 #endif
 static bool native_repeat_session_safe(const struct kui_native_session_request *session) {
@@ -1151,7 +1157,11 @@ const char *kui_games_retail_last_refusal(void) {return last_refusal;}
 static bool prepare_source(const char *path,uint32_t reader,const struct kui_game_ram_patches *patches,
     const struct kui_vmu_game_selection *selection,const struct kui_native_session_request *session,
     bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child,bool allow_vga,bool *selected_vga,unsigned *pack_route) {
+#if KUI_PACK_ROUTE
+    const unsigned pack_way=*pack_route;
+#else
     (void)pack_route;
+#endif
     last_refusal[0]=0;
     native_cache_cart_route=native_cache_exp_route=false;
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
@@ -1308,14 +1318,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         emulation_enabled=false;
         log("Native VMU emulation: not tested with this game; the real VMU is used");
     }
-    /* A pack disc's launch is prepared again from the start, as a Standard
-     * one: every check then sees what it launches. */
-    if(*pack_route==PACK_ROUTE_NONE && !smash_native) {
-        const char *refused=NULL;
-        const enum pack_route route=pack_route_choose(&metadata,image,map->storage_transport,requested_options,
-            patched,emulation_enabled,&refused,log);
-        if(refused) {problem=refused;goto done;}
-        if(route!=PACK_ROUTE_NONE) {*pack_route=route;prepare_again=true;goto done;}
+#endif
+#if KUI_PACK_ROUTE
+    /* A pack disc's launch is prepared again from the start, with its
+     * reader's options: every check then sees what it launches. */
+    if(pack_way==PACK_ROUTE_NONE && !smash_native) {
+        *pack_route=pack_route_choose(&metadata,image,map->storage_transport,requested_options,
+            patched,emulation_enabled,log);
+        if(*pack_route!=PACK_ROUTE_NONE) {prepare_again=true;goto done;}
     }
 #endif
     map->gdi_crc32=kui_retail_crc32(0,gdi,fingerprint_bytes);
@@ -1514,8 +1524,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         cdda_cart?KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE:KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE;
     if(dual_a1) log("Virtual card in A1 for this game: %s",launch_package);
 #if KUI_VMU_GAME_CARDS
-    if(native_standard) launch_package=smash_native?KUI_SMASH_NATIVE_CHILD_PACKAGE:
-        *pack_route==PACK_ROUTE_READER?KUI_GAMES_RETAIL_PACK_PACKAGE:kui_native_standard_package(emulation_enabled);
+    if(native_standard) launch_package=smash_native?KUI_SMASH_NATIVE_CHILD_PACKAGE:kui_native_standard_package(emulation_enabled);
+#if KUI_PACK_ROUTE
+    if(pack_way==PACK_ROUTE_READER)launch_package=KUI_GAMES_RETAIL_PACK_PACKAGE;
+#endif
 #else
     (void)native_standard;
 #endif
@@ -1590,10 +1602,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                     vc2_late=le32(cap+28u)==KUI_NATIVE_FOREGROUND_CAP_VC2_LATE;
                     vc2_persist=le32(cap+28u)==KUI_NATIVE_FOREGROUND_CAP_VC2_PERSIST;
                 }
-                if(*pack_route==PACK_ROUTE_READER && !foreground_control) {
+#if KUI_PACK_ROUTE
+                if(pack_way==PACK_ROUTE_READER && !foreground_control) {
                     problem="The file at the pack reader's path is not one that K-UI can use."
                         " Recopy KUI/apps/games/retail-native-foreground.kui";goto done;
                 }
+#endif
                 if(foreground_control && patched) {
                     problem="foreground control requires RAM patches Off";goto done;
                 }
@@ -2320,10 +2334,21 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if KUI_VMU_GAME_CARDS
         ordinary_reader=ordinary_reader && !smash_collection;
 #endif
+#if KUI_PACK_ROUTE
+        native_cache_standalone_only=pack_way==PACK_ROUTE_NEW;
+#endif
         cache=native_cache_prepare_repeat(image,map,!ce && metadata.native_gd,
             cdda_reader?KUI_RETAIL_READER_ASYNC:requested_options,patched,package,files.root,emulation_enabled,log,cancel,
             defer_boot_crc?&source_proof:NULL,(native_dual || cdda_reader)?&standalone_candidate:NULL,
             ordinary_reader?&pending_repeat:NULL);
+#if KUI_PACK_ROUTE
+        native_cache_standalone_only=false;
+        if(pack_way==PACK_ROUTE_NEW && cache!=NATIVE_CACHE_CANCELLED && !standalone_candidate) {
+            log("Pack disc: the standalone New reader does not know its first program");
+            *pack_route=pack_route_foreground(PACK_ROUTE_AS_SET,log);
+            prepare_again=true;goto done;
+        }
+#endif
     }
 #if KUI_NATIVE_DIRECT_START
     /* The game's hash: the record's read of the program filled source_proof.
@@ -2476,6 +2501,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 (unsigned)pack_disc->program_count);
             else
 #endif
+#if KUI_PACK_ROUTE
+            if(pack_way==PACK_ROUTE_NEW)log("New reader: a pack disc; using standalone New without virtual VMU");
+            else
+#endif
             log("New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU");
             log("Standalone New supports gameplay without recording a stream survey");
         }
@@ -2606,7 +2635,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .executable_crc32=map->boot_crc32,.executable_bytes=map->boot_bytes,.patches=&applied_patches};
 #if KUI_VMU_GAME_CARDS
         if(pack_reader[0])report.reader=pack_reader;
-        else if(*pack_route==PACK_ROUTE_READER)report.reader="Pack reader (chosen by K-UI)";
+#if KUI_PACK_ROUTE
+        else if(pack_way==PACK_ROUTE_NEW)report.reader="Background New (X) for a pack disc (chosen by K-UI)";
+        else if(pack_way==PACK_ROUTE_READER)report.reader="Pack reader (chosen by K-UI)";
+#endif
 #endif
         if(!kui_game_launch_report_save(&report,log,cancel))
             log("Launch report unavailable; continuing without a new saved report");
@@ -2660,10 +2692,15 @@ static bool prepare_launch(const char *path,uint32_t reader,const struct kui_gam
     bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child) {
     bool used=false;unsigned route=0u;
     bool ok=prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,true,&used,&route);
-    if(!ok && route && package && log && cancel && !cancel()) {
-        reader=KUI_RETAIL_READER_STANDARD;
+#if KUI_PACK_ROUTE
+    /* Once more with the chosen reader, and once more again where it was New
+     * and New does not know the program. */
+    const uint32_t asked=reader;
+    for(unsigned tried=0u;!ok && route!=tried && package && log && cancel && !cancel();) {
+        tried=route;reader=pack_route_options(route,asked);
         ok=prepare_source(path,reader,patches,selection,session,reporting,package,log,cancel,smash_child,true,&used,&route);
     }
+#endif
     if(ok)return true;
     if(!used || cancel())return false;
     log("VGA companion could not be prepared; starting the selected image");
