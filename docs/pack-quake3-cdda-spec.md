@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step C: CD music in Quake III (plan and build spec)
 
-Status: **built and delivered on 1 January 2027, not run on a console yet**: [section 13](#13-the-build).
+Status: **the first build played on the console on 1 January 2027, without music. The cause is found, and a second
+build is delivered, not run yet**: [section 14](#14-the-first-round-and-the-clock).
 The owner chose the route of [section 4](#4-the-choice-of-route) the same day ("Yes, build it as planned").
 
 Written 1 January 2027 (CST) on Fable 5.2 at max effort, ultracode off, in one session with no
@@ -561,3 +562,17 @@ Built on Opus 5.6 at high, as sections 5 to 7 say. Record, results and the indep
 - ZIP `KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip`. The round is 7.8.
 - Every check of 7.5 passes. None of the stops of section 8 came up.
 - Beyond the plan: the new reader file in K-UI's problem report list, which the independent read found missing.
+
+## 14. The first round and the clock
+
+Console, 1 January 2027, K-UI `62f1fa7166a0`, reader `80b31282e52c`: the game starts without the films, a match with three
+bots loads and plays, the sound effects are normal, **and there is no music**. The saved report names the cause: the game
+asked for 13 plays and the reader dropped all 13, clock lost.
+
+The disc library's routine that closes a file sets timer 0 to another rate, with an interrupt, each time it runs. The
+music's time is taken from that timer. Section 6 missed it: its row "Timers" looked at which timer the reader can take for
+itself, not at the one it reads.
+
+The fix is a fourth halfword in the row of 5.3 (`109CB6`, `9394` to `A0CF`; the program then has CRC-32 `70180E34`): a branch
+over that stretch. Reader `e87ba30e1b83`, K-UI `a7c675bbcd79`. Record: [evidence](evidence/pack-quake3-cdda-clock/README.md).
+One launch is asked for, without a control: the first round showed that the level memory holds for a match with three bots.

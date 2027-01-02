@@ -44,12 +44,12 @@
     }
   ],
   "installed": {
-    "build": "62f1fa7166a0",
-    "source": "62f1fa7166a0966f4c7a6417fcfec89439569e6d",
+    "build": "a7c675bbcd79",
+    "source": "a7c675bbcd79892a5efe13407cf2a4b1a19c25b5",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip: pack discs, step C (docs/pack-quake3-cdda-spec.md). Host checked. Console: not run yet.",
-    "recipe": "tools/build_distribution_gui.sh --candidate at 62f1fa71, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-2-01JAN2027-1805-CST-a7c675bbcd79.zip: pack discs, step C, with the reader whose clock is kept (docs/evidence/pack-quake3-cdda-clock/README.md). Host checked. Console: not run yet.",
+    "recipe": "tools/build_distribution_gui.sh --candidate at a7c675bb, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -107,14 +107,14 @@
       "Main through ca2ea46b and the Windows CE line, merged as 8459b787.",
       "Launch settings for more than 128 games: claude/project-thread-iomhn8 at 1850ca0b (pull request 47).",
       "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more.",
-      "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list."
+      "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md)."
     ],
-    "check_gui_lines": "Passes at 62f1fa7166a0.",
+    "check_gui_lines": "Passes at a7c675bbcd79.",
     "previous": {
-      "build": "14a69ce948c1",
-      "source": "14a69ce948c1ed33b408af2998a492ef681bc4fa",
+      "build": "62f1fa7166a0",
+      "source": "62f1fa7166a0966f4c7a6417fcfec89439569e6d",
       "line": "claude/project-thread-cm51px",
-      "history": "1 January 2027 (CST). KUI-Pack-Quake3-Background-01JAN2027-1528-CST-14a69ce948c1.zip: pack discs, step B (docs/pack-quake3-background-spec.md, 18), with the settings change of pull request 47. Host checked. Console, the same day: step B passed (18.6), and the settings files hold games past the first 128. Launch reports 1461 and 1462 of 1 January 2027. The way back is in the new ZIP."
+      "history": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip: pack discs, step C (docs/pack-quake3-cdda-spec.md). Console, 1 January 2027: Quake III with CD music On plays a match with three bots, sound effects normal, no music (launch report 1467). The way back in the new ZIP is the K-UI before it, 14a69ce948c1."
     },
     "seen": "Not yet."
   },
