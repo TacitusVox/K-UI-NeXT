@@ -1,0 +1,42 @@
+Through the actual Games launcher on the PC (whole_launch.py), K-UI 36556d490d6b's source, each launch twice.
+NBA Hoopz (025 Europe, 026 US) and the soccer discs, READER=hs 349448205060:
+
+025 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+025 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+025 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+025 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+025 CD music On, New (X), again: ready, reader 349448205060, CD music reader, New (X)
+025 CD music On, New (X), first: ready, reader 349448205060, CD music reader, New (X)
+026 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+026 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+026 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+026 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+026 CD music On, New (X), again: ready, reader 349448205060, CD music reader, New (X)
+026 CD music On, New (X), first: ready, reader 349448205060, CD music reader, New (X)
+049 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+049 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+049 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+049 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+049 CD music On, New (X), again: ready, reader 349448205060, CD music reader, New (X)
+049 CD music On, New (X), first: ready, reader 349448205060, CD music reader, New (X)
+050 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+050 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+050 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+050 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+050 CD music On, New (X), again: ready, reader 349448205060, CD music reader, New (X)
+050 CD music On, New (X), first: ready, reader 349448205060, CD music reader, New (X)
+051 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+051 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+051 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+051 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU
+051 CD music On, New (X), again: ready, reader 349448205060, CD music reader, New (X)
+051 CD music On, New (X), first: ready, reader 349448205060, CD music reader, New (X)
+
+Rogue Spear: the European launcher (169,120 bytes) under the US number T40402N, on a disc of 98 tracks. The US launcher is not on hand:
+
+900 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard
+900 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard
+900 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X) for a pack disc (chosen by K-UI)
+900 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X) for a pack disc (chosen by K-UI)
+900 CD music On, New (X), again: ready, reader 8ba142e721b5, Background New (X) for a pack disc (chosen by K-UI)
+900 CD music On, New (X), first: ready, reader 8ba142e721b5, Background New (X) for a pack disc (chosen by K-UI)

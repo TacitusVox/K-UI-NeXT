@@ -48,7 +48,8 @@ THE TESTS, ONE START EACH
   2. Rogue Spear (US)   T40402N V1.002
      CD music On or Off makes no difference here.
      a. Does it start? Choose the game on its first screen.
-     b. Play a few minutes of a mission. There is no CD music, and
+     b. Start one mission. The game loads itself again there, which
+        is the next place it could stop. There is no CD music, and
         saves go to a real card. Anything else missing or wrong?
   3. Vigilante 8, one of these is enough:
        Second Battle (Japan)     T36501M   CRC-32 6F076661
