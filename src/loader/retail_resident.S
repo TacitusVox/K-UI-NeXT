@@ -128,6 +128,21 @@ C_SYMBOL(kui_retail_ce_pool_entry): .long C_SYMBOL(kui_retail_ce_pool)
     .global C_SYMBOL(kui_retail_ce_stream_bus_entry)
 C_SYMBOL(kui_retail_ce_stream_bus_entry): .long C_SYMBOL(kui_retail_ce_stream_bus)
 #endif
+#if KUI_CE_QUARTZ && defined(KUI_RETAIL_ASYNC)
+/* Only the verified relay may publish a file provider, after readback.
+ * Zero at bootstrap, for embedded players and on declined launches. */
+#if KUI_CE_CDDA_QUARTZ
+    /* Keep the immutable bus pointer last in .entry. Only the following
+     * separate 4-byte data section can be published by the relay. */
+    .pushsection .quartz_state,"aw"
+    .align 2
+#endif
+    .global C_SYMBOL(kui_ce_quartz_lba)
+C_SYMBOL(kui_ce_quartz_lba): .long 0
+#if KUI_CE_CDDA_QUARTZ
+    .popsection
+#endif
+#endif
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME && defined(KUI_RETAIL_ASYNC)
     .global __kui_maple_write_runtime_resident
     .set __kui_maple_write_runtime_resident,1
@@ -840,7 +855,11 @@ C_SYMBOL(kui_retail_ce_isr):
     mov.w @r1,r0 /* the level is down before CE resumes */
     rts
     mov #0,r0
+#if KUI_WCE_PROBE == 3
+.Lce_isr_keep: .word 0x0f0f /* and without the watchdog's (15..12) */
+#else
 .Lce_isr_keep: .word 0xff0f /* IPRB without the SCI's field (bits 7..4) */
+#endif
     .align 2
 .Lce_isr_active: .long C_SYMBOL(kui_retail_hook_active)
 .Lce_isr_sp: .long C_SYMBOL(kui_retail_ce_isr_sp)

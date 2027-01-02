@@ -55,6 +55,15 @@
 #error "Native GD PIO streams require the native DMA stream/MMU profile"
 #endif
 
+#ifndef KUI_NATIVE_GD_WAVE_DMA
+#define KUI_NATIVE_GD_WAVE_DMA 0
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA != 0 && KUI_NATIVE_GD_WAVE_DMA != 1
+#error "Native GD wave-memory DMA selector must be zero or one"
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA && (defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS || KUI_NATIVE_GD_LEGACY_STREAM)
+#error "Wave-memory DMA needs the plain masked foreground entry"
+#endif
 #ifndef KUI_NATIVE_GD_VRAM_DMA
 #define KUI_NATIVE_GD_VRAM_DMA 0
 #endif
@@ -67,8 +76,9 @@
 
 /* Windows CE DMA stream transfers (DMA_TRANSFER of DMAREAD_STREAM_EX) into
  * PVR video memory, as KISS Psycho Circus and Virtua Cop 2 send them
- * (docs/wince-vram-stream.md). Only those pieces: DMAREAD destinations and
- * CPU pointers keep their RAM-only and virtual meanings. */
+ * (docs/wince-vram-stream.md). Only those pieces: CPU pointers keep their
+ * virtual meanings, and DMAREAD destinations their RAM-only one unless
+ * KUI_RETAIL_CE_VRAM_READ below admits them too. */
 #ifndef KUI_RETAIL_CE_VRAM_DMA
 #define KUI_RETAIL_CE_VRAM_DMA 0
 #endif
@@ -77,6 +87,19 @@
 #endif
 #if KUI_RETAIL_CE_VRAM_DMA && !defined(KUI_RETAIL_CE)
 #error "CE VRAM stream transfers need the Windows CE reader"
+#endif
+
+/* An ordinary Windows CE DMA read (DMAREAD, command 17) whose destination is
+ * PVR video memory, as Midway's Greatest Arcade Hits Volume 2 sends it: the
+ * whole read in one window, 32-byte aligned (docs/wince-vram-stream.md). */
+#ifndef KUI_RETAIL_CE_VRAM_READ
+#define KUI_RETAIL_CE_VRAM_READ 0
+#endif
+#if KUI_RETAIL_CE_VRAM_READ != 0 && KUI_RETAIL_CE_VRAM_READ != 1
+#error "KUI_RETAIL_CE_VRAM_READ must be zero or one"
+#endif
+#if KUI_RETAIL_CE_VRAM_READ && !KUI_RETAIL_CE_VRAM_DMA
+#error "CE VRAM reads need the reader's VRAM stream transfers"
 #endif
 
 #ifndef KUI_NATIVE_SESSION_CONTROLS

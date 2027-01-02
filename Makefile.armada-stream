@@ -36,6 +36,11 @@ override ARMADA_AUDIO_DIR := build/wwp-ce-stream-$(shell echo '$(KUI_WINCE_CDDA_
 WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_WWP_KERNEL_FLAGS)
 WINCE_CDDA_PROFILE_CHECK += --wwp-kernel $(KUI_WINCE_CDDA_WWP_KERNEL)
 ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 $(WINCE_CDDA_WWP_KERNEL_FLAGS)
+# The controller is 0x57000 into the stream pool, which ends at the kernel's RAM end.
+WINCE_CDDA_CONTROLLER_BEGIN := $(shell python3 tools/wince_cdda_wwp_kernels.py --controller $(KUI_WINCE_CDDA_WWP_KERNEL))
+ifeq ($(WINCE_CDDA_CONTROLLER_BEGIN),)
+$(error No stream controller address for $(KUI_WINCE_CDDA_WWP_KERNEL))
+endif
 endif
 # Another kernel of Bust-A-Move 4's group (include/kui/wince_cdda_bam4_kernels.h,
 # derived by tools/wince_cdda_bam4_kernels.py): KUI_WINCE_CDDA_BAM4_KERNEL=NAME,
@@ -55,6 +60,42 @@ WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_BAM4_KERNEL_FLAGS)
 WINCE_CDDA_PROFILE_CHECK += --bam4-kernel $(KUI_WINCE_CDDA_BAM4_KERNEL)
 ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_BAM4=1 $(WINCE_CDDA_BAM4_KERNEL_FLAGS)
 endif
+# Another kernel of Worms Armageddon's group (include/kui/wince_cdda_worms_kernels.h,
+# derived by tools/wince_cdda_worms_kernels.py): KUI_WINCE_CDDA_WORMS_KERNEL=NAME,
+# as the two groups above. Worms Armageddon's own kernel, the default, builds
+# ce-cdda-worms.kui unchanged.
+KUI_WINCE_CDDA_WORMS_KERNEL ?= WORMS_ARMAGEDDON
+ifneq ($(KUI_WINCE_CDDA_WORMS_KERNEL),WORMS_ARMAGEDDON)
+ifneq ($(KUI_WINCE_CDDA_PROFILE),worms)
+$(error KUI_WINCE_CDDA_WORMS_KERNEL selects a kernel of Worms Armageddon's group: build Makefile.worms-stream)
+endif
+ifeq ($(shell grep -c '^\#define KUI_WINCE_CDDA_WORMS_KERNEL_$(KUI_WINCE_CDDA_WORMS_KERNEL) ' include/kui/wince_cdda_worms_kernels.h),0)
+$(error Unknown Worms Armageddon group kernel $(KUI_WINCE_CDDA_WORMS_KERNEL))
+endif
+WINCE_CDDA_WORMS_KERNEL_FLAGS := -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$(KUI_WINCE_CDDA_WORMS_KERNEL)
+override ARMADA_AUDIO_DIR := build/worms-ce-stream-$(shell echo '$(KUI_WINCE_CDDA_WORMS_KERNEL)' | tr A-Z_ a-z-)
+WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_WORMS_KERNEL_FLAGS)
+WINCE_CDDA_PROFILE_CHECK += --worms-kernel $(KUI_WINCE_CDDA_WORMS_KERNEL)
+ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_WORMS=1 $(WINCE_CDDA_WORMS_KERNEL_FLAGS)
+endif
+# Another kernel of Armada's group (include/kui/wince_cdda_armada_kernels.h,
+# derived by tools/wince_cdda_armada_kernels.py): KUI_WINCE_CDDA_ARMADA_KERNEL=NAME,
+# as the three groups above. Armada's own kernel, the default, builds
+# ce-cdda-armada.kui unchanged.
+KUI_WINCE_CDDA_ARMADA_KERNEL ?= ARMADA
+ifneq ($(KUI_WINCE_CDDA_ARMADA_KERNEL),ARMADA)
+ifneq ($(KUI_WINCE_CDDA_PROFILE),)
+$(error KUI_WINCE_CDDA_ARMADA_KERNEL selects a kernel of Armada's group: build Makefile.armada-stream)
+endif
+ifeq ($(shell grep -c '^\#define KUI_WINCE_CDDA_ARMADA_KERNEL_$(KUI_WINCE_CDDA_ARMADA_KERNEL) ' include/kui/wince_cdda_armada_kernels.h),0)
+$(error Unknown Armada group kernel $(KUI_WINCE_CDDA_ARMADA_KERNEL))
+endif
+WINCE_CDDA_ARMADA_KERNEL_FLAGS := -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$(KUI_WINCE_CDDA_ARMADA_KERNEL)
+override ARMADA_AUDIO_DIR := build/armada-ce-stream-$(shell echo '$(KUI_WINCE_CDDA_ARMADA_KERNEL)' | tr A-Z_ a-z-)
+WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_ARMADA_KERNEL_FLAGS)
+WINCE_CDDA_PROFILE_CHECK += --armada-kernel $(KUI_WINCE_CDDA_ARMADA_KERNEL)
+ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_ARMADA_GROUP=1 $(WINCE_CDDA_ARMADA_KERNEL_FLAGS)
+endif
 WINCE_CDDA_CONTROLLER_BEGIN ?= 0x8cfa7000
 # Diagnostic only (Armada): K-UI's time in its GD calls and interrupt during
 # the intro movie. The low reader keeps TMU0 tick totals in its own region;
@@ -63,7 +104,7 @@ WINCE_CDDA_CONTROLLER_BEGIN ?= 0x8cfa7000
 # (the low reader's counters only) or high (the controller's sampling only).
 KUI_ARMADA_CE_MOVIE_TIMING_PARTS ?= both
 ifeq ($(KUI_ARMADA_CE_MOVIE_TIMING),1)
-ifneq ($(KUI_WINCE_CDDA_PROFILE),)
+ifneq ($(KUI_WINCE_CDDA_PROFILE)$(filter-out ARMADA,$(KUI_WINCE_CDDA_ARMADA_KERNEL)),)
 $(error Movie timing is an Armada diagnostic only)
 endif
 WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_MOVIE_TIMING=1
@@ -219,8 +260,138 @@ ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_STREAM_REPEAT_CLAMP=1
 else ifneq ($(KUI_CE_CDDA_REPEAT_CLAMP),0)
 $(error KUI_CE_CDDA_REPEAT_CLAMP must be 0 or 1)
 endif
-override ARMADA_AUDIO_EXTRA_FLAGS := -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 $(WINCE_CDDA_PROFILE_FLAGS)
-override ARMADA_AUDIO_EXTRA_STAGE_FLAGS := -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_EXCERPT_STAGE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_PROFILE_FLAGS)
+# SCI3 (src/experimental/sci3/sci3.c, its Windows CE form: docs/wince-sci3.md)
+# in place of sci_stream.c and sci_sd_bus.c in the background reader: the same
+# receptions, waits and slow window, without the old driver's mid-block resume,
+# whose blocks were always refused. Background reader only; the controller, the
+# stage and the synchronous fallback are unchanged. A test switch, 0 by default:
+# every delivered module builds unchanged. Its builds have their own directory.
+KUI_CE_SCI3 ?= 0
+ifeq ($(KUI_CE_SCI3),1)
+ifeq ($(findstring -DKUI_CE_SCI_FAST_TAKE=1,$(WINCE_CDDA_PROFILE_FLAGS)),)
+$(error KUI_CE_SCI3=1 is written for the reader changes of KUI_CE_READER_FIXES=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-sci3
+WINCE_CDDA_SCI3_FLAGS := -DKUI_SCI3=1
+else ifneq ($(KUI_CE_SCI3),0)
+$(error KUI_CE_SCI3 must be 0 or 1)
+endif
+# The faster block check (Makefile.dc) is not carried here yet: refused, not
+# passed over.
+ifneq ($(filter-out 0,$(KUI_CE_FAST_CHECK)),)
+$(error KUI_CE_FAST_CHECK is the generic Windows CE module's; the CD music build does not have it)
+endif
+# The music by runs (docs/wince-music-runs.md): while the game is not reading,
+# one reception brings a whole job's blocks into the pool's work bank, and the
+# worker checks and copies them with interrupts enabled. Reader and controller;
+# needs SCI3. A test switch, 0 by default; its builds have their own directory.
+KUI_CE_CDDA_RUNS ?= 0
+ifeq ($(KUI_CE_CDDA_RUNS),1)
+ifneq ($(KUI_CE_SCI3),1)
+$(error KUI_CE_CDDA_RUNS=1 needs KUI_CE_SCI3=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-runs
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_STREAM_RUNS=1
+else ifneq ($(KUI_CE_CDDA_RUNS),0)
+$(error KUI_CE_CDDA_RUNS must be 0 or 1)
+endif
+# A game that closes all its sound and opens it again starts with an empty
+# sound memory, although the music player still holds its DirectSound device
+# (docs/wince-sound-restart.md, src/loader/armada_ce_stream_restart.c).
+# Controller only. A test switch, 0 by default, for the runs' builds only;
+# its builds have their own directory.
+KUI_CE_CDDA_SOUND_RESTART ?= 0
+ifeq ($(KUI_CE_CDDA_SOUND_RESTART),1)
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_CDDA_SOUND_RESTART=1 needs KUI_CE_CDDA_RUNS=1)
+endif
+ifneq ($(KUI_WINCE_CDDA_PROFILE),worms)
+$(error KUI_CE_CDDA_SOUND_RESTART=1 knows the sound libraries of Worms Armageddon's group only: build Makefile.worms-stream)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-restart
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_STREAM_RESTART=1
+ARMADA_STREAM_RESTART_SRC := src/loader/armada_ce_stream_restart.c
+else ifneq ($(KUI_CE_CDDA_SOUND_RESTART),0)
+$(error KUI_CE_CDDA_SOUND_RESTART must be 0 or 1)
+endif
+# Some games play all sound through Sega's MANATEE.DRV and never open
+# DirectSound; their kernels do not even carry it. The CD music then goes
+# through free sound memory beside that driver (docs/wince-cdda-manatee.md,
+# src/loader/armada_ce_stream_manatee.c). Controller only. The nine kernels
+# below have no other way, so for them it is the default, and no other kernel
+# may ask for it. Its builds have their own directory.
+WINCE_CDDA_MANATEE_KERNEL := $(filter SUPER_RUNABOUT SUPER_RUNABOUT_JPN SUPER_RUNABOUT_PAL SUPER_RUNABOUT_TRIAL RESIDENT_EVIL_2 BIOHAZARD_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)) \
+	$(filter UNDERCOVER,$(KUI_WINCE_CDDA_WORMS_KERNEL)) $(filter HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION,$(KUI_WINCE_CDDA_WWP_KERNEL))
+WINCE_CDDA_MANATEE_KERNEL := $(strip $(WINCE_CDDA_MANATEE_KERNEL))
+KUI_CE_CDDA_OUTPUT ?= $(if $(WINCE_CDDA_MANATEE_KERNEL),manatee,dsound)
+ifeq ($(KUI_CE_CDDA_OUTPUT),manatee)
+ifeq ($(WINCE_CDDA_MANATEE_KERNEL),)
+$(error KUI_CE_CDDA_OUTPUT=manatee belongs only to the kernels without DirectSound: Super Runabout, Resident Evil 2, Biohazard 2, Undercover and Hundred Swords)
+endif
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_CDDA_OUTPUT=manatee needs KUI_CE_CDDA_RUNS=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-manatee
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_STREAM_MANATEE=1
+ARMADA_STREAM_MANATEE_SRC := src/loader/armada_ce_stream_manatee.c
+else ifneq ($(KUI_CE_CDDA_OUTPUT),dsound)
+$(error KUI_CE_CDDA_OUTPUT must be dsound or manatee)
+else ifneq ($(WINCE_CDDA_MANATEE_KERNEL),)
+$(error $(WINCE_CDDA_MANATEE_KERNEL)'s kernel has no DirectSound: build it with KUI_CE_CDDA_OUTPUT=manatee)
+endif
+KUI_CE_REPORT_SAVE ?= 0
+ifeq ($(KUI_CE_REPORT_SAVE),1)
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_REPORT_SAVE=1 needs KUI_CE_CDDA_RUNS=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-report
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_STREAM_REPORT=1
+ARMADA_STREAM_REPORT_OBJS = $(addprefix $(ARMADA_AUDIO_DIR)/stream-,report.o report-sd.o report-bus.o report-write.o)
+else ifneq ($(KUI_CE_REPORT_SAVE),0)
+$(error KUI_CE_REPORT_SAVE must be 0 or 1)
+endif
+ifeq ($(KUI_CE_CDDA_QUARTZ),1)
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-quartz
+endif
+# A private output directory prevents the two pool layouts sharing objects.
+KUI_CE_CDDA_COMPACT ?= 0
+ifeq ($(KUI_CE_CDDA_COMPACT),1)
+ifneq ($(KUI_CE_CDDA_QUARTZ):$(KUI_CE_CDDA_OUTPUT):$(KUI_CE_REPORT_SAVE):$(KUI_WINCE_CDDA_PROFILE),1:dsound:1:wwp)
+$(error The 256 KiB pool requires WWP Quartz, DirectSound and reports)
+endif
+ifeq ($(WINCE_CDDA_WWP_KERNEL_FLAGS),)
+$(error The compact test needs a kernel-keyed stream module)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-256
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_CE_CDDA_COMPACT=1
+WINCE_CDDA_PROFILE_CHECK += --compact
+else ifneq ($(KUI_CE_CDDA_COMPACT),0)
+$(error KUI_CE_CDDA_COMPACT must be 0 or 1)
+endif
+# The background reader's own map holds a disc's tracks and its data tracks'
+# extents, 64 in all. A disc with more tracks needs 96, the generic module's
+# larger map (KUI_RETAIL_CE_ASYNC_SLOTS, Makefile.dc): reader and stage get the
+# same number, and the package carries the generic module's KUICEM01 record of
+# it at payload 0x140, by which K-UI prepares such a map. Only for a module with
+# a kernel record, where K-UI looks for it. The complete map that the music
+# plays from holds 256 slots either way. The kernels whose discs need it have it
+# by default; every other module builds unchanged.
+KUI_CE_CDDA_MAP_SLOTS ?= $(if $(filter NIGHTMARE_CREATURES_2 NIGHTMARE_CREATURES_2_PAL,$(KUI_WINCE_CDDA_WWP_KERNEL)),96,64)
+ifeq ($(KUI_CE_CDDA_MAP_SLOTS),96)
+ifeq ($(findstring -DKUI_WINCE_CDDA_KERNEL_RECORD=1,$(ARMADA_AUDIO_EXTRA_ENTRY_FLAGS)),)
+$(error KUI_CE_CDDA_MAP_SLOTS=96 needs a module for another kernel of a sound group (KUI_WINCE_CDDA_WWP_KERNEL and the like))
+endif
+ifneq ($(KUI_CE_SCI3),1)
+$(error KUI_CE_CDDA_MAP_SLOTS=96 needs KUI_CE_SCI3=1: the other reader has no room for it)
+endif
+ARMADA_AUDIO_MAP_SLOTS := 96
+WINCE_CDDA_MAP_FLAGS := -DKUI_RETAIL_ASYNC_SLOTS=96u
+ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_RETAIL_CE_MAP_RECORD=96
+else ifneq ($(KUI_CE_CDDA_MAP_SLOTS),64)
+$(error KUI_CE_CDDA_MAP_SLOTS must be 64 or 96)
+endif
+override ARMADA_AUDIO_EXTRA_FLAGS := -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 $(WINCE_CDDA_PROFILE_FLAGS) $(WINCE_CDDA_SCI3_FLAGS)
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS := -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_EXCERPT_STAGE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_PROFILE_FLAGS) $(WINCE_CDDA_MAP_FLAGS)
 override ARMADA_AUDIO_EXTRA_STAGE_DEPS := $(ARMADA_AUDIO_DIR)/bind-probe.bin
 override ARMADA_AUDIO_EXTRA_ASM_FLAGS := -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_RAM_BIND_BIN='"$(ARMADA_AUDIO_DIR)/bind-probe.bin"'
 override ARMADA_AUDIO_EXTRA_LINK_FLAGS := -Wl,--defsym,_kui_armada_ce_bind_probe=$(WINCE_CDDA_CONTROLLER_BEGIN)
@@ -228,13 +399,16 @@ override ARMADA_AUDIO_EXTRA_LINK_FLAGS := -Wl,--defsym,_kui_armada_ce_bind_probe
 # top of the pool as scratch (include/kui/armada_ce_boot2_scratch.h): after it
 # has finished, the stage reinstalls them from its proven copy, for that exact
 # IP.BIN, before the relay checks the pool. Stage only. On by default only in
-# Virtua Cop 2's kernel module, so every other module stays byte-identical; 0,
-# with KUI_CE_CDDA_SMALL_STACK=0 and KUI_CE_CDDA_VRAM_DMA=0, rebuilds that module
-# as test build 9e89e778370f.
-KUI_CE_CDDA_BOOT2_SCRATCH ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)),1,0)
+# Virtua Cop 2's kernel module and in those of the six other discs whose
+# bootstrap 2 is the same code, so every other module stays byte-identical; 0,
+# with KUI_CE_CDDA_SMALL_STACK=0 and KUI_CE_CDDA_VRAM_DMA=0, rebuilds Virtua
+# Cop 2's module as test build 9e89e778370f, and 0 alone the shipped modules of
+# Get!! Colonies, Magical Block and Waku Waku Cookies.
+WINCE_CDDA_BOOT2_SCRATCH_KERNEL := $(filter VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter HELLO_KITTY_COOKIES HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION,$(KUI_WINCE_CDDA_WWP_KERNEL))$(filter HELLO_KITTY_LOVELY_FRUIT_PARK,$(KUI_WINCE_CDDA_ARMADA_KERNEL))
+KUI_CE_CDDA_BOOT2_SCRATCH ?= $(if $(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),1,0)
 ifeq ($(KUI_CE_CDDA_BOOT2_SCRATCH),1)
-ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)
-$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
+ifeq ($(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),)
+$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to the modules of the discs whose bootstrap 2 uses the pool as scratch: Virtua Cop 2, Get!! Colonies and Hello Kitty: Magical Block (KUI_WINCE_CDDA_BAM4_KERNEL), Hello Kitty no Waku Waku Cookies and Hundred Swords (KUI_WINCE_CDDA_WWP_KERNEL) and Hello Kitty Lovely Fruit Park (KUI_WINCE_CDDA_ARMADA_KERNEL))
 endif
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1
 override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1
@@ -266,21 +440,40 @@ override ARMADA_AUDIO_EXTRA_CHECK := python3 tools/check_armada_ce_excerpt.py --
 # wince-vram-stream.md, console-proven with CD music Off on 20 Nov 2026), and
 # the module's build also runs the halfword-width check of that path on the
 # linked reader. Background reader only; it needs the small stack's room. On by
-# default only in Virtua Cop 2's module, so every other module stays
-# byte-identical; 0 rebuilds that module without it, as the layout-only control
-# 0414c2d08b02.
-KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)),1,0)
+# default only in Virtua Cop 2's module and KISS Psycho Circus's, so every other
+# module stays byte-identical; 0 rebuilds Virtua Cop 2's without it, as the
+# layout-only control 0414c2d08b02.
+# With SCI3 and the music by runs any kernel's module may take them: that
+# reader has the room without the small stack. KISS Psycho Circus (US and Europe) streams
+# its movies this way (the same record), so its module is built only there.
+KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter KISS_PSYCHO_CIRCUS KISS_PSYCHO_CIRCUS_PAL,$(KUI_WINCE_CDDA_WWP_KERNEL)),1,0)
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
+ifneq ($(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1)
 ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)
-$(error KUI_CE_CDDA_VRAM_DMA=1 belongs only to Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
+$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1, or Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
 endif
 ifneq ($(KUI_CE_CDDA_SMALL_STACK),1)
-$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_CDDA_SMALL_STACK=1: the reader has no room for it otherwise)
+$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_CDDA_SMALL_STACK=1 with the older reader: it has no room for it otherwise)
+endif
 endif
 override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_RETAIL_CE_VRAM_DMA=1
 override ARMADA_AUDIO_EXTRA_CHECK += && python3 tools/check_ce_virtual_vram_width.py $(ARMADA_AUDIO_DIR)/resident-scia.elf
 else ifneq ($(KUI_CE_CDDA_VRAM_DMA),0)
 $(error KUI_CE_CDDA_VRAM_DMA must be 0 or 1)
+endif
+# An ordinary DMA read (DMAREAD) straight into video memory as well, as the
+# generic module takes it (Makefile.dc KUI_CE_VRAM_READ): the Windows CE GD
+# driver sends one for whole sectors into a locked video surface (Midway's
+# Greatest Arcade Hits Volume 2 stopped on it). Background reader only, SCI3's
+# with the music by runs only; 0 by default.
+KUI_CE_CDDA_VRAM_READ ?= 0
+ifeq ($(KUI_CE_CDDA_VRAM_READ),1)
+ifneq ($(KUI_CE_CDDA_VRAM_DMA):$(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1:1)
+$(error KUI_CE_CDDA_VRAM_READ=1 needs KUI_CE_CDDA_VRAM_DMA=1 KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1)
+endif
+override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_RETAIL_CE_VRAM_READ=1
+else ifneq ($(KUI_CE_CDDA_VRAM_READ),0)
+$(error KUI_CE_CDDA_VRAM_READ must be 0 or 1)
 endif
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)
 # The controller is linked first. Export only its checked scalar object;
@@ -290,6 +483,63 @@ override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wl,-T,$(ARMADA_AUDIO_DIR)/wwp-drive-s
 # optimization otherwise leaves stale branch targets after linker relaxation.
 override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wa,--renesas
 endif
+# The report page saved to KUI/SURVEY/STREAM.TXT, and the game ended by both
+# triggers with A, B, X and Y held for three seconds, as in the regular games'
+# CD music readers (docs/wince-cdda-report-save-spec.md,
+# src/loader/armada_ce_stream_report.c). Controller and stage only: the low
+# reader does not see the switch. A test switch, 0 by default, for the runs'
+# builds only; its builds have their own directory.
+ifeq ($(KUI_CE_REPORT_SAVE),1)
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_STREAM_REPORT=1
+endif
+# The hold is seen from Windows CE's timer interrupt, so a report can be saved
+# before the first CD music and from a game that stopped; the report then also
+# names the free memory and where each thread waits
+# (docs/wince-report-any-time.md, src/loader/armada_ce_report_tick.inc).
+# Controller only. A test switch, 0 by default.
+KUI_CE_REPORT_TICK ?= 0
+ifeq ($(KUI_CE_REPORT_TICK),1)
+ifneq ($(KUI_CE_REPORT_SAVE),1)
+$(error KUI_CE_REPORT_TICK=1 needs KUI_CE_REPORT_SAVE=1)
+endif
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_CE_REPORT_TICK=1
+else ifneq ($(KUI_CE_REPORT_TICK),0)
+$(error KUI_CE_REPORT_TICK must be 0 or 1)
+endif
+# Changes of an instruction or two in the game's own program
+# (include/kui/armada_ce_program_change.h): the stage finds each place by its
+# code in the disc's programs, whatever the game, and the controller makes the
+# change in the received block. Controller and stage only. Test switches, 0 by
+# default, for the runs' builds.
+# KUI_CE_SOFDEC_CLOCK: CRI's Sofdec movie player follows the movie's sound
+# instead of a timer of its own (docs/wince-sofdec-clock.md).
+KUI_CE_SOFDEC_CLOCK ?= 0
+ifeq ($(KUI_CE_SOFDEC_CLOCK),1)
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_SOFDEC_CLOCK=1 needs KUI_CE_CDDA_RUNS=1)
+endif
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_SOFDEC_CLOCK=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_SOFDEC_CLOCK=1
+else ifneq ($(KUI_CE_SOFDEC_CLOCK),0)
+$(error KUI_CE_SOFDEC_CLOCK must be 0 or 1)
+endif
+# KUI_CE_SCREEN_WAIT: a game that asks over and over whether the screen is done
+# sleeps in Windows CE's own wait instead, so that its movies' pictures are
+# decoded meanwhile (docs/wince-screen-wait.md).
+KUI_CE_SCREEN_WAIT ?= 0
+ifeq ($(KUI_CE_SCREEN_WAIT),1)
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_SCREEN_WAIT=1 needs KUI_CE_CDDA_RUNS=1)
+endif
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_SCREEN_WAIT=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_SCREEN_WAIT=1
+else ifneq ($(KUI_CE_SCREEN_WAIT),0)
+$(error KUI_CE_SCREEN_WAIT must be 0 or 1)
+endif
+ifneq ($(filter 1,$(KUI_CE_SOFDEC_CLOCK) $(KUI_CE_SCREEN_WAIT)),)
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_PROGRAM_CHANGE=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_PROGRAM_CHANGE=1
+endif
 ifneq ($(findstring -DKUI_ARMADA_CE_MOVIE_TIMING_LOW=1,$(WINCE_CDDA_PROFILE_FLAGS))$(findstring -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1,$(WINCE_CDDA_PROFILE_FLAGS)),)
 # The timing counters (and equally the reader changes) move the low reader's
 # relaxed layout onto the same fault: eleven calls into the SD delivery chain
@@ -298,6 +548,35 @@ ifneq ($(findstring -DKUI_ARMADA_CE_MOVIE_TIMING_LOW=1,$(WINCE_CDDA_PROFILE_FLAG
 # the final relocations, and refuse any branch that enters a function mid-way.
 override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wa,--renesas -Wl,-q
 override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
+endif
+# Shared Quartz player for CE music. Reuse the verified spare tail of the
+# stream controller, keeping both the ring and the stream workspace intact.
+KUI_CE_CDDA_QUARTZ ?= 0
+ifeq ($(KUI_CE_CDDA_QUARTZ),1)
+ifneq ($(KUI_WINCE_CDDA_PROFILE):$(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS):$(KUI_CE_CDDA_VRAM_DMA):$(KUI_CE_CDDA_VRAM_READ):$(KUI_CE_CDDA_MAP_SLOTS),wwp:1:1:1:1:64)
+$(error CD music Quartz requires the 64-slot WWP SCI3 runs profile with VRAM DMA and read)
+endif
+ifneq ($(WINCE_CDDA_CONTROLLER_BEGIN),0x8cfa7000)
+$(error CD music Quartz requires the verified 0x8cfa7000 stream controller)
+endif
+ifneq ($(filter-out 0,$(KUI_CE_QUARTZ) $(KUI_CE_POOL_KIB) $(KUI_CE_READAHEAD) $(KUI_WCE_PROBE) $(KUI_CE_CDDA_SMALL_STACK)),)
+$(error CD music Quartz cannot be combined with a second pool, read-ahead, probe or small stack)
+endif
+override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_CDDA_QUARTZ=1
+override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_CDDA_QUARTZ=1
+override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_CE_QUARTZ=1 -DKUI_CE_QSK_FILE='"$(ARMADA_AUDIO_DIR)/qsk.bin"'
+override ARMADA_AUDIO_EXTRA_LINK_FLAGS += -Wl,-q -Xlinker --defsym=_qsk_entry=0x8cfba000
+override ARMADA_AUDIO_EXTRA_STAGE_DEPS += $(ARMADA_AUDIO_DIR)/qsk.bin
+override ARMADA_AUDIO_SCIA_POSTLINK := python3 tools/check_relaxed_calls.py
+$(ARMADA_AUDIO_DIR)/qsk.elf: src/loader/qsk.c src/loader/qvu_apply.c src/loader/qvu_apply.h src/loader/qvu_plan.h src/loader/qvu_bind.h include/kui/target.h src/loader/qsk.ld Makefile.armada-stream
+	@mkdir -p $(@D)
+	sh-elf-gcc -ml -m4-single-only -Os -mrelax -fno-strict-aliasing -mfixed-range=fr0-fr15,fpul-fpul -fno-guess-branch-probability -fno-builtin -ffreestanding -Iinclude -fomit-frame-pointer -fstack-usage -fcallgraph-info=su -DKUI_CE_CDDA_QUARTZ=1 $(if $(filter 1,$(KUI_CE_CDDA_COMPACT)),-DKUI_CE_CDDA_COMPACT=1) -nostdlib -Wl,--defsym,_kui_quartz_music=1,-q,-Tsrc/loader/qsk.ld -o $@ src/loader/qsk.c
+	python3 tools/check_relaxed_calls.py $@
+$(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/qsk.elf
+$(ARMADA_AUDIO_DIR)/qsk.bin: $(ARMADA_AUDIO_DIR)/qsk.elf
+	sh-elf-objcopy -O binary $< $@
+else ifneq ($(KUI_CE_CDDA_QUARTZ),0)
+$(error KUI_CE_CDDA_QUARTZ must be 0 or 1)
 endif
 include Makefile.armada-audio
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)
@@ -333,14 +612,50 @@ endif
 ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),BUST_A_MOVE_4)
 	@printf '%s\n' 'BAM4_KERNEL=$(KUI_WINCE_CDDA_BAM4_KERNEL)' >> $@.tmp
 endif
+ifneq ($(KUI_WINCE_CDDA_WORMS_KERNEL),WORMS_ARMAGEDDON)
+	@printf '%s\n' 'WORMS_KERNEL=$(KUI_WINCE_CDDA_WORMS_KERNEL)' >> $@.tmp
+endif
+ifneq ($(KUI_WINCE_CDDA_ARMADA_KERNEL),ARMADA)
+	@printf '%s\n' 'ARMADA_KERNEL=$(KUI_WINCE_CDDA_ARMADA_KERNEL)' >> $@.tmp
+endif
 ifeq ($(KUI_CE_CDDA_BOOT2_SCRATCH),1)
 	@printf '%s\n' 'BOOT2_SCRATCH=1' >> $@.tmp
 endif
 ifeq ($(KUI_CE_CDDA_SMALL_STACK),1)
 	@printf '%s\n' 'SMALL_STACK=1' >> $@.tmp
 endif
+ifeq ($(KUI_CE_SCI3),1)
+	@printf '%s\n' 'SCI3=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_RUNS),1)
+	@printf '%s\n' 'RUNS=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_SOUND_RESTART),1)
+	@printf '%s\n' 'SOUND_RESTART=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_OUTPUT),manatee)
+	@printf '%s\n' 'OUTPUT=manatee' >> $@.tmp
+endif
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 	@printf '%s\n' 'VRAM_DMA=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_VRAM_READ),1)
+	@printf '%s\n' 'VRAM_READ=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_REPORT_SAVE),1)
+	@printf '%s\n' 'REPORT_SAVE=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_REPORT_TICK),1)
+	@printf '%s\n' 'REPORT_TICK=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_SOFDEC_CLOCK),1)
+	@printf '%s\n' 'SOFDEC_CLOCK=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_SCREEN_WAIT),1)
+	@printf '%s\n' 'SCREEN_WAIT=1' >> $@.tmp
+endif
+ifneq ($(KUI_CE_CDDA_MAP_SLOTS),64)
+	@printf '%s\n' 'MAP_SLOTS=$(KUI_CE_CDDA_MAP_SLOTS)' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp

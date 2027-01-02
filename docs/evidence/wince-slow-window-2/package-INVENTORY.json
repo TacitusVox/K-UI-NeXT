@@ -1,0 +1,1143 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-WinCE-Shorter-Slowdown-28DEC2026-2254-CST-96caf34c4214.zip",
+  "prepared": "2026-12-28 22:54 CST (America/Chicago)",
+  "round": "Windows CE readers: a shorter slow window after a lost byte, and readers for two European discs (docs/evidence/wince-slow-window-2/README.md)",
+  "packaged_at": "3255c0cb99de2cfa245348a4e8e083bc09ba2ca2",
+  "gui": {
+    "build": "fd3df5a0f801",
+    "replaced": false,
+    "status": "needed on the card; in the ZIP of 28 December 2026 20:29"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 84336,
+      "sha256": "483c29e7a7ffbbc2d0cedeb7cd78e4cfcade3a3351bbb60381468c9850eaeff1",
+      "build": "96caf34c4214",
+      "crc32": "A3D69DA7",
+      "game": "every Windows CE game with CD music Off",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "3745ff510b53",
+        "crc32": "098B7D99",
+        "sha256": "4ba598651008b9bb808e5d4e5e85da204cf18a3c60579ec38252a9bd34f66f4b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-018e747e54e5.kui",
+      "card_path": "KUI/apps/games/ce-cdda-018e747e54e5.kui",
+      "bytes": 154396,
+      "sha256": "00e6f65d794ee0bb23feee3cd8d49f2d33ca1f85da33135919c6a15142d939ce",
+      "build": "96caf34c4214",
+      "crc32": "D83E6A8F",
+      "game": "Sega Rally 2 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "909F1084",
+        "sha256": "120f69b278905b40e414b8390f18bf66f05aa9cbc6a9b556cb8f72e2844cc716"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-04f9b8cd872e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-04f9b8cd872e.kui",
+      "bytes": 151960,
+      "sha256": "926df0983e2eb5c8c555b2026951cb5065e5afbc63e838e410aa7458a004b2b7",
+      "build": "96caf34c4214",
+      "crc32": "E47680ED",
+      "game": "Get!! Colonies (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "8B4C38C3",
+        "sha256": "75c12697c5aac53ce5a44bf27b3af5d1619d1d9f05689d19ba023fb04c9371c5"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-0974f36c0dfe.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0974f36c0dfe.kui",
+      "bytes": 152252,
+      "sha256": "625122618a473d0745bdcf4c0c55bebae5e86f6a87380a450ac28a86303d507b",
+      "build": "96caf34c4214",
+      "crc32": "2B1E2367",
+      "game": "Railroad Tycoon II (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "79A5BD77",
+        "sha256": "355e6407bc71221d6aaa7cb99fa8a088ab92b9439e51da585e2ef9819ea7a2ee"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "bytes": 152244,
+      "sha256": "03f443858c6236356a64f06b1bcfbbd17f70f8c59067c747de13cc7aeda53c03",
+      "build": "96caf34c4214",
+      "crc32": "05D8B2C2",
+      "game": "KISS Psycho Circus (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "57632CD2",
+        "sha256": "b3bbd63f2df33b8792dd3509005c52b9cc6f23eba17d10acc537701e5d6d5aec"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-1e092410c41e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-1e092410c41e.kui",
+      "bytes": 152252,
+      "sha256": "2d3756d37c4187967d9dee6ce65a5d11aa927f28b5c3ed6730e6a7c86db0c8e9",
+      "build": "96caf34c4214",
+      "crc32": "D2BA2989",
+      "game": "Midway's Greatest Arcade Hits 2 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "8001B799",
+        "sha256": "eefa0a146aa781f7d75f08a8f47989ac550f277e71d92616440e579e5719e3d1"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-24b52a5953d2.kui",
+      "card_path": "KUI/apps/games/ce-cdda-24b52a5953d2.kui",
+      "bytes": 152252,
+      "sha256": "1a52146793678755e780b20a73613b188055821e27d458b4a33aae0c86ac7721",
+      "build": "96caf34c4214",
+      "crc32": "AAE9AB35",
+      "game": "Who Wants to Beat Up a Millionaire (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "F8523525",
+        "sha256": "3aed9ac0fd20356cf538b300bb56897db2adeec1ad7f1c319e677da5893ce4ac"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-25e68cedcd08.kui",
+      "card_path": "KUI/apps/games/ce-cdda-25e68cedcd08.kui",
+      "bytes": 151612,
+      "sha256": "0487b34054d1063f77c6ce45c9cb069bbf57d06776a000e25ebf56faed2ff6a9",
+      "build": "96caf34c4214",
+      "crc32": "C965B63D",
+      "game": "Caesars Palace 2000 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "A65F0E13",
+        "sha256": "ffbab5ec9b0ce8d9dadf571729fd09864ddcf014b8ff63e2d092f39d2d719ebe"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-26fd1b380981.kui",
+      "card_path": "KUI/apps/games/ce-cdda-26fd1b380981.kui",
+      "bytes": 154460,
+      "sha256": "96e4e77acec04eb5079fd0804b7386168f7e838ef348d37924f5d91964798338",
+      "build": "96caf34c4214",
+      "crc32": "A3A11529",
+      "game": "Sega Rally 2 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "09E4650E",
+        "sha256": "a7508d431b5fb4b2a99fef4a79741a5fe86a8d4126d1d71527be04a83658835d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-27f83ff9c9cf.kui",
+      "card_path": "KUI/apps/games/ce-cdda-27f83ff9c9cf.kui",
+      "bytes": 147840,
+      "sha256": "cbd12ff7ea764473d9ce46822d71adbbc5279fbc1b1a199aa44a851bd7943319",
+      "build": "96caf34c4214",
+      "crc32": "C3621605",
+      "game": "Biohazard 2 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "818F5C0E",
+        "sha256": "b6b9401bdef096f01d6a90c341cc6d76f25fcaa554cab5cc095fc9243a81b7ed"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "bytes": 152252,
+      "sha256": "edb1a16ef00cde4f6eef6e200fb35de7842f754cbec970cb12c2f9496c7fbc8e",
+      "build": "96caf34c4214",
+      "crc32": "87BA1F09",
+      "game": "Championship Surfer (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "D5018119",
+        "sha256": "61d0da1b50357e2b5919969a46c0deddb754b1dbbf78e374dc5f0f928f974e1d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-3408e1ee7e3f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3408e1ee7e3f.kui",
+      "bytes": 152252,
+      "sha256": "cb2a9e432ded23b07fd10cb8d23a01f8341db690a1aef4b5ca099aa6691464f3",
+      "build": "96caf34c4214",
+      "crc32": "5B2FDACA",
+      "game": "Atari Anniversary Edition (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "099444DA",
+        "sha256": "de836e1113a7743a6c805cf4f1408265436d33d496787ebc452c8fbba3dbcaef"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-3b2dd28facb6.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3b2dd28facb6.kui",
+      "bytes": 152252,
+      "sha256": "f2eec7f5c669ab023df64a0a09f261550dbc430cdc382b073718af927a2b5783",
+      "build": "96caf34c4214",
+      "crc32": "40579EE3",
+      "game": "Hidden and Dangerous (PAL)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "12EC00F3",
+        "sha256": "99b95cf8b19bad85b12e1b90eb573e18128cbb2898f08218fb0b5eb0c482863d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-3bc1b35610c9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3bc1b35610c9.kui",
+      "bytes": 152540,
+      "sha256": "9b725b4f99ea90f524fc8c002902e16d5710c15bb2c091b9fb74778fc7bdde3b",
+      "build": "96caf34c4214",
+      "crc32": "63E06E55",
+      "game": "NFL Quarterback Club 2000 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "D304B8AD",
+        "sha256": "21e33d089cd5c55974c7368823b9aaf06b809517edde1fc0fe02e9de7a4b64cc"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-3c7b808ed105.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3c7b808ed105.kui",
+      "bytes": 152252,
+      "sha256": "1d385ed6b1e2efbb94c70fde48b536806ff7e3da65974f5ad19f65d3a54881ee",
+      "build": "96caf34c4214",
+      "crc32": "49E2DB4F",
+      "game": "StarLancer (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "1B59455F",
+        "sha256": "781997fb1fa48bb1460ad026c8289885870025e8eadcea5e9a80afec786cfd0a"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-41b0fe340c3a.kui",
+      "card_path": "KUI/apps/games/ce-cdda-41b0fe340c3a.kui",
+      "bytes": 152252,
+      "sha256": "8312721b9dc618d3c508e4e27343ec58591e217c84ec2b413d7d1e7ded4f920f",
+      "build": "96caf34c4214",
+      "crc32": "FE27DD7F",
+      "game": "Ducati World (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "AC9C436F",
+        "sha256": "65b58e98d2a49366a063371d800c46fa111db0c815b312822b643f51267f20cd"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-45ffe778a6d0.kui",
+      "card_path": "KUI/apps/games/ce-cdda-45ffe778a6d0.kui",
+      "bytes": 152508,
+      "sha256": "dcbc8682c92c8812efdb0c17c4a7e24f50e8dbebf6a2c4d43d803a53ab9156e7",
+      "build": "96caf34c4214",
+      "crc32": "A75E2B7A",
+      "game": "Super Producers (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "5612AF6B",
+        "sha256": "eb8566116fc39d256c820bc488843dc00ec495f0765e7c86ed0e3ccd44a6c033"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-46d1ef5e8559.kui",
+      "card_path": "KUI/apps/games/ce-cdda-46d1ef5e8559.kui",
+      "bytes": 152268,
+      "sha256": "8b0cf6c77e4381dd84b7fbb7daabdd6e4591c7909bfe5db2c5fedd6b05a4bb12",
+      "build": "96caf34c4214",
+      "crc32": "90281402",
+      "game": "Q*bert (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "C2938A12",
+        "sha256": "0dd038b467b12825e6fa6f0683e67d391492745d543afdefcac5552792ad9f62"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-4a6246a5f39b.kui",
+      "card_path": "KUI/apps/games/ce-cdda-4a6246a5f39b.kui",
+      "bytes": 152252,
+      "sha256": "43be019356c9aac0935d9e467aa72010de21e86737c3c824fd9e49ce52b9a333",
+      "build": "96caf34c4214",
+      "crc32": "70B74E23",
+      "game": "The Next Tetris: Online Edition (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "220CD033",
+        "sha256": "f821600129b7fa81ccd8847280850d9f7bc33a501e2a81d0cfd429111a2789f2"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-562da08daac5.kui",
+      "card_path": "KUI/apps/games/ce-cdda-562da08daac5.kui",
+      "bytes": 152540,
+      "sha256": "d6aff295bd17b38359ccef0ccb47e3f46da542f075b76430a078525d6bdc87c8",
+      "build": "96caf34c4214",
+      "crc32": "9593E206",
+      "game": "Space Griffon VF-9 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "257734FE",
+        "sha256": "96737f9ac325194f9abdfd46e378c8a3c350f0aa88e84328173290978665de99"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-5908b5d30c5f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-5908b5d30c5f.kui",
+      "bytes": 152284,
+      "sha256": "8aacdc8930764194d6cd2cbe13d77df5a748751ce7eaea1db394c28b715e478d",
+      "build": "96caf34c4214",
+      "crc32": "12EA50A0",
+      "game": "Nightmare Creatures II (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "448464A4",
+        "sha256": "b7a37e15c62b4823ca9ae306bec2663245150287793d4dff6986221cc9c59209"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-5a02ed6b8ad7.kui",
+      "card_path": "KUI/apps/games/ce-cdda-5a02ed6b8ad7.kui",
+      "bytes": 152252,
+      "sha256": "71a3f8046e050254ebe6a43eb85ed6f5c43b73376cd05fdc8fa54e1cfb8137a1",
+      "build": "96caf34c4214",
+      "crc32": "2873717E",
+      "game": "Hidden and Dangerous (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "7AC8EF6E",
+        "sha256": "85b55f42d45245229549791b20e71bd2f3bdc96ee87b31c16b18d25a257098eb"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "bytes": 147840,
+      "sha256": "9f5e6d76321c73f87ed76562c764bd4cab12b54b813ea3dd55c85fe674699e35",
+      "build": "96caf34c4214",
+      "crc32": "D58A4D93",
+      "game": "Resident Evil 2 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "97670798",
+        "sha256": "dc11081e6bfa95c41295cbed7435e2d90df770be358e16b50104eafdeefbb737"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-6c09543a5680.kui",
+      "card_path": "KUI/apps/games/ce-cdda-6c09543a5680.kui",
+      "bytes": 151952,
+      "sha256": "3632ce72b7058d33b3faf5fa45a860524f6c30eca3f408dfcdd195ad315c31c0",
+      "build": "96caf34c4214",
+      "crc32": "3E66E05C",
+      "game": "Virtua Cop 2 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "515C5872",
+        "sha256": "5832be9f1893dd161939cec637bfebb461ce64b1b4d009b5b48d6db150b4f563"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-6f6a72907071.kui",
+      "card_path": "KUI/apps/games/ce-cdda-6f6a72907071.kui",
+      "bytes": 152252,
+      "sha256": "c7fb93f477fb728ab00725f7b12a9490cdda0d9304b285b7bfc425fa336ef2fd",
+      "build": "96caf34c4214",
+      "crc32": "A0E1FA38",
+      "game": "Net de Para (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "F25A6428",
+        "sha256": "0174f4071e83f78cf8066d1ad0eea15d0ff136e6a63a0cf5c2374493ac11fb7f"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-70202952058f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-70202952058f.kui",
+      "bytes": 152252,
+      "sha256": "0b8447cfb1b86feecdd6a9013ab34ca3e893a057544b213925d35f087934d22e",
+      "build": "96caf34c4214",
+      "crc32": "445C3952",
+      "game": "NFL Quarterback Club 2001 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "16E7A742",
+        "sha256": "cf05f648c4882486d63c8aeac2a364176eba1fb7d62d4f713a30ad9fbd619d23"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-76e49e9f4cb7.kui",
+      "card_path": "KUI/apps/games/ce-cdda-76e49e9f4cb7.kui",
+      "bytes": 152252,
+      "sha256": "45519007c6c96e7a5c819ef1ab473db9663d3a75186faa15c3e81611d90bbd2e",
+      "build": "96caf34c4214",
+      "crc32": "A4CAB3EC",
+      "game": "4x4 Evolution (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "F6712DFC",
+        "sha256": "ee196d86f929852dbd2f53adb5b23743948f33620a143e53747cf436784e6af0"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-76f0d197dc6b.kui",
+      "card_path": "KUI/apps/games/ce-cdda-76f0d197dc6b.kui",
+      "bytes": 152600,
+      "sha256": "e6d892bb1a8ce2a416914ab0286eaa8757f86ca817c18bbd8c69afa9389a0d89",
+      "build": "96caf34c4214",
+      "crc32": "C7DEB639",
+      "game": "Hello Kitty Waku Waku Cookies (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "95652829",
+        "sha256": "c0889827c6d57ff3185085fb043559f54a29d7a18ae64240c6b47d2d91c32b3c"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-774e2e170096.kui",
+      "card_path": "KUI/apps/games/ce-cdda-774e2e170096.kui",
+      "bytes": 152284,
+      "sha256": "5995079f4b7988ed48840d1d26d1d542f66b912e64f597ac919aee143fd8e93f",
+      "build": "96caf34c4214",
+      "crc32": "B971BD6E",
+      "game": "Hoyle Casino (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "EF1F896A",
+        "sha256": "440e98c1c7fbe327fbddc018eec0d6d631a5ab4c3cd6975fe3afe23b5ffba8a1"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-7a97c174199d.kui",
+      "card_path": "KUI/apps/games/ce-cdda-7a97c174199d.kui",
+      "bytes": 148348,
+      "sha256": "a3a6efa63e35c62abec6736a4cb15d779a0b71a48a28d2bd075298f1a0e684e5",
+      "build": "96caf34c4214",
+      "crc32": "61E0542D",
+      "game": "Hundred Swords (JPN, HDR-0127)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "EB4A0DBE",
+        "sha256": "9dce266a8550e66437d42c8dfda9db29f6565a9c7326f96a076f62e153e31d23"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-877c91cd3930.kui",
+      "card_path": "KUI/apps/games/ce-cdda-877c91cd3930.kui",
+      "bytes": 151612,
+      "sha256": "e3599ac5c1a534cb5e7cea05156cce8c1195c527a1d70c816728f2e54fee5a90",
+      "build": "96caf34c4214",
+      "crc32": "2BFDDB47",
+      "game": "Marionette Company 2 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "44C76369",
+        "sha256": "bd4b3c934abca171836fc17d3ed538ead69351a5e86fcc2e6f476aab8adb1cde"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-8cbfba9fc5e4.kui",
+      "card_path": "KUI/apps/games/ce-cdda-8cbfba9fc5e4.kui",
+      "bytes": 151952,
+      "sha256": "b9dd46d4f2845625dbcc4e22907b8f8004fb4a4a1e20480381dff1030f1ad385",
+      "build": "96caf34c4214",
+      "crc32": "DED3F22B",
+      "game": "Hello Kitty: Magical Block (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "B1E94A05",
+        "sha256": "710c69a4f00cf29f9693afbb789be23f4d4cb1edc476dd0528cd1d62167165dc"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-984f72230b9a.kui",
+      "card_path": "KUI/apps/games/ce-cdda-984f72230b9a.kui",
+      "bytes": 152252,
+      "sha256": "d3d64dbc9920d0b13c71a6b5a5c36df6226e51ee39b0d80a90c73a40ec10271d",
+      "build": "96caf34c4214",
+      "crc32": "5F1E63CD",
+      "game": "Yukigatari (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "0DA5FDDD",
+        "sha256": "d4e423e1fc91b94e473df98cde73a6c70c11f475a9e2516d6c66f4bfce8c7f75"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-9d0ea356bd66.kui",
+      "card_path": "KUI/apps/games/ce-cdda-9d0ea356bd66.kui",
+      "bytes": 151612,
+      "sha256": "a91e3cbba2d34d969c8da9a2d5d29e0d625ca28210b63915c792ccc52996ee4d",
+      "build": "96caf34c4214",
+      "crc32": "17E03558",
+      "game": "Puzzle Bobble 4 (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "78DA8D76",
+        "sha256": "bd8254da72140edd12238da05f5e7ca7e2ba42b278a78fb82f264ffeb29a876d"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-a77326593383.kui",
+      "card_path": "KUI/apps/games/ce-cdda-a77326593383.kui",
+      "bytes": 152508,
+      "sha256": "3a781a08f4128b65410d888617147573d74b109234b3dbbbf50765bd8e6f6f5b",
+      "build": "96caf34c4214",
+      "crc32": "BCB1C679",
+      "game": "Eisei Meijin III (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "4DFD4268",
+        "sha256": "d00127e31e1fa5def0ff96d6e0a1ca447eaddf03ff824f4e0e30fa5ee020002b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-ae7b13b52064.kui",
+      "card_path": "KUI/apps/games/ce-cdda-ae7b13b52064.kui",
+      "bytes": 151612,
+      "sha256": "9bd34907aeb0c63af91d704f24fd3ed04fdee81589d163ec62a805bb3f04be41",
+      "build": "96caf34c4214",
+      "crc32": "407D74E5",
+      "game": "Caesars Palace 2000 (PAL)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "2F47CCCB",
+        "sha256": "d59684819975be277f4dbbec4c7d2d9173be37b228255cebf4a2209a5d7f2773"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-armada.kui",
+      "card_path": "KUI/apps/games/ce-cdda-armada.kui",
+      "bytes": 151628,
+      "sha256": "41bef2de4e7948f569d4894ac049aa599a29387216200c4726aa48b126e328bf",
+      "build": "96caf34c4214",
+      "crc32": "DBD9776D",
+      "game": "Star Trek: Armada (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "B4E3CF43",
+        "sha256": "461e2f0a47e50e9fec5895852f3133a3d4f000ed3493ac5337533842f0a1b674"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-b15c6fac7ad8.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b15c6fac7ad8.kui",
+      "bytes": 148348,
+      "sha256": "505e07d087af9f36be5edd8766a5afc3b1ebd1ba2165ca9034def96cb8ed58ab",
+      "build": "96caf34c4214",
+      "crc32": "2DE39764",
+      "game": "Hundred Swords (JPN, HDR-0124)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "A749CEF7",
+        "sha256": "a3d116b5157538c52fede44eb5076db1ba44b09d6e40f8c08a1e72ea4e752174"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-b4bb0c6a5ca3.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b4bb0c6a5ca3.kui",
+      "bytes": 147840,
+      "sha256": "56f28b3102f23c797f6db640d202f5f3a3d18a45c2008cd4b652f9a0d58226de",
+      "build": "96caf34c4214",
+      "crc32": "975E380C",
+      "game": "Super Runabout (US), San Francisco Ed. (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "D5B37207",
+        "sha256": "e8db95e9be7688804d0b12c6401679696ba3e4a567d2b1189bdf741a35224a13"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-b68a732a30ce.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b68a732a30ce.kui",
+      "bytes": 152252,
+      "sha256": "e2dc49112b321faca5d0fd0dfb2ee40f51db9ce4c074289a4ee3244639012e55",
+      "build": "96caf34c4214",
+      "crc32": "EC3E8684",
+      "game": "Sno-Cross Championship Racing (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "BE851894",
+        "sha256": "05470e812011b4786e6c4aaa650dc26260bd873b3e31179707ae8cc4fe1e8cd3"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-bam4.kui",
+      "card_path": "KUI/apps/games/ce-cdda-bam4.kui",
+      "bytes": 151612,
+      "sha256": "6eae66bc1f2b8c845b7e2dad93a11147508fc9a07db08eace9feac987a9a6ab3",
+      "build": "96caf34c4214",
+      "crc32": "572E5E5D",
+      "game": "Bust-A-Move 4 (US, PAL)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "3814E673",
+        "sha256": "7033bc300fa40fe76a4f3d63a955e1c0f9c6b1cedcd448c491d7fc47db9a12ef"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-c5424ab1c12c.kui",
+      "card_path": "KUI/apps/games/ce-cdda-c5424ab1c12c.kui",
+      "bytes": 147840,
+      "sha256": "bf3238f05ffb29266a55eb363c329252d2d4b08b8990deeca99739a36cc24db6",
+      "build": "96caf34c4214",
+      "crc32": "168B9604",
+      "game": "Super Runabout (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "5466DC0F",
+        "sha256": "99ffbb9cebe32a7a5f3feb69b7a7e8625bfa61008359204f53ccf7c89c272741"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-c625a8811ab2.kui",
+      "card_path": "KUI/apps/games/ce-cdda-c625a8811ab2.kui",
+      "bytes": 152252,
+      "sha256": "84058577d1191dff371d0e44a212df33678ed39c718470858e8f3474e19ce5f2",
+      "build": "96caf34c4214",
+      "crc32": "2C79780F",
+      "game": "Spirit of Speed 1937 (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "7EC2E61F",
+        "sha256": "0661d47034f1cf0312445b2778d597156b15d25ca5f4a2716100f4d4ca564ca6"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-de8965255018.kui",
+      "card_path": "KUI/apps/games/ce-cdda-de8965255018.kui",
+      "bytes": 147808,
+      "sha256": "7664a08ace036e06909d879f1d6780add103e57ed66b1aceaca354c2b2b608eb",
+      "build": "96caf34c4214",
+      "crc32": "8E41C56C",
+      "game": "Undercover A.D. 2025 Kei (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "89AE13F6",
+        "sha256": "578a5d8e77396826341754e9b54d79f44142ab2bf8119b4bf5efa415511ba2ad"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-e10fc4a68442.kui",
+      "card_path": "KUI/apps/games/ce-cdda-e10fc4a68442.kui",
+      "bytes": 151960,
+      "sha256": "639657027dc3cf348ec7a884371aa869ced34202e69cda659955eff487b99ded",
+      "build": "96caf34c4214",
+      "crc32": "33D4A98D",
+      "game": "Hello Kitty Lovely Fruit Park (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "5CEE11A3",
+        "sha256": "88b64b531cbe6ff95bc57e7a2fdb55543e1590dcce95b33fa56f98dc41334cf8"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-e6f4e1b3830e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-e6f4e1b3830e.kui",
+      "bytes": 152252,
+      "sha256": "32e3eed24f50fea3e338a0c8e1c6cbae5c67c4e2ffd8be964bd44aaf1df56af1",
+      "build": "96caf34c4214",
+      "crc32": "9FAEF03E",
+      "game": "Bang! Gunship Elite (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "CD156E2E",
+        "sha256": "95136b5eebbac0e72f870f26e100821f479f6fcb2e992a3a301e1db574c93706"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-f567fb8938cc.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f567fb8938cc.kui",
+      "bytes": 152540,
+      "sha256": "4398db612c7911638cd5e77cf0c3820ecb57a28c7640c957b1c7858f66fae39b",
+      "build": "96caf34c4214",
+      "crc32": "17D00635",
+      "game": "Kitahei Gold (JPN)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "A734D0CD",
+        "sha256": "731da77c5f1d197f581bf1d1189fdce9a2a012eb06ebd4bda78661e36abe66cd"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-f9fc0db1cda9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f9fc0db1cda9.kui",
+      "bytes": 152268,
+      "sha256": "601b0b65896c9799793a588dc3f17ae5f60909ae22584c4a6fdbf51d47aa9de1",
+      "build": "96caf34c4214",
+      "crc32": "D1A56979",
+      "game": "Rainbow Six (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "831EF769",
+        "sha256": "86d2fe3e806892d75b51493e3f098b94005d3fe24d06222eb8d9c48b3b877fcd"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-worms.kui",
+      "card_path": "KUI/apps/games/ce-cdda-worms.kui",
+      "bytes": 152540,
+      "sha256": "313fc83830463cf78b3a20a4a3c9a78d42d50dd49e52cb449dcb4feb731946f1",
+      "build": "96caf34c4214",
+      "crc32": "C5D2ADAD",
+      "game": "Worms Armageddon (US, PAL)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "75367B55",
+        "sha256": "24d63963eb8118b00689d03f104783bc8398d1ae4267609c4a6f306f199e0432"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-wwp.kui",
+      "card_path": "KUI/apps/games/ce-cdda-wwp.kui",
+      "bytes": 152252,
+      "sha256": "3808f38ea1fb261962992bc459271ca880bbb451d2c925562307a20ea685cd0c",
+      "build": "96caf34c4214",
+      "crc32": "DE53EFA9",
+      "game": "Worms World Party (US)",
+      "slow_window": "2 to 16 blocks",
+      "replaces": {
+        "build": "227448f3f7fa",
+        "crc32": "8CE871B9",
+        "sha256": "813e614beb44907aa46b06516d99b43b6f3b267fbca714d9a12c75f9a6a08579"
+      }
+    }
+  ],
+  "new_on_the_card": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-1955aeed9d30.kui",
+      "card_path": "KUI/apps/games/ce-cdda-1955aeed9d30.kui",
+      "bytes": 152252,
+      "sha256": "aa770531282c1328d31665447abccc2f70da2168ec817432bd3fe5c5fb7e2835",
+      "build": "96caf34c4214",
+      "crc32": "988107F5",
+      "game": "Nightmare Creatures II (Europe)",
+      "slow_window": "16 to 64 blocks (default)"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f75dcac5de8c.kui",
+      "bytes": 152244,
+      "sha256": "f54cce641a9dc22f9956d0f4f420e509a1a2c550d3a66414c6100791ae38061f",
+      "build": "96caf34c4214",
+      "crc32": "1C3D000D",
+      "game": "KISS Psycho Circus (Europe)",
+      "slow_window": "16 to 64 blocks (default)"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 84336,
+      "sha256": "4ba598651008b9bb808e5d4e5e85da204cf18a3c60579ec38252a9bd34f66f4b",
+      "build": "3745ff510b53"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-018e747e54e5.kui",
+      "card_path": "KUI/apps/games/ce-cdda-018e747e54e5.kui",
+      "bytes": 154396,
+      "sha256": "120f69b278905b40e414b8390f18bf66f05aa9cbc6a9b556cb8f72e2844cc716",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-04f9b8cd872e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-04f9b8cd872e.kui",
+      "bytes": 151960,
+      "sha256": "75c12697c5aac53ce5a44bf27b3af5d1619d1d9f05689d19ba023fb04c9371c5",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-0974f36c0dfe.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0974f36c0dfe.kui",
+      "bytes": 152252,
+      "sha256": "355e6407bc71221d6aaa7cb99fa8a088ab92b9439e51da585e2ef9819ea7a2ee",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "card_path": "KUI/apps/games/ce-cdda-0fe894cfd697.kui",
+      "bytes": 152244,
+      "sha256": "b3bbd63f2df33b8792dd3509005c52b9cc6f23eba17d10acc537701e5d6d5aec",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-1e092410c41e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-1e092410c41e.kui",
+      "bytes": 152252,
+      "sha256": "eefa0a146aa781f7d75f08a8f47989ac550f277e71d92616440e579e5719e3d1",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-24b52a5953d2.kui",
+      "card_path": "KUI/apps/games/ce-cdda-24b52a5953d2.kui",
+      "bytes": 152252,
+      "sha256": "3aed9ac0fd20356cf538b300bb56897db2adeec1ad7f1c319e677da5893ce4ac",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-25e68cedcd08.kui",
+      "card_path": "KUI/apps/games/ce-cdda-25e68cedcd08.kui",
+      "bytes": 151612,
+      "sha256": "ffbab5ec9b0ce8d9dadf571729fd09864ddcf014b8ff63e2d092f39d2d719ebe",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-26fd1b380981.kui",
+      "card_path": "KUI/apps/games/ce-cdda-26fd1b380981.kui",
+      "bytes": 154460,
+      "sha256": "a7508d431b5fb4b2a99fef4a79741a5fe86a8d4126d1d71527be04a83658835d",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-27f83ff9c9cf.kui",
+      "card_path": "KUI/apps/games/ce-cdda-27f83ff9c9cf.kui",
+      "bytes": 147840,
+      "sha256": "b6b9401bdef096f01d6a90c341cc6d76f25fcaa554cab5cc095fc9243a81b7ed",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-28ed98cbb3b9.kui",
+      "bytes": 152252,
+      "sha256": "61d0da1b50357e2b5919969a46c0deddb754b1dbbf78e374dc5f0f928f974e1d",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-3408e1ee7e3f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3408e1ee7e3f.kui",
+      "bytes": 152252,
+      "sha256": "de836e1113a7743a6c805cf4f1408265436d33d496787ebc452c8fbba3dbcaef",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-3b2dd28facb6.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3b2dd28facb6.kui",
+      "bytes": 152252,
+      "sha256": "99b95cf8b19bad85b12e1b90eb573e18128cbb2898f08218fb0b5eb0c482863d",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-3bc1b35610c9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3bc1b35610c9.kui",
+      "bytes": 152540,
+      "sha256": "21e33d089cd5c55974c7368823b9aaf06b809517edde1fc0fe02e9de7a4b64cc",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-3c7b808ed105.kui",
+      "card_path": "KUI/apps/games/ce-cdda-3c7b808ed105.kui",
+      "bytes": 152252,
+      "sha256": "781997fb1fa48bb1460ad026c8289885870025e8eadcea5e9a80afec786cfd0a",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-41b0fe340c3a.kui",
+      "card_path": "KUI/apps/games/ce-cdda-41b0fe340c3a.kui",
+      "bytes": 152252,
+      "sha256": "65b58e98d2a49366a063371d800c46fa111db0c815b312822b643f51267f20cd",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-45ffe778a6d0.kui",
+      "card_path": "KUI/apps/games/ce-cdda-45ffe778a6d0.kui",
+      "bytes": 152508,
+      "sha256": "eb8566116fc39d256c820bc488843dc00ec495f0765e7c86ed0e3ccd44a6c033",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-46d1ef5e8559.kui",
+      "card_path": "KUI/apps/games/ce-cdda-46d1ef5e8559.kui",
+      "bytes": 152268,
+      "sha256": "0dd038b467b12825e6fa6f0683e67d391492745d543afdefcac5552792ad9f62",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-4a6246a5f39b.kui",
+      "card_path": "KUI/apps/games/ce-cdda-4a6246a5f39b.kui",
+      "bytes": 152252,
+      "sha256": "f821600129b7fa81ccd8847280850d9f7bc33a501e2a81d0cfd429111a2789f2",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-562da08daac5.kui",
+      "card_path": "KUI/apps/games/ce-cdda-562da08daac5.kui",
+      "bytes": 152540,
+      "sha256": "96737f9ac325194f9abdfd46e378c8a3c350f0aa88e84328173290978665de99",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-5908b5d30c5f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-5908b5d30c5f.kui",
+      "bytes": 152284,
+      "sha256": "b7a37e15c62b4823ca9ae306bec2663245150287793d4dff6986221cc9c59209",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-5a02ed6b8ad7.kui",
+      "card_path": "KUI/apps/games/ce-cdda-5a02ed6b8ad7.kui",
+      "bytes": 152252,
+      "sha256": "85b55f42d45245229549791b20e71bd2f3bdc96ee87b31c16b18d25a257098eb",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "bytes": 147840,
+      "sha256": "dc11081e6bfa95c41295cbed7435e2d90df770be358e16b50104eafdeefbb737",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-6c09543a5680.kui",
+      "card_path": "KUI/apps/games/ce-cdda-6c09543a5680.kui",
+      "bytes": 151952,
+      "sha256": "5832be9f1893dd161939cec637bfebb461ce64b1b4d009b5b48d6db150b4f563",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-6f6a72907071.kui",
+      "card_path": "KUI/apps/games/ce-cdda-6f6a72907071.kui",
+      "bytes": 152252,
+      "sha256": "0174f4071e83f78cf8066d1ad0eea15d0ff136e6a63a0cf5c2374493ac11fb7f",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-70202952058f.kui",
+      "card_path": "KUI/apps/games/ce-cdda-70202952058f.kui",
+      "bytes": 152252,
+      "sha256": "cf05f648c4882486d63c8aeac2a364176eba1fb7d62d4f713a30ad9fbd619d23",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-76e49e9f4cb7.kui",
+      "card_path": "KUI/apps/games/ce-cdda-76e49e9f4cb7.kui",
+      "bytes": 152252,
+      "sha256": "ee196d86f929852dbd2f53adb5b23743948f33620a143e53747cf436784e6af0",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-76f0d197dc6b.kui",
+      "card_path": "KUI/apps/games/ce-cdda-76f0d197dc6b.kui",
+      "bytes": 152600,
+      "sha256": "c0889827c6d57ff3185085fb043559f54a29d7a18ae64240c6b47d2d91c32b3c",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-774e2e170096.kui",
+      "card_path": "KUI/apps/games/ce-cdda-774e2e170096.kui",
+      "bytes": 152284,
+      "sha256": "440e98c1c7fbe327fbddc018eec0d6d631a5ab4c3cd6975fe3afe23b5ffba8a1",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-7a97c174199d.kui",
+      "card_path": "KUI/apps/games/ce-cdda-7a97c174199d.kui",
+      "bytes": 148348,
+      "sha256": "9dce266a8550e66437d42c8dfda9db29f6565a9c7326f96a076f62e153e31d23",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-877c91cd3930.kui",
+      "card_path": "KUI/apps/games/ce-cdda-877c91cd3930.kui",
+      "bytes": 151612,
+      "sha256": "bd4b3c934abca171836fc17d3ed538ead69351a5e86fcc2e6f476aab8adb1cde",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-8cbfba9fc5e4.kui",
+      "card_path": "KUI/apps/games/ce-cdda-8cbfba9fc5e4.kui",
+      "bytes": 151952,
+      "sha256": "710c69a4f00cf29f9693afbb789be23f4d4cb1edc476dd0528cd1d62167165dc",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-984f72230b9a.kui",
+      "card_path": "KUI/apps/games/ce-cdda-984f72230b9a.kui",
+      "bytes": 152252,
+      "sha256": "d4e423e1fc91b94e473df98cde73a6c70c11f475a9e2516d6c66f4bfce8c7f75",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-9d0ea356bd66.kui",
+      "card_path": "KUI/apps/games/ce-cdda-9d0ea356bd66.kui",
+      "bytes": 151612,
+      "sha256": "bd8254da72140edd12238da05f5e7ca7e2ba42b278a78fb82f264ffeb29a876d",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-a77326593383.kui",
+      "card_path": "KUI/apps/games/ce-cdda-a77326593383.kui",
+      "bytes": 152508,
+      "sha256": "d00127e31e1fa5def0ff96d6e0a1ca447eaddf03ff824f4e0e30fa5ee020002b",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-ae7b13b52064.kui",
+      "card_path": "KUI/apps/games/ce-cdda-ae7b13b52064.kui",
+      "bytes": 151612,
+      "sha256": "d59684819975be277f4dbbec4c7d2d9173be37b228255cebf4a2209a5d7f2773",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-armada.kui",
+      "card_path": "KUI/apps/games/ce-cdda-armada.kui",
+      "bytes": 151628,
+      "sha256": "461e2f0a47e50e9fec5895852f3133a3d4f000ed3493ac5337533842f0a1b674",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-b15c6fac7ad8.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b15c6fac7ad8.kui",
+      "bytes": 148348,
+      "sha256": "a3d116b5157538c52fede44eb5076db1ba44b09d6e40f8c08a1e72ea4e752174",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-b4bb0c6a5ca3.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b4bb0c6a5ca3.kui",
+      "bytes": 147840,
+      "sha256": "e8db95e9be7688804d0b12c6401679696ba3e4a567d2b1189bdf741a35224a13",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-b68a732a30ce.kui",
+      "card_path": "KUI/apps/games/ce-cdda-b68a732a30ce.kui",
+      "bytes": 152252,
+      "sha256": "05470e812011b4786e6c4aaa650dc26260bd873b3e31179707ae8cc4fe1e8cd3",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-bam4.kui",
+      "card_path": "KUI/apps/games/ce-cdda-bam4.kui",
+      "bytes": 151612,
+      "sha256": "7033bc300fa40fe76a4f3d63a955e1c0f9c6b1cedcd448c491d7fc47db9a12ef",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-c5424ab1c12c.kui",
+      "card_path": "KUI/apps/games/ce-cdda-c5424ab1c12c.kui",
+      "bytes": 147840,
+      "sha256": "99ffbb9cebe32a7a5f3feb69b7a7e8625bfa61008359204f53ccf7c89c272741",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-c625a8811ab2.kui",
+      "card_path": "KUI/apps/games/ce-cdda-c625a8811ab2.kui",
+      "bytes": 152252,
+      "sha256": "0661d47034f1cf0312445b2778d597156b15d25ca5f4a2716100f4d4ca564ca6",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-de8965255018.kui",
+      "card_path": "KUI/apps/games/ce-cdda-de8965255018.kui",
+      "bytes": 147808,
+      "sha256": "578a5d8e77396826341754e9b54d79f44142ab2bf8119b4bf5efa415511ba2ad",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-e10fc4a68442.kui",
+      "card_path": "KUI/apps/games/ce-cdda-e10fc4a68442.kui",
+      "bytes": 151960,
+      "sha256": "88b64b531cbe6ff95bc57e7a2fdb55543e1590dcce95b33fa56f98dc41334cf8",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-e6f4e1b3830e.kui",
+      "card_path": "KUI/apps/games/ce-cdda-e6f4e1b3830e.kui",
+      "bytes": 152252,
+      "sha256": "95136b5eebbac0e72f870f26e100821f479f6fcb2e992a3a301e1db574c93706",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-f567fb8938cc.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f567fb8938cc.kui",
+      "bytes": 152540,
+      "sha256": "731da77c5f1d197f581bf1d1189fdce9a2a012eb06ebd4bda78661e36abe66cd",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-f9fc0db1cda9.kui",
+      "card_path": "KUI/apps/games/ce-cdda-f9fc0db1cda9.kui",
+      "bytes": 152268,
+      "sha256": "86d2fe3e806892d75b51493e3f098b94005d3fe24d06222eb8d9c48b3b877fcd",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-worms.kui",
+      "card_path": "KUI/apps/games/ce-cdda-worms.kui",
+      "bytes": 152540,
+      "sha256": "24d63963eb8118b00689d03f104783bc8398d1ae4267609c4a6f306f199e0432",
+      "build": "227448f3f7fa"
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-wwp.kui",
+      "card_path": "KUI/apps/games/ce-cdda-wwp.kui",
+      "bytes": 152252,
+      "sha256": "813e614beb44907aa46b06516d99b43b6f3b267fbca714d9a12c75f9a6a08579",
+      "build": "227448f3f7fa"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI, every regular-game reader, ce-armada-all-on.kui, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

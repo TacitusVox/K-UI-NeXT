@@ -94,6 +94,15 @@
 #define KUI_RETAIL_LOW_ASYNC_LIMIT 0x8c007ea0
 #define KUI_RETAIL_LOW_HOOK_STACK 0x8c008000
 #endif
+#if defined(KUI_NATIVE_GD_WAVE_DMA) && KUI_NATIVE_GD_WAVE_DMA
+/* The wave-memory writer does not fit the plain profile's 160 free bytes.
+ * It takes the128-slot and VRAM profiles' placement: the352-byte guarded
+ * stack ends at, and never includes, IP.BIN's start. */
+#undef KUI_RETAIL_LOW_ASYNC_LIMIT
+#undef KUI_RETAIL_LOW_HOOK_STACK
+#define KUI_RETAIL_LOW_ASYNC_LIMIT 0x8c007ea0
+#define KUI_RETAIL_LOW_HOOK_STACK 0x8c008000
+#endif
 #if KUI_RETAIL_MDK2_CDDA
 #include "kui/mdk2_cdda_layout.h"
 #undef KUI_RETAIL_LOW_STANDARD_LIMIT

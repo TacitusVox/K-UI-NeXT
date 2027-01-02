@@ -1,0 +1,10 @@
+game              measured  model  runs: best  runs: worst   (ms per 64 KiB read)
+Super Producers      64.8    68.0      52.0         57.9
+Resident Evil 2      72.9    72.5      54.5         64.3
+Maximum Pool         81.7    83.0      58.4         74.8
+Armada intro         89.7    90.6      65.3         93.3
+Super Runabout       97.2    94.5      70.3        106.5
+
+music interrupt 13.3 s, 172 us a block, 5.4% of play
+with runs of 30, 42 us a block: 3.9 s, 1.6% of play
+with runs of 10, 83 us a block: 8.3 s, 3.4% of play

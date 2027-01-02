@@ -122,7 +122,7 @@ EXTRA_SOURCES = (
     "src/core/vmu_description.c", "src/core/game_cover.c", "src/core/native_vmu_standard.c",
     "src/core/native_source_owner.c", "src/core/smash_menu_return.c", "src/core/smash_native_menu.c",
     "src/core/smash_menu_capsule.c", "src/core/smash_genesis_save_header.c", "src/core/smash_card_session.c",
-    "src/loader/smash_fat_read_cache.c",
+    "src/loader/smash_fat_read_cache.c", "src/core/pack_hook.c",
     "src/apps/smash_launch_timing.c", "src/core/smash_phase_clock.c", "src/core/smash_phase_video.c",
     "src/core/smash_phase_trace.c")
 
@@ -134,16 +134,16 @@ def run(command, env=None):
     return result
 
 
-def build(work, direct=False):
+def build(work, direct=False, pack=False):
     """build/games-retail's own recipe, with the virtual-card code and launch timing; direct: with
     K-UI's direct start and short start switches (Makefile.dc) and the test's own rows (direct.row,
-    short.row) for authored discs."""
+    short.row) for authored discs; pack: with the test's own pack disc row (pack.row) for one."""
     plan = run(["make", "-n", "-B", "build/games-retail"]).stdout
     commands = [shlex.split(line) for line in plan.splitlines() if "tests/games_retail.c" in line and " -o " in line]
     assert len(commands) == 1
     command = commands[0]
     command[command.index("tests/games_retail.c")] = "tests/test_games_native_cdda_route.c"
-    binary = work / ("cdda-route-direct" if direct else "cdda-route")
+    binary = work / ("cdda-route-direct" if direct else "pack-route" if pack else "cdda-route")
     command[command.index("-o") + 1] = str(binary)
     manifest = ROOT / "resources/updater-bindings/native-cdda-manifest.h"
     command += ["-Itests", "-Isrc/apps", "-fno-pie", "-no-pie", "-fno-sanitize-recover=all",
@@ -156,6 +156,8 @@ def build(work, direct=False):
     if direct:
         command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate",
                     "-DKUI_NATIVE_SHORT_START=1", "-Wl,--wrap=kui_native_short_start_candidate"]
+    if pack:
+        command += ["-DROUTE_PACK_DISC=1", "-Wl,--wrap=kui_pack_disc_candidate"]
     run(command)
     return binary
 

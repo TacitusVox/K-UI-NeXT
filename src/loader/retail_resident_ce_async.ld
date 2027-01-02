@@ -9,6 +9,10 @@ SECTIONS
 {
     . = 0x8c008300;
     .entry : { KEEP(*(.entry)) } :resident
+    .quartz_state : { KEEP(*(.quartz_state)) } :resident
+    ASSERT(SIZEOF(.quartz_state) == 0 || (SIZEOF(.quartz_state) == 4 &&
+           ADDR(.quartz_state) == 0x8c008338 && DEFINED(_kui_retail_ce_stream_bus_entry)),
+           "bad Quartz music activation storage")
     .text : { *(.text .text.*) } :resident
     .rodata : { *(.rodata .rodata.*) } :resident
     .data : { *(.data .data.*) } :resident
@@ -24,6 +28,9 @@ SECTIONS
     __retail_hook_stack = 0x8c00e000;
     ASSERT(_start == 0x8c008300, "resident entry moved")
     ASSERT(_kui_retail_ce_kernel == 0x8c008324, "CE kernel slot moved")
+    ASSERT(DEFINED(_kui_ce_quartz_lba) ? (_kui_ce_quartz_lba ==
+           (DEFINED(_kui_retail_ce_stream_bus_entry) ? 0x8c008338 : 0x8c008334)) : 1,
+           "CE Quartz activation word moved")
     ASSERT(__retail_resident_bss_end <= 0x8c00d800,
            "retail resident overlaps its guarded service stack")
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }

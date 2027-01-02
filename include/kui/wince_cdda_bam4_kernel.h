@@ -36,6 +36,14 @@
 #define KUI_BAM4_CE_COREDLL_TOC ((uint32_t)KUI_WINCE_CDDA_BAM4_COREDLL_TOC)
 #define KUI_BAM4_CE_SNDCORE_TOC ((uint32_t)KUI_WINCE_CDDA_BAM4_SNDCORE_TOC)
 #define KUI_BAM4_CE_DSOUND_TOC ((uint32_t)KUI_WINCE_CDDA_BAM4_DSOUND_TOC)
+#ifdef KUI_WINCE_CDDA_BAM4_MAPLEDEV_TOC
+#define KUI_BAM4_CE_MAPLEDEV_TOC ((uint32_t)KUI_WINCE_CDDA_BAM4_MAPLEDEV_TOC)
+#if KUI_ARMADA_CE_STREAM && !KUI_ARMADA_CE_STREAM_MANATEE
+#error "This kernel has no DirectSound: build its CD music with KUI_CE_CDDA_OUTPUT=manatee"
+#endif
+#elif KUI_ARMADA_CE_STREAM_MANATEE
+#error "KUI_CE_CDDA_OUTPUT=manatee is for a kernel without DirectSound"
+#endif
 
 _Static_assert(KUI_BAM4_CE_IRQ_TABLE==KUI_BAM4_CE_IRQ_PENDING+0xc4u,
     "reviewed Bust-A-Move 4 interrupt table geometry");

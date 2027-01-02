@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import shlex
+import struct
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import wce_measure  # noqa: E402
 import wce_probe_data  # noqa: E402
 import wce_probe_mine  # noqa: E402
 
@@ -147,6 +149,60 @@ def timing_checks(s0):
           f"ring totals {t}")
 
 
+def measure_checks(data, s0, ram):
+    """The measuring session's record for measure_session() in
+    tests/test_wce_probe_end_to_end.c: every kept entry, oldest first."""
+    pool = s0["terminal"]["seed"]["reserved"]
+    check(pool == 0x8cfb0000 and s0["stage"]["flags"] == wce_probe_data.STAGE_MEASURE_BUILD, "the seed names the pool")
+    record = wce_measure.decode(ram, pool)
+    h, samples, losses, reads = (record[k] for k in ("head", "samples", "losses", "requests"))
+    extra, last = 100, 24576 + 100 - 1
+    end = 200000000 + 65536 * last
+    check(h["samples"] == 24676 and len(samples) == 24576 and h["starts"] == 1 and h["entry_was"] == 0x8c012344
+          and h["first_ms"] == 5000 and h["end_ms"] == 200000 and h["end"] == end, f"record header {h}")
+    for n, s in enumerate(samples):
+        i = n + extra
+        when = (200000000 + 65536 * i) & ~0xff
+        check(s["pc"] == (0x8c123456 if i % 3 else 0x00011000) and s["asid"] == (2 if i & 1 else 1)
+              and s["open"] == (i >= 24576 + 50) and s["picture"] == (i % 4 == 0)
+              and abs(s["before"] - (end - when) * 80e-9) < 1e-9, f"sample {i} {s}")
+    # One entry in the interrupt and one in the CHECK for reads 700 to 798,
+    # the interrupt's alone for read 799.
+    check(len(losses) == 199 and h["losses"] == 299, f"losses {len(losses)} {h['losses']}")
+    for n, x in enumerate(losses):
+        i, irq = 700 + n // 2, n % 2 == 0
+        at = 10000 + 125000 * i + (5000 if irq else 25000)
+        check(x["pc"] == (0x8c123400 + i if irq else 0) and x["count"] == (2 if irq else 1)
+              and abs(x["before"] - (end - at) * 80e-9) < 1e-9
+              and (not irq or (x["left"], x["channel2"], x["half"], x["graphics_dma_ended"]) == (77, 1, True, True)),
+              f"loss {n} {x}")
+    check(h["requests"] == 801 and len(reads) == 768, "801 reads, the last 768 kept")
+    for n, q in enumerate(reads[:-1]):
+        i = 33 + n
+        check(q["lba"] == 45000 + i and q["sectors"] == 32 and q["command"] == "DMAREAD"
+              and q["failed"] == (i == 790) and q["ended"] and not q["replaced"], f"read {i} {q}")
+        if i < 799:
+            check(q["ms"] == 2.0 and q["call_ms"] == 0.048 and q["irq_ms"] == 0.02 and q["calls"] == 2
+                  and q["overruns"] == (3 if i >= 700 else 0), f"read {i} times {q}")
+    check(reads[-1]["command"] == "PIOREAD" and not reads[-1]["ended"] and reads[-1]["ms"] is None, "the last read is open")
+    # The report on the saved file, with an idle loop named.
+    rows = {r["slot"]: r for r in wce_measure.read(data, idle=[(0x8c123450, 0x8c123460)])}
+    a = rows[0]["measured"]
+    check(a["kept"] == 24576 and a["idle_pct"] == 66.7 and a["blocks"] == {"interrupt": 900, "call": 100}
+          and a["pictures_s"] == round(24576 / 4 / (24575 * 65536 * 80e-9), 1), f"report {a}")
+    check(a["warnings"] == [] and a["sampled_pct"] >= 99.9 and a["lost_bytes"]["since_record"] == 299
+          and a["lost_bytes"]["all"] == 339, f"no warning; the 40 bytes lost before the record are not in it {a['warnings']}")
+    # A session longer than the clock's round: ages keep growing.
+    late = bytearray(ram)
+    at = pool - wce_probe_data.RAM_BEGIN + 4096 + 24576 * 8
+    struct.pack_into("<I", late, at, (end - 1000) & 0xffffffff)  # the oldest loss, 80 us old by the bare clock
+    struct.pack_into("<I", late, pool - wce_probe_data.RAM_BEGIN + 13 * 4, 199)
+    check(abs(wce_measure.decode(late, pool)["losses"][0]["before"] - wce_measure.ROUND - 80e-6) < 1e-6, "a round of the clock")
+    check(rows[5]["error"] == "this kernel gave no pool: nothing measured", "a kernel without a pool says so")
+    check("no report" in rows[2]["error"], "a game that was not ended says so")
+    print("PASS the measuring record decodes: 24,576 samples, 199 losses and 768 reads, and its report")
+
+
 def main():
     fault_reasons()
     config = (ROOT / "config/ffconf.h").read_text()
@@ -157,10 +213,11 @@ def main():
         header = base / "probe-ffconf.h"
         header.write_text(config.replace(marker, "#define FF_USE_MKFS 1"))
         binaries = {}
-        for build in (1, 2):
+        for build in (1, 2, 3, 4):  # 4: the measuring session with the faster block check
             binaries[build] = base / f"test-wce-probe-end-to-end-{build}"
             subprocess.run([*shlex.split(os.environ.get("HOST_CC", "cc")), "-std=c11", "-O1", "-g",
-                            "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", f"-DKUI_WCE_PROBE={build}",
+                            "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", f"-DKUI_WCE_PROBE={min(build, 3)}",
+                            f"-DKUI_CE_FAST_CHECK={int(build == 4)}",
                             "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-include", str(header),
                             "-I" + str(ROOT / "include"), "-I" + str(ROOT / "src/loader"), "-I" + str(fatfs_source()),
                             str(ROOT / "tests/test_wce_probe_end_to_end.c"), str(ROOT / "src/core/wce_probe_fat.c"),
@@ -169,7 +226,7 @@ def main():
         blank = base / "blank.bin"
         wce_probe_data.blank(blank, 7, "host test")
         for fs, fragment, build in (("exfat", 0, 1), ("fat32", 0, 1), ("exfat", 3, 1), ("fat32", 3, 1),
-                                    ("exfat", 0, 2), ("fat32", 3, 2)):
+                                    ("exfat", 0, 2), ("fat32", 3, 2), ("exfat", 3, 3), ("fat32", 0, 4)):
             binary = binaries[build]
             data, ram, info = base / f"data-{fs}-{fragment}.bin", base / "ram.bin", base / "info.json"
             ring = base / "ring.bin"
@@ -197,6 +254,15 @@ def main():
                   "registers")
             c = t["counters"]
             expected = json.loads(info.read_text())
+            if build >= 3:
+                measure_checks(data, s0, ram.read_bytes())
+                image, original = Path(s0["dump_file"]).read_bytes(), ram.read_bytes()
+                check(image == original and s0["dump_complete"] and t["pages"] <= 768 + 64,
+                      "the save: the low 3 MiB and the pool")
+                check(c["reads"]["requests"] == 801 and c["functions"] == {"REQUEST": 801, "CHECK": 799, "INIT": 1},
+                      f"counters {c['functions']}")
+                print(f"PASS decode {fs} fragment {fragment} probe 3: {t['pages']} pages saved")
+                continue
             # The timing session counts from CE's MMU on: not the first INIT.
             check(c["calls"] == (1 if build == 1 else 0) + 80 + 14 + 1 + 8, "call count")
             check(c["functions"] == dict({"REQUEST": 55, "CHECK": 40, "DRIVE": 8}, **({"INIT": 1} if build == 1 else {})),

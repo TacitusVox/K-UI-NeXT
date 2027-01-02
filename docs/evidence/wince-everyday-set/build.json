@@ -1,0 +1,1144 @@
+{
+ "files": {
+  "ce-boot.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 104552,
+   "game": "every Windows CE game with CD music Off",
+   "make": [
+    "KUI_RETAIL_CE_ASYNC_SLOTS=96",
+    "KUI_RETAIL_CE_MAP_RECORD=1",
+    "KUI_CE_READER_FIXES=1",
+    "KUI_CE_VRAM_DMA=1",
+    "KUI_CE_VRAM_READ=1",
+    "KUI_WCE_PROBE=0",
+    "KUI_CE_READAHEAD=0",
+    "KUI_CE_POOL_KIB=64",
+    "KUI_CE_SCI3=1",
+    "KUI_CE_FAST_CHECK=1",
+    "KUI_CE_QUARTZ=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3"
+   ],
+   "makefile": "Makefile.dc",
+   "recipe": "general",
+   "sha256": "01815fc8982271318c226cb6370d881ccce59cb618128257361f2b4417f42f09"
+  },
+  "ce-cdda-018e747e54e5.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 154396,
+   "game": "Sega Rally 2 (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_CE_CDDA_SOUND_RESTART=1",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SEGA_RALLY_2"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "3f0ed6c71ac9a4a9b20f0981fe2a969f053b29cac111d76b1285cf9ae0945b88"
+  },
+  "ce-cdda-04f9b8cd872e.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151960,
+   "game": "Get!! Colonies (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=GET_COLONY"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "ee05210d7ca5a3b1d74603afbb9f2797bd6420ca8b292e64223cb6e84b8a385a"
+  },
+  "ce-cdda-085f114ce0c7.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 154396,
+   "game": "Sega Rally 2 (PAL, V1.001)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_CE_CDDA_SOUND_RESTART=1",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SEGA_RALLY_2_PAL_B"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "adf21ee2e1698694f88c5198ece93dff716a2bf84fb8720fb24520e3169eb4ce"
+  },
+  "ce-cdda-0925fdaf26c9.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147840,
+   "game": "Super Runabout, trial disc (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=SUPER_RUNABOUT_TRIAL"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "de33ba293cf3ce6df7e71f0606e9bead90ae0318e47e8c1824228e8bee9ac0b1"
+  },
+  "ce-cdda-0974f36c0dfe.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Railroad Tycoon II (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=RAILROAD_TYCOON_II"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "df2dcf597becc302d80452c857e051d94067c6f00dbfc2e0fbc6223ff5ad1800"
+  },
+  "ce-cdda-09e8ade5d180.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152284,
+   "game": "Giant Killers (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=GIANT_KILLERS"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "78d518ead2dd046b0b3d51b9e2433bf90fae54bfb58d5403347be38811340056"
+  },
+  "ce-cdda-0fe894cfd697.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152244,
+   "game": "KISS Psycho Circus (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=KISS_PSYCHO_CIRCUS"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "0de127b5bf4827eb4352d1aab62e2a7609903d28220e692ac1f5cf7e827374c6"
+  },
+  "ce-cdda-1955aeed9d30.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Nightmare Creatures II (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=NIGHTMARE_CREATURES_2_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "ee2c7fc7dd1cb109c5b66967bcb24a726b2d2c757f08e7485f4e35b64c65ab73"
+  },
+  "ce-cdda-1b480b32bcb3.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170924,
+   "game": "Taxi 2 (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=TAXI_2_FRANCE"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "ef061e88883958491c6fa756c338fde77cf36770cc3df09e648dbbede0ea4f83"
+  },
+  "ce-cdda-1ba37ed87b44.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152268,
+   "game": "Rainbow Six (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=RAINBOW_SIX_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "95bcdc4adf01fef8f8fd5644631f38d14ae86f06f6c278fdd0ed1902b326f20f"
+  },
+  "ce-cdda-1e092410c41e.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Midway's Greatest Arcade Hits 2 (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=ARCADE_HITS_2"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "b5b7905ceeb183ec0289b535bc317764c4c048b9320a6127816ebd4327a37253"
+  },
+  "ce-cdda-24b52a5953d2.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Who Wants to Beat Up a Millionaire (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=BEAT_UP_A_MILLIONAIRE"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "60a3378de6c964c70f688cd5cc2f62262256b524c41cf79c939cfd6993a85f32"
+  },
+  "ce-cdda-25e68cedcd08.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151612,
+   "game": "Caesars Palace 2000 (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=CAESARS_PALACE_2000"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "40d33ac514483ec6f0b5d9b0b726620bf0b3a7350caab94205a5f0ac692fada9"
+  },
+  "ce-cdda-26fd1b380981.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 154460,
+   "game": "Sega Rally 2 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_CE_CDDA_SOUND_RESTART=1",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SEGA_RALLY_2_JPN"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "e3384db89650720cfa33d01f56827c30b615734d3fe4a4a1a09e8ab35d680359"
+  },
+  "ce-cdda-27f83ff9c9cf.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147840,
+   "game": "Biohazard 2 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=BIOHAZARD_2"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "3c8809d723e1b61d700b5c65a5b87acb166862215a18634d7b1d9a0d3179816a"
+  },
+  "ce-cdda-28ed98cbb3b9.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Championship Surfer (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=CHAMPIONSHIP_SURFER"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "ad2c51a96af5663161cf168de957f4368e41e6514ca092e99aa8538c03e63386"
+  },
+  "ce-cdda-3408e1ee7e3f.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Atari Anniversary Edition (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=ATARI_ANNIVERSARY"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "31e9478d618067ac1e1d6b46ee01daddd0e806035f9f987c22b1958e0583ef82"
+  },
+  "ce-cdda-395a1a009ac8.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "The Next Tetris (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=NEXT_TETRIS_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "b8aee7aad20ec8ac98d0512b378fd19e1b26683ebd51f85497ba2e7f74402fdb"
+  },
+  "ce-cdda-3b2dd28facb6.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Hidden and Dangerous (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HIDDEN_AND_DANGEROUS_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "2856e4e9c5b44ecb04a48cc168d543b39dfe35256b86045bb1c5ccf99db0627e"
+  },
+  "ce-cdda-3bc1b35610c9.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152540,
+   "game": "NFL Quarterback Club 2000 (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=QUARTERBACK_CLUB_2000"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "e03bd8f39a8e67eb296075378578d1216ab346f9da8d52667ebcc07350af4afc"
+  },
+  "ce-cdda-3c7b808ed105.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "StarLancer (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=STARLANCER"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "2878e21c82defb1448ed251f4a67635b9acbdd257b9be85e8bf50a8fe47c22b0"
+  },
+  "ce-cdda-41b0fe340c3a.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Ducati World (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=DUCATI_WORLD"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "4b3599f3812c8813797eea67851288e7b9e5876fef13560c098985b383911753"
+  },
+  "ce-cdda-45ffe778a6d0.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152508,
+   "game": "Super Producers (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SUPER_PRODUCERS"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "f8d17b0b4075e5f5c58d9670eb4ffc0539ed33bf8581e4030e6673ca1acd7f77"
+  },
+  "ce-cdda-46d1ef5e8559.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152268,
+   "game": "Q*bert (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=QBERT"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "78008db5c480fed83da9e4123e0db67f4ddf51e5538225ff77734cba290952af"
+  },
+  "ce-cdda-4a6246a5f39b.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "The Next Tetris: Online Edition (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=NEXT_TETRIS_ONLINE"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "5910d45dcbe55bfffa6a1561bb4facf9fd88103bf719f893086b50b817affd90"
+  },
+  "ce-cdda-546805e04544.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152540,
+   "game": "NFL Quarterback Club 2000 (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=QUARTERBACK_CLUB_2000_PAL"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "fe91481e60f9ecd5cddcd0b71d869cbd8f3d30613713fd833c455d69a58ddda3"
+  },
+  "ce-cdda-562da08daac5.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152540,
+   "game": "Space Griffon VF-9 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SPACE_GRIFFON"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "696720435efbfa096da1c9e19d26b2e53cc30f99016f283887f026d26e1470e1"
+  },
+  "ce-cdda-5908b5d30c5f.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152284,
+   "game": "Nightmare Creatures II (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=NIGHTMARE_CREATURES_2"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "92d60ee7d06f7299d76f78c561c7a3de817e43745d35856d38eecc58482fb8e8"
+  },
+  "ce-cdda-5a02ed6b8ad7.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Hidden and Dangerous (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HIDDEN_AND_DANGEROUS"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "50c74b37cc132bcbd04dbc54e9ad3cabc4456de9b7cbe7a334b33b03fafd04df"
+  },
+  "ce-cdda-65807058c3fb.kui": {
+   "build": "6cbe941db366",
+   "bytes": 152428,
+   "game": "Resident Evil 2 (US, PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_CE_SCREEN_WAIT=1",
+    "KUI_CE_REPORT_TICK=1",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=RESIDENT_EVIL_2"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "0bca1c08e17aa52826e3dad6333174f389fb523614e9cdb05516dea623ba897c"
+  },
+  "ce-cdda-6c09543a5680.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151952,
+   "game": "Virtua Cop 2 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "04f99f0a7c0c9ba65efd7e1a60df3c3865b1e403729bdf2ea84c936bb8f67e65"
+  },
+  "ce-cdda-6f6a72907071.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Net de Para (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=NET_DE_PARA"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "cb4a5ab5583df5b7ae7b90271f8da4375ddec0451e038b5e9931c7978e0fe090"
+  },
+  "ce-cdda-70202952058f.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "NFL Quarterback Club 2001 (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=QUARTERBACK_CLUB_2001"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "2cb0226aefc8a0809a569264878c74c04c1c20deed63184ba8fb6dd532f92a0c"
+  },
+  "ce-cdda-76e49e9f4cb7.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "4x4 Evolution (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=FOUR_BY_FOUR_EVOLUTION"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "53dd12663b70c854c6a2384dab8cf95cbbde135bbcf821acf30e9799727a1fe9"
+  },
+  "ce-cdda-76f0d197dc6b.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152600,
+   "game": "Hello Kitty Waku Waku Cookies (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HELLO_KITTY_COOKIES"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "3928d3877db7dc24b5deae63ca12dff4b7bd5d7615189cbdc78652a57458aaf6"
+  },
+  "ce-cdda-774e2e170096.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152284,
+   "game": "Hoyle Casino (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HOYLE_CASINO"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "d6427b434415129b0e341a1b21a3275880f5e33648a15d0fb1ad74bbba6a12a7"
+  },
+  "ce-cdda-7a97c174199d.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 148348,
+   "game": "Hundred Swords (JPN, HDR-0127)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HUNDRED_SWORDS_KEY_VERSION"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "3380e65163a6328c10459c77aab1f3b7aecf3fd92d6c1503b30983981cef4e5f"
+  },
+  "ce-cdda-877c91cd3930.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151612,
+   "game": "Marionette Company 2 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=MARIONETTE_COMPANY_2"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "a652d6e79c2206272d5ae724252406be9b449ecfaec01263fffdf9eca8e5d638"
+  },
+  "ce-cdda-8cbfba9fc5e4.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151952,
+   "game": "Hello Kitty: Magical Block (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=HELLO_KITTY_MAGICAL_BLOCK"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "933a206ac8c70ea370ba80fcec367c2e16bced5b986058b75ed45170aa9d31c4"
+  },
+  "ce-cdda-93db3411b4c0.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Sno-Cross Championship Racing (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=SNO_CROSS_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "3f8694119c031ba46613e72eb369e55a03e325037fdc595a6b96fd752bf5f449"
+  },
+  "ce-cdda-984f72230b9a.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Yukigatari (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=YUKIGATARI"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "59d84717e886de04497b8615cfaa6d4a6b0f65645e9e16ce9ec849c52a364fb6"
+  },
+  "ce-cdda-9d0ea356bd66.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151612,
+   "game": "Puzzle Bobble 4 (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=PUZZLE_BOBBLE_4"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "8c056fd87b8a06a62949718bd8ccb4b1dd984fa3941e52278da0030afb82688e"
+  },
+  "ce-cdda-a77326593383.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152508,
+   "game": "Eisei Meijin III (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=EISEI_MEIJIN_III"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "bd66e2df44d4b1c6b1aae3ed95fe33ac8914cffb8da91d1b2bb50f44e7d43cc3"
+  },
+  "ce-cdda-ae7b13b52064.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151612,
+   "game": "Caesars Palace 2000 (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=CAESARS_PALACE_2000_PAL"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "7f74a4bceb2771ed13d54bd3cd0854ac0ef3ff9e8c53a460105284bfc4a912e1"
+  },
+  "ce-cdda-armada.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151628,
+   "game": "Star Trek: Armada (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3"
+   ],
+   "makefile": "Makefile.armada-stream",
+   "recipe": "music",
+   "sha256": "c818103e38ff74b7b063c9306394c1c37285e1f24c03d25da09f2ed3b4c34f81"
+  },
+  "ce-cdda-b15c6fac7ad8.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 148348,
+   "game": "Hundred Swords (JPN, HDR-0124)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=HUNDRED_SWORDS"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "2704475b50183a14ddb3a46bad52fd327762a6e0e75ae1a3c55de5722dd9583b"
+  },
+  "ce-cdda-b4bb0c6a5ca3.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147840,
+   "game": "Super Runabout (US), San Francisco Ed. (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=SUPER_RUNABOUT"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "8becd2fbf895dad456eb27508a5469f34987b0dbb6552275c948dbe0643d53ec"
+  },
+  "ce-cdda-b68a732a30ce.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Sno-Cross Championship Racing (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=SNO_CROSS"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "1f33d84b988b59e793291ada4aac639b48747a51bc71dc43708c57081ae075d4"
+  },
+  "ce-cdda-bam4.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151612,
+   "game": "Bust-A-Move 4 (US, PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "f090be84881928af97ebea9d807fdd5789d9593102bb85baf2dd51bc38247082"
+  },
+  "ce-cdda-bbea2717ffdb.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 154396,
+   "game": "Sega Rally 2 (PAL, V1.000)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_CE_CDDA_SOUND_RESTART=1",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=SEGA_RALLY_2_PAL"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "6c90dd4444f3fd071145d426e6eb163cd097c5c5b1bcdfa91020a590fc38d425"
+  },
+  "ce-cdda-c162b4f15c5e.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147840,
+   "game": "Super Runabout (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=SUPER_RUNABOUT_PAL"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "e56cfd00ae9911a3c2b1447ab457a5e571426e0394f6ee15693bc470ff04ca41"
+  },
+  "ce-cdda-c5424ab1c12c.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147840,
+   "game": "Super Runabout (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_BAM4_KERNEL=SUPER_RUNABOUT_JPN"
+   ],
+   "makefile": "Makefile.bam4-stream",
+   "recipe": "music",
+   "sha256": "1844c2fa0fefd98404624918a4a7f067e1a79655f2dcab6aa6d2bb926b4b9f8d"
+  },
+  "ce-cdda-c625a8811ab2.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 170892,
+   "game": "Spirit of Speed 1937 (US, PAL, JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_CDDA_QUARTZ=1",
+    "KUI_CE_CDDA_COMPACT=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=SPIRIT_OF_SPEED_1937"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music_small",
+   "sha256": "ef79d5ff89fd4ec2cc05b1eb500c13c7522a46336fff1ec398a7afa97c9b7ca0"
+  },
+  "ce-cdda-de8965255018.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 147808,
+   "game": "Undercover A.D. 2025 Kei (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=UNDERCOVER"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "894551c87ff9dc0a88e6b4066fe97168ac4306c254f937aed2aa412d6851ba51"
+  },
+  "ce-cdda-e10fc4a68442.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 151960,
+   "game": "Hello Kitty Lovely Fruit Park (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_ARMADA_KERNEL=HELLO_KITTY_LOVELY_FRUIT_PARK"
+   ],
+   "makefile": "Makefile.armada-stream",
+   "recipe": "music",
+   "sha256": "b1ee31ecf68823d0dda5f101e3ad1429319fd96dbc38704334bcae45377ea324"
+  },
+  "ce-cdda-e6f4e1b3830e.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Bang! Gunship Elite (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=GUNSHIP_ELITE"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "7649523b3f5869df82ba8233a386faf49a8953d96e8cb8843805eab421a01184"
+  },
+  "ce-cdda-f567fb8938cc.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152540,
+   "game": "Kitahei Gold (JPN)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WORMS_KERNEL=KITAHEI_GOLD"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "640f773ac07aab41152c5921c64b09ee9e1c915cbb145df0dfc1526db23bed81"
+  },
+  "ce-cdda-f75dcac5de8c.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152244,
+   "game": "KISS Psycho Circus (PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=KISS_PSYCHO_CIRCUS_PAL"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "dd33737df92805c0fb4c3a18bc9831e27bc82fa9338b22c7aab0098e4a88fa68"
+  },
+  "ce-cdda-f9fc0db1cda9.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152268,
+   "game": "Rainbow Six (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3",
+    "KUI_WINCE_CDDA_WWP_KERNEL=RAINBOW_SIX"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "06d629e23cac5ca48aa328fd01b8225c8bb8b34881b5643024ffd34699204105"
+  },
+  "ce-cdda-worms.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152540,
+   "game": "Worms Armageddon (US, PAL)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3"
+   ],
+   "makefile": "Makefile.worms-stream",
+   "recipe": "music",
+   "sha256": "9e94bcf59a3c2d1a592537874d74bae63ce4e1f3dfe3bad0c996c33a390b28cc"
+  },
+  "ce-cdda-wwp.kui": {
+   "build": "d39d3920a6c8",
+   "bytes": 152252,
+   "game": "Worms World Party (US)",
+   "make": [
+    "KUI_CE_SCI3=1",
+    "KUI_CE_CDDA_RUNS=1",
+    "KUI_CE_CDDA_VRAM_DMA=1",
+    "KUI_CE_CDDA_VRAM_READ=1",
+    "KUI_CE_REPORT_SAVE=1",
+    "KUI_CE_SLOW_WINDOW=2",
+    "KUI_CE_SLOW_ADAPT=3"
+   ],
+   "makefile": "Makefile.wwp-stream",
+   "recipe": "music",
+   "sha256": "e3e9cdf0ad36e926c9ee342247ed2e6fb0d74eac6ed70a295cccbf367c8b405f"
+  }
+ },
+ "source": "d39d3920a6c8a573b8df7b43df9ba9de0f3ebd5c"
+}

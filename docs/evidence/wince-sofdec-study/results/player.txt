@@ -1,0 +1,21 @@
+Surfer       2843 functions in the program
+Tomb Raider  2926 functions in the program
+Armada       1888 functions in the program
+
+Surfer and Tomb Raider: 1212 and 1212 functions, 140384 and 140784 bytes
+  paired in order: 1207 the same but for addresses (139816 bytes), 0 different
+  no partner: Surfer 9bc80, 156 bytes
+  no partner: Surfer 9bd1c, 32 bytes
+  no partner: Surfer b0000, 148 bytes
+  no partner: Surfer b0094, 96 bytes
+  no partner: Surfer b00f4, 136 bytes
+  in another place: 0, the same but for addresses (0 bytes); without a partner in Tomb Raider: 5
+
+Surfer and Armada: 1212 and 1231 functions, 140384 and 118996 bytes
+  the same code    261 functions   14858 bytes
+  95% or more      564 functions   41146 bytes
+  90 to 95%         81 functions   15704 bytes
+  80 to 90%        141 functions   24570 bytes
+  60 to 80%        110 functions   15566 bytes
+  under 60%         55 functions   28540 bytes
+

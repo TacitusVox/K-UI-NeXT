@@ -3,9 +3,9 @@
 ARMADA_STREAM_FLAGS := $(RETAIL_FLAGS) -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su $(WINCE_CDDA_PROFILE_FLAGS) $(ARMADA_STREAM_EXTRA_FLAGS)
 # Override to empty only for the initial high-placement excerpt preflight.
 # Full stream builds require all three independently implemented source units.
-ARMADA_STREAM_EXTRA_SRC ?= src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_native.c src/loader/armada_ce_stream_transport.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_trace.c
+ARMADA_STREAM_EXTRA_SRC ?= src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_native.c src/loader/armada_ce_stream_transport.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_trace.c $(ARMADA_STREAM_RESTART_SRC) $(ARMADA_STREAM_MANATEE_SRC)
 ARMADA_STREAM_EXTRA_OBJS := $(patsubst src/loader/armada_ce_stream_%.c,$(ARMADA_AUDIO_DIR)/stream-%.o,$(ARMADA_STREAM_EXTRA_SRC))
-ARMADA_STREAM_OBJS := $(ARMADA_AUDIO_DIR)/bind-probe.o $(ARMADA_AUDIO_DIR)/excerpt.o $(ARMADA_AUDIO_DIR)/excerpt-asm.o $(ARMADA_AUDIO_DIR)/excerpt-minic.o $(ARMADA_STREAM_EXTRA_OBJS) $(ARMADA_AUDIO_DIR)/stream-image.o $(ARMADA_AUDIO_DIR)/stream-cursor.o
+ARMADA_STREAM_OBJS := $(ARMADA_AUDIO_DIR)/bind-probe.o $(ARMADA_AUDIO_DIR)/excerpt.o $(ARMADA_AUDIO_DIR)/excerpt-asm.o $(ARMADA_AUDIO_DIR)/excerpt-minic.o $(ARMADA_STREAM_EXTRA_OBJS) $(ARMADA_AUDIO_DIR)/stream-image.o $(ARMADA_AUDIO_DIR)/stream-cursor.o $(ARMADA_STREAM_REPORT_OBJS)
 
 $(ARMADA_AUDIO_DIR)/bind-probe.o: src/loader/armada_ce_excerpt_entry.c include/kui/armada_ce_excerpt_entry.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_excerpt.h
 	@mkdir -p $(@D)
@@ -28,14 +28,25 @@ $(ARMADA_AUDIO_DIR)/stream-image.o: src/core/retail_image.c
 $(ARMADA_AUDIO_DIR)/stream-cursor.o: src/core/retail_cursor.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(ARMADA_STREAM_FLAGS) -MMD -MP -c $< -o $@
+# KUI_CE_REPORT_SAVE=1: the terminal path's own card access, byte by byte
+# through the old driver, which SCI3's port is handed to once the game is over.
+$(ARMADA_AUDIO_DIR)/stream-report-sd.o: src/loader/sd_reader.c
+	@mkdir -p $(@D)
+	sh-elf-gcc $(ARMADA_STREAM_FLAGS) -MMD -MP -c $< -o $@
+$(ARMADA_AUDIO_DIR)/stream-report-bus.o: src/loader/sci_sd_bus.c
+	@mkdir -p $(@D)
+	sh-elf-gcc $(ARMADA_STREAM_FLAGS) -DKUI_RETAIL_TRANSPORT=1 -DKUI_SCI_SD_NO_BLOCK=1 -MMD -MP -c $< -o $@
+$(ARMADA_AUDIO_DIR)/stream-report-write.o: src/dreamcast/sci_sd_storage.c
+	@mkdir -p $(@D)
+	sh-elf-gcc $(ARMADA_STREAM_FLAGS) -MMD -MP -c $< -o $@
 $(ARMADA_AUDIO_DIR)/bind-probe.elf: $(ARMADA_STREAM_OBJS) src/loader/armada_ce_stream.ld
-	sh-elf-gcc $(RETAIL_LINK) -Wl,--defsym,_kui_stream_code_base=$(WINCE_CDDA_CONTROLLER_BEGIN) -Tsrc/loader/armada_ce_stream.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(ARMADA_STREAM_OBJS) -lgcc
+	sh-elf-gcc $(RETAIL_LINK) -Wl,--defsym,_kui_stream_code_base=$(WINCE_CDDA_CONTROLLER_BEGIN) $(if $(filter 1,$(KUI_CE_CDDA_QUARTZ)),-Xlinker --defsym=_kui_quartz_music=1) -Tsrc/loader/armada_ce_stream.ld -Wl,-Map,$(@:.elf=.map) -o $@ $(ARMADA_STREAM_OBJS) -lgcc
 $(ARMADA_AUDIO_DIR)/bind-probe.bin: $(ARMADA_AUDIO_DIR)/bind-probe.elf
 	sh-elf-objcopy -O binary $< $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/bind-probe.elf
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)
 $(ARMADA_AUDIO_DIR)/wwp-drive-status.ld: $(ARMADA_AUDIO_DIR)/bind-probe.elf tools/check_armada_ce_excerpt.py
-	python3 tools/check_armada_ce_excerpt.py --wwp-drive-link $< > $@.new
+	python3 tools/check_armada_ce_excerpt.py --wwp-drive-link $< $(filter-out --wwp,$(WINCE_CDDA_PROFILE_CHECK)) > $@.new
 	mv $@.new $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/wwp-drive-status.ld
 endif
@@ -43,7 +54,8 @@ endif
 -include $(ARMADA_STREAM_OBJS:.o=.d)
 
 # The stage decodes a separate complete256-slot source map; the low DATA
-# resident retains its original64-slot allocation and linked budget.
+# resident retains its original64-slot allocation and linked budget, or the 96
+# slots of KUI_CE_CDDA_MAP_SLOTS (Makefile.armada-stream).
 $(ARMADA_AUDIO_DIR)/common/src/core/retail_image.o: src/core/retail_image.c
 	@mkdir -p $(@D)
-	sh-elf-gcc $(RETAIL_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 -MMD -MP -c $< -o $@
+	sh-elf-gcc $(RETAIL_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_MAP_FLAGS) -MMD -MP -c $< -o $@
