@@ -1,0 +1,310 @@
+# one block per title: disc numbers | title | start on a US console | what decides | own 60 choice | VGA path | change tried | speed | movies | height
+002 | 18 Wheeler | 50 (extended PAL) for any TV cable | 8c050390 | own 50/60/test page (8c0501c0) | yes | N ok: 8c050396:e81a:e809 8c050398:d170:a013 | own 60 path: flag 8c1bd94c stays 0; its table for the time index moves 0>1, 4>5 only at 50 | movie clock 25 at 50, 30 at 60 by the same flag | 480 lines both, 50 uses the stretched picture
+027 | ChuChu Rocket | 50 (extended) for any TV cable | 8c018aca | own 50/60/test page (8c063780 = 60) | yes (flag 8c0dd094) | N ok: 8c018aca:8f29:0009 8c018ad6:e431:e438 (take the VGA branch with the 60 Hz TV mode) | own refresh value 8c0be3c0 (50/60) read in about 240 places | same value | 50 also sets a 1.066 height factor, 60 sets 1.0
+174 | NHL 2K | 50 for any TV cable | 8c0464a4 calls the 50 Hz setter first | own page NTSC / PAL60 / PAL50 | yes | N ok: 8c0464a4:410b:0009 | own 60 path (PAL60 and NTSC set the same values) | ? | 480 lines
+017-019 | Blue Stinger (GB, FR, DE) | 50 for any TV cable | 8c078918 (8c0788d8 in FR/DE) | none found | yes | N ok: 017 8c078918:8b32:0009 8c078922:6463:e438; 018, 019 8c0788d8:8b32:0009 8c0788e2:6463:e438 | rate values 8c24d2a8 = 60/50 and 8c24d2aa = 30/25 set beside the mode; at 50 it also rescales its animation tables (8c08407c) | the 25 at 8c03352c is an item number of a menu (30 in the Japanese one), not a movie rate; its 16 movies were made again for Europe and the December 1998 player follows the rate inside them | 480 lines
+004 | Aerowings | 50, fixed number 0x14 in data (8c0642c8) | 8c054858 | none | only if 8c10b224 is set | NOT a mode change alone | retuned for 50 Hz in the program itself: 25 steps a second against 30, about 90 constants (gravity 0.0109 to 0.0157, 108000 to 90000 per hour, 1.2 to 1.44) | ? | ?
+020 | Buggy Heat | 50, fixed number 0x14 in data (8c0804ac) | 8c38f086 | none | yes, mode 0, but no rate switch beside it | NOT a mode change alone | gravity in the program is 0.00392 = 9.8/50², so its steps are tuned for 50 a second; no US program (TNN Motorsports HardCore Heat) here to compare | ? | ?
+005 | Aerowings 2 | 50 | data | none | ? | NOT a mode change alone | retuned in the program like the first one (about 125 constants against the Japanese build) | ? | ?
+037 | Dead or Alive 2 (second version) | 50; on a US console its own 60 Hz choice is refused too, because it tests the console's TV standard the other way round | 8c015774 | own page, no effect on a US console | yes | N ok: 8c0157ae:8902:0009 8c0157b4:8b0c:a00c 8c0157c8:8906:0009 8c0157ce:8903:0009 | own switch read over 1,000 times: 8c21e8b5 (1 at 50), 8c21e8b6 rate 50/60, 8c21e8b8 factor 1.2/1.0 | 8c22134c = 50/60 | 480 lines
+036 | Dead or Alive 2 (first version) | 60 by itself | - 
+038 | Deadly Skies | 50, fixed number 0x2a, also on VGA | 8c01ff14 | none | none | NOT a mode change alone | retuned in the program: over 500 constants against the Japanese build | ? | ?
+105 | Dynamite Cop | 50 for any TV cable | 8c08d1fc | none | yes, mode 0 | N ok: 8c08d1fc:e413:e409 | not retuned: its numbers are the Japanese ones (gravity 0.002722 = 9.8/60²), so 50 Hz plays it slow and 60 Hz is the right speed | ? | 480 lines
+106 | ECW Anarchy Rulz | 50, fixed number 3a | three places plus the movie player's start | own 50/60/test page (8c0ca084, stored in 8c14fdb0, read nowhere else) | none | N ok: 8c0d4742:e43a:e438 8c0d44ac:e43a:e438 8c0d44ee:e33a:e338 8c0c9ff6:e43a:e438 8c14fdb0:0000:0001 | its own 60 choice changes only the picture, so the steps are one per frame both ways | movie player gets the same number | 480
+107, 108 | ECW Hardcore Revolution (GB, DE) | 50, fixed number 3a | three places plus the movie player's start | none | none | N ok: 107 8c0ad81a:e43a:e438 8c0b76a0:e43a:e438 8c0b76e2:e33a:e338 8c0b7936:e43a:e438; 108 8c0ad29a 8c0b7120 8c0b7162 8c0b73b6 same | same engine as Anarchy Rulz, whose own 60 choice changes only the picture; no US program here to compare | same | 480
+119 | F1 Racing Championship | 50 for any TV cable: a start value of 50 (8c0581ee) | 8c0581e0 | own 50/60 choice (8c0f2960, 8c1118a4) | yes | N ok: 8c0581ee:e232:e23c (takes its own NTSC branch) 8c0c98d0:e23a:e238 (movie player) | full own switch: 8c21f204 = 0x444 or 0x51f (a 1.2 step) and rate 8c407650 = 60/50 | movie player started with a fixed 3a | 480
+123, 124 | Fighting Vipers 2 | 50 (extended) for any TV cable | 8c02869a | own 50/60/test page (60 = 8c02c3cc: rate 60, mode 9) | yes | N ok (both discs, same addresses): 8c02869a:e132:e13c 8c02869c:ed1a:ed09 8c0286a2:410b:0009 | not retuned against the Japanese build; the rate 8c1e61f4 is read once, for a per-frame time step | ? | 480
+147 | Jet Set Radio | its first program shows 50 for about 1.5 s (longer on a real drive), then it picks JET.BIN, its own 60 Hz program, on a US console; on a European one it asks and loads JET_PAL.BIN | none needed
+148 | JoJo's Bizarre Adventure | 60 by itself; the 50/60 page (92_PALMODE.BIN) is skipped on a US console | none needed
+137 | Gunbird 2 | first loading screens at 50 (a 240-line picture), then 60 by itself: it tests the console's TV standard | optional: N ok 8c01e7e4:e402:e400 | 
+164 | Maken X | 50 (extended, 512 lines) for any TV cable | 8c0100a6 | none | yes (31) | N ok: 8c010152:0200:01e0 8c010174:007a:0038 8c010176:0002:0000 | play not retuned against the Japanese build; only the closing credits were made shorter (roll 8,768 lines for 10,484, cards 850/50 for 1020/60), so at 60 they end about half a minute before their music, as they already do on VGA; left as it is, because roll and cards fit each other | no movie files | 512 lines at 50, 480 at 60
+165 | Marvel vs Capcom | own 50/60 page (falls to 50 after 15 s without a press), flag 8c1db5ac 1 = 60/VGA | 8c05c0aa | yes | yes (1) | N ok, page skipped: 8c05c104:e43a:e438 8c05c122:b07b:0009 8c05c188:e412:e410 8c05c18c:25d2:25c2 | own full switch (8c0502a0 speed 133/160, 8c05b412 one extra step in six at 50) so 60 is right | LOGO_PAL.SFD and LOGO2.SFD | 240 lines in play
+172 | NBA 2K2 | fixed 0x36 in the small first program (title movie); the game is MAIN.BIN, MAING, MAINF or MAINS by language, not at hand | 8c05f63e | none seen | yes (1) | N ok for the first program: 8c05f63e:eb36:eb38 | needs MAIN.BIN | TITLE*.SFD | 
+178 | Outtrigger | own 50/60 page; picture kept in 8c258293 (13 or 9), also given to the movie player | 8c079248 | yes | yes (0) | N ok, page skipped: 8c079248:e113:e109 8c112e2e:8802:0008 (the earlier 8c112e38:893b:a03b would have stopped a real console) | not retuned: only nine memory-card time-outs (600 for 720 steps, 8c104bc0 to 8c1054c0) differ from the Japanese build, 10 s instead of 12 s at 60, harmless | movie player follows the same number | normal
+180 | PenPen | fixed 3a on every cable (no VGA) | 8c016280 r4, 8c01627a r2 | none | no | to do | RETUNED: about 170 numbers, 20 of them squared, all through play | | normal 480
+184 | Plasma Sword | own 50/60 page like Marvel vs Capcom (flags 8c7ada90/94/98) | 8c8b3f60 | yes | yes (1) | N ok, page skipped: 8c8b3fc0:e33a:e338 8c8b3fe4:b09c:0009 8c8b4010:e312:e310 8c8b4016:25b2:25c2 | not retuned, 60 is right | | 240 lines in play
+189 | Psychic Force 2012 | a text in the program, "PAL" or "NTSC" at 8c1d35e9 (wanted) and 8c1d35f1 (set), plus a fixed 3a at the start | 8c0d093a | own routine 8c03e778 knows both | no | N ok: 8c0d093a:e43a:e438 8c1d35e8:5000:4e00 8c1d35ea:4c41:5354 8c1d35ec:0000:0043 8c1d35f0:5000:4e00 8c1d35f2:4c41:5354 8c1d35f4:0000:0043 | not retuned, 60 is right | | normal 480, 240 in places
+191, 320 | Who Wants to Be a Millionaire | 72 even for an NTSC console at the start; the game also has its own 50/60/VGA choice (8c025ad4) | 8c01b73c / 8c01add4 | yes | yes (31) | N ok: 191 8c01b73c:ee72:ee70; 320 8c01add4:ee72:ee70 | a quiz, no speed numbers found | | normal
+192 | Monaco Grand Prix Racing Simulation 2 | writes region letter '2' itself; flag 8c20b1ac 0 VGA, 1 NTSC, 2 PAL; step 8c20b1a8 0x444 or 0x51f | 8c09ae20, 8c0cb980 | own NTSC path, never reached | yes (1) | N ok: 8c09ae66:8832:88ff 8c0cba4e:8b07:0009 8c0cbb1c:8b07:0009 8c0cb9e4:8b02:0009 (movie player at 60) 8c0c5726:8b01:0009 (intro_n.sfv) | own full switch; same kind as the Monaco On-line row K-UI has | INTRO_N.SFV used, the small logo movies stay the PAL ones | 512 lines at 50, 480 at 60
+201, 202, 203 | Record of Lodoss War | 3a for any TV cable at the start; the options page can switch to 60 (8c030940 gives 38 or 3a to 8c011180) | 8c0103fe | yes, in the options | yes (31) | N ok on all three: 8c0103fe:e43a:e438 | not retuned | | normal 480
+205 (demo), 206/207, 208/209, 210/211, 212/213 | Resident Evil Code: Veronica | fixed 0x60076 (stretched to 544 lines), no VGA path in the European build | word at 8c010200 | none | no (the Japanese build has one) | N ok: 8c010200:0076:0034 and 35 halfwords (32 in the demo) that put its clocks back (list in chg.txt, made by cvlist.py from the Japanese build J_027; all five programs run) | movement is NOT retuned (slow at 50, right at 60); its time counters are: play clock, countdowns of 750 to 15,000 steps, the conversions from seconds to steps (25 for 30) | movie player told 59940; the scripts inside the 111 room files are packed, so they could not be compared | 480 lines stretched to 544 at 50, plain 480 at 60
+224 | Sega GT | 2007a (512 lines) for any TV, then own three-way 50/60 page; number kept in 8c2553cc | 8c011146, 8c0111c4 | yes | yes (31) | N ok, page skipped: 8c011204:007a:0038 8c011206:0002:0000 8c0111ea:8b19:0009 | not retuned; 8c094130 and 8c0c9500 stretch a step by 1.2 only when the number is 2007a | | 512 at 50, 480 at 60
+240, 241 | Skies of Arcadia (Europe) | one small function always answers 2007a (512 lines); the US set (discs 242, 243 in the same folder) picks 31 or 38 | 8c0287f0 | none | no | N ok on both with the one-in-six routine: 8c028804:007a:0038 8c028806:0002:0000 + stub; calls a second as sold 43/17/42, picture alone 51.8/20.7/50.8, with the routine 43.2/17.2/42.3, 1 of 169 functions differs | tuned for 50 in the program (walking 2.04 for 1.7 in 8c090490 and 8c09e414, 164 for 197 in 8c01f1bc) AND in the disc's data: 12 sound banks and 177 scripts have other sizes than on the US discs, and the makers of a fan patch for the European set report sound tables, scripts and the intro retimed for 50, with sounds late in cut scenes when only the picture is set to 60 (dreamcast-talk t=18173, read through a search summary only) | so the picture alone is not enough; the routine keeps everything in step | | 512 at 50, 480 at 60
+251 | Soul Fighter | 3a at the start; own page later calls 8c030890 (50) or 8c0308be (60); flag 8c0f0a04 | 8c03095e | yes ("60HZ mode will result in a smoother ...") | no | N ok: 8c03095e:e43a:e438 8c030962:e201:e200 | not retuned; the flag only moves one point in the title movie (8c015416) | SFD.SFD | normal 480
+252 | Soulcalibur | starts at 60 on a US console, then the start routine itself goes to 50 for any TV cable; own page after that | 8c031bc0 | yes | yes (1) | N ok, page skipped: 8c031bc0:bf0d:bee4 8c033c0a:8901:0009 | own full switch: flag 8c2b9a74 read in 49 places, so 60 is right | movie file to look at | 2x supersampled picture, normal height
+266 | Street Fighter III 3rd Strike | country number 3 (Europe) at 8ce560f3 picks 3a and an 8-line offset; own 50/60 page for that number | 8cb113aa, 8cb13f48 | yes | yes (31) | N ok, page skipped: 8cb113aa:8b3d:a03d 8cb13f48:8f14:a014 | not retuned | | normal 480
+274 | Surf Rocket Racers | data word 8c1f9748 = 2007a for any TV cable | 8c1f6c20 | none | yes | N ok: 8c1f9748:007a:0038 8c1f974a:0002:0000 | the European program counts seconds with 60 (x60 in 22 places, 3600 in five, 3000 nowhere), so 60 is its own speed; the Japanese partner is the reworked 2001 edition, so single numbers that differ prove nothing | player follows its own number | 512 at 50, 480 at 60
+275 | Suzuki Alstare Extreme Racing | RenderWare picture list: the start picks entry 18 (0x7a, stretched) whenever the cable is a TV one; entry 7 is 0x38 | 8c02b18e | none | yes | N ok: 8c02b18e:e412:e407 | same numbers as the Japanese build, so 60 is its own speed | | stretched at 50, 480 at 60
+295 | TrickStyle | RenderWare picture list, entry 18 as in Suzuki Alstare | 8c03ad58 | none | yes | N ok: 8c03ad58:e412:e407 | steps by measured time as far as read (8c047ea0, 8c069556 take a time step), so speed should not change; no US build here to compare | | stretched at 50, 480 at 60
+276 | Sword of the Berserk | number kept in 8c120678 (31, 38 or 3a); starts at 3a for any TV, own page goes back to 50 if nobody presses a button | 8c03d12c, 8c03429a | yes | yes (31) | N ok, page skipped: 8c03d12c:e53a:e538 8c03429a:8d04:a004 | own full switch, read in 30 places (6/5 factors), so 60 is right | has separate movies for 50 (EIDOS25.SFD, YUKES_25.SFD) and uses the others at 60 | normal 480
+283 | Tee Off | 3a for any TV cable | 8c0101c8 | none | yes (31) | N ok: 8c0101c8:e43a:e438 | same numbers as the Japanese build, so 60 is its own speed | | 480, set 8 lines lower by the game
+286 | Tokyo Highway Challenge 2 | composite cable gives PAL extended, an RGB cable gives the 60 Hz number | 8c011358 | none, but an RGB cable plays at 60 | yes (0) | N ok: 8c011358:e41a:e409 | same numbers as the Japanese build | | stretched at 50, 480 at 60
+315, 316 | WWF Attitude | fixed 3a in four places (start, later change, movie player, movie screen); same program on both discs | 8c0b86e8, 8c0b8440, 8c0ad550 | none | no | N ok: 8c0b86f2:e43a:e438 8c0b845c:e43a:e438 8c0b849e:e33a:e338 8c0ad562:e43a:e438 | same engine as both ECW games; no US build here to compare, no 50 Hz number found in it | movie player told 60 | normal 480
+054, 055, 056 | Captain Buzz Lightyear | 72 for any TV, own 50/60 page each start; flags 8cec6b94/98/9c | 8c0156ea | yes | yes (31) | N ok on all three, page skipped (VGA branch with the 60 Hz TV number): 8c0156ea:8b27:0009 8c0156f8:e431:e438 | no speed numbers, only other movie files | picks the 60 Hz movies by itself | 512 at 50, 480 at 60
+062, 067, 072, 073, 074 | DreamKey (browser, early versions) | fixed 3a | 8c0624b0 | none seen | yes (31) | N ok: 8c0624b0: 3a to 38 | a browser, nothing to retune | |
+063, 064, 065, 066 | DreamKey (browser, early versions) | fixed 3a | 8c062400 | none seen | yes (31) | N ok: 8c062400: 3a to 38 | a browser | |
+ONE-IN-SIX ROUTINE (the picture is a normal 60 Hz one, the game counts 50 blanks a second as it does in Europe). Calls a second of every function, 6 to 12 s (020: 2.5 to 4.8 s): as sold / picture number alone / with the routine
+180 | PenPen TriIcelon | 8c01627a:e23a:e238 8c016280:e43a:e438 + stub | 48.0/57.3/47.8, 48.7/58.0/48.5, 50.0/59.8/49.8 | 1 of 267 functions differs (an empty one in the library) | picture ok
+004 | Aerowings | 8c0642c8:0014:000f + stub | 50/59.8/50.0, 38/44.7/37.7, 26/31.2/25.5 | 1 of 349 (the same empty one) | picture ok
+005 | Aerowings 2 | 8c077b28:001b:000f + stub | 50/59.8/49.8, 100/119.7/99.7 | 1 of 487 (the same empty one) | picture ok
+038 | Deadly Skies | 8c01ff16:e42a:e428 + stub | 50/59.8/49.8 | 16 of 182, all inside the interrupt library itself (two interrupts a picture) | picture ok
+020 | Buggy Heat | 8c0804ac:0014:000f + stub | 22/26.5/21.7, 23/27.8/23.0, 46/57.4/47.0 | 18 of 243, interrupt library | picture ok
+132 | Giga Wing | K-UI's own row | N ok
+193 | Monaco On-line | K-UI's own row | N ok
+REGULAR GAMES THAT REFUSE A US CONSOLE
+162 | MTV Sports Skateboarding | reads the console's TV standard (8c09dade); anything but 2 goes back to the console's menu, any cable | 8c01097a | none | yes | N ok: 8c010994:8b0f:0009 8c01099e:e47a:e438 8c0109aa:e37a:e338 | steps by milliseconds from the console's timer (8c033ac0, 8c0107c4), so 60 is right | the movie player gets the same number (8c140df8) | 480
+221 | San Francisco Rush 2049 | start asks 8c0d7c4a: 1 VGA, 2 PAL, 0 = NTSC leaves; second check of the console's country in 8c039422 | 8c03950c, 8c039422 | yes (31) | yes (4f) | N ok: 8c03953e:a02d:a000 8c039544:e303:e301 8c039554:ed31:ed38 8c03946c:b12c:0009 (takes the VGA branch with the game's own 60 Hz number 38 and flag 1) | own full switch: 60 and 1/60 against 50 and 1/50 in 8c0b8a68/6c (28 places) | | the game itself shows 460 lines at 60
+219 | Rush 2049 (preview disc 9D-0800-50) | the same program a little older | 8c039558, 8c03946e | yes | yes | N ok: 8c039606:a041:a000 8c03960c:e303:e301 8c03961c:ed31:ed38 8c0394b8:b182:0009 | as 221 | |
+277..281 | Sydney 2000 (five languages) | start asks 8c013eca: 1 VGA, 2 PAL, 0 = NTSC leaves | 8c114980 | yes (31), but it would play 20% fast there: 50.0 is kept 193 times where the US program has 60.0 194 times | yes (7a) | N ok on all five with the European branch, number 38, height 1.0 and the one-in-six routine at the library's vertical-blank function (held as an address at 8c1625f8 / 8c162638): loading starts at 9 s as on a European console, 8 s with the picture alone | retuned for 50 | | 480 (the game draws 560 lines for 50)
+253 | South Park Rally | K-UI's own row | N ok
+TITLES THAT START AT 60 ON A US CONSOLE: CAN THEY DROP TO 50 LATER?
+022 | Capcom vs SNK | its 50/60 page is prepared on a US console too (8c06fbb8 ran in N and P); item 1 (the one marked at first) is 50 Hz and sets 13 at 8c06ff50; 60 is item 2 | choose 60, or a row (8c06ff4e..50: 13 to 9)
+116 | Evolution | the page's 60 test is 8c055960 (state 0 of the main menu); 8c0f6a24 only sets the same number again | gate not read
+061 | Dragon's Blood | options page "PalRefresh" with a confirm page (8c0149e8: 0 = 3a, 1 = 38; kept at [8c27a2c4], 0 at the start and read only from the options and confirm pages) | the player's own choice in the options; leave it
+014 | Aqua GT | options page only | the player's own choice
+021, 025, 026 | Cannon Spike, Chicken Run | the page appears only with the PAL number | safe
+029 | Confidential Mission | 8c014cb2 goes to the page 8c014d34 only when [8c1d0e04] == 2 (a PAL console) | safe
+166 | Marvel vs Capcom 2 | page prepared on a US console, but item 50 leaves the number alone | stays at 60; choose 60
+265 | Street Fighter Alpha 3 | puts 50 back only on its way out | safe
+122 | F355 Challenge | the page (thread 8c038ae0) is skipped unless the console's TV standard [8c2ae5bc] == 2 (PAL) | safe
+125 | Viva Rock Vegas | the "FrequencySelect" screen hangs only under the Options menu (route 1 of cOptionsMenu) | the player's own choice
+128 | Freestyle Scooter | the page needs region letter 'E', a picture already at 50 (8c0a7080() == 50) and no VGA cable | safe on a US console
+133, 134 | Grand Theft Auto 2 | the page (menu state 6, set at 8c0e6584) is shown at every start unless the picture is VGA or the question was answered ([8c25c574]); no console check, so a US console shows it. Item 17 "50" leaves the number alone (stays 60), item 18 "60" sets 38, item 19 "test" sets 38 and after 150 pictures puts 7a back | choose 60; a row 8c0d9900: e17a to e138 makes the test harmless
+138 | Headhunter | the switch 8c0cde44 (called from the game's script) asks the console's TV standard (8c15dedc); NTSC only notes "60" | safe
+168 | MoHo | the page 8c085418 is left at once on a US console: its gate 8c083b70() returned 0 there | safe
+169 | Mortal Kombat Gold | options item "SWITCH TO 60HZ" (8c15cca0): on a US console the picture is 60 already, yet the item tests, puts 50 back (8c15cec6) and asks for A to take 60 | leave the item alone, or finish it with A
+179 | POD 2 | 8c01f230 picks 38 or 3a by the console's TV standard kept at [8c1bd954] | safe
+181 | Phantasy Star Online (first version) | the page (8c15ca0c) is run only when [8c3bf3b8] == 1, a PAL console (8c01acee) | safe
+187 | Pro Pinball Trilogy | the starter's page 8c0180f4 is left at once on a US console ([8c07cb60] == 0). Its end after 5.4 s is the same on a European console once the page is skipped: it goes on to the next program | safe
+188 | Project Justice | the page is shown on a US console too: three items, the second (50 Hz) is marked at first and gives 13 (8c025a82); the third is 60. Left alone for a minute it takes 60 by itself on a US console | choose 60, or a row: 8c025a76:e302:e301 8c025a78:e413:e409
+204 | Red Dog | options menu: "SWITCH50" toggles, "TEST60" tries; the flag [8c1b9d64] is read in 353 places, so the game has its own full switch | the player's own choice
+220 | Samba de Amigo | the page comes in the title sequence only when the kept TV standard [8c222994] == 2 (PAL); also in the options menu | safe (options: the player's own choice)
+231 | Shenmue II | every later picture call goes by the letter [8c24c8b8] set at the start (N on a US console) | safe
+235 | Silent Scope | options menu item only (8c089a0c). On a US console it believes the setting is 50 ([8c0ee8e8] = 0) while the picture is 60 already; nothing re-sets it unless the item is used; its test puts 50 back (8c08a80a) before it asks | leave the item alone, or finish it
+236, 237, 238 | Silver (three discs) | the options item works only when [8c1191b8] says a PAL console (8c0dfea6, 8c0a4122); 50 is put back only after it | safe
+268 | Stunt GP | applies a kept setting ([8c1f75f0]: 1 = 50, 2 = 60) after loading; its default follows the picture it started in (8c03c6f8), so 60 on a US console; options menu can change it | safe (options: the player's own choice)
+285 | Tokyo Highway Challenge | puts its picture back after movies by the cable and TV standard read at the start (8c010a52) | safe
+304 | Vanishing Point | its page (HERTZTEST) is run only when [8c1b1599] == 1, set with the PAL number | safe
+317 | WWF Royal Rumble | the page object is made only on a PAL console (8c010d36 did not run on the US one) | safe
+016 | Bangai-O | its 50/60 page (8c0156f4) is shown on a US console too, with 50 marked at first; 50 = number 2 and the flag [8c099bc4] that runs the game step twice every fifth picture (so the speed is right either way) | choose 60, or a row 8c015b62:e402:e400 8c015b66:e201:e200
+109 | ESPN International Track & Field | its page (8c09a6d4) is shown on a US console too, 50 marked at first; 50 sets [8c136548] = 2, which also turns on the game's own 5/6 steps (so the speed is right either way) | choose 60, or a row 8c09b064:e002:e000
+116 | Evolution | (gate read now) the 60 Hz test is skipped unless [8c233378] == 2, a PAL console (8c0f6f76) | safe
+131 | Gauntlet Legends | the kept setting is applied only when [8c1482d8] == 1, set on a PAL console (8c060160) | safe
+163 | MagForce Racing | page 30 of its menu (8c05d1e4 / 8c05cbe0) holds 50, 60 and the test; no check of the console found, and nothing opens it at the start | options menu: the player's own choice
+167 | Millennium Soldier | the options item is offered only when [8c13e54c] is 0 or 1; on a US console it is 2 (8c031262) | safe
+282 | Tech Romancer | page 'pal_mode.pvz' (8c010b70, then 8c010ff8) is shown on a US console too ([8c2e431b] is set to 1 on every console at 8c0101ac): item 0 (marked first) tries 60 for 150 pictures and comes back asking the console (60 stays on a US one), item 1 sets 4007a = 50 (8c0113a8), item 2 sets 38 (8c0113f8); 900 pictures without a button go on by itself | choose 60 (first or last item), or a row at 8c0113a8's number
+117 | Evolution 2 | own console check 8c01078e; page only when [8c2293c0]==1 (PAL) | safe
+302 | Unreal Tournament | '50_60_menu' only when [8c27d704]==1, set on a PAL console only (8c058f66) | safe
+319 | Wetrix+ | 60 Hz item only when [8c178744]!=0, set on a PAL console only | safe
+305 262 | Vigilante 8: 2nd Offense, Star Wars Demolition | '50Hz/60Hz' item in the options page on every console, default 60 ([8c11371b] is 1 in the file); only pressing it changes the picture | options item only
+227 | Shenmue (disc 1) | TV page 'TVCHECK.SPR' at the title (scene 4, state 10, 8c186ddc/8c186f08) is opened on every console that is not VGA: when the system file on the memory card is missing it asks (left = 50 Hz, marked first; right = 60; down = 60 Hz test); a system file saved with 50 puts 50 back by itself, on a US console too (8c186e38 -> 8c186adc(0)) | choose 60 once and save it; row: 8c186b64 bt->0009 makes the 50 choice give the normal 60 (letter N, number 38)
+145 | Iron Aces | 50/60 page (TVSET.PVM, 8c01da74) is not called from anywhere in the program; start follows the console (8007a only for PAL, clock number 50 or 60) | safe as far as read
+045-049 | Dino Crisis | later calls give 6/26 only when the picture number is already 76 (PAL) | safe
+114/115 | Evil Twin | options menu holds 'Frequency: 50 Hz / 60 Hz / Test' (class at 8c0f0658); the start follows the console | options item only; whether a page opens at the start is in data files that were not collected
+217 | REZ | number 80000038 = follow the console; 50/60 page only when [8c28de50]==2 (PAL console), 8c084442 | safe
+146 | Jeremy McGrath Supercross 2000 | later calls repeat the start number ([8c45e0a4] = 38 on a US console); two small functions that set 38 and 7a are not called by anything | safe
+254/255 | Space Channel 5 | start from a table (PAL 36, VGA 31, NTSC 34) by the console; the 50/60 page (8c030fbc) is made only on a PAL console (8c02324c); its test puts 50 back | safe
+306 | Virtua Athlete 2K | start from a table by the console (38 / 2007a); the 50/60 page object is made only on a PAL console (8c037ec0) | safe
+259 | Speed Devils Online | start follows the console (8c015230); nothing else calls the setter | safe
+175 | The Nomad Soul | page at the start only on a PAL console (8c04a306); the options menu has a '50 Hz / 60 Hz' item that changes the picture at once on every console (8c08b500 -> 8c04a2d6) | options item only
+186 | Power Stone 2 | 50/60 page (8c05faf0) reached only on a PAL console | safe
+293/294 | Toy Commander, Toy Racer | number comes from 8c056a50: 7a only when the console is PAL and 50 was chosen; page text '50hz_/60hz_' follows | safe
+198/199/200 | Ready 2 Rumble (1 and 2) | later calls repeat the start number (28 on a US console) | safe
+269 | Stupid Invaders | 7a only inside the start, on a PAL console | safe
+223 | Sega Extreme Sports | every picture change goes through 8c015804, which makes a US console's number 30 whatever was chosen | safe
+267 | Street Fighter III Double Impact | 50/60 item (8c015828) works through 8c0157b0, which makes a US console's number 38 whatever was chosen | safe
+245 | Snow Surfers | start only, 38 on a US console, 8007a on a PAL one | safe
+034 | Dave Mirra Freestyle BMX | start goes through Katana's own start function; the two small mode functions are never called | safe
+185 222 307 242 260 261 290 291 292 196 197 214-216 | Power Stone, Sega Bass Fishing, Virtua Fighter 3tb, (US) Skies, (US) Spider-Man, Tony Hawk 1 and 2, Re-Volt, Resident Evil 3 | the 50 number is written only inside the start, on a PAL console | safe
+003 | 90 Minutes | number 80080078 = follow the console | safe as far as the boot program goes; STARTUP.BIN not collected
+060 | Dragonriders | own check; its 50/60 item (number 35 of the options list) is put in the list only on a PAL console (8c011cb0..8c0c8ad0) | safe
+015 | Army Men: Sarge's Heroes | the boot program is a launcher: language page, then '50 or 60' page on EVERY console (8c033aa4; item 0 = 50, marked first; item 1 = 60 with a test that ends on the console's own number). 50 starts KLINK<language>.BIN, 60 starts KLINK<language>60HZ.BIN: two separate game programs on the disc, neither collected | choose 60 (A on the second item)
+140 | Heavy Metal: Geomatrix | its page 'palsel.tex' (8c0129f6 -> 8c012d02) is shown on EVERY console: item 1 (marked first) = 50 (8c0132ec: number 1a and console code 2), item 2 = 60 (8c013310: number 9 and code 0), with a 60 Hz test; after 3000 pictures (50 s) it goes on by itself with the marked item | choose 60
+028 | Coaster Works | its page 'Select display mode: 50Hz / 60Hz / 60Hz TEST' (8c0103fe) is shown on every console that is not on VGA, 50 marked first ([8c133694] = 0); 50 sets [8c15db50] = 2 and the number 6007a | choose 60, or a row 8c010528:e202:e201; the options page (8c021a9c) has the same switch
+183 | Planet Ring | the page function runs on a US console too, but starts past the TV page ([8c6ffaf0] = 2; 0 only on a PAL console, 8c0346c0) | safe
+250 | Sonic Shuffle | its page (PALSEL.BIN, not collected) can change the picture only through 8c090998, which does nothing unless [8c1a9890] is set, on a PAL console only | safe
+001/050 | 102 Dalmatians | the menu's 50/60 switch (8c0607a0) works only when [8c0bd6f2] is not 0; nothing in the program sets it and it is 0 in the file | safe
+031 033 | (US) Crazy Taxi, Crazy Taxi 2 | page code runs only on a PAL console | safe
+051 052 053 | Disney's Dinosaur, Donald Duck | the change to 50 works only from state 3 (a PAL console that chose 60); a US console is state 1 | safe
+057 058 059 | Toy Story 2 (Buzz Lightyear to the Rescue) | page code runs only on a PAL console | safe
+068 071 | DreamKey 2 and 3 | number from the console only | safe
+110 | Ecco the Dolphin | the change (8c03272c) works only when [8c354b5c] == 2, a PAL console | safe
+120 121 | F1 World Grand Prix 1 and 2 | the change works only when [8c0bb184] / [8c0de4ec] is set, on a PAL console only (a 50 Hz replay cannot switch a US console either) | safe
+129 | Fur Fighters | code [8c32f85c]: 0 = 50, 1 = US console, 3 = PAL console at 60; page and switch work only from 0 or 3 | safe
+225 226 | Shadow Man | the 50/60 page (8c029bd0) belongs to the menus in the data files; on a US console the program itself loads its own American menus (american.scr / american.txt, picked by the console's country letter at 8c03054a..8c032656) and starts at number 38; if the page is opened there, 60 is marked first | safe as far as read
+296-299 | UEFA Dream Soccer | 'BUTTON_Frequency / 60HzToggle' in the options menu on every console that is not on VGA (8c0fb20c, 8c0fbd52); it opens a test page (8c0e75b4, menu action 0x104) that starts from the picture in use; starts at number 30 on a US console | options item only
+006 008 012 | Alone in the Dark: The New Nightmare (012 is the US release) | a US console is state 2 (60); the page '\INT\DCSEL60.' (8c08e52c) is shown only in state 3 (a PAL console at 50, 8c01bfa8); the logo page before it has the same two switches, worked by its data file, as in the US release | safe as far as read
+227-229 | Shenmue discs 1, 2 and 3 | the three discs hold the same boot program, so the TV page applies to all three; 230 is the Passport disc (another program, safe) | choose 60 once and save it
+170 | Mr. Driller | the change needs [8c1a4b28], set only on a PAL console | safe
+194 195 | Rayman 2: The Great Escape | the change to 50 works only from state 3 (a PAL console that chose 60), as in Donald Duck | safe
+303 | V-Rally 2: Expert Edition | the change is reached only when the start number is 7a (a PAL console) | safe
+309 | Virtua Striker 2 ver. 2000.1 | number follows the console | safe
+314 | Virtua Tennis 2 | the page's code ran only on the PAL console | safe
+248 249 | Sonic Adventure 2 | boot program starts at 60 on a US console; TVSETTING.PRS is used by a module not collected, and its flag [8c0db168] is set only on a PAL console (8c02cdc0) | safe as far as the boot program goes
+023 024 030 032 035 036 077 078 080 081 084 085 093 098 099 101 104 111 112 118 126 127 130 135 141 142 143 149-155 157 158 171 173 182 190 218 244 246 247 256 257 263 264 273 284 287 300 308 318 321 | start call only: no later place in the program sets the picture | safe (035: its own setting matters only on a PAL console)
+
+== PAGES THAT A US CONSOLE ALSO SHOWS: CHANGES TRIED IN THE EMULATOR (US console, NTSC, composite; "as sold" = the marked 50 item taken) ==
+016 | Bangai-O | as sold 50p313 at 9.35 s | 8c015b62:e402:e400 8c015b66:e201:e200 keeps 60p263 | proven
+109 | ESPN International Track & Field | as sold 50i625 at 20.8 s | 8c09b064:e002:e000 keeps 60i525 | proven
+188 | Project Justice | as sold 50i625 at 11.5 s | 8c025a76:e302:e301 8c025a78:e413:e409 keeps 60i525 | proven
+282 | Tech Romancer | as sold, second item: 50i625 extended (scaler 3a2) at 13.2 s | 8c0112a0:8968:8901 (the 50 item does what the 60 item does) keeps 60i525 | proven, with the page's beep switched off for the test because its sound file was not collected (8c011150, 8c011386, 8c0113d6)
+022 | Capcom vs SNK | the page waits for a data file, so read only | 8c06fef8:8b26:0009 (always the 60 branch; better than 13 to 9, because the code 1/2 at 8c316d5c also places texts) | read
+133 134 | Grand Theft Auto 2 | the page waits for data files | 8c0d9900:e17a:e138 | read
+028 015 140 227 | Coaster Works, Army Men, Heavy Metal, Shenmue | the pages wait for data files | see their lines | read
+Pad numbers of the emulator: 0 = A, 8 = B, 3 = Start, 4 up, 5 down, 6 left, 7 right. The default pad of the sweeps presses Start and B, not A.
+
+== THE 13 REGULAR GAMES SENT EARLIER (numbers 401 to 413 here; US console, NTSC, composite) ==
+401 | 4 Wheel Thunder (T-9706D-50) | 60 by itself | own library, follows the console; its 50/60 page ('InitPal', 8c06b88e) is opened only from the options menu ('OPTIONTOPAL', 8c0b18bc) | options item only
+402 | Fighting Force 2 | 60 by itself | its page (8c0c50a0) only when [8c160104] == 2, a PAL console (8c0c54d0) | safe
+403 | NBA Hoopz | 60 by itself | the first step of its intro list (8c1c1214 -> 8c077ae0) is a 50/60 page on EVERY console (flag 8c1c14d8 is 1 in the file, no console check): '50HZ MODE' (marked first) leaves the picture alone, '60HZ MODE' sets 38, 'TEST' sets 38 for 5 s and then 3a until 60 is picked | choose 60; row 8c05a58e:410b:0009 makes the test harmless (read only, the page waits for data files)
+404 | NBA Showtime: NBA on NBC | 60 by itself | its page (8c017000) only when [8c2d08e8] is set, on a PAL console only (8c0e1218) | safe
+405 | NFL Blitz 2000 | 60 by itself | page only when [8c220ff4] is set, ran only on the PAL console | safe
+406 407 | Ready 2 Rumble Boxing | 60 by itself (number 28) | later calls repeat the start number; 406 is the American release | safe
+408 | Rogue Spear V1.001 | 50 | fixed 72 at two places | K-UI's row 8c212380:e072:e030 8c2123be:e472:e430 | movement by measured time as far as read earlier
+409 410 | Sega Worldwide Soccer 2000 | 60 by itself | start call only | safe
+411 | Soldier of Fortune | 60 by itself | both programs (1ST_READ.BIN and SOF.BIN): every place that sets 7a first asks for the PAL standard (8c02bbfc, 8c13a81c, 8c13a88c, 8c13a9a8) | safe
+412 | Sega Worldwide Soccer 2000 Euro Edition | 60 by itself | options menu item 'intro/60hertz' (8c0d4fa0) with a test | options item only
+413 | Sydney 2000 V1.000 | refuses (back to the console's menu after 2.3 s) | the same program as 277 but for one halfword (8c0b6a70), so the same change | see 277
+
+== SECOND PROGRAMS THAT THE COLLECTION HOLDS (numbers 5xx: started in place of the first one; US console, NTSC, composite) ==
+287 288 289 | Rogue Spear + Urban Operations (Europe T45002D-05, French T-45002D09, German T-45002D18) | the small first program starts at 60 and loads RELEASE.BIN, which holds a fixed 72 in two places: 50 | 287 is the file K-UI's row already covers (8c212380, 8c2123be); 288 and 289 need their own: 8c212364:e072:e030 8c2123a2:e472:e430, N ok on both
+147 | Jet Set Radio, JET.BIN | 60 | sets 2007a only when it hands over to the disc's browser (8c01413a) | safe
+150 | Le Mans 24 Hours, LEMANS24.BIN and FMV.BIN | 60 | after the intro a PAL console goes to the screen 'RefreshTest', a US one to 'TitleScreen' (8c10d384..8c10d3d0) | safe
+157 | Looney Tunes Space Race, SPACERACE.BIN and FMV.BIN | 60 | a US console is sent to the page 'ChooseLanguageNTSC', a European one to 'ChooseLanguagePAL' (8c048e64); the 50/60 page belongs to the PAL way, its order is in data files | safe as far as read; ran on the owner's console without a low picture
+187 | Pro Pinball Trilogy, the three tables | 60 | start call only | safe
+214 | Resident Evil 3, MAIN_FRE.BIN and MAIN_SPA.BIN | 60 | start call only | safe
+300 | UEFA Striker, GAME.BIN | 60 | TV standard 0 and 2 give 38, 1 and 3 give 7a (8c01bab0..8c01bb46) | safe
+318 | Wacky Races, WACKY.BIN and MOVIE.BIN | 60 | its own 50/60 switch is kept on the memory card ([8c0d185c] bit 0 = 50); a card that carries the setting from a European console showing 50 would put a US console at 50 too (8c020c7c) | safe otherwise
+148 | JoJo's Bizarre Adventure, 95_JOJO.BIN and 97_DASH.BIN | parts loaded beside the first program, without a picture library of their own | safe
+079 | Dreamon Collection 4 (sent earlier as 415) | the same program as Dreamon Collection 3 | 60
+
+== SPEED OF TITLES AT 60 WITHOUT A JAPANESE OR AMERICAN PARTNER, READ ON 2 JANUARY (second sitting) ==
+149 | Kao the Kangaroo | fixed steps of 1/125 s, as many as the console's clock asks for (8c0411c6..8c04132a; ticks = ms/8, 8c060d74; step count 8c0ae730 = 125) | speed right
+151-155 | Soul Reaver | measured microseconds per pass (8c0866e0), capped at 66.7 ms, then the step factor 8c1d6260; a table for 50 or 60 only rounds it (8c1d64f4) | speed right
+158 | MDK2 | measured seconds per pass (8c012cdc, chitin2.c), game clock 8c0c77e0 adds it | speed right
+179 | POD 2 | measured time per pass (8c064c34), rounded to 1/30 .. 1/10 s at 60 and to 1/25 .. 0.12 s at 50 by the setting 8c130168, which follows the console's TV standard; game clock 8c21a868 | speed right
+258 | Speed Devils | same engine as POD 2 (8c05b7aa) | speed right
+259 | Speed Devils Online | the boot program only shows the logos and the intro and then starts SDO.BIN (1.5 MB), which is not collected | boot program 60, main program not seen
+145 | Iron Aces | flight and briefing parts are PROG/ZC_SIM.BIN, ZC_BRF.BIN, ZC_KAN.BIN, not collected | boot program read only
+183 | Planet Ring | its four games are BUBBLE.BIN, DORO.BIN, KOSEJIK.BIN, SOAR.BIN, not collected | boot program read only
+244 | Slave Zero | measured seconds per pass from a timer (8c03a7fe..8c03a982), game clock 8c131914 | speed right
+257 | Spec Ops II: Omega Squad | measured milliseconds per pass (8c0187ac), capped at 0.5 s | speed right
+263 | Star Wars Episode I: Jedi Power Battles | time step = elapsed vertical blanks x 2048 (4096 = 1/30 s at 60), at most 4 (8c06e27e..8c06e2c0); no 50 Hz number; the texts '50 Hz' / '60 Hz' are left over, nothing uses them | speed right at 60 (a European console as sold runs it a sixth slower unless its extra 50 Hz callback 8c06dd80 makes up for it)
+264 | Star Wars Episode I Racer | measured seconds per pass (8c0853c4), capped, first guess 1/30 | speed right
+269 270 | Stupid Invaders | its animations run on the console's clock and drop pictures when late (8c079270..8c07955a) | speed right
+034 | Dave Mirra Freestyle BMX | measured milliseconds per pass x a factor (8c076c20), handed to the game's step 8c0d1d60 | speed right
+045 047 049 | Dino Crisis (English, German, Spanish) | the same program as 046 and 048 but for texts and small layout numbers (ratio of 7,097 functions: no time number differs); 046 and 048 were compared with the Japanese one: nothing retuned | speed as the original
+216 512 513 | Resident Evil 3 (German, French, Spanish) | the same program as 215 but for texts and layout (no time number differs); 215 was compared with its partner: nothing retuned | speed as the original
+025 026 | Chicken Run | maker's own 50/60 page, shown only when the picture number is 7a (8c0745bc-8c0745c2), so never on a US console | the US console gets 60 Hz but the numbers stay at the 50 Hz set (flag 8c0a462c = 1 in the file; 60 Hz set is written only by the page, 8c074368-8c07457a) | steps are held to 40 ms by the processor's clock (8c082b60: 40,000 or 33,333 microseconds), so never too fast: 25 or 20 steps a second instead of 30, uneven | idea for a row, read only, because the page waits for data files: 025 8c0745c0:887a:8838 8c0740c2:2328:0008 8c074106:8d27:0009 8c07410a:8801:0018; 026 8c074518:887a:8838 8c07401a:2328:0008 8c07405e:8d27:0009 8c074062:8801:0018 (the page is entered and confirms its 60 Hz branch at once). An earlier idea that turned a branch into bra at 8c0740c4 would have stopped a real console: the next halfword is a PC-relative load
+294 | Toy Racer | measured milliseconds per pass (8c05e7e2-8c05e9ec: 8c0b4b84 per frame, 8c0b4b80 the clock) | right at 60; the texts 50Hz/60Hz are in the options text table
+411 414 | Soldier of Fortune | the Quake II loop: milliseconds since the last pass handed to the frame function (8c11d13a-8c11d14a) | right at 60
+196 | Re-Volt demo | elapsed processor ticks turned into a whole number of fixed 8 ms steps (8c08fb24-8c08fbec and 8c08fc60-8c08fd36, at most 10 a picture), the rest kept | right at 60
+057 058 059 | Toy Story 2 | choosing 60 on its page only sets the picture number (8c08e7a8, 8c08e926: 38) and keeps no rate; nothing else in the program depends on the TV | 60 is the native speed (50 just runs slower)
+060 | Dragonriders | seconds measured from the processor's clock and added up (8c0c9460: ticks x 1e-6; 8c093a6c: ms x 0.001) | right at 60
+061 | Dragon's Blood | main loop takes the seconds from the processor's clock and uses the difference (8c08655a-8c0865a2) | right at 60
+114 115 | Evil Twin | the engine's time class gives microseconds of the processor's clock and turns them into seconds (8c01671c, 8c0166ec) | right at 60
+125 | Viva Rock Vegas | its "FrequencySelect" only sets the picture number (8c0ae160-8c0ae24e) and no rate; no rate is kept anywhere (TV flag 8c175a30 is read once, for the menu) | a US console at 60 is the same as the maker's own 60 Hz choice
+129 | Fur Fighters | start picks the picture number and the rate together from the console's TV standard (8c0f0da2-8c0f0de8): US console 38, rate 30, flag 1; European 36, rate 25, flag 0 | US console gets the 60 set: right
+128 | Freestyle Scooter | start picks the picture number and the rate together from the TV code (8c0a4d04-8c0a4d4a): US console 38 and 60, European 7a and 50, VGA 31 and 60 | US console gets the 60 set: right
+131 | Gauntlet Legends | own flag 8c1482d8 = 1 only on a European console (8c0601ec-8c06026c); a US console keeps 0 and gets 38; the flag only asks the 50/60 page (8c0620aa, 8c064d40) | US console = the maker's 60 Hz choice: right
+133 134 | Grand Theft Auto 2 | its page changes the picture number only (8c0d97a4/8c0d97e4 = 38, 8c0d9902 = 7a); no rate kept; picture number read nowhere else | US console = the maker's 60 Hz choice: right
+163 | MagForce Racing | own flag 8c26b528: 1 on a US console (8c01699c-8c0169a2), 0 or 1 by its page on a European one (8c05d23a, 8c05d262) | US console gets the 60 set: right
+175 176 177 | The Nomad Soul | own picture code 8c0b2e84: 1 VGA, 2 50 Hz, 3 60 Hz (8c04a2ac-8c04a2ca; the options item swaps 2 and 3, 8c04a2d6-8c04a2fe); a US console gets 3 | US console gets the maker's 60 Hz setting: right
+187 509 510 511 | Pro Pinball Trilogy | own picture code 8c07cb64 (1 VGA, 2 60 Hz TV, 3 50 Hz) and rate 8c07cf54 (60, 60, 50), set from the console's TV code (8c018d2c-8c018d94); US console gets 2 and 60 | US console gets the 60 set: right
+167 | Millennium Soldier: Expendable | its options item keeps 0/1 (50/60) in 8c13e54c and a US console gets 2; only the options menu reads it (8c030bdc, 8c03125c: hides the item); no rate kept | US console = the maker's 60 Hz choice: right
+198 199 200 406 407 | Ready 2 Rumble Boxing (1 and Round 2) | Round 2: one step per 1/60 s, its loop keeps a 16,666.7 microsecond account and drops drawings when late (8c0a5918-8c0a59ae, constants 8c0a5a74) | built for 60: right
+217 | Rez | own TV code 8c28de50 (0 NTSC, 1 VGA, 2 PAL; 8c0cf7a2-8c0cf7ca); the page opens only at 2 (8c084440) and its 60 choice sets the picture number alone (40000038, 8c083b74) | US console = the maker's 60 Hz choice: right
+225 226 | Shadow Man | rate word 8c0e5410 is 60 in the file, 50 only on a European console (8c0a1950) or by the 50 Hz choices (8c0a1858) | US console gets the 60 set: right
+262 | Star Wars Demolition | its 50/60 flag 8c0e7850 is only the text shown in the menu (8c06384c); no rate kept | US console = the maker's 60 Hz choice: right
+268 | Stunt GP | own picture code 8c09fc7c (1 VGA, 2 50 Hz, else 60) follows the start picture (8c03c6f8, 8c06aa3c) | US console gets the 60 set: right
+304 | Vanishing Point | rate byte 8c1b15ac = 60 on a US console, 50 on a European one (8c0c2e00-8c0c2e6c), then 300 x rate in 8c142faa | US console gets the 60 set: right
+319 | Wetrix+ | its TV word 8c178744 (8007a on a European console, 0 on a US one) only shows the 60 Hz item and remembers the picture number (8c02786a, 8c02e044); no rate kept | US console = the maker's 60 Hz choice: right
+404 | NBA Showtime | own PAL flag 8c2d08e8 (30 readers) and time factor 8c2d08ec = 1.2, both set only on a European console (8c0e1214-8c0e1220) | US console gets the 60 set: right
+401 | 4 Wheel Thunder | its library keeps the rate with the picture setting it starts (rate word at +8 of the setting, 8c0144f0-8c014510, 8c06b8b4); only the options page reads it | US console = the maker's 60 Hz choice: right
+157 507 | Looney Tunes Space Race | its display class takes number, name and rate together from the console's TV code (8c10637a-8c1063d4): US console 60, European 50, VGA 60 | US console gets the 60 set: right
+150 505 | Le Mans 24 Hours | steps by measured seconds (8c0b5100, processor's clock x 1e-6); the 25/30 compares are the colours of a speed display (8c01975a) | right at 60
+296 297 298 299 | UEFA Dream Soccer | same engine as Sega Worldwide Soccer 2000 Euro Edition (412): one game step per vertical blank (one call of the picture end 8c0d7740 per pass, wait count 1 at 8c0d6f5e), match clock one tick a step (8c061c5e), a half = 45 x length with length 166/333/666/1000/1333/2000/3000 (8c0f04a0-8c0f0518): exactly 5/10/20/30/40/60/90 minutes at 50 ticks a second, 4.2 to 75 minutes at 60. Its rate word 8c1ccd28 (60 on a US console) only touches the picture's shape (8c0b4b02), a sound value (8c0ebb7c, 8c0f0518) and a speed display | a fifth too fast at 60, also with its own 60 Hz choice | routine, form 2 with V = 8c166da6 (pointer 8c166998)
+
+== ADDED ON 2 JANUARY, THIRD SITTING ==
+Rule for sorting speed: where the European disc itself offers 60 Hz on a European console, 60 Hz is a mode the maker shipped, and the speed there is what the maker sold. Japanese games were written for 60. Really at risk are titles with no 60 Hz choice of their own and no Japanese or American version to compare. A 60 Hz choice of its own still needs two checks: does a US console really end up with the 60 set (Chicken Run does not), and does the match clock count right (UEFA Dream Soccer and Sega Worldwide Soccer Euro Edition run a fifth fast even with their own 60 Hz option).
+Rule for the real processor: a branch, a PC-relative load, mova, trapa or ldc sr in the slot of a delayed branch stops the program; the emulator does not notice. slotchk.py checks every change with the routines expanded: 667 halfwords, no fault, all old values match the files.
+Caution: a game built for a 20 ms picture may not finish in 16.7 ms and can drop to 30 pictures a second in busy scenes. The emulator cannot show that.
+Data files: only programs were collected. File sizes were compared for every pair (invall.py). Skies of Arcadia is the one title whose sound banks differ in size from the US discs; its data is tuned for 50 as well. For the others the sizes give no sign, which is not a proof.
+
+107 titles without a line of their own so far:
+001 050 | 102 Dalmatians | 60 by itself | own setting follows the console | right
+014 | Aqua GT | 60 | own setting follows the console | right
+051 | Dinosaur | 60 | own setting follows the console | right
+052 053 | Donald Duck | 60 | own setting follows the console; 053 has the same numbers as the American 052 | right
+112 113 | Evil Dead | 60 | own setting follows the console | right
+118 | Exhibition of Speed | 60 | own setting follows the console | right
+136 | The Grinch | 60 | own setting follows the console | right
+138 139 | Headhunter | 60 | own setting follows the console | right
+204 | Red Dog | 60 | own setting follows the console (353 places) | right
+218 | Roadsters | 60 | own setting follows the console | right
+236 237 238 | Silver | 60 | own setting follows the console | right
+290 291 292 | Tony Hawk 2 and 1 | 60 | own setting follows the console | right
+300 516 | UEFA Striker | 60 | own setting follows the console | right
+302 | Unreal Tournament | 60 | own setting follows the console | right
+303 | V-Rally 2 | 60 | own setting follows the console | right
+311 313 | Virtua Tennis | 60 | own setting follows the console; 312 (beta) has the numbers of the Japanese one | right
+030 | Conflict Zone | 60 | real time | right; an old forum list calls it 50 only, which is true for a European console
+143 | Hydro Thunder | 60 | real time | right
+146 | Jeremy McGrath Supercross 2000 | 60 | real time | right
+168 | MoHo | 60 | real time | right
+006 007 008 009 012 013 | Alone in the Dark | 60 | same numbers as the US release in the set (012) | right
+031 032 | Crazy Taxi | 60 | same numbers as the US and Japanese releases | right
+126 127 | Floigan Bros | 60 | same numbers as the US release | right
+242 243 | Skies of Arcadia, US discs in the set | 60 | US release | right
+261 | Spider-Man, US disc in the set | 60 | US release | right
+039-044 | Deep Fighter (three languages, two discs) | 60 | no 50 Hz number found | right as far as read
+169 | Mortal Kombat Gold | 60 | no 50 Hz number found | right as far as read
+028 | Coaster Works | 60 | measures the picture rate it reaches | right
+207 209 211 213 | Code Veronica, second discs | as the first discs
+214 | Resident Evil 3 (French and Spanish) | starter only; 512 and 513 are its two programs, same numbers as 215 | right
+228 229 | Shenmue discs 2 and 3 | same program as 227 | right
+232 233 234 | Shenmue II discs 2 to 4 | same program as 231 | right
+249 | Sonic Adventure 2 | as its beta 248 in the boot program; main modules not collected
+068 069 070 071 075 076 | DreamKey 2 and 3 | 60 | a browser
+077 to 104 | DreamOn discs | 60 in the menu | every demo is its own program and was not collected
+015 130 159 160 161 171 173 182 190 | Army Men, Fur Fighters demo, MSR, NBA 2K, NBA 2K2 (US), PSO Ver. 2, Quake III | first program 60 | main program not collected
+133 134 | Grand Theft Auto 2 | its 50s and 25s are remainders, list positions and percentages, no clock | right, as before
+
+TITLES AT 60 BY THEMSELVES BUT A FIFTH TOO FAST (routine measured as sold / picture alone / with the routine, calls a second)
+245 | Snow Surfers | retuned for 50 throughout (against J_076) | stub | 50 / 59.8 / 49.8
+024 | Charge 'N Blast | only its clocks retuned (against J_058): movement right, clocks a fifth fast | stub | ends at 4.0 s without its data
+260 | Spider-Man (Europe) | 124 functions with 5:6 numbers against the US disc 261, no switch | stubh=8c011406 | 50 / 59.8 / 49.8, 9 of 169 functions differ | the US disc needs nothing
+111 | European Super League | rate words 8c3ab510 (match 30 or 25) and 8c3ab514 (menus 60 or 50) pick the 60 set, steps follow the console's clock | 8c10c5aa:e11e:e119 8c10c5b0:e13c:e132 gives it its 50 set back | stays at 60, speed read only
+409 410 | Sega Worldwide Soccer 2000 | one step a picture; a five minute match is 14,985 steps, 50 a second | stubh=8c1054e6 / 8c105526 | read on 412
+412 | Sega Worldwide Soccer 2000 Euro Edition | the same | stubh=8c121506 | 44 / 53.0 / 44.0 and 43 / 50.7 / 42.3
+296 297 298 299 | UEFA Dream Soccer | the same engine | stubh=8c166da6 | 45 / 54.0 / 45.0 and 52 / 61.0 / 52.0
+
+== ADDED LATER ON 2 JANUARY ==
+039 041 043 | Deep Fighter | time step = measured time since the last pass, smoothed (8c10f3c0..8c10f482, kept at 8c1d5108 and read at 318 places; mission clock in milliseconds 8c0825b4..8c08263c) | right at 60
+169 | Mortal Kombat Gold | its counters run to 59 and 1800 (8c1605d4, 8c163c2c, 8c164e02), no 50 Hz number | counts by 60: right at 60
+MOVIE PLAYER'S RATE ON A US CONSOLE, every unchanged program that holds the player (105 with it, 120 without; movrate2.py): 59.94 in 99, 50 in the four second discs of Code Veronica (the same program as the first discs, changed there) and in two titles that show 60:
+257 | Spec Ops II: Omega Squad | gives its movie player a fixed 7a (8c067c38) | change 8c067c38:e07a:e038 makes it 59.94, tried | its seven movies carry sound, which the player follows, so the effect as sold should be small
+263 | Star Wars Episode I: Jedi Power Battles | the same (8c0711dc) | change 8c0711dc:e17a:e138, tried | eight movies with sound
+K-UI'S OWN VGA LIST (game_vga_catalog.inc), European entries for games tuned for 50, run on VGA in the emulator with K-UI's entry (vgaspeed.py; calls a second as sold / VGA with the list / with the routine as well):
+038 | Deadly Skies | 50 / 60.0 / 50.0
+240 241 | Skies of Arcadia | 43 / 51.3 / 43.0, 17 / 20.5 / 17.0, 42 / 50.3 / 42.0
+245 | Snow Surfers | 50 / 60.0 / 50.0
+So on a VGA cable these three run a fifth too fast today, and Code Veronica's clocks do by reading (the VGA entry does not touch the numbers of cvlist.txt). The same routine or the same clock numbers put that right. (The emulator drops to a TV cable when the disc's header lacks the VGA mark, so these runs set the mark: KUI_VGAFLAG=1.)
+NOT IN THE TEN PARTS but in the library table (docs/library-compat-world.md): Walt Disney World Quest Magical Racing Tour (T36809D 50), Fighting Force 2 in German (36802D 18), a second Ultimate Fighting Championship (T40204D), and two demo discs (Fur Fighters 8D-0008-50, Super Magnetic Neo T40206D)
+Size of everything in K-UI's present table format (size.py): 88 programs, 361 halfwords of changes and 19 routines of 13 halfwords, about 10 KB; 1 MB is free in the CD music readers' start-up stage
+
+== ADDED ON 2 JANUARY, FOURTH SITTING: A SECOND SPEED CHECK, WITHOUT LINING UP FUNCTIONS ==
+Three tools. fltset.py/fltfrac.py: all decimal numbers of a European program and of its partner as two bags. datdif.py: the European program laid over its partner word by word, code literals and tables alike (stretches between two equal anchors at the same distance); counts the decimals changed in place and those in a 5:6 relation. datint.py: the same for whole numbers of 16 and 32 bits, with 4:5 and 6:7 as the chance level.
+Result for the 84 European programs with a partner (and 14 more pairs inside the set): the retuned ones stand far apart from the rest.
+  decimals changed in place in a 5:6 relation: Sydney 2000 250, Deadly Skies 257, AeroWings 2 53, Charge 'N Blast 43, AeroWings 23, Skies of Arcadia 23, PenPen 20 (and 32 squared), Snow Surfers 18. Everyone else 0 to 5, and those few are places on the screen.
+  whole numbers in a 5:6 relation: Sydney 2000 695, Deadly Skies 216, AeroWings 2 133, Charge 'N Blast 84, Spider-Man (against its US disc) 53, Code: Veronica 53. Everyone else at the chance level.
+So every "same numbers as the Japanese or US version" holds, and no further retuned game turned up.
+NEW FIND: Code: Veronica keeps a table of clear times in steps (8c13e538 in 206: 6 rows of 15 limits; row 0 the game itself 4 h 30 min to 20 h, rows 1 to 5 the battle game), read by 8c120f60, which gives points for the time. The European table is 50 steps a second. The last row gives a minute more than the Japanese one, so the limits are made from the European ones (x 6/5), not copied. 120 halfwords more for each of the four full versions (cvtab.py); the demo (205) has the table too but no way to finish the game, left alone.
+Looked at and harmless: Incoming (7% of its functions line up, but its decimals are the Japanese ones: 50.0 16 against 15 times, 1/50 5 and 5, 6/5 6 and 6, 1/25 25 and 25; what differs is the letter table of the European font), Super Magnetic Neo and Mr. Driller (places on the screen), Virtua Fighter 3tb (other lists of moves, no change in place), Dead or Alive 2 (0 in place), Virtua Tennis (its US disc 310 has the same numbers).
+275 | Suzuki Alstare Extreme Racing | proven now: each picture it takes the milliseconds since the last one (8c063100 with 32 into 8c12f838, 8c04c98c makes seconds of the difference at 8c12f7a8) and moves everything by that, in up to three steps (8c04cbe0) | right at 60
+106 107 108 315 316 | ECW and WWF Attitude | their clocks count 1,800 steps to the minute (13, 9 and 9 places), 1,500 only in single places that are no clocks | 30 steps a second: right at 60
+295 | TrickStyle | proven now: 8c011500 reads the clock every picture (8c098e80 with 32, milliseconds), averages the last ten differences (ring 8c11cc88, sum 8c11ccb0, each at most 1000 ms) times 1/10000 and keeps the step in seconds at 8c11c6e4, read at 209 places; the main loop (8c012756 onward) cuts it into equal smaller steps | measured time: right at 60
+283 | Tee Off | the 19 whole numbers in a 5:6 relation are boxes of letters and words in the menu picture (tables 8c092d00, 8c09b234, 8c09b5dc: width, height, half width, half height, corners) | no clock: the numbers that matter are the Japanese ones
+002 | 18 Wheeler | a third place: 8c07ac98:8b12:0009. Without it a press of A on the loading screen led back to 50 (8c07ac80 asks for the answer of the page that was skipped) | with all three it stays at 60
+123, 124 | Fighting Vipers 2 | the same change in two 32-bit words, for K-UI's RAM patches page: 8c02869c:ed1a:ed09 8c02869e:2312:710a 8c0286a0:d144:2312 8c0286a2:410b:0009 (rate 50 + 10 stored one place later, the stretched picture's call left out) | same picture as the other form
+266 | Street Fighter III: 3rd Strike | 14,329,888 bytes; K-UI starts programs up to 12 MiB (KUI_RETAIL_EXEC_MAX_BYTES), so no reader can start it | the US and Japanese discs are as large

@@ -18,8 +18,8 @@ a TV cable, and again on a European one. Six games stop on the US console:
 | Urban Chaos | T36810D 50 V1.001 | Marked `EUROPE_ONLY`: it returns to the console's menu unless the console's country is Europe |
 
 The first four stay on the Sega and Windows CE logo, and so does Championship Surfer. Urban
-Chaos restarts the console. The last three were not known before this run: the
-[study](pal-60hz-automatic-study.md) had Championship Surfer and Urban Chaos as fine.
+Chaos restarts the console. The last three were not known before this run: the first edition of
+the [study](pal-60hz-automatic-study.md) had Championship Surfer and Urban Chaos as fine.
 
 ## The change
 
@@ -92,17 +92,11 @@ test, rebuild them on the 3.0 commit.
 
 ## Regular games
 
-- **Rogue Spear (Europe)**, T45002D-05 V1.001: 50 Hz is chosen at 8C212380 and 8C2123BE. The plan
-  is two entries in the 60 Hz list (`include/kui/game_tv60_catalog.inc`) and the same two in the
-  routine that carries changes over the restart before a mission
-  (`evidence/cdda-rogue-spear-study`). Its `RELEASE.BIN` (3,215,524 bytes, CRC CDA7D79C) is
-  no longer at hand, so nothing was built or checked.
-- **TrickStyle (Europe)**, T-8101D-50: shows 50 Hz. Its program is not at hand.
-- Of 243 regular European startups in the library list, about 12 programs were read.
+All regular European startups were read and run since then: see the
+[study](pal-60hz-automatic-study.md) and the [full list](pal-60hz-library.md). Rogue Spear's
+60 Hz reader is [built and parked](evidence/cdda-rogue-spear-build/README.md).
 
-## Files that would widen the list
+## Files that would help
 
-1. `Programs-01.zip` from `tools/kui-collect-european.py`: Rogue Spear and TrickStyle come first.
-   The following parts hold the other unread European startups.
-2. Whole discs of The Next Tetris, Super Runabout, Railroad Tycoon II, Championship Surfer and
-   Urban Chaos (Europe), to play them in the emulator past the start.
+Whole discs of The Next Tetris, Super Runabout, Railroad Tycoon II, Championship Surfer and Urban
+Chaos (Europe), to play them in the emulator past the start.

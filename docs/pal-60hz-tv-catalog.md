@@ -5,6 +5,9 @@
 Tags: [program] the game's machine code, read statically; [code] this
 repository; [console] the owner's reports; [inference].
 
+**2 January 2027:** rows for the whole European library are written and wait for 3.0
+([study](pal-60hz-automatic-study.md), [full list](pal-60hz-library.md)).
+
 ## The owner's decisions
 
 - 6 December: "write the spec. I want to finally get off this part of the

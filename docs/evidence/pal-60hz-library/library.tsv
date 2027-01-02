@@ -1,0 +1,329 @@
+entry	title	product	version	area	program	bytes	crc32	group	change	why the speed is right	TV cable, US console, as sold	TV cable, European console, as sold	movies on the disc	movie rate at 60	K-UI reader today
+002	18 Wheeler: American Pro Trucker	MK-5106450	V1.700	E	1ST_READ.BIN	2162688	730518c4	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 560 lines y25	50i625 560 lines y25	0		retail-physical
+004	AeroWings	T40202D 50	V1.001	E	1ST_READ.BIN	4177746	4f38c225	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 480 lines y45	50i625 480 lines y45	27		retail-native-standalone
+005	AeroWings 2: Airstrike	T40209D 50	V1.001	E	1ST_READ.BIN	2957402	eeb92811	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 512 lines y37	50i625 512 lines y37	4		retail-native-standalone
+017	Blue Stinger	T13001D-05	V1.000	E	1ST_READ.BIN	1975524	57e03b50	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	16		retail-physical
+018	Blue Stinger	T13001D 09	V1.000	E	1ST_READ.BIN	1979364	585551e8	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	16		retail-physical
+019	Blue Stinger	T13001D 18	V1.000	E	1ST_READ.BIN	1979556	dd10cbc4	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	16		retail-physical
+020	Buggy Heat	MK-5104050	V1.001	E	1ST_READ.BIN	4607778	0292dd62	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 480 lines y45	50i625 480 lines y45	20		retail-native-standalone
+054	Captain Buzz Lightyear: Star Command	T13005D 05	V1.001	E	1ST_READ.BIN	993060	ebe9a451	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 560 lines y25	50i625 560 lines y25	41		retail-native-standalone
+055	Captain Buzz Lightyear: Star Command	T13005D 18	V1.000	E	1ST_READ.BIN	992132	a9e570c6	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 560 lines y25	50i625 560 lines y25	42		retail-native-standalone
+056	Captain Buzz Lightyear: Star Command	T13005D 09	V1.001	E	1ST_READ.BIN	993508	140ada87	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 560 lines y25	50i625 560 lines y25	43		retail-native-standalone
+027	ChuChu Rocket!	MK-5104950	V1.014	E	1ST_READ.BIN	1587424	5290af8a	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 512 lines y37	50i625 512 lines y37	0		retail-native-cdda
+037	Dead or Alive 2	T8116D  50	V1.000	E	1ST_READ.BIN	1832808	04ad72a0	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	0		retail-native-standalone
+038	Deadly Skies	T9501N-50	V1.003	E	0.000	1864896	59a75104	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 480 lines y45	50i625 480 lines y45	0		retail-native-cdda-j
+062	DreamKey, versions 1.0 and 1.5	610-7719	V1.000	E	1ST_READ.BIN	2847236	2988b2fc	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+063	DreamKey, versions 1.0 and 1.5	832-000205	V1.008	E	1ST_READ.BIN	2846692	a9af220f	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+064	DreamKey, versions 1.0 and 1.5	832-000205	V1.006	E	1ST_READ.BIN	2846660	c0f22b9d	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+065	DreamKey, versions 1.0 and 1.5	832-000409	V1.008	E	1ST_READ.BIN	2846692	a9af220f	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+066	DreamKey, versions 1.0 and 1.5	832-000409	V1.006	E	1ST_READ.BIN	2846660	c0f22b9d	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+067	DreamKey, versions 1.0 and 1.5	6107940	V1.002	E	1ST_READ.BIN	2508004	201d0b1b	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+072	DreamKey, versions 1.0 and 1.5	8320022 05	V1.003	E	1ST_READ.BIN	2847556	d5dc9b4f	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+073	DreamKey, versions 1.0 and 1.5	8320022 09	V1.001	E	1ST_READ.BIN	2847556	d5dc9b4f	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+074	DreamKey, versions 1.0 and 1.5	8320022 06	V1.000	E	1ST_READ.BIN	2847556	d5dc9b4f	starts at 50	picture numbers	Nothing to time	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+105	Dynamite Cop	MK-5101350	V1.005	E	1ST_READ.BIN	1918018	4546e49a	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	18		retail-physical
+106	ECW Anarchy Rulz	T8119D  50	V1.003	E	1ST_READ.BIN	4471892	4482a7cb	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+107	ECW Hardcore Revolution	T-8111D-50	V1.000	E	1ECWWRES.BIN	2727768	4a4f81a3	starts at 50	picture numbers	Counts 60 or 30 steps a second	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+108	ECW Hardcore Revolution	T-8111D-58	V1.000	E	1ECWWRES.BIN	2725016	eeeb5700	starts at 50	picture numbers	Counts 60 or 30 steps a second	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+119	F1 Racing Championship	17706D-50	V1.001	E	1ST_READ.BIN	2064580	69a8d955	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	6		retail-native-cdda
+123	Fighting Vipers 2	MK-5115450	V1.000	E	1ST_READ.BIN	1365788	f3e89cb0	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 560 lines y25	50i625 560 lines y25	0		retail-native-standalone
+124	Fighting Vipers 2	MK-5115450	V1.001	E	1ST_READ.BIN	1365788	f3e89cb0	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 560 lines y25	50i625 560 lines y25	0		retail-native-standalone
+132	Giga Wing	T7008D  50	V1.000	E	1ST_READ.BIN	1551232	f9217d1d	starts at 50	K-UI has it or it is built	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	1		retail-native-cdda
+164	Maken X	MK-5105050	V1.000	E	1ST_READ.BIN	1884160	26084349	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 512 lines y37	50i625 512 lines y37	0		retail-native-cdda
+165	Marvel vs. Capcom	T7002D 50	V1.000	E	0.BIN	4933028	f45ab6c2	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	2		retail-physical
+192	Monaco Grand Prix Racing Simulation 2	17701D	V1.216	E	1ST_READ.BIN	1399876	99d4954c	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 512 lines y37	50i625 512 lines y37	13		retail-native-cdda
+193	Monaco Grand Prix On-line	T-45006D50	V1.002	E	1ST_READ.BIN	2092772	1679bbc1	starts at 50	K-UI has it or it is built	Its own 60 Hz mode sets the speed	50i625 560 lines y25	50i625 560 lines y25	14		retail-native-cdda
+172	NBA 2K2	MK-51178	V1.001	E	1ST_READ.BIN	3309316	d41ae987	starts at 50	picture numbers	Not known: the game is a later program	50i625 480 lines y45	50i625 480 lines y45	4		retail-native-standalone
+174	NHL 2K	MK-5102550	V1.000	E	1ST_READ.BIN	1458952	65f0c98d	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 544 lines y29	50i625 544 lines y29	2		retail-native-standalone
+178	Outtrigger	MK-5110250	V1.001	E	1ST_READ.BIN	2861868	b86c088b	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	3		retail-physical
+180	PenPen	T15103D 50	V1.030	E	1ST_READ.BIN	2286684	ce0be9df	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 480 lines y45	50i625 480 lines y45	1		retail-native-cdda
+184	Plasma Sword	T7005D  50	V1.001	E	1ST_READ.BIN	9518936	f28415d1	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	0		retail-native-cdda-m
+189	Psychic Force 2012	T-8106D-50	V1.000	E	1ST_READ.BIN	4721056	c2f012de	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	0		retail-physical
+201	Record of Lodoss War	T7012D  05	V1.001	E	1NOSDC.BIN	3475492	d831c11a	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	13		retail-native-dual
+202	Record of Lodoss War	T7012D  09	V1.000	E	1NOSDC.BIN	3496068	9a62475c	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	13		retail-native-dual
+203	Record of Lodoss War	T7012D  18	V1.000	E	1NOSDC.BIN	3473732	22acb330	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	13		retail-native-dual
+205	Resident Evil Code: Veronica	8340007 50	V1.000	E	1ST_READ.BIN	3916262	c4407327	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	5		retail-native-dual
+206	Resident Evil Code: Veronica	T36806D 05	V1.000	E	1ST_READ.BIN	3916454	0d78b8a8	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	7		retail-native-dual
+207	Resident Evil Code: Veronica	T36806D 05	V1.000	E	1ST_READ.BIN	3916454	0d78b8a8	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	11		retail-native-dual
+208	Resident Evil Code: Veronica	T36806D 09	V1.000	E	1ST_READ.BIN	3916486	34b04498	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	7		retail-native-dual
+209	Resident Evil Code: Veronica	T36806D 09	V1.000	E	1ST_READ.BIN	3916486	34b04498	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	11		retail-native-dual
+210	Resident Evil Code: Veronica	T36806D 18	V1.000	E	1ST_READ.BIN	3916486	d3f5b047	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	7		retail-native-dual
+211	Resident Evil Code: Veronica	T36806D 18	V1.000	E	1ST_READ.BIN	3916486	d3f5b047	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	11		retail-native-dual
+212	Resident Evil Code: Veronica	T36806D 06	V1.000	E	1ST_READ.BIN	3916518	eb2b595f	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	7		retail-native-dual
+213	Resident Evil Code: Veronica	T36806D 06	V1.000	E	1ST_READ.BIN	3916518	eb2b595f	starts at 50	picture and clock numbers	Movement right; clocks corrected	50i625 544 lines y30	50i625 544 lines y30	11		retail-native-dual
+287	Rogue Spear (and with Urban Operations)	T45002D-05	V1.001	E	1ST_READ.BIN	169120	6fd4baec	starts at 50	K-UI has it or it is built	Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	6		retail-native-cdda-r
+288	Rogue Spear (and with Urban Operations)	T-45002D09	V1.001	E	1ST_READ.BIN	169120	6fd4baec	starts at 50	picture numbers in its second program	Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	6		retail-native-standalone
+289	Rogue Spear (and with Urban Operations)	T-45002D18	V1.000	E	1ST_READ.BIN	169120	6fd4baec	starts at 50	picture numbers in its second program	Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	6		retail-native-standalone
+408	Rogue Spear (and with Urban Operations)	T45002D-05	V1.001	E	RELEASE.BIN	3215524	cda7d79c	starts at 50	K-UI has it or it is built	Moves by measured time	50i625 512 lines y37	50i625 512 lines y37	6		retail-native-cdda-r
+224	Sega GT	MK-5105350	V1.001	E	1ST_READ.BIN	1956804	6959f113	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 512 lines y37	50i625 512 lines y37	1		retail-native-cdda
+240	Skies of Arcadia	MK-51052	V1.000	E	1ST_READ.BIN	4855536	ebd91758	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 512 lines y37	50i625 512 lines y37	0		retail-native-dual
+241	Skies of Arcadia	MK-51052	V1.000	E	1ST_READ.BIN	4855536	ebd91758	starts at 50	picture numbers and routine	Made for 50; corrected	50i625 512 lines y37	50i625 512 lines y37	0		retail-native-dual
+251	Soul Fighter	T41401D 50	V1.000	E	1ST_READ.BIN	677220	fe12c0ad	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 480 lines y45	50i625 480 lines y45	69		retail-native-cdda
+252	Soulcalibur	T1401D  50	V1.001	E	1ST_READ.BIN	4135556	e60b4a6d	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	0		retail-native-standalone
+266	Street Fighter III: 3rd Strike	T7013D-50	V1.000	E	1ST_READ.BIN	14329888	90546b98	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y57	50i625 480 lines y57	0		none, over 12 MiB
+274	Surf Rocket Racers	T17721D 50	V1.000	E	1ST_READ.BIN	2079724	497ffc69	starts at 50	picture numbers	Counts 60 or 30 steps a second	50i625 512 lines y37	50i625 512 lines y37	1		retail-native-standalone
+275	Suzuki Alstare Extreme Racing	T17703D 50	V1.000	E	1ST_READ.BIN	1033152	5ef8662c	starts at 50	picture numbers	Moves by measured time	50i625 560 lines y25	50i625 560 lines y25	0		retail-native-cdda
+276	Sword of the Berserk	T36807D 05	V1.002	E	1ST_READ.BIN	1688728	87faac60	starts at 50	picture numbers	Its own 60 Hz mode sets the speed	50i625 480 lines y45	50i625 480 lines y45	7		retail-native-dual
+283	Tee Off	T8108D  50	V1.002	E	1ST_READ.BIN	1321504	66d4cb7b	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 480 lines y53	50i625 480 lines y53	2		retail-native-standalone
+286	Tokyo Highway Challenge 2	T40210D 50	V1.001	E	1ST_READ.BIN	1404612	32492977	starts at 50	picture numbers	Same numbers as the Japanese version	50i625 560 lines y25	50i625 560 lines y25	5		retail-native-standalone
+295	TrickStyle	T-8101D-50	V1.010	E	1ST_READ.BIN	1100316	d5aae6ac	starts at 50	picture numbers	Moves by measured time	50i625 560 lines y25	50i625 560 lines y25	0		retail-native-cdda-b1
+191	Who Wants to Be a Millionaire / Qui veut gagner des millions	T36811D 05	V1.000	E	1ST_READ.BIN	508388	5f18862e	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 560 lines y25	50i625 560 lines y25	23		retail-native-standalone
+320	Who Wants to Be a Millionaire / Qui veut gagner des millions	T36811D 05	V1.000	E	1ST_READ.BIN	518148	8008a183	starts at 50	picture numbers	Its own 60 Hz choice only changes the picture	50i625 560 lines y25	50i625 560 lines y25	23		retail-native-standalone
+315	WWF Attitude	T-8103N-50	V1.010	E	1WWFTUDE.BIN	3030956	fc842fcf	starts at 50	picture numbers	Counts 60 or 30 steps a second	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+316	WWF Attitude	T-8103N-18	V1.000	E	1WWFTUDE.BIN	3030956	fc842fcf	starts at 50	picture numbers	Counts 60 or 30 steps a second	50i625 480 lines y45	50i625 480 lines y45	2		retail-native-standalone
+162	MTV Sports: Skateboarding	T10001D 50	V1.002	E	1ST_READ.BIN	922532	2e46c7e3	refuses	picture numbers	Moves by measured time	goes back to the console menu	50i625 512 lines y37	13		retail-native-standalone
+219	San Francisco Rush 2049	9D-0800-50	V1.000	E	1ST_READ.BIN	1131300	4567201c	refuses	picture numbers	Its own 60 Hz mode sets the speed	goes back to the console menu	50i625 560 lines y33	0		retail-native-standalone
+221	San Francisco Rush 2049	T-9709D-50	V1.002	E	1ST_READ.BIN	1122692	21d65c79	refuses	picture numbers	Its own 60 Hz mode sets the speed	goes back to the console menu	50i625 560 lines y33	2		retail-native-standalone
+253	South Park Rally	T-8112D-50	V1.001	E	1ST_READ.BIN	1184772	5577bbf5	refuses	K-UI has it or it is built	Moves by measured time	60i525 its own refusal page	50i625 544 lines y29	0		retail-native-cdda-spe
+277	Sydney 2000	T36808D 03	V1.001	E	1ST_READ.BIN	1647624	167668aa	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+278	Sydney 2000	T36808D 09	V1.000	E	1ST_READ.BIN	1647688	eb4c9714	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+279	Sydney 2000	T36808D 18	V1.000	E	1ST_READ.BIN	1647688	6aad4e4f	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+280	Sydney 2000	T36808D 13	V1.000	E	1ST_READ.BIN	1647688	41325dc9	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+281	Sydney 2000	T36808D 06	V1.001	E	1ST_READ.BIN	1647624	fcb3b9c1	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+413	Sydney 2000	T36808D 05	V1.000	E	1ST_READ.BIN	1647624	41307ce4	refuses	picture numbers and routine	Made for 50; corrected	goes back to the console menu	50i625 544 lines y29	4		retail-physical
+024	Charge 'N Blast	T44902D 50	V1.000	E	1ST_READ.PAL	2537144	af13d059	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-standalone
+111	European Super League	T7015D  50	V1.002	E	1ST_READ.BIN	3826840	c5601be2	60, a fifth too fast	own 50 set	Corrected by its own 50 Hz numbers	60i525 480 lines y18	50i625 544 lines y29	67	59.94	retail-native-standalone
+409	Sega Worldwide Soccer 2000 (two versions) and Euro Edition	51031-50	V1.200	E	1ST_READ.BIN	1089680	50c5418b	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-cdda-hs
+410	Sega Worldwide Soccer 2000 (two versions) and Euro Edition	51031-50	V1.300	E	1ST_READ.BIN	1089744	97756a82	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-cdda-hs
+412	Sega Worldwide Soccer 2000 (two versions) and Euro Edition	MK51083 50	V1.030	E	1ST_READ.BIN	1386340	ef16c821	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	4	59.94	retail-native-cdda-hs
+245	Snow Surfers	MK-5101050	V1.001	E	1ST_READ.BIN	1396352	d3654606	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y24	50i625 560 lines y31	0		retail-native-cdda
+260	Spider-Man	T13008N	V1.000	E	1ST_READ.BIN	3854308	5b8692d3	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 512 lines y37	27	59.94	retail-native-standalone
+296	UEFA Dream Soccer	MK-5109505	V1.003	E	1ST_READ.BIN	1670980	8f9e3f5f	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	3	59.94	retail-native-cdda
+297	UEFA Dream Soccer	MK-5109509	V1.003	E	1ST_READ.BIN	1670980	8f9e3f5f	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	3	59.94	retail-native-standalone
+298	UEFA Dream Soccer	MK-5109518	V1.002	E	1ST_READ.BIN	1670980	8f9e3f5f	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	3	59.94	retail-native-standalone
+299	UEFA Dream Soccer	MK-5109506	V1.002	E	1ST_READ.BIN	1670980	8f9e3f5f	60, a fifth too fast	routine	Made for 50; corrected	60i525 480 lines y18	50i625 560 lines y25	3	59.94	retail-native-standalone
+025	Chicken Run	T36814D 87	V1.000	E	1ST_READ.BIN	945732	f5caeda1	60, uneven	own 60 set (read only)	Held back by the console's clock	60i525 480 lines y18	50i625 512 lines y37	55	59.94	retail-native-standalone
+026	Chicken Run	T36814D 05	V1.000	E	1ST_READ.BIN	945540	53ce621f	60, uneven	own 60 set (read only)	Held back by the console's clock	60i525 480 lines y18	50i625 512 lines y37	63	59.94	retail-native-standalone
+015	Army Men: Sarge's Heroes	T9708D  50	V1.001	E	1ST_READ.BIN	1609084	e9cd36fa	asks 50 or 60		Not known: the game is a later program	60i525 480 lines y18	50i625 544 lines y29	4	59.94	retail-native-standalone
+016	Bangai-O	T7011D  50	V1.001	E	1ST_READ.BIN	564160	c987ea8c	asks 50 or 60	answer changed	Same numbers as the Japanese version	50p313 240 lines	50p313 240 lines	1		retail-native-cdda
+022	Capcom vs. SNK	T7017D  50	V1.000	E	1ST_READ.BIN	2405153	8f281db2	asks 50 or 60	answer changed (read only)	Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+028	Coaster Works	T44903D 50	V1.002	E	1ST_READ.BIN	1135424	08724eb5	asks 50 or 60	not in the list: choose 60	Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+109	ESPN International Track & Field	T9504D	V1.001	E	1ST_READ.BIN	2114500	452edecd	asks 50 or 60	answer changed	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	2	59.94	retail-native-dual
+133	Grand Theft Auto 2	T40502D 93	V1.003	E	1ST_READ.BIN	4553284	1f61e11c	asks 50 or 60	answer changed (read only)	Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 528 lines y33	1	59.94	retail-native-standalone
+134	Grand Theft Auto 2	T40502D 09	V1.000	E	1ST_READ.BIN	4554564	4c2d6af9	asks 50 or 60	answer changed (read only)	Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 528 lines y33	1	59.94	retail-native-standalone
+140	Heavy Metal: Geomatrix	T46602D 50	V1.000	E	1ST_READ.BIN	1229953	43a68fe3	asks 50 or 60	not in the list: choose 60	Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-standalone
+166	Marvel vs. Capcom 2	T7010D  50	V1.000	E	1ST_READ.BIN	1811897	00703f53	asks 50 or 60		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+403	NBA Hoopz	T9713D	V1.000	E	1ST_READ.BIN	11683073	cc072ddf	asks 50 or 60	answer changed (read only)	Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	4	59.94	retail-native-cdda-hs
+188	Project Justice	T7022D  50	V1.001	E	1ST_READ.BIN	3014632	b602cf6d	asks 50 or 60	answer changed	Same numbers as the Japanese version	50i625 480 lines y45	50i625 480 lines y45	0		retail-native-standalone
+227	Shenmue, discs 1 to 3	MK-5105950	V1.001	E	1ST_READ.BIN	2755492	bb855202	asks 50 or 60	not in the list: choose 60	Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+228	Shenmue, discs 1 to 3	MK-5105950	V1.001	E	1ST_READ.BIN	2755492	bb855202	asks 50 or 60	not in the list: choose 60	Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+229	Shenmue, discs 1 to 3	MK-5105950	V1.001	E	1ST_READ.BIN	2755492	bb855202	asks 50 or 60	not in the list: choose 60	Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+282	Tech Romancer	T7009D50	V1.002	E	1ST_READ.BIN	2655396	4acbdfc4	asks 50 or 60	answer changed	Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 528 lines y33	10	59.94	retail-native-dual
+001	102 Dalmatians: Puppies to the Rescue	T36813D 05	V1.000	E	1ST_READ.BIN	734176	e7902348	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-standalone
+050	102 Dalmatians: Puppies to the Rescue	T36813D 50	V1.000	E	1ST_READ.BIN	735776	e9d20d47	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-standalone
+401	4 Wheel Thunder	T-9706D-50	V1.002	E	4WT.BIN	3662048	e20f1dc8	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 560 lines y25	4	59.94	retail-native-cdda
+006	Alone in the Dark: The New Nightmare	T15117N	V1.000	E	1ST_READ.BIN	820304	8336bc42	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+007	Alone in the Dark: The New Nightmare	T15117N	V1.000	E	1ST_READ.BIN	820304	8336bc42	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+008	Alone in the Dark: The New Nightmare	T15117N	V1.000	E	1ST_READ.BIN	820336	7782206f	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+009	Alone in the Dark: The New Nightmare	T15117N	V1.000	E	1ST_READ.BIN	820336	7782206f	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+012	Alone in the Dark: The New Nightmare	T15117N	V1.000	U	1ST_READ.BIN	820400	6fe37d59	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+013	Alone in the Dark: The New Nightmare	T15117N	V1.000	U	1ST_READ.BIN	820400	6fe37d59	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+014	Aqua GT	T40509D 50	V1.000	E	1ST_READ.BIN	515276	f5d2b919	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-cdda
+021	Cannon Spike	T46601D 05	V1.000	E	1ST_READ.BIN	637996	84bf14e7	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+023	Carrier	T44901D 50	V1.001	E	1ST_READ.BIN	11904800	1d2a1d5e	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	4	59.94	retail-native-standalone
+029	Confidential Mission	MK-5116050	V1.002	E	1ST_READ.BIN	1787268	fd2d62f5	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	22	59.94	retail-native-standalone
+030	Conflict Zone	T46604D	V1.000	E	1ST_READ.BIN	2471228	4d50bd7c	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	24	59.94	retail-native-standalone
+031	Crazy Taxi	MK-51035	V1.000	E	1ST_READ.BIN	1477040	8c7a03c6	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+032	Crazy Taxi	MK-51035	V1.004	U	1ST_READ.BIN	1468208	3d1bda1b	60 by itself		Same numbers as the US version	60i525 480 lines y18	60i525 480 lines y18	0		retail-native-standalone
+033	Crazy Taxi 2	MK-5113650	V1.000	E	1ST_READ.BIN	1460116	0e6187da	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+034	Dave Mirra Freestyle BMX	T8120D  50	V1.001	E	1ST_READ.BIN	3843492	94735121	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	7	59.94	retail-native-cdda
+035	Daytona USA 2001	MK-5103750	V1.002	E	1ST_READ.BIN	2017792	9a324060	60 by itself		Same numbers as the Japanese version	60i525 480 lines y19	50i625 560 lines y26	0		retail-native-standalone
+036	Dead or Alive 2 (first European version)	T8116D  50	V1.000	E	1ST_READ.BIN	1815864	349d3ae0	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+039	Deep Fighter	T17704D 05	V1.002	E	1ST_READ.BIN	1855868	a0cb8aad	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	18	59.94	retail-native-cdda-df
+040	Deep Fighter	T17704D 05	V1.002	E	1ST_READ.BIN	1855868	a0cb8aad	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	15	59.94	retail-native-cdda-df
+041	Deep Fighter	T17704D 09	V1.002	E	1ST_READ.BIN	1856700	6244609a	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	17	59.94	retail-native-cdda-df
+042	Deep Fighter	T17704D 09	V1.002	E	1ST_READ.BIN	1856700	6244609a	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	15	59.94	retail-native-cdda-df
+043	Deep Fighter	T17704D 18	V1.001	E	1ST_READ.BIN	1855868	2c76f727	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	17	59.94	retail-native-cdda-df
+044	Deep Fighter	T17704D 18	V1.001	E	1ST_READ.BIN	1855868	2c76f727	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	15	59.94	retail-native-cdda-df
+045	Dino Crisis	T7019D  05	V1.000	E	1ST_READ.BIN	1737060	955570a1	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 496 lines y41	7	59.94	retail-native-standalone
+046	Dino Crisis	T7019D  09	V1.000	E	1ST_READ.BIN	1747748	f3b92ed0	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 496 lines y41	7	59.94	retail-native-dual
+047	Dino Crisis	T7019D  18	V1.000	E	1ST_READ.BIN	1747076	6b269d93	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 496 lines y41	7	59.94	retail-native-dual
+048	Dino Crisis	T7019D  13	V1.000	E	1ST_READ.BIN	1745124	07285510	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 496 lines y41	7	59.94	retail-native-dual
+049	Dino Crisis	T7019D  06	V1.000	E	1ST_READ.BIN	1747236	97f477bc	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 496 lines y41	7	59.94	retail-native-dual
+051	Dinosaur	T17718D 50	V1.002	E	1ST_READ.BIN	1223836	cdfd6415	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 560 lines y25	27	59.94	retail-native-dual
+052	Donald Duck: Quack Attack	T17714D50	V1.001	U	1ST_READ.BIN	1149152	354f3674	60 by itself		Same numbers as the US version	60i525 480 lines y18	60i525 480 lines y18	12	59.94	retail-native-standalone
+053	Donald Duck: Quack Attack	T17714D50	V1.002	E	1ST_READ.BIN	1149184	1c8bc499	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 560 lines y25	12	59.94	retail-native-dual
+060	Dragonriders: Chronicles of Pern	T17716D 50	V1.001	E	1ST_READ.BIN	1138972	d46a8f32	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	4	59.94	retail-native-standalone
+061	Dragon's Blood	T12503D-50	V1.001	E	1ST_READ.BIN	2336444	73d92fd3	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+110	Ecco the Dolphin: Defender of the Future	MK-5103350	V1.003	E	0.BIN	2969164	2b2b6fdf	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-standalone
+112	Evil Dead: Hail to the King	T10005D 05	V1.000	E	1ST_READ.BIN	8653732	357b5d29	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	117	59.94	retail-native-standalone
+113	Evil Dead: Hail to the King	T10005D 09	V1.000	E	1ST_READ.BIN	8653732	357b5d29	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	117	59.94	retail-native-standalone
+114	Evil Twin: Cyprien's Chronicles	T46605D 71	V1.001	E	1ST_READ.BIN	2025396	ce21ba78	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+115	Evil Twin: Cyprien's Chronicles	T46605D 80	V1.001	E	1ST_READ.BIN	2025460	43418f3d	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+116	Evolution	T17705D 05	V1.308	J E	1ST_READ.BIN	2143780	dacd9d9e	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	5	59.94	retail-native-dual
+117	Evolution 2	T45005D 50	V1.001	E	1ST_READ.BIN	4058880	fe75fcd8	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	12	59.94	retail-native-dual
+118	Exhibition of Speed	T22903D 50	V1.000	E	1ST_READ.BIN	1029796	b460b199	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+120	F1 World Grand Prix	T3001D  50	V1.000	E	1ST_READ.BIN	1025636	99d84a76	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	2	59.94	retail-native-cdda
+121	F1 World Grand Prix II	T3002M  50	V2.008	E	1ST_READ.BIN	1210628	fffcf091	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-cdda
+122	F355 Challenge	T8118D  50	V1.001	E	1ST_READ.BIN	1821004	66672b3d	60 by itself		Same numbers as the Japanese version	60i525 480 lines y26	50i625 480 lines y45	1		retail-physical
+402	Fighting Force 2	36802D 80	V1.000	E	1ST_READ.BIN	4030408	e1eead7b	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	0	59.94	retail-native-dual
+125	The Flintstones in Viva Rock Vegas	T-45003D50	V1.002	E	1ST_READ.BIN	1581356	148a42b9	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 496 lines y41	3	59.94	retail-native-cdda-v
+126	Floigan Bros.	MK-51114	V1.002	E	1ST_READ.BIN	868456	2e7b7cc4	60 by itself		Same numbers as the US version	60i525 480 lines y18	60i525 480 lines y18	0		retail-physical
+127	Floigan Bros.	MK-51114	V1.001	U	1ST_READ.BIN	868488	55d1153b	60 by itself		Same numbers as the US version	60i525 480 lines y18	60i525 480 lines y18	0		retail-physical
+128	Freestyle Scooter	T40214D 50	V1.000	E	1ST_READ.BIN	849824	e3bbd1f1	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 560 lines y25	4	59.94	retail-native-cdda-rows
+129	Fur Fighters	T-8113D-50	V1.003	E	1ST_READ.BIN	1542480	84fe402f	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+131	Gauntlet Legends	T9707D  50	V1.004	E	1ST_READ.BIN	3638788	d7d8502d	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 560 lines y25	21	59.94	retail-native-standalone
+135	Grandia II	T17715D	V1.000	E	1ST_READ.BIN	1279204	90da0081	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	60i525 480 lines y18	54	59.94	retail-native-dual
+136	The Grinch	T9503D	V1.003	E	1ST_READ.BIN	1641884	426cd260	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+137	Gunbird 2	T7018D  50	V1.000	E	1ST_READ.BIN	1117124	2ea787d8	60 by itself	optional picture number	Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2		retail-native-standalone
+138	Headhunter	MK-5104150	V1.006	E	1ST_READ.BIN	1545024	d81cd5ee	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+139	Headhunter	MK-5104150	V1.006	E	1ST_READ.BIN	1545024	d81cd5ee	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+141	The House of the Dead 2	MK-5100250	V1.000	E	1ST_READ.BIN	813916	7e57a3b4	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-standalone
+142	The House of the Dead 2	MK51002-50	V1.000	E	1ST_READ.BIN	812492	52335cb3	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+143	Hydro Thunder	T-9702D-50	V1.009	E	1ST_READ.BIN	1888290	55e9b520	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-cdda-ht
+144	Incoming	T40701D-50	V1.002	E	1ST_READ.BIN	11448614	03bab3ef	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-cdda-rows
+146	Jeremy McGrath Supercross 2000	T8114D  50	V1.004	E	1ST_READ.BIN	1367172	38415a1c	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	2	59.94	retail-native-standalone
+147	Jet Set Radio	MK-5105850	V1.002	E	1ST_READ.BIN	341696	f121d1b0	60 by itself		Same numbers as the Japanese version	50i625 512 lines y37	50i625 512 lines y37	0		retail-native-standalone
+148	JoJo's Bizarre Adventure	T7007D  50	V1.001	E	1ST_READ.BIN	234752	4e1b3d9d	60 by itself		Same numbers as the Japanese version	60p263 240 lines	50p313 240 lines	0		retail-native-dual
+149	Kao the Kangaroo	T22902D 50	V1.001	E	1ST_READ.BIN	841440	34df44d3	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+150	Le Mans 24 Hours	T15111D 50	V1.000	E	1ST_READ.BIN	108376	099bed1d	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	2		retail-native-standalone
+151	Legacy of Kain: Soul Reaver	T36802N	V1.000	E	1ST_READ.BIN	3455844	8d14680f	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	15	59.94	retail-physical
+152	Legacy of Kain: Soul Reaver	T36802N	V1.000	E	1ST_READ.BIN	3455844	7c3d5f3f	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	15	59.94	retail-physical
+153	Legacy of Kain: Soul Reaver	T36802N	V1.000	E	1ST_READ.BIN	3455844	bcb620d2	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	15	59.94	retail-physical
+154	Legacy of Kain: Soul Reaver	T36802N	V1.000	E	1ST_READ.BIN	3455844	348ec823	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	15	59.94	retail-physical
+155	Legacy of Kain: Soul Reaver	T36802N	V1.000	E	1ST_READ.BIN	3455844	1345990d	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	15	59.94	retail-physical
+157	Looney Tunes: Space Race	T15108D	V1.001	E	1ST_READ.BIN	108344	645925a3	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	1		retail-native-cdda-s
+158	MDK2	T12501D 50	V1.002	E	1ST_READ.BIN	751572	e1852f48	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-cdda
+163	MagForce Racing	T40207D 50	V1.002	E	1ST_READ.BIN	537376	a367ae01	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+167	Millennium Soldier: Expendable	T15101D-50	V1.000	E	1ST_READ.BIN	4936198	be13080c	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 480 lines y45	6	59.94	retail-native-cdda
+168	MoHo	T40508D 50	V1.000	E	1ST_READ.BIN	1144604	dbcc47e7	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	20	59.94	retail-native-standalone
+169	Mortal Kombat Gold	T9701D	V1.006	E	1ST_READ.BIN	6327873	5e5e3c93	60 by itself		Counts 60 or 30 steps a second	60i525 480 lines y18	50i625 480 lines y45	46	59.94	retail-native-cdda-mke
+170	Mr. Driller	T7020D	V1.001	E	1ST_READ.BIN	998816	067c2441	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-cdda
+404	NBA Showtime: NBA on NBC	T-9706D-50	V1.001	E	1ST_READ.BIN	3175076	26543994	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 512 lines y37	4	59.94	retail-native-cdda-sm3
+405	NFL Blitz 2000	T-9703D-50	V1.006	E	1ST_READ.BIN	2521060	f58d2338	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 560 lines y25	9	59.94	retail-native-cdda-sm2
+175	The Nomad Soul	T36805D 61	V1.003	E	1ST_READ.BIN	1063844	d829a676	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	5	59.94	retail-native-dual
+176	The Nomad Soul	T36805D 09	V1.003	E	1ST_READ.BIN	1063844	d829a676	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	5	59.94	retail-native-dual
+177	The Nomad Soul	T36805D 18	V1.003	E	1ST_READ.BIN	1063844	d829a676	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	5	59.94	retail-native-dual
+179	POD 2	T-17710D50	V1.004	E	1ST_READ.BIN	1723140	3d621dbf	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-cdda
+181	Phantasy Star Online	MK-5110050	V2.011	E	1ST_READ.BIN	3783136	0f10b726	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	5	59.94	retail-native-standalone
+185	Power Stone	T36801D 50	V1.000	E	1ST_READ.BIN	3415592	d87a19f4	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+186	Power Stone 2	T36812D 50	V1.000	E	1ST_READ.BIN	3098009	c16df059	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-dual
+187	Pro Pinball Trilogy	T30701D 50	V1.100	E	1PINBALL.BIN	404848	b4ac82e1	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+194	Rayman 2: The Great Escape	17707D	V0.000	E	1ST_READ.BIN	3104016	265a5e3d	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-standalone
+195	Rayman 2: The Great Escape	17707D	V1.002	E	1ST_READ.BIN	935648	795b12f0	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-dual
+196	Re-Volt	6100003 50	V1.000	E	1ST_READ.BIN	3497668	804e3823	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	1	59.94	retail-native-standalone
+197	Re-Volt	T8107D  50	V1.001	E	1ST_READ.BIN	2940068	73eb47af	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-cdda
+198	Ready 2 Rumble Boxing	T9704D  05	V1.000	E	1ST_READ.BIN	2060224	748f5977	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-cdda-r2r
+406	Ready 2 Rumble Boxing	T9704N	V1.000	JUE	1ST_READ.BIN	1935520	88ad980b	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0	59.94	retail-native-cdda-r2r
+407	Ready 2 Rumble Boxing	T9704D  50	V1.000	E	1ST_READ.BIN	2060320	b02175a0	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-cdda-r2r
+199	Ready 2 Rumble Boxing: Round 2	T9711D  50	V1.001	E	1ST_READ.BIN	1412448	c67b8f25	60 by itself		Counts 60 or 30 steps a second	60i525 480 lines y18	50i625 480 lines y45	19	59.94	retail-native-standalone
+200	Ready 2 Rumble Boxing: Round 2	T9711D  50	V1.001	E	1ST_READ.BIN	1412448	e396c4ce	60 by itself		Counts 60 or 30 steps a second	60i525 480 lines y18	50i625 480 lines y45	19	59.94	retail-native-standalone
+204	Red Dog	MK-5102151	V1.520	E	1ST_READ.BIN	3456824	e4e24bc7	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+214	Resident Evil 3: Nemesis	T7021D  72	V1.000	E	1ST_READ.BIN	155492	2d391df8	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	15		retail-native-dual
+215	Resident Evil 3: Nemesis	T7021D  05	V1.000	E	1ST_READ.BIN	2100964	de320269	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	15	59.94	retail-native-standalone
+216	Resident Evil 3: Nemesis	T7021D  18	V1.000	E	1ST_READ.BIN	2103108	c0b61508	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	15	59.94	retail-native-standalone
+217	Rez	MK-5119250	V1.003	E	1ST_READ.BIN	1113616	65aebcc4	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+218	Roadsters	T22901D 50	V1.010	E	1ST_READ.BIN	840576	702d56a6	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda-rd
+220	Samba de Amigo	MK-5109250	V1.002	E	1ST_READ.BIN	2168640	9ccd832d	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-standalone
+222	Sega Bass Fishing	MK-5100650	V1.020	E	1ST_READ.BIN	1089362	5dbaf553	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+223	Sega Extreme Sports	MK-5108150	V1.001	E	1ST_READ.BIN	1952868	67e1aa49	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	3	59.94	retail-native-cdda
+225	Shadow Man	T8104D  58	V1.002	E	1ST_READ.BIN	1613020	57366274	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-dual
+226	Shadow Man	T8104D  18	V1.020	E	1ST_READ.BIN	1611260	9fbeb819	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-dual
+230	Shenmue Passport	MK-5105950	V1.000	E	1ST_READ.BIN	5054464	a3191a86	60 by itself		Same numbers as the US version	60i525 480 lines y18	50i625 480 lines y45	5		retail-physical
+231	Shenmue II	MK-5118450	V1.001	E	1ST_READ.BIN	3196456	dade8909	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+232	Shenmue II	MK-5118450	V1.001	E	1ST_READ.BIN	3196456	dade8909	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+233	Shenmue II	MK-5118450	V1.001	E	1ST_READ.BIN	3196456	dade8909	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-physical
+234	Shenmue II	MK-5118450	V1.001	E	1ST_READ.BIN	3196456	dade8909	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2		retail-physical
+235	Silent Scope	T9505D	V1.000	E	1ST_READ.BIN	1386304	464bfe86	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-standalone
+236	Silver	T15109D	V1.001	E	1ST_READ.BIN	2952928	879e4f23	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	19	59.94	retail-native-standalone
+237	Silver	T15109D	V1.000	E	1ST_READ.BIN	2954336	8501ccc6	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	19	59.94	retail-native-dual
+238	Silver	T15109D	V1.000	E	1ST_READ.BIN	2954368	07a5fff9	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	19	59.94	retail-native-dual
+242	Skies of Arcadia, US discs	MK-51052	V1.002	U	1ST_READ.BIN	5460080	91008b03	60 by itself		Nothing to time	60i525 480 lines y18	60i525 480 lines y18	0		retail-native-dual
+243	Skies of Arcadia, US discs	MK-51052	V1.002	U	1ST_READ.BIN	5460080	91008b03	60 by itself		Nothing to time	60i525 480 lines y18	60i525 480 lines y18	0		retail-native-dual
+244	Slave Zero	T15104D 50	V1.000	E	1ST_READ.BIN	1327792	63199a0d	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-standalone
+246	Sonic Adventure	MK-5100050	V1.003	E	1ST_READ.BIN	6735296	db2b85b5	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	10		retail-native-standalone
+247	Sonic Adventure	MK-5100950	V1.000	E	1ST_READ.BIN	6751264	523d8731	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	10		retail-native-dual
+250	Sonic Shuffle	MK-5106050	V1.000	E	1ST_READ.BIN	1014596	18f5abb6	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	6		retail-native-standalone
+411	Soldier of Fortune	T17726D 50	V1.000	E	1ST_READ.BIN	773008	e058d19c	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	4	59.94	retail-native-standalone
+254	Space Channel 5	MK-5105150	V1.000	E	1ST_READ.BIN	2490368	9da27f6c	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	146	59.94	retail-native-standalone
+255	Space Channel 5	MK-5105150	V1.001	E	1ST_READ.BIN	2490368	1e11b018	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	146	59.94	retail-native-standalone
+256	Spawn: In the Demon's Hand	T36816D 50	V1.000	E	1ST_READ.BIN	1219684	024fddea	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	19	59.94	retail-native-standalone
+257	Spec Ops II: Omega Squad	T45004D 50	V1.002	E	1ST_READ.BIN	1004180	fae050b6	60 by itself	movie number	Moves by measured time	60i525 480 lines y18	50i625 512 lines y37	7	50.00	retail-native-cdda
+258	Speed Devils	T17702D 50	V1.004	E	1ST_READ.BIN	3565030	18eb83da	60 by itself	K-UI has it or it is built	Moves by measured time	60i525 480 lines y18	50i625 480 lines y45	10	59.94	retail-native-cdda-rows
+261	Spider-Man, US disc	T13008N	V1.000	U	1ST_READ.BIN	3851620	88fd5d3a	60 by itself		Nothing to time	60i525 480 lines y18	50i625 512 lines y37	27	59.94	retail-native-standalone
+262	Star Wars: Demolition	T13010D 05	V1.000	E	1ST_READ.BIN	3812260	ed2b99ed	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 480 lines y45	24	59.94	retail-native-cdda-v8
+263	Star Wars Episode I: Jedi Power Battles	T23002D	V1.003	E	1ST_EURO.BIN	1586880	8e678018	60 by itself	movie number	Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	8	50.00	retail-native-standalone
+264	Star Wars Episode I: Racer	T23001D 50	V1.005	E	1ST_READ.BIN	1020436	b73c1851	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 528 lines y33	11	59.94	retail-native-standalone
+265	Street Fighter Alpha 3	T7005D  50	V1.000	E	1ST_READ.BIN	7773184	1ef78323	60 by itself		Same numbers as the Japanese version	60p263 240 lines	50i625 480 lines y45	0		retail-native-standalone
+267	Street Fighter III: Double Impact	T7006D  50	V1.001	E	1ST_READ.BIN	1212288	95b7d8ab	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	60i525 480 lines y18	0		retail-native-dual
+268	Stunt GP	T22904D 50	V1.001	E	1ST_READ.BIN	2290668	350c57b6	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-cdda-rows
+269	Stupid Invaders	T17711D	V1.000	E	1ST_READ.BIN	738592	3f70b769	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	0	59.94	retail-native-standalone
+270	Stupid Invaders	T17711D	V1.000	E	1ST_READ.BIN	738592	3f70b769	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 560 lines y25	0	59.94	retail-native-standalone
+273	Super Magnetic Neo	T40206D 50	V1.001	E	1ST_READ.BIN	3416096	89ff0dc0	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-standalone
+284	Time Stalkers	MK-5101153	V1.003	E	1ST_READ.BIN	669056	ab926bbf	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-dual
+285	Tokyo Highway Challenge	T40201D 50	V1.001	E	1ST_READ.BIN	1066976	b74b25ab	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	0		retail-native-cdda-b1
+292	Tony Hawk's Skateboarding	T40204D 50	V1.001	E	1ST_READ.BIN	2867780	f5ddcce8	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	30	59.94	retail-native-standalone
+290	Tony Hawk's Pro Skater 2	T13008D 05	V1.001	E	1ST_READ.BIN	3511684	85ddb0ea	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	35	59.94	retail-native-standalone
+291	Tony Hawk's Pro Skater 2	T13008D 18	V1.000	E	1ST_READ.BIN	3513828	60adfa29	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	35	59.94	retail-native-standalone
+293	Toy Commander	MK-5102050	V1.021	E	1GUTH.BIN	748444	8d0d37b1	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	6		retail-native-cdda
+294	Toy Racer	MK-5114950	V1.050	E	1TOYRACE.BIN	972324	d272292b	60 by itself		Moves by measured time	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+057	Toy Story 2: Buzz Lightyear to the Rescue!	T13003D 18	V1.002	E	1ST_READ.BIN	8360398	6284e58f	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 512 lines y37	23	59.94	retail-native-standalone
+058	Toy Story 2: Buzz Lightyear to the Rescue!	T13003D 05	V1.005	E	1ST_READ.BIN	8474638	0a30f2f1	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 512 lines y37	22	59.94	retail-native-standalone
+059	Toy Story 2: Buzz Lightyear to the Rescue!	T13003D 09	V1.000	E	1ST_READ.BIN	8476270	29aefeb4	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 512 lines y37	23	59.94	retail-native-standalone
+300	UEFA Striker	T15102D 50	V1.000	E	1ST_READ.BIN	187808	978c6d5a	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	3		retail-native-dual
+301	Ultimate Fighting Championship	T40203D 50	V1.000	E	1ST_READ.BIN	1038244	405b3a8d	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	17	59.94	retail-native-standalone
+302	Unreal Tournament	T15113D 50	V1.004	E	1ST_READ.BIN	2611836	bf52882d	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	0		retail-native-cdda
+303	V-Rally 2: Expert Edition	T15105D 50	V0.002	E	1ST_READ.BIN	2399460	9ad00b70	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	2	59.94	retail-native-cdda-vr
+304	Vanishing Point	T-8110D-50	V1.002	E	1ST_READ.BIN	1514304	b0499fc2	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 544 lines y29	18	59.94	retail-native-cdda-f
+305	Vigilante 8: 2nd Offense	T13002D	V1.000	E	1ST_READ.BIN	3531172	8b124a00	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	22	59.94	retail-native-cdda-v8
+306	Virtua Athlete 2K	MK-5109450	V1.003	E	1ST_READ.BIN	1740384	1deea251	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+307	Virtua Fighter 3tb	MK-5100150	V1.000	E	1ST_READ.BIN	1179648	692cfa0b	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	2		retail-physical
+308	Virtua Striker 2 ver. 2000.1	MK-5102850	V1.001	E	1ST_READ.BIN	2162688	36642499	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	0		retail-physical
+309	Virtua Striker 2 ver. 2000.1	MK-5102850	V1.007	E	1ST_READ.BIN	2162688	a6c19f4b	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 560 lines y25	0		retail-physical
+310	Virtua Tennis	MK-51054	V1.001	U	1ST_READ.BIN	2084052	b8efbd50	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+311	Virtua Tennis	MK-51054	V0.900	E	1ST_READ.BIN	2088052	07f6dba5	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+312	Virtua Tennis	5105450	V1.000	E	1ST_READ.BIN	2111860	75c06a4e	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+313	Virtua Tennis	MK-5105450	V1.001	E	1ST_READ.BIN	2111988	7a5b9c61	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+314	Virtua Tennis 2	MK-5118650	V1.009	E	1ST_READ.BIN	2768480	b9370d52	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+318	Wacky Races	T15106D	V1.000	E	1ST_READ.BIN	162754	246bb553	60 by itself		Its own 60 Hz mode sets the speed	60i525 480 lines y18	50i625 480 lines y45	7		retail-native-standalone
+319	Wetrix+	T40504D 50	V1.000	E	1ST_READ.BIN	1476416	1c7b4e2b	60 by itself		Its own 60 Hz choice only changes the picture	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-cdda
+317	WWF Royal Rumble	T10003D 50	V1.000	E	1ST_READ.BIN	1358628	d9938182	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 480 lines y45	4	59.94	retail-native-dual
+321	Zombie Revenge	MK-5103850	V1.000	E	1ST_READ.BIN	10299711	f94ac572	60 by itself		Same numbers as the Japanese version	60i525 480 lines y18	50i625 528 lines y33	0		retail-native-standalone
+003	90 Minutes: Sega Championship Football	MK-5119050	V1.009	E	1ST_READ.BIN	745280	01801e1d	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 560 lines y25	0		retail-native-standalone
+130	Fur Fighters and Dead or Alive 2, demo disc	D-0009-50	V1.100	E	1ST_READ.BIN	1115168	52e3cb1a	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	2		retail-native-dual
+145	Iron Aces	T44904D 50	V1.000	E	1ST_READ.BIN	1011716	b4255f01	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 560 lines y25	18	59.94	retail-native-standalone
+159	MSR: Metropolis Street Racer	MK-5102250	V1.002	E	1ST_READ.BIN	500644	48c42ddb	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+160	MSR: Metropolis Street Racer	MK-5102250	V1.009	E	1ST_READ.BIN	500644	48c42ddb	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+161	MSR: Metropolis Street Racer	MK-5102250	V1.001	E	1ST_READ.BIN	500644	48c42ddb	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+171	NBA 2K	MK-5100450	V1.006	E	1ST_READ.BIN	3309732	6cc3cbf3	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	4	59.94	retail-native-standalone
+173	NBA 2K2, US disc	MK-51178	V1.000	U	1ST_READ.BIN	3309092	214581b9	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	60i525 480 lines y18	1	59.94	retail-native-standalone
+182	Phantasy Star Online Ver. 2	MK-5119350	V1.000	E	1ST_READ.BIN	156976	e962ac47	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 512 lines y37	5		retail-native-standalone
+183	Planet Ring	MK-5112550	V1.005	E	1ST_READ.BIN	2875456	c4229b0e	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 512 lines y37	0		retail-native-standalone
+190	Quake III: Arena	MK-5106150	V1.000	E	1ST_READ.BIN	98692	1d36993f	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 512 lines y37	3		retail-native-dual
+248	Sonic Adventure 2	MK-5111750	V1.002	E	1ST_READ.BIN	1577860	465fa358	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 544 lines y29	25		retail-native-dual
+249	Sonic Adventure 2	MK-5111750	V1.008	E	1ST_READ.BIN	1578116	5a27188b	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 544 lines y29	25		retail-native-dual
+259	Speed Devils Online Racing	T17713D 50	V1.003	E	1ST_READ.BIN	506932	ef2949e8	60, main program not seen		Not known: the game is a later program	60i525 480 lines y18	50i625 480 lines y45	2	59.94	retail-native-cdda-sdo
+068	DreamKey, versions 2.0 to 3.1	8320068 50	V1.001	E	1ST_READ.BIN	2829082	906458ac	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+069	DreamKey, versions 2.0 to 3.1	832006946	V1.000	E	1ST_READ.BIN	2829082	906458ac	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+070	DreamKey, versions 2.0 to 3.1	832006906	V1.000	E	1ST_READ.BIN	2829082	906458ac	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+071	DreamKey, versions 2.0 to 3.1	832004646	V1.003	E	1ST_READ.BIN	2833434	1d270ef2	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+075	DreamKey, versions 2.0 to 3.1	832005350	V1.001	E	1ST_READ.BIN	2833434	1d270ef2	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+076	DreamKey, versions 2.0 to 3.1	832004550	V1.000	E	1ST_READ.BIN	2833434	1d270ef2	menu or browser		Nothing to time	60i525 480 lines y18	50i625 480 lines y45	1	59.94	retail-native-standalone
+077	DreamOn discs	8320021 50	V1.001	E	0DREAMON.BIN	1046784	6b851a66	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	11		retail-native-standalone
+078	DreamOn discs	8320026 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	15		retail-native-standalone
+079	DreamOn discs	8320040 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	16		retail-native-standalone
+080	DreamOn discs	8320002 50	V1.003	E	1ST_READ.BIN	997952	da4e9096	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	8		retail-native-standalone
+081	DreamOn discs	8320028 50	V1.000	E	0DREAMON.BIN	1047968	4104185c	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	24		retail-native-standalone
+082	DreamOn discs	8320031 09	V1.000	E	0DREAMON.BIN	1047968	4104185c	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	24		retail-native-standalone
+083	DreamOn discs	8320027 50	V1.000	E	0DREAMON.BIN	1047968	4104185c	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	43		retail-native-standalone
+084	DreamOn discs	8320032 50	V1.000	E	0DREAMON.BIN	1048160	8defc73f	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	6		retail-native-standalone
+085	DreamOn discs	8320035 50	V0.900	E	0DREAMON.BIN	1050208	7bcbd523	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	5		retail-native-standalone
+086	DreamOn discs	8320038 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	12		retail-native-standalone
+087	DreamOn discs	8320043 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	2		retail-native-standalone
+088	DreamOn discs	8320047 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	10		retail-native-standalone
+089	DreamOn discs	8320051 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	7		retail-native-standalone
+090	DreamOn discs	8320054 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	7		retail-native-standalone
+091	DreamOn discs	8320056 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	2		retail-native-standalone
+092	DreamOn discs	8320060 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	6		retail-native-standalone
+093	DreamOn discs	8320001 50	V1.000	E	1ST_READ.BIN	997984	759229a4	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	9		retail-native-standalone
+094	DreamOn discs	8320062 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	5		retail-native-standalone
+095	DreamOn discs	8320064 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	28		retail-native-standalone
+096	DreamOn discs	8320066 50	V1.000	E	0DREAMON.BIN	1050240	b2f19324	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	12		retail-native-standalone
+097	DreamOn discs	8320006 71	V1.002	E	1ST_READ.BIN	997984	759229a4	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	8		retail-native-standalone
+098	DreamOn discs	8320011 50	V1.000	E	0DREAMON.BIN	996960	9e1636bd	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	4		retail-native-dual
+099	DreamOn discs	8320012 50	V1.000	E	0DREAMON.BIN	1046208	431bb2ab	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	4		retail-native-standalone
+100	DreamOn discs	8320015 50	V1.000	E	0DREAMON.BIN	1046784	6b851a66	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	4		retail-native-standalone
+101	DreamOn discs	8320025 50	V1.000	E	0DREAMON.BIN	1047360	a8302bb7	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	12		retail-native-standalone
+102	DreamOn discs	8320017 50	V1.001	E	0DREAMON.BIN	1046784	6b851a66	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	6		retail-native-standalone
+103	DreamOn discs	8320019 50	V1.000	E	0DREAMON.BIN	1047360	a8302bb7	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	7		retail-native-standalone
+104	DreamOn discs	8320023 50	V1.000	E	0DREAMON.BIN	1047872	349edeb3	menu or browser		Nothing to time	60i525 480 lines y18	50i625 544 lines y29	8		retail-native-standalone
