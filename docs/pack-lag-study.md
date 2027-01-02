@@ -34,7 +34,7 @@ Numbers: [evidence/pack-new-route](evidence/pack-new-route/README.md).
 
 ## The music
 
-- The disc has 36 CD tracks. Its menu plays them; the CD music reader played them on 11 December [console].
+- The disc has 36 CD tracks. Its menu plays one of them, track 39, in a loop (corrected on 1 January 2027 from the program); the CD music reader played them on 11 December [console].
 - The ten Genesis games make their own sound. None of the Smash modules has a CD player, so the menu is silent.
 - Music with working games needs the CD music reader to hand over as the Smash menu module does. That is a new module.
 

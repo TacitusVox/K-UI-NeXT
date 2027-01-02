@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step D: K-UI chooses the reader by itself (spec)
 
-Status: **second form, delivered as K-UI `d1fc94b852bd`, not run on a console yet** ([evidence](evidence/pack-new-route/README.md)).
+Status: **third form, K-UI `3b35c985ca2e`, not run on a console yet**: every listed disc on
+[the pack New reader](pack-new-spec.md), and Smash Pack on its own save card with every setting. The second form,
+`d1fc94b852bd` ([evidence](evidence/pack-new-route/README.md)), cured the lag on DreamOn 4, but not in Sonic Adventure's
+opening movie [console]. Sections 3 to 6 are written for that form; where they differ, the new spec holds.
 The first form, `de6b722b12a8`, started its three discs, but play lagged ([evidence](evidence/pack-auto-route/README.md),
 [study](pack-lag-study.md)). On 1 January the owner chose: demo discs and Smash Pack to the New reader now, then a New build
 with Generator's sound rule.
@@ -90,7 +93,9 @@ names the reader: `Background New (X) for a pack disc (chosen by K-UI)` or `Pack
 - RAM patches On keeps today's behaviour.
 - Leaving a demo for the disc's menu may end on a page instead.
 
-Next: the New reader with the sound-memory rule, for Generator's kind.
+Since the third form: New (X) takes `retail-native-pack.kui`, Generator's kind included. Without that file, standalone New
+for the others and the pack reader for Generator's kind. Smash Pack has its own save card whatever the Virtual VMU setting
+says (the owner's choice, 1 January 2027); only without `retail-smash-menu.kui` is it a demo disc.
 
 ## 7. Checks and the console round
 
