@@ -1,0 +1,30 @@
+nfl_blitz_2000_v2000
+  as it is, alone: 99 reads, 1416 sectors, 5 reads outside main memory (PLAYERS.KAT, GENERIC.KAT, TKPERM.KAT, CURSORS.KAT, INTRO.KAT); pool requests that got nothing: 0; 400 screens, 358 frames, 37956 vertices; step limit at 8c232f98
+  with the rows, beside the reader: 773 reads, 1416 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 354 frames, 37524 vertices; step limit at 8c232fbc
+  sound memory at the end: 684 blocks of 2 KB in use, 0 longwords differ, sha256 1a9b3320745a6064
+  files in the same order: True (19 and 19); drawing lists: 5 and 5 different ones, 5 the same at the same place
+nfl_blitz_2000_v1002
+  as it is, alone: 99 reads, 1416 sectors, 6 reads outside main memory (AUDIO64.DRV, PLAYERS.KAT, GENERIC.KAT, TKPERM.KAT, CURSORS.KAT, INTRO.KAT); pool requests that got nothing: 0; 400 screens, 358 frames, 37956 vertices; step limit at 8c236bee
+  with the rows, beside the reader: 773 reads, 1416 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 357 frames, 37848 vertices; step limit at 8c236bda
+  sound memory at the end: 684 blocks of 2 KB in use, 0 longwords differ, sha256 7c0882207fef0551
+  files in the same order: True (19 and 19); drawing lists: 5 and 5 different ones, 5 the same at the same place
+nfl_blitz_2000_eu
+  as it is, alone: 99 reads, 1416 sectors, 5 reads outside main memory (PLAYERS.KAT, GENERIC.KAT, TKPERM.KAT, CURSORS.KAT, INTRO.KAT); pool requests that got nothing: 0; 400 screens, 358 frames, 37956 vertices; step limit at 8c2358da
+  with the rows, beside the reader: 773 reads, 1416 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 354 frames, 37524 vertices; step limit at 8c234490
+  sound memory at the end: 684 blocks of 2 KB in use, 0 longwords differ, sha256 951ddc7651b94bd7
+  files in the same order: True (19 and 19); drawing lists: 5 and 5 different ones, 5 the same at the same place
+nfl_blitz_2001_us
+  as it is, alone: 80 reads, 1333 sectors, 3 reads outside main memory (PLAYERS.KAT, GENERIC.KAT, CURSORS.KAT); pool requests that got nothing: 0; 400 screens, 6 frames, 28 vertices; step limit at 8c1101a0
+  with the rows, beside the reader: 600 reads, 1333 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 6 frames, 28 vertices; step limit at 8c1101a0
+  sound memory at the end: 530 blocks of 2 KB in use, 0 longwords differ, sha256 a393207ab34d979f
+  files in the same order: True (18 and 18); drawing lists: 6 and 6 different ones, 6 the same at the same place
+arabian_nights_us
+  as it is, alone: 22 reads, 774 sectors, 1 reads outside main memory (COMMON.KAT); pool requests that got nothing: 0; 400 screens, 3 frames, 0 vertices; step limit at 8c03c78c
+  with the rows, beside the reader: 517 reads, 774 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 3 frames, 0 vertices; step limit at 8c03c7b4
+  sound memory at the end: 502 blocks of 2 KB in use, 0 longwords differ, sha256 4cbd6d9fc549fc33
+  files in the same order: True (9 and 9); drawing lists: 3 and 3 different ones, 3 the same at the same place
+lodoss_war_jp
+  as it is, alone: 23 reads, 4239 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 186 frames, 0 vertices; step limit at 8c338362
+  with the rows, beside the reader: 23 reads, 4239 sectors, 0 reads outside main memory; pool requests that got nothing: 0; 400 screens, 186 frames, 0 vertices; step limit at 8c338362
+  sound memory at the end: 1 blocks of 2 KB in use, 0 longwords differ, sha256 aced6def79e2703e
+  files in the same order: True (7 and 7); drawing lists: 2 and 2 different ones, 2 the same at the same place
