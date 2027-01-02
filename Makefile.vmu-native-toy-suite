@@ -360,6 +360,9 @@ TOY_READY_2_RUMBLE ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
 TOY_ROADSTERS_ROOM ?= 0
+# docs/lag-study-2027-01-02.md: Hydro Thunder's row also leaves the picture on
+# while the game changes the display's address (stage only).
+TOY_HYDRO_PICTURE ?= 0
 # docs/freestyle-low-keep-spec.md: a game's clear of the readers' low area
 # skipped (stage only).
 TOY_LOW_KEEP ?= 0
@@ -2059,6 +2062,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_ROADSTERS_ROOM),0)
 $(error TOY_ROADSTERS_ROOM must be 0 or 1)
 endif
+ifeq ($(TOY_HYDRO_PICTURE),1)
+# docs/lag-study-2027-01-02.md: one more halfword in Hydro Thunder's memory-fit row.
+ifneq ($(TOY_SOUND_ROWS),1)
+$(error TOY_HYDRO_PICTURE needs TOY_SOUND_ROWS=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HYDRO_PICTURE=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_HYDRO_PICTURE),0)
+$(error TOY_HYDRO_PICTURE must be 0 or 1)
+endif
 ifeq ($(TOY_EXIT_PAGE),1)
 # docs/cdda-sound-memory-games-study.md 8.4: the menu call's way out in the
 # low part. TOY_EXIT_STACK's page prints the game's caller and registers.
@@ -2547,6 +2560,9 @@ ifeq ($(TOY_READY_2_RUMBLE),1)
 endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 	@printf '%s\n' 'TOY_ROADSTERS_ROOM=1' >> $@.tmp
+endif
+ifeq ($(TOY_HYDRO_PICTURE),1)
+	@printf '%s\n' 'TOY_HYDRO_PICTURE=1' >> $@.tmp
 endif
 ifeq ($(TOY_EXIT_PAGE),1)
 	@printf '%s\n' 'TOY_EXIT_PAGE=1' >> $@.tmp

@@ -534,6 +534,14 @@ def by_version(option, version, edits):
     return row[:6] + (row[6] + edits,)
 
 
+# docs/lag-study-2027-01-02.md: Hydro Thunder leaves the picture on at every
+# refresh. Its switch needs TOY_SOUND_ROWS=1.
+OPTIONS.append(Option('--hydro-picture', 'TOY_HYDRO_PICTURE', [
+    by_version('--sound-rows', 'V1.009', [(0x1A649C, 0x4E0B, 0x0009)]),
+    by_version('--sound-rows', 'V1.020', [(0x1A649C, 0x4E0B, 0x0009)]),
+], says="Hydro Thunder's picture left on", instead=('--sound-rows',)))
+
+
 # docs/cdda-mk-gold-study.md: Mortal Kombat Gold's sounds stay off channels 62
 # and 63. Its switch needs TOY_MK_GOLD=1.
 OPTIONS.append(Option('--mk-channels', 'TOY_MK_CHANNELS', [

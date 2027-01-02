@@ -272,7 +272,10 @@ static const struct kui_game_vga_edit kui_memory_fit_expendable_jp[] = {
  * Thunder (US) has the latter for both). Its error path, its end and its
  * answer stay the game's. Never edited by hand:
  * docs/evidence/cdda-sound-memory-games-study/read_rows.py --rows FILE. */
-/* Hydro Thunder (Europe) and its later US pressing V1.020, one program */
+/* Hydro Thunder (Europe) and its later US pressing V1.020, one program. With
+ * KUI_NATIVE_HYDRO_PICTURE (docs/lag-study-2027-01-02.md, reader ht) one more:
+ * at every refresh the game switches the picture off, changes the display's
+ * address and switches it on again. The call that switches it off is a NOP. */
 static const struct kui_game_vga_edit kui_memory_fit_hydro_thunder_v1009[] = {
     {0x089126, 0xd324, 0x6d63},
     {0x089128, 0x6163, 0x6853},
@@ -306,6 +309,9 @@ static const struct kui_game_vga_edit kui_memory_fit_hydro_thunder_v1009[] = {
     {0x089162, 0xa045, 0xa052},
     {0x0891bc, 0xa4f4, 0x1e34},
     {0x0891be, 0x8c09, 0x8c0a},
+#if defined(KUI_NATIVE_HYDRO_PICTURE) && KUI_NATIVE_HYDRO_PICTURE
+    {0x1a649c, 0x4e0b, 0x0009},
+#endif
 };
 
 /* Centipede (US) */

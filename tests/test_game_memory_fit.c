@@ -36,6 +36,13 @@ struct spec_entry {
 #else
 #define ROOM(...)
 #endif
+/* --hydro-picture, docs/lag-study-2027-01-02.md: one more halfword of one
+ * --sound-rows program, on both its discs. */
+#if defined(KUI_NATIVE_HYDRO_PICTURE) && KUI_NATIVE_HYDRO_PICTURE
+#define PICTURE(...) , __VA_ARGS__
+#else
+#define PICTURE(...)
+#endif
 #if defined(KUI_NATIVE_MK_CHANNELS) && KUI_NATIVE_MK_CHANNELS
 #define CHANNELS(...) , __VA_ARGS__
 #else
@@ -201,7 +208,8 @@ static const struct spec_entry spec[] = {
             {0x089150, 0x60C3, 0x8900}, {0x089152, 0x66A3, 0xD31A}, {0x089154, 0x6583, 0x65B3},
             {0x089158, 0x049E, 0x6683}, {0x08915A, 0x2008, 0x3A8C}, {0x08915C, 0x8955, 0x3D88},
             {0x08915E, 0x9419, 0x2DD8}, {0x089160, 0xD518, 0x8BE6}, {0x089162, 0xA045, 0xA052},
-            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}),
+            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}
+            PICTURE({0x1A649C, 0x4E0B, 0x0009})),
         LITERALS({0x0891BC, 0x8c09a4f4u, 0x8c0a1e34u})},
     {"T-9702N   ", "V1.020", 'U', 1888290u, 0x55e9b520u,
         "d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c",
@@ -216,7 +224,8 @@ static const struct spec_entry spec[] = {
             {0x089150, 0x60C3, 0x8900}, {0x089152, 0x66A3, 0xD31A}, {0x089154, 0x6583, 0x65B3},
             {0x089158, 0x049E, 0x6683}, {0x08915A, 0x2008, 0x3A8C}, {0x08915C, 0x8955, 0x3D88},
             {0x08915E, 0x9419, 0x2DD8}, {0x089160, 0xD518, 0x8BE6}, {0x089162, 0xA045, 0xA052},
-            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}),
+            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}
+            PICTURE({0x1A649C, 0x4E0B, 0x0009})),
         LITERALS({0x0891BC, 0x8c09a4f4u, 0x8c0a1e34u})},
     {"T40602N   ", "V1.004", 'U', 3332420u, 0x711a898au,
         "02c3a4d11ab7814e42bdb0d9de086b4a330bc0f1e73f3ab41b52b01ebbafad2e",
