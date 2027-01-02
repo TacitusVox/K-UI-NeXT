@@ -28,6 +28,8 @@ runtime,n,kind,owner=h['_kui_smash_menu_loader_runtime']
 assert n==(632+96 if "__kui_smash_card_session_flow" in h else 632) and kind==1 and handoff[3][owner][1]==1 and handoff[3][owner][2]&7==3
 assert begin<=runtime<runtime+n<=end
 blob=a.handoff_bin.read_bytes();assert len(blob)==end-begin and blob[runtime-begin:runtime-begin+n]==bytes(n)
+read,n,kind,owner=h['_kui_smash_menu_loader_read']
+assert kind==2 and n and begin<=read<read+n<=end
 lines=['/* Generated from actual low resident and independent P2 handoff ELF. */']
 video=h.get('_kui_smash_menu_loader_phase_video')
 if video is not None:
@@ -36,6 +38,6 @@ if video is not None:
     assert h['__smash_menu_loader_bss_begin'][0]<=address<address+n<=bss
     lines.append(f'#define KUI_SMASH_MENU_PHASE_VIDEO_P2 UINT32_C(0x{address:08x})')
 for key,value in {'FIRMWARE_P2':firmware+0x20000000,'STOP_P2':stop+0x20000000,'RAW_CRC32':zlib.crc32(raw),'HANDOFF_CRC32':zlib.crc32(blob),
-    'HANDOFF_BYTES':len(blob),'HANDOFF_END':end,'HANDOFF_BSS_END':bss,'RUNTIME_P2':runtime}.items():
+    'HANDOFF_BYTES':len(blob),'HANDOFF_END':end,'HANDOFF_BSS_END':bss,'RUNTIME_P2':runtime,'READ_P2':read}.items():
     lines.append(f'#define KUI_SMASH_MENU_{key} UINT32_C(0x{value:08x})')
 a.header.write_text('\n'.join(lines)+'\n')

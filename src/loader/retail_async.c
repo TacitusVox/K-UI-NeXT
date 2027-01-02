@@ -1916,7 +1916,7 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
 #if KUI_SMASH_MENU_LOADER
     /* The menu's music reads through here too, beside the menu's own work
      * (docs/smash-menu-music-spec.md). */
-    const uint32_t count=asked&~(KUI_SMASH_MENU_MUSIC_SOFT|KUI_SMASH_MENU_MUSIC_PROGRAMMED);
+    const uint32_t count=asked&~(KUI_SMASH_MENU_MUSIC_SOFT|KUI_SMASH_MENU_MUSIC_PROGRAMMED|KUI_SMASH_MENU_PROBE);
 #else
     const uint32_t count=1u;
 #endif
@@ -1949,6 +1949,8 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
         return KUI_SCI_STREAM_BUSY;
     enum kui_sci_stream_result result=KUI_SCI_STREAM_RESET;
 #if KUI_SMASH_MENU_LOADER
+    /* Nothing is read: whether the card is free for its other user. */
+    if(asked&KUI_SMASH_MENU_PROBE)return KUI_SCI_STREAM_OK;
     bool dma_failed=false;
 #endif
     if(open_bus()) for(uint32_t i=0u;i<count;i++) {
