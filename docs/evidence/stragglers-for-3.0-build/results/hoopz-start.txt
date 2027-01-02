@@ -1,0 +1,26 @@
+first sound at sample 0: +0 and +0 sectors
+first sound at sample 1: +0 and +0 sectors
+first sound at sample 587: +0 and +0 sectors
+first sound at sample 588: +1 and +1 sectors
+first sound at sample 589: +1 and +1 sectors
+first sound at sample 1175: +1 and +1 sectors
+first sound at sample 1176: +2 and +2 sectors
+first sound at sample 5000: +8 and +8 sectors
+first sound at sample 22050: +37 and +37 sectors
+first sound at sample 44098: +74 and +74 sectors
+first sound at sample 44099: +74 and +74 sectors
+no sound: +75 and +75 sectors
+PASS 026-T9709N-NBA-HOOPZ: the same answer in 12 cases; the read begins at the track, not 75 before it
+first sound at sample 0: +0 and +0 sectors
+first sound at sample 1: +0 and +0 sectors
+first sound at sample 587: +0 and +0 sectors
+first sound at sample 588: +1 and +1 sectors
+first sound at sample 589: +1 and +1 sectors
+first sound at sample 1175: +1 and +1 sectors
+first sound at sample 1176: +2 and +2 sectors
+first sound at sample 5000: +8 and +8 sectors
+first sound at sample 22050: +37 and +37 sectors
+first sound at sample 44098: +74 and +74 sectors
+first sound at sample 44099: +74 and +74 sectors
+no sound: +75 and +75 sectors
+PASS 025-T9713D-NBA-HOOPZ: the same answer in 12 cases; the read begins at the track, not 75 before it
