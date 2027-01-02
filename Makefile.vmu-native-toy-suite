@@ -343,6 +343,9 @@ TOY_SOUND_ROWS ?= 0
 # Nights, the same change for reader sm2, and Record of Lodoss War (Japan)'s
 # smaller main block (stage only).
 TOY_SOUND_ROWS2 ?= 0
+# docs/cdda-nba-showtime.md: NBA Showtime, the same change for reader sm3
+# (stage only).
+TOY_NBA_SHOWTIME ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
 TOY_ROADSTERS_ROOM ?= 0
@@ -2015,6 +2018,16 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SOUND_ROWS2),0)
 $(error TOY_SOUND_ROWS2 must be 0 or 1)
 endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+# docs/cdda-nba-showtime.md: the rows of one more such program.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_NBA_SHOWTIME needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_NBA_SHOWTIME=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_NBA_SHOWTIME),0)
+$(error TOY_NBA_SHOWTIME must be 0 or 1)
+endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 # docs/cdda-roadsters-reboot.md: more halfwords in Roadsters' two memory-fit rows.
 ifneq ($(TOY_SOUND_ROWS),1)
@@ -2480,6 +2493,9 @@ ifeq ($(TOY_SOUND_ROWS),1)
 endif
 ifeq ($(TOY_SOUND_ROWS2),1)
 	@printf '%s\n' 'TOY_SOUND_ROWS2=1' >> $@.tmp
+endif
+ifeq ($(TOY_NBA_SHOWTIME),1)
+	@printf '%s\n' 'TOY_NBA_SHOWTIME=1' >> $@.tmp
 endif
 ifeq ($(TOY_ROADSTERS_ROOM),1)
 	@printf '%s\n' 'TOY_ROADSTERS_ROOM=1' >> $@.tmp

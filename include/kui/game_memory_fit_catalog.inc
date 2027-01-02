@@ -776,6 +776,33 @@ static const struct kui_game_vga_edit kui_memory_fit_lodoss_war_jp[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_NBA_SHOWTIME) && KUI_NATIVE_NBA_SHOWTIME
+/* NBA Showtime (US, V1.003, and Europe, V1.001: one program), in reader sm3
+ * only: docs/cdda-nba-showtime.md. Its sound routine is the one of the rows
+ * above, built without optimisation: every value stands on the stack. The
+ * first two halfwords lead from its checks to our body in its padding; the
+ * last two name the sound library's own writer. Never edited by hand:
+ * docs/evidence/cdda-nba-showtime-build/rows.py --rows FILE. */
+static const struct kui_game_vga_edit kui_memory_fit_nba_showtime[] = {
+    {0x0e9e80, 0x51f8, 0xa022}, {0x0e9e82, 0x50f6, 0x0009}, {0x0e9ec8, 0x0009, 0xd31e},
+    {0x0e9eca, 0x0009, 0x430b}, {0x0e9ecc, 0x0009, 0xe401}, {0x0e9ece, 0x0009, 0x52f8},
+    {0x0e9ed0, 0x0009, 0x51f6}, {0x0e9ed2, 0x0009, 0x3212}, {0x0e9ed4, 0x0009, 0x8b00},
+    {0x0e9ed6, 0x0009, 0x6213}, {0x0e9ed8, 0x0009, 0x1f27}, {0x0e9eda, 0x0009, 0x56f3},
+    {0x0e9edc, 0x0009, 0x761f}, {0x0e9ede, 0x0009, 0xe0e0}, {0x0e9ee0, 0x51f8, 0x2609},
+    {0x0e9ee2, 0x50f6, 0x1f63}, {0x0e9ee4, 0xd216, 0x54fa}, {0x0e9ee6, 0x420b, 0x4408},
+    {0x0e9ee8, 0x0009, 0xd017}, {0x0e9eea, 0x1f07, 0x044e}, {0x0e9eec, 0xe401, 0xd317},
+    {0x0e9eee, 0xd315, 0x430b}, {0x0e9ef0, 0x430b, 0xe501}, {0x0e9ef2, 0x0009, 0x2008},
+    {0x0e9ef4, 0x52f4, 0x8b46}, {0x0e9ef6, 0x2228, 0x54f9}, {0x0e9ef8, 0x8b32, 0x6043},
+    {0x0e9efa, 0x56f9, 0x4008}, {0x0e9efc, 0x55f7, 0xd353}, {0x0e9efe, 0x54fa, 0x4011},
+    {0x0e9f00, 0x4408, 0x8900}, {0x0e9f02, 0xd011, 0xd30f}, {0x0e9f04, 0x044e, 0x55f3},
+    {0x0e9f06, 0xd311, 0x430b}, {0x0e9f08, 0x430b, 0x56f7}, {0x0e9f0a, 0x0009, 0x52f7},
+    {0x0e9f0c, 0x2008, 0x51f9}, {0x0e9f0e, 0x8908, 0x312c}, {0x0e9f10, 0xe400, 0x1f19},
+    {0x0e9f12, 0xd30c, 0x51f8}, {0x0e9f14, 0x430b, 0x3128}, {0x0e9f16, 0x0009, 0x2118},
+    {0x0e9f18, 0xe000, 0x8fd9}, {0x0e9f1a, 0x7f2c, 0x1f18}, {0x0e9f1c, 0x4f26, 0xa07d},
+    {0x0e9f1e, 0x000b, 0x0009}, {0x0e9f40, 0xb0f0, 0x7a4c}, {0x0e9f42, 0x8c0e, 0x8c0f},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -969,6 +996,16 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T27903M", "V1.001", 'J', 3483108u, 0x55d54262u,
         kui_memory_fit_lodoss_war_jp,
         sizeof(kui_memory_fit_lodoss_war_jp) / sizeof(kui_memory_fit_lodoss_war_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_NBA_SHOWTIME) && KUI_NATIVE_NBA_SHOWTIME
+    {"T-9706N", "V1.003", 'U', 3175076u, 0x26543994u,
+        kui_memory_fit_nba_showtime,
+        sizeof(kui_memory_fit_nba_showtime) / sizeof(kui_memory_fit_nba_showtime[0]),
+        NULL, 0, NULL, 0},
+    {"T-9706D-50", "V1.001", 'E', 3175076u, 0x26543994u,
+        kui_memory_fit_nba_showtime,
+        sizeof(kui_memory_fit_nba_showtime) / sizeof(kui_memory_fit_nba_showtime[0]),
         NULL, 0, NULL, 0},
 #endif
 };
