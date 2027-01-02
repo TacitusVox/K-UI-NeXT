@@ -66,6 +66,11 @@ Known games that force 50 Hz and are not fixed:
 
 ## Windows CE games
 
+**Updated the same day by [the work on the Windows CE games](wince-pal-60hz.md):** running every
+program on an emulated US console showed that Railroad Tycoon II, Championship Surfer and Urban
+Chaos also stop. KISS needs two small values and The Next Tetris no movie change. The tables
+below are the study as it was.
+
 The video driver comes on each disc. In every one read, it offers 640x480 as 60 Hz for an NTSC
 TV, 50 Hz for a PAL TV, and VGA. The game asks for one, or asks for "default", which follows
 the console.
