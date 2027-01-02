@@ -3,7 +3,7 @@
 
 You do not need to play Omikron, or any other game here, for hours. **The four games of the new build work.** Three short tests come next, a few minutes each. Most of the other discs can be skipped.
 
-The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on the evening of 1 January 2027:** I had written that every game here asks for its music. Lodoss War never does. So I checked in every program what leads to the music, and two games moved to the end of the list.
+The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on the evening of 1 January 2027:** I had written that every game here asks for its music. Lodoss War never does. So I checked in every program I have what leads to the music, and two games moved to the end of the list.
 
 ## Done: the new build
 
@@ -21,7 +21,7 @@ You ran these four on 1 January with K-UI `e6383b4df9b7`, and all of them work. 
 
 ## Test these next
 
-The place was read from each program. That is still no proof for the console.
+Where a place is named, it was read from the game's program. That is still no proof for the console.
 
 | # | Game | Music on the disc | Quickest test | What is known |
 | --- | --- | --- | --- | --- |
