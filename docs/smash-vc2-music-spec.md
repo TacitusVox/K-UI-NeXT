@@ -64,4 +64,12 @@ answers that the card and both channels are free.
 - `sh tests/run_vc2_music.sh OUT`: the player with the card driver as built,
   on that driver's card model and a model of the two channels; every frame
   played is compared with the disc's.
-- `tests/test_vc2_music_start.py`: see docs/evidence/smash-vc2-music/.
+- `tests/test_vc2_music_start.py`: the module's linked start on the disc's own
+  kernel; see docs/evidence/smash-vc2-music/.
+
+## The kernel's check
+
+The save helper checked the 1.8 MB Windows CE kernel twice, byte by byte. It
+now does it once, by words (`SMASH_CE_FAST_CHECK`), in Virtua Cop 2 and Swirl:
+21 instructions for a byte instead of 124. Estimated 1.2 to 1.9 s per start;
+not measured on the console.

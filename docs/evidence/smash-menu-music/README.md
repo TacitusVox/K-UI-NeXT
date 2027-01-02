@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: the music of Smash Pack's menu
 
-For [the spec](../../smash-menu-music-spec.md). The corrected ZIP has not run on a console yet.
+For [the spec](../../smash-menu-music-spec.md). Accepted on the console, 1 January 2027: "Yeah music in the menu works, and returning to the main menu starts the music again, from both Sonic Adventure and Virtua Cop 2." The module is in the release files.
 
 | | |
 |---|---|

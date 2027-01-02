@@ -1,0 +1,97 @@
+{
+  "kui": {
+    "build": "deb300738a2a",
+    "bytes": 4038076,
+    "before": {
+      "build": "6c99cbb0ce0a",
+      "bytes": 4153528
+    }
+  },
+  "smash_pack": {
+    "set_id": "cc81e63ca4d2",
+    "menu_and_genesis_source": "f4b07b5e674f",
+    "ce_helper_source": "687e542b6570"
+  },
+  "files": {
+    "1-COPY/KUI/boot.kui": {
+      "bytes": 4038076,
+      "sha256": "30740dfc691b7360ad45a4e1ae45a20a4e72683046b0a44914d0c96d72b6317e"
+    },
+    "1-COPY/KUI/runtime.kui": {
+      "bytes": 4038076,
+      "sha256": "30740dfc691b7360ad45a4e1ae45a20a4e72683046b0a44914d0c96d72b6317e"
+    },
+    "1-COPY/KUI/apps/games/retail-smash-menu.kui": {
+      "bytes": 101112,
+      "sha256": "cefb01b137aa0b8acd9b8eafd7a1f421d72fc819c0791dcbbbedf55d219c58e6"
+    },
+    "1-COPY/KUI/apps/games/retail-smash-native-menu.kui": {
+      "bytes": 75196,
+      "sha256": "941d23f91ebe84561df4e808ec407819cb2a197bf86eaf906b59729790c698b6"
+    },
+    "1-COPY/KUI/apps/games/retail-smash-vc2.kui": {
+      "bytes": 148784,
+      "sha256": "7742280f651af5b9ae3139f84295de3d2dbe6fef3145e21144beedaa675dc632"
+    },
+    "1-COPY/KUI/apps/games/retail-smash-swirl.kui": {
+      "bytes": 139436,
+      "sha256": "e925f927eddf46268daae792e9033370fc1931dbdb7bb4406930d38ff637dafe"
+    },
+    "1-COPY/KUI/apps/games/smash-vc2-vmu-helper.bin": {
+      "bytes": 49152,
+      "sha256": "9dbbecc286e32efd42cc1e350344381f0ae18b700c88c8ca3a4e38dd7b45924c"
+    },
+    "1-COPY/KUI/apps/games/smash-swirl-vmu-helper.bin": {
+      "bytes": 49152,
+      "sha256": "99df64e256d73c6cd35ef650ab2482a803858def0508b68c5385606e311f3437"
+    },
+    "1-COPY/KUI/apps/games/retail-native-cdda-hs.kui": {
+      "bytes": 378012,
+      "sha256": "d36695df7da065082c6b1e0486c70b2a7182d71b98b455ac7de817b3ff887b66"
+    },
+    "1-COPY/KUI/apps/games/retail-native-cdda-r2r.kui": {
+      "bytes": 376876,
+      "sha256": "a6aec989792b97040f551e70bf294c6902d061e10442b59f49197f46d3ca1e8b"
+    },
+    "1-COPY/KUI/apps/games/retail-native-pack.kui": {
+      "bytes": 76968,
+      "sha256": "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de"
+    },
+    "1-COPY/KUI/apps/games/retail-native-foreground.kui": {
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78"
+    },
+    "4-BACK/KUI/boot.kui": {
+      "bytes": 4153528,
+      "sha256": "e86d456d28c00f46ae01de60f8f74081ac03c5ca41bf89d46445bccd21d0ff2c"
+    },
+    "4-BACK/KUI/runtime.kui": {
+      "bytes": 4153528,
+      "sha256": "e86d456d28c00f46ae01de60f8f74081ac03c5ca41bf89d46445bccd21d0ff2c"
+    },
+    "4-BACK/KUI/apps/games/retail-smash-menu.kui": {
+      "bytes": 105384,
+      "sha256": "1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01"
+    },
+    "4-BACK/KUI/apps/games/retail-smash-native-menu.kui": {
+      "bytes": 271620,
+      "sha256": "b2d633f5254e5db852382f6e1263f283d6dd00434c7841ed852ca9f15e67de2e"
+    },
+    "4-BACK/KUI/apps/games/retail-smash-vc2.kui": {
+      "bytes": 139068,
+      "sha256": "a36421a22e4e3d1da10b82d996816c427f311da90bd5ed633dac7af01e5deca5"
+    },
+    "4-BACK/KUI/apps/games/retail-smash-swirl.kui": {
+      "bytes": 139096,
+      "sha256": "5b8f7f1c36983ad4d08ef63f928375201b289e4825635bc7eea1727217a3881b"
+    },
+    "4-BACK/KUI/apps/games/smash-vc2-vmu-helper.bin": {
+      "bytes": 49152,
+      "sha256": "42f49cd45120ea3b7a4df56d0378e9e7529d56337b779f4cdb077b7f4b1f98a5"
+    },
+    "4-BACK/KUI/apps/games/smash-swirl-vmu-helper.bin": {
+      "bytes": 49152,
+      "sha256": "e125475c098abe25daf97db6b75408a78ae5778f3310e45df0839043c9d01445"
+    }
+  }
+}

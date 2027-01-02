@@ -5,8 +5,8 @@ horrendous", "we should do our own work", and, about the small virtual VMU,
 "Could just implement that in with it". Mike authorized the study at any
 effort; builds run on Opus at high effort.
 
-Status: design settled, source being written. Nothing here has run on the
-console.
+Status: built, delivered 2 January 2027 (docs/evidence/smash-genesis-start/).
+Checked on the PC only; not yet run on the console.
 
 ## Where the time goes today
 
@@ -37,7 +37,8 @@ The game's own file, read after that, is not in the count.
    the accepted code, reads the emulator straight to `8c010000` with its own
    card reader, checks it (CRC32), puts the context in, connects the companion
    and starts the emulator with GINXFER's registers.
-3. **Companion**, 32 KB reserved at the top of memory by the one word that
+3. **Companion**, 32 KB at `8cbf8000`, below the emulator's file buffer,
+   reserved by the one word that
    tells the emulator where its heap ends (`8c01019c`): the small virtual VMU,
    a fast read for the game's file, and the way back to the menu.
 
@@ -60,6 +61,30 @@ finding memory.
 
 Same file, same format. The save that the old module wrote is read by the new
 one. Smash Pack always uses its own save card, also with Virtual VMU Off.
+
+## When it stops
+
+The page shows `RET`, `4700` plus a step (both hex), and one value:
+
+| Step | Meaning | Value |
+|---|---|---|
+| 1 | launch record not as expected | word |
+| 2 | menu's runtime or video record | word |
+| 3 | map of the disc | result |
+| 4 | card port | state |
+| 10, 11, 12 | save card: its record, opening the SD card, receipt and recovery | 0, 0, result or `10000` plus the CRC16 of the message |
+| 20, 21 | emulator: read, CRC32 | sector, CRC32 found |
+| 30, 31 | launch data: choice, context | 0, choice |
+| 40 to 43 | companion: a word to change, its image, the card's protocol, the way back | address or value |
+
+`4701` comes from the way back.
+
+## K-UI's search
+
+K-UI searches each module for its records and takes exactly one of each. A
+second blank choice record in the module's own data made it refuse the whole
+set; found before delivery. `tests/test_smash_collection_end_to_end.py FOLDER`
+runs K-UI's preparation on the files that go onto the card.
 
 ## Order
 
