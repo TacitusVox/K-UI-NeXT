@@ -123,7 +123,7 @@
       "build": "cd5c23ea5103",
       "source": "cd5c23ea51037b466990e19eef7c90d140a84727",
       "line": "claude/project-thread-rwpmcn",
-      "history": "1 January 2027 (CST). KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip: NBA Showtime with CD music reader sm3, on top of K-UI d1fc94b852bd. Replaced by the next ZIP before a console result. d1fc94b852bd itself ran the same evening: DreamOn 4 played without lag except Sonic Adventure's opening movie at about 10 fps; Smash Pack's menu silent. It is the way back in the new ZIP."
+      "history": "1 January 2027 (CST). KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip: NBA Showtime with CD music reader sm3, on top of K-UI d1fc94b852bd. Console-run the same evening: NBA Showtime (US) works, with its CD track; the owner: 'NBA seems to work just fine' (docs/evidence/cdda-nba-showtime-build/README.md). d1fc94b852bd itself ran the same evening: DreamOn 4 played without lag except Sonic Adventure's opening movie at about 10 fps; Smash Pack's menu silent. It is the way back in the new ZIP."
     },
     "seen": "Not yet."
   },

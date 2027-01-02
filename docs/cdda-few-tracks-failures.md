@@ -59,7 +59,7 @@ This is with the readers of that day. NFL Blitz 2000 (Europe), Lodoss War and NB
 | Game | Expected | Why |
 | --- | --- | --- |
 | NFL Blitz 2000 (Europe) | Blue page at the start | The same read [PC] |
-| NBA Showtime (US, Europe) | Blue page at the start | The same kind of read, `BALLETC.KAT` into `00820080` [PC], beside the driver problem already known. **Has its own new file since 21:31**, not run on a console yet ([record](cdda-nba-showtime.md)) |
+| NBA Showtime (US, Europe) | Blue page at the start | The same kind of read, `BALLETC.KAT` into `00820080` [PC], beside the driver problem already known. **Has its own new file since 21:31**. The US disc ran on the console with it the same evening and works ([record](cdda-nba-showtime.md)) |
 | Mr. Driller (Japan, V1.002) | Black screen or a crash | One block of 14.5 MB gets nothing: 175,328 bytes are missing [PC]. CD music was on for it by default |
 | Record of Lodoss War (Japan, V1.001) | Black screen | Its drawing lists get no memory: 290,208 bytes are missing [PC] |
 | Soldier of Fortune (US, Europe) | Stops at the start | Its second program is loaded over the reader's memory [program] |
@@ -96,5 +96,5 @@ track, because nothing in its program uses the routine for it ([results](evidenc
 - The reader's stop page now prints a request that it refuses, so a further stop of this kind names itself.
 - On the PC all six programs load every file in the same order as without a reader, end with the same sound memory and draw the same. None
   asked for its CD track in the 6.7 seconds that were run.
-- **Left out of this file:** NBA Showtime, which also needed a change for its controller library. It got [a file of its own](cdda-nba-showtime.md) the same night. Soldier of Fortune needs a reader that survives a second program, which is
+- **Left out of this file:** NBA Showtime, which also needed a change for its controller library. It got [a file of its own](cdda-nba-showtime.md) the same night, and works. Soldier of Fortune needs a reader that survives a second program, which is
   a separate project.
