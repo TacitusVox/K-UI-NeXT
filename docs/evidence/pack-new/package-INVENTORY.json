@@ -3,7 +3,7 @@
   "package": "KUI-Pack-Games-2-01JAN2027-2151-CST-3b35c985ca2e.zip",
   "prepared": "2027-01-01 21:51 CST (America/Chicago)",
   "round": "The pack New reader (docs/pack-new-spec.md) and NBA Showtime (docs/evidence/cdda-nba-showtime-build); built with GUI_PACK_ROUTE=1",
-  "packaged_at": "1d1fcdae68046c48055595487bdeee14941ddf5c",
+  "packaged_at": "5f0433966a465e521cdc3553b88360eec3b35e3d",
   "gui": {
     "build": "3b35c985ca2e",
     "source": "3b35c985ca2e685a9fe841ffd1256f7c31b3f4d5",

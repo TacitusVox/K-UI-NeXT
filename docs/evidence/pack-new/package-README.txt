@@ -43,10 +43,10 @@ THE TEST, IN THIS ORDER
      Games, Options: Background loading On - New (X), CD music On
      (set it), RAM patches Off. VMU tools, "Use virtual VMU": Off.
      The boot screen shows MEMORY FIT: T-9706N. Let the opening run,
-     then play two quarters. The CD track is the announcer: does he
-     name players and call the shots on time? Right after you hear
-     him, hold both triggers with A, B, X and Y, without Start, until
-     REPORT SAVED TO SD.
+     then play two quarters. The CD track is the announcer: are the
+     players' names and the shots called on time? Right after an
+     announcement, hold both triggers with A, B, X and Y, without
+     Start, until REPORT SAVED TO SD.
   If you have the European NBA Showtime disc, one start is enough.
 
 CONTROL: ONE ORDINARY GAME

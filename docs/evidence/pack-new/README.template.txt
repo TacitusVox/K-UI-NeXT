@@ -45,8 +45,8 @@ THE TEST, IN THIS ORDER
      The boot screen shows MEMORY FIT: T-9706N. Let the opening run,
      then play two quarters. The CD track is the announcer: are the
      players' names and the shots called on time? Right after an
-     announcement, hold both triggers with A, B, X and Y, without Start, until
-     REPORT SAVED TO SD.
+     announcement, hold both triggers with A, B, X and Y, without
+     Start, until REPORT SAVED TO SD.
   If you have the European NBA Showtime disc, one start is enough.
 
 CONTROL: ONE ORDINARY GAME
