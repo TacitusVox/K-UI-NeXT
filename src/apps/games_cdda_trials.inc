@@ -93,6 +93,13 @@ static const struct cdda_trial_reader trial_fp={
 static const struct cdda_trial_reader trial_r={
     "0:/KUI/apps/games/retail-native-cdda-r.kui","1a35e65b2b25",376384u,0xd6b6a094u};
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+/* Quake III Arena (US) (docs/pack-quake3-cdda-spec.md): Mortal Kombat Gold's
+ * reader with this disc's place and the memory-fit row that frees it. It runs
+ * no other program. */
+static const struct cdda_trial_reader trial_q3={
+    "0:/KUI/apps/games/retail-native-cdda-q3.kui","e87ba30e1b83",378728u,0xa8ea3d72u};
+#endif
 #if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
 /* Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): the
  * B1 reader with their two places and the memory-fit rows that free them. */
@@ -422,6 +429,13 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T45002D-05","V1.001","E",169120u,0xcda7d79cu,
             {0xd9,0x21,0x1e,0x59,0x3e,0xd3,0x76,0xaa,0x9f,0x65,0x5b,0x22,0x06,0x9f,0xff,0xde,
              0xb8,0x84,0xe2,0x92,0x23,0xaf,0xba,0x2e,0x01,0x80,0xbd,0x07,0xe8,0x81,0x12,0x1d},&trial_r},
+#endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+        /* Quake III Arena, US. The size is the launcher's, the CRC-32 and
+         * SHA-256 are QUAKE3/Q3_USA.BIN's. */
+        {"MK-51061","V0.800","U",98692u,0x21b6b077u,
+            {0x42,0xb4,0x0b,0x4f,0x2e,0x94,0xb5,0x6f,0x16,0xd8,0x1f,0xbb,0x13,0x29,0x87,0xa4,
+             0x8f,0x23,0x1a,0x5d,0x02,0x96,0x2d,0x04,0x98,0xe8,0xe5,0xa9,0x17,0xcd,0xd5,0xae},&trial_q3},
 #endif
 #if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
         /* Test Drive V-Rally, US */

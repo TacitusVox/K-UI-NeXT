@@ -1,0 +1,5 @@
+  built: layout rule 0, exits family 12 count 2, kind 6
+  8 checks
+the same record as the launch check made: True
+{"source":1316164,"extent":1316164,"zero_tail":false,"replay":true,"driver":1,"heap":"2/0","exit":12,"call":["8C055058","8C05505A","8C05505E"],"pool":["8C54B460",290816],"pool_end":"8C592460","release_head":null,"coherence":true,"placed":true,"sp":"8CFFFFD4","stack_today":true,"stack_reserve":false}
+{"source":1316164,"extent":1316164,"zero_tail":false,"replay":true,"driver":1,"heap":"2/0","exit":12,"call":["8C055058","8C05505A","8C05505E"],"pool":["8C54B460",290816],"pool_end":"8C592460","release_head":null,"coherence":true,"placed":true,"sp":"8CFFFFD4","stack_today":true,"stack_reserve":false}

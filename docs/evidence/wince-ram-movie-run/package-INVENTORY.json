@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-WinCE-RAM-Movie-Test-29DEC2026-1515-CST-25716576308a.zip",
+  "prepared": "2026-12-29 15:15 CST (America/Chicago)",
+  "round": "Windows CE: Maximum Pool's opening movies from RAM (docs/wince-ram-movie-test.md)",
+  "packaged_at": "3f23a7cfc415f2af416b77978c8691c6b7a38c3d",
+  "gui": {
+    "build": "fd3df5a0f801",
+    "replaced": false,
+    "status": "needed on the card; in the ZIP of 28 December 2026 20:29"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 94344,
+      "sha256": "4ff72e51d710f47ad9cdbaf05f568dfdf4c20a910ebfc58711bc9b88d86c84e7",
+      "build": "25716576308a",
+      "crc32": "E281EEFD",
+      "role": "test build for Maximum Pool (US) only, CD music Off"
+    }
+  ],
+  "new_on_the_card": [
+    {
+      "path": "1-COPY/KUI/WCEDATA/WCEDATA.BIN",
+      "card_path": "KUI/WCEDATA/WCEDATA.BIN",
+      "bytes": 51404800,
+      "sha256": "e896279320c831873ba9b377822baa2ce0effd3a75e1b3a0ccb2712c701acf99",
+      "slots": 3
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/apps/games/ce-boot.kui",
+      "card_path": "KUI/apps/games/ce-boot.kui",
+      "bytes": 84336,
+      "sha256": "4ba598651008b9bb808e5d4e5e85da204cf18a3c60579ec38252a9bd34f66f4b",
+      "build": "3745ff510b53",
+      "crc32": "098B7D99"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI, every CD music and regular-game reader, songs, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -1,14 +1,27 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/game_launch_settings.h"
 #include <inttypes.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static const char *const paths[]={KUI_GAME_LAUNCH_SETTINGS_PATH_A,KUI_GAME_LAUNCH_SETTINGS_PATH_B};
 struct slot {bool exists,valid;uint64_t sequence;size_t size;};
-struct workspace {struct kui_game_launch_table *table;uint8_t *record;};
+/* One page of the collection at a time: its table, its record and its two
+ * slots' paths. */
+struct workspace {
+    struct kui_game_launch_table *table;uint8_t *record;
+    unsigned page;char paths[2][64];
+};
+static void page_select(struct workspace *w,unsigned page) {
+    w->page=page;
+    for(unsigned i=0;i<2;i++) {
+        if(page) snprintf(w->paths[i],sizeof(w->paths[i]),KUI_GAME_LAUNCH_SETTINGS_PAGE_FORMAT,page+1u,i?'b':'a');
+        else snprintf(w->paths[i],sizeof(w->paths[i]),"%s",i?KUI_GAME_LAUNCH_SETTINGS_PATH_B:KUI_GAME_LAUNCH_SETTINGS_PATH_A);
+    }
+}
 static bool workspace_open(struct workspace *w,kui_log_fn log) {
     w->table=malloc(sizeof(*w->table));w->record=malloc(KUI_GAME_LAUNCH_SETTINGS_RECORD_MAX);
+    page_select(w,0);
     if(w->table && w->record) return true;
     free(w->table);free(w->record);w->table=NULL;w->record=NULL;
     if(log) log("Game launch settings unavailable: not enough memory");
@@ -16,9 +29,9 @@ static bool workspace_open(struct workspace *w,kui_log_fn log) {
 }
 static void workspace_close(struct workspace *w) {free(w->table);free(w->record);}
 static bool read_slot(unsigned index,struct slot *slot,struct workspace *w,kui_log_fn log) {
-    memset(slot,0,sizeof(*slot));FIL file;FRESULT r=f_open(&file,paths[index],FA_READ);
+    memset(slot,0,sizeof(*slot));FIL file;FRESULT r=f_open(&file,w->paths[index],FA_READ);
     if(r==FR_NO_FILE || r==FR_NO_PATH) return true;
-    if(r!=FR_OK) {if(log) log("Cannot read game launch settings %s: FatFs=%u",paths[index]+2,(unsigned)r);return false;}
+    if(r!=FR_OK) {if(log) log("Cannot read game launch settings %s: FatFs=%u",w->paths[index]+2,(unsigned)r);return false;}
     slot->exists=true;UINT got=0;
     bool sized=f_size(&file)>=36u && f_size(&file)<=KUI_GAME_LAUNCH_SETTINGS_RECORD_MAX;
     if(sized) {slot->size=(size_t)f_size(&file);r=f_read(&file,w->record,(UINT)slot->size,&got);}
@@ -28,7 +41,7 @@ static bool read_slot(unsigned index,struct slot *slot,struct workspace *w,kui_l
         return false;
     }
     if(sized) slot->valid=kui_game_launch_settings_decode(w->table,&slot->sequence,w->record,slot->size);
-    if(!slot->valid && log) log("Ignoring invalid game launch settings: %s",paths[index]+2);
+    if(!slot->valid && log) log("Ignoring invalid game launch settings: %s",w->paths[index]+2);
     return true;
 }
 static int latest(const struct slot s[2]) {
@@ -86,7 +99,7 @@ static bool load_table(struct workspace *w,struct slot slots[2],int *current,kui
     *current=latest(slots);
     if(*current<0) {
         kui_game_launch_table_clear(w->table);
-        if(!slots[0].exists && !slots[1].exists) return legacy_import(w,slots,current,log);
+        if(!w->page && !slots[0].exists && !slots[1].exists) return legacy_import(w,slots,current,log);
         return true;
     }
     /* The first pass only chooses an authoritative slot; reread it after both
@@ -99,15 +112,28 @@ static bool load_table(struct workspace *w,struct slot slots[2],int *current,kui
     }
     return true;
 }
+/* Find this key's page. Pages fill in order, so the first one with room ends
+ * the search and is where a new key goes; the workspace then holds it. A key
+ * is only ever added to the page that ends the search, so the first match is
+ * the newest choice. */
+static bool find_page(struct workspace *w,const char *key,struct slot slots[2],int *current,
+                      struct kui_game_launch_settings *out,bool *found,kui_log_fn log) {
+    *found=false;
+    for(unsigned page=0;;page++) {
+        page_select(w,page);
+        if(!load_table(w,slots,current,log)) return false;
+        *found=kui_game_launch_table_find(w->table,key,out);
+        if(*found || w->table->count<KUI_GAME_LAUNCH_SETTINGS_ENTRIES || page+1u==KUI_GAME_LAUNCH_SETTINGS_PAGES) return true;
+    }
+}
 bool kui_game_launch_settings_lookup(const char *image_path,struct kui_game_launch_settings *out,bool *found,kui_log_fn log) {
     if(!out || !found) return false;
     *found=false;
     kui_game_launch_settings_default(out);char key[KUI_GAME_LAUNCH_SETTINGS_PATH_CAP];
     if(!kui_game_launch_settings_normalize(key,image_path)) return false;
     struct workspace w;if(!workspace_open(&w,log)) return false;
-    struct slot slots[2];int current;bool ok=load_table(&w,slots,&current,log);
-    if(ok) *found=kui_game_launch_table_find(w.table,key,out);
-    else if(log) log("Game launch settings unavailable; defaults remain in memory");
+    struct slot slots[2];int current;bool ok=find_page(&w,key,slots,&current,out,found,log);
+    if(!ok && log) log("Game launch settings unavailable; defaults remain in memory");
     workspace_close(&w);return ok;
 }
 bool kui_game_launch_settings_load(const char *image_path,struct kui_game_launch_settings *out,kui_log_fn log) {
@@ -125,8 +151,8 @@ static bool make_parents(kui_log_fn log) {
     }
     return true;
 }
-static bool verify_saved(unsigned target,const uint8_t *record,size_t bytes,kui_log_fn log) {
-    FIL file;FRESULT r=f_open(&file,paths[target],FA_READ);
+static bool verify_saved(const char *path,const uint8_t *record,size_t bytes,kui_log_fn log) {
+    FIL file;FRESULT r=f_open(&file,path,FA_READ);
     if(r!=FR_OK) {if(log) log("Cannot reread game launch settings: FatFs=%u",(unsigned)r);return false;}
     bool ok=f_size(&file)==bytes;uint8_t chunk[256];
     for(size_t at=0;ok && at<bytes;) {
@@ -154,7 +180,7 @@ static bool publish_table(struct workspace *w,unsigned target,uint64_t sequence,
     size_t bytes=0;
     bool ok=kui_game_launch_settings_encode(w->record,KUI_GAME_LAUNCH_SETTINGS_RECORD_MAX,&bytes,w->table,sequence) && make_parents(log);
     if(!ok) return false;
-    FIL file;FRESULT r=f_open(&file,paths[target],FA_WRITE|(exclusive?FA_CREATE_NEW:FA_CREATE_ALWAYS));
+    FIL file;FRESULT r=f_open(&file,w->paths[target],FA_WRITE|(exclusive?FA_CREATE_NEW:FA_CREATE_ALWAYS));
     if(r!=FR_OK) {if(log) log("Cannot save game launch settings: FatFs=%u",(unsigned)r);return false;}
     UINT written=0;r=f_write(&file,w->record,(UINT)bytes,&written);ok=r==FR_OK && written==bytes;
     if(ok) {r=f_sync(&file);ok=r==FR_OK;}
@@ -163,18 +189,18 @@ static bool publish_table(struct workspace *w,unsigned target,uint64_t sequence,
         if(log) log("Game launch settings save failed: FatFs=%u/%u bytes=%u; prior slot retained",(unsigned)r,(unsigned)closed,(unsigned)written);
         return false;
     }
-    ok=verify_saved(target,w->record,bytes,log);
-    if(ok && log) log("Saved game launch settings sequence=%" PRIu64,sequence);
+    ok=verify_saved(w->paths[target],w->record,bytes,log);
+    if(ok && log) log("Saved game launch settings %s sequence=%" PRIu64 " games=%u",w->paths[target]+2,sequence,w->table->count);
     return ok;
 }
 bool kui_game_launch_settings_save(const char *image_path,const struct kui_game_launch_settings *settings,kui_log_fn log) {
     char key[KUI_GAME_LAUNCH_SETTINGS_PATH_CAP];
     if(!kui_game_launch_settings_valid(settings) || !kui_game_launch_settings_normalize(key,image_path)) return false;
     struct workspace w;if(!workspace_open(&w,log)) return false;
-    struct slot slots[2];int current;bool ok=load_table(&w,slots,&current,log);
+    struct slot slots[2];int current;struct kui_game_launch_settings old;bool found;
+    bool ok=find_page(&w,key,slots,&current,&old,&found,log);
     if(!ok) goto done;
-    struct kui_game_launch_settings old;
-    if(kui_game_launch_table_find(w.table,key,&old) && settings_equal(&old,settings)) goto done;
+    if(found && settings_equal(&old,settings)) goto done;
     if(current>=0 && slots[current].sequence==UINT64_MAX) {
         if(log) log("Game launch settings sequence exhausted; save refused");
         ok=false;goto done;

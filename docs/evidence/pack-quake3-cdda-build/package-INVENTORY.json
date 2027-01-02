@@ -1,0 +1,80 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip",
+  "prepared": "2027-01-01 17:24 CST (America/Chicago)",
+  "round": "Pack discs, step C: Quake III Arena (US) with CD music (docs/pack-quake3-cdda-spec.md)",
+  "packaged_at": "62f1fa7166a0966f4c7a6417fcfec89439569e6d",
+  "gui": {
+    "build": "62f1fa7166a0",
+    "source": "62f1fa7166a0966f4c7a6417fcfec89439569e6d",
+    "replaced": true,
+    "status": "contains 14a69ce948c1"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144712,
+      "sha256": "dbd0087cd39fa50e543bdcc7dac8b708103ec5e012ae8640d2f0f2fafc51daaa",
+      "runtime": {
+        "format": 1,
+        "build": "62f1fa7166a0",
+        "payload_bytes": 4144648,
+        "memory_bytes": 8169860,
+        "crc32": "5ae89208"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144712,
+      "sha256": "dbd0087cd39fa50e543bdcc7dac8b708103ec5e012ae8640d2f0f2fafc51daaa",
+      "runtime": {
+        "format": 1,
+        "build": "62f1fa7166a0",
+        "payload_bytes": 4144648,
+        "memory_bytes": 8169860,
+        "crc32": "5ae89208"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-standalone.kui",
+      "card_path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "build": "8ba142e721b5",
+      "crc32": "BD31B1E7",
+      "note": "retained bytes; launch 2"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-q3.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-q3.kui",
+      "bytes": 378784,
+      "sha256": "a5b0d3decd208861ff793f5f86a5f6929c85a5fefc85282eb7209ebb2e92ca55",
+      "build": "80b31282e52c",
+      "crc32": "9CA4D20E",
+      "note": "new; launch 1"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144232,
+      "sha256": "6fc663d68bec87f58fe627005b66c187a6965e40d25b4bb56040f6e86896fa2f",
+      "build": "14a69ce948c1"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144232,
+      "sha256": "6fc663d68bec87f58fe627005b66c187a6965e40d25b4bb56040f6e86896fa2f",
+      "build": "14a69ce948c1"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

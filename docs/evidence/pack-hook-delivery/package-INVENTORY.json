@@ -1,0 +1,92 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Pack-Hook-Proof-31DEC2026-2234-CST-3a1d5ff7043f-9e2427c951f6.zip",
+  "prepared": "2026-12-31 22:34 CST (America/Chicago)",
+  "round": "Pack discs, step A: proof of the hand-over hook (docs/pack-hook-proof-spec.md)",
+  "packaged_at": "d466d73ab8e2a0795bc7d65fd71a8f9d6e47268d",
+  "gui": {
+    "build": "3a1d5ff7043f",
+    "source": "3a1d5ff7043f6182022d017ce7091024aa112c58",
+    "replaced": true,
+    "status": "contains fd3df5a0f801 and K-UI 3.0 RC2 a41ab75b56b9"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144584,
+      "sha256": "989e6f7144724ebdbcd52a769763f50c403da022c26cbc8082b5d2022a5ad94a",
+      "runtime": {
+        "format": 1,
+        "build": "3a1d5ff7043f",
+        "payload_bytes": 4144520,
+        "memory_bytes": 8169604,
+        "crc32": "f53fa1cb"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144584,
+      "sha256": "989e6f7144724ebdbcd52a769763f50c403da022c26cbc8082b5d2022a5ad94a",
+      "runtime": {
+        "format": 1,
+        "build": "3a1d5ff7043f",
+        "payload_bytes": 4144520,
+        "memory_bytes": 8169604,
+        "crc32": "f53fa1cb"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-physical.kui",
+      "card_path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78",
+      "build": "9e2427c951f6",
+      "crc32": "6A38D18E",
+      "note": "the delivered bytes of 11 December 2026, retained"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/pack-hook-stop.txt",
+      "card_path": "KUI/apps/games/pack-hook-stop.txt",
+      "bytes": 71,
+      "sha256": "38c2803be37f68ef1009c93f345bb8bd1272b2106ef4e1e3ed19c17775bd0318"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/pack-hook-pass.txt",
+      "card_path": "KUI/apps/games/pack-hook-pass.txt",
+      "bytes": 75,
+      "sha256": "982fc461ae38995148390e5acc82532bf3d78500f5232ad3dd84549b58e737b8"
+    }
+  ],
+  "usual_reader_to_put_back": [
+    {
+      "path": "2-AFTER/KUI/apps/games/retail-physical.kui",
+      "card_path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 100284,
+      "sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+      "build": "9209cc9e1e42"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "3-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4134440,
+      "sha256": "d9d4611d2b37bd61162230ac8236f3667a6ee05f3dd3810696da2527c381f0ca",
+      "build": "a41ab75b56b9"
+    },
+    {
+      "path": "3-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4134440,
+      "sha256": "d9d4611d2b37bd61162230ac8236f3667a6ee05f3dd3810696da2527c381f0ca",
+      "build": "a41ab75b56b9"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

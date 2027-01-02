@@ -1,0 +1,11 @@
+== exit rules 37ff
+QUAKE3/Q3_USA.BIN size 1316164 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  arena 8C54B460-8C592460 | call 8C05505A literal 8C055174 target 8C11C208 return 8C05505E
+  driver family 1 submit 8C128D7C | exits by the rule pass, family 12, count 2, entries 8C11DFA8 8C11DFDE 00000000 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC2F1540 rx AC2E5520 inputs from 0C2E5508 to 0C2E5508 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C128054 outside the arena
+== exit rules 0
+QUAKE3/Q3_USA.BIN size 1316164 whole-file yes | layout yes rule 0 | SDK heap answer 1 | row yes
+  NO RECORD
+  (the tool ends with an error where no record is made)

@@ -7,12 +7,20 @@
       "thread": "Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP"
     },
     {
+      "branch": "claude/project-thread-iomhn8",
+      "thread": "Launch settings for more than 128 games, in further files (docs/launch-settings-limit.md)"
+    },
+    {
       "branch": "claude/hopeful-franklin-iw92h9",
       "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
     },
     {
       "branch": "claude/great-darwin-yjmgfi",
       "thread": "Windows CE: CD music, the generic reader, CE routes"
+    },
+    {
+      "branch": "claude/project-thread-eulyl2",
+      "thread": "Windows CE: CD music on SCI3 with the music by runs, new kernels, the 96-slot map for CD music modules; continues from main"
     },
     {
       "branch": "codex/gui-priority-fixes",
@@ -29,15 +37,19 @@
     {
       "branch": "claude/project-thread-f3qmr9",
       "thread": "SCI3 and SCI4: the read-only SD driver for the SD game readers (SCI3 stage 1 on the stand-alone, SCI4 in the distributed Standard reader 9209cc9e1e42), run probes; merged into claude/hopeful-franklin-iw92h9 as 088fd7bb (head 814d9fb7) on 21 December 2026"
+    },
+    {
+      "branch": "claude/project-thread-cm51px",
+      "thread": "Pack discs: Quake III Arena (US) on the stand-alone New reader through its hand-overs (docs/pack-quake3-background-spec.md) and with CD music (docs/pack-quake3-cdda-spec.md), after the foreground reader's sound-memory reads and step A (docs/pack-hook-proof-spec.md); continued from claude/cool-pasteur-kxjg6b at 6e5f8644, which it contains"
     }
   ],
   "installed": {
-    "build": "a41ab75b56b9",
-    "source": "a41ab75b56b954831d11034ae3db02a53b9dd5bb",
-    "line": "claude/great-darwin-yjmgfi",
-    "source_branch": "claude/great-darwin-yjmgfi",
-    "delivered": "27 December 2026 (CST). K-UI 3.0 RC2, public on GitHub since 27 December (release 500087287, build run 52182732098, publish run 52190384697): kui-3.0.0-rc.2-sd.zip and kui-3.0.0-rc.2-full.kup. K-UI d245d546e405 under the RC2 name with the 35 CD music readers in the package. Host verified; console-run the same day, see docs/evidence/kui-3.0-rc2/README.md.",
-    "recipe": "Power off, back up the KUI folder, merge the SD ZIP's KUI folder into the card root, then cold boot from CD. Built by .github/workflows/release-candidate.yml with tools/build_distribution_gui.sh --candidate at a41ab75b (resources/updater-bindings/vga-standard.h).",
+    "build": "a7c675bbcd79",
+    "source": "a7c675bbcd79892a5efe13407cf2a4b1a19c25b5",
+    "line": "claude/project-thread-cm51px",
+    "source_branch": "claude/project-thread-cm51px",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-2-01JAN2027-1805-CST-a7c675bbcd79.zip: pack discs, step C, with the reader whose clock is kept (docs/evidence/pack-quake3-cdda-clock/README.md). Host checked. Console: not run yet.",
+    "recipe": "tools/build_distribution_gui.sh --candidate at a7c675bb, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -89,15 +101,22 @@
       "Speed Devils Online (US) (docs/evidence/cdda-speed-devils-online-us-build/README.md): the race block 99a2f02c, the recipe 46dd1d7d, K-UI's route 41b493c7, the reader-inputs record 9c99ac45.",
       "Looney Tunes Space Race and Razor Freestyle Scooter (US) (docs/evidence/cdda-us-twins-build/README.md): Razor's edits a6f24569, the direct start 96cce8ff, the memory row 29c857ca, the recipe 81bc89e6, K-UI's route cb75b747, the reader-inputs record 1b633907.",
       "CD music On by default and the virtual VMU list (docs/evidence/cdda-default-on/README.md): the problem report's file list dc061082, the virtual VMU list 1ccfc78e, the music default d245d546.",
-      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0."
+      "K-UI 3.0 RC2: the version f3d405bb and the readers in the release list 5b6149a0.",
+      "K-UI 3.0 RC2 a41ab75b and Main through cc6e7405, merged as fd3df5a0 with the Windows CE CD music line: the 96-slot map for modules that ask for it 465e0a39.",
+      "The pack-disc line: the hand-over hook for a foreground launch with a switch file b0cb56ea; merged with claude/project-thread-eulyl2 at cff5c30d as 3a1d5ff7.",
+      "Main through ca2ea46b and the Windows CE line, merged as 8459b787.",
+      "Launch settings for more than 128 games: claude/project-thread-iomhn8 at 1850ca0b (pull request 47).",
+      "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more.",
+      "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md)."
     ],
-    "check_gui_lines": "Passes at 7334ef607bf1; only the menu picture check and its recorded pictures differ at a41ab75b56b9.",
+    "check_gui_lines": "Passes at a7c675bbcd79.",
     "previous": {
-      "build": "d245d546e405",
-      "source": "d245d546e40500b5a4a85ebadd1e3d17c0c3ca86",
-      "line": "claude/great-darwin-yjmgfi",
-      "history": "27 December 2026 (CST). KUI-CD-Music-On-By-Default-27DEC2026-1518-CST-d245d546e405.zip: K-UI 1b6339077629 with CD music On by default for the 177 discs it plays on, and the virtual VMU only for the 21 games tested with it; docs/evidence/cdda-default-on, docs/game-defaults.md. No reader changed. Host verified; not run on a console."
-    }
+      "build": "62f1fa7166a0",
+      "source": "62f1fa7166a0966f4c7a6417fcfec89439569e6d",
+      "line": "claude/project-thread-cm51px",
+      "history": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-01JAN2027-1724-CST-62f1fa7166a0.zip: pack discs, step C (docs/pack-quake3-cdda-spec.md). Console, 1 January 2027: Quake III with CD music On plays a match with three bots, sound effects normal, no music (launch report 1467). The way back in the new ZIP is the K-UI before it, 14a69ce948c1."
+    },
+    "seen": "Not yet."
   },
   "test_builds": [
     {

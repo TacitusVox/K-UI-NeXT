@@ -1,0 +1,63 @@
+== the start
+  the entry 8C010000 jumps to the start code 8C118340
+  it fills 8C00C000-8C00F400 with a marker (the console's usual stack area), then clears and copies its data
+  the clearing loop at 8C1183B4 runs from the address in 8C14DA88 (8C52E120) to the address in 8C14DA94 (8C54B460)
+  loads of the end word's address 8C14DA94: 8C05505E 8C1183AE
+  words that hold the end address 8C54B460 itself: 8C14DA94
+  then it calls the main routine 8C0559D6
+  the main routine first moves the stack to 8D000000 (routine 8C057964), then calls the start-up 8C054FEA
+  the start-up 8C054FEA is reached from: 8C0559E0
+  the main routine 8C0559D6 is reached from: 8C11835E
+== the start-up's memory steps, in this order
+  8C055058: load of the word at 8C055174 (8C11C208), call, empty delay slot: the start of the hardware
+  8C05505E: the end word, rounded up to 32, is the pool's start; 8C055062: the level memory's top, 8CFF0000
+  8C055070: the pool starts there with 4000h bytes (routine 8C11B720); the level memory begins 4000h higher
+  loads of the pool routine 8C11B720: 8C05506A
+  loads of the top 8CFF0000: 8C055062
+  the level memory's start routine 8C0746B8 is reached from: 8C0550F0
+== the launcher's notes, 8C0080F0-8C0080FD
+  loads of 8C0080F0 (the folder): 8C118D86
+  loads of 8C0080FC (the flag): 8C11DFA8
+  loads of 8C0080FD (the first audio track): nowhere
+  loads of 8C0080FE: 8C11DFB8
+  the disc library keeps them at 8C52E140; loads of its pointer 8C52E158: 8C118D8C 8C119150 8C11962A
+  8C119150: a path that begins with a slash takes the folder only if the flag is 1
+  8C11962A: a CD track request adds (first audio track - 4) to both tracks only if the flag is 1
+  the intro starts the game with: path length 18, folder '\\', first audio track 4
+  so on the disc the folder is the root and the shift is 4 - 4 = 0: the same files and tracks as with the flag not 1
+== the way out
+  8C11DFA8: flag 1 asks the firmware to restart the disc (3); anything else asks for its menu (1)
+  the exit routine 8C11DFA8 is reached from: 8C054FE0 8C055048
+== the sounds
+  table 1 at 8C2D6F58: 48 records of 48 bytes, sound channels 0 to 47 (set at 8C050FA0)
+  table 2 at 8C2D7858: 16 records of 48 bytes, sound channels 48 to 63 (set at 8C050FE0)
+  8C050810 picks a record of table 2: the first 16 (the number at 8C050816), compared at 8C050844; R0 has no other use in the loop
+  that routine is reached from: 8C050BB6
+  loads of table 2's address: 8C050818 8C050B10 8C050D6C 8C050FE4 8C05444A
+  the library's channel open 8C0B9BAC is reached from: 8C054262 8C0E09B8
+  8C054262 (the game's one call): the channel is the record's word 44
+  8C0541F2 (stop one record) calls the library only for a record that was opened (bit 40h); 8C050D74 skips an unused record
+  8C0E09B8 lies in the sound library's own voice layer (its play routine, entry 8C0E0864, called from 8C0E073E, that from 8C0E057C and 8C0E0634)
+  a walk of the code from the program's entry reaches 335505 of its 658082 halfwords, the game's own open at 8C054262 among them, and none of those four routines
+  the same walk started also at every address-like word of the file reaches 510795 halfwords, and none of those four routines: the voice layer's play routine is not used
+== the CD music
+  8C053E7C plays track ((n - 1) and 15) + 4, so 4 to 19, first = last, with the repeat count 15
+  it is reached from: 8C040CEA 8C041F3C 8C053F82 8C09951C 8C09F17E 8C09F1AC 8C0B0D6C
+  the disc library's play call 8C11A908 is reached from: 8C053EC0
+  the sound library's CD volume 8C0BAA88 is reached from: 8C053EE4 8C053FB8 8C0BAB96
+  the sound library's CD balance 8C0BAB0C is reached from: 8C053F00 8C053FD4 8C0BABAA
+== the sound driver
+  the game reads the driver file itself and starts it at 8C05454E (library routine 8C0BB5D8)
+  the driver's start routine 8C0BB5D8 is reached from: 8C05454E
+  the game's sound start 8C0544E0, which holds that call, is reached from: 8C055226
+  8C055226 lies in the start-up itself (its first return is at 8C055244), after the level memory's start: the driver is started once
+  the sound library's copy into sound memory 8C0BAEFA is loaded at: 8C0541D0 8C0BB81C 8C0CE946 8C0E1B9E
+  the walk from the entry reaches two of them: 8C0541D0, the game's one call, and 8C0BB81C, inside the driver's start routine
+  8C0541D0: to the game's own running place in sound memory, from a buffer in main memory that its caller hands in
+  QUAKE3/BASEQ3/SYSTEM/AUDIO64.DRV: 19180 bytes, SHA-256 5f99adacb1af9c0648d9b64fdf48a4a6dc17d566bbafa105577da48ce891cb51
+  QUAKE3/INTRO/AUDIO64.DRV: 19180 bytes, SHA-256 5f99adacb1af9c0648d9b64fdf48a4a6dc17d566bbafa105577da48ce891cb51
+== the timers (loads of each register's address; not every load is reached in play)
+  timer 0 control: 8C0B6842
+  timer 1 control: 8C0B68D8 8C0B6998
+  timer 2 control: 8C058048 8C0B69BC 8C0B69FC 8C0B6A68 8C0B6AD2
+  start register: 8C058034 8C0B683A 8C0B68C0 8C0B693A 8C0B6990 8C0B69B4 8C0B69DE 8C0B69E8 8C0B69F4 8C0B6A5E 8C0B6AC8 8C0B6AE2 8C119DB8

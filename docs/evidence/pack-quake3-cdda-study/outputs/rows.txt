@@ -1,0 +1,18 @@
+disc: product 'MK-51061  ' version 'V0.800' area 'U', boot file '1ST_READ.BIN'; boot sectors 32768 bytes, CRC-32 6FDA226E
+boot sectors, bytes F0 to FF are sixteen spaces: True
+launcher 1ST_READ.BIN: 98692 bytes, CRC-32 1D36993F
+  SHA-256 5c7506857fdea9062ae322dd20bb4691ca5bcee1e066e90029666eb5c994f088
+game QUAKE3/Q3_USA.BIN: 1316164 bytes, CRC-32 21B6B077
+  SHA-256 42b40b4f2e94b56f16d81fbb132987a48f231a5d02962d0498e8e5a917cdd5ae
+  file 13DA94 (8C14DA94): holds B460, becomes 2460
+  file 13DA96 (8C14DA96): holds 8C54, becomes 8C59
+  file 040816 (8C050816): holds E010, becomes E00E
+with the two halfwords of the memory word: CRC-32 658BF420, 2 bytes differ, all in the row: True
+with all three halfwords: CRC-32 0FA92117, 3 bytes differ, all in the row: True
+the word at 8C14DA94 holds 8C54B460, the end of the program's own memory; with the row 8C592460
+on the disc:  pool 8C54B460-8C54F460, level memory 8C54F460-8CFF0000 (11144096 bytes)
+with the row: place 8C54B460-8C592460, pool 8C592460-8C596460, level memory 8C596460-8CFF0000 (10853280 bytes, 290816 fewer, 2.61%)
+call 8C05505A: load True, call True, delay slot True; literal 8C055174 True, holds 8C11C208 True
+loads of the literal, anywhere in the file: 8C055058; words naming the literal's place: 0
+place 8C54B460-8C592460: aligned to 32 True, begins after the file's end 8C151544 True, ends below the stage 8CE00000 True
+words of the program that hold an address in the place or in the moved pool: 8C14DA94=8C54B460

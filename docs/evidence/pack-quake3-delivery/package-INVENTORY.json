@@ -1,0 +1,97 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Pack-Quake3-Background-01JAN2027-1528-CST-14a69ce948c1.zip",
+  "prepared": "2027-01-01 15:28 CST (America/Chicago)",
+  "round": "Pack discs, step B: Quake III Arena (US) on the stand-alone New reader (docs/pack-quake3-background-spec.md)",
+  "packaged_at": "bc123c428e48a5a049ef303b45d9b3d29b2cc58c",
+  "gui": {
+    "build": "14a69ce948c1",
+    "source": "14a69ce948c1ed33b408af2998a492ef681bc4fa",
+    "replaced": true,
+    "status": "contains 3a1d5ff7043f and the settings change of pull request 47"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144232,
+      "sha256": "6fc663d68bec87f58fe627005b66c187a6965e40d25b4bb56040f6e86896fa2f",
+      "runtime": {
+        "format": 1,
+        "build": "14a69ce948c1",
+        "payload_bytes": 4144168,
+        "memory_bytes": 8169220,
+        "crc32": "4c2e478b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144232,
+      "sha256": "6fc663d68bec87f58fe627005b66c187a6965e40d25b4bb56040f6e86896fa2f",
+      "runtime": {
+        "format": 1,
+        "build": "14a69ce948c1",
+        "payload_bytes": 4144168,
+        "memory_bytes": 8169220,
+        "crc32": "4c2e478b"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-standalone.kui",
+      "card_path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "build": "8ba142e721b5",
+      "crc32": "BD31B1E7",
+      "note": "retained bytes, launch 1"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-physical.kui",
+      "card_path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78",
+      "build": "9e2427c951f6",
+      "crc32": "6A38D18E",
+      "note": "the delivered bytes of 11 December 2026, retained; launch 2"
+    }
+  ],
+  "only_if_launch_1_fails": [
+    {
+      "path": "2-ONLY-IF-LAUNCH-1-FAILS/KUI/apps/games/pack-hook-off.txt",
+      "card_path": "KUI/apps/games/pack-hook-off.txt",
+      "bytes": 75,
+      "sha256": "007d9a2da885eec8c9371dcc85cfcf14cf989c1fb42021ef28994aba995178c7"
+    }
+  ],
+  "usual_reader_to_put_back": [
+    {
+      "path": "3-AFTER/KUI/apps/games/retail-physical.kui",
+      "card_path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 100284,
+      "sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+      "build": "9209cc9e1e42"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4144584,
+      "sha256": "989e6f7144724ebdbcd52a769763f50c403da022c26cbc8082b5d2022a5ad94a",
+      "build": "3a1d5ff7043f"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4144584,
+      "sha256": "989e6f7144724ebdbcd52a769763f50c403da022c26cbc8082b5d2022a5ad94a",
+      "build": "3a1d5ff7043f"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

@@ -4,6 +4,9 @@
  * wrapper of the same name (armada_ce_excerpt_entry.c); calls inside this
  * unit use the unchanged core directly. */
 #define kui_armada_ce_stream_underrun_snapshot(...) kui_armada_ce_stream_underrun_snapshot_core(__VA_ARGS__)
+#elif KUI_ARMADA_CE_STREAM_REPORT
+/* The entry's call reaches armada_ce_stream_report.c, which saves the report. */
+#define kui_armada_ce_stream_underrun_snapshot(...) kui_armada_ce_stream_underrun_snapshot_core(__VA_ARGS__)
 #endif
 #include "kui/armada_ce_stream_trace.h"
 #include <stddef.h>

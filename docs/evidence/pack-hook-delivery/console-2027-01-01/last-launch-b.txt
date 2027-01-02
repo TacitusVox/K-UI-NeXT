@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001450
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: 3a1d5ff7043f
+image: /games/pack games/generator vol. 1 (usa)/disc.gdi
+reader: Standard, hook pass: files 1, spare 77309+32, free 64512
+storage: SCI microSD
+encoding: Plain
+cd music: off
+profile: Off
+package: /kui/apps/games/retail-physical.kui
+source module build: 9e2427c951f6
+source module payload bytes: 73664
+source module crc32: 6A38D18E
+product: 51034
+title: DREAMCAST GENERATOR
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: BDC78832
+source executable bytes: 162784
+source executable crc32: 0DF1FD41
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 6F2D8D48

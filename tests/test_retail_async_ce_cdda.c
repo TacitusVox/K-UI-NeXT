@@ -8,7 +8,8 @@
  * Cop 2's PVR pieces. Part 1: the transport detached, as before the relay.
  * VRAM builds also run part 1b, the refused pieces through the background
  * service, and part 2, the transport attached and a music read pending while
- * each PVR piece is filled. The video memory is a host array, checked whole
+ * each PVR piece is filled (with KUI_RETAIL_CE_VRAM_READ also an ordinary
+ * read into PVR memory, as Greatest Arcade Hits 2 sends it). The video memory is a host array, checked whole
  * after each stream; the G1 bus, PVR timing and the music worker's CE thread
  * are not modelled. */
 #define _GNU_SOURCE
@@ -141,11 +142,17 @@ static void music_worker(void) {
 #define ATTACHED_PASSES 5u
 static void attached_vram_pieces(void) {
     static const struct { uint32_t sectors, vram, body; } shapes[] = {
-        {10, 0x044c0360u, 0x4800u}, {257, 0x04575600u, 0x80000u}, {10, 0x054c0360u, 0x4800u}};
+        {10, 0x044c0360u, 0x4800u}, {257, 0x04575600u, 0x80000u}, {10, 0x054c0360u, 0x4800u},
+#if KUI_RETAIL_CE_VRAM_READ
+        {257, MIDWAY_DESTINATION, 0x80800u}, /* the whole of an ordinary DMAREAD */
+#endif
+    };
+    enum { SHAPES = sizeof(shapes) / sizeof(shapes[0]) };
     unsigned audio_blocks = 0, preemptions = 0;
     srand(4242);
-    for(unsigned run = 0; run < ATTACHED_PASSES * 3u; ++run) {
-        const unsigned k = run % 3u, pass = run / 3u;
+    for(unsigned run = 0; run < ATTACHED_PASSES * SHAPES; ++run) {
+        const unsigned k = run % SHAPES, pass = run / SHAPES;
+        const bool ordinary = shapes[k].body == shapes[k].sectors * 2048u;
         kui_armada_ce_stream_transport_test_reset();
         setup(48, true);
         if(pass == 2) card.nac_first = 3u * 256u;
@@ -175,15 +182,21 @@ static void attached_vram_pieces(void) {
             CHECK(kui_retail_image_read(&reference, 45000 + at, n, KUI_GAME_SECTOR_MODE1,
                 big + at * 2048u, sizeof(big) - at * 2048u) == KUI_GAME_OK);
         }
-        int32_t token = request(KUI_RETAIL_GD_DMAREAD_STREAM, 45000, shapes[k].sectors, 0);
+        unsigned end = ev.dma_end, woken = ev.drive;
+        int32_t token = request(ordinary ? KUI_GD_DMAREAD : KUI_RETAIL_GD_DMAREAD_STREAM, 45000,
+                                shapes[k].sectors, ordinary ? shapes[k].vram : 0);
         const uint32_t dest[3] = {OUTPUT & 0x1fffffffu, shapes[k].vram, (OUTPUT + 0x40u) & 0x1fffffffu};
         const uint32_t size[3] = {0x20u, body, 0x7e0u};
-        for(unsigned i = 0; i < 3; ++i) {
-            put(PIECE, dest[i]); put(PIECE + 4, size[i]);
-            unsigned end = ev.dma_end, woken = ev.drive;
-            CHECK(gd(KUI_GD_DMA_TRANSFER, (uint32_t)token, PIECE) == 0);
+        for(unsigned i = 0; i < (ordinary ? 1u : 3u); ++i) {
+            if(!ordinary) {
+                put(PIECE, dest[i]); put(PIECE + 4, size[i]);
+                end = ev.dma_end; woken = ev.drive;
+                CHECK(gd(KUI_GD_DMA_TRANSFER, (uint32_t)token, PIECE) == 0);
+            }
             for(unsigned round = 0;; ++round) {
                 CHECK(round < 4000000u);
+                /* An ordinary read ends with the drive's interrupt. */
+                if(ordinary && !R.shared.service.pending) break;
                 /* The worker's visit; below its floor it also finds a
                  * music block that has arrived before its interrupt. */
                 if(!(round % 7u)) {if(pass == 1) elapse(); music_worker();}
@@ -214,13 +227,14 @@ static void attached_vram_pieces(void) {
         /* Music blocks were received while the game's stream was active:
          * the bus was shared, not taken in turns between requests. */
         CHECK(music_jobs >= 1u && during.data_blocks >= shapes[k].sectors * 4u);
-        CHECK(!memcmp(ram + OUTPUT - BEGIN, big, 0x20u) && ram[OUTPUT - BEGIN + 0x20u] == 0xa5);
-        CHECK(!memcmp(view + offset, big + 0x20u, body));
+        if(!ordinary) CHECK(!memcmp(ram + OUTPUT - BEGIN, big, 0x20u) && ram[OUTPUT - BEGIN + 0x20u] == 0xa5);
+        CHECK(!memcmp(view + offset, big + (ordinary ? 0u : 0x20u), body));
         /* Both views whole: the piece's bytes and nothing else. */
         CHECK(first_written(view, 0, offset) == offset);
         CHECK(first_written(view, offset + body, sizeof(pvr)) == sizeof(pvr));
         CHECK(first_written(other, 0, sizeof(pvr)) == sizeof(pvr));
-        CHECK(!memcmp(ram + OUTPUT + 0x40u - BEGIN, big + 0x20u + body, 0x7e0u));
+        if(ordinary) CHECK(!hw.writes && !ev.dma_end && ev.drive);
+        else CHECK(!memcmp(ram + OUTPUT + 0x40u - BEGIN, big + 0x20u + body, 0x7e0u));
         CHECK(ram[OUTPUT - BEGIN + 0x40u + 0x7e0u] == 0xa5);
         CHECK(hw.pvr_writes && !hw.virtual_writes && !R.engine.spill_bytes);
         /* The music kept its share of the bus during the transfer, and its
@@ -238,9 +252,9 @@ static void attached_vram_pieces(void) {
         const struct kui_sci_stream_stats *ss = kui_sci_stream_stats();
         printf("pass %u (stream: %u polled, %u overruns, %u repaired, %u slow blocks, %u CRC errors, %u retries): ",
                pass, ss->polled, ss->overruns, ss->repaired, ss->slow_blocks, ss->crc_errors, snap.retries);
-        printf("attached %u-sector PVR piece at %08x: %u music jobs done during it, %u audio blocks, "
+        printf("attached %u-sector PVR %s at %08x: %u music jobs done during it, %u audio blocks, "
                "%u data blocks, %u holds, %u preemptions, %u worker visits, %u PVR writes (%u in the interrupt)\n",
-               shapes[k].sectors, shapes[k].vram, music_jobs, snap.audio_blocks, snap.data_blocks, snap.holds,
+               shapes[k].sectors, ordinary ? "read" : "piece", shapes[k].vram, music_jobs, snap.audio_blocks, snap.data_blocks, snap.holds,
                snap.preemptions, worker_visits, hw.pvr_writes, hw.pvr_irq_writes);
         bus_counts("  bus events");
         fflush(stdout);
@@ -292,6 +306,7 @@ int main(void) {
     run_attached();
 #endif
     printf("retail async reader (Windows CE, CD music%s): %u checks passed\n",
+           KUI_RETAIL_CE_VRAM_READ ? ", PVR stream pieces and reads" :
            KUI_RETAIL_CE_VRAM_DMA ? ", PVR stream pieces" : "", checks);
     return 0;
 }

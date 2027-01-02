@@ -171,7 +171,8 @@ game polls on the 16.64 ms frame grid), against later:
    (169 KiB/s, the reader open 17% of the time). There is no ring of Armada at
    a fixed 16 or 64 on this reader, so this does not show that the adaptive
    window is what it needs.
-3. **Read-limited streams.** Armada's intro, Maximum Pool's animations, Worms'
+3. **Read-limited streams.** Armada's intro, Maximum Pool's animations (its title movies:
+   [29 Dec 2026](wince-performance-study.md#2-maximum-pool)), Worms'
    intro and, partly, Super Producers' movie ask for the next sectors one
    frame after each read ends: 151 of 151, 162 of 163, 140 of 141 and 139 of
    185 sequential requests. Each flat-out read of about 67 to 82 ms is followed

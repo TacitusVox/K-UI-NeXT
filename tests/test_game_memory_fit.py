@@ -49,6 +49,9 @@ OPTIONS = {
     # --v-rally
     # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
     "--v-rally": "KUI_NATIVE_VRALLY",
+    # --quake3
+    # reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2)
+    "--quake3": "KUI_NATIVE_QUAKE3",
     # --mk-gold
     # reader mk, docs/cdda-mk-gold-study.md
     "--mk-gold": "KUI_NATIVE_MK_GOLD",

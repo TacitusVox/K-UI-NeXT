@@ -1327,6 +1327,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
             relay_stopped("HEAP START NOT MOVED",exec_bytes);
     }
 #endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* docs/pack-quake3-cdda-spec.md 5.3: this place is the start of the
+     * game's own pool. It is free only when the game's memory-fit row is the
+     * one matched above and will still apply at the hand-over. */
+    if((native_call.entry_begin&UINT32_C(0x1fffffff))==UINT32_C(0x0c54b460) &&
+       (!native_memory_fit_profile || native_memory_fit_profile->edits!=kui_memory_fit_quake3_us ||
+        !kui_game_memory_fit_expected(native_memory_fit_profile,
+            (const uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes)))
+        relay_stopped("HEAP START NOT MOVED",exec_bytes);
+#endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
         retail_display_line("NO MATCHING NATIVE CACHE - SCANNING");

@@ -1,0 +1,77 @@
+$ python3 tests/test_native_quake3.py --build /tmp/sc/b/q3 /tmp/q3zip/QUAKE3/Q3_USA.BIN /tmp/q3zip/IP.BIN
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value, a reader without the B1 table and one without the rows
+PASS the stage goes on at the place only with the game's own row, whole (15 cases)
+PASS the game's stack at the borrowed call, 8CFFFFD4, is one the installers take for this place
+MK-51061: the pool's start 8C54B460 becomes 8C592460; 3 halfwords, the program then 0FA92117
+PASS the row on its own program, and on no other
+PASS the linked stage has the place, the row and the page; the resident parts have none of it
+$ python3 tests/test_stage_memory_fit.py --build /tmp/sc/b/q3 --mk-gold --mk-channels --quake3
+PASS memory-fit catalog linked: 6 entries, 74 edits, both line texts, handoff order, identify loads, stage end 8CED8B68, Quake III's row, Mortal Kombat Gold's rows, its sounds off the music's channels, each row applied with its own size
+$ python3 tests/test_native_b1_arena.py --build /tmp/sc/b/q3
+PASS the recipe: 45 stage objects with the switch, all that the stage links; 75 other objects and every other line unchanged
+PASS the recipe refuses another value and a reader without the game window
+PASS the stage goes on only with a replayed arena record; any other launch stops on its page
+PASS native_arena_plan_bind() asks the B1 table with the switch and the old one without
+PASS the linked stage has the B1 table and page and not the old table; the resident parts have none of it
+$ python3 tools/check_native_test_vga.py /tmp/sc/b/q3
+PASS native test reader VGA handoff, catalog and packaged boot stage
+$ python3 tests/test_gui_game_switches.py
+PASS K-UI's compile lines: 20 switches of named games, each on exactly its objects, of 264 objects
+$ python3 tests/test_games_cdda_trial_text.py
+PASS 33 readers: both refusals name the file, whole in one row of the log page
+$ python3 tests/test_games_native_b1_route.py --module-q3 (the built file) PROGRAMS
+PASS trial_q3 80b31282e52c; it is this module
+PASS six rows, the arena table's programs; 1 programs match
+repeat key: its own with the route, today's without it
+program 1: refused without the route (pool small); with it ready, arena 8C54B460, and replayed on the next launch
+B1 route: 187 checks passed
+PASS round B1's route in K-UI
+$ make test-pack-hook
+PASS pack hook preparation: 53266 checks
+Ran 13 tests in 0.589s
+OK
+$ make test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+$ make test-shared-game-launch
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is read once in pieces and refused, with the SDK message where the Maple code is not in it and as too large where it is
+PASS 33 readers: both refusals name the file, whole in one row of the log page
+PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+PASS pack disc routes: 34 cases on FAT32 and exFAT
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+PASS K-UI's compile lines: 20 switches of named games, each on exactly its objects, of 264 objects
+PASS direct start from a folder: 20 cases on FAT32 and exFAT
+PASS old-source control: real preparation counts two full kernel reads across four profiles/raw/cooked; the one-read regression rejects that behavior
+PASS final reader source provenance: 10 production preparations; 2 old-source CRC failures
+PASS exact original miss chain: 96 successes,16288 refusals, outputs and predicate order identical
+PASS exact original miss chain: 24 successes,16360 refusals, outputs and predicate order identical
+PASS exact original miss chain: 12 successes,16372 refusals, outputs and predicate order identical
+PASS exact original miss chain: 384 successes,16000 refusals, outputs and predicate order identical
+PASS exact original miss chain: 240 successes,16144 refusals, outputs and predicate order identical
+PASS exact original miss chain: 120 successes,16264 refusals, outputs and predicate order identical
+PASS4 unsafe shortcut controls rejected: exit, allocation, early role and live coherence
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+no failure; 6 tables of checks passed
+$ python3 tests/test_problem_report_images.py
+PASS after K-UI lists the new file
+$ python3 tests/test_native_game_stack.py --build
+stops on this reader and on mk-channels alike: its linked part has the older card driver's addresses (as docs/evidence/cdda-deep-fighter-build/README.md says)
+# the study's five scripts
+rows, facts, model, records: the stored outputs again
+fit: the stored output at e250a69f; against this tree's own catalog:
+MK-51061 V0.800: row found by product, version, area, size and CRC-32 21B6B077; three halfwords checked; 3 bytes changed; edited program 0FA92117; refused with another product, version or area, another CRC-32, another size or any one halfword different, and then nothing is written
+without the switch the catalog compiles to the same object as at e250a69f

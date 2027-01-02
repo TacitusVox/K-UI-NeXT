@@ -337,6 +337,18 @@ static const struct spec_entry spec[] = {
               {0x23C6EC, 0xF360, 0x6360}, {0x23C6EE, 0x8C35, 0x8C3A}, {0x0A96FC, 0xE040, 0xE03E}),
         LITERALS({0x0AD8A0, 0x0007a100u, 0x00021100u}, {0x23C6EC, 0x8c35f360u, 0x8c3a6360u})},
 #endif
+    /* --quake3 */
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* docs/pack-quake3-cdda-spec.md 5.3: QUAKE3/Q3_USA.BIN, the program K-UI
+     * starts past the launcher. The word where the game's pool starts, the
+     * game's number of looping sounds, and the way past the timer's change
+     * in the routine that closes a file. */
+    {"MK-51061  ", "V0.800", 'U', 1316164u, 0x21b6b077u,
+        "42b40b4f2e94b56f16d81fbb132987a48f231a5d02962d0498e8e5a917cdd5ae",
+        EDITS({0x13DA94, 0xB460, 0x2460}, {0x13DA96, 0x8C54, 0x8C59}, {0x040816, 0xE010, 0xE00E},
+            {0x109CB6, 0x9394, 0xA0CF}),
+        LITERALS({0x13DA94, 0x8c54b460u, 0x8c592460u})},
+#endif
     /* --mk-gold */
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
     /* docs/cdda-mk-gold-study.md: our own code in the game's file routine

@@ -6,7 +6,8 @@
  * KUI_NATIVE_VRALLY=1 the two V-Rally programs', with KUI_NATIVE_B2_ARENA=1
  * the four of docs/cdda-b2-build.md, with KUI_NATIVE_MK_GOLD=1 the two of
  * docs/cdda-mk-gold-study.md, with KUI_NATIVE_GGX_ARENA=1 Guilty Gear X's
- * (docs/cdda-unknown-sound-driver-study.md).
+ * (docs/cdda-unknown-sound-driver-study.md), with KUI_NATIVE_QUAKE3=1 Quake
+ * III's (docs/pack-quake3-cdda-spec.md).
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines; a
  * program that LIST leaves out is not checked, and the last line says so. */
@@ -48,6 +49,10 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
     /* docs/cdda-v-rally-study.md 7.2. */
     {"1314",2401060u,0x8c0b32a2u,0x8c0b3388u,0x8c20c484u,0x8c35fa80u,true},
     {"1393",2399460u,0x8c0b2c72u,0x8c0b2d58u,0x8c20be44u,0x8c35f360u,true},
+#endif
+#if defined(KUI_NATIVE_QUAKE3) && KUI_NATIVE_QUAKE3
+    /* docs/pack-quake3-cdda-spec.md 5.2: QUAKE3/Q3_USA.BIN. */
+    {"q3u",1316164u,0x8c055058u,0x8c055174u,0x8c11c208u,0x8c54b460u,true},
 #endif
 #if defined(KUI_NATIVE_B2_ARENA) && KUI_NATIVE_B2_ARENA
     /* docs/cdda-b2-build.md. */

@@ -1,0 +1,138 @@
+KUI native UI launch timing v1
+build: 14a69ce948c1
+image: /Games/Pack Games/Quake III - Arena (USA)/disc.gdi
+state: prepared before handoff; game start unconfirmed
+product: MK-51061
+reader: Background New (X), no virtual VMU
+virtual_vmu: Off
+source_module_path: 0:/KUI/apps/games/retail-native-standalone.kui
+source_module_build: 8ba142e721b5
+module_identity: verified source payload before launch-time patches
+scope: controller launch action to worker handoff-ready
+wall_clock: KOS monotonic milliseconds
+report_io: excluded from all measured intervals
+prfc: observation starts at request publication; nominal CPU ms are not calibrated wall time
+counter_scope: source callbacks/bytes/seeks are attempted file I/O; history calls are read attempts and bytes are delivered; executable SHA bytes count GUI source/prefix hashes
+total.action_to_ready: calls=1 ms=2570 cycles=507154228 cpu_nominal_ms=2535 flags=00000003
+phase.request_setup: calls=1 ms=226 cycles=45125496 cpu_nominal_ms=225 flags=00000003
+phase.metadata: calls=1 ms=210 cycles=42055696 cpu_nominal_ms=210 flags=00000003
+phase.menu_proof: calls=1 ms=0 cycles=4420 cpu_nominal_ms=0 flags=00000003
+phase.track_map: calls=1 ms=141 cycles=28188708 cpu_nominal_ms=140 flags=00000003
+phase.prepare_other: calls=1 ms=383 cycles=76072588 cpu_nominal_ms=380 flags=00000003
+phase.child_module: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_read_hash: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_extent: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_proof: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.shared_card: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.capsules: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.report_cleanup: calls=1 ms=384 cycles=76879068 cpu_nominal_ms=384 flags=00000003
+phase.post_prepare: calls=1 ms=0 cycles=2428 cpu_nominal_ms=0 flags=00000003
+phase.activity: calls=1 ms=305 cycles=61032692 cpu_nominal_ms=305 flags=00000003
+phase.audio_shutdown: calls=1 ms=30 cycles=92444 cpu_nominal_ms=0 flags=00000003
+phase.module_load: calls=1 ms=444 cycles=88378488 cpu_nominal_ms=441 flags=00000003
+phase.module_verify: calls=1 ms=237 cycles=47364804 cpu_nominal_ms=236 flags=00000003
+phase.ip_check: calls=1 ms=197 cycles=39346080 cpu_nominal_ms=196 flags=00000003
+phase.session_prepare: calls=1 ms=13 cycles=2599528 cpu_nominal_ms=12 flags=00000003
+phase.file_cleanup: calls=1 ms=0 cycles=11788 cpu_nominal_ms=0 flags=00000003
+details: nested intervals; do not add to flat phases
+detail.early_history_resume: calls=1 ms=0 cycles=1620 cpu_nominal_ms=0 flags=00000003
+metric.module_crc32: 0xBD31B1E7
+metric.module_bytes: 76168
+metric.source_read_callbacks: 24
+metric.source_read_bytes: 300082
+metric.source_seeks: 11
+clock_begin: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=9B6661AB
+clock_end: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=B9A0F0DF
+crc32: D457AA0C
+KUI native UI launch timing v1
+build: 14a69ce948c1
+image: /Games/Pack Games/Quake III - Arena (USA)/disc.gdi
+state: prepared before handoff; game start unconfirmed
+product: MK-51061
+reader: Background New (X), no virtual VMU
+virtual_vmu: Off
+source_module_path: 0:/KUI/apps/games/retail-native-standalone.kui
+source_module_build: 8ba142e721b5
+module_identity: verified source payload before launch-time patches
+scope: controller launch action to worker handoff-ready
+wall_clock: KOS monotonic milliseconds
+report_io: excluded from all measured intervals
+prfc: observation starts at request publication; nominal CPU ms are not calibrated wall time
+counter_scope: source callbacks/bytes/seeks are attempted file I/O; history calls are read attempts and bytes are delivered; executable SHA bytes count GUI source/prefix hashes
+total.action_to_ready: calls=1 ms=2453 cycles=487757516 cpu_nominal_ms=2438 flags=00000003
+phase.request_setup: calls=1 ms=226 cycles=45228668 cpu_nominal_ms=226 flags=00000003
+phase.metadata: calls=1 ms=211 cycles=42062460 cpu_nominal_ms=210 flags=00000003
+phase.menu_proof: calls=1 ms=0 cycles=4368 cpu_nominal_ms=0 flags=00000003
+phase.track_map: calls=1 ms=140 cycles=28146120 cpu_nominal_ms=140 flags=00000003
+phase.prepare_other: calls=1 ms=384 cycles=76224400 cpu_nominal_ms=381 flags=00000003
+phase.child_module: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_read_hash: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_extent: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_proof: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.shared_card: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.capsules: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.report_cleanup: calls=1 ms=385 cycles=76990936 cpu_nominal_ms=384 flags=00000003
+phase.post_prepare: calls=1 ms=0 cycles=2448 cpu_nominal_ms=0 flags=00000003
+phase.activity: calls=1 ms=314 cycles=62751972 cpu_nominal_ms=313 flags=00000003
+phase.audio_shutdown: calls=1 ms=9 cycles=71924 cpu_nominal_ms=0 flags=00000003
+phase.module_load: calls=1 ms=337 cycles=66942500 cpu_nominal_ms=334 flags=00000003
+phase.module_verify: calls=1 ms=197 cycles=39458324 cpu_nominal_ms=197 flags=00000003
+phase.ip_check: calls=1 ms=237 cycles=47262132 cpu_nominal_ms=236 flags=00000003
+phase.session_prepare: calls=1 ms=13 cycles=2599356 cpu_nominal_ms=12 flags=00000003
+phase.file_cleanup: calls=1 ms=0 cycles=11908 cpu_nominal_ms=0 flags=00000003
+details: nested intervals; do not add to flat phases
+detail.early_history_resume: calls=1 ms=0 cycles=1600 cpu_nominal_ms=0 flags=00000003
+metric.module_crc32: 0xBD31B1E7
+metric.module_bytes: 76168
+metric.source_read_callbacks: 24
+metric.source_read_bytes: 300082
+metric.source_seeks: 11
+clock_begin: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=3B4ABA9B
+clock_end: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=585D5167
+crc32: 99C9BD5B
+KUI native UI launch timing v1
+build: 14a69ce948c1
+image: /Games/Pack Games/Quake III - Arena (USA)/disc.gdi
+state: prepared before handoff; game start unconfirmed
+product: MK-51061
+reader: Standard
+virtual_vmu: Off
+source_module_path: 0:/KUI/apps/games/retail-physical.kui
+source_module_build: 9e2427c951f6
+module_identity: verified source payload before launch-time patches
+scope: controller launch action to worker handoff-ready
+wall_clock: KOS monotonic milliseconds
+report_io: excluded from all measured intervals
+prfc: observation starts at request publication; nominal CPU ms are not calibrated wall time
+counter_scope: source callbacks/bytes/seeks are attempted file I/O; history calls are read attempts and bytes are delivered; executable SHA bytes count GUI source/prefix hashes
+total.action_to_ready: calls=1 ms=1381 cycles=272291640 cpu_nominal_ms=1361 flags=00000003
+phase.request_setup: calls=1 ms=250 cycles=46468372 cpu_nominal_ms=232 flags=00000003
+phase.metadata: calls=1 ms=211 cycles=42163388 cpu_nominal_ms=210 flags=00000003
+phase.menu_proof: calls=1 ms=0 cycles=4392 cpu_nominal_ms=0 flags=00000003
+phase.track_map: calls=1 ms=141 cycles=28147700 cpu_nominal_ms=140 flags=00000003
+phase.prepare_other: calls=1 ms=3 cycles=681572 cpu_nominal_ms=3 flags=00000003
+phase.child_module: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_read_hash: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_extent: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_proof: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.shared_card: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.capsules: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.report_cleanup: calls=1 ms=80 cycles=16059984 cpu_nominal_ms=80 flags=00000003
+phase.post_prepare: calls=1 ms=0 cycles=2460 cpu_nominal_ms=0 flags=00000003
+phase.activity: calls=1 ms=310 cycles=62055188 cpu_nominal_ms=310 flags=00000003
+phase.audio_shutdown: calls=1 ms=0 cycles=32520 cpu_nominal_ms=0 flags=00000003
+phase.module_load: calls=1 ms=170 cycles=34137264 cpu_nominal_ms=170 flags=00000003
+phase.module_verify: calls=1 ms=41 cycles=8225136 cpu_nominal_ms=41 flags=00000003
+phase.ip_check: calls=1 ms=162 cycles=31783576 cpu_nominal_ms=158 flags=00000003
+phase.session_prepare: calls=1 ms=13 cycles=2518196 cpu_nominal_ms=12 flags=00000003
+phase.file_cleanup: calls=1 ms=0 cycles=11892 cpu_nominal_ms=0 flags=00000003
+details: nested intervals; do not add to flat phases
+detail.early_history_resume: calls=1 ms=0 cycles=1612 cpu_nominal_ms=0 flags=00000003
+metric.module_crc32: 0x6A38D18E
+metric.module_bytes: 73664
+metric.source_read_callbacks: 10
+metric.source_read_bytes: 161106
+metric.source_seeks: 4
+clock_begin: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=5D81E5F1
+clock_end: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000000 lo=6DBCBD29
+crc32: 6F1F5F96

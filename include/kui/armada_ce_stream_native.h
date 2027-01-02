@@ -57,6 +57,25 @@ bool kui_armada_ce_stream_native_start(struct kui_armada_ce_stream_native *,
  * Timeout/failure retains both leases; callers may retry in the owner context. */
 bool kui_armada_ce_stream_native_reap(struct kui_armada_ce_stream_native *,
     const struct kui_armada_ce_stream_native_ops *);
+#if KUI_ARMADA_CE_STREAM_RESTART
+/* A method table for the game's own threads. They run in user mode, where
+ * neither a word nor an instruction of K-UI's memory can be reached, so the
+ * table lies in the worker's own page behind its veneer. Every method of the
+ * list that is a function of K-UI's (P1, one argument) is entered through a
+ * copy of that veneer, which asks for kernel mode, calls it and gives the
+ * caller's mode back. Only on the worker's thread, once; false leaves the page
+ * unnamed. *out is the table's address in the owner's slot. */
+#define KUI_ARMADA_CE_STREAM_BRIDGE_AT 128u
+#define KUI_ARMADA_CE_STREAM_BRIDGES 2u
+#define KUI_ARMADA_CE_STREAM_TABLE_METHODS 16u
+#define KUI_ARMADA_CE_STREAM_TABLE_AT \
+    (KUI_ARMADA_CE_STREAM_BRIDGE_AT+KUI_ARMADA_CE_STREAM_BRIDGES*KUI_ARMADA_CE_STREAM_VENEER_PUBLISH_BYTES)
+#define KUI_ARMADA_CE_STREAM_TABLE_PUBLISH_BYTES \
+    (KUI_ARMADA_CE_STREAM_TABLE_AT+4u*KUI_ARMADA_CE_STREAM_TABLE_METHODS-KUI_ARMADA_CE_STREAM_BRIDGE_AT)
+bool kui_armada_ce_stream_native_table(struct kui_armada_ce_stream_native *,
+    const struct kui_armada_ce_stream_native_ops *,const uint32_t *methods,uint32_t count,
+    uint32_t *out);
+#endif
 bool kui_armada_ce_stream_native_ticks(struct kui_armada_ce_stream_native *,
     const struct kui_armada_ce_stream_native_ops *,uint32_t *);
 bool kui_armada_ce_stream_native_sleep(struct kui_armada_ce_stream_native *,

@@ -126,7 +126,13 @@ static struct kui_game_ram_patch_seed ram_patch_seed
 #include "kui/wince_cdda_wwp_kernel.h"
 #elif KUI_WINCE_CDDA_BAM4
 #include "kui/wince_cdda_bam4_kernel.h"
+#elif !KUI_WINCE_CDDA_WORMS
+#include "kui/wince_cdda_armada_kernel.h"
 #endif
+/* The CD music modules of the other profiles, and of another kernel of
+ * Armada's group, name no game in their messages. Armada's own keeps its. */
+#define ARMADA_CE_OTHER_KERNEL (KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP || \
+    KUI_WINCE_CDDA_ARMADA_KERNEL != KUI_WINCE_CDDA_ARMADA_KERNEL_ARMADA)
 #endif
 #if KUI_ARMADA_CE_RAM_BIND_STAGE
 #if KUI_ARMADA_CE_RAM_BIND_STAGE != 1 || !KUI_ARMADA_CE_AUDIO_STAGE
@@ -553,6 +559,9 @@ static void startup_gd_install(void);
 #endif
 
 static void stopped(const char *message,uint32_t detail) __attribute__((noreturn));
+#if KUI_ARMADA_CE_STREAM_REPORT
+static bool report_wrote; /* the launch record's write was begun (armada_ce_report_stage.inc) */
+#endif
 #if KUI_SMASH_CARD_SESSION
 #include "smash_card_session_stage.inc"
 #endif
@@ -693,6 +702,8 @@ static void stopped(const char *message,uint32_t detail) {
 #elif defined(KUI_TOY_WIRE_SAVE) && KUI_TOY_WIRE_SAVE
     /* Test 83: the survey may have written its launch record by now. */
     retail_display_line(toy_survey_wrote?"ONLY THE SURVEY FILE WAS WRITTEN":"STORAGE WAS READ ONLY");
+#elif KUI_ARMADA_CE_STREAM_REPORT
+    retail_display_line(report_wrote?"ONLY THE SURVEY FILE WAS WRITTEN":"STORAGE WAS READ ONLY");
 #else
     retail_display_line("STORAGE WAS READ ONLY");
 #endif
@@ -1055,6 +1066,10 @@ static void armada_excerpt_reserve(void) {
     struct kui_armada_ce_excerpt_pool_limits limits={
         (uint32_t)(uintptr_t)__retail_stage_binary_end,
         (uint32_t)(uintptr_t)__retail_stage_bss_end,true};
+#if KUI_ARMADA_CE_STREAM_MOVED_POOL
+    if(!kui_armada_ce_stream_seed_move(armada_excerpt_seed.words))
+        stopped("ARMADA STREAM SOURCE CONTRACT FAILED",1);
+#endif
     if(kui_armada_ce_excerpt_pool_limits_valid(&limits)!=KUI_ARMADA_CE_EXCERPT_POOL_OK ||
        !kui_armada_ce_excerpt_pool_header_valid(header,sizeof(armada_original_romhdr)) ||
        !kui_armada_ce_stream_seed_header_valid(armada_excerpt_seed.words) ||
@@ -1189,6 +1204,9 @@ void kui_retail_stage_boot2_scratch(void) {
 #if KUI_WCE_PROBE
 #include "wce_probe_stage.inc"
 #endif
+#if KUI_ARMADA_CE_STREAM_REPORT
+#include "armada_ce_report_stage.inc"
+#endif
 static uint32_t ce_literal(uint32_t at) {
     uint16_t code=*(const uint16_t *)(uintptr_t)at;
     return word((const uint8_t *)(uintptr_t)(((at&~3u)+4u)+(code&0xffu)*4u));
@@ -1254,7 +1272,7 @@ static uint32_t ce_load(const uint8_t *ip) {
     kui_sha256_digest(&sha,digest);
     if(!kui_armada_ce_audio_admit(&manifest,kui_retail_crc32(0,ip,KUI_RETAIL_IP_BYTES),
             prefix_crc,body_crc,digest))
-#if KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if ARMADA_CE_OTHER_KERNEL
         stopped("CE CD MUSIC PROFILE MISMATCH",body_crc);
 #else
         stopped("ARMADA AUDIO TEST PROFILE MISMATCH",body_crc);
@@ -1277,7 +1295,7 @@ static uint32_t ce_load(const uint8_t *ip) {
     retail_display_line(manifest.title);
 #if KUI_ARMADA_CE_AUDIO_STAGE
 #if KUI_ARMADA_CE_EXCERPT_STAGE
-#if KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if ARMADA_CE_OTHER_KERNEL
     retail_display_line("CE CD MUSIC STREAM");
 #else
     retail_display_line("ARMADA CE CD MUSIC EXCERPT TEST");
@@ -1316,7 +1334,8 @@ static uint32_t ce_load(const uint8_t *ip) {
 #if KUI_ARMADA_CE_AUDIO_STAGE
     static const uint32_t armada_kernel[4]={
 #if KUI_WINCE_CDDA_WORMS
-        0x8c121b40u,0x8c121aa8u,0x8c121884u,0x8c121c04u};
+        KUI_WORMS_CE_IRQ_PENDING,KUI_WORMS_CE_IRQ_RING,
+        KUI_WORMS_CE_IRQ_RESCHEDULE,KUI_WORMS_CE_IRQ_TABLE};
 #elif KUI_WINCE_CDDA_WWP
         KUI_WWP_CE_IRQ_PENDING,KUI_WWP_CE_IRQ_RING,
         KUI_WWP_CE_IRQ_RESCHEDULE,KUI_WWP_CE_IRQ_TABLE};
@@ -1324,7 +1343,8 @@ static uint32_t ce_load(const uint8_t *ip) {
         KUI_BAM4_CE_IRQ_PENDING,KUI_BAM4_CE_IRQ_RING,
         KUI_BAM4_CE_IRQ_RESCHEDULE,KUI_BAM4_CE_IRQ_TABLE};
 #else
-        0x8c145b40u,0x8c145aa8u,0x8c145884u,0x8c145c04u};
+        KUI_ARMADA_CE_IRQ_PENDING,KUI_ARMADA_CE_IRQ_RING,
+        KUI_ARMADA_CE_IRQ_RESCHEDULE,KUI_ARMADA_CE_IRQ_TABLE};
 #endif
     if(memcmp(ce_kernel,armada_kernel,sizeof(armada_kernel)))
         stopped("ARMADA AUDIO CE IRQ BINDING MISMATCH",ce_kernel[3]);
@@ -1818,6 +1838,9 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
     probe_stage_prepare(ip);
+#endif
+#if KUI_ARMADA_CE_STREAM_REPORT
+    report_stage_prepare();
 #endif
 #if KUI_NATIVE_TOY_MOVIE_CAPTURE
     toy_movie_scan();
