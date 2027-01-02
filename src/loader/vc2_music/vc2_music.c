@@ -24,7 +24,7 @@
 
 #define FRAMES 16256u          /* the ring: 127 blocks */
 #define BLOCK_FRAMES 128u
-#define PRIME_FRAMES 4096u     /* written before the channels are keyed on: 93 ms */
+#define PRIME_FRAMES 6144u     /* written before the channels are keyed on: 139 ms */
 #define CLEAR_FRAMES 2048u     /* the least lead: 46 ms, two visits and a half */
 #define TAIL_FRAMES 4096u      /* silence behind the last frame */
 #define SECTOR_FRAMES 588u
@@ -42,6 +42,7 @@
 #define TICK_FRAMES 1764u
 #define TICK_PART 2000u        /* keeps the product in 32 bits */
 #define TICKS_MOST 25000000u   /* two seconds */
+#define CALL_TICKS 12469u      /* a millisecond */
 #define SOUND UINT32_C(0xa0800000)
 #define RING UINT32_C(0x1f0000)
 #define PLANE UINT32_C(0x8000)
@@ -111,13 +112,14 @@ extern void kui_vc2_music_private(void (*)(void));
 
 struct kui_vc2_music_card kui_retail_async_region;
 /* asked, from, to, playing and paused are the tap's. busy: someone is on the
- * private stack. held: the card is ours. wanted: visits that leave it alone.
+ * private stack. held: the card is ours. wanted: the game
+ * calls the drive, since called.
  * base: the frame of the request the ring began with; written, played and
  * ring_at count from there. left: frames of the request not yet in the ring. */
 static struct {
     struct kui_vc2_music_start start;
     struct kui_loader_sd card;
-    uint32_t busy,held,wanted,off;
+    uint32_t busy,held,wanted,called,off;
     uint32_t asked,from,to,playing,paused,seen;
     uint32_t track,total,base,left;
     uint32_t extent,extent_at,skip;
@@ -164,7 +166,8 @@ static void give_back(void) {
     if(loan_end(true))M.off=1u;
 }
 static void take(void) {
-    if(M.wanted) {--M.wanted;return;}
+    if(M.wanted && M.called-read32(UINT32_C(0xffd80024))<CALL_TICKS)return;
+    M.wanted=0u;
     if(M.bank_end || !M.left)return;
     const uint32_t space=(FRAMES-CLEAR_FRAMES-(M.written-M.played))/BLOCK_FRAMES;
     const uint32_t need=(M.skip+M.left+BLOCK_FRAMES-1u)/BLOCK_FRAMES;
@@ -504,9 +507,10 @@ void kui_vc2_music_call(uint32_t command,const uint32_t *parameters,uint32_t fun
         else if(command==GD_STOP || command==GD_SEEK)M.playing=0u;
         unmask(sr);
     }
-    /* The reader's own entry follows. Two visits leave the card alone, so
-     * that it does not find it lent again. */
-    M.wanted=2u;
+    /* The reader's own entry follows. A visit in the next millisecond leaves
+     * the card alone, so that it does not find it lent again. */
+    M.called=read32(UINT32_C(0xffd80024));
+    M.wanted=1u;
     if(!M.held || !enter())return;
     private_call(give_back);
     M.busy=0u;

@@ -35,8 +35,8 @@ child uses the same 32 KiB for its own purpose, on the console since 2026.
   made 64 KiB smaller), follows the volume, and starts one long DMA reception
   of up to 16 blocks with SCI3's Windows CE form (docs/wince-music-runs.md).
   The music takes 5.7 blocks a visit.
-- **The card** is borrowed by the save helper's loan. After a call of the
-  game's to the drive, two visits leave it alone.
+- **The card** is borrowed by the save helper's loan. A visit within a
+  millisecond of a call of the game's to the drive leaves it alone.
 - **Trouble.** A lost byte: the good blocks before it are kept and the next
   eight receptions run at half speed. A card that is the game's for more than
   0.3 s: silence, then the music goes on from the same note. A sound driver
