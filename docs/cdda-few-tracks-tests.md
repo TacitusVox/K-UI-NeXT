@@ -1,17 +1,33 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Quick CD music tests
 
-You do not need to play Omikron, or any other game here, for hours. Five short tests cover six games, about three minutes each. Most of the other discs can be skipped.
+You do not need to play Omikron, or any other game here, for hours. Start with the four games of the new build. After them, five short tests cover six more games, about three minutes each. Most of the other discs can be skipped.
 
-The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console. So each game's own start was run on the PC, with our reader and without it, and the games that would fail were taken out.
+The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console. So each game's own start was run on the PC, with our reader and without it, and the games that would fail were taken out. Four of them are back, with a build that should get them past their start.
+
+## Test the new build first
+
+These four games stopped at their start before. K-UI `e6383b4df9b7` and its new reader file came on 1 January in `KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip`. On the PC the games now get past that point. None got as far as its music there.
+
+| # | Game | CRC-32 | Music on the disc | Quickest test |
+| --- | --- | --- | --- | --- |
+| 1 | NFL Blitz 2000 (US, T-9703N), V2.000 or V1.002 | `8781A65E` or `3209E0DF` | 1 track, 11 min | A minute at the title, main menu, then a kickoff |
+| 2 | Prince of Persia: Arabian Nights (US, T41405N V1.001) | `2555B9C2` | 1 track, 32 min | A minute at the title, then the first level |
+| 3 | NFL Blitz 2001 (US, T9712N V1.001) | `247C466E` | 1 track, 34 min | The same as NFL Blitz 2000 |
+| 4 | Record of Lodoss War (Japan, T27903M V1.001) | `55D54262` | 1 track, 84 s | The opening, the title, then start a game |
+
+- **Settings:** as for regular games below, with RAM patches Off.
+- **Look for:** does it start, are the voices and sound effects right, and where is there music? Single wrong frames while a screen loads are a known fault of this fix.
+- **Before you stop:** hold L+R+A+B+X+Y until REPORT SAVED TO SD.
+- **Also fixed:** the European NFL Blitz 2000 (T-9703D-50 V1.006, `F58D2338`), if you want to try it.
 
 ## How to run a test
 
 1. Regular games: GDI in the SCI card slot, Background loading **On - New (X)**, CD music **On**. These games are not on by default, so set it by hand.
-2. Windows CE games: keep the K-UI that is on your card now (`14a69ce948c1`) and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
+2. Windows CE games: use the same K-UI, `e6383b4df9b7`, and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
 3. Stop after three minutes. Write down where music started, or "none by the first match". Silence is not a failure on its own, because several of these places are guesses.
 
-## Test these first
+## Then test these
 
 Each of these asks for its music: its program contains a call that plays a CD track. The last column says what the PC check of its start found. That is still no proof for the console.
 
@@ -29,17 +45,12 @@ If a game shows a blue page, a photo is enough. If the screen stays black, hold 
 
 | Game | What happens | Why |
 | --- | --- | --- |
-| NFL Blitz 2000 (US, Europe) | Blue page at the start, seen on both US versions on 1 January | It loads its sounds straight into the sound chip's memory, which our readers refuse |
-| Arabian Nights (US) | Black screen at the start, seen on 1 January | Beside our reader, its 8 MB block of memory is 5 KB too big. The sound problem comes after that |
-| NFL Blitz 2001 (US) | Blue page at the start, seen on 11 December | The same sound problem. The page of that day fits it exactly |
-| NBA Showtime (US, Europe) | Blue page expected | The same sound problem, and its controller driver |
-| Mr. Driller (Japan) | Black screen or a crash expected | Beside our reader, its 14.5 MB block of memory gets nothing. **K-UI turns CD music on for it by default** |
-| Record of Lodoss War (Japan, V1.001) | Expected to stay black | Beside our reader, the memory for its picture is missing |
+| NBA Showtime (US, Europe) | Blue page expected | It loads its sounds straight into the sound chip's memory, which our readers refuse. Its controller driver is a second problem |
 | Soldier of Fortune (US, Europe) | Expected to stop at the start | It loads a second program over our reader |
 
-- **To play Mr. Driller or Lodoss War (Japan) until then:** CD music Off and Background loading Off. I have not seen either run that way.
-- The sound problem has no such setting. Every reader we have refuses those reads, also with CD music Off.
-- The full explanation and what a fix would take are in `docs/cdda-few-tracks-failures.md`.
+- **Mr. Driller (Japan)** has no CD music for now. Its 14.5 MB block of memory does not fit beside our reader, so the new K-UI starts it with CD music Off and Background loading Off. I have not seen it run that way. If you try it, leave those two as K-UI shows them.
+- **NBA Showtime** has no setting that helps. The readers refuse those reads also with CD music Off.
+- The full explanation, and what was built, are in `docs/cdda-few-tracks-failures.md`.
 
 **Other games**
 
@@ -106,7 +117,7 @@ These are the open items outside the few-track group.
 | Nightmare Creatures II (US, Windows CE) | Never run; the European disc plays | Title and first level. |
 | KISS Psycho Circus (US, Europe, Windows CE) | Both causes found on 1 January. The US disc runs out of memory beside the music reader. The European disc asks for a 50 Hz picture and quits | Nothing to test. Play the US disc with CD music Off. |
 | Wild Metal (Windows CE) | Needs a different player | Nothing to test yet. |
-| Demo and multi-game discs (Quake III, Generator, DreamOn, magazines) | Wait for the multi-game disc work | Nothing to test yet. |
+| Demo and multi-game discs (Generator, DreamOn, magazines, Quake III Europe) | Wait for the multi-game disc work | Nothing to test yet. |
 | Maken X (3 discs), Kitahe Photo Memories, Seimataisen | Ran and asked for no track | Skip. |
 | What's Shenmue, Idol Janshi | Not worth a build | Skip. |
 
@@ -116,7 +127,7 @@ These are the open items outside the few-track group.
 - **Europe:** Wetrix+, ChuChu Rocket, Coaster Works, F1 World Grand Prix, Mr. Driller
 - **Japan:** Bangai-O*, Sega Extreme Sports*, Sega GT trial version*, ChuChu Rocket*, ChuChu Rocket store version, F1 World Grand Prix II*, King of Fighters Dream Match 1999*
 
-The 17th, Mr. Driller (Japan), is in the table of games not to run. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
+The 17th, Mr. Driller (Japan), now starts without CD music. The European one may have the same fault; I don't have its program. If it stays black, that is most likely the reason.
 
 ## A reader that plays a track on a button press
 
@@ -134,6 +145,6 @@ The 17th, Mr. Driller (Japan), is in the table of games not to run. The European
 - The disc catalog of 20 November (243 discs) and the US survey of 10 November, which adds Omikron, NBA Showtime and Soldier of Fortune (US).
 - K-UI's start answers of 19 December, run again on 1 January for every program I have.
 - A reading of 60 Japanese-market programs and the 32 regular discs you sent, on the PC and not on a console. Shenmue, Aero Dancing i and a few others could not be settled.
-- For the corrected order: 39 programs, each run on the PC through its own start, with our reader and without it. Files I don't have read as zeros there, and nobody presses a button, so a later stop is still possible.
+- For the corrected order: 39 programs, each run on the PC through its own start, with our reader and without it. Files I don't have read as zeros there, and nobody presses a button, so a later stop is still possible. The new build was checked the same way, on the PC only.
 - Web pages were found through search only. My network blocks those sites, so I could not open the pages linked here and read only the search results.
 - Another 13 discs have no recorded K-UI answer. They are in the full table with every disc: `docs/evidence/cdda-few-tracks-2027-01-01/few-tracks.tsv`.

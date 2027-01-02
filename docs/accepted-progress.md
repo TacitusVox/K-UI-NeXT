@@ -3215,3 +3215,7 @@ Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a conso
 ## The fix for a read that never ends, 39945c20773a, 1 January 2027
 
 After a CRC error on a card that then answers late, a Toy Commander movie read on the standard CD music reader `1897440c59f4` can repeat for ever. This is shown on the host only; no console run is known to have hit it. The fix is a switch, off by default, so no accepted reader changes. The reader with it, `39945c20773a`, ran Toy Commander (US) on the console on 1 January; the owner: "as good as before. I'm happy with it." On the owner's word it takes the place of `1897440c59f4` in the distribution ([record](late-reread-fix.md)).
+
+## CD music reader sm2, 9f5c2a7d1a29, 1 January 2027
+
+Built for six programs that no reader starts, with K-UI `e6383b4df9b7`, **not run on a console yet**: NFL Blitz 2000 (US V2.000 and V1.002, Europe V1.006), NFL Blitz 2001 (US), Arabian Nights (US) and Record of Lodoss War (Japan V1.001). The first five load their sounds straight into sound memory, as Hydro Thunder does, and get the same fix. Arabian Nights and Lodoss War also ask for less memory. Every other CD music reader keeps its bytes. The same K-UI starts Mr. Driller (Japan) with Background loading and CD music Off. Why: [the diagnosis](cdda-few-tracks-failures.md); what was built and checked: [the record](evidence/cdda-sound-memory-2-build/README.md).
