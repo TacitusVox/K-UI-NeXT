@@ -7,7 +7,7 @@ The list covers 246 regular discs with one to three music tracks, plus the Windo
 
 ## Test the new build first
 
-These four games stopped at their start before. K-UI `e6383b4df9b7` and its new reader file came on 1 January in `KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip`. On the PC the games now get past that point. None got as far as its music there.
+These four games stopped at their start before. Use the newest K-UI, `de6b722b12a8`, from `KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip`. It holds the fix, as does `e6383b4df9b7`, which came just before it. On the PC the games now get past that point. None got as far as its music there.
 
 | # | Game | CRC-32 | Music on the disc | Quickest test |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ These four games stopped at their start before. K-UI `e6383b4df9b7` and its new 
 ## How to run a test
 
 1. Regular games: GDI in the SCI card slot, Background loading **On - New (X)**, CD music **On**. These games are not on by default, so set it by hand.
-2. Windows CE games: use the same K-UI, `e6383b4df9b7`, and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
+2. Windows CE games: use the same K-UI, `de6b722b12a8`, and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
 3. Stop after three minutes. Write down where music started, or "none by the first match". Silence is not a failure on its own, because several of these places are guesses.
 
 ## Then test these

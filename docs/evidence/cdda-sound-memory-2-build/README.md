@@ -55,6 +55,8 @@ it has checked the whole program.
 
 ## Notes
 
+- **The next K-UI, `de6b722b12a8`** (pack discs, step D), holds all of this, and its ZIP carries the same reader file. `whole_launch.py` gives the same 36 launches
+  on it: every answer, report, log line and staged byte. So the console run may use either K-UI.
 - **Mr. Driller (Japan)** needs Background loading Off too, not only CD music Off. Its one block leaves 115,552 bytes of its pool, and every reader with
   Background loading takes 290,816. With both Off the launcher starts it with the Standard reader, which takes nothing there.
 - **`tests/test_stage_distribution.py` fails in 1 of 12:** K-UI names `q3` and `sm2`, which the release does not hold. A reader goes into the release when it
