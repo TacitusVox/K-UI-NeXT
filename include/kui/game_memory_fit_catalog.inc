@@ -779,11 +779,15 @@ static const struct kui_game_vga_edit kui_memory_fit_lodoss_war_jp[] = {
 #if defined(KUI_NATIVE_NBA_SHOWTIME) && KUI_NATIVE_NBA_SHOWTIME
 /* NBA Showtime (US, V1.003, and Europe, V1.001: one program), in reader sm3
  * only: docs/cdda-nba-showtime.md. Its sound routine is the one of the rows
- * above, built without optimisation: every value stands on the stack. The
- * first two halfwords lead from its checks to our body in its padding; the
- * last two name the sound library's own writer. Never edited by hand:
- * docs/evidence/cdda-nba-showtime-build/rows.py --rows FILE. */
+ * above, built without optimisation: every value stands on the stack. Two
+ * halfwords lead from its checks to our body in its padding; the last two
+ * name the sound library's own writer. The first halfword of the list is the
+ * start-up's: it no longer makes the controller library's lock pointer
+ * uncached. The library is NFL Blitz 2000's, and the pointer stays as there.
+ * Never edited by hand: docs/evidence/cdda-nba-showtime-build/rows.py
+ * --rows FILE. */
 static const struct kui_game_vga_edit kui_memory_fit_nba_showtime[] = {
+    {0x0d0652, 0x2312, 0x0009},
     {0x0e9e80, 0x51f8, 0xa022}, {0x0e9e82, 0x50f6, 0x0009}, {0x0e9ec8, 0x0009, 0xd31e},
     {0x0e9eca, 0x0009, 0x430b}, {0x0e9ecc, 0x0009, 0xe401}, {0x0e9ece, 0x0009, 0x52f8},
     {0x0e9ed0, 0x0009, 0x51f6}, {0x0e9ed2, 0x0009, 0x3212}, {0x0e9ed4, 0x0009, 0x8b00},

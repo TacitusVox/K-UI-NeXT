@@ -343,8 +343,9 @@ TOY_SOUND_ROWS ?= 0
 # Nights, the same change for reader sm2, and Record of Lodoss War (Japan)'s
 # smaller main block (stage only).
 TOY_SOUND_ROWS2 ?= 0
-# docs/cdda-nba-showtime.md: NBA Showtime, the same change for reader sm3
-# (stage only).
+# docs/cdda-nba-showtime.md: NBA Showtime, the same change for reader sm3, and
+# its controller library's lock pointer left as the program has it (stage
+# only).
 TOY_NBA_SHOWTIME ?= 0
 # docs/cdda-roadsters-reboot.md: Roadsters' two rows also start the game's
 # drawing buffer above the reader's lease (stage only).
