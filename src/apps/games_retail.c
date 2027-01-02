@@ -2639,7 +2639,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             .storage=map->storage_transport==KUI_STORAGE_SCIF?"SCIF microSD":
                 map->storage_transport==KUI_STORAGE_SCI?"SCI microSD":"IDE / CF",
             .encoding=ce?"Windows CE prefix + body":(map->flags&KUI_RETAIL_IMAGE_SCRAMBLED)?"Scrambled (decode)":"Plain",
-            .cdda=cdda || ce_excerpt,.cdda_profile=all_on?"Armada CD music + virtual A2":
+            .cdda=cdda || ce_excerpt,.cdda_profile=
+#if KUI_VMU_GAME_CARDS
+                smash_native_menu?(map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?
+                    "Smash Pack menu: track 39 mapped":"Smash Pack menu: track 39 did not fit"):
+#endif
+                all_on?"Armada CD music + virtual A2":
                 ce_kernel_module?ce_kernel_label:ce_excerpt?kui_wince_cdda_disc(music_profile)->name:
                 cdda_reader?"CD music reader":cdda_adapter_kept?"Native admitted profile (New (X) chosen)":
                 cdda?"Native admitted profile":"Off",.package_path=launch_package,
