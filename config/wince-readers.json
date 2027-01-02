@@ -48,7 +48,7 @@
   {"file": "ce-cdda-0925fdaf26c9.kui", "game": "Super Runabout, trial disc (JPN)", "recipe": "music", "group": "bam4", "kernel": "SUPER_RUNABOUT_TRIAL"},
   {"file": "ce-cdda-0974f36c0dfe.kui", "game": "Railroad Tycoon II (US)", "recipe": "music_small", "group": "wwp", "kernel": "RAILROAD_TYCOON_II"},
   {"file": "ce-cdda-09e8ade5d180.kui", "game": "Giant Killers (PAL)", "recipe": "music", "group": "wwp", "kernel": "GIANT_KILLERS"},
-  {"file": "ce-cdda-0fe894cfd697.kui", "game": "KISS Psycho Circus (US)", "recipe": "music", "group": "wwp", "kernel": "KISS_PSYCHO_CIRCUS"},
+  {"file": "ce-cdda-0fe894cfd697.kui", "game": "KISS Psycho Circus (US)", "recipe": "music", "group": "wwp", "kernel": "KISS_PSYCHO_CIRCUS", "not_shipped": "the game runs out of memory with CD music On"},
   {"file": "ce-cdda-1955aeed9d30.kui", "game": "Nightmare Creatures II (PAL)", "recipe": "music", "group": "wwp", "kernel": "NIGHTMARE_CREATURES_2_PAL"},
   {"file": "ce-cdda-1b480b32bcb3.kui", "game": "Taxi 2 (PAL)", "recipe": "music_small", "group": "wwp", "kernel": "TAXI_2_FRANCE"},
   {"file": "ce-cdda-1ba37ed87b44.kui", "game": "Rainbow Six (PAL)", "recipe": "music", "group": "wwp", "kernel": "RAINBOW_SIX_PAL"},
@@ -97,7 +97,7 @@
   {"file": "ce-cdda-e10fc4a68442.kui", "game": "Hello Kitty Lovely Fruit Park (JPN)", "recipe": "music", "group": "armada", "kernel": "HELLO_KITTY_LOVELY_FRUIT_PARK"},
   {"file": "ce-cdda-e6f4e1b3830e.kui", "game": "Bang! Gunship Elite (US)", "recipe": "music", "group": "wwp", "kernel": "GUNSHIP_ELITE"},
   {"file": "ce-cdda-f567fb8938cc.kui", "game": "Kitahei Gold (JPN)", "recipe": "music", "group": "worms", "kernel": "KITAHEI_GOLD"},
-  {"file": "ce-cdda-f75dcac5de8c.kui", "game": "KISS Psycho Circus (PAL)", "recipe": "music", "group": "wwp", "kernel": "KISS_PSYCHO_CIRCUS_PAL"},
+  {"file": "ce-cdda-f75dcac5de8c.kui", "game": "KISS Psycho Circus (PAL)", "recipe": "music", "group": "wwp", "kernel": "KISS_PSYCHO_CIRCUS_PAL", "not_shipped": "the disc asks for a 50 Hz picture only; the US disc runs out of memory with CD music On"},
   {"file": "ce-cdda-f9fc0db1cda9.kui", "game": "Rainbow Six (US)", "recipe": "music", "group": "wwp", "kernel": "RAINBOW_SIX"}
  ]
 }

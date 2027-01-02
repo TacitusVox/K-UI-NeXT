@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Build the everyday Windows CE readers, all from one commit (docs/wince-everyday-set.md).
 
-config/wince-readers.json names every file, its kernel and its options. The Makefiles' own defaults stay those of the 24 readers of
-config/distribution.json, which tools/rebuild_distribution_wince.py still rebuilds.
+config/wince-readers.json names every file, its kernel and its options. config/distribution.json ships them, but those marked not_shipped.
+The Makefiles' own defaults stay those of the 24 readers shipped before, which tools/rebuild_distribution_wince.py still rebuilds.
 A file with a build ID and checksum of its own there is one a console run accepted: it is built with that ID and must be those bytes.
 
 usage: build_wince_set.py OUT [--revision REV] [--workers N] [--only FILE ...] [--build-id ID]
