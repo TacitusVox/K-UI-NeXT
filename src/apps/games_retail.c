@@ -2676,7 +2676,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if KUI_VMU_GAME_CARDS
         char smash_profile[64];
         snprintf(smash_profile,sizeof(smash_profile),"Smash Pack menu: track 39 %s%s",
-            map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?"mapped":"did not fit",smash_vc2_music_note);
+            map->slots[KUI_SMASH_MENU_MUSIC_TRACK-1u].track.extent_count?"mapped":"not mapped",smash_vc2_music_note);
 #endif
         struct kui_game_launch_report report={
             .version=KUI_VERSION,.build_id=KUI_BUILD_ID,.image_path=source_path,
