@@ -370,6 +370,10 @@ static const struct spec_entry spec[] = {
             {0x096442, 0x8955, 0x8BE7}, {0x096444, 0x480B, 0xA054}, {0x096446, 0xE400, 0x0009},
             {0x096518, 0x7868, 0xF4F0}, {0x09651A, 0x8C0B, 0x8C0A}),
         LITERALS({0x059498, 0x0008b290u, 0x00089290u}, {0x096518, 0x8c0b7868u, 0x8c0af4f0u})},
+    /* What Lodoss War's main block leaves of its pool. */
+    {"T27903M   ", "V1.001", 'J', 3483108u, 0x55d54262u,
+        "5913dd370402e25e604cd2ac53cc59c5ea5080a06691ec8e2e8d07e575456273",
+        EDITS({0x00073C, 0x0B84, 0x8B84}, {0x00073E, 0x000E, 0x0012}), LITERALS({0x00073C, 0x000e0b84u, 0x00128b84u})},
 #endif
     /* --rogue-spear */
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR

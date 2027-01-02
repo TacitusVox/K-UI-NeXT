@@ -767,6 +767,13 @@ static const struct kui_game_vga_edit kui_memory_fit_arabian_nights_us[] = {
     {0x096442, 0x8955, 0x8be7}, {0x096444, 0x480b, 0xa054}, {0x096446, 0xe400, 0x0009},
     {0x096518, 0x7868, 0xf4f0}, {0x09651a, 0x8c0b, 0x8c0a},
 };
+/* Record of Lodoss War (Japan) lacks room only, in the same reader. Its main
+ * block takes the game's whole pool but for the bytes this word leaves for
+ * the drawing lists. 294,912 more are left, so that both fit beside the
+ * reader, and the block is that much smaller (of 10,198,880). */
+static const struct kui_game_vga_edit kui_memory_fit_lodoss_war_jp[] = {
+    {0x00073c, 0x0b84, 0x8b84}, {0x00073e, 0x000e, 0x0012},
+};
 #endif
 
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
@@ -958,6 +965,10 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T41405N", "V1.001", 'U', 759680u, 0x2555b9c2u,
         kui_memory_fit_arabian_nights_us,
         sizeof(kui_memory_fit_arabian_nights_us) / sizeof(kui_memory_fit_arabian_nights_us[0]),
+        NULL, 0, NULL, 0},
+    {"T27903M", "V1.001", 'J', 3483108u, 0x55d54262u,
+        kui_memory_fit_lodoss_war_jp,
+        sizeof(kui_memory_fit_lodoss_war_jp) / sizeof(kui_memory_fit_lodoss_war_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };

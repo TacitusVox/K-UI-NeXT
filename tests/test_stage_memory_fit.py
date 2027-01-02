@@ -240,7 +240,8 @@ OPTIONS = [
     ], lines=(b'HEAP START NOT MOVED\0',), says="the two V-Rally rows", asks=('_kui_retail_stage_relay',)),
     # --quake3
     # Reader sm2, docs/cdda-few-tracks-failures.md: the read routine of five
-    # more programs, and Arabian Nights' smaller drawing list.
+    # more programs, Arabian Nights' smaller drawing list and Lodoss War's
+    # smaller main block.
     Option('--sound-rows-2', 'TOY_SOUND_ROWS2', [
         ('T-9703N', 'V2.000', 'U', 2510532, 0x8781A65E, '_kui_memory_fit_nfl_blitz_2000_v2000',
          [(0x0AA280, 0xD320, 0x6D63), (0x0AA282, 0x6163, 0x6853), (0x0AA284, 0x430B, 0x7B1F),
@@ -306,7 +307,9 @@ OPTIONS = [
           (0x09643C, 0x04AE, 0x3C8C), (0x09643E, 0x6103, 0x3B88), (0x096440, 0x2118, 0x2BB8),
           (0x096442, 0x8955, 0x8BE7), (0x096444, 0x480B, 0xA054), (0x096446, 0xE400, 0x0009),
           (0x096518, 0x7868, 0xF4F0), (0x09651A, 0x8C0B, 0x8C0A)]),
-    ], says='the five read routines'),
+        ('T27903M', 'V1.001', 'J', 3483108, 0x55D54262, '_kui_memory_fit_lodoss_war_jp',
+         [(0x00073C, 0x0B84, 0x8B84), (0x00073E, 0x000E, 0x0012)]),
+    ], says="the five read routines and Lodoss War's row"),
     # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
     Option('--quake3', 'TOY_QUAKE3', [
         ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',
