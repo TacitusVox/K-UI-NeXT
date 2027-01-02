@@ -60,12 +60,12 @@
     }
   ],
   "installed": {
-    "build": "553834ef96b1",
-    "source": "553834ef96b14da0097282ef858f29003c2e3e09",
+    "build": "a62e35df81ee",
+    "source": "a62e35df81eeced870c4565ff55364c35ecdc5d8",
     "line": "claude/project-thread-cm51px",
     "source_branch": "claude/project-thread-cm51px",
-    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0227-CST-553834ef96b1.zip: 36556d490d6b's package with Virtua Cop 2's faster disc reads (docs/smash-vc2-read-speed.md). Host checked. Console: not run yet; neither is 36556d490d6b. Virtua Cop 2's CD music was accepted on e253e01639cb on 2 January.",
-    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at 553834ef, then tools/runtime_package.py build. Cold boot from CD.",
+    "delivered": "2 January 2027 (CST). KUI-All-Tests-02JAN2027-0309-CST-a62e35df81ee.zip: 553834ef96b1's package (Virtua Cop 2's faster disc reads, docs/smash-vc2-read-speed.md) with the ripper fixes of claude/project-thread-uewalc 86db0e39 (docs/sci2-ripper.md). Host checked. Console: not run yet; neither are 553834ef96b1 and 36556d490d6b. Virtua Cop 2's CD music was accepted on e253e01639cb on 2 January.",
+    "recipe": "SMASH_TEST=<folder with the six Smash Pack files> tools/build_distribution_gui.sh --candidate at a62e35df, then tools/runtime_package.py build. Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -136,7 +136,8 @@
       "Virtua Cop 2's CD music: the sound bus is free when no transfer runs, ecd2b26e; its preparation named in the launch report, c2d8dc23.",
       "NBA Hoopz's start: reader hs 073694024ec2 and its pin 5e23b86b; the third build 349448205060 with its rows 568b0061 and pin b7942147.",
       "Rogue Spear (US), 98 tracks, on the standalone New reader: 4c1f9bb4. Vigilante 8's steering: 2d168bf6, e26b0516 and the pin 08219a65.",
-      "Virtua Cop 2's faster disc reads 9ef58d77: no sleeps in ordinary reads, one card opening for a scattered read; retail-smash-vc2.kui and smash-vc2-vmu-helper.bin go together."
+      "Virtua Cop 2's faster disc reads 9ef58d77: no sleeps in ordinary reads, one card opening for a scattered read; retail-smash-vc2.kui and smash-vc2-vmu-helper.bin go together.",
+      "Ripper fixes a75343e1, 88b9025d, f21ec2fa, 3e8078e9 (pull request 50)."
     ],
     "check_gui_lines": "Passes at e253e01639cb, 2 January 2027.",
     "previous": {

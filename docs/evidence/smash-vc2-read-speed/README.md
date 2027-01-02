@@ -13,3 +13,13 @@ For [the note](../../smash-vc2-read-speed.md). Source `9ef58d77`, K-UI `553834ef
 - K-UI 4,038,404 to 4,038,384 bytes. [Inventory](INVENTORY.json) of
   `KUI-All-Tests-02JAN2027-0227-CST-553834ef96b1.zip`.
 - Not run on a console.
+
+## With the ripper fixes: K-UI a62e35df81ee
+
+- `KUI-All-Tests-02JAN2027-0309-CST-a62e35df81ee.zip`, [inventory](INVENTORY-with-ripper.json): K-UI 4,038,384 to
+  4,038,800 bytes, no other file changed.
+- On the merged code: test-core, test-capture-adapter, test-disc, test-capture-display,
+  tests/test_capture_images.py, run_sci2_discovery.sh and run_sci2_ripper.sh pass. The long image
+  tests were not finished here; they pass on the ripper's branch by its own account, and the two sides change no common
+  source file.
+- Not run on a console.
