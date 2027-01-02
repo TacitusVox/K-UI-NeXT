@@ -19,8 +19,9 @@ Use the full member hashes in the distribution lock to identify software. The em
 ## CD music readers of regular games
 
 Added on 27 December 2026 by the owner's decision, each the last one delivered for its name and [accepted](accepted-progress.md). Since
-1 January 2027 also `sm2`, after [its console round](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027), and `q3` for Quake III Arena (US), a
-pack disc, after [its own](pack-quake3-cdda-spec.md): 37 files, 13,914,400 bytes. The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
+1 January 2027 also `sm2`, after [its console round](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027), `q3` for Quake III Arena (US), a
+pack disc, after [its own](pack-quake3-cdda-spec.md), and `sm3` for NBA Showtime, after [its run](evidence/cdda-nba-showtime-build/README.md#the-console-run-1-january-2027):
+38 files, 14,293,128 bytes. The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
 reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", the version they were built with. Rebuilt at RC2's version, the
 `us` reader differs from its delivered file in that one digit and the header's checksums, and at RC1's version not at all.
 
@@ -55,6 +56,7 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 | `retail-native-cdda-sdu.kui` | `46dd1d7d0211` | [cdda-speed-devils-online-us-build](evidence/cdda-speed-devils-online-us-build/retail-native-cdda-sdu-46dd1d7d0211.kui) | `5dd11e5e8f5be2c3` |
 | `retail-native-cdda-sm.kui` | `1b8a1fb3dd39` | [cdda-sound-memory-build](evidence/cdda-sound-memory-build/retail-native-cdda-sm-1b8a1fb3dd39.kui) | `74c449c0a39cd861` |
 | `retail-native-cdda-sm2.kui` | `9f5c2a7d1a29` | [cdda-sound-memory-2-build](evidence/cdda-sound-memory-2-build/retail-native-cdda-sm2-9f5c2a7d1a29.kui) | `359dd73b2c8fb641` |
+| `retail-native-cdda-sm3.kui` | `23d4e4e0b050` | [cdda-nba-showtime-build](evidence/cdda-nba-showtime-build/retail-native-cdda-sm3-23d4e4e0b050.kui) | `eaed787fc1df10cb` |
 | `retail-native-cdda-spe.kui` | `d94198d6b3f1` | [cdda-deep-fighter-build](evidence/cdda-deep-fighter-build/retail-native-cdda-spe-d94198d6b3f1.kui) | `7e4dc831fc96df7a` |
 | `retail-native-cdda-t.kui` | `2d1c156bc592` | [cdda-shutokou-trial-build](evidence/cdda-shutokou-trial-build/retail-native-cdda-t-2d1c156bc592.kui) | `9d91e1a0b97f874f` |
 | `retail-native-cdda-us.kui` | `81bc89e6b7a3` | [cdda-us-twins-build](evidence/cdda-us-twins-build/retail-native-cdda-us-81bc89e6b7a3.kui) | `3e1aabf9fcd2f702` |

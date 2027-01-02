@@ -59,7 +59,9 @@ static const struct cdda_works_row {char product[11];uint16_t version;uint32_t b
     {"T-9703D-50",1006u,2521060u}, /* NFL Blitz 2000 (E) */
     {"T-9703N",1002u,2525092u}, /* NFL Blitz 2000 (U) */
     {"T-9703N",2000u,2510532u}, /* NFL Blitz 2000 (U) */
+    {"T-9706D-50",1001u,3175076u}, /* NBA Showtime - NBA On NBC (E) */
     {"T-9706D-50",1002u,3662048u}, /* 4Wheelthunder (E) */
+    {"T-9706N",1003u,3175076u}, /* NBA Showtime - NBA On NBC (U) */
     {"T-9708N",1002u,3661856u}, /* 4Wheelthunder (U) */
     {"T1204M",1002u,9514072u}, /* Star Gladiator 2 (J) */
     {"T1207N",1001u,9514104u}, /* Plasma Sword (U) */

@@ -3,10 +3,11 @@
 
 1 January 2027. US disc T-9706N V1.003 and European disc T-9706D-50 V1.001. Both hold the same program, byte for byte, and the same files.
 
-**State: built and checked on the PC, not run on a console yet.** One reader file, `KUI/apps/games/retail-native-cdda-sm3.kui`, build `23d4e4e0b050`,
-and K-UI `cd5c23ea5103`, which picks it for these two discs only ([record](evidence/cdda-nba-showtime-build/README.md)).
+**State: the US disc ran on the console the same evening and works, with its CD track.** The owner: "NBA seems to work just fine". The European disc was not run.
+One reader file, `KUI/apps/games/retail-native-cdda-sm3.kui`, build `23d4e4e0b050`, and K-UI `cd5c23ea5103`, which picks it for these two discs only
+([record](evidence/cdda-nba-showtime-build/README.md)). The reader is in the distribution, and **the K-UI after `3b35c985ca2e` starts both discs with CD music On**.
 
-Tags: [PC] the game's own program run on the PC model, [code] read in K-UI, [program] read in the game's program.
+Tags: [console] seen there, [PC] the game's own program run on the PC model, [code] read in K-UI, [program] read in the game's program.
 
 ## Why it stopped
 
@@ -31,7 +32,7 @@ The worker, the part that runs beside the game, is the one of reader `sm2` (`9f5
 
 ## What the CD track holds
 
-**It looks like the announcer, not the songs** [program]. Nobody has listened to the track yet.
+**It looks like the announcer, not the songs** [program]. On the console the game asked for 35 pieces, 1.4 seconds each on average [console], which fits.
 
 - The track is 71 minutes long. The game plays it in pieces: a start and a length, from its sound scripts (the `.BNK` files).
 - **312 of the 349 scripts have no sound file of their own:** 275 named after players (`SC_…`), 30 after teams (`TM_…`), six named
@@ -60,17 +61,18 @@ should run on a US console as the US disc does, at 60 Hz. This was read, not run
 - **Three pieces of the CD track,** set off by hand: the game sends the same three play commands with and without the change.
 - **Not run on the PC:** the four movies, the menus and a match. They need files that only the discs have.
 
-## To test
+## On the console
 
-The [README of the ZIP](evidence/cdda-nba-showtime-build/package-README.txt) has the steps: the US disc first, two quarters of a game with the announcer, the
-saved report, then the European disc.
+One launch of the US disc, on the evening of 1 January 2027 ([numbers](evidence/cdda-nba-showtime-build/README.md#the-console-run-1-january-2027)):
+
+- 35 pieces of the CD track, 49 seconds in all. None ran dry, none was cut off by a disc read, none was lost, and no read failed.
+- 34 pieces came to their own end, and the last was playing when the report was saved. So the game's wait for the drive works with the reader.
+- **Left to try:** the European disc, with the same steps ([README of the ZIP](evidence/cdda-nba-showtime-build/package-README.txt)).
 
 ## Open
 
-- Whether words come late, and how often a disc read cuts one off. The reader treats that as the real drive does, so it should be no more than on a
-  plain console.
+- Whether a word ever comes late. That was not said after the console run.
 - The largest memory use during a match. At the start the game holds 4.8 of its 11.8 MB, and the reader needs 0.3 MB. All streams of the disc together would
   still fit (estimate).
 - Single wrong frames while a screen loads, as Hydro Thunder shows with the same change.
-- CD music Off still stops the game: the other readers do not have the change.
-- CD music is Off by default until the discs have run.
+- CD music Off still stops the game: the other readers do not have the change. A saved choice of Off wins over the new default.
