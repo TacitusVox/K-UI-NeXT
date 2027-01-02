@@ -1,7 +1,17 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Evidence: K-UI chooses the pack reader by itself
 
-For [pack step D](../../pack-auto-route-spec.md). Not run on a console yet.
+For [pack step D](../../pack-auto-route-spec.md). Replaced by [the New reader's route](../pack-new-route/README.md).
+
+**Console, 1 January 2027, evening.** Each disc took the reader K-UI was meant to choose (launch reports and timing file):
+
+| Disc | Reader | Press to hand-over | The owner |
+|---|---|---|---|
+| Dream On Collection 4 (Europe), `8320040 50`, the Sonic Adventure demo | Pack reader | 2.3 s | Lags "a little bit" |
+| Generator Vol. 1 (US), `51034`, Ready 2 Rumble | Pack reader | 1.4 s | The same |
+| Smash Pack (US), `MK-51146`, Sonic, Virtual VMU On | `retail-smash-menu.kui` `cc81e63ca4d2` | 15.9 s | The same; no music in the menu |
+
+No ordinary game was run. Causes: [the study](../../pack-lag-study.md).
 
 | | |
 |---|---|
