@@ -48,3 +48,12 @@ way the [boot disc measuring program](boot-disc-measure.md) does.
 give the same answer to the same 17,976 damaged blocks. Then it runs the whole job on cards made there: raw, cooked and
 mode 2 tracks, a music track, no game, an empty card, a read fault, B at 30 moments. Only the console's times are
 unproven.
+
+## The package
+
+`KUI-Sector-Pack-Times-02JAN2027-0222-CST-2915a9fe3786.zip`, 1,830,813 bytes, SHA-256
+`0e1e6578933fd0b790b4486ee2738f04ff07702ef04bf824b0d2ab9bfc8948b7`. It holds the program, 1,052,632 bytes, and the usual
+Card tools `f846ecf18e03` to go back. [README](evidence/sector-pack-times/package-README.txt),
+[inventory](evidence/sector-pack-times/package-INVENTORY.json),
+[hashes](evidence/sector-pack-times/package-SHA256SUMS.txt),
+[what the PC expects](evidence/sector-pack-times/prediction.txt).
