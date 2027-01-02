@@ -19,8 +19,8 @@
 #include "retail_vram_copy.h"
 #endif
 #if KUI_NATIVE_GD_WAVE_DMA
-#if !KUI_NATIVE_STANDALONE_FOREGROUND
-#error "Wave-memory DMA needs the foreground reader: delivery only inside masked GD calls"
+#if !KUI_NATIVE_STANDALONE_FOREGROUND && !KUI_BG_RUN
+#error "Wave-memory DMA needs the foreground or the run reader: delivery only inside masked GD calls"
 #endif
 #include "kui/retail_wave_dma.h"
 __asm__(".global __kui_native_gd_wave_dma\n.set __kui_native_gd_wave_dma,1\n");
@@ -347,6 +347,11 @@ static bool sdk_sci_ready(void) {
 #endif
 }
 static uint32_t sdk_sci_level(void) {
+#if KUI_NATIVE_GD_WAVE_DMA && !KUI_NATIVE_STANDALONE_FOREGROUND
+    /* wave_write's bus rules hold inside masked GD calls only: a read into
+     * wave memory never asks for the interrupt (docs/pack-sound-new-spec.md). */
+    if((e.destination>>24)==0xa0u)return 0u;
+#endif
     return sdk_sci_ready()?SCI_LEVEL:0u;
 }
 #if KUI_NATIVE_STANDALONE_READER

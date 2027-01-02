@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The stand-alone New reader with DMA reads into AICA wave memory
+# (docs/pack-sound-new-spec.md): the delivered reader's recipe
+# (tools/build_standalone_runs.py) with the sound-memory rule of
+# Makefile.native-foreground-wave, and 64 map slots in place of 128 to make
+# room for it. For pack discs with Dreamcast Generator's start-up program.
+KUI_BG_RUN := 1
+KUI_NATIVE_STANDALONE_MAP128 := 0
+BUILD ?= build/native-standalone-sound
+include Makefile.native-standalone-bgtime-test
+FLAGS += -DKUI_NATIVE_GD_WAVE_DMA=1

@@ -9,7 +9,9 @@ runs on the card/SCI/DMA model. Host model only: no SD hardware, not a
 console result. With --stop-step (Deep Fighter's reader, docs/cdda-deep-
 fighter-run-reader.md) every unit is built with the stop step switch and
 tests/bgrun_stop_step.c, which runs the same test and then the STEP cases.
-usage: run_bgrun_demand.py [--stop-step] [--output DIR] [--cc CC]
+With --wave (docs/pack-sound-new-spec.md) every unit is built with reads into
+AICA wave memory and tests/bgrun_wave.c, which adds the wave cases likewise.
+usage: run_bgrun_demand.py [--stop-step | --wave] [--output DIR] [--cc CC]
 """
 import argparse
 import json
@@ -27,22 +29,29 @@ import run_sci3_demand as base  # noqa: E402
 UNITS = [('tests/bgrun_demand.c', ['-Dkui_sci_sd_healthy=sci3_demand_old_model_healthy'])] + \
     [(unit, own + ['-Dkui_sci_run_next=bgrun_inner_run_next'] if unit == 'src/experimental/sci3/sci3.c' else own)
      for unit, own in base.UNITS if unit != 'tests/test_retail_async_standalone.c']
+WAVE = ['KUI_NATIVE_GD_WAVE_DMA=1']
 STOP_STEP = ['KUI_NATIVE_STOP_STEP=1', 'KUI_NATIVE_STREAM_REPORT=1']
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stop-step', action='store_true')
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument('--stop-step', action='store_true')
+    variant.add_argument('--wave', action='store_true')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--cc', default=os.environ.get('HOST_CC', 'cc'))
     args = parser.parse_args()
-    out = (args.output or ROOT / ('build/bgrun-stop-step' if args.stop_step else 'build/bgrun-demand')).resolve()
+    out = (args.output or ROOT / ('build/bgrun-stop-step' if args.stop_step else 'build/bgrun-wave'
+                                   if args.wave else 'build/bgrun-demand')).resolve()
     out.mkdir(parents=True, exist_ok=True)
     units = UNITS
     definitions = list(base.DEFINITIONS)
     if args.stop_step:
         units = [('tests/bgrun_stop_step.c' if unit == 'tests/bgrun_demand.c' else unit, own) for unit, own in UNITS]
         definitions += STOP_STEP
+    if args.wave:
+        units = [('tests/bgrun_wave.c' if unit == 'tests/bgrun_demand.c' else unit, own) for unit, own in UNITS]
+        definitions += WAVE
     flags = ['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fno-omit-frame-pointer',
              '-fno-pie', '-fno-sanitize-recover=all', '-ffunction-sections', '-fdata-sections',
              '-Iinclude', '-Isrc/loader', '-Itests', '-DKUI_BG_RUN=1']
@@ -80,6 +89,11 @@ def main():
             if len(steps) != 1:
                 raise SystemExit('FAIL: missing the STEP cases\n' + ran.stdout[-2000:])
             print('PASS', mode, steps[0])
+        if args.wave:
+            waves = [line for line in ran.stdout.splitlines() if line.startswith('BGRUN_WAVE ')]
+            if len(waves) != 1:
+                raise SystemExit('FAIL: missing the wave cases\n' + ran.stdout[-2000:])
+            print('PASS', mode, waves[0])
         print('PASS', mode, json.dumps(result))
 
 
