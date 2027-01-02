@@ -1674,6 +1674,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(native_dual && !(background_slots=native_background_map_slots(package))) {
             problem="unsupported native Background map capability";goto done;
         }
+#if KUI_PACK_ROUTE
+        /* This launch never stays on the combined reader: list what the
+         * largest New reader holds. The one it takes is checked below. */
+        if(native_dual && pack_route_new(pack_way))background_slots=KUI_NATIVE_MAP_STANDALONE_SLOTS;
+#endif
         if(native_dual && !kui_native_background_module_matches(reader,package->data,package->info.payload_bytes)) {
             problem="Background module does not match the selected reader; reinstall the matching update";goto done;
         }

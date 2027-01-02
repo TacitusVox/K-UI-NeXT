@@ -12,6 +12,8 @@ enum pack_route {
     PACK_ROUTE_SMASH,       /* Smash Pack's own modules, with the virtual card */
     PACK_ROUTE_AS_SET       /* New did not know the program and there is no pack reader: as the settings say */
 };
+/* A GD-ROM's data tracks: one in the low-density area, at most two in the other. */
+#define PACK_ROUTE_DATA_TRACKS 3u
 static bool pack_route_new(unsigned route) {return route==PACK_ROUTE_NEW || route==PACK_ROUTE_PACK_NEW;}
 static uint32_t pack_route_options(unsigned route,uint32_t asked) {
     return pack_route_new(route)?KUI_RETAIL_READER_ASYNC:
@@ -69,6 +71,20 @@ static enum pack_route pack_route_choose(const struct kui_game_metadata *metadat
         kind=KUI_PACK_ROUTE_MENU;
     }
     if(kind==KUI_PACK_ROUTE_UNLISTED)return PACK_ROUTE_NONE;
+    /* Both pack readers list 64 tracks and pieces of files. Rogue Spear (US)
+     * has 98 tracks: standalone New lists 128, and like the pack readers it
+     * keeps no memory of a game. With another Background setting the launch
+     * stays as it is: Standard lists 160. */
+    if(image->count+PACK_ROUTE_DATA_TRACKS>KUI_NATIVE_MAP_LEGACY_SLOTS) {
+        if(reader!=KUI_RETAIL_READER_ASYNC || !pack_route_installed(KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE)) {
+            log("Pack disc: %u tracks are more than the pack readers list; starts as set",(unsigned)image->count);
+            return PACK_ROUTE_NONE;
+        }
+        log("Pack disc: its first program starts others; taking the standalone New reader, for its %u tracks",
+            (unsigned)image->count);
+        if(cdda)log("Pack disc: CD music does not apply to it");
+        return PACK_ROUTE_NEW;
+    }
     if(reader==KUI_RETAIL_READER_ASYNC) {
         /* Without it, standalone New does for a disc that reads nothing into sound memory. */
         const bool own=pack_route_installed(KUI_GAMES_RETAIL_PACK_NEW_PACKAGE);

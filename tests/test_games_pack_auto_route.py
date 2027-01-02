@@ -30,6 +30,8 @@ NEW_UNKNOWN = "Pack disc: the New reader does not know its first program"
 NO_MUSIC = "Pack disc: CD music does not apply to it"
 TAKEN = "Pack disc: its first program starts others; taking the pack reader"
 NOT_ASKED = "Pack disc: Background loading and CD music do not apply to it"
+LONG_NEW = "Pack disc: its first program starts others; taking the standalone New reader, for its 98 tracks"
+LONG_AS_SET = "Pack disc: 98 tracks are more than the pack readers list; starts as set"
 ABSENT = "Pack disc: no retail-native-foreground.kui on this card; starts as before"
 SMASH_TAKEN = "Pack disc: Smash Pack takes its own reader, whatever the settings say"
 NEW_READER, PACK_READER = "Background New (X) for a pack disc (chosen by K-UI)", "Pack reader (chosen by K-UI)"
@@ -68,6 +70,10 @@ def audit():
                                *((pressing[0], pressing) for pressing in BEHIND + LAUNCHERS)):
             discs[name] = work / name
             make_disc(discs[name], pressing=pressing)
+        # Rogue Spear (US) as it is: 98 tracks, and as many as the pack readers just list and just do not.
+        for name, tracks in (("long", 98), ("fits", 61), ("over", 62)):
+            discs[name] = work / name
+            make_disc(discs[name], pressing=BEHIND[1], tracks=tracks)
         menu, generator, game = discs["menu"], discs["generator"], discs["game"]
         quake = make_pack_disc(work / "quake", pressing=QUAKE)
         # Its numbers and its size, not its menu: the loader's own check of the
@@ -117,6 +123,28 @@ def audit():
                     got = cards.launch(discs[pressing[0]], everything, flags=flags, case=KNOWN)
                     (on_new if flags & NEW_X else on_pack)(got, flags)
                     cases.append((kind, f"{pressing[0]}, {name}"))
+            for name, flags in SETTINGS:
+                # More tracks than the pack readers list: standalone New with New (X), or the launch as set.
+                got = cards.launch(discs["long"], everything, flags=flags, case=KNOWN)
+                if flags & NEW_X:
+                    on_new(got, flags, plain_new, LONG_NEW, STANDALONE_PATH)
+                    assert got.map["tracks"] == 98 and got.map["extents"] < 128 - 98, got.map
+                else:
+                    old = plain.launch(discs["long"], everything, flags=flags, case=KNOWN)
+                    assert got.log.count(LONG_AS_SET) == 1 and not got.opened(PACK_PATH) and not got.opened(OWN_PATH)
+                    assert (got.prepared, got.staged, got.refusal, got.report, got.payload) == (
+                        old.prepared, old.staged, old.refusal, old.report, old.payload), name
+                    assert flags or got.prepared and got.map["tracks"] == 98, got.refusal
+                cases.append((kind, f"98 tracks, {name}"))
+            got = cards.launch(discs["long"], no_new, flags=NEW_X, case=KNOWN)
+            old = plain.launch(discs["long"], no_new, flags=NEW_X, case=KNOWN)
+            assert got.log.count(LONG_AS_SET) == 1 and not got.opened(PACK_PATH)
+            assert (got.prepared, got.staged, got.refusal, got.payload) == (old.prepared, old.staged, old.refusal, old.payload)
+            cases.append((kind, "98 tracks without the standalone New reader"))
+            on_new(cards.launch(discs["fits"], everything, flags=NEW_X, case=KNOWN), NEW_X)
+            on_new(cards.launch(discs["over"], everything, flags=NEW_X, case=KNOWN), NEW_X, plain_new,
+                   LONG_NEW.replace("98", "62"), STANDALONE_PATH)
+            cases.append((kind, "61 and 62 tracks"))
             for name, flags in NEW_SETTINGS:
                 # The pack New reader is not on the card: standalone New, or the pack reader without that.
                 got = cards.launch(menu, no_own, flags=flags, case=KNOWN)
