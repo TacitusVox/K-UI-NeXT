@@ -165,7 +165,7 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-cdda-hs.kui",
         "0:/KUI/apps/games/retail-native-foreground.kui","0:/KUI/apps/games/retail-native-pack.kui"
     };
-    static char text[6400]; /* one report at a time; too large for the worker's stack */size_t used=0u;
+    static char text[7168]; /* one report at a time; too large for the worker's stack */size_t used=0u;
     /* A line is at most 120 bytes: a path of 46 and its header's fields. */
     _Static_assert(sizeof(paths)/sizeof(paths[0])*120u+80u<=sizeof(text),"module header lines");
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;
