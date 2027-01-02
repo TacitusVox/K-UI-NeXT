@@ -21,15 +21,19 @@ from test_games_pack_route import HOOK_FILE, PHYSICAL_PATH, Cards, make_pack_dis
 PACK_PATH = "0:/KUI/apps/games/retail-native-foreground.kui"
 SMASH_PATH = "0:/KUI/apps/games/retail-smash-menu.kui"
 MODULE = ROOT / "docs/evidence/pack-auto-route/retail-native-foreground-9e2427c951f6.kui"
+OWN_PATH = "0:/KUI/apps/games/retail-native-pack.kui"
+OWN_MODULE = ROOT / "docs/evidence/pack-new/retail-native-pack-e721601c9dd6.kui"
 NEW_MODULE = INSTALLED / "retail-native-standalone.kui"
-NEW = "Pack disc: its first program starts others; taking the standalone New reader"
-NEW_UNKNOWN = "Pack disc: the standalone New reader does not know its first program"
+NEW = "Pack disc: its first program starts others; taking the pack New reader"
+PLAIN_NEW = "Pack disc: its first program starts others; taking the standalone New reader"
+NEW_UNKNOWN = "Pack disc: the New reader does not know its first program"
 NO_MUSIC = "Pack disc: CD music does not apply to it"
 TAKEN = "Pack disc: its first program starts others; taking the pack reader"
 NOT_ASKED = "Pack disc: Background loading and CD music do not apply to it"
 ABSENT = "Pack disc: no retail-native-foreground.kui on this card; starts as before"
 SMASH_TAKEN = "Pack disc: Smash Pack takes its own reader, whatever the settings say"
 NEW_READER, PACK_READER = "Background New (X) for a pack disc (chosen by K-UI)", "Pack reader (chosen by K-UI)"
+OWN_CARD = "Smash Pack: its own save card, whatever the Virtual VMU setting says"
 SMASH = ("MK-51146", "V1.002", "U")
 DREAMON, GENERATOR = ("8320040 50", "V1.000", "E"), ("51034", "V1.000", "U")
 QUAKE, ORDINARY = ("MK-51061", "V0.800", "U"), ("T1203N", "V1.000", "U")
@@ -48,14 +52,16 @@ def audit():
         work = Path(folder)
         binary, without_route = build(work, pack=True, route=True), build(work, pack=True)
         formatter = private_formatter(work)
-        pack, new = (dict(zip(("build", "crc32", "payload"), identity(path.read_bytes()))) for path in (MODULE, NEW_MODULE))
-        assert pack["build"] == "9e2427c951f6" and new["build"] == "8ba142e721b5"
+        pack, plain_new, new = (dict(zip(("build", "crc32", "payload"), identity(path.read_bytes())))
+                            for path in (MODULE, NEW_MODULE, OWN_MODULE))
+        assert (pack["build"], plain_new["build"], new["build"]) == ("9e2427c951f6", "8ba142e721b5", "e721601c9dd6")
         combined = work / "combined.kui"
         combined.write_bytes(synthetic_cdda_module())
         before = [(DUAL_PATH, combined), (STANDALONE_PATH, NEW_MODULE), (CDDA_PATH, combined),
                   (PHYSICAL_PATH, INSTALLED / "retail-physical.kui")]
-        everything = before + [(PACK_PATH, MODULE)]
-        no_new = [row for row in everything if row[0] != STANDALONE_PATH]
+        everything = before + [(PACK_PATH, MODULE), (OWN_PATH, OWN_MODULE)]
+        no_own = [row for row in everything if row[0] != OWN_PATH] + [(OWN_PATH, None)]
+        no_new = [row for row in no_own if row[0] != STANDALONE_PATH] + [(STANDALONE_PATH, None)]
         discs = {}
         for name, pressing in (("menu", DREAMON), ("generator", GENERATOR), ("game", ORDINARY),
                                *((pressing[0], pressing) for pressing in LAUNCHERS)):
@@ -81,12 +87,13 @@ def audit():
                 assert got.report["reader"] == PACK_READER and got.report["cd music"] == "off"
                 assert got.report["package"] == "/kui/apps/games/retail-native-foreground.kui" and got.map["reader"] == 0
 
-            def on_new(got, flags):
+            def on_new(got, flags, module=new, text=NEW, path=OWN_PATH):
                 assert got.prepared and not got.refusal, (got.refusal, got.log[-4:])
-                assert got.staged == new and got.log.count(NEW) == 1 and got.opened(STANDALONE_PATH) == 1
+                assert got.staged == module and got.log.count(text) == 1
+                assert [got.opened(other) for other in (STANDALONE_PATH, OWN_PATH)] == [path == STANDALONE_PATH, path == OWN_PATH]
                 assert got.log.count(NO_MUSIC) == bool(flags & CDDA) and not got.opened(PACK_PATH) and not got.opened(CDDA_PATH)
                 assert got.report["reader"] == NEW_READER and got.report["cd music"] == "off"
-                assert got.report["package"] == "/kui/apps/games/retail-native-standalone.kui" and got.map["reader"] == NEW_X
+                assert got.report["package"] == path[2:].lower() and got.map["reader"] == NEW_X
                 # The program is read once, and the combined reader's check is not made.
                 assert got.route["builds"] == 0 and got.route["family"] == 1
                 assert not any("GMCACHE" in path for mode, path in got.opens if mode == "write")
@@ -101,18 +108,27 @@ def audit():
                     if flags & NEW_X:
                         assert exec_reads(got, 4096) == [1], got.reads
                     cases.append((kind, f"a menu disc, {name}, Virtual VMU {vmu}"))
-                    # Generator keeps the pack reader: New has no sound-memory rule yet.
                     got = cards.launch(generator, everything, flags=flags, vmu=vmu, case=KNOWN)
-                    on_pack(got, flags)
+                    (on_new if flags & NEW_X else on_pack)(got, flags)
                     cases.append((kind, f"Generator, {name}, Virtual VMU {vmu}"))
             for name, flags in NEW_SETTINGS:
-                # New does not know the program, or is not on the card.
+                # The pack New reader is not on the card: standalone New, or the pack reader without that.
+                got = cards.launch(menu, no_own, flags=flags, case=KNOWN)
+                on_new(got, flags, plain_new, PLAIN_NEW, STANDALONE_PATH)
+                got = cards.launch(menu, no_new, flags=flags, case=KNOWN)
+                on_pack(got, flags)
+                assert NEW not in got.log and PLAIN_NEW not in got.log
+                # New does not know the program.
                 got = cards.launch(menu, everything, flags=flags)
                 on_pack(got, flags)
                 assert got.log.count(NEW) == got.log.count(NEW_UNKNOWN) == 1
-                got = cards.launch(menu, no_new + [(STANDALONE_PATH, None)], flags=flags, case=KNOWN)
+                # Generator: likewise, and never on the New reader without the sound-memory rule.
+                got = cards.launch(generator, everything, flags=flags)
                 on_pack(got, flags)
-                assert NEW not in got.log
+                assert got.log.count(NEW) == got.log.count(NEW_UNKNOWN) == 1
+                got = cards.launch(generator, no_own, flags=flags, case=KNOWN)
+                on_pack(got, flags)
+                assert NEW not in got.log and PLAIN_NEW not in got.log
                 # And no pack reader either: the launch the settings ask for.
                 got = cards.launch(menu, before + [(PACK_PATH, None)], flags=flags)
                 old = plain.launch(menu, before + [(PACK_PATH, None)], flags=flags)
@@ -139,21 +155,22 @@ def audit():
             on_pack(got, 0)
             assert not got.opened(HOOK_FILE)
             cases.append((kind, "Quake III (US), New (X) and Off"))
-            # Smash Pack with Virtual VMU On: the launch that Off chooses.
-            off = cards.launch(smash, everything + loader, flags=0, vmu="on")
-            assert off.opened(SMASH_PATH) and SMASH_TAKEN not in off.log
-            for name, flags in SETTINGS[1:]:
-                got = cards.launch(smash, everything + loader, flags=flags, vmu="on")
-                assert got.log.count(SMASH_TAKEN) == 1 and got.opened(SMASH_PATH) == off.opened(SMASH_PATH), name
-                assert (got.prepared, got.refusal, got.staged, got.payload, got.report) == (
-                    off.prepared, off.refusal, off.staged, off.payload, off.report), name
-            # With it Off, as any menu disc: the real card, and no refusal.
+            # Smash Pack: with every setting, Virtual VMU On or Off, the launch
+            # that Background Off with Virtual VMU On always was.
+            old = plain.launch(smash, everything + loader, flags=0, vmu="on")
+            assert old.opened(SMASH_PATH) and not any("Pack disc" in line for line in old.log)
             for name, flags in SETTINGS:
-                got = cards.launch(smash, everything + loader, flags=flags, case=KNOWN)
+                for vmu in ("off", "on"):
+                    got = cards.launch(smash, everything + loader, flags=flags, vmu=vmu)
+                    assert got.log.count(SMASH_TAKEN) == (flags != 0) and got.opened(SMASH_PATH) == old.opened(SMASH_PATH), name
+                    assert (OWN_CARD in got.log) == (vmu == "off"), (name, vmu)
+                    assert (got.prepared, got.refusal, got.staged, got.payload, got.report) == (
+                        old.prepared, old.refusal, old.staged, old.payload, old.report), (name, vmu)
+            # Without its loader on the card, Virtual VMU Off: as any menu disc.
+            for name, flags in SETTINGS:
+                got = cards.launch(smash, everything + [(SMASH_PATH, None)], flags=flags, case=KNOWN)
                 (on_new if flags & NEW_X else on_pack)(got, flags)
-                got = cards.launch(smash, everything + loader, flags=flags)
-                on_pack(got, flags)
-                assert not got.opened(SMASH_PATH)
+                assert OWN_CARD not in got.log and not got.opened(SMASH_PATH)
             cases.append((kind, "Smash Pack"))
             # K-UI built without the route.
             for disc in (menu, generator, smash):

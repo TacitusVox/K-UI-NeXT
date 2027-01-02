@@ -1312,6 +1312,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     enum kui_game_metadata_status ms=kui_game_metadata_read(&metadata_ops,image->data_lba,&metadata);
     if(ms!=KUI_GAME_METADATA_OK) {problem=kui_game_metadata_status_text(ms);goto done;}
 #if KUI_VMU_GAME_CARDS
+#if KUI_PACK_ROUTE
+    if(!emulation_enabled && !smash_native && pack_route_own_card(&metadata,image,map->storage_transport,
+       requested_options,patched,log))emulation_enabled=true;
+#endif
     /* On covers the games run with it on a console. Every other game is
      * launched exactly as with the preference Off. */
     if(emulation_enabled && !ce && !ce_excerpt && !smash_native && !kui_game_vmu_tested(metadata.product)) {
@@ -2335,7 +2339,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         ordinary_reader=ordinary_reader && !smash_collection;
 #endif
 #if KUI_PACK_ROUTE
-        native_cache_standalone_only=pack_way==PACK_ROUTE_NEW;
+        native_cache_standalone_only=pack_route_new(pack_way);
 #endif
         cache=native_cache_prepare_repeat(image,map,!ce && metadata.native_gd,
             cdda_reader?KUI_RETAIL_READER_ASYNC:requested_options,patched,package,files.root,emulation_enabled,log,cancel,
@@ -2343,8 +2347,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             ordinary_reader?&pending_repeat:NULL);
 #if KUI_PACK_ROUTE
         native_cache_standalone_only=false;
-        if(pack_way==PACK_ROUTE_NEW && cache!=NATIVE_CACHE_CANCELLED && !standalone_candidate) {
-            log("Pack disc: the standalone New reader does not know its first program");
+        if(pack_route_new(pack_way) && cache!=NATIVE_CACHE_CANCELLED && !standalone_candidate) {
+            log("Pack disc: the New reader does not know its first program");
             *pack_route=pack_route_foreground(PACK_ROUTE_AS_SET,log);
             prepare_again=true;goto done;
         }
@@ -2450,7 +2454,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(standalone_candidate) {
         FILINFO optional;
         char resolved[192];
-        FRESULT present=kui_runtime_resolve_path(KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE,
+        const char *standalone_path=KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE;
+#if KUI_PACK_ROUTE
+        if(pack_way==PACK_ROUTE_PACK_NEW)standalone_path=KUI_GAMES_RETAIL_PACK_NEW_PACKAGE;
+#endif
+        FRESULT present=kui_runtime_resolve_path(standalone_path,
             resolved,sizeof(resolved))?f_stat(resolved,&optional):FR_INVALID_NAME;
         if(present!=FR_OK && present!=FR_NO_FILE && present!=FR_NO_PATH) {
             problem="cannot inspect the standalone New module; launch refused";goto done;
@@ -2471,7 +2479,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(present==FR_OK) {
             struct kui_runtime_image candidate={0};
             rr=(optional.fattrib&AM_DIR)?KUI_RUNTIME_IO:
-                kui_runtime_read(KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE,&candidate,log,cancel);
+                kui_runtime_read(standalone_path,&candidate,log,cancel);
             if(rr!=KUI_RUNTIME_OK || !layout(&candidate,false) ||
                kui_native_standalone_descriptor_find(candidate.data,candidate.info.payload_bytes,NULL)!=1) {
                 kui_runtime_free(&candidate);
@@ -2495,14 +2503,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 if(!audio)log("Standalone New map: kept all track numbers with audio sectors unmapped");
             }
             kui_runtime_free(package);*package=candidate;
-            launch_package=KUI_GAMES_RETAIL_NATIVE_STANDALONE_PACKAGE;native_standalone=true;
+            launch_package=standalone_path;native_standalone=true;
 #if KUI_VMU_GAME_CARDS
             if(pack_disc)log("New reader: this disc starts %u more programs; using standalone New without virtual VMU",
                 (unsigned)pack_disc->program_count);
             else
 #endif
 #if KUI_PACK_ROUTE
-            if(pack_way==PACK_ROUTE_NEW)log("New reader: a pack disc; using standalone New without virtual VMU");
+            if(pack_route_new(pack_way))log("New reader: a pack disc; using standalone New without virtual VMU");
             else
 #endif
             log("New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU");
@@ -2636,7 +2644,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if KUI_VMU_GAME_CARDS
         if(pack_reader[0])report.reader=pack_reader;
 #if KUI_PACK_ROUTE
-        else if(pack_way==PACK_ROUTE_NEW)report.reader="Background New (X) for a pack disc (chosen by K-UI)";
+        else if(pack_route_new(pack_way))report.reader="Background New (X) for a pack disc (chosen by K-UI)";
         else if(pack_way==PACK_ROUTE_READER)report.reader="Pack reader (chosen by K-UI)";
 #endif
 #endif
