@@ -455,6 +455,19 @@ static const struct spec_entry spec[] = {
         "f50e12371edb4db2e23eae92c35f772bf76fe302d22c59081df29fb4e7ff71e6",
         EDITS({0x052424, 0x2422, 0x0009})},
 #endif
+    /* --pad-queue */
+#if defined(KUI_NATIVE_PAD_QUEUE) && KUI_NATIVE_PAD_QUEUE
+    /* docs/lag-study-2027-01-02.md: whole files, zeros at the end included. */
+    {"T36501M   ", "V1.002", 'J', 3556324u, 0x6f076661u,
+        "3a255b477b78bbd5e329bf00f2f7c8482e69e4352637f6e5674b5ab8ef33e399",
+        EDITS({0x073F80, 0xC907, 0xC900}, {0x074054, 0xC907, 0xC900})},
+    {"T13002D   ", "V1.000", 'E', 3531172u, 0x8b124a00u,
+        "bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362",
+        EDITS({0x07A060, 0xC907, 0xC900}, {0x07A134, 0xC907, 0xC900})},
+    {"T13010D 05", "V1.000", 'E', 3812260u, 0xed2b99edu,
+        "bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3",
+        EDITS({0x03D760, 0xC907, 0xC900}, {0x03D834, 0xC907, 0xC900})},
+#endif
     /* --rogue-spear */
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
     /* docs/cdda-rogue-spear-study.md 6.2 (R3, R4): RELEASE.BIN, the program

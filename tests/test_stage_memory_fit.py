@@ -365,6 +365,16 @@ OPTIONS = [
         ('HDR-0051', 'V1.001', 'J', 2075584, 0x7E4FD1CF, '_kui_memory_fit_ready_2_rumble_jp',
          [(0x052424, 0x2422, 0x0009)]),
     ], says="Ready 2 Rumble's six rows"),
+    # Reader v8, docs/lag-study-2027-01-02.md: the newest controller reading in
+    # Vigilante 8 (Second Battle, Second Offense) and Star Wars Demolition.
+    Option('--pad-queue', 'TOY_PAD_QUEUE', [
+        ('T36501M', 'V1.002', 'J', 3556324, 0x6F076661, '_kui_memory_fit_vigilante_8_second_battle_jp',
+         [(0x073F80, 0xC907, 0xC900), (0x074054, 0xC907, 0xC900)]),
+        ('T13002D', 'V1.000', 'E', 3531172, 0x8B124A00, '_kui_memory_fit_vigilante_8_second_offense_eu',
+         [(0x07A060, 0xC907, 0xC900), (0x07A134, 0xC907, 0xC900)]),
+        ('T13010D 05', 'V1.000', 'E', 3812260, 0xED2B99ED, '_kui_memory_fit_star_wars_demolition_eu',
+         [(0x03D760, 0xC907, 0xC900), (0x03D834, 0xC907, 0xC900)]),
+    ], says="the three controller queues of one place"),
     # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
     Option('--quake3', 'TOY_QUAKE3', [
         ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',

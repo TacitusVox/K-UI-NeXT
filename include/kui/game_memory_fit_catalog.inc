@@ -853,6 +853,28 @@ static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_us2[] = {{0x
 static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_jp[] = {{0x052424, 0x2422, 0x0009}};
 #endif
 
+#if defined(KUI_NATIVE_PAD_QUEUE) && KUI_NATIVE_PAD_QUEUE
+/* Vigilante 8 (Second Battle, Second Offense) and Star Wars Demolition, one
+ * engine, in reader v8 only (docs/lag-study-2027-01-02.md). The controller
+ * readings go through a queue of eight, written once a refresh and read once
+ * a step of the game: a slow picture leaves old readings in it, and the
+ * controls then answer late. Both places of the queue, the writer's and the
+ * reader's, are kept in range by "and #7,r0"; with "and #0,r0" there is one
+ * place, which always holds the newest reading. */
+static const struct kui_game_vga_edit kui_memory_fit_vigilante_8_second_battle_jp[] = {
+    {0x073f80, 0xc907, 0xc900},
+    {0x074054, 0xc907, 0xc900},
+};
+static const struct kui_game_vga_edit kui_memory_fit_vigilante_8_second_offense_eu[] = {
+    {0x07a060, 0xc907, 0xc900},
+    {0x07a134, 0xc907, 0xc900},
+};
+static const struct kui_game_vga_edit kui_memory_fit_star_wars_demolition_eu[] = {
+    {0x03d760, 0xc907, 0xc900},
+    {0x03d834, 0xc907, 0xc900},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -1086,5 +1108,13 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         kui_memory_fit_ready_2_rumble_us2, 1, NULL, 0, NULL, 0},
     {"HDR-0051", "V1.001", 'J', 2075584u, 0x7e4fd1cfu,
         kui_memory_fit_ready_2_rumble_jp, 1, NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_PAD_QUEUE) && KUI_NATIVE_PAD_QUEUE
+    {"T36501M", "V1.002", 'J', 3556324u, 0x6f076661u,
+        kui_memory_fit_vigilante_8_second_battle_jp, 2, NULL, 0, NULL, 0},
+    {"T13002D", "V1.000", 'E', 3531172u, 0x8b124a00u,
+        kui_memory_fit_vigilante_8_second_offense_eu, 2, NULL, 0, NULL, 0},
+    {"T13010D 05", "V1.000", 'E', 3812260u, 0xed2b99edu,
+        kui_memory_fit_star_wars_demolition_eu, 2, NULL, 0, NULL, 0},
 #endif
 };
