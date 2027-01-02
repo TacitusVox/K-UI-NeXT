@@ -18,6 +18,7 @@
 #include "kui/smash_ce_profile.h"
 #include "kui/vc2_ce_vmu_persist.h"
 #include "kui/vmu_game_card_service.h"
+#include "kui/smash_phase_video.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,8 +34,10 @@ struct games_card_platform {FATFS *fs;struct kui_volume volume;char history_prob
 enum native_cache_result {NATIVE_CACHE_SKIPPED,NATIVE_CACHE_READY,NATIVE_CACHE_CANCELLED};
 struct native_cache_source_proof {bool complete;uint32_t crc32;uint8_t sha256[32];};
 static bool close_reader(struct files *files) {assert(!files->reader_open);return true;}
+/* The four files of a delivery instead of the small stand-ins. */
+static struct kui_runtime_image real[4];
 static bool layout(const struct kui_runtime_image *image,bool ce) {
-    assert(!ce);return image->data && image->info.payload_bytes==16384u &&
+    assert(!ce);return image->data && (real[0].data || image->info.payload_bytes==16384u) &&
         image->info.memory_bytes==image->info.payload_bytes;
 }
 static bool games_card_identity(void *,struct kui_vmu_game_card_raw *);
@@ -85,7 +88,7 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
 #include "../src/apps/smash_menu_collection_prepare.inc"
 
 enum {ROLE_BINDING=SMASH_CAP_COUNT,ROLE_VC2_HELPER,ROLE_SWIRL_HELPER,ROLE_COUNT};
-struct disk_file {uint8_t data[65536];uint32_t bytes,cluster;bool present;unsigned creates,writes,reads,syncs;};
+struct disk_file {uint8_t data[524288];uint32_t bytes,cluster;bool present;unsigned creates,writes,reads,syncs;};
 static struct disk_file disk[ROLE_COUNT];
 static int active=-1,fail_sync=-1,corrupt_read=-1,module_fault=-1;
 static FIL *handle;
@@ -210,6 +213,11 @@ enum kui_runtime_result kui_runtime_read(const char *path,struct kui_runtime_ima
     else {assert(!strcmp(path,KUI_SMASH_CE_SWIRL_PACKAGE));kind=2u;}
     assert(log && cancelled && !out->data && active<0);++module_reads;
     if((int)kind==module_fault)return KUI_RUNTIME_IO;
+    if(real[0].data) {
+        out->data=malloc(real[kind].info.payload_bytes);assert(out->data);
+        memcpy(out->data,real[kind].data,real[kind].info.payload_bytes);out->info=real[kind].info;
+        return KUI_RUNTIME_OK;
+    }
     out->data=malloc(sizeof(modules[kind]));assert(out->data);memcpy(out->data,modules[kind],sizeof(modules[kind]));
     out->info=(struct kui_runtime_info){.payload_bytes=16384u,.memory_bytes=16384u};memcpy(out->info.build,build_id,13u);
     return KUI_RUNTIME_OK;
@@ -281,7 +289,7 @@ static void fixture(bool reset_disk) {
     assert(active<0);fs=(FATFS){.fs_type=FS_FAT32,.database=6144u,.csize=1u,.n_fatent=65538u};
     volume=(struct kui_volume){.start=2048u,.count=1048576u-2048u};
     if(reset_disk) {
-        memset(disk,0,sizeof(disk));for(unsigned i=0u;i<SMASH_CAP_COUNT;++i)disk[i].cluster=50000u+i*1000u;
+        memset(disk,0,sizeof(disk));for(unsigned i=0u;i<SMASH_CAP_COUNT;++i)disk[i].cluster=50000u+i*1100u;
         for(unsigned role=ROLE_VC2_HELPER;role<=ROLE_SWIRL_HELPER;++role) {
             disk[role].present=true;disk[role].bytes=49152u;
             for(unsigned i=0u;i<49152u;++i)disk[role].data[i]=(uint8_t)((i*37u+role*19u)^(i>>6));
@@ -408,11 +416,59 @@ static void music(void) {
     music_fixture(3u,1u);memcpy(modules[1]+0xf00u,modules[1]+music_at,64u);music_refused();
     music_fixture(3u,1u);modules[1][music_at+32u+8u+1u]=0x0eu;music_refused();
 }
+static uint32_t read_file(const char *folder,const char *name,uint8_t *out,uint32_t size) {
+    char path[512];assert(snprintf(path,sizeof(path),"%s/%s",folder,name)<(int)sizeof(path));
+    FILE *f=fopen(path,"rb");assert(f);size_t n=fread(out,1u,size,f);
+    assert(n && fgetc(f)==EOF && !fclose(f));return (uint32_t)n;
+}
+/* The files that go onto the card, through the whole of K-UI's preparation:
+ * every search that it makes for a record has to come out in them. */
+static void delivery(const char *folder) {
+    static const char *const names[4]={"retail-smash-native-menu.kui","retail-smash-vc2.kui",
+        "retail-smash-swirl.kui","retail-smash-menu.kui"};
+    static uint8_t file[4][524288];
+    fixture(true);
+    for(unsigned i=0u;i<4u;i++) {
+        uint32_t n=read_file(folder,names[i],file[i],sizeof(file[i])),body=n-64u;
+        assert(n>64u && le32(file[i]+16u)==body);
+        real[i].data=file[i]+64u;real[i].info=(struct kui_runtime_info){.payload_bytes=body,.memory_bytes=body};
+        memcpy(real[i].info.build,file[i]+40u,12u);assert(!memcmp(real[i].info.build,real[0].info.build,12u));
+    }
+    assert(read_file(folder,"smash-vc2-vmu-helper.bin",disk[ROLE_VC2_HELPER].data,49153u)==49152u);
+    assert(read_file(folder,"smash-swirl-vmu-helper.bin",disk[ROLE_SWIRL_HELPER].data,49153u)==49152u);
+    image.tracks[0]=(struct kui_game_image_track){.start_lba=45000u,.end_lba=50000u,.sector_bytes=2048u,.control=4u};
+    image.tracks[1]=(struct kui_game_image_track){.start_lba=51000u,.end_lba=51150u,.sector_bytes=2352u};
+    image.count=2u;music_pieces=1u;music_missing=NULL;
+    struct kui_runtime_image menu=real[3];menu.data=malloc(menu.info.payload_bytes);assert(menu.data);
+    memcpy(menu.data,real[3].data,menu.info.payload_bytes);
+    uint32_t flags=0u;
+    assert(kui_smash_phase_pair_profile(menu.data,menu.info.payload_bytes,real[0].data,real[0].info.payload_bytes,
+        kui_smash_native_menu_seed_find(real[0].data,real[0].info.payload_bytes),&flags));
+    struct files files={.root="/Smash"};const struct kui_game_metadata_ops ops={0};const char *problem=NULL;
+    bool ok=smash_menu_collection_prepare(&files,&image,&ops,&metadata,&map,&fs,&volume,real[0].info.build,&menu,
+        &problem,logger,cancel);
+    if(!ok)printf("K-UI would refuse these files: %s\n",problem);
+    assert(ok && active<0);
+    struct kui_smash_menu_collection c;
+    size_t at=kui_smash_menu_collection_find(menu.data,menu.info.payload_bytes);
+    memcpy(&c,disk[SMASH_CAP_OUTER].data+kui_smash_menu_collection_find(real[3].data,real[3].info.payload_bytes),sizeof(c));
+    assert(at==SIZE_MAX && kui_smash_menu_collection_valid(&c));
+    for(unsigned i=0u;i<3u;i++) {
+        struct kui_retail_manifest decoded;
+        assert(c.plans[i].payload_crc32==kui_retail_crc32(0u,disk[i].data,disk[i].bytes));
+        assert(kui_retail_manifest_decode(disk[i].data+KUI_RETAIL_MAP_OFFSET,&decoded)==KUI_GAME_OK);
+    }
+    printf("PASS K-UI prepares these files: menu %u, Genesis %u, Virtua Cop 2 %u, Swirl %u bytes%s\n",
+        disk[SMASH_CAP_OUTER].bytes,disk[0].bytes,disk[1].bytes,disk[2].bytes,
+        disk[SMASH_CAP_VC2_MUSIC].present?", with Virtua Cop 2's music":"");
+    free(menu.data);
+}
 int main(int argc,char **argv) {
-    assert(argc==2);FILE *input=fopen(argv[1],"rb");assert(input);
+    assert(argc==2 || argc==3);FILE *input=fopen(argv[1],"rb");assert(input);
     assert(fread(template_wire,1u,4096u,input)==4096u && fgetc(input)==EOF && !fclose(input));
     struct kui_vmu_persist_profile profile;assert(!kui_vmu_persist_profile_decode(&profile,template_wire,4096u));
     memset(profile.cid,0x27,16u);assert(!kui_vmu_persist_profile_encode(&profile,selected_wire));
+    if(argc==3) {delivery(argv[2]);return 0;}
     fixture(true);assert(prepare());verify();
     /* Opt into the new typed diagnostic capability. Its unavailable TXT and
      * this fixture's absent metadata-reader callbacks must not invalidate

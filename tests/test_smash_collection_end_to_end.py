@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Run production unified UI preparation with explicit bounded I/O seams."""
+"""Run production unified UI preparation with explicit bounded I/O seams.
+
+With a folder that holds the four Smash Pack modules and the two helpers, as
+SMASH_TEST or resources/distribution/apps/games does, K-UI's preparation takes
+those files instead of the small stand-ins."""
 import os
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
@@ -21,12 +26,13 @@ def main():
                    "src/core/smash_native_menu.c", "src/core/smash_menu_collection.c", "src/core/smash_menu_loader.c",
                    "src/core/smash_menu_return.c", "src/core/smash_menu_capsule.c", "src/core/smash_ce_child.c",
                    "src/core/smash_ce_profile.c", "src/core/smash_ce_helper.c", "src/core/vmu_persist_profile.c", "src/core/vmu_game_card.c",
+                   "src/core/smash_phase_video.c", "src/core/smash_phase_trace.c",
                    "src/core/retail_image.c", "src/core/hash.c", "src/core/data.c"]
         subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror",
                         "-Wpedantic", "-Wno-unused-function", "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                         "-fno-pie", "-no-pie", "-ffunction-sections", "-fdata-sections", "-Iinclude", "-Ifatfs/source",
                         *sources, "-Wl,--gc-sections", "-o", str(executable)], cwd=ROOT, check=True)
-        subprocess.run([str(executable), str(template)], cwd=ROOT, check=True,
+        subprocess.run([str(executable), str(template), *[str(Path(a).resolve()) for a in sys.argv[1:2]]], cwd=ROOT, check=True,
                        env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0", "UBSAN_OPTIONS": "halt_on_error=1"})
 
 
