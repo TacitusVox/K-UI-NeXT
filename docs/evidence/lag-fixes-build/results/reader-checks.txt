@@ -1,0 +1,20 @@
+Readers v8 fb162ddcb7d8 and ht e3efc81f3c45, built with build.sh at f4c8450c. Every check on the PC.
+
+The same compiler builds reader r2r 8a32bd833a64 to its delivered bytes.
+
+tests/test_stage_memory_fit.py (v8: --pad-queue; ht: --sound-rows --hydro-picture)
+v8 PASS 6 entries, 11 edits, stage end 8CED85C8, each row applied with its own size; without --pad-queue it fails, as it must
+ht PASS 9 entries, 205 edits, stage end 8CED8868, each row applied with its own size; without --hydro-picture it fails, as it must
+tests/test_stage_tv60.py, tools/check_native_test_vga.py: PASS for both
+page_offsets.py: 33 offsets, 0 wrong, for both
+stage_stack.py, v8 beside r2r: 864 free bytes below the worker's stack in both, +448 bytes, all in the start-up part (TOY_V8J's check and the rows)
+
+apply_rows.py, the readers' row code on the owner's programs:
+587-T36501M-VIGILANTE8-SECOND-BATTLE: CRC-32 6F076661, 2 new halfword(s) written, nothing else changed; one wrong old value: nothing written
+305-T13002D-VIGILANTE-8-SECOND-OFFENSE: CRC-32 8B124A00, 2 new halfword(s) written, nothing else changed; one wrong old value: nothing written
+262-T13010D-05-STAR-WARS-DEMOLITION: CRC-32 ED2B99ED, 2 new halfword(s) written, nothing else changed; one wrong old value: nothing written
+143-T-9702D-50-HYDRO-THUNDER: CRC-32 55E9B520, 1 new halfword(s) written, beside the 32 of reader sm's row that differ; one wrong old value: nothing written
+
+The games' own routines on tests/sh4_mini.py, with the programs as the rows leave them:
+Second Battle as shipped: the reading used is 1 to 7 refreshes old in steady play, by the loading time. With v8 it is 0 refreshes old, in all eight loading times; the same for Second Offense and Star Wars Demolition.
+Hydro Thunder's display step writes the picture's size and the picture switch on, never off, in both NTSC modes.

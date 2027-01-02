@@ -1,0 +1,216 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-All-Tests-02JAN2027-0059-CST-dc86edb9afec.zip",
+  "prepared": "2027-01-02 00:59 CST (America/Chicago)",
+  "round": "three lag fixes (docs/lag-study-2027-01-02.md), with everything of KUI-Smash-Pack deb300738a2a and KUI-Stragglers-1 and -2",
+  "packaged_at": "dc86edb9afec866b6083bcb51b611f1ca82f180f",
+  "gui": {
+    "build": "dc86edb9afec",
+    "source": "dc86edb9afec866b6083bcb51b611f1ca82f180f",
+    "replaced": true,
+    "status": "contains deb300738a2a"
+  },
+  "changed": [
+    {
+      "path": "1-COPY/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4038220,
+      "sha256": "33052c5ffc9ea34695510d0ee6dbba3a4d1264491c3a2e1ee3ad4fb356597310",
+      "runtime": {
+        "format": 1,
+        "build": "dc86edb9afec",
+        "payload_bytes": 4038156,
+        "memory_bytes": 8064964,
+        "crc32": "cee4b2ea"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4038220,
+      "sha256": "33052c5ffc9ea34695510d0ee6dbba3a4d1264491c3a2e1ee3ad4fb356597310",
+      "runtime": {
+        "format": 1,
+        "build": "dc86edb9afec",
+        "payload_bytes": 4038156,
+        "memory_bytes": 8064964,
+        "crc32": "cee4b2ea"
+      }
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-ht.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-ht.kui",
+      "bytes": 377996,
+      "sha256": "bcf4965f4dd98e999a3258e659f2eb2fa0056a17d18abda4d80e903f82a9514a",
+      "build": "e3efc81f3c45",
+      "crc32": "EEA4CB83",
+      "note": "new; Hydro Thunder (Europe, and US V1.020)"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-v8.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-v8.kui",
+      "bytes": 377324,
+      "sha256": "5440dba2a4f70d044a470e27ed6537e89cd4545ddf5c450e12a913f57fb2cf8a",
+      "build": "fb162ddcb7d8",
+      "crc32": "841A9047",
+      "note": "new; Vigilante 8: Second Battle (J) and Second Offense (E), Star Wars Demolition (E)"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-menu.kui",
+      "bytes": 101112,
+      "sha256": "cefb01b137aa0b8acd9b8eafd7a1f421d72fc819c0791dcbbbedf55d219c58e6",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "cc81e63ca4d2",
+      "crc32": "3DDA65C9"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-native-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-native-menu.kui",
+      "bytes": 75196,
+      "sha256": "941d23f91ebe84561df4e808ec407819cb2a197bf86eaf906b59729790c698b6",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "cc81e63ca4d2",
+      "crc32": "CC73A915"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-vc2.kui",
+      "card_path": "KUI/apps/games/retail-smash-vc2.kui",
+      "bytes": 148784,
+      "sha256": "7742280f651af5b9ae3139f84295de3d2dbe6fef3145e21144beedaa675dc632",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "cc81e63ca4d2",
+      "crc32": "0620B69B"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-smash-swirl.kui",
+      "card_path": "KUI/apps/games/retail-smash-swirl.kui",
+      "bytes": 139436,
+      "sha256": "e925f927eddf46268daae792e9033370fc1931dbdb7bb4406930d38ff637dafe",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "cc81e63ca4d2",
+      "crc32": "F1F722B1"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "9dbbecc286e32efd42cc1e350344381f0ae18b700c88c8ca3a4e38dd7b45924c",
+      "note": "as in KUI-Smash-Pack deb300738a2a"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "99df64e256d73c6cd35ef650ab2482a803858def0508b68c5385606e311f3437",
+      "note": "as in KUI-Smash-Pack deb300738a2a"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-hs.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-hs.kui",
+      "bytes": 378012,
+      "sha256": "d36695df7da065082c6b1e0486c70b2a7182d71b98b455ac7de817b3ff887b66",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "4681e129be1d",
+      "crc32": "463A0D4C"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-cdda-r2r.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-r2r.kui",
+      "bytes": 376876,
+      "sha256": "a6aec989792b97040f551e70bf294c6902d061e10442b59f49197f46d3ca1e8b",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "8a32bd833a64",
+      "crc32": "374A694D"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-pack.kui",
+      "card_path": "KUI/apps/games/retail-native-pack.kui",
+      "bytes": 76968,
+      "sha256": "9b82e9a9e1dbe9fbbe97de85f49754bda60611a10537f74a65e0535d9413b3de",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "e721601c9dd6",
+      "crc32": "66B19DCB"
+    },
+    {
+      "path": "1-COPY/KUI/apps/games/retail-native-foreground.kui",
+      "card_path": "KUI/apps/games/retail-native-foreground.kui",
+      "bytes": 73728,
+      "sha256": "72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78",
+      "note": "as in KUI-Smash-Pack deb300738a2a",
+      "build": "9e2427c951f6",
+      "crc32": "6A38D18E"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "4-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4149036,
+      "sha256": "ad98428b69b1cb510666bd959567fe11a1265afbc5345afb8f53d6db0bd35080",
+      "build": "985db8db993a"
+    },
+    {
+      "path": "4-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4149036,
+      "sha256": "ad98428b69b1cb510666bd959567fe11a1265afbc5345afb8f53d6db0bd35080",
+      "build": "985db8db993a"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-smash-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-menu.kui",
+      "bytes": 105384,
+      "sha256": "1a5139188f32bc06c2046d4a264a1f358c1b7332924ac1c9ec99a424811dfd01",
+      "note": "the files 985db8db993a came with",
+      "build": "cc81e63ca4d2",
+      "crc32": "174F9594"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-smash-native-menu.kui",
+      "card_path": "KUI/apps/games/retail-smash-native-menu.kui",
+      "bytes": 271620,
+      "sha256": "b2d633f5254e5db852382f6e1263f283d6dd00434c7841ed852ca9f15e67de2e",
+      "note": "the files 985db8db993a came with",
+      "build": "cc81e63ca4d2",
+      "crc32": "CA10F8D3"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-smash-vc2.kui",
+      "card_path": "KUI/apps/games/retail-smash-vc2.kui",
+      "bytes": 139068,
+      "sha256": "a36421a22e4e3d1da10b82d996816c427f311da90bd5ed633dac7af01e5deca5",
+      "note": "the files 985db8db993a came with",
+      "build": "cc81e63ca4d2",
+      "crc32": "4D9A5460"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/retail-smash-swirl.kui",
+      "card_path": "KUI/apps/games/retail-smash-swirl.kui",
+      "bytes": 139096,
+      "sha256": "5b8f7f1c36983ad4d08ef63f928375201b289e4825635bc7eea1727217a3881b",
+      "note": "the files 985db8db993a came with",
+      "build": "cc81e63ca4d2",
+      "crc32": "A1AC3591"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-vc2-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "42f49cd45120ea3b7a4df56d0378e9e7529d56337b779f4cdb077b7f4b1f98a5",
+      "note": "the files 985db8db993a came with"
+    },
+    {
+      "path": "4-BACK/KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "card_path": "KUI/apps/games/smash-swirl-vmu-helper.bin",
+      "bytes": 49152,
+      "sha256": "e125475c098abe25daf97db6b75408a78ae5778f3310e45df0839043c9d01445",
+      "note": "the files 985db8db993a came with"
+    }
+  ],
+  "retained": {
+    "everything else": "every other file on the card is left as it is"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}
