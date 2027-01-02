@@ -17,7 +17,7 @@ REFERENCE_BUILD = "ab1b145b33b4"
 VC2_ARBITRATION_BUILD = "91fa7cc6922b"
 VC2_ARBITRATION_SHA256 = "430562b98c41f5dcb8d7861300d3c4c8d37f2c4f4cc3f2edfdba10a5c90d92c0"
 # The same helper, which also loads the game's CD music.
-VC2_MUSIC_BUILD = "b19397057ae0"
+VC2_MUSIC_BUILD = "c24fa5ef5d45"
 VC2_MUSIC_SHA256 = ""
 PINS = {
     1: {"raw_bytes": 41152, "prepared_bytes": 49152, "tag_offset": 4082,
