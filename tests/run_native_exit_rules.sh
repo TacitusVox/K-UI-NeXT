@@ -159,7 +159,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     if [ "$state" = store ]; then flags="$flags -DKUI_NATIVE_ZERO_TAIL_STORE=1"; fi
     case $state in pool|swap|kui) flags="$flags -DKUI_NATIVE_POOL_BUFFERS=1" ;; esac
     case $state in swap|kui) flags="$flags -DKUI_NATIVE_SWAP_ROOT=1" ;; esac
-    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_HOOPZ=1 -DKUI_NATIVE_EXIT_J=1 -DKUI_NATIVE_SOCCER=1 -DKUI_NATIVE_RALLY_EUROPE=1 -DKUI_NATIVE_FISHEYES=1 -DKUI_NATIVE_EXIT_LEFTOVER=1"; fi
+    if [ "$state" = kui ]; then flags="$flags -DKUI_NATIVE_B2_ARENA=1 -DKUI_NATIVE_MK_GOLD=1 -DKUI_NATIVE_MK_EUROPE=1 -DKUI_NATIVE_HOOPZ=1 -DKUI_NATIVE_RALLY_EUROPE=1 -DKUI_NATIVE_FISHEYES=1 -DKUI_NATIVE_EXIT_LEFTOVER=1"; fi
     # The call state is the zero tail's with the call rows, the form2 state
     # the call state's with the second start-up form, and the late state the
     # form2 state's with the late route bind: every test the zero tail's
@@ -272,7 +272,10 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     fi
     if [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] ||
        [ $tail = 1 ]; then
-        $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
+        # K-UI's own layout file has UEFA Dream Soccer's and Sega Worldwide
+        # Soccer 2000's register roots beside the rest.
+        roots=;if [ $state = kui ]; then roots="-DKUI_NATIVE_EXIT_J=1 -DKUI_NATIVE_SOCCER=1"; fi
+        $cc $passive $flags $roots tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
             src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
             src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
             -o "$out/test-layout-rules"
