@@ -349,7 +349,7 @@ static bool sdk_sci_ready(void) {
 static uint32_t sdk_sci_level(void) {
 #if KUI_NATIVE_GD_WAVE_DMA && !KUI_NATIVE_STANDALONE_FOREGROUND
     /* wave_write's bus rules hold inside masked GD calls only: a read into
-     * wave memory never asks for the interrupt (docs/pack-sound-new-spec.md). */
+     * wave memory never asks for the interrupt (docs/pack-new-spec.md). */
     if((e.destination>>24)==0xa0u)return 0u;
 #endif
     return sdk_sci_ready()?SCI_LEVEL:0u;

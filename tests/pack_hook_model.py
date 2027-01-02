@@ -128,9 +128,11 @@ def parameters(rows, magic=b'KPH2', count=None):
 class Hand:
     """A machine in which a launcher runs on the reader, and its hand-overs."""
 
-    def __init__(self, roles):
-        """roles: the launcher's vector, normal, fpu and original, as the stage publishes them."""
-        self.resident = resident()
+    def __init__(self, roles, image=None, entry=ENTRY, callback=CALLBACK, firmware=SAVED_FIRMWARE):
+        """roles: the launcher's vector, normal, fpu and original, as the stage publishes them.
+        image: another reader's low resident, with its GD entry, its interrupt callback
+        and the word that holds the firmware's menu entry."""
+        self.resident, self.entry, self.callback = image or resident(), entry, callback
         m = self.m = SH4()
         place(m, 0x8C004000, self.resident)
         for i in range(16):
@@ -142,19 +144,19 @@ class Hand:
             poke(m, self.region + 4 * i, v)
         poke(m, self.region + 0x534, roles[3])
         poke(m, self.region + 16, SOURCE)
-        poke(m, 0x8C0000BC, ENTRY)
+        poke(m, 0x8C0000BC, entry)
         poke(m, 0x8C0000E0, MENU)
-        poke(m, SAVED_FIRMWARE, FIRMWARE)
+        poke(m, firmware, FIRMWARE)
 
     def first_call(self):
         """The program's first disc call (INIT), after which the reader may have a route."""
         self.m.sr = 0x40000000
-        self.m.call(ENTRY, 0, 0, 0, 3, stack=STACK)
+        self.m.call(self.entry, 0, 0, 0, 3, stack=STACK)
 
     def bound(self):
         m = self.m
         return (word(m, self.region + 0x530) == BOUND and word(m, self.region + 0x538) == VBR and
-                word(m, VBR + 0x25C) == word(m, VBR + 0x260) == CALLBACK)
+                word(m, VBR + 0x25C) == word(m, VBR + 0x260) == self.callback)
 
     def stage(self, staged, program, transfer, sector=None, block=BLOCK, sectors=None):
         """Stage a program and the transfer file; stand where a launcher enters it."""

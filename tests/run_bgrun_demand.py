@@ -9,7 +9,7 @@ runs on the card/SCI/DMA model. Host model only: no SD hardware, not a
 console result. With --stop-step (Deep Fighter's reader, docs/cdda-deep-
 fighter-run-reader.md) every unit is built with the stop step switch and
 tests/bgrun_stop_step.c, which runs the same test and then the STEP cases.
-With --wave (docs/pack-sound-new-spec.md) every unit is built with reads into
+With --wave (docs/pack-new-spec.md) every unit is built with reads into
 AICA wave memory and tests/bgrun_wave.c, which adds the wave cases likewise.
 usage: run_bgrun_demand.py [--stop-step | --wave] [--output DIR] [--cc CC]
 """

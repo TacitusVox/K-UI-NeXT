@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The New reader with runs and DMA reads into AICA wave memory
- * (docs/pack-sound-new-spec.md). tests/bgrun_demand.c's whole test runs
+ * (docs/pack-new-spec.md). tests/bgrun_demand.c's whole test runs
  * first, unchanged, with the switch on; then the cases of the pack reader's
  * own test (tests/test_retail_async_foreground.c, wave_*) on this reader,
  * with its SCI route published: a read into wave memory never arms a run and
