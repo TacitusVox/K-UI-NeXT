@@ -60,7 +60,7 @@ def main():
     twice = sorted({n for n in names if names.count(n) > 1})
     assert twice == sorted(PAIRS), twice
     assert all(len({r[3] for r in rows if r[:3] == n}) == names.count(n) for n in twice), 'two pressings of one size'
-    switches = sorted(set(re.findall(r'#if defined\((KUI_NATIVE_\w+)\)', trials)))
+    switches = sorted(set(re.findall(r'#if (?:!\()?defined\((KUI_NATIVE_\w+)\)', trials)))
     table = ''.join(f'    {{"{p}","{v}","{a}",{b}u,0x{c}u,{rows[names.index((p, v, a))][3]}u,&{t}}},\n' for p, v, a, b, c, t in rows)
     with tempfile.TemporaryDirectory(prefix='kui-trial-lookup-') as folder:
         binary = Path(folder) / 'lookup'
