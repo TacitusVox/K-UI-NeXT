@@ -560,6 +560,9 @@ void kui_vc2_music_install(void) {
 void __attribute__((used,section(".boot"))) kui_vc2_music_boot(const struct kui_vc2_music_seed *,uint32_t (*)(uint32_t,uint8_t *));
 void kui_vc2_music_boot(const struct kui_vc2_music_seed *s,uint32_t (*read)(uint32_t,uint8_t *)) {
     uint8_t *const to=(uint8_t *)(uintptr_t)KUI_VC2_MUSIC_P2;
+    /* Nothing the disc's own loader left in the cache may come down later. */
+    for(uint32_t at=KUI_VC2_MUSIC_P1;at<KUI_VC2_MUSIC_END_P1;at+=32u)
+        __asm__ volatile("ocbi @%0"::"r"(at):"memory");
     for(uint32_t i=1u;i<s->code_bytes/512u;++i)
         if(read(i<s->first_blocks?s->first_lba+i:s->second_lba+i-s->first_blocks,to+512u*i))return;
     uint32_t crc=UINT32_MAX;

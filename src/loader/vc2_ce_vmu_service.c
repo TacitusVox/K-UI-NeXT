@@ -96,8 +96,6 @@ uint32_t kui_vc2_ce_vmu_service_validate(void *region,uint32_t token) {
 static void music_load(const struct kui_vc2_music_seed *s,kui_vc2_vmu_late_read_block read) {
     uint8_t *to=(uint8_t *)(uintptr_t)KUI_VC2_MUSIC_P2;
     if(!s->first_lba)return; /* the stage copies a whole seed or none */
-    for(uint32_t at=KUI_VC2_MUSIC_P1;at<KUI_VC2_MUSIC_END_P1;at+=32u)
-        __asm__ volatile("ocbi @%0"::"r"(at):"memory");
     if(!read(s->first_lba,to) && kui_retail_crc32(0u,to,512u)==s->head_crc32)
         ((kui_vc2_music_boot_fn)(uintptr_t)(to+sizeof(struct kui_vc2_music_header)))(s,read);
 }
