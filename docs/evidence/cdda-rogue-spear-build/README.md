@@ -45,6 +45,23 @@ Result files are in `results/`. `SHA256SUMS` covers every other file in this fol
 
 `tests/test_native_rogue_spear.py` refuses a carry routine that does not fit its 160 bytes. It has 132.
 
+## The same reader with a 60 Hz picture (2 January 2027)
+
+`recipes/r60` is `r` with `TOY_ROGUE_SPEAR_TV60=1` ([why](../../wince-pal-60hz.md)). On an NTSC console with a TV cable the
+game starts its display in mode `30`, not `72`: 60 Hz, all 480 lines. Two more entries in the carry list keep that over the
+restart before a mission. Reader: `retail-native-cdda-r60-1cf6b6b6d4f2.kui`, 376,572 bytes. **Parked until after 3.0**: K-UI
+checks reader R's build, size and CRC-32, so it needs a K-UI with the new numbers. Nothing ran on a console.
+
+| What ran | Result file | Answer |
+|---|---|---|
+| Both recipes; the tests on them | `tv60-build.txt` | With the switch off the reader is the one of the tree before it, byte for byte |
+| `installer.py --tv60` | `tv60-installer.txt` | 58 words differ from the file: exactly the 58 that the list names |
+| `relaunch.py` on that memory | `tv60-relaunch.txt` | Two restarts in a row: no word lost, the picture's two among them. Without its entry each is lost |
+| The same without `--tv60` (a VGA cable, or a PAL console) | - | The two words stay the program's own, over both restarts |
+
+`GINXFER.BIN` is an authored stand-in here (`stand_in_xfer.py`): no disc's file was at hand. Reader `r` gives the recorded
+result with it.
+
 ## What the study did not say
 
 - **The switch reaches the read-ahead part's objects too.** The worker's compiler flags are also that part's. The macro is

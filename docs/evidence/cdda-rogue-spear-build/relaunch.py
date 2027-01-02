@@ -91,6 +91,7 @@ for at, where, count in entries:
     lost, more, values = compare(m)
     good, _, wrong = worker_check(m, BUILD, NM)
     print('  without %08X (%d): lost %d words; the worker\'s check %s' % (where, count, len(lost), 'passes' if good else 'refuses'))
-    bad += not lost
+    # The 60 Hz list names two words that only a launch on a TV cable changes.
+    bad += bool(lost) != bool(CHANGED & set(range(where - LOAD, where - LOAD + 4 * count, 4)))
 print('RESULT %s' % ('as wanted' if not bad else 'BROKEN'))
 sys.exit(1 if bad else 0)

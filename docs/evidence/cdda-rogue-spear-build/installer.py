@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Check 5 (docs/cdda-rogue-spear-study.md 6.5): the linked reader's own install code on Rogue Spear's own program.
 
-usage: installer.py TREE BUILD STATE RELEASE.BIN RAM_OUT [--lose-write] [--second-pass]
+usage: installer.py TREE BUILD STATE RELEASE.BIN RAM_OUT [--lose-write] [--second-pass] [--tv60]
 
 An interpreter of SH-4 code (tests/sh4_mini.py) runs, from the built stage.elf, native-worker blob and resident-sci.elf:
 the arming of the borrowed call, the hand-over with the memory row, the game's own call at 8C212A98, the trampoline, the
@@ -16,7 +16,8 @@ the track map, and the last step (native_dual_reader_bind: the timeline, the ser
 write the reader's own memory and two words of the vector table at 8C00F400 and up). The game's hardware start-up itself,
 the borrowed call's target 8C2F90A4, is one return. No cache is modelled. Nothing of the Dreamcast is.
 
---lose-write: the put-back's write does not reach memory. --second-pass: afterwards the game makes its own call again
+--tv60: the launch on an NTSC console with a TV cable, for a reader with the 60 Hz row (docs/wince-pal-60hz.md): the
+hand-over writes that row first. --lose-write: the put-back's write does not reach memory. --second-pass: afterwards the game makes its own call again
 with the program as it is. For a reader whose source leaves the put-back out, or whose worker keeps the old check, give
 that reader's BUILD: the script says what is wrong and ends with 1."""
 import hashlib
@@ -110,17 +111,21 @@ assert word(m, SLOT) == sym['_kui_native_fixed_call_hook'], 'the call is not arm
 assert run('_native_crt_bootstrap_prearm') & 0xFF == 1, 'the fourth exit'
 run('_hook_putback_take')
 # The hand-over: the memory row, applied by the stage's own code.
-rows = [sym['_kui_game_memory_fit_profiles'] + 44 * i for i in range(8)]
-row = next(x for x in rows if word(m, x + 12) == SIZE)
-put('_native_memory_fit_profile', words(row))
+wanted = [('_kui_game_memory_fit_profiles', '_native_memory_fit_profile', 8)]
+if '--tv60' in flags:
+    wanted.insert(0, ('_kui_game_tv60_profiles', '_native_tv60_profile', 3))
+fitted, counts = bytearray(original), []
+for table, chosen, most in wanted:
+    row = next(x for x in (sym[table] + 44 * i for i in range(most)) if word(m, x + 12) == SIZE)
+    put(chosen, words(row))
+    edits, count = word(m, row + 20), word(m, row + 24)
+    for i in range(count):
+        where, old, new = struct.unpack('<IHH', ram(m, edits + 8 * i, count=8))
+        assert original[where:where + 2] == struct.pack('<H', old)
+        struct.pack_into('<H', fitted, where, new)
+    counts.append(count)
 run('_kui_native_vga_handoff')
-edits, count = word(m, row + 20), word(m, row + 24)
-fitted = bytearray(original)
-for i in range(count):
-    where, old, new = struct.unpack('<IHH', ram(m, edits + 8 * i, count=8))
-    assert original[where:where + 2] == struct.pack('<H', old)
-    struct.pack_into('<H', fitted, where, new)
-print('armed; the hand-over wrote the row of %d halfwords' % count)
+print('armed; the hand-over wrote the row of %s halfwords' % ' and the row of '.join('%d' % n for n in counts))
 
 
 if '--lose-write' in flags:

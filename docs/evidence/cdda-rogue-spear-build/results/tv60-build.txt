@@ -1,0 +1,29 @@
+recipe r, this tree, label 1a35e65b2b25: a17975ed002367353289d20f7f190d175d0ca86c4c2f55577ec1e8329c6d457d
+recipe r, the tree before the 60 Hz switch (b98dea22): a17975ed002367353289d20f7f190d175d0ca86c4c2f55577ec1e8329c6d457d
+against the delivered file: 9 bytes differ, one digit of K-UI's version text (V3.0.0-rc.2 for rc.1) and the header's checksums
+recipe r60: 6500fa604f6c51ee0e775c9f979b2d2f7727a997a69f5643f63bce7b1507954d
+
+tests/test_native_rogue_spear.py --build r60
+PASS the recipe: 91 objects with the switch, all of the stage, the worker and its read-ahead part; every other line, both low readers among them, unchanged
+PASS the recipe refuses another value, and a reader without the B1 table, the long map or the memory rows
+PASS the stage gives the borrowed call its own target back in an arena launch, or stops on 5E; without the switch, or in another launch, it writes nothing
+PASS the worker checks the literal in every launch as before, but not in an arena launch of this reader
+PASS the 60 Hz switch reaches 45 objects, all of the stage; it refuses another value, and a reader without the place or without the 60 Hz rows
+PASS the memory row: 72 halfwords, the assembled routine with its list and spare word (132 of 160 bytes, 66 of its 66 halfwords new), its call, the word the heap starts from and the two port counts; the list names them all
+PASS the memory row: 80 halfwords, the assembled routine with its list and spare word (148 of 160 bytes, 74 of its 74 halfwords new), its call, the word the heap starts from and the two port counts; the list names them all, and the two words of the 60 Hz row
+PASS the linked stage has the program's place; the resident parts have none of it
+
+PASS TV catalog linked: 3 entries, 7 edits, handoff order, identify loads, stage end 8CED89C8
+PASS memory-fit catalog linked: 4 entries, 85 edits, both line texts, handoff order, identify loads, stage end 8CED89C8, Rogue Spear's row, Rogue Spear's row with the 60 Hz list
+
+tests/test_game_tv60.py --rogue-spear, with RELEASE.BIN
+original T7008D  50 V1.000: not supplied
+original T-45006D50 V1.002: not supplied
+original T45002D-05 V1.001: 2 edits, applied and refused as specified
+game tv60: ok
+mutant failed as required: cable check dropped
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+mutant failed as required: Rogue Spear expected value altered
+test_game_tv60 --rogue-spear: ok
