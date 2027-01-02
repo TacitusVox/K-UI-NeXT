@@ -9,7 +9,7 @@ Every result here is a check on a PC. **Nothing has run on a console yet.**
 | Games | Ready 2 Rumble Boxing, Sydney 2000, six discs behind a launcher | NBA Hoopz, Sega Worldwide Soccer 2000 |
 | K-UI | `4c01e6aa9a88`, 4,150,188 bytes (+1,152) | `6c99cbb0ce0a`, 4,153,528 bytes (+3,340) |
 | Reader | `retail-native-cdda-r2r-8a32bd833a64.kui` | `retail-native-cdda-hs-4681e129be1d.kui` |
-| ZIP | `KUI-Stragglers-1-01JAN2027-2240-CST-4c01e6aa9a88.zip` | @ZIP2@ |
+| ZIP | `KUI-Stragglers-1-01JAN2027-2240-CST-4c01e6aa9a88.zip` | `KUI-Stragglers-2-01JAN2027-2309-CST-6c99cbb0ce0a.zip` |
 | Package | `package.py`, `README.template.txt`, `package-*` | `package2.py`, `README-2.template.txt`, `package2-*` |
 | Console | not run | not run |
 

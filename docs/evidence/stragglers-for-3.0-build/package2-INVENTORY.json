@@ -1,9 +1,9 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-Stragglers-2-01JAN2027-2304-CST-6c99cbb0ce0a.zip",
-  "prepared": "2027-01-01 23:04 CST (America/Chicago)",
+  "package": "KUI-Stragglers-2-01JAN2027-2309-CST-6c99cbb0ce0a.zip",
+  "prepared": "2027-01-01 23:09 CST (America/Chicago)",
   "round": "NBA Hoopz and Sega Worldwide Soccer 2000 (docs/stragglers-for-3.0-build.md)",
-  "packaged_at": "71faba0096f292a81ab3632877a87e40495ca93e",
+  "packaged_at": "be37899aa4d2b6f984035a7fca729e0f39148dd6",
   "gui": {
     "build": "6c99cbb0ce0a",
     "source": "6c99cbb0ce0adf1c077608ac0d46363b5d5e93a1",

@@ -1,6 +1,6 @@
 K-UI 6c99cbb0ce0a: STRAGGLERS, ROUND 2
 Diagnostics, first line, must show build 6c99cbb0ce0a (no photo).
-Prepared 01 January 2027, 23:04 CST.
+Prepared 01 January 2027, 23:09 CST.
 Not run on a console; PC checks only.
 
 WHAT THIS IS
@@ -73,6 +73,8 @@ BRING BACK
 TO GO BACK
   Copy the KUI folder inside 4-BACK: K-UI 4c01e6aa9a88, round 1's.
   The other files may stay.
+  If round 1 never ran well on your console, go back further, with
+  the 4-BACK folder of round 1's ZIP.
 
 SIZE OF K-UI
   4c01e6aa9a88: 4,150,188 bytes. This one: 4,153,528 bytes
