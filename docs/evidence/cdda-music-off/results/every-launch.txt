@@ -1,0 +1,24 @@
+027-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC CD music Off, Background Off: 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+027-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC CD music Off, Legacy (Y): 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+027-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC CD music Off, New (X): 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+028-T-9706N-NBA-SHOWTIME-NBA-ON-NBC CD music Off, Background Off: 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+028-T-9706N-NBA-SHOWTIME-NBA-ON-NBC CD music Off, Legacy (Y): 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+028-T-9706N-NBA-SHOWTIME-NBA-ON-NBC CD music Off, New (X): 23d4e4e0b050, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+029-T-9703D-50-NFL-BLITZ-2000 CD music Off, Background Off: 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+029-T-9703D-50-NFL-BLITZ-2000 CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+029-T-9703D-50-NFL-BLITZ-2000 CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+030-T-9703N-NFL-BLITZ-2000 CD music Off, Background Off: 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+030-T-9703N-NFL-BLITZ-2000 CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+030-T-9703N-NFL-BLITZ-2000 CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+031-T-9703N-NFL-BLITZ-2000 CD music Off, Background Off: 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+031-T-9703N-NFL-BLITZ-2000 CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+031-T-9703N-NFL-BLITZ-2000 CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+032-T9712N-NFL-BLITZ-2001 CD music Off, Background Off: 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+032-T9712N-NFL-BLITZ-2001 CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: not started: Background loading cannot recognize this game's system library. Set Background loading Off
+032-T9712N-NFL-BLITZ-2001 CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 8ba142e721b5, Background New (X), no virtual VMU
+039-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA CD music Off, Background Off: 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 9209cc9e1e42, Standard
+039-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+039-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+984-T27903M-RECODE-OF-LODOSS-WAR CD music Off, Legacy (Y): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background Legacy (Y)
+984-T27903M-RECODE-OF-LODOSS-WAR CD music Off, New (X): 9f5c2a7d1a29, CD music reader, silent (chosen by K-UI) | before: 5032d31d211d, Background New (X)
+52 programs, 260 launches. 237 are the same in every answer, report, log line and staged byte (128 ready, 109 refused), among them every launch of 44 programs and every one with CD music On

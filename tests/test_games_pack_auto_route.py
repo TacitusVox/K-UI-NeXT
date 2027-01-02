@@ -37,8 +37,9 @@ OWN_CARD = "Smash Pack: its own save card, whatever the Virtual VMU setting says
 SMASH = ("MK-51146", "V1.002", "U")
 DREAMON, GENERATOR = ("8320040 50", "V1.000", "E"), ("51034", "V1.000", "U")
 QUAKE, ORDINARY = ("MK-51061", "V0.800", "U"), ("T1203N", "V1.000", "U")
-# Games behind a launcher that no console has run: their settings stand.
-LAUNCHERS = (("T15111N", "V1.000", "U"), ("T9505N", "V1.000", "U"), ("MK-5106150", "V1.000", "E"))
+# Games behind a launcher: listed ones, and ones whose settings stand.
+BEHIND = (("T15111N", "V1.000", "U"), ("T40402N", "V1.000", "U"), ("MK-5106150", "V1.000", "E"), ("T7021D  72", "V1.000", "E"))
+LAUNCHERS = (("T1206N", "V1.000", "U"), ("T7021D  05", "V1.000", "E"))
 SETTINGS = (("Off", 0), ("New (X)", NEW_X), ("Legacy (Y)", LEGACY_Y), ("CD music, Off", CDDA), ("CD music, New (X)", CDDA | NEW_X))
 NEW_SETTINGS = [(name, flags) for name, flags in SETTINGS if flags & NEW_X]
 KNOWN = "cdda-reader-family"            # the harness's case where the program has the table New needs
@@ -64,7 +65,7 @@ def audit():
         no_new = [row for row in no_own if row[0] != STANDALONE_PATH] + [(STANDALONE_PATH, None)]
         discs = {}
         for name, pressing in (("menu", DREAMON), ("generator", GENERATOR), ("game", ORDINARY),
-                               *((pressing[0], pressing) for pressing in LAUNCHERS)):
+                               *((pressing[0], pressing) for pressing in BEHIND + LAUNCHERS)):
             discs[name] = work / name
             make_disc(discs[name], pressing=pressing)
         menu, generator, game = discs["menu"], discs["generator"], discs["game"]
@@ -111,6 +112,11 @@ def audit():
                     got = cards.launch(generator, everything, flags=flags, vmu=vmu, case=KNOWN)
                     (on_new if flags & NEW_X else on_pack)(got, flags)
                     cases.append((kind, f"Generator, {name}, Virtual VMU {vmu}"))
+                # A listed game behind a launcher: as a menu disc.
+                for pressing in BEHIND:
+                    got = cards.launch(discs[pressing[0]], everything, flags=flags, case=KNOWN)
+                    (on_new if flags & NEW_X else on_pack)(got, flags)
+                    cases.append((kind, f"{pressing[0]}, {name}"))
             for name, flags in NEW_SETTINGS:
                 # The pack New reader is not on the card: standalone New, or the pack reader without that.
                 got = cards.launch(menu, no_own, flags=flags, case=KNOWN)

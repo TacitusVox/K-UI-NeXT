@@ -1324,6 +1324,9 @@ admit:
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D15?"D15":
 #endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D21?"D21":
+#endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
@@ -1463,6 +1466,9 @@ admit:
 #endif
 #if defined(KUI_NATIVE_MK_GOLD) && KUI_NATIVE_MK_GOLD
            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D15 &&
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D21 &&
 #endif
 #if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
            !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&

@@ -1,0 +1,27 @@
+# The reader's first controller check, replayed on the PC (lockcheck.c and terms.c of docs/evidence/cdda-f1-later-round-1*)
+# 'check before' is the answer before the transfer sets its own words; 'with transfer's words 0' = accepted.
+## Ready 2 Rumble Boxing, short start only
+JP-399: lock cell 8c0c5d24 holds ac0c5d28, reader wants 8c0c5d28; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0c5d24', 'value': 'ac0c5d28', 'expect': 'ffffffff', 'result': 'fffffffd'}
+P1-041: lock cell 8c0c0224 holds ac0c0228, reader wants 8c0c0228; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0c0224', 'value': 'ac0c0228', 'expect': 'ffffffff', 'result': 'fffffffd'}
+P1-042: lock cell 8c0a1490 holds ac0a1494, reader wants 8c0a1494; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0a1490', 'value': 'ac0a1494', 'expect': 'ffffffff', 'result': 'fffffffd'}
+P1-043: lock cell 8c0bf744 holds ac0bf748, reader wants 8c0bf748; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0bf744', 'value': 'ac0bf748', 'expect': 'ffffffff', 'result': 'fffffffd'}
+P1-044: lock cell 8c0c09c4 holds ac0c09c8, reader wants 8c0c09c8; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0c09c4', 'value': 'ac0c09c8', 'expect': 'ffffffff', 'result': 'fffffffd'}
+P2-198: lock cell 8c0c01c4 holds ac0c01c8, reader wants 8c0c01c8; 23 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: ['lock cell = lock_pointer(family)']; check before -3, with transfer's words -3 {'at': '8c0c01c4', 'value': 'ac0c01c8', 'expect': 'ffffffff', 'result': 'fffffffd'}
+## Ready 2 Rumble Boxing, short start and the one changed halfword
+JP-399: lock cell 8c0c5d24 holds 8c0c5d28, reader wants 8c0c5d28; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+P1-041: lock cell 8c0c0224 holds 8c0c0228, reader wants 8c0c0228; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+P1-042: lock cell 8c0a1490 holds 8c0a1494, reader wants 8c0a1494; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+P1-043: lock cell 8c0bf744 holds 8c0bf748, reader wants 8c0bf748; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+P1-044: lock cell 8c0c09c4 holds 8c0c09c8, reader wants 8c0c09c8; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+P2-198: lock cell 8c0c01c4 holds 8c0c01c8, reader wants 8c0c01c8; 24 terms hold; not yet set by transfer: ['manager+0x10b0 = source (P2)', 'lock byte = 0x80 (held by the server)']; REFUSED: none; check before -4, with transfer's words 0 
+## The arena games, on trial launch records (025, 026: NBA Hoopz E, US; 049, 050: Sega Worldwide Soccer 2000 V1.200, V1.300; 051: Euro Edition)
+025 record: {'replay': True, 'driver_family': 1, 'lock_cell': '8c0317bc', 'lock_expected': 'ac0317c0', 'lock_in_file': '8c0317c0', 'layout_call': '8c0584a2'}
+  lock cell holds ac0317c0, reader wants ac0317c0; 24 terms hold; refused: none; check -4, with the transfer's words 0 
+026 record: {'replay': True, 'driver_family': 1, 'lock_cell': '8c0317bc', 'lock_expected': 'ac0317c0', 'lock_in_file': '8c0317c0', 'layout_call': '8c0584a2'}
+  lock cell holds ac0317c0, reader wants ac0317c0; 24 terms hold; refused: none; check -4, with the transfer's words 0 
+049 record: {'replay': True, 'driver_family': 2, 'lock_cell': '8c10d824', 'lock_expected': '8c10d828', 'lock_in_file': '8c10d828', 'layout_call': '8c081e84'}
+  lock cell holds 8c10d828, reader wants 8c10d828; 24 terms hold; refused: none; check -4, with the transfer's words 0 
+050 record: {'replay': True, 'driver_family': 2, 'lock_cell': '8c10d864', 'lock_expected': '8c10d868', 'lock_in_file': '8c10d868', 'layout_call': '8c081e84'}
+  lock cell holds 8c10d868, reader wants 8c10d868; 24 terms hold; refused: none; check -4, with the transfer's words 0 
+051 record: {'replay': True, 'driver_family': 1, 'lock_cell': '8c10f29c', 'lock_expected': 'ac10f2a0', 'lock_in_file': '8c10f2a0', 'layout_call': '8c08a4d2'}
+  lock cell holds ac10f2a0, reader wants ac10f2a0; 24 terms hold; refused: none; check -4, with the transfer's words 0 

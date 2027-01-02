@@ -631,6 +631,31 @@ static const struct kui_game_vga_edit kui_memory_fit_mortal_kombat_gold_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+/* NBA Hoopz (US and Europe; docs/stragglers-for-3.0-study.md 5.1), in its own
+ * reader only: the game's memory manager starts at the program's end plus
+ * 0x67000 instead of 0x20000, above the reader's place. */
+static const struct kui_game_vga_edit kui_memory_fit_nba_hoopz[] = {
+    {0x0488c0, 0x0000, 0x7000}, {0x0488c2, 0x0002, 0x0006},
+};
+#endif
+
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+/* Sega Worldwide Soccer 2000 (Europe, V1.200 and V1.300) and its Euro
+ * Edition (docs/stragglers-for-3.0-study.md 5.2), in their own reader only:
+ * the word that holds the program's end, where the game's memory manager
+ * starts, goes up by 0x47000, above the reader's place. */
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_v1200[] = {
+    {0x108a64, 0x7600, 0xe600}, {0x108a66, 0x8c19, 0x8c1d},
+};
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_v1300[] = {
+    {0x108aa4, 0x7640, 0xe640}, {0x108aa6, 0x8c19, 0x8c1d},
+};
+static const struct kui_game_vga_edit kui_memory_fit_soccer_2000_euro[] = {
+    {0x1452d0, 0xd840, 0x4840}, {0x1452d2, 0x8c1f, 0x8c24},
+};
+#endif
+
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
 /* Guilty Gear X (Japan) with CD music On, in its own reader only
  * (docs/cdda-unknown-sound-driver-study.md 4): the picture buffer starts at
@@ -807,6 +832,21 @@ static const struct kui_game_vga_edit kui_memory_fit_nba_showtime[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+/* Ready 2 Rumble Boxing, six discs, in reader r2r only
+ * (docs/stragglers-for-3.0-study.md, 2). The start-up makes the controller
+ * library's lock pointer uncached; the library is NFL Blitz 2000's, and the
+ * pointer stays as there, as in NBA Showtime above. Its one store becomes a
+ * NOP. K-UI starts these programs without the 8,224 zero bytes at their end,
+ * where the game's pool begins, and the rows below name that shorter
+ * program's size and CRC-32. */
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_eu[] = {{0x050984, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_early[] = {{0x03bc44, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_us[] = {{0x04f0e4, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_us2[] = {{0x04f3a4, 0x2422, 0x0009}};
+static const struct kui_game_vga_edit kui_memory_fit_ready_2_rumble_jp[] = {{0x052424, 0x2422, 0x0009}};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -964,6 +1004,20 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         sizeof(kui_memory_fit_mortal_kombat_gold_eu) / sizeof(kui_memory_fit_mortal_kombat_gold_eu[0]),
         NULL, 0, NULL, 0},
 #endif
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    {"T9709N", "V2.000", 'U', 11634177u, 0xd2146285u,
+        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+    {"T9713D", "V1.000", 'E', 11683073u, 0xcc072ddfu,
+        kui_memory_fit_nba_hoopz, 2, NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    {"51031-50", "V1.200", 'E', 1089680u, 0x50c5418bu,
+        kui_memory_fit_soccer_2000_v1200, 2, NULL, 0, NULL, 0},
+    {"51031-50", "V1.300", 'E', 1089744u, 0x97756a82u,
+        kui_memory_fit_soccer_2000_v1300, 2, NULL, 0, NULL, 0},
+    {"MK51083 50", "V1.030", 'E', 1386340u, 0xef16c821u,
+        kui_memory_fit_soccer_2000_euro, 2, NULL, 0, NULL, 0},
+#endif
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
     {"T-2402M", "V2.000", 'J', 1480640u, 0x8e04d305u,
         kui_memory_fit_guilty_gear_x_jp,
@@ -1011,5 +1065,20 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         kui_memory_fit_nba_showtime,
         sizeof(kui_memory_fit_nba_showtime) / sizeof(kui_memory_fit_nba_showtime[0]),
         NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+    {"T9704D  50", "V1.000", 'E', 2052096u, 0xa3b50242u,
+        kui_memory_fit_ready_2_rumble_eu, 1, NULL, 0, NULL, 0},
+    {"T9704D  05", "V1.000", 'E', 2052000u, 0xcd7200fcu,
+        kui_memory_fit_ready_2_rumble_eu, 1, NULL, 0, NULL, 0},
+    /* an early disc; its area is JUE */
+    {"T9704N", "V1.000", 'U', 1927296u, 0x547e30b1u,
+        kui_memory_fit_ready_2_rumble_early, 1, NULL, 0, NULL, 0},
+    {"T9704N", "V1.000", 'U', 2042816u, 0x12991c4cu,
+        kui_memory_fit_ready_2_rumble_us, 1, NULL, 0, NULL, 0},
+    {"T9704N", "V1.000", 'U', 2052640u, 0x1f68ea9bu,
+        kui_memory_fit_ready_2_rumble_us2, 1, NULL, 0, NULL, 0},
+    {"HDR-0051", "V1.001", 'J', 2075584u, 0x7e4fd1cfu,
+        kui_memory_fit_ready_2_rumble_jp, 1, NULL, 0, NULL, 0},
 #endif
 };

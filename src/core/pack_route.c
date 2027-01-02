@@ -17,6 +17,12 @@ static const char menus[][11]={
     "6107140","610716402","610716406","610716408","610716409","610716412",
     "T38805M",                                                                  /* Sengoku Turb F.I.D. */
     "9707ND",                                               /* Rush 2049's demo, one game behind a launcher */
+    /* Games behind a launcher that the everyday New reader knows, and is then
+     * lost with (docs/stragglers-for-3.0-study.md, 4): Rogue Spear (US), NBA
+     * 2Night, Striker Pro 2000, UEFA Striker, Quake III Arena (Europe; the
+     * launcher knows the US disc by more than its number) and Resident Evil 3
+     * (French and Spanish). */
+    "T40402N","T9505N","T15111N","T15102D","MK51061","T7021D72",
 };
 /* Generator's start-up program, or taken to be the same. */
 static const char sounds[][11]={

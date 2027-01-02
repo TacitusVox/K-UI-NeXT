@@ -70,7 +70,8 @@ This is with the readers of that day. NFL Blitz 2000 (Europe), Lodoss War and NB
 - **Mr. Driller (Europe)** is also on by default and was never run. I do not have its program. The US version plays.
 - **Windows CE games** use other readers and were not part of this check.
 
-**Settings that help today** [code, not run]:
+**Settings that helped before the new file** [code, not run]. Since then these games start with CD music On, and since K-UI `4c01e6aa9a88` with CD music Off
+too ([how](cdda-music-off.md)):
 
 - Mr. Driller and Lodoss War (Japan): CD music Off and Background loading Off. Background loading On takes memory from the game too.
   K-UI `e6383b4df9b7` offers Mr. Driller (Japan) that way.

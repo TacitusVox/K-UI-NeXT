@@ -1237,6 +1237,62 @@ bool kui_vmu_native_exit_discover_mk_gold(const void *image,size_t bytes,uint32_
     return false;
 }
 #endif
+#if defined(KUI_NATIVE_EXIT_LEFTOVER) && KUI_NATIVE_EXIT_LEFTOVER
+/* Sydney 2000 (docs/stragglers-for-3.0-study.md, 3). Beside its own start-up
+ * the program holds a second one, the GNU compiler's, which nothing leads to.
+ * Is the word at `slot` a constant? Then a PC-relative load before it reads
+ * it, and its halfwords are no instructions. */
+static bool leftover_constant(const uint8_t *p,size_t slot) {
+    for(size_t at=slot>1024u?slot-1024u:0u;at+4u<=slot;at+=2u) {
+        const uint16_t op=u16(p+at);
+        if((op&0xf000u)==0xd000u && ((at+4u)&~(size_t)3u)+4u*(op&255u)==slot) return true;
+    }
+    return false;
+}
+/* No way into the routine's 0x4c bytes: nothing runs on into it, and no
+ * branch, pointer or address computation outside it names it. Its halt loop
+ * at + 48 may be named, as in crt_no_external_interiors(). */
+static bool leftover_unreached(const uint8_t *p,size_t bytes,uint32_t load,size_t crt) {
+    const uint32_t first=physical(load)+(uint32_t)crt,last=first+0x4cu,halt=first+48u;
+    if(crt<4u) return false;
+    const uint16_t before=u16(p+crt-4u);
+    if(before!=0x000bu && before!=0x002bu && (before&0xf000u)!=0xa000u && (before&0xf0ffu)!=0x402bu &&
+       (before&0xf0ffu)!=0x0023u && !leftover_constant(p,crt-4u)) return false;
+    for(size_t at=0;at+2u<=bytes;at+=2u) {
+        if(at>=crt && at<crt+0x4cu) continue;
+        const uint16_t op=u16(p+at);int32_t d=0;bool named=false;
+        if((op&0xe000u)==0xa000u) {d=(int32_t)((op&4095u)^2048u)-2048;named=true;}
+        else if((op&0xf900u)==0x8900u) {d=(int32_t)((op&255u)^128u)-128;named=true;}
+        uint32_t target=physical(load+(uint32_t)at+4u+(uint32_t)(2*d));
+        if((op&0xff00u)==0xc700u) {target=physical(((load+(uint32_t)at+4u)&~3u)+4u*(op&255u));named=true;}
+        if(named && target>=first && target<last && target!=halt && !leftover_constant(p,at&~(size_t)3u)) return false;
+        if(!(at&3u) && at+4u<=bytes) {
+            const uint32_t pointer=u32(p+at);
+            if(direct(pointer) && physical(pointer)>=first && physical(pointer)<last && physical(pointer)!=halt) return false;
+        }
+    }
+    return true;
+}
+/* Exactly one such routine, whole and with no way into it: its one load of
+ * the boot entry is passed by. All else is today's check, and its family. */
+bool kui_vmu_native_exit_discover_leftover(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,struct kui_vmu_native_exit *out) {
+    static const struct witness w[]={{0,0x006a},{2,0xc906},{4,0x406a},{8,0x6f02},{14,0xe000},{16,0x6303},
+        {18,0xa002},{20,0x3548},{22,0x0434},{24,0x7001},{26,0x3507},{28,0x89fb},{32,0x400b},{34,0x0009},
+        {38,0x400b},{40,0x0009},{44,0x400b},{46,0x0009},{48,0xaffe},{50,0x0009}};
+    const uint8_t *p=image;size_t crt=SIZE_MAX;
+    if(!image || load!=0x8c010000u || bytes>UINT32_C(0xc00000)) return false;
+    for(size_t at=0;at+0x4cu<=bytes;at+=4u) {
+        if(!crt_prologue(p,bytes,at)) continue;
+        if(crt!=SIZE_MAX || !WORDS(p,at,w) ||
+           !value_at(p,bytes,load,at+36u,0u,at+0x34u,UINT32_C(0x8c008300))) return false;
+        crt=at;
+    }
+    return crt!=SIZE_MAX && leftover_unreached(p,bytes,load,crt) &&
+        exit_discover(image,bytes,load,additional,extra_count,out,0u,EXIT_POOLS_ONE,crt+36u) &&
+        out->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR;
+}
+#endif
 /* Virtual-On (US) (docs/cdda-b2-build.md): rule g's record, with the interior
  * scan that proves its pool beside the earlier one. The identity permits the
  * attempt. It supplies no pointers or geometry. */

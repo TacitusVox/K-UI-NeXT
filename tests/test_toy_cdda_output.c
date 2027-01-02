@@ -393,6 +393,7 @@ static bool inclusive;               /* the chip plays the frame at its loop end
 static bool strict = true;           /* every frame played is the play's */
 static unsigned long heard_frames, wrong_frames, wrong_loud, wrong_nonzero, cut_frames, loud_frames, key_ons, key_offs, lonely;
 static uint64_t last_heard;
+static long loudest;                 /* of the samples the chip played, since fresh() */
 /* The frame a channel stands at, and its step on from there. */
 #if KUI_TOY_CDDA_ADPCM
 static unsigned code_of(unsigned c) {
@@ -491,6 +492,8 @@ static void chip_run(void) {
         step_on(pair[1]);
         ++heard_frames;
         loud_frames += loud;
+        if(labs(sl) > loudest)loudest = labs(sl);
+        if(labs(sr16) > loudest)loudest = labs(sr16);
         last_heard = k;
         if(same)continue;
         /* Once the drive's play has ended, silence in the place of what
@@ -971,6 +974,7 @@ static void fresh(void) {
     card_calls = card_nones = card_segments = card_bytes = card_low = 0u;
     heard_frames = wrong_frames = wrong_loud = wrong_nonzero = cut_frames = loud_frames = key_ons = key_offs = lonely = 0u;
     far_frames = 0u;
+    loudest = 0;
     cut = false;
     tick_base = 0u;
     count_stuck = count_slow = false;
@@ -4186,6 +4190,55 @@ static void reserve_slots(void) {
 }
 #endif
 
+/* Plays wholly inside a track the card does not hold, as every play of a game
+ * that K-UI starts on its own reader with CD music Off
+ * (docs/cdda-music-off.md): silence from the first frame, the drive let go on
+ * at once and left to its own end. One piece after another, as NBA Showtime
+ * asks for them, one for ever, and a pause in it. (The last scenario: it moves
+ * no other one's heartbeats.) */
+static void unheld(void) {
+    for(unsigned build = 0; build < (KUI_TOY_CDDA_AUDIO64 ? 3u : 2u); ++build) {
+        fresh();
+        if(build == 0u)manatee2();
+        else if(build == 1u)manatee1(false);
+#if KUI_TOY_CDDA_AUDIO64
+        else toy_audio64();
+#endif
+        refuse_track = 4u;
+        for(unsigned piece = 0; piece < 20u; ++piece) {
+            const uint32_t first = 7000u + 90u * piece, sectors = 75u + 5u * (piece % 4u);
+            const unsigned long before = heard_frames;
+            play(first, first + sectors, 1u, 0);
+            run(300u);
+            CHECK(!D.hold && O.phase == KUI_TOY_CDDA_OUT_RUN && sounding() && starts == piece + 1u);
+            run(sectors * 40u / 3u + 400u);
+            /* From where the play was held for its ring to its end, and what
+             * the chip plays until the output sees that. (The test ends the
+             * drive's play itself.) */
+            const unsigned long rest = (unsigned long)(heard_play.end - heard_play.base) * 588u, played = heard_frames - before;
+            CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.why && played >= rest && played < rest + 4096u);
+            D.state = KUI_TOY_CDDA_ENDED;
+            ++D.generation;
+            run(100u);
+            CHECK(O.phase == KUI_TOY_CDDA_OUT_OFF && !O.asked);
+        }
+        play(7000u, 9000u, 0u, 0);
+        run(60000u);
+        CHECK(sounding() && O.phase == KUI_TOY_CDDA_OUT_RUN);
+        D.state = KUI_TOY_CDDA_PAUSED;
+        run(200u);
+        CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_OFF);
+        D.base_counter = tcnt();
+        D.base_offset = 0;
+        D.state = KUI_TOY_CDDA_PLAYING;
+        run(1000u);
+        /* (ADPCM: the chip's decoder swings by its least step about nothing.) */
+        CHECK(sounding() && !D.hold && loudest < 32 && !wrong_frames && !O.underruns && !O.restarts && !card_bytes && O.refusals >= 21u);
+        printf("PASS a track the card does not hold, on %s: 20 pieces, a play for ever and a pause: %lu frames, every one silence\n",
+            build == 0u ? "MANATEE 2.00.09" : build == 1u ? "MANATEE 1.01.3b" : "AUDIO64 1.80d.2", heard_frames);
+    }
+}
+
 int main(void) {
     (void)sizes;
     for(unsigned build = 0; build < 3u; ++build)plays_through(build, false);
@@ -4233,6 +4286,7 @@ int main(void) {
     reserve_first_look();
     reserve_lent_other();
     reserve_slots();
+    unheld();
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host "
         "model only\n", checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);
     return 0;
@@ -4269,13 +4323,16 @@ int main(void) {
     audio64_lend_mark();
     audio64_lend_writer();
     lend_manatee();
+    unheld();
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN %d, LEND 1); host model "
         "only\n", checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE, KUI_TOY_CDDA_RETURN);
 #else
+    unheld();
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN %d); host model only\n",
         checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE, KUI_TOY_CDDA_RETURN);
 #endif
 #else
+    unheld();
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d); host model only\n", checks, KUI_TOY_CDDA_VOLUME,
         KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);
 #endif

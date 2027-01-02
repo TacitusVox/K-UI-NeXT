@@ -350,6 +350,21 @@ OPTIONS = [
           (0x0E9F18, 0xE000, 0x8FD9), (0x0E9F1A, 0x7F2C, 0x1F18), (0x0E9F1C, 0x4F26, 0xA07D),
           (0x0E9F1E, 0x000B, 0x0009), (0x0E9F40, 0xB0F0, 0x7A4C), (0x0E9F42, 0x8C0E, 0x8C0F)]),
     ], says="NBA Showtime's rows"),
+    # Reader r2r, docs/stragglers-for-3.0-study.md, 2: six programs, each without its last 8,224 bytes.
+    Option('--ready-2-rumble', 'TOY_READY_2_RUMBLE', [
+        ('T9704D  50', 'V1.000', 'E', 2052096, 0xA3B50242, '_kui_memory_fit_ready_2_rumble_eu',
+         [(0x050984, 0x2422, 0x0009)]),
+        ('T9704D  05', 'V1.000', 'E', 2052000, 0xCD7200FC, '_kui_memory_fit_ready_2_rumble_eu',
+         [(0x050984, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 1927296, 0x547E30B1, '_kui_memory_fit_ready_2_rumble_early',
+         [(0x03BC44, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 2042816, 0x12991C4C, '_kui_memory_fit_ready_2_rumble_us',
+         [(0x04F0E4, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 2052640, 0x1F68EA9B, '_kui_memory_fit_ready_2_rumble_us2',
+         [(0x04F3A4, 0x2422, 0x0009)]),
+        ('HDR-0051', 'V1.001', 'J', 2075584, 0x7E4FD1CF, '_kui_memory_fit_ready_2_rumble_jp',
+         [(0x052424, 0x2422, 0x0009)]),
+    ], says="Ready 2 Rumble's six rows"),
     # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
     Option('--quake3', 'TOY_QUAKE3', [
         ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',
@@ -536,6 +551,20 @@ def european():
 
 # docs/cdda-mk-gold-study.md: the European disc, in reader mke. Needs both switches above.
 OPTIONS.append(Option('--mk-europe', 'TOY_MK_EUROPE', [european()], says='its European row'))
+
+# Reader hs, docs/stragglers-for-3.0-study.md, 5: where each game's memory manager starts.
+OPTIONS.append(Option('--hoopz', 'TOY_HOOPZ', [
+    (*row, '_kui_memory_fit_nba_hoopz', [(0x0488C0, 0x0000, 0x7000), (0x0488C2, 0x0002, 0x0006)])
+    for row in (('T9709N', 'V2.000', 'U', 11634177, 0xD2146285), ('T9713D', 'V1.000', 'E', 11683073, 0xCC072DDF))
+], says="NBA Hoopz's two rows"))
+OPTIONS.append(Option('--soccer', 'TOY_SOCCER', [
+    ('51031-50', 'V1.200', 'E', 1089680, 0x50C5418B, '_kui_memory_fit_soccer_2000_v1200',
+     [(0x108A64, 0x7600, 0xE600), (0x108A66, 0x8C19, 0x8C1D)]),
+    ('51031-50', 'V1.300', 'E', 1089744, 0x97756A82, '_kui_memory_fit_soccer_2000_v1300',
+     [(0x108AA4, 0x7640, 0xE640), (0x108AA6, 0x8C19, 0x8C1D)]),
+    ('MK51083 50', 'V1.030', 'E', 1386340, 0xEF16C821, '_kui_memory_fit_soccer_2000_euro',
+     [(0x1452D0, 0xD840, 0x4840), (0x1452D2, 0x8C1F, 0x8C24)]),
+], says='the three soccer rows'))
 
 
 def apply_size(funcs, handoff, fit, exec_bytes, own):

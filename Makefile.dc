@@ -759,6 +759,29 @@ build/dc/mk-gold.config: force-mk-gold-config
 	@printf 'mk-gold=%s\n' '$(GUI_MK_GOLD)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# NBA Hoopz (US and Europe) and Sega Worldwide Soccer 2000 (Europe, two
+# versions and the Euro Edition; docs/stragglers-for-3.0-study.md 5): their
+# places in round B1's table and their launch rules, on Mortal Kombat Gold's.
+# K-UI withdraws them by 0.
+GUI_ARENA_STRAGGLERS ?= $(GUI_MK_GOLD)
+GUI_ARENA_STRAGGLERS_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/apps/games_retail.o
+ifeq ($(GUI_ARENA_STRAGGLERS),1)
+ifneq ($(GUI_MK_GOLD),1)
+$(error GUI_ARENA_STRAGGLERS=1 needs GUI_MK_GOLD=1)
+endif
+$(GUI_ARENA_STRAGGLERS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOPZ=1 -DKUI_NATIVE_SOCCER=1
+else ifneq ($(GUI_ARENA_STRAGGLERS),0)
+$(error GUI_ARENA_STRAGGLERS is 0 or 1)
+endif
+$(GUI_ARENA_STRAGGLERS_OBJECTS): Makefile.dc build/dc/arena-stragglers.config
+.PHONY: force-arena-stragglers-config
+force-arena-stragglers-config:
+build/dc/arena-stragglers.config: force-arena-stragglers-config
+	@mkdir -p $(@D)
+	@printf 'arena-stragglers=%s\n' '$(GUI_ARENA_STRAGGLERS)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # South Park Rally (US)'s controller lock (docs/cdda-south-park-lock.md), on
 # round B2's rows, and the European disc's rows. K-UI withdraws both by 0.
 GUI_RALLY_LOCK ?= $(GUI_B2_ARENA)
@@ -820,6 +843,27 @@ force-fisheyes-config:
 build/dc/fisheyes.config: force-fisheyes-config
 	@mkdir -p $(@D)
 	@printf 'fisheyes=%s\n' '$(GUI_FISHEYES)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
+# Sydney 2000 (docs/stragglers-for-3.0-study.md, 3): the exit check passes by
+# the boot entry's load in a second start-up routine that nothing leads to, on
+# round B2's rules and with them. K-UI withdraws it by 0.
+GUI_EXIT_LEFTOVER ?= $(GUI_B2_ARENA)
+GUI_EXIT_LEFTOVER_OBJECTS := build/dc/src/core/vmu_native_exit.o build/dc/src/core/vmu_native_resolution_cache.o
+ifeq ($(GUI_EXIT_LEFTOVER),1)
+ifneq ($(GUI_B2_ARENA),1)
+$(error GUI_EXIT_LEFTOVER=1 needs GUI_B2_ARENA=1)
+endif
+$(GUI_EXIT_LEFTOVER_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EXIT_LEFTOVER=1
+else ifneq ($(GUI_EXIT_LEFTOVER),0)
+$(error GUI_EXIT_LEFTOVER is 0 or 1)
+endif
+$(GUI_EXIT_LEFTOVER_OBJECTS): Makefile.dc build/dc/exit-leftover.config
+.PHONY: force-exit-leftover-config
+force-exit-leftover-config:
+build/dc/exit-leftover.config: force-exit-leftover-config
+	@mkdir -p $(@D)
+	@printf 'exit-leftover=%s\n' '$(GUI_EXIT_LEFTOVER)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 # Guilty Gear X (Japan) and its sample disc (docs/cdda-unknown-sound-driver-study.md 5.2, 6): their six

@@ -1,0 +1,34 @@
+Round 2's discs through the actual Games launcher on the PC (whole_launch.py, READER=hs): the new source against K-UI 4c01e6aa9a88's, the same files on
+the card. Each launch twice: first, and again with its saved record. 026 and 025 are NBA Hoopz (US, Europe), 050 and 049 Sega Worldwide Soccer 2000, 051 its Euro Edition.
+
+025 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+025 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+025 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+025 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+025 CD music On, New (X), again: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+025 CD music On, New (X), first: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+026 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+026 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+026 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+026 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+026 CD music On, New (X), again: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+026 CD music On, New (X), first: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+049 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+049 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+049 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+049 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+049 CD music On, New (X), again: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+049 CD music On, New (X), first: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+050 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+050 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+050 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+050 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+050 CD music On, New (X), again: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+050 CD music On, New (X), first: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+051 CD music Off, Background Off, again: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+051 CD music Off, Background Off, first: ready, reader 9209cc9e1e42, Standard | the same in every answer, report, log line and staged byte
+051 CD music Off, New (X), again: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+051 CD music Off, New (X), first: ready, reader 8ba142e721b5, Background New (X), no virtual VMU | the same in every answer, report, log line and staged byte
+051 CD music On, New (X), again: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+051 CD music On, New (X), first: ready, reader 4681e129be1d, CD music reader, New (X) | before: not started: Only standalone New can take this game, but it has no CD music. Set CD music Off
+with CD music Off 0 launches differ

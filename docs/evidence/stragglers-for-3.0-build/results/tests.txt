@@ -1,0 +1,13 @@
+K-UI's tests for both rounds, on the PC.
+
+Round 1, at 815189fc (K-UI's source of 4c01e6aa9a88):
+sm exit 0 PASS twice six pressings and two, the programs of the readers' rows, each once in the table; and 6 that K-UI starts shorter, one program in all three 
+auto exit 0 PASS K-UI chooses a pack disc's reader: 116 cases on FAT32 and exFAT
+b1 exit 0 PASS round B1's route in K-UI (no programs given)
+silent exit 0 PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+cdda exit 0 PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800'
+pack exit 0 PASS pack disc routes: 34 cases on FAT32 and exFAT
+direct exit 0 PASS direct start from a folder: 20 cases on FAT32 and exFAT
+vga exit 0 PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+shared exit 0 }
+test-shell, short start, problem report images: exit 0

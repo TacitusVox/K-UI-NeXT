@@ -422,6 +422,30 @@ static const struct spec_entry spec[] = {
             {0x0E9F1E, 0x000B, 0x0009}, {0x0E9F40, 0xB0F0, 0x7A4C}, {0x0E9F42, 0x8C0E, 0x8C0F}),
         LITERALS({0x0D0650, 0x2312212bu, 0x0009212bu}, {0x0E9F40, 0x8c0eb0f0u, 0x8c0f7a4cu})},
 #endif
+    /* --ready-2-rumble */
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+    /* docs/evidence/stragglers-for-3.0/rows.tsv: the programs without their
+     * last 8,224 bytes, which are zeros. Three discs share one number and
+     * version: an early one, and two pressings of the US disc. */
+    {"T9704D  50", "V1.000", 'E', 2052096u, 0xa3b50242u,
+        "45458f6fc9f54150483c0e91bf80b8bdf655b2c6d12391f6d369aae73cfe4d68",
+        EDITS({0x050984, 0x2422, 0x0009})},
+    {"T9704D  05", "V1.000", 'E', 2052000u, 0xcd7200fcu,
+        "da3fd30552cfaef4c607dde03e770999a2f0e874cdb333156a7282a6ba8d85bd",
+        EDITS({0x050984, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 1927296u, 0x547e30b1u,
+        "144880758f310c6be371980fd47cde90d32d05fca7f1bed8baf469ccf9ff9326",
+        EDITS({0x03BC44, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 2042816u, 0x12991c4cu,
+        "de1949d6cff9810b527bd3f343f123afc46742b41deabd9fe52b76bcfd8f2c99",
+        EDITS({0x04F0E4, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 2052640u, 0x1f68ea9bu,
+        "18c99f311c82558c2e5621087e8fb64b082a2670c67e8ccfd3e3ebec8ff7b3a9",
+        EDITS({0x04F3A4, 0x2422, 0x0009})},
+    {"HDR-0051  ", "V1.001", 'J', 2075584u, 0x7e4fd1cfu,
+        "f50e12371edb4db2e23eae92c35f772bf76fe302d22c59081df29fb4e7ff71e6",
+        EDITS({0x052424, 0x2422, 0x0009})},
+#endif
     /* --rogue-spear */
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
     /* docs/cdda-rogue-spear-study.md 6.2 (R3, R4): RELEASE.BIN, the program
@@ -540,6 +564,36 @@ static const struct spec_entry spec[] = {
             {0x05116C, 0x91C8, 0x4B9A}
             CHANNELS({0x0506D4, 0x8840, 0x883E}, {0x050858, 0x8840, 0x883E})),
         LITERALS({0x05116C, 0x8c1791c8u, 0x8c174b9au})},
+#endif
+    /* --hoopz */
+#if defined(KUI_NATIVE_HOOPZ) && KUI_NATIVE_HOOPZ
+    /* docs/stragglers-for-3.0-study.md 5.1: the distance from the program's
+     * end to the game's memory manager. */
+    {"T9709N    ", "V2.000", 'U', 11634177u, 0xd2146285u,
+        "00d54803d78b18e4d51b80a00e25d8cc506deb802f2d7b7be5fdb5889a8bea3f",
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+    {"T9713D    ", "V1.000", 'E', 11683073u, 0xcc072ddfu,
+        "d9e0620c55166d75e123ab02947818cc2deb9d0b1c9e95f0523afdac9088f783",
+        EDITS({0x0488C0, 0x0000, 0x7000}, {0x0488C2, 0x0002, 0x0006}),
+        LITERALS({0x0488C0, 0x00020000u, 0x00067000u})},
+#endif
+    /* --soccer */
+#if defined(KUI_NATIVE_SOCCER) && KUI_NATIVE_SOCCER
+    /* 5.2 of the same file: the word with the program's end, where the
+     * game's memory manager starts. */
+    {"51031-50  ", "V1.200", 'E', 1089680u, 0x50c5418bu,
+        "f9e288aec707e73ced550dce89a6388b45f586b4fcbe2684fff2d2864fce0e20",
+        EDITS({0x108A64, 0x7600, 0xE600}, {0x108A66, 0x8C19, 0x8C1D}),
+        LITERALS({0x108A64, 0x8c197600u, 0x8c1de600u})},
+    {"51031-50  ", "V1.300", 'E', 1089744u, 0x97756a82u,
+        "83d27bd0d0aa3557af70ebdd5b92465887b55efb504c2671bff7ecc612b62cfa",
+        EDITS({0x108AA4, 0x7640, 0xE640}, {0x108AA6, 0x8C19, 0x8C1D}),
+        LITERALS({0x108AA4, 0x8c197640u, 0x8c1de640u})},
+    {"MK51083 50", "V1.030", 'E', 1386340u, 0xef16c821u,
+        "5677accc75e2f899714bae30b14e27914c746d2eb199cbd5067f72d1fc936e62",
+        EDITS({0x1452D0, 0xD840, 0x4840}, {0x1452D2, 0x8C1F, 0x8C24}),
+        LITERALS({0x1452D0, 0x8c1fd840u, 0x8c244840u})},
 #endif
     /* --ggx */
 #if defined(KUI_NATIVE_GGX_FIT) && KUI_NATIVE_GGX_FIT
@@ -701,9 +755,12 @@ static const struct kui_game_vga_profile *row_of(const struct spec_entry *e) {
 }
 
 /* What the stage finds for one entry's program under another entry's IP: the
- * other's row if both discs hold the same program, else nothing. */
+ * other's row if both discs hold the same program, its own if both discs have
+ * the same product, version and area, else nothing. */
 static const struct kui_game_vga_profile *cross(const struct spec_entry *program, const struct spec_entry *ip) {
-    return program->bytes == ip->bytes && program->crc == ip->crc ? row_of(ip) : NULL;
+    if (program->bytes == ip->bytes && program->crc == ip->crc) return row_of(ip);
+    return !strcmp(program->product, ip->product) && !strcmp(program->version, ip->version) &&
+        program->area == ip->area ? row_of(program) : NULL;
 }
 
 /* The catalog equals the spec, row by row and edit by edit: as many rows, and

@@ -1,0 +1,24 @@
+Reader r2r 8a32bd833a64, built with build.sh at f392d086. Every check on the PC.
+
+$ python3 tests/test_stage_memory_fit.py --build r2r --ready-2-rumble
+PASS memory-fit catalog linked: 9 entries, 11 edits, both line texts, handoff order, identify loads, stage end 8CED8408, Ready 2 Rumble's six rows, each row applied with its own size
+$ the same without --ready-2-rumble, which must fail
+AssertionError: TOY_READY_2_RUMBLE=1 build without --ready-2-rumble, or --ready-2-rumble without it
+$ python3 tests/test_stage_tv60.py --build r2r
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8408
+$ python3 tools/check_native_test_vga.py r2r
+PASS native test reader VGA handoff, catalog and packaged boot stage
+$ python3 -I ../cdda-sound-memory-games-study/page_offsets.py
+33 offsets, 0 wrong
+$ python3 ../cdda-cleopatra-build/stage_stack.py, the everyday reader and r2r (it calls the second "pd 2.02")
+standard: stage live end 8CED7E88, limit 8CFE0000, spare 1081720; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+pd 2.02: stage live end 8CED8408, limit 8CFE0000, spare 1080312; worker span 11000, stack 1984, free below it 864; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+stage.bin: 367216 -> 368620 (+1404)
+native-worker.bin: 54528 -> 55520 (+992)
+native-ra-aux.bin: 30720 -> 30720 (+0)
+retail-toy-test-105.kui: 375472 -> 376876 (+1404)
+stage frames that differ, or are in one build only (file, function, standard, pd 2.02):

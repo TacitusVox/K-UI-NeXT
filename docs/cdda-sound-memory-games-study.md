@@ -84,7 +84,8 @@ A later US pressing of Hydro Thunder, V1.020, holds the European program byte fo
   memory.
 - **The reader** [code]. `guest()` in `src/core/retail_gd.c` (71-117) knows main memory only. For any other place
   the request gets the answer 0, and the reader's disc entry stops the game. Every reader shares that file, so
-  CD music Off does not help.
+  CD music Off does not help. (Since 1 January 2027 K-UI takes the game's own reader with CD music Off too:
+  [CD music Off](cdda-music-off.md).)
 
 | Disc | Launches so far [console] | What it fits [program] |
 |---|---|---|
@@ -448,7 +449,8 @@ names the K-UI build for the first line of the Diagnostics page.
 
 Nothing more to build. The file stays these discs' own, like the files of the other named discs, and the everyday
 reader does not change. Take the discs off [the shelved list](shelved.md). With CD music Off they still will not start:
-the readers for that setting refuse the same read, and have no such rows.
+the readers for that setting refuse the same read, and have no such rows. (Since 1 January 2027 K-UI gives them their
+own reader for that setting too: [CD music Off](cdda-music-off.md).)
 
 ### 8.12 Stop and ask
 

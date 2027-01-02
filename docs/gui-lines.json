@@ -45,6 +45,10 @@
     {
       "branch": "claude/project-thread-rwpmcn",
       "thread": "CD music readers sm2 for NFL Blitz 2000 and 2001, Arabian Nights (US) and Record of Lodoss War (Japan), and Mr. Driller (Japan)'s default settings (docs/cdda-few-tracks-failures.md), and sm3 for NBA Showtime (docs/cdda-nba-showtime.md); continued from claude/project-thread-cm51px at 070ec958, which it contains, and merged with it up to ebe1b99d"
+    },
+    {
+      "branch": "claude/project-thread-0yp3i2",
+      "thread": "Straggler games for 3.0 (docs/stragglers-for-3.0-build.md): Ready 2 Rumble Boxing on CD music reader r2r and a short start, Sydney 2000's exit rule, six discs behind a launcher on the pack list; from main 01039326, merged with claude/project-thread-cm51px and claude/project-thread-rwpmcn as 12121492, bf654efa and up to 2ff782dc"
     }
   ],
   "installed": {
