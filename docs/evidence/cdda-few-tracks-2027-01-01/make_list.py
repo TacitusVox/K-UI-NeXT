@@ -27,10 +27,12 @@ for ident, title, product, version, tracks, sectors in (
         ('US-T40212N-SOLDIER-OF-FORTUNE', 'SOLDIER OF FORTUNE', 'T40212N', 'V1.001', 2, 15326)):
     few.append({'id': ident, 'title': title, 'region': 'U', 'product': product, 'version': version,
                 'hd_audio_tracks': tracks, 'hd_audio_sectors': sectors})
-# Failed on the console on 1 January 2027 or 11 December 2026, or would fail the same way on the PC
+# Stopped at the start on the console on 11 December 2026 or 1 January 2027, or would stop the same way on the PC
 # (docs/cdda-few-tracks-failures.md).
-fails = {('T-9703D-50', 'V1.006'), ('T-9703N', 'V1.002'), ('T-9703N', 'V2.000'), ('T9712N', 'V1.001'),
-         ('T41405N', 'V1.001'), ('T-9706D-50', 'V1.001'), ('T-9706N', 'V1.003'), ('T27903M', 'V1.001')}
+fails = {('T-9706D-50', 'V1.001'), ('T-9706N', 'V1.003')}
+# The same, and fixed by CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build): run on the console, not run.
+done = {('T-9703N', 'V1.002'), ('T9712N', 'V1.001'), ('T41405N', 'V1.001'), ('T27903M', 'V1.001')}
+fixed = {('T-9703N', 'V2.000'), ('T-9703D-50', 'V1.006')}
 rows = []
 for g in few:
     n = g['hd_audio_sectors']
@@ -45,8 +47,14 @@ for g in few:
         group = 'skip: console sent no request'
     elif asks in ('loader only', 'asks in second program'):
         group = 'K-UI starts it; the game is a second program'
+    elif (g['product'], g['version']) in done:
+        group = 'done: works on the console with reader sm2'
+    elif (g['product'], g['version']) in fixed:
+        group = 'fixed by reader sm2, not run'
     elif (g['product'], g['version']) in fails:
         group = 'needs a fix first: stops at the start'
+    elif asks == 'holds the call; caller not found':
+        group = 'test last: may never ask' if answer == 'READY' else 'K-UI refuses'
     elif asks == 'asks':
         group = 'test now' if answer == 'READY' else 'K-UI refuses'
     elif filler:

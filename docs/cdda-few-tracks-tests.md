@@ -1,43 +1,44 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Quick CD music tests
 
-You do not need to play Omikron, or any other game here, for hours. Start with the four games of the new build. After them, five short tests cover six more games, about three minutes each. Most of the other discs can be skipped.
+You do not need to play Omikron, or any other game here, for hours. **The four games of the new build work.** Three short tests come next, a few minutes each. Most of the other discs can be skipped.
 
-The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on 1 January 2027:** NFL Blitz 2000 and Arabian Nights failed on your console. So each game's own start was run on the PC, with our reader and without it, and the games that would fail were taken out. Four of them are back, with a build that should get them past their start.
+The list covers 246 regular discs with one to three music tracks, plus the Windows CE discs of the same kind. **Corrected on the evening of 1 January 2027:** I had written that every game here asks for its music. Lodoss War never does. So I checked in every program what leads to the music, and two games moved to the end of the list.
 
-## Test the new build first
+## Done: the new build
 
-These four games stopped at their start before. Use the newest K-UI, `de6b722b12a8`, from `KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip`. It holds the fix, as does `e6383b4df9b7`, which came just before it. On the PC the games now get past that point. None got as far as its music there.
+You ran these four on 1 January with K-UI `e6383b4df9b7`, and all of them work. The seconds come from your report, up to the moment you saved it.
 
-| # | Game | CRC-32 | Music on the disc | Quickest test |
+| Game | Music from the CD track |
+| --- | --- |
+| Prince of Persia: Arabian Nights (US) | 204 s, no dropout, still playing |
+| NFL Blitz 2001 (US) | 18 s in eight short pieces, no dropout |
+| NFL Blitz 2000 (US, V1.002) | 2 s in one piece, no dropout |
+| Record of Lodoss War (Japan) | None. The game never asks for its track, so the music in it comes from its own files |
+
+- **Keep** Background loading on New (X) and CD music On for these games.
+- **Not run:** NFL Blitz 2000 V2.000 (US, `8781A65E`) and the European one (T-9703D-50 V1.006, `F58D2338`). They have the same fix. The title and a kickoff are enough, if you want to try them.
+
+## Test these next
+
+The place was read from each program. That is still no proof for the console.
+
+| # | Game | Music on the disc | Quickest test | What is known |
 | --- | --- | --- | --- | --- |
-| 1 | NFL Blitz 2000 (US, T-9703N), V2.000 or V1.002 | `8781A65E` or `3209E0DF` | 1 track, 11 min | A minute at the title, main menu, then a kickoff |
-| 2 | Prince of Persia: Arabian Nights (US, T41405N V1.001) | `2555B9C2` | 1 track, 32 min | A minute at the title, then the first level |
-| 3 | NFL Blitz 2001 (US, T9712N V1.001) | `247C466E` | 1 track, 34 min | The same as NFL Blitz 2000 |
-| 4 | Record of Lodoss War (Japan, T27903M V1.001) | `55D54262` | 1 track, 84 s | The opening, the title, then start a game |
+| 1 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | In the main menu, open the third entry (extras), then its second item (the BGM test). Press Up once, then A. For the other track, press Up again, then A. | About one minute. Only this screen plays the CD tracks. They are the last two of its 18 pieces |
+| 2 | Prismaticallization (Japan, T22002M) | 1 track, 95 s, once without a loop | Let the opening run, then start a game. | Its story script starts the track. The opening song is a guess |
+| 3 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Title, main menu, one kickoff. Place unknown. | 2000 ran on your console on 19 November, without CD music. 2001 was never run |
 
-- **Settings:** as for regular games below, with RAM patches Off.
-- **Look for:** does it start, are the voices and sound effects right, and where is there music? Single wrong frames while a screen loads are a known fault of this fix.
-- **Before you stop:** hold L+R+A+B+X+Y until REPORT SAVED TO SD.
-- **Also fixed:** the European NFL Blitz 2000 (T-9703D-50 V1.006, `F58D2338`), if you want to try it.
+**Last, because they may stay silent:** Magic: The Gathering (Japan, HDR-0116) and Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007). Both hold the call, but nothing in the part of the program that I have leads to it. The rest is in files I don't have. Run each for three minutes and save the report. It tells whether the game ever asked.
+
+On the PC, these four regular games start the same with our reader as without it, Pro Yakyu only up to its logo.
 
 ## How to run a test
 
-1. Regular games: GDI in the SCI card slot, Background loading **On - New (X)**, CD music **On**. These games are not on by default, so set it by hand.
-2. Windows CE games: use the same K-UI, `de6b722b12a8`, and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
-3. Stop after three minutes. Write down where music started, or "none by the first match". Silence is not a failure on its own, because several of these places are guesses.
-
-## Then test these
-
-Each of these asks for its music: its program contains a call that plays a CD track. The last column says what the PC check of its start found. That is still no proof for the console.
-
-| # | Game | Music on the disc | Quickest test | Will it start? |
-| --- | --- | --- | --- | --- |
-| 1 | Memories Off Complete (Japan, T19702M) | 2 tracks, 6 min | Leave the title alone for two minutes, then start. The songs may be the opening and ending (guess). | Yes, on the PC: its first screens run the same with our reader as without it |
-| 2 | Prismaticallization (Japan, T22002M) | 1 track, 95 s, asked for once without a loop | Let the opening run. Opening song is a guess. | Yes, on the PC: the same |
-| 3 | Magic: The Gathering (Japan, HDR-0116) | 2 tracks, 6 min | Opening, title, first duel. Place unknown. | Yes, on the PC: the same |
-| 4 | Pro Yakyu Team o Tsukurou (Japan, HDR-0022 V1.007) | 1 track, 4 min | Let the opening run, then start a new game. Place unknown. | Yes, on the PC, up to its logo. The next part of the program is in a file I don't have |
-| 5 | NFL Quarterback Club 2000 and 2001 (US, Windows CE) | 1 track, 75 s each | Title, main menu, one kickoff. Place unknown. | 2000 ran on your console on 19 November, without CD music. 2001 was never run |
+1. Regular games: GDI in the SCI card slot, Background loading **On - New (X)**, CD music **On**. These games are not on by default, so set it by hand. Either of your two newest K-UI builds will do, `de6b722b12a8` or `e6383b4df9b7`.
+2. Windows CE games: use the same K-UI and set CD music **On**. NFL Quarterback Club needs its two music files in `KUI/apps/games`, `ce-cdda-3bc1b35610c9.kui` and `ce-cdda-70202952058f.kui`. They came with the Windows CE package of 28 December. Do not copy that whole package again, because it would put an older K-UI back.
+3. Stop after three minutes. Write down where music started, or "none by the first match". Silence is not a failure on its own, because some of these places are guesses.
+4. Before you stop, hold L+R+A+B+X+Y until REPORT SAVED TO SD. The report shows whether the game asked for its music.
 
 If a game shows a blue page, a photo is enough. If the screen stays black, hold L+R+A+B+X+Y for about three seconds, then send the report files.
 
@@ -45,7 +46,7 @@ If a game shows a blue page, a photo is enough. If the screen stays black, hold 
 
 | Game | What happens | Why |
 | --- | --- | --- |
-| NBA Showtime (US, Europe) | Blue page expected | It loads its sounds straight into the sound chip's memory, which our readers refuse. Its controller driver is a second problem |
+| NBA Showtime (US, Europe) | Blue page expected | It loads its sounds straight into the sound chip's memory, as NFL Blitz does. Its controller driver is a second problem. **Best next fix, see below** |
 | Soldier of Fortune (US, Europe) | Expected to stop at the start | It loads a second program over our reader |
 
 - **Mr. Driller (Japan)** has no CD music for now. Its 14.5 MB block of memory does not fit beside our reader, so the new K-UI starts it with CD music Off and Background loading Off. I have not seen it run that way. If you try it, leave those two as K-UI shows them.
@@ -72,20 +73,29 @@ Your eight ZIPs arrived complete. Every game I asked for was found, and none fai
 
 Nothing more is needed from you now. Only Striker Pro 2000 would need two more files (`GAME.BIN` and `FRONT.BIN`), and that can wait.
 
+## What to fix next
+
+I only looked at these. Nothing is started.
+
+1. **NBA Showtime (US and Europe) is the best next fix.** It has 71 minutes of music on one track, and plays it in short pieces with the same kind of player as NFL Blitz. It needs two changes, and both already work in other games: the sound loading fix of NFL Blitz and the controller fix of Centipede. Both regions have the same program, so one fix covers them.
+2. **Ready 2 Rumble Boxing is second.** It has five minutes of music, on six discs. It needs three changes of known kinds: memory, controller and sound loading.
+3. **Sega Worldwide Soccer 2000, Sydney 2000 and NBA Hoopz** come after that. K-UI does not know their version of Sega's library yet, and that has to come first.
+
 ## K-UI refuses these today
 
 There is nothing to test until K-UI supports them.
 
 | Game | Music | What is known |
 | --- | --- | --- |
-| Ready 2 Rumble Boxing (US, Europe, Japan) | 3 tracks, 5 min | All three regions ask, from many places. Best candidate for a fix. |
-| Super Euro Soccer 2000 (Japan) | 3 tracks, 16 min | Asks. Same music length as Striker Pro 2000. |
-| Sydney 2000 (US, Europe, Japan) | 2 tracks, 7 min | All regions ask, from about 12 screens. |
-| Sega Worldwide Soccer 2000 and Euro Edition (Europe) | 2 tracks, 10 min; 1 track, 5 min | Both ask, from about 15 screens. Second-best candidate. |
-| NBA Hoopz (US, Europe) | 1 track, 71 min | Asks. |
+| Ready 2 Rumble Boxing (US, Europe, Japan) | 3 tracks, 5 min | All three regions ask, from many places. Second-best next fix. |
+| Super Euro Soccer 2000 (Japan) | 3 tracks, 16 min | Asks. Same music length as Striker Pro 2000. Some of its data lies inside its free memory, so there is no quick fix. |
+| Sydney 2000 (US, Europe, Japan) | 2 tracks, 7 min | All regions ask, from about 12 screens. Library not known yet. |
+| Sega Worldwide Soccer 2000 and Euro Edition (Europe) | 2 tracks, 10 min; 1 track, 5 min | Both ask, from about 15 screens. Library not known yet. |
+| NBA Hoopz (US, Europe) | 1 track, 71 min | Asks. Library not known yet. |
 | Shenmue (all regions) | 3 tracks, 2.4 min on one disc; 2 tracks, 17 s on another | A [modder's guide](https://pastebin.com/cWt5D682) names tracks 4 and 5 on disc 3 as CD audio. My check could not tell where the program asks. |
 | Pro Mahjong Kiwame D (Japan) | 1 track, 32 min | Asks. |
-| Piacarrot 2.5, Konohana True Report, Motto Pro Yakyu, Pro Yakyu Team de Asobou and its Net version, Pro Yakyu Team o Tsukurou V1.014 (Japan) | 4 to 9 min each | All ask. |
+| Piacarrot 2.5, Konohana True Report (Japan) | 9 and 4 min | Both can ask, from a story script. |
+| Motto Pro Yakyu, Pro Yakyu Team de Asobou and its Net version, Pro Yakyu Team o Tsukurou V1.014 (Japan) | 4 min each | Not settled. They hold the call, but nothing in the part I have leads to it. |
 | Sakatsuku 1 and 2 (Japan) | 1 track, 70 s | Ask only in the opening, before "press start". Shelved. |
 | Power Jet Racing 2001, Dogu Senki Haoh, J-League Pro Soccer Club, Perpetual Blue (Japan) | 9 to 38 s | Ask, but there is little to hear. |
 | Aero Dancing i, both versions (Japan) | 2.7 and 3.8 min | My check could not tell if they ask. |
@@ -145,6 +155,7 @@ The 17th, Mr. Driller (Japan), now starts without CD music. The European one may
 - The disc catalog of 20 November (243 discs) and the US survey of 10 November, which adds Omikron, NBA Showtime and Soldier of Fortune (US).
 - K-UI's start answers of 19 December, run again on 1 January for every program I have.
 - A reading of 60 Japanese-market programs and the 32 regular discs you sent, on the PC and not on a console. Shenmue, Aero Dancing i and a few others could not be settled.
-- For the corrected order: 39 programs, each run on the PC through its own start, with our reader and without it. Files I don't have read as zeros there, and nobody presses a button, so a later stop is still possible. The new build was checked the same way, on the PC only.
+- Since the evening of 1 January, also a check of what leads to the music in each program. My first reading only looked for the call itself. That was too little for Lodoss War, where nothing uses it. The new check does not show how far into a game the place is.
+- For the corrected order: 39 programs, each run on the PC through its own start, with our reader and without it. Files I don't have read as zeros there, and nobody presses a button, so a later stop is still possible. The new build was checked the same way, and then ran on your console.
 - Web pages were found through search only. My network blocks those sites, so I could not open the pages linked here and read only the search results.
 - Another 13 discs have no recorded K-UI answer. They are in the full table with every disc: `docs/evidence/cdda-few-tracks-2027-01-01/few-tracks.tsv`.
