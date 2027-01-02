@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step D: K-UI chooses the reader by itself (spec)
 
-Status: **built on the PC, not run on a console yet.**
+Status: **delivered as K-UI `de6b722b12a8`, not run on a console yet** ([evidence](evidence/pack-auto-route/README.md)).
 
 The owner, 1 January 2027: "Let's see you handle multi pack games next, I suppose." It is step D of
 [the layer 2 study](pack-layer2-study.md#7-proposed-steps), kept small for 3.0. It takes the rule of

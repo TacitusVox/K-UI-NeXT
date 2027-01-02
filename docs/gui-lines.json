@@ -48,12 +48,12 @@
     }
   ],
   "installed": {
-    "build": "e6383b4df9b7",
-    "source": "e6383b4df9b7c8fcd24d9f865788c19d3ce663e6",
-    "line": "claude/project-thread-rwpmcn",
-    "source_branch": "claude/project-thread-rwpmcn",
-    "delivered": "1 January 2027 (CST). KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip: CD music reader sm2 and Mr. Driller (Japan)'s defaults (docs/evidence/cdda-sound-memory-2-build/README.md). Host checked. Console: not run yet.",
-    "recipe": "tools/build_distribution_gui.sh --candidate at e6383b4d, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "build": "de6b722b12a8",
+    "source": "de6b722b12a82e2678d014c9e5bd170ef6bc4d83",
+    "line": "claude/project-thread-cm51px",
+    "source_branch": "claude/project-thread-cm51px",
+    "delivered": "1 January 2027 (CST). KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip: pack discs, step D, on top of K-UI e6383b4df9b7 (docs/evidence/pack-auto-route/README.md). Host checked. Console: not run yet.",
+    "recipe": "tools/build_distribution_gui.sh --candidate at de6b722b, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -112,14 +112,15 @@
       "Launch settings for more than 128 games: claude/project-thread-iomhn8 at 1850ca0b (pull request 47).",
       "Pack step B: Quake III Arena (US) on the stand-alone New reader 82983230, its hand-over stub and map 2bfdf161, 14a69ce9. Step A's switch files do nothing any more.",
       "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md).",
-      "CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build/README.md): the sound rows of NFL Blitz 2000 and 2001 and Arabian Nights 7dc4a510, Record of Lodoss War (Japan)'s room b1562cd5, the recipe 9f5c2a7d, K-UI's six rows 1d66dacb, the problem report's file list f21ae6e0, Mr. Driller (Japan) without Background loading and CD music by default 3276c222, the reader-inputs record e6383b4d."
+      "CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build/README.md): the sound rows of NFL Blitz 2000 and 2001 and Arabian Nights 7dc4a510, Record of Lodoss War (Japan)'s room b1562cd5, the recipe 9f5c2a7d, K-UI's six rows 1d66dacb, the problem report's file list f21ae6e0, Mr. Driller (Japan) without Background loading and CD music by default 3276c222, the reader-inputs record e6383b4d.",
+      "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b."
     ],
-    "check_gui_lines": "Passed at e6383b4df9b7 before its build. The docs merge aa030673, made later on the same line, reads there as code; it brought documentation only.",
+    "check_gui_lines": "Passes at de6b722b12a8.",
     "previous": {
-      "build": "a7c675bbcd79",
-      "source": "a7c675bbcd79892a5efe13407cf2a4b1a19c25b5",
-      "line": "claude/project-thread-cm51px",
-      "history": "1 January 2027 (CST). KUI-Pack-Quake3-CD-Music-2-01JAN2027-1805-CST-a7c675bbcd79.zip: pack discs, step C, with the reader whose clock is kept (docs/evidence/pack-quake3-cdda-clock/README.md). Passed on the console the same evening: CD music in Quake III, 5 plays, none lost (launch report 1474). The way back in the new ZIP."
+      "build": "e6383b4df9b7",
+      "source": "e6383b4df9b7c8fcd24d9f865788c19d3ce663e6",
+      "line": "claude/project-thread-rwpmcn",
+      "history": "1 January 2027 (CST). KUI-CD-Music-Blitz-Arabian-Lodoss-01JAN2027-1920-CST-e6383b4df9b7.zip: CD music reader sm2 and Mr. Driller (Japan)'s defaults (docs/evidence/cdda-sound-memory-2-build/README.md). Host checked. Console: not run yet. The way back in the new ZIP."
     },
     "seen": "Not yet."
   },
