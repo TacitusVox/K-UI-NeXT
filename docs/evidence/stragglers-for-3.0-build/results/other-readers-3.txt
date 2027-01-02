@@ -39,3 +39,5 @@ same      retail-native-cdda-sm3.kui 23d4e4e0b050 cdda-nba-showtime-build/sm3 ve
 same      retail-native-cdda-r2r.kui 8a32bd833a64 stragglers-for-3.0-build/r2r version 3.0.0-rc.2 sha256 a6aec989792b9704 (by hand, at the same commit)
 same      retail-native-cdda-q3.kui e87ba30e1b83 pack-quake3-cdda-build/q3-clock version 3.0.0-rc.2 sha256 e946d585d01f8609 (by hand, at the same commit)
 ALL DONE at 9379c3521d108e233f7b01bd91dfd679343827fb
+same      retail-native-cdda-ht.kui e3efc81f3c45 lag-fixes-build/ht (by hand, at the same commit)
+same      retail-native-cdda-v8.kui fb162ddcb7d8 lag-fixes-build/v8 (by hand, at the same commit)

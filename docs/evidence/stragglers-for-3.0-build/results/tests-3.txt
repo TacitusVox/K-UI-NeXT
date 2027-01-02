@@ -1,0 +1,17 @@
+K-UI's tests on the PC, source e253e01639cb (reader hs 073694024ec2 in the B1 route).
+lookup exit 0 PASS 87 rows, 1 pairs with the same names: each found by its names, and a pair by the size too
+text exit 0 PASS 38 readers: both refusals name the file, whole in one row of the log page
+names exit 0 PASS trial_rows 1d2c1d1df3ee: nine rows, the programs of the reader's lists
+vga exit 0 PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+b1 exit 0 PASS round B1's route in K-UI (no programs given)
+direct exit 0 PASS direct start from a folder: 20 cases on FAT32 and exFAT
+shellrun exit 0 PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, r
+auto exit 0 PASS K-UI chooses a pack disc's reader: 116 cases on FAT32 and exFAT
+silent exit 0 PASS 115 launches: with CD music Off 14 games take their own CD music reader and no audio file; every other one starts as its settings say
+rows exit 0 test_games_native_large_rows: ok (rows and fixtures only)
+cdda exit 0 PASS CD music reader routes: 169 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the
+pack exit 0 PASS pack disc routes: 34 cases on FAT32 and exFAT
+shared exit 0, 37 lines of PASS, none failed
+sm exit 0 PASS twice six pressings, two and three, the programs of the readers' rows, each once in the table; and 6 that K-UI starts shorter, one program in all three tables
+game memory fit (host, --hoopz --soccer and --each): exit 0, at 07369402, the same source
+verify-gui: Standard build manifest: 1556 checks passed

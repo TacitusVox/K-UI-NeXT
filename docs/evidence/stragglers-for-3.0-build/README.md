@@ -37,3 +37,6 @@ Console, 01:09 CST: NBA Hoopz stopped right after "bootstrap 2" with reader `468
 | `results/other-readers-3.txt` | every other delivered reader built again from the new source |
 | `results/whole-launch-3.txt`, `results/tests-3.txt` | the five discs through the whole Games launcher, and K-UI's tests |
 | Package | `package3.py`, `README-3.template.txt`, `package3-*`: one ZIP with everything of KUI-All-Tests bf49d4932a9a |
+
+K-UI `e253e01639cb`, 4,038,212 bytes (no change against `bf49d4932a9a`), ZIP `KUI-All-Tests-02JAN2027-0129-CST-e253e01639cb.zip`, SHA-256
+`64e7dbfa51fa4abe553de585fb0c4b4cc250fa0c4fd702787afaee7614d41dba`. Its source differs from `bf49d4932a9a` in this reader's build, size and CRC-32 only. Not run on a console yet.
