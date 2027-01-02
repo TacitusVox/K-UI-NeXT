@@ -1,0 +1,40 @@
+Reader hs 4681e129be1d, built with build.sh at 4681e129. Every check on the PC.
+
+$ python3 tests/test_stage_memory_fit.py --build hs --hoopz --soccer
+PASS memory-fit catalog linked: 8 entries, 15 edits, both line texts, handoff order, identify loads, stage end 8CED8868, NBA Hoopz's two rows, the three soccer rows, each row applied with its own size
+$ python3 tests/test_stage_tv60.py --build hs
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED8868
+$ python3 tools/check_native_test_vga.py hs
+PASS native test reader VGA handoff, catalog and packaged boot stage
+$ python3 -I ../cdda-sound-memory-games-study/page_offsets.py
+33 offsets, 0 wrong
+$ python3 ../cdda-cleopatra-build/stage_stack.py, the everyday reader and hs (it calls the second "pd 2.02")
+standard: stage live end 8CED7E88, limit 8CFE0000, spare 1081720; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+pd 2.02: stage live end 8CED8868, limit 8CFE0000, spare 1079192; worker span 11000, stack 1984, free below it 320; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Current immutable discovery/coherence cohort is incomplete or mixed
+stage.bin: 367216 -> 369756 (+2540)
+native-worker.bin: 54528 -> 56064 (+1536)
+native-ra-aux.bin: 30720 -> 30752 (+32)
+retail-toy-test-105.kui: 375472 -> 378012 (+2540)
+stage frames that differ, or are in one build only (file, function, standard, pd 2.02):
+  src/core/vmu_native_heap.c arena_plan_from [] [44]
+  src/core/vmu_native_heap.c kui_vmu_native_heap_arena_plan [40] [24]
+  src/core/vmu_native_heap.c kui_vmu_native_heap_b1_arena_plan [] [24]
+  src/loader/vmu_native_heap_probe_stage.c kui_retail_stage_relay [32] [28]
+  src/loader/vmu_native_heap_probe_stage.c native_arena_install [136] [144]
+  src/loader/vmu_native_passive_stage.inc native_passive_capture_windows [24] []
+  src/loader/vmu_native_passive_stage.inc native_passive_prepare_finish [4] []
+  src/loader/vmu_native_passive_stage.inc native_resolution_replay [32] [48]
+
+The worker has 320 free bytes below its stack (r2r 864, the everyday reader 1,856); the stack itself is 1,984 bytes in all three.
+check_vmu_native_stage_stack.py knows none of these readers; it answers the same for the accepted B1 reader f4515fbd0d9d.
+
+The memory rows against the owner's five programs:
+026-T9709N-NBA-HOOPZ CRC ok, old words present, literal 00020000 -> 00067000 (+47000), program end 8CB28601
+025-T9713D-NBA-HOOPZ CRC ok, old words present, literal 00020000 -> 00067000 (+47000), program end 8CB34501
+049-51031-50-SEGA-WORLD-WIDE-SOCCER-2000 CRC ok, old words present, literal 8C197600 -> 8C1DE600 (+47000), program end 8C11A090
+050-51031-50-SEGA-WORLD-WIDE-SOCCER-2000 CRC ok, old words present, literal 8C197640 -> 8C1DE640 (+47000), program end 8C11A0D0
+051-MK51083-50-SWWS-2000-EE CRC ok, old words present, literal 8C1FD840 -> 8C244840 (+47000), program end 8C162764

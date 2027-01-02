@@ -30,3 +30,21 @@ loading New, K-UI refuses them as before.
 `ebfab740`, six numbers in `src/core/pack_route.c`: Rogue Spear (US), ESPN NBA 2Night (US), Striker Pro 2000 (US), UEFA Striker (Europe), Quake III Arena (Europe) and
 Resident Evil 3 (French and Spanish). They take the [pack readers](pack-auto-route-spec.md), whatever the settings say. They have no CD music from K-UI, as before.
 The first programs of Rogue Spear and NBA 2Night are not on hand.
+
+## Round 2
+
+NBA Hoopz (US and Europe) and Sega Worldwide Soccer 2000 (Europe V1.200, V1.300 and the Euro Edition) share one new reader, `hs`, build `4681e129be1d`. It is the
+round B1 reader with these five programs' rows, and it runs no other program.
+
+| Commit | What |
+| --- | --- |
+| `1df38fa5` | NBA Hoopz, switches `TOY_HOOPZ` and, in K-UI, `GUI_ARENA_STRAGGLERS`. The reader lives in the first 0x47000 bytes after the program, and the game's memory manager starts that much later. Layout rule D15 knows the controller call at 0x484A2 |
+| `04f507a4` | The soccer games, switch `TOY_SOCCER`. The same place and the same change of the memory manager's start. Their controller buffers hang on a register, as UEFA Dream Soccer's: the new layout rule D21 finds them, by each program's own identity |
+| `4681e129` | The recipe, whose commit is the reader's label |
+| `98712b28` | K-UI's five rows. NBA Hoopz's two programs are larger than K-UI holds at once, so their launch records are stored, as Mortal Kombat Gold's |
+| `e5a8ca2e` | The problem report's file list had outgrown its buffer; the K-UI build refused it. It now holds 59 files |
+
+Each boot screen names the change: `MEMORY FIT:` and the disc's number. Whether either game can spare the memory during play is what the console run tells: a sound or a
+picture that is missing late in a match would be the sign.
+
+K-UI grows by 1,152 bytes in round 1 (to 4,150,188) and by 3,340 in round 2 (to 4,153,528).
