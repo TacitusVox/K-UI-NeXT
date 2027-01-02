@@ -45,6 +45,8 @@ OPTIONS = {
     "--sound-rows-2": "KUI_NATIVE_SOUND_ROWS2",
     # reader sm3, docs/cdda-nba-showtime.md
     "--nba-showtime": "KUI_NATIVE_NBA_SHOWTIME",
+    # reader r2r, docs/stragglers-for-3.0-study.md, 2
+    "--ready-2-rumble": "KUI_NATIVE_READY_2_RUMBLE",
     # more halfwords in two of those rows, docs/cdda-roadsters-reboot.md
     "--roadsters-room": "KUI_NATIVE_ROADSTERS_ROOM",
     # --rogue-spear

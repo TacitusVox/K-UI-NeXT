@@ -350,6 +350,21 @@ OPTIONS = [
           (0x0E9F18, 0xE000, 0x8FD9), (0x0E9F1A, 0x7F2C, 0x1F18), (0x0E9F1C, 0x4F26, 0xA07D),
           (0x0E9F1E, 0x000B, 0x0009), (0x0E9F40, 0xB0F0, 0x7A4C), (0x0E9F42, 0x8C0E, 0x8C0F)]),
     ], says="NBA Showtime's rows"),
+    # Reader r2r, docs/stragglers-for-3.0-study.md, 2: six programs, each without its last 8,224 bytes.
+    Option('--ready-2-rumble', 'TOY_READY_2_RUMBLE', [
+        ('T9704D  50', 'V1.000', 'E', 2052096, 0xA3B50242, '_kui_memory_fit_ready_2_rumble_eu',
+         [(0x050984, 0x2422, 0x0009)]),
+        ('T9704D  05', 'V1.000', 'E', 2052000, 0xCD7200FC, '_kui_memory_fit_ready_2_rumble_eu',
+         [(0x050984, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 1927296, 0x547E30B1, '_kui_memory_fit_ready_2_rumble_early',
+         [(0x03BC44, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 2042816, 0x12991C4C, '_kui_memory_fit_ready_2_rumble_us',
+         [(0x04F0E4, 0x2422, 0x0009)]),
+        ('T9704N', 'V1.000', 'U', 2052640, 0x1F68EA9B, '_kui_memory_fit_ready_2_rumble_us2',
+         [(0x04F3A4, 0x2422, 0x0009)]),
+        ('HDR-0051', 'V1.001', 'J', 2075584, 0x7E4FD1CF, '_kui_memory_fit_ready_2_rumble_jp',
+         [(0x052424, 0x2422, 0x0009)]),
+    ], says="Ready 2 Rumble's six rows"),
     # Reader q3, docs/pack-quake3-cdda-spec.md 7.2 (R1, R2): Quake III Arena (US), QUAKE3/Q3_USA.BIN.
     Option('--quake3', 'TOY_QUAKE3', [
         ('MK-51061', 'V0.800', 'U', 1316164, 0x21B6B077, '_kui_memory_fit_quake3_us',

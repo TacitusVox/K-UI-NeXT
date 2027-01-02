@@ -422,6 +422,30 @@ static const struct spec_entry spec[] = {
             {0x0E9F1E, 0x000B, 0x0009}, {0x0E9F40, 0xB0F0, 0x7A4C}, {0x0E9F42, 0x8C0E, 0x8C0F}),
         LITERALS({0x0D0650, 0x2312212bu, 0x0009212bu}, {0x0E9F40, 0x8c0eb0f0u, 0x8c0f7a4cu})},
 #endif
+    /* --ready-2-rumble */
+#if defined(KUI_NATIVE_READY_2_RUMBLE) && KUI_NATIVE_READY_2_RUMBLE
+    /* docs/evidence/stragglers-for-3.0/rows.tsv: the programs without their
+     * last 8,224 bytes, which are zeros. Three discs share one number and
+     * version: an early one, and two pressings of the US disc. */
+    {"T9704D  50", "V1.000", 'E', 2052096u, 0xa3b50242u,
+        "45458f6fc9f54150483c0e91bf80b8bdf655b2c6d12391f6d369aae73cfe4d68",
+        EDITS({0x050984, 0x2422, 0x0009})},
+    {"T9704D  05", "V1.000", 'E', 2052000u, 0xcd7200fcu,
+        "da3fd30552cfaef4c607dde03e770999a2f0e874cdb333156a7282a6ba8d85bd",
+        EDITS({0x050984, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 1927296u, 0x547e30b1u,
+        "144880758f310c6be371980fd47cde90d32d05fca7f1bed8baf469ccf9ff9326",
+        EDITS({0x03BC44, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 2042816u, 0x12991c4cu,
+        "de1949d6cff9810b527bd3f343f123afc46742b41deabd9fe52b76bcfd8f2c99",
+        EDITS({0x04F0E4, 0x2422, 0x0009})},
+    {"T9704N    ", "V1.000", 'U', 2052640u, 0x1f68ea9bu,
+        "18c99f311c82558c2e5621087e8fb64b082a2670c67e8ccfd3e3ebec8ff7b3a9",
+        EDITS({0x04F3A4, 0x2422, 0x0009})},
+    {"HDR-0051  ", "V1.001", 'J', 2075584u, 0x7e4fd1cfu,
+        "f50e12371edb4db2e23eae92c35f772bf76fe302d22c59081df29fb4e7ff71e6",
+        EDITS({0x052424, 0x2422, 0x0009})},
+#endif
     /* --rogue-spear */
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
     /* docs/cdda-rogue-spear-study.md 6.2 (R3, R4): RELEASE.BIN, the program
@@ -701,9 +725,12 @@ static const struct kui_game_vga_profile *row_of(const struct spec_entry *e) {
 }
 
 /* What the stage finds for one entry's program under another entry's IP: the
- * other's row if both discs hold the same program, else nothing. */
+ * other's row if both discs hold the same program, its own if both discs have
+ * the same product, version and area, else nothing. */
 static const struct kui_game_vga_profile *cross(const struct spec_entry *program, const struct spec_entry *ip) {
-    return program->bytes == ip->bytes && program->crc == ip->crc ? row_of(ip) : NULL;
+    if (program->bytes == ip->bytes && program->crc == ip->crc) return row_of(ip);
+    return !strcmp(program->product, ip->product) && !strcmp(program->version, ip->version) &&
+        program->area == ip->area ? row_of(program) : NULL;
 }
 
 /* The catalog equals the spec, row by row and edit by edit: as many rows, and
