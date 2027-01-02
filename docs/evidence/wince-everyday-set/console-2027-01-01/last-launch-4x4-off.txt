@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000001473
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.2
+build: 62f1fa7166a0
+image: /games/wince reader/4x4 evo (usa)/disc.gdi
+reader: Background
+storage: SCI microSD
+encoding: Windows CE prefix + body
+cd music: off
+profile: Off
+package: /kui/apps/games/ce-boot.kui
+source module build: d39d3920a6c8
+source module payload bytes: 104488
+source module crc32: 26EB6FBD
+product: T41903N
+title: 4X4 EVOLUTION
+bootfile: 0WINCEOS.BIN
+ip bytes: 32768
+ip crc32: EFF9D66F
+source executable bytes: 1705984
+source executable crc32: CBC8B4D4
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 4D6B4F96

@@ -81,6 +81,7 @@ CANDIDATES = {
     'EISEI_MEIJIN_III': 'a7732659338338da63e797de99805609ab89e7a5351a15046750cc874a2ee936',
     'SUPER_PRODUCERS': '45ffe778a6d07b8b66e45f94bfd777ba8f070a640136d1e3324c23c877ff993f',
     'QUARTERBACK_CLUB_2000': '3bc1b35610c9a5f8d7bf8fca79832a8f8158c9a9d97ac3e2171843f2961adfdc',
+    'QUARTERBACK_CLUB_2000_PAL': '546805e0454453a5d2cec2b39bc36eed2922b81975218c77b676a00a1772eaa1',
     'UNDERCOVER': 'de89652550181482a1edc13f69d05e30fa234b3028360ea5a4a583c5de98a6d4',
     'SEGA_RALLY_2_JPN': '26fd1b380981588989473e3c6ad32d6778b7f39c292d6376bf022790867fd67a',
 }
@@ -88,7 +89,8 @@ CANDIDATES = {
 MANATEE_NAMES = ('UNDERCOVER',)
 # The kernels that are Worms Armageddon's but for another dsound.dll build, and
 # the reviewed kernel whose DLL defines it.
-OWN_SOUND = {'QUARTERBACK_CLUB_2000': 'QUARTERBACK_CLUB_2000'}
+OWN_SOUND = {'QUARTERBACK_CLUB_2000': 'QUARTERBACK_CLUB_2000',
+             'QUARTERBACK_CLUB_2000_PAL': 'QUARTERBACK_CLUB_2000'}
 # The older build of the system: its reviewed kernel, and for each kernel that
 # carries it the kernel whose coredll.dll was reviewed for it.
 OLDER = 'KITAHEI_GOLD'

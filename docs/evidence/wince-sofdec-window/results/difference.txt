@@ -1,0 +1,22 @@
+size 174316, payload CRC32 EC9D674F
+the settings alone (same build ID): 10 bytes, 8 of them in the header
+  000020  0c -> 5c
+  000021  c7 -> 07
+  000022  5c -> b3
+  000023  3e -> c4
+  00003c  09 -> fa
+  00003d  75 -> 27
+  00003e  32 -> f4
+  00003f  9f -> 03
+  01a1d8  01 -> 02
+  01a1e8  10 -> 02
+bind-probe.elf: symbols the same, instructions that differ with the same build ID: 0
+entry.elf: symbols the same, instructions that differ with the same build ID: 0
+qsk.elf: symbols the same, instructions that differ with the same build ID: 0
+resident-ide.elf: symbols the same, instructions that differ with the same build ID: 0
+resident-sci.elf: symbols the same, instructions that differ with the same build ID: 0
+resident-scia.elf: symbols the same, instructions that differ with the same build ID: 2
+    .LM1777 | 8c009738: 01 e2 mov #1,r2 | 8c009738: 02 e2 mov #2,r2
+    .LM1783 | 8c009748: 10 e0 mov #16,r0 | 8c009748: 02 e0 mov #2,r0
+resident-scif.elf: symbols the same, instructions that differ with the same build ID: 0
+stage.elf: symbols the same, instructions that differ with the same build ID: 0

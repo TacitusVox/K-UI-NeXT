@@ -79,8 +79,8 @@
       "sha256": "8f29e465084a31c311276c2f898ab32cc5534e8d2383a058b9fb34763f11bd4b"
     },
     "src/apps/game_launch_settings_file.c": {
-      "bytes": 10305,
-      "sha256": "906521c3d71f86cf25bfcebe4044bf912a5c82f23cc24a291d46b188d4efe752"
+      "bytes": 11538,
+      "sha256": "487791d2fb0f16c9d561bf2555122d55ac277b9068822caec9f2581e6a2fea91"
     },
     "include/kui/update_software_file.h": {
       "bytes": 851,
@@ -111,8 +111,8 @@
       "sha256": "f9f5acb38ad9b2ca0af53fe8113404855a464e760d9d687ef57dd440e8b27123"
     },
     "include/kui/game_launch_settings.h": {
-      "bytes": 6810,
-      "sha256": "9c91afeadbd17f7c8db94225092bacc0530f062e40525ee932cc46c03f6ee0c0"
+      "bytes": 7724,
+      "sha256": "2f9136c72e18a9d95cc6e462c011fbaf1acf9813a51b40ffd587e662325b72ff"
     },
     "include/kui/game_ram_patches.h": {
       "bytes": 3410,

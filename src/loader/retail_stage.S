@@ -25,6 +25,13 @@ __smash_menu_handoff_start:
     .incbin KUI_SMASH_MENU_HANDOFF_BIN
 __smash_menu_handoff_end:
     .popsection
+    .pushsection .rodata.smash_menu_music,"a"
+    .balign 4
+    .global __smash_menu_music_start,__smash_menu_music_stop
+__smash_menu_music_start:
+    .incbin KUI_SMASH_MENU_MUSIC_BIN
+__smash_menu_music_stop:
+    .popsection
 #endif
 #if KUI_SMASH_CE_CHILD && KUI_SMASH_CE_RETURN_PROBE
     .pushsection .rodata.smash_ce_return_probe,"a"
@@ -1075,4 +1082,16 @@ __retail_ce_vbr:
 .Lce_fault: .long C(kui_retail_ce_fault)
 .Lce_stack: .long KUI_RETAIL_STAGE_STACK
 .Lce_report: .long C(kui_retail_stage_exception)
+#endif
+
+#if KUI_CE_QUARTZ
+    .section .rodata.qsk,"a"
+    .align 2
+    .global __qsk_start, __qsk_end
+__qsk_start:
+#ifndef KUI_CE_QSK_FILE
+#define KUI_CE_QSK_FILE "build/retail-ce/qsk.bin"
+#endif
+    .incbin KUI_CE_QSK_FILE
+__qsk_end:
 #endif

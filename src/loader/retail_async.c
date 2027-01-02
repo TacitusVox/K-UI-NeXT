@@ -13,6 +13,7 @@
 #endif
 #if KUI_SMASH_MENU_LOADER
 #include "smash_menu_handoff_symbols.h"
+#include "kui/smash_menu_music.h"
 #endif
 #if KUI_NATIVE_GD_VRAM_DMA
 #include "kui/retail_vram_dma.h"
@@ -515,6 +516,11 @@ static void failure(enum kui_sci_stream_result result) {
       ) e.early_polled = 1;
 #endif
     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+#if KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+    /* SCI3 has no in-place repairs. Show the attempt and result in the
+     * unused ahead word on the terminal page, no IRQ logging. */
+    if(e.failed) R.shared.stream.stats.ahead = (e.retries << 8) | result;
+#endif
 #if KUI_NATIVE_STOP_STEP
     if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
 #endif
@@ -1153,12 +1159,16 @@ deliver_work(uint32_t wait) {
 #ifdef KUI_RETAIL_CE
             e.early_polled = 0;
 #endif
-#if KUI_NATIVE_STOP_STEP
+#if KUI_NATIVE_STOP_STEP || (KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS)
             {
                 enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
                 if(fed != KUI_GAME_OK) {
                     e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
                     stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
+#else
+                    R.shared.stream.stats.ahead = 0x1200u | (uint32_t)fed;
+#endif
                 }
             }
 #else
@@ -1300,6 +1310,20 @@ static void report(void) {
     /* A DMA stream: the bytes written of its transfers. A PIO stream's
      * pieces are reported by the service (read_part). */
     if(s->command == KUI_RETAIL_GD_DMAREAD_STREAM) {
+#if KUI_CE_QUARTZ
+        /* After final placement, before exposing DMA_END. The stream
+         * destination cursor may have moved since the piece began. */
+        extern volatile uint32_t kui_ce_quartz_lba;
+        if(s->count==248u && s->sector_bytes==2048u &&
+           s->lba>=45000u && s->lba==kui_ce_quartz_lba &&
+           e.piece_set && e.piece_physical && !e.failed && s->xfer_left &&
+           e.piece_filled==e.piece_bytes &&
+           e.piece_begin+e.piece_bytes==s->completed_bytes+s->xfer_left) {
+            extern int qsk_entry(uint32_t,uint32_t,uint32_t,uint32_t);
+            if(qsk_entry(e.piece_destination,e.piece_begin,e.piece_bytes,s->lba))
+                e.failed=KUI_GD_ERROR_IO;
+        }
+#endif
         if(e.piece_set || e.failed)
             kui_retail_gd_stream_progress(s, e.piece_begin + e.piece_filled, e.failed);
         return;
@@ -1431,6 +1455,8 @@ static void start(void) {
         e.failed = KUI_GD_ERROR_IO;
 #if KUI_NATIVE_STOP_STEP
         stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
+#elif KUI_SCI3 && KUI_CE_CDDA_COMPACT && KUI_ARMADA_CE_STREAM_RUNS
+        R.shared.stream.stats.ahead = e.opened ? 0x1100u : 0x1000u;
 #endif
         return;
     }
@@ -1884,10 +1910,14 @@ void __attribute__((noipa)) kui_retail_async_trace(uint32_t exit,uint32_t functi
 uint32_t __attribute__((noinline,noclone,externally_visible,section(".vc2_late_raw")))
 kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
 #if KUI_SMASH_MENU_LOADER
-    ,uint32_t count
+    ,uint32_t asked
 #endif
     ) {
-#if !KUI_SMASH_MENU_LOADER
+#if KUI_SMASH_MENU_LOADER
+    /* The menu's music reads through here too, beside the menu's own work
+     * (docs/smash-menu-music-spec.md). */
+    const uint32_t count=asked&~(KUI_SMASH_MENU_MUSIC_SOFT|KUI_SMASH_MENU_MUSIC_PROGRAMMED);
+#else
     const uint32_t count=1u;
 #endif
     const struct kui_retail_manifest *m=e.manifest;
@@ -1923,7 +1953,7 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
 #endif
     if(open_bus()) for(uint32_t i=0u;i<count;i++) {
 #if KUI_SMASH_MENU_LOADER
-        result=kui_sci_stream_fetch(card_lba+i,TOKEN_LIMIT,false);
+        result=kui_sci_stream_fetch(card_lba+i,TOKEN_LIMIT,(asked&KUI_SMASH_MENU_MUSIC_PROGRAMMED)!=0u);
 #else
         /* The accepted CE helper hydration is a masked one-block read.
          * Retain its programmed receive policy; outer capsule runs keep
@@ -1955,7 +1985,9 @@ kui_vc2_ce_vmu_read_card(uint32_t card_lba,uint8_t out[512]
      * existing foreground teardown latches the fault until reinitialization. */
     native_foreground_complete();
 #if KUI_SMASH_MENU_LOADER
-    if(dma_failed)R.shared.port.fault=true;
+    /* A block of music that the menu's traffic cut short is asked for again.
+     * The teardown above has latched any card it could not stop. */
+    if(dma_failed && !(asked&KUI_SMASH_MENU_MUSIC_SOFT))R.shared.port.fault=true;
 #endif
     return R.shared.port.fault?KUI_SCI_STREAM_RESET:(uint32_t)result;
 }

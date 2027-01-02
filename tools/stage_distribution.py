@@ -336,9 +336,13 @@ def empty_output(directory):
     return directory
 
 
-def stage(output, gui_inputs=False):
+def stage(output, gui_inputs=False, smash_menu=None):
     members = checked_inventory()
     verify_routes(members)
+    if smash_menu:
+        # A test K-UI: its bundle and its stage carry one Smash menu module
+        # that is not in the distribution until it has run on the console.
+        members[SMASH[0]] = Path(smash_menu).read_bytes()
     header = media_header(members)
     directory = empty_output(output)
     if gui_inputs:
@@ -368,6 +372,7 @@ def main():
     mode.add_argument("--gui-inputs", type=Path, help="Empty RUNTIME_MODULE_BUNDLE directory")
     mode.add_argument("--verify-gui", type=Path, help="Check the packaged GUI against its external readers")
     mode.add_argument("--print-reader-inputs", action="store_true", help="Print the current reader source fingerprint")
+    cli.add_argument("--smash-menu", type=Path, help="Smash menu module under test, for --output and --gui-inputs")
     cli.add_argument("--stage", type=Path, help="Non-GUI software directory for --verify-gui")
     args = cli.parse_args()
     if bool(args.verify_gui) != bool(args.stage):
@@ -378,7 +383,7 @@ def main():
         elif args.verify_gui:
             verify_linked_gui(args.verify_gui, args.stage)
         else:
-            stage(args.gui_inputs or args.output, bool(args.gui_inputs))
+            stage(args.gui_inputs or args.output, bool(args.gui_inputs), args.smash_menu)
     except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
         cli.exit(1, f"{error}\n")
 

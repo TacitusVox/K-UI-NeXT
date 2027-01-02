@@ -1,0 +1,20 @@
+Surfer 4, by movie. Card time = blocks x 352 us + half-speed blocks x 0.33 ms + lost bytes x 1.05 ms
+
+movie        blocks  lost/k  slow% |  clean   slow   lost  sum s span s | ms/read  needed gap ms | short
+Mattel        15085    67.9   56.4 |   5.31   2.81   1.08   9.19  10.72 |   104.5   101.2   14.9 |    43
+Krome         10790    47.0   46.5 |   3.80   1.65   0.53   5.99   7.40 |   100.8   101.0   19.3 |     7
+Live intro   124651    41.5   46.9 |  43.88  19.28   5.43  68.58  89.45 |   105.5   104.9   24.6 |   212
+
+ms/read: first to last request, divided by the 64 KiB reads. needed: how often the movie uses up 64 KiB.
+gap: what is left between two reads once the card time is taken off.
+
+Lost bytes per 1,000 blocks at each speed, whole session
+  Surfer 3: 40.8 at full speed, 28.7 at half speed; 43.7% of the blocks at half speed
+  Surfer 4: 44.7 at full speed, 36.6 at half speed; 44.4% of the blocks at half speed
+
+Card time of a 64 KiB read, ms, if the losses came by chance at those two rates (clean read 51.7)
+                 now | fixed window of 16     8     4     2     1  | the rule, 16 to 64      | the rule, 2 to 16
+Surfer 3        78.4 |          76.4  69.5  64.6  61.6  59.9 |  77.3 ms, 41.0% slow |  64.0 ms, 12.2% slow, 40.9 lost/k
+Surfer 4        79.6 |          78.3  71.1  65.8  62.5  60.7 |  78.1 ms, 40.6% slow |  65.4 ms, 13.6% slow, 45.3 lost/k
+
+A shorter window is the faster one as long as full speed loses fewer than 314 bytes per 1,000 blocks more than half speed does.

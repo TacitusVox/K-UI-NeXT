@@ -51,6 +51,11 @@
 _Static_assert(!(KUI_ARMADA_CE_STREAM_STAGE_BYTES%32u) && !(RAW_BYTES%32u) && !(RING_BYTES%64u) &&
     RING_BYTES>=KUI_ARMADA_CE_STREAM_START_BYTES+KUI_ARMADA_CE_STREAM_GUARD_BYTES,
     "the ring is taken in whole units and holds more than a start");
+
+#elif KUI_CE_CDDA_COMPACT
+/* Disc PCM still fills the same DirectSound ring, in seven batches.
+ * Omit only the second copy of the head for a later explicit replay. */
+#define TAIL_BYTES 0u
 #else
 #define CACHE_BYTES KUI_ARMADA_CE_STREAM_START_BYTES
 #define TAIL_BYTES CACHE_BYTES
@@ -1073,7 +1078,7 @@ static bool drain_refill(void) {
     }
     return true;
 }
-#if !KUI_ARMADA_CE_STREAM_MANATEE
+#if !KUI_ARMADA_CE_STREAM_MANATEE && !KUI_CE_CDDA_COMPACT
 /* A selection's first checked PCM stays in the unused source-bank tail.
  * Only this owner worker reads/writes its metadata. It contains no padding,
  * and changes of range revoke the old prefix before any new bytes replace it. */
@@ -1102,7 +1107,7 @@ static bool source_append(const void *from,uint32_t available,bool done,bool phy
        available>KUI_ARMADA_CE_STREAM_STAGE_BYTES-player.stage_head-player.model.staged) return false;
     copy_bytes((void *)(uintptr_t)(STAGE_BEGIN+player.stage_head+player.model.staged),from,available);
     uint32_t cache_add=0;
-#if !KUI_ARMADA_CE_STREAM_MANATEE
+#if !KUI_ARMADA_CE_STREAM_MANATEE && !KUI_CE_CDDA_COMPACT
     if(physical && player.model.fetch==player.cache_bytes && player.cache_bytes<CACHE_BYTES) {
         cache_add=available;
         if(cache_add>CACHE_BYTES-player.cache_bytes) cache_add=CACHE_BYTES-player.cache_bytes;
@@ -1138,7 +1143,7 @@ static bool source_append(const void *from,uint32_t available,bool done,bool phy
 static bool source_run(bool cache_only) {
     struct kui_armada_ce_stream_transport_snapshot progress;
     if(!mail_current()) return true;
-#if !KUI_ARMADA_CE_STREAM_MANATEE
+#if !KUI_ARMADA_CE_STREAM_MANATEE && !KUI_CE_CDDA_COMPACT
     cache_key();
 #endif
     if(!player.read_active) {
@@ -1148,7 +1153,7 @@ static bool source_run(bool cache_only) {
         if(planned==KUI_ARMADA_CE_STREAM_NOTHING || planned==KUI_ARMADA_CE_STREAM_STATE ||
            planned==KUI_ARMADA_CE_STREAM_BUSY) return true;
         if(planned!=KUI_ARMADA_CE_STREAM_OK) return false;
-#if !KUI_ARMADA_CE_STREAM_MANATEE
+#if !KUI_ARMADA_CE_STREAM_MANATEE && !KUI_CE_CDDA_COMPACT
         if(cache_contains())
             return source_append((const void *)(uintptr_t)(CACHE_BEGIN+(uint32_t)player.model.fetch),
                 player.read.bytes,true,false);
@@ -1258,6 +1263,9 @@ static bool start(void) {
 }
 #else
 static bool prime_cache(void) {
+#if KUI_CE_CDDA_COMPACT
+    return true;
+#else
     /* At most seven cached jobs form the existing start reserve. Each keeps
      * its normal native lock, mapping witnesses and epoch publication checks;
      * IRQs stay enabled during copies. A miss performs no transport work. */
@@ -1268,6 +1276,7 @@ static bool prime_cache(void) {
            kui_armada_ce_stream_can_start(&player.model)) break;
     }
     return true;
+#endif
 }
 static bool start(void) {
     if(!kui_armada_ce_stream_can_start(&player.model) || !mail_current()) return true;

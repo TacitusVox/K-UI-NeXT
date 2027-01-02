@@ -14,7 +14,8 @@ Tags: [console] measured on the owner's console, record linked; [code] read in K
    it stops the card, starts it again and reads on at half speed. The regular games' reader goes on in about 14 us.
 2. **Maximum Pool.** What it waits for has never been measured. Its slow openings are its title movies, and the card
    already delivered more than the highest rate the program asks its movie player for. The processor is the first suspect.
-3. **KISS.** Not solved. The black screen means that Windows CE had started. One launch with CD music Off decides where to look.
+3. **KISS.** Solved on 1 January 2027 ([evidence](evidence/wince-movie-freezes/kiss/README.md)). Europe asks for a 50 Hz picture that a
+   US console does not have. The US disc runs out of memory with CD music On.
 4. **Build the regular games' card stream into the Windows CE readers**, `ce-boot.kui` first. It removes the restarts, the half
    speed and about half of the reader's processor time, and it works the same for every game.
 5. **Measure first.** Read-ahead (21 November) and the shorter slowdown (28 December) both came from estimates, and the owner saw no
@@ -95,6 +96,8 @@ original disc plays Maximum Pool's openings smoothly.
 **Not known:** the real data rate of the four movies, how many pictures per second are shown, and how much of the processor is idle.
 
 ## 3. KISS Psycho Circus with CD music On
+
+**Answered since:** [both causes](evidence/wince-movie-freezes/kiss/README.md). What follows is the state before.
 
 - **Windows CE had started.** Every stop in K-UI's own launch code draws a page of text [code].
 - **Its readers are the first with an unusual end of memory to run on the console.** The others of that kind (Q\*bert, Tomb Raider

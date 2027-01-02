@@ -1,0 +1,31 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-WinCE-RE2-Movies-01JAN2027-1717-CST-6cbe941db366.zip",
+  "prepared": "2027-01-01 17:17 CST",
+  "round": "Resident Evil 2 sleeps while it waits for the screen (docs/evidence/wince-movie-freezes/screen-wait-build/README.md)",
+  "source": "6cbe941db3662f26b286a1d9b40aedcf469cdc3f",
+  "changed": [
+    {
+      "path": "1-COPY/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "game": "Resident Evil 2 (US T1205N and Europe T7004D 50, both discs)",
+      "bytes": 152428,
+      "sha256": "0bca1c08e17aa52826e3dad6333174f389fb523614e9cdb05516dea623ba897c",
+      "build": "6cbe941db366",
+      "crc32": "DC1F76F9"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "card_path": "KUI/apps/games/ce-cdda-65807058c3fb.kui",
+      "game": "Resident Evil 2 (US T1205N and Europe T7004D 50, both discs)",
+      "bytes": 147840,
+      "sha256": "9f5e6d76321c73f87ed76562c764bd4cab12b54b813ea3dd55c85fe674699e35",
+      "build": "96caf34c4214"
+    }
+  ],
+  "retained": "K-UI (14a69ce948c1), every other reader, STREAM.TXT, settings, saves and games",
+  "excluded": "KUPs, banks, settings, game and user data",
+  "console": "not run on a console; host and emulator checks only"
+}

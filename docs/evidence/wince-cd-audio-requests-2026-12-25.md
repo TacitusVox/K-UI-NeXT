@@ -36,7 +36,11 @@ An 8.0-second track is only part of the disc layout.
 **Limits.** Seven or more libraries of some US discs are not in the bundles, all of them
 Windows CE's own. Another route to the driver than `DeviceIoControl` was not found, but
 only the console shows it for certain. Nightmare Creatures II, Hidden & Dangerous and
-Wild Metal (US) are not decided: their programs are not in the bundles.
+Wild Metal (US) were not decided here, as their programs were not in the bundles.
+
+**Added 1 Jan 2027:** their programs and those of 43 PAL and Japanese discs have been read
+([record](../wince-pal-jpn-discs.md)). Nightmare Creatures II and Wild Metal send play
+requests; Hidden & Dangerous sends none.
 
 ## Play requests found
 

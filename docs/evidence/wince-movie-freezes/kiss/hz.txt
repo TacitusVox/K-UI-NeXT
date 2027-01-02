@@ -1,0 +1,16 @@
+75914 2fe6 2f86 l init@r4+194,r4+198
+7595e 2008 8908 l ddcreate
+759fe a011 6d03 l mode25
+75a22 6d03 2dd8 l mode30
+75962 d051 d543 l f1
+75a28 d01f d518 l FAILMODE
+75a48 2008 892f l d3d
+75af4 64b2 d64a l surf
+75b2e 2008 8908 l device
+75c42 d089 400b l askhz
+75c62 6403 e302 l pad
+75d66 d034 d336 l done
+75da6 923f 32ec l ret
+1a612 7f10 4f26 l ddobj
+7fa4c 4f22 1f41 l msg
+7fc54 2f86 4f22 l f7fc54

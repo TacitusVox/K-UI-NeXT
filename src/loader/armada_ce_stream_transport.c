@@ -2,6 +2,9 @@
 #include "kui/armada_ce_stream_transport.h"
 #include "kui/armada_ce_stream_seed.h"
 #include "kui/armada_ce_stream_model.h"
+#if KUI_CE_REPORT_TICK
+#include "kui/armada_ce_stream_report.h"
+#endif
 #include "kui/retail_cursor.h"
 #include "retail_async.h"
 #include <string.h>
@@ -226,8 +229,77 @@ static bool slow_pending(void) {
     return (t.bus.region->shared.stream.slow & SLOW_LEFT)!=0u;
 }
 #endif
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+/* include/kui/armada_ce_program_change.h. The places the stage found, taken
+ * over at the first visit, and how often each answer was given. */
+#include "kui/armada_ce_program_change.h"
+static struct {
+    uint32_t begun,count,changed,refused,files,kib,card_lba[KUI_CE_PROGRAM_PLACES];
+    uint16_t at[KUI_CE_PROGRAM_PLACES],change[KUI_CE_PROGRAM_PLACES];
+} program;
+#ifdef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
+extern const struct kui_ce_program_seed *kui_ce_program_test_seed(void);
+#define PROGRAM_SEED kui_ce_program_test_seed()
+#else
+#define PROGRAM_SEED ((const struct kui_ce_program_seed *)KUI_CE_PROGRAM_SEED_P2)
+#endif
+static void program_begin(void) {
+    const struct kui_ce_program_seed *seed=PROGRAM_SEED;
+    program.begun=1u;
+    if(seed->magic[0]!=KUI_CE_PROGRAM_MAGIC0 || seed->magic[1]!=KUI_CE_PROGRAM_MAGIC1 ||
+       kui_retail_crc32(0u,(const void *)seed,offsetof(struct kui_ce_program_seed,crc32))!=seed->crc32 ||
+       seed->count>KUI_CE_PROGRAM_PLACES) return;
+    for(unsigned i=0;i<seed->count;i++) {
+        uint32_t at=seed->place[i].at,change=seed->place[i].change;
+        if(change>=KUI_CE_PROGRAM_CHANGES || at+kui_ce_program_changes[change].changed*2u>512u) return;
+        program.card_lba[i]=seed->place[i].card_lba;
+        program.at[i]=(uint16_t)at;program.change[i]=(uint16_t)change;
+    }
+    program.files=seed->files;program.kib=seed->kib;program.count=seed->count;
+}
+/* The pinned event function's first call is refresh_holds: so the block that
+ * the reader is about to take, once it is in and its checksum holds, is held
+ * here first as park_data holds one for the music, and changed in that copy.
+ * DATA_TAKE then hands it to the reader in place of its own take. */
+static __attribute__((noinline)) void program_visit(void) {
+    if(!program.begun) program_begin();
+    uint32_t lba=data()->cursor.block;
+    for(unsigned i=0;i<program.count;i++) {
+        const struct kui_ce_program_change *c=&kui_ce_program_changes[program.change[i]];
+        bool held=false;
+        struct held_block *room=NULL;
+        for(unsigned h=0;h<2u;h++) {
+            struct held_block *b=&t.held[h];
+            if(!b->used) {room=b;continue;}
+            if(b->lba!=program.card_lba[i]) continue;
+            held=true;
+            uint8_t *code=b->bytes+program.at[i];
+            uint32_t bytes=c->changed*2u;
+            if(b->result!=KUI_SCI_STREAM_OK || !memcmp(code,c->now,bytes)) continue;
+            if(!memcmp(code,c->code+c->first,bytes)) {memcpy(code,c->now,bytes);++program.changed;}
+            else ++program.refused;
+        }
+        if(held || !room || lba!=program.card_lba[i] || !data_active()) continue;
+        enum kui_sci_stream_result result=KUI_SCI_STREAM_PENDING;
+        const uint8_t *block=t.bus.take(lba,&result);
+        if(!block && result==KUI_SCI_STREAM_PENDING) continue; /* not in yet */
+        if(!block && result==KUI_SCI_STREAM_OK) result=KUI_SCI_STREAM_RESET;
+        room->lba=lba;room->result=result;room->used=1u;
+        if(block) {memcpy(room->bytes,block,512u);i--;} /* and change it */
+    }
+}
+void kui_armada_ce_stream_transport_program(uint32_t out[5]) {
+    out[0]=program.count;out[1]=program.changed;out[2]=program.refused;out[3]=program.files;out[4]=program.kib;
+}
+#endif
 static void refresh_holds(void) {
     if(t.data_token!=data()->token) discard_holds();
+#if KUI_ARMADA_CE_PROGRAM_CHANGE
+    program_visit();
+#endif
+#if KUI_CE_REPORT_TICK
+    kui_ce_report_attend();
+#endif
 #if KUI_ARMADA_CE_PLAY_TIMING
     play_observe();
 #endif
