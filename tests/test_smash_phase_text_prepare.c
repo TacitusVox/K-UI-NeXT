@@ -94,6 +94,9 @@ static void trial_phase(BYTE kind,DWORD cluster) {
     phase_fixture();strcpy(source.root,"/KUI/apps/GAMES");no_write_refusal();CHECK(!source_closes);
     phase_fixture();strcpy(source.root,"../games");no_write_refusal();CHECK(!source_closes);
     phase_fixture();memset(&collection.allocated[5],0,sizeof(collection.allocated[5]));no_write_refusal();CHECK(!source_closes);
+    /* Virtua Cop 2's music is the one file it can do without. */
+    phase_fixture();memset(&collection.allocated[SMASH_CAP_VC2_MUSIC],0,sizeof(collection.allocated[0]));
+    reset_counts();observing=true;CHECK(prepare_trace());observing=false;CHECK(source_closes==1u);
     phase_fixture();close_failure=true;no_write_refusal();CHECK(source_closes==1u);
     phase_fixture();cancel_now=true;no_write_refusal();CHECK(!source_closes);
     phase_fixture();memset(native_payload,0x77,sizeof(native_payload));memcpy(native_payload,"KUISTXT1",8u);

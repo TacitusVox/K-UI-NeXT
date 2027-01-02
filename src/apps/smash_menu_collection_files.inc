@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/smash_ce_profile.h"
 #include "kui/smash_card_session.h"
+#include "kui/vc2_music.h"
 enum smash_capsule_file {SMASH_CAP_NATIVE,SMASH_CAP_VC2,SMASH_CAP_SWIRL,
-    SMASH_CAP_OUTER,SMASH_CAP_VC2_SESSION,SMASH_CAP_SWIRL_SESSION,SMASH_CAP_CARD_SESSION,SMASH_CAP_COUNT};
+    SMASH_CAP_OUTER,SMASH_CAP_VC2_SESSION,SMASH_CAP_SWIRL_SESSION,SMASH_CAP_VC2_MUSIC,SMASH_CAP_CARD_SESSION,SMASH_CAP_COUNT};
 static const char *const smash_capsule_paths[SMASH_CAP_COUNT]={
     KUI_SMASH_MENU_CAPSULE_PATH,KUI_SMASH_MENU_VC2_CAPSULE_PATH,KUI_SMASH_MENU_SWIRL_CAPSULE_PATH,
     KUI_SMASH_MENU_OUTER_CAPSULE_PATH,KUI_SMASH_CE_VC2_SESSION,KUI_SMASH_CE_SWIRL_SESSION,
+    KUI_VC2_MUSIC_PATH,
     KUI_SMASH_CARD_WITNESS_PATH};
 struct smash_collection_files {
     FATFS *fs;const struct kui_volume *volume;const struct kui_retail_manifest *map;

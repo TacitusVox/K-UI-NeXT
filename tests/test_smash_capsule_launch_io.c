@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Real FatFs six-file preparation. Only the optional scratch allocator is
+/* Real FatFs seven-file preparation. Only the optional scratch allocator is
  * controlled; allocation maps, comparisons, writes and readback are production. */
 #include "ff.h"
 #include "diskio.h"
@@ -9,6 +9,7 @@
 #include "kui/runtime.h"
 #include "kui/smash_menu_capsule.h"
 #include "kui/smash_ce_profile.h"
+#include "kui/vc2_music.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,11 +24,12 @@ static void *scratch_allocate(size_t bytes) {return wide?malloc(bytes):NULL;}
 #include "../src/apps/smash_menu_capsule_file_prepare.inc"
 #undef malloc
 
-enum { FILES=6 };
+enum { FILES=7 };
 static const char *const paths[FILES]={KUI_SMASH_MENU_CAPSULE_PATH,KUI_SMASH_MENU_VC2_CAPSULE_PATH,
     KUI_SMASH_MENU_SWIRL_CAPSULE_PATH,KUI_SMASH_MENU_OUTER_CAPSULE_PATH,
-    KUI_SMASH_CE_VC2_SESSION,KUI_SMASH_CE_SWIRL_SESSION};
-static const uint32_t sizes[FILES]={246272u,94720u,94720u,63488u,50688u,50688u};
+    KUI_SMASH_CE_VC2_SESSION,KUI_SMASH_CE_SWIRL_SESSION,KUI_VC2_MUSIC_PATH};
+static const uint32_t sizes[FILES]={246272u,94720u,94720u,63488u,50688u,50688u,9216u};
+static const uint32_t immutable[FILES]={246272u,94720u,94720u,63488u,49152u,49152u,9216u};
 static uint8_t *disk,*payload[FILES];
 static size_t disk_bytes;
 static FATFS fs;
@@ -113,13 +115,13 @@ static void prepare_files(void) {
         for(unsigned j=0;j<FILES;j++)if(i!=j && allocated[j].blocks)forbidden[count++]=allocated[j];
         struct kui_smash_menu_capsule_prepared prepared={0};
         CHECK(smash_menu_capsule_file_prepare_many(&fs,&volume,&map,&profile,paths[i],payload[i],sizes[i],page,
-            i>=4u?49152u:sizes[i],forbidden,count,&prepared,&problem,log_line,cancel));
+            immutable[i],forbidden,count,&prepared,&problem,log_line,cancel));
         allocated[i]=prepared.allocated_runs;
     }
 }
 static void mutate_last_immutable_bytes(void) {
     for(unsigned i=0;i<FILES;i++) {
-        FIL file;UINT put=0u;uint32_t at=(i>=4u?49152u:sizes[i])-1u;
+        FIL file;UINT put=0u;uint32_t at=immutable[i]-1u;
         uint8_t changed=(uint8_t)(payload[i][at]^1u);
         CHECK(f_open(&file,paths[i],FA_WRITE)==FR_OK && f_lseek(&file,at)==FR_OK);
         CHECK(f_write(&file,&changed,1u,&put)==FR_OK && put==1u && f_sync(&file)==FR_OK && f_close(&file)==FR_OK);

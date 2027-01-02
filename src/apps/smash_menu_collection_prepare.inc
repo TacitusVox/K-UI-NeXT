@@ -7,6 +7,7 @@
 #include "smash_card_session_prepare.inc"
 #include "smash_genesis_save_report.inc"
 #include "smash_phase_text_prepare.inc"
+#include "smash_vc2_music_prepare.inc"
 
 static bool smash_collection_card_prepare(const struct kui_retail_manifest *map,FATFS *fs,
     const struct kui_volume *volume,uint8_t wire[KUI_VMU_PERSIST_PROFILE_WIRE_BYTES],
@@ -164,6 +165,7 @@ static bool smash_menu_collection_prepare(struct files *files,const struct kui_g
             if(!smash_collection_ce_map(ops,metadata,map,i,child_map,problem) || !close_reader(files) ||
                !vc2_ce_vmu_persist_prepare_prebound_launch(fs,volume,child_map,child,i,wire,&choice,
                    smash_collection_session_publish,&capsule_files,problem,log,cancel))goto done;
+            if(i==1u)smash_vc2_music_prepare(files,image,&capsule_files,child,log,cancel);
         }
         if(kui_retail_manifest_encode(child_map,(uint8_t *)child->data+KUI_RETAIL_MAP_OFFSET)!=KUI_GAME_OK)goto done;
         uint32_t padded=(child->info.payload_bytes+511u)&~511u;

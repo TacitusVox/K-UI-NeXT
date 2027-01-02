@@ -38,7 +38,8 @@ static bool smash_phase_text_prepare(struct files *source,
         if(!((c>='0' && c<='9') || (c>='a' && c<='f')))return false;
     }
     *problem="native phase-text requires the complete prepared collection allocation set";
-    for(unsigned i=0u;i<smash_collection_file_count(capsules);i++)if(!capsules->allocated[i].blocks)return false;
+    for(unsigned i=0u;i<smash_collection_file_count(capsules);i++)
+        if(i!=SMASH_CAP_VC2_MUSIC && !capsules->allocated[i].blocks)return false; /* the music is never required */
     *problem="native phase-text source reader could not be closed";
     if(cancel() || !close_reader(source))return false;
     uint8_t *text=malloc(SMASH_PHASE_TEXT_BYTES);

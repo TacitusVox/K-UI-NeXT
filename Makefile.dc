@@ -1785,7 +1785,7 @@ $(RETAIL_PHYSICAL_DIR)/retail-physical.kui: $(RETAIL_PHYSICAL_DIR)/entry.elf too
 -include $(RETAIL_PHYSICAL_DIR)/retail_stage.d $(RETAIL_PHYSICAL_DIR)/retail_stage_asm.d $(RETAIL_PHYSICAL_DIR)/retail_entry_asm.d
 
 # Fixed collection inputs participate in launcher incremental rebuilds.
-build/dc/src/apps/games_retail.o: src/apps/smash_menu_collection_files.inc
+build/dc/src/apps/games_retail.o: src/apps/smash_menu_collection_files.inc src/apps/smash_vc2_music_prepare.inc include/kui/vc2_music.h
 
 # Boot-disc stage 1 (1ST_READ.BIN of the redundant boot disc). Freestanding,
 # libgcc only, no FPU registers; tools/boot_disc.py writes its copy table.

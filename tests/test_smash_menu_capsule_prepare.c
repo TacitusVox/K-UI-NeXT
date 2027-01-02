@@ -6,6 +6,7 @@
 #include "kui/core.h"
 #include "kui/runtime.h"
 #include "kui/smash_menu_capsule.h"
+#include "kui/vc2_music.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,7 +21,7 @@ static DWORD link_map[LINK_MAP_WORDS];
 
 enum capsule_role { CHILD,OUTER,
 #ifdef SMASH_COLLECTION_FILES_TEST
-    VC2,SWIRL,VC2_SESSION,SWIRL_SESSION,
+    VC2,SWIRL,VC2_SESSION,SWIRL_SESSION,VC2_MUSIC,
 #endif
     CAPSULES };
 struct fixture_capsule {
@@ -36,7 +37,7 @@ static FIL *active_handle;
 static const char *const paths[CAPSULES]={KUI_SMASH_MENU_CAPSULE_PATH,KUI_SMASH_MENU_OUTER_CAPSULE_PATH,
 #ifdef SMASH_COLLECTION_FILES_TEST
     KUI_SMASH_MENU_VC2_CAPSULE_PATH,KUI_SMASH_MENU_SWIRL_CAPSULE_PATH,
-    KUI_SMASH_CE_VC2_SESSION,KUI_SMASH_CE_SWIRL_SESSION,
+    KUI_SMASH_CE_VC2_SESSION,KUI_SMASH_CE_SWIRL_SESSION,KUI_VC2_MUSIC_PATH,
 #endif
 };
 static FATFS fs,other;

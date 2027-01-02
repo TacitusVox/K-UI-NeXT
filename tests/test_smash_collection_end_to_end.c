@@ -67,6 +67,21 @@ static void smash_native_boot_target(struct kui_game_metadata *metadata,
 #include "../src/apps/smash_menu_capsule_file_prepare.inc"
 #include "../src/apps/smash_menu_capsule_pair_prepare.inc"
 static bool smash_menu_capsule_module_read(const char *,struct kui_runtime_image *,const char **,kui_log_fn,kui_cancel_fn);
+/* games_retail.c maps a track of the disc; here each has music_pieces runs. */
+enum map_result {MAP_OK,MAP_FULL,MAP_FAILED};
+struct map_stats;
+static unsigned music_pieces;static const struct kui_game_image_track *music_missing;
+static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_volume *volume,
+    const struct kui_game_image_track *track,struct kui_retail_manifest *map,unsigned index,
+    uint32_t capacity,bool mapped,struct map_stats *stats) {
+    assert(files && !files->reader_open && fs && volume && !index && mapped && !stats &&
+        map->track_count==1u && !map->extent_count && capacity==KUI_RETAIL_MANIFEST_SLOTS);
+    if(track==music_missing)return MAP_FAILED;
+    for(unsigned i=0u;i<music_pieces;i++)
+        map->slots[map->track_count+map->extent_count++].extent=(struct kui_retail_extent){
+            .file_block=i*8u,.card_lba=300000u+track->start_lba*10u+i*16u,.blocks=8u+i};
+    return MAP_OK;
+}
 #include "../src/apps/smash_menu_collection_prepare.inc"
 
 enum {ROLE_BINDING=SMASH_CAP_COUNT,ROLE_VC2_HELPER,ROLE_SWIRL_HELPER,ROLE_COUNT};
@@ -335,6 +350,64 @@ static void verify(void) {
     }
     assert(memcmp(disk[SMASH_CAP_VC2_SESSION].data,disk[SMASH_CAP_SWIRL_SESSION].data,49152u));
 }
+/* Virtua Cop 2's child with the player in it: a blank seed, the code behind it. */
+static const size_t music_at=0x40u;
+static const uint32_t music_bytes=3584u,music_table=512u;
+static void music_fixture(unsigned audio,unsigned pieces) {
+    fixture(true);music_pieces=pieces;music_missing=NULL;
+    const struct kui_vc2_music_seed seed={.magic=KUI_VC2_MUSIC_SEED_MAGIC,.bytes=32u,.code_bytes=music_bytes};
+    const struct kui_vc2_music_header h={.magic=KUI_VC2_MUSIC_MAGIC,.bytes=music_bytes,.table=music_table};
+    memcpy(modules[1]+music_at,&seed,sizeof(seed));memcpy(modules[1]+music_at+32u,&h,sizeof(h));
+    /* One data track, one audio track whose sectors are not plain, the music. */
+    image.tracks[0]=(struct kui_game_image_track){.start_lba=45000u,.end_lba=50000u,.sector_bytes=2048u,.control=4u};
+    image.tracks[1]=(struct kui_game_image_track){.start_lba=50000u,.end_lba=50100u,.sector_bytes=2448u};
+    for(unsigned i=0u;i<audio;i++)image.tracks[2u+i]=(struct kui_game_image_track){
+        .start_lba=51000u+i*200u,.end_lba=51150u+i*200u,.sector_bytes=2352u};
+    image.count=2u+audio;
+}
+static void music_on_card(unsigned audio,unsigned pieces) {
+    const struct disk_file *d=&disk[SMASH_CAP_VC2_MUSIC];
+    struct kui_vc2_music_seed seed;struct kui_vc2_music_table table;
+    memcpy(&seed,disk[1].data+music_at,sizeof(seed));memcpy(&table,d->data+music_table,sizeof(table));
+    assert(d->present && d->bytes==music_bytes && d->reads && kui_vc2_music_seed_filled(&seed));
+    assert(seed.first_lba==8192u+d->cluster-2u && seed.first_blocks==7u && !seed.second_lba);
+    assert(seed.head_crc32==kui_retail_crc32(0u,d->data,512u) && seed.file_crc32==kui_retail_crc32(0u,d->data,music_bytes));
+    assert(!memcmp(d->data,modules[1]+music_at+32u,music_table));
+    assert(!memcmp(d->data+music_table+sizeof(table),modules[1]+music_at+32u+music_table+sizeof(table),
+        music_bytes-music_table-sizeof(table)));
+    assert(table.tracks==audio && table.extents==audio*pieces);
+    for(unsigned i=0u;i<audio;i++) {
+        const struct kui_vc2_music_track t=table.track[i];
+        assert(t.fad==51150u+i*200u && t.sectors==150u && t.first==i*pieces && t.count==pieces);
+        for(unsigned e=0u;e<pieces;e++)assert(table.extent[t.first+e].lba==300000u+(51000u+i*200u)*10u+e*16u &&
+            table.extent[t.first+e].blocks==8u+e);
+    }
+}
+/* No music is no reason not to start: everything else is as ever. */
+static void music_refused(void) {
+    assert(prepare());verify();
+    struct kui_vc2_music_seed seed;memcpy(&seed,disk[1].data+music_at,sizeof(seed));
+    assert(kui_vc2_music_seed_blank(&seed));
+}
+static void music(void) {
+    music_fixture(3u,1u);assert(prepare());verify();music_on_card(3u,1u);
+    const unsigned writes=disk[SMASH_CAP_VC2_MUSIC].writes;
+    static struct disk_file kept;kept=disk[SMASH_CAP_VC2_MUSIC];
+    music_fixture(3u,1u);disk[SMASH_CAP_VC2_MUSIC]=kept;/* the same disc again: nothing is written */
+    assert(prepare());verify();music_on_card(3u,1u);assert(disk[SMASH_CAP_VC2_MUSIC].writes==writes);
+    music_fixture(KUI_VC2_MUSIC_TRACKS,KUI_VC2_MUSIC_EXTENTS/KUI_VC2_MUSIC_TRACKS);
+    assert(prepare());verify();music_on_card(KUI_VC2_MUSIC_TRACKS,KUI_VC2_MUSIC_EXTENTS/KUI_VC2_MUSIC_TRACKS);
+    music_fixture(KUI_VC2_MUSIC_TRACKS+1u,1u);music_refused();
+    music_fixture(33u,5u);music_refused();
+    music_fixture(0u,1u);music_refused();
+    music_fixture(3u,1u);music_missing=&image.tracks[3];music_refused();
+    assert(!disk[SMASH_CAP_VC2_MUSIC].present);
+    music_fixture(3u,1u);fail_sync=SMASH_CAP_VC2_MUSIC;music_refused();
+    music_fixture(3u,1u);corrupt_read=SMASH_CAP_VC2_MUSIC;music_refused();
+    /* Two players, or one with its table outside: the module as it is. */
+    music_fixture(3u,1u);memcpy(modules[1]+0xf00u,modules[1]+music_at,64u);music_refused();
+    music_fixture(3u,1u);modules[1][music_at+32u+8u+1u]=0x0eu;music_refused();
+}
 int main(int argc,char **argv) {
     assert(argc==2);FILE *input=fopen(argv[1],"rb");assert(input);
     assert(fread(template_wire,1u,4096u,input)==4096u && fgetc(input)==EOF && !fclose(input));
@@ -357,7 +430,7 @@ int main(int argc,char **argv) {
     for(unsigned i=0u;i<SMASH_CAP_COUNT;++i)assert(writes[i]==disk[i].writes);
     for(unsigned i=SMASH_CAP_VC2_SESSION;i<=SMASH_CAP_SWIRL_SESSION;++i)
         for(unsigned j=49152u;j<50688u;++j)assert(disk[i].data[j]==0x6eu);
-    for(unsigned role=0u;role<SMASH_CAP_CARD_SESSION;++role) {
+    for(unsigned role=0u;role<SMASH_CAP_VC2_MUSIC;++role) {
         fixture(true);fail_sync=(int)role;assert(!prepare() && return_blank_at(modules[3],return_at));
         fixture(true);corrupt_read=(int)role;assert(!prepare() && return_blank_at(modules[3],return_at));
     }
@@ -375,6 +448,7 @@ int main(int argc,char **argv) {
         assert(!prepare() && !selects && !histories && return_blank_at(modules[3],return_at));
         for(unsigned role=0u;role<SMASH_CAP_COUNT;++role)assert(!disk[role].writes);
     }
+    music();
     puts("PASS production unified preparation: one shared card/history, identical wire in3 backends, distinct CE helpers/seeds,6 readback-checked capsules, sealed3plans, disk-blank/launch-only return, reuse and unpublished failures");
     return 0;
 }
