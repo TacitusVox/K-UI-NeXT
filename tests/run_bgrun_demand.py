@@ -11,7 +11,8 @@ fighter-run-reader.md) every unit is built with the stop step switch and
 tests/bgrun_stop_step.c, which runs the same test and then the STEP cases.
 With --wave (docs/pack-new-spec.md) every unit is built with reads into
 AICA wave memory and tests/bgrun_wave.c, which adds the wave cases likewise.
-usage: run_bgrun_demand.py [--stop-step | --wave] [--output DIR] [--cc CC]
+With --music tests/bgrun_music_read.c adds raw reads of a music track.
+usage: run_bgrun_demand.py [--stop-step | --wave | --music] [--output DIR] [--cc CC]
 """
 import argparse
 import json
@@ -38,11 +39,12 @@ def main():
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument('--stop-step', action='store_true')
     variant.add_argument('--wave', action='store_true')
+    variant.add_argument('--music', action='store_true')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--cc', default=os.environ.get('HOST_CC', 'cc'))
     args = parser.parse_args()
     out = (args.output or ROOT / ('build/bgrun-stop-step' if args.stop_step else 'build/bgrun-wave'
-                                   if args.wave else 'build/bgrun-demand')).resolve()
+                                   if args.wave else 'build/bgrun-music' if args.music else 'build/bgrun-demand')).resolve()
     out.mkdir(parents=True, exist_ok=True)
     units = UNITS
     definitions = list(base.DEFINITIONS)
@@ -52,6 +54,8 @@ def main():
     if args.wave:
         units = [('tests/bgrun_wave.c' if unit == 'tests/bgrun_demand.c' else unit, own) for unit, own in UNITS]
         definitions += WAVE
+    if args.music:
+        units = [('tests/bgrun_music_read.c' if unit == 'tests/bgrun_demand.c' else unit, own) for unit, own in UNITS]
     flags = ['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fno-omit-frame-pointer',
              '-fno-pie', '-fno-sanitize-recover=all', '-ffunction-sections', '-fdata-sections',
              '-Iinclude', '-Isrc/loader', '-Itests', '-DKUI_BG_RUN=1']
@@ -94,6 +98,11 @@ def main():
             if len(waves) != 1:
                 raise SystemExit('FAIL: missing the wave cases\n' + ran.stdout[-2000:])
             print('PASS', mode, waves[0])
+        if args.music:
+            music = [line for line in ran.stdout.splitlines() if line.startswith('BGRUN_MUSIC_READ ')]
+            if len(music) != 1:
+                raise SystemExit('FAIL: missing the music reads\n' + ran.stdout[-2000:])
+            print('PASS', mode, music[0])
         print('PASS', mode, json.dumps(result))
 
 

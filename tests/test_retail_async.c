@@ -34,6 +34,8 @@ static struct kui_retail_manifest manifest;
 static struct kui_retail_image reference;
 static unsigned checks;
 static bool cooked_fixture;
+/* A long music track in the last one's place, its first frames silent (tests/bgrun_music_read.c). */
+static uint32_t music_lba, music_sectors, music_silence;
 #define CHECK(test) do { ++checks; assert(test); } while(0)
 
 /* ---- Resident and CPU hooks ---- */
@@ -70,6 +72,8 @@ static uint32_t our_vbr(void) { return (uint32_t)(uintptr_t)&R - 0x100u; }
 
 /* ---- Image: the cursor test's track bytes, mapped onto the model card ---- */
 static uint8_t source(uint32_t track, uint32_t file_byte) {
+    if(music_sectors && track == 3u)
+        return file_byte / 4u < music_silence ? 0u : (uint8_t)(1u + (file_byte * 7u + (file_byte >> 9)) % 255u);
     bool cooked = cooked_fixture && track != 1u && track != 3u;
     uint32_t stride = cooked ? 2048u : 2352u;
     uint32_t sector = file_byte / stride, inside = file_byte % stride;
@@ -101,8 +105,10 @@ static void fixture(unsigned take_max, bool scattered) {
     for(unsigned i = 0; i < 4; ++i) {
         struct kui_retail_track *t = &manifest.slots[i].track;
         *t = (struct kui_retail_track){.start_lba=starts[i], .end_lba=ends[i],
-            .control=i == 1 ? 0u : 4u, .first_extent=(uint16_t)(4u + manifest.extent_count)};
+            .control=i == 1 || (music_sectors && i == 3) ? 0u : 4u, .first_extent=(uint16_t)(4u + manifest.extent_count)};
         if(cooked_fixture && i != 1u && i != 3u) t->control |= KUI_RETAIL_TRACK_COOKED;
+        if(music_sectors && i == 2u) t->end_lba = 45020u;
+        if(music_sectors && i == 3u) {t->start_lba = music_lba; t->end_lba = music_lba + music_sectors;}
         uint32_t bytes = (t->end_lba - t->start_lba) * kui_retail_track_sector_bytes(t);
         uint32_t blocks = (bytes + 511u) / 512u;
         for(uint32_t n = 0; n < blocks;) {
