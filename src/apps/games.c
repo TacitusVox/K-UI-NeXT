@@ -1106,11 +1106,9 @@ enum kui_games_identity_result kui_games_disc_identity_read(const char *path,
     return result;
 }
 #include "games_cdda_works.inc"
-/* The card is mounted. A disc is known by its product, version and boot
- * program's size, never by its title. */
-static bool cdda_default(const struct kui_games_detail *detail,const struct kui_game_metadata *m) {
-    if(!detail->background_default && !(detail->windows_ce && detail->format==KUI_GAME_IMAGE_GDI &&
-       kui_storage_active()==KUI_STORAGE_SCI)) return false;
+/* A disc is known by its product, version and boot program's size, never by
+ * its title. */
+static bool disc_listed(const struct cdda_works_row *rows,size_t count,const struct kui_game_metadata *m,bool windows_ce) {
     const char *v=m->version; /* "V1.002", and 1002 in the table; no other form is listed */
     unsigned version=0u;
     bool known=v[0]=='V' && v[2]=='.';
@@ -1120,16 +1118,23 @@ static bool cdda_default(const struct kui_games_detail *detail,const struct kui_
         if(known) version=version*10u+(unsigned)(v[at]-'0');
     }
     if(!known) version=0u;
-    for(size_t i=0u;i<sizeof(cdda_works_rows)/sizeof(cdda_works_rows[0]);i++) {
-        const struct cdda_works_row *row=&cdda_works_rows[i];
-        if(row->boot_bytes!=m->boot_bytes || strcmp(row->product,m->product) ||
-           (row->version?row->version!=version:!detail->windows_ce)) continue;
-        /* A K-UI without the CD music reader's files plays these discs with
-         * music Off, as before. */
-        FILINFO info;
-        return detail->windows_ce || f_stat(KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE,&info)==FR_OK;
-    }
+    for(size_t i=0u;i<count;i++)
+        if(rows[i].boot_bytes==m->boot_bytes && !strcmp(rows[i].product,m->product) &&
+           (rows[i].version?rows[i].version==version:windows_ce)) return true;
     return false;
+}
+static bool whole_memory(const struct kui_game_metadata *m) {
+    return disc_listed(whole_memory_rows,sizeof(whole_memory_rows)/sizeof(whole_memory_rows[0]),m,false);
+}
+/* The card is mounted. */
+static bool cdda_default(const struct kui_games_detail *detail,const struct kui_game_metadata *m) {
+    if(!detail->background_default && !(detail->windows_ce && detail->format==KUI_GAME_IMAGE_GDI &&
+       kui_storage_active()==KUI_STORAGE_SCI)) return false;
+    if(!disc_listed(cdda_works_rows,sizeof(cdda_works_rows)/sizeof(cdda_works_rows[0]),m,detail->windows_ce)) return false;
+    /* A K-UI without the CD music reader's files plays these discs with
+     * music Off, as before. */
+    FILINFO info;
+    return detail->windows_ce || f_stat(KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE,&info)==FR_OK;
 }
 bool kui_games_inspect_with(const char *path,struct kui_games_detail *out,
     kui_games_mounted_fn mounted,void *ctx,kui_log_fn log,kui_cancel_fn cancel) {
@@ -1221,7 +1226,7 @@ bool kui_games_inspect_with_codec(const char *path,enum kui_zso_codec codec,stru
         out->boot_bytes<=KUI_RETAIL_EXEC_MAX_BYTES;
     out->background_default=image->format==KUI_GAME_IMAGE_GDI && !image->compressed &&
         out->native_gd && !out->windows_ce && !out->cd_image && !out->scrambled &&
-        kui_storage_active()==KUI_STORAGE_SCI;
+        kui_storage_active()==KUI_STORAGE_SCI && !whole_memory(&metadata);
     out->cdda_default=cdda_default(out,&metadata);
     problem=image->compressed?(out->windows_ce?"ZSO inspected; Windows CE compressed launch unavailable":
         !(out->native_gd || out->native_cd)?"ZSO inspected; native IP flags required":
