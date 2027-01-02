@@ -43,6 +43,13 @@ struct spec_entry {
 #else
 #define PICTURE(...)
 #endif
+/* --quick-steer, docs/lag-study-2027-01-02.md: five more halfwords of two
+ * --pad-queue programs. */
+#if defined(KUI_NATIVE_QUICK_STEER) && KUI_NATIVE_QUICK_STEER
+#define STEER(...) , __VA_ARGS__
+#else
+#define STEER(...)
+#endif
 #if defined(KUI_NATIVE_MK_CHANNELS) && KUI_NATIVE_MK_CHANNELS
 #define CHANNELS(...) , __VA_ARGS__
 #else
@@ -460,10 +467,12 @@ static const struct spec_entry spec[] = {
     /* docs/lag-study-2027-01-02.md: whole files, zeros at the end included. */
     {"T36501M   ", "V1.002", 'J', 3556324u, 0x6f076661u,
         "3a255b477b78bbd5e329bf00f2f7c8482e69e4352637f6e5674b5ab8ef33e399",
-        EDITS({0x073F80, 0xC907, 0xC900}, {0x074054, 0xC907, 0xC900})},
+        EDITS({0x073F80, 0xC907, 0xC900}, {0x074054, 0xC907, 0xC900}
+            STEER({0x0C530E, 0x73F0, 0x73E0}, {0x0C5348, 0x7310, 0x7320}, {0x0C5394, 0xE710, 0xE720}, {0x0C5396, 0xE720, 0xE740}, {0x0C53CA, 0x4200, 0x4280}))},
     {"T13002D   ", "V1.000", 'E', 3531172u, 0x8b124a00u,
         "bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362",
-        EDITS({0x07A060, 0xC907, 0xC900}, {0x07A134, 0xC907, 0xC900})},
+        EDITS({0x07A060, 0xC907, 0xC900}, {0x07A134, 0xC907, 0xC900}
+            STEER({0x0C290E, 0x73F0, 0x73E0}, {0x0C2948, 0x7310, 0x7320}, {0x0C2994, 0xE710, 0xE720}, {0x0C2996, 0xE720, 0xE740}, {0x0C29CA, 0x4200, 0x4280}))},
     {"T13010D 05", "V1.000", 'E', 3812260u, 0xed2b99edu,
         "bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3",
         EDITS({0x03D760, 0xC907, 0xC900}, {0x03D834, 0xC907, 0xC900})},
