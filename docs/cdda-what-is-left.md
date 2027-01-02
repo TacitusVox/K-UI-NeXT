@@ -50,7 +50,7 @@ it loads, the slow loading of Speed Devils, and the 50 Hz picture of TrickStyle 
 were in [the US survey of 10 November](evidence/us-cd-audio-survey-2026-11-10.json) and not in that upload, so nothing counted or studied them for CD music: **Looney Tunes Space Race (US, T15116N,
 13 tracks)**, **Razor Freestyle Scooter (US, T40219N, 8)**, Generator 2 (US, MK-51057, 6; a demo disc whose menu starts other programs) and Speed Devils Online (US, 9), found by hand on 9 December.
 With them it is 187. The first two are [console-run and accepted](evidence/cdda-us-twins-build/README.md#the-console-round-27-december-2026) on 27 December (reader `81bc89e6b7a3`, K-UI `1b6339077629`), and so is Speed Devils Online (US). So 167 of the 187 are done. Three more US discs with one or two CD tracks were missed too: NBA Showtime
-(T-9706N), Omikron (T36807N) and Soldier of Fortune (T40212N). A disc in neither list, or a second version of a listed product, would not show in this comparison.
+(T-9706N), Omikron (T36807N) and Soldier of Fortune (T40212N). Since 1 January 2027 [their answers are known](cdda-few-tracks-tests.md): NBA Showtime has [a reader file of its own](cdda-nba-showtime.md) that waits for its console run, Omikron never asks for its track, and Soldier of Fortune cannot start beside a reader. A disc in neither list, or a second version of a listed product, would not show in this comparison.
 
 **The last sweep** (27 December 2026): the 426 discs are about 285 games, the rest are other regions and versions. With four or more CD tracks nothing else is
 missing. 74 discs with one to three tracks hold more than 100 s and were not studied for CD music; 21 of them could be launched on 19 December

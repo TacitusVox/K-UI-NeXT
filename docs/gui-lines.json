@@ -44,16 +44,16 @@
     },
     {
       "branch": "claude/project-thread-rwpmcn",
-      "thread": "CD music reader sm2 for NFL Blitz 2000 and 2001, Arabian Nights (US) and Record of Lodoss War (Japan), and Mr. Driller (Japan)'s default settings (docs/cdda-few-tracks-failures.md); continued from claude/project-thread-cm51px at 070ec958, which it contains"
+      "thread": "CD music readers sm2 for NFL Blitz 2000 and 2001, Arabian Nights (US) and Record of Lodoss War (Japan), and Mr. Driller (Japan)'s default settings (docs/cdda-few-tracks-failures.md), and sm3 for NBA Showtime (docs/cdda-nba-showtime.md); continued from claude/project-thread-cm51px at 070ec958, which it contains, and merged with it up to ebe1b99d"
     }
   ],
   "installed": {
-    "build": "d1fc94b852bd",
-    "source": "d1fc94b852bd7604ba4247402ac72fb1f672968e",
-    "line": "claude/project-thread-cm51px",
-    "source_branch": "claude/project-thread-cm51px",
-    "delivered": "1 January 2027 (CST). KUI-Pack-Games-New-Reader-01JAN2027-2114-CST-d1fc94b852bd.zip: pack discs on the standalone New reader, step 1, on top of K-UI de6b722b12a8 (docs/evidence/pack-new-route/README.md). Host checked. Console: not run yet.",
-    "recipe": "GUI_PACK_ROUTE=1 tools/build_distribution_gui.sh --candidate at d1fc94b8, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
+    "build": "cd5c23ea5103",
+    "source": "cd5c23ea51037b466990e19eef7c90d140a84727",
+    "line": "claude/project-thread-rwpmcn",
+    "source_branch": "claude/project-thread-rwpmcn",
+    "delivered": "1 January 2027 (CST). KUI-NBA-Showtime-01JAN2027-2131-CST-cd5c23ea5103.zip: NBA Showtime (US and Europe) with CD music reader sm3, on top of K-UI d1fc94b852bd (docs/evidence/cdda-nba-showtime-build/README.md). Host checked. Console: not run yet.",
+    "recipe": "GUI_PACK_ROUTE=1 tools/build_distribution_gui.sh --candidate at cd5c23ea, then tools/runtime_package.py build (resources/updater-bindings/vga-standard.h). Cold boot from CD.",
     "contains": [
       "All Main changes through b499e244, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -114,14 +114,15 @@
       "Pack step C: Quake III Arena (US) with CD music (docs/evidence/pack-quake3-cdda-build/README.md): Main through 01039326 (e250a69f, docs only), the reader's place 94f381d7 and its channel limit b88f989f, the recipe 80b31282, the direct start's folder 0e5092e1, K-UI's rows and route d535affa, the reader-inputs record, the problem report's file list. Then the clock fix: the reader's halfword d0c09f90, its recipe e87ba30e, K-UI's reader row f5aae81c (docs/evidence/pack-quake3-cdda-clock/README.md).",
       "CD music reader sm2 (docs/evidence/cdda-sound-memory-2-build/README.md): the sound rows of NFL Blitz 2000 and 2001 and Arabian Nights 7dc4a510, Record of Lodoss War (Japan)'s room b1562cd5, the recipe 9f5c2a7d, K-UI's six rows 1d66dacb, the problem report's file list f21ae6e0, Mr. Driller (Japan) without Background loading and CD music by default 3276c222, the reader-inputs record e6383b4d.",
       "Pack discs, step D (docs/pack-auto-route-spec.md): K-UI's list of pack discs and the pack reader for them 5317ed8f, Smash Pack's own reader with Background loading or CD music on 805f21c8, the problem report's file list f1802a35; the merge de6b722b.",
-      "Pack discs on the standalone New reader (docs/pack-auto-route-spec.md): 091e2388, behind GUI_PACK_ROUTE=1 (0 by default), the reader-inputs record d1fc94b8; CD music readers sm2 and q3 in the distribution and sm2's six discs in the defaults 44b32cdb, 0e46714c, 992433ee."
+      "Pack discs on the standalone New reader (docs/pack-auto-route-spec.md): 091e2388, behind GUI_PACK_ROUTE=1 (0 by default), the reader-inputs record d1fc94b8; CD music readers sm2 and q3 in the distribution and sm2's six discs in the defaults 44b32cdb, 0e46714c, 992433ee.",
+      "CD music reader sm3 (docs/evidence/cdda-nba-showtime-build/README.md): NBA Showtime's sound rows baaa16a4 and its controller lock 1b10d6d2, the recipe 23d4e4e0, K-UI's two rows b0c09781, the problem report's file list 481ff6b0, the reader-inputs record 1e895632; the pack line through ebe1b99d, two pack discs as they spell their numbers 24993f44, merged as cd5c23ea."
     ],
-    "check_gui_lines": "Fails at d1fc94b852bd for claude/project-thread-rwpmcn: that line got its unbuilt sm3 rows while this K-UI was being made. Up to 50f441c7, which has only documents more, this build contains it.",
+    "check_gui_lines": "Passed at 21:21 CST on 1 January 2027, when this K-UI was built. Since then claude/project-thread-cm51px has newer K-UI and reader commits (83bc0b1a, 5c54b325, 98d67786). Its own next K-UI brings them together with this branch.",
     "previous": {
-      "build": "de6b722b12a8",
-      "source": "de6b722b12a82e2678d014c9e5bd170ef6bc4d83",
+      "build": "d1fc94b852bd",
+      "source": "d1fc94b852bd7604ba4247402ac72fb1f672968e",
       "line": "claude/project-thread-cm51px",
-      "history": "1 January 2027 (CST). KUI-Pack-Games-Automatic-01JAN2027-1932-CST-de6b722b12a8.zip: pack discs, step D, on top of K-UI e6383b4df9b7 (docs/evidence/pack-auto-route/README.md). Host checked. Console, the same evening: Dream On Collection 4, Generator Vol. 1 and Smash Pack started on the intended readers; play lagged. No ordinary game was run. The way back in the new ZIP."
+      "history": "1 January 2027 (CST). KUI-Pack-Games-New-Reader-01JAN2027-2114-CST-d1fc94b852bd.zip: pack discs on the standalone New reader, step 1, on top of K-UI de6b722b12a8 (docs/evidence/pack-new-route/README.md). Host checked. Console: not run yet when the next one was made. The way back in the new ZIP."
     },
     "seen": "Not yet."
   },
