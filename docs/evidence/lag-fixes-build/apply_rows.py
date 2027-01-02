@@ -13,8 +13,10 @@ import sys
 import zlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-V8, HT = ["-DKUI_NATIVE_PAD_QUEUE=1"], ["-DKUI_NATIVE_SOUND_ROWS=1", "-DKUI_NATIVE_HYDRO_PICTURE=1"]
-DISCS = {"587": (V8, {0x073F80: 0xC900, 0x074054: 0xC900}), "305": (V8, {0x07A060: 0xC900, 0x07A134: 0xC900}),
+V8, HT = ["-DKUI_NATIVE_PAD_QUEUE=1", "-DKUI_NATIVE_QUICK_STEER=1"], ["-DKUI_NATIVE_SOUND_ROWS=1", "-DKUI_NATIVE_HYDRO_PICTURE=1"]
+DISCS = {"587": (V8, {0x073F80: 0xC900, 0x074054: 0xC900, 0x0C530E: 0x73E0, 0x0C5348: 0x7320, 0x0C5394: 0xE720,
+                 0x0C5396: 0xE740, 0x0C53CA: 0x4280}), "305": (V8, {0x07A060: 0xC900, 0x07A134: 0xC900, 0x0C290E: 0x73E0, 0x0C2948: 0x7320, 0x0C2994: 0xE720,
+                 0x0C2996: 0xE740, 0x0C29CA: 0x4280}),
          "262": (V8, {0x03D760: 0xC900, 0x03D834: 0xC900}), "143": (HT, {0x1A649C: 0x0009})}
 SOURCE = r'''
 #include "kui/game_memory_fit.h"

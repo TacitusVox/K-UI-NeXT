@@ -18,3 +18,10 @@ apply_rows.py, the readers' row code on the owner's programs:
 The games' own routines on tests/sh4_mini.py, with the programs as the rows leave them:
 Second Battle as shipped: the reading used is 1 to 7 refreshes old in steady play, by the loading time. With v8 it is 0 refreshes old, in all eight loading times; the same for Second Offense and Star Wars Demolition.
 Hydro Thunder's display step writes the picture's size and the picture switch on, never off, in both NTSC modes.
+
+Reader v8, second build e26b05161460 (Vigilante 8's wheels turn twice as fast, TOY_QUICK_STEER), 377,404 bytes, 80 more
+tests/test_stage_memory_fit.py --pad-queue --quick-steer: PASS 6 entries, 21 edits, stage end 8CED8608; without --quick-steer it fails, as it must
+tests/test_stage_tv60.py, tools/check_native_test_vga.py: PASS; page_offsets.py: 33 offsets, 0 wrong
+stage_stack.py beside fb162ddcb7d8: no stack frame differs; only the start-up part grew, by 80 bytes; worker and helper the same size
+apply_rows.py: Second Battle and Second Offense 7 new halfwords, Star Wars Demolition 2 as before, nothing else changed; one wrong old value: nothing written
+steering.py: full lock in 0.37 s instead of 0.72 s (steering.txt)
