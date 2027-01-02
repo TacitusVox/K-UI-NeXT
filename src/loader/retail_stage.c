@@ -2828,6 +2828,7 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #if KUI_SMASH_MENU_LOADER
     smash_menu_loader_return_arguments();
     smash_menu_loader_publish();
+    smash_menu_music_publish();
 #endif
 #if KUI_VC2_CE_VMU
     /* Bootstrap2 has completed and the admitted native executable/resident

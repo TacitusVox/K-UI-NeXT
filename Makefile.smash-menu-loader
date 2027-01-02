@@ -55,6 +55,19 @@ $(BUILD)/smash-menu-raw.bin: $(BUILD)/smash_menu_loader_symbols.h
 	@test -f $@
 $(BUILD)/stage/src/loader/retail_stage.o: $(BUILD)/smash_menu_loader_symbols.h src/loader/smash_menu_loader_stage.inc
 $(BUILD)/stage_asm.o: $(BUILD)/smash-menu-raw.bin $(BUILD)/handoff.bin
+# The menu's music (docs/smash-menu-music-spec.md), a separate image.
+SMASH_MUSIC_OBJ := $(BUILD)/music/smash_menu_music.o
+$(SMASH_MUSIC_OBJ): src/loader/smash_menu_music.c $(BUILD)/config Makefile.smash-menu-loader
+	@mkdir -p $(@D)
+	$(CC) $(FLAGS) -fcallgraph-info=su -MMD -MP -c $< -o $@
+$(BUILD)/music.elf: $(SMASH_MUSIC_OBJ) src/loader/smash_menu_music.ld
+	$(CC) $(LINK) -Tsrc/loader/smash_menu_music.ld -Wl,-Map,$(BUILD)/music.map -o $@ $(SMASH_MUSIC_OBJ) -lgcc
+$(BUILD)/music.bin: $(BUILD)/music.elf
+	$(OBJCOPY) -O binary $< $@
+$(BUILD)/stage_asm.o: $(BUILD)/music.bin
+$(BUILD)/stage/src/loader/retail_stage.o: src/loader/smash_menu_music_stage.inc include/kui/smash_menu_music.h
+-include $(SMASH_MUSIC_OBJ:.o=.d)
+STAGE_FLAGS += -DKUI_SMASH_MENU_MUSIC_BIN='"$(BUILD)/music.bin"'
 STAGE_FLAGS += -DKUI_SMASH_MENU_RAW_BIN='"$(BUILD)/smash-menu-raw.bin"' \
  -DKUI_SMASH_MENU_HANDOFF_BIN='"$(BUILD)/handoff.bin"'
 $(BUILD)/retail-smash-menu.kui: $(BUILD)/entry.elf
