@@ -57,6 +57,11 @@ the owner's uploads. `conhz.py` read them: 353 reports with at least 5 seconds o
   their picture. 41 ran at 57.1 to 60.7. All 31 that the study calls right by themselves are among them.
 - Monaco Grand Prix On-line was at 50.1 on 5 December, before K-UI had its change, and at 59.9 after.
 
+**For the tests after a build.** A game with only a new picture has to give 60. A game with one in six has to
+give 50, although the TV runs at 60, because it also starts its controllers 50 times a second.
+`pollhz.py` counted that in the emulator: Snow Surfers and UEFA Dream Soccer start 60 transfers a second as
+sold and 50 with the change, PenPen and Deadly Skies 50 in both.
+
 `conrecord.py` puts the measure beside the written record. The owner reported a low or shifted picture
 for ten of the eleven, and never said anything about the eleventh, Soul Fighter.
 
@@ -176,5 +181,6 @@ All are in `scripts/`.
 | `mkrows.py`, `rows-test.c`, `rows-test.py` | The rows, and K-UI's own code run with them |
 | `stage.c`, `stage-build.sh`, `stage-run.py`, `stage-vga.py` | K-UI's hand-over code, built for a PC and run with the rows |
 | `concollect.py`, `conhz.py`, `conrecord.py`, `console-src.txt` | The saved reports, the picture rate on the console, and the record of the owner's runs beside the sorting |
+| `pollhz.py` | Controller transfers a second in the emulator, as sold and with a change |
 | `byhand.py`, `byhand-test.c`, `bhrun.py`, `mkbyhand.py` | The values for the RAM patches page |
 | `table.py`, `mkout.py`, `mkdoc.py`, `verify.py`, `studycheck.py`, `sumry.py`, `mkcf.py` | The sorting table, the files above, the full list as a document, and every count in the study again |

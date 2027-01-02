@@ -219,9 +219,13 @@ These few would say most:
 4. Rush 2049: it starts at all.
 5. A European game that is not on the list: nothing has changed.
 
-K-UI shows `PAL 60 HZ ON TV:` and the product number when a change was made. With CD music On the
-report shows the picture rate as well, so the steps with CD music can be checked from
-`STREAM.TXT`.
+K-UI shows `PAL 60 HZ ON TV:` and the product number when a change was made.
+
+**With CD music the report checks the speed too** (steps 2 and 4). A game that only gets a new
+picture has to come out at 60 in `STREAM.TXT`. A game with one in six has to come out at 50, because
+the report counts the game's own pictures, not the TV's. Snow Surfers says most: it gives 59.7 today,
+and 50 would prove its speed without a stopwatch. In the emulator Snow Surfers and UEFA Dream Soccer go
+from 60 to 50 controller readings a second with the change.
 
 ## What can still go wrong
 
