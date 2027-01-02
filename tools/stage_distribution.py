@@ -38,6 +38,8 @@ ARMADA_PRIVATE = "apps/games/ce-probe.kui"
 # Git revision's fixture generator. Its original G3 wire fixture is fixed.
 PROBE_SHA256 = "d61f6b4c30026542b0746cffd82e72c90c3f468c355af373b9107da8bfd0553f"
 ROUTE_RECORD = "docs/evidence/reader-corrections/delivery.json"
+# The Smash Pack menu module accepted since that record, with its music.
+SMASH_MENU_RECORD = "docs/evidence/smash-menu-music/INVENTORY.json"
 LINK_INPUTS = ("tests/test_native_standard_manifest.c", "src/core/native_vmu_standard.c",
                "src/core/vmu_game_card.c", "src/core/vmu_persist_profile.c", "src/core/runtime_image.c",
                "src/core/retail_image.c", "src/core/hash.c", "src/core/data.c")
@@ -162,6 +164,7 @@ def verify_routes(owned, root=ROOT):
         raise ValueError("Missing public runtime roles: " + ", ".join(sorted(missing)))
     pin = {STANDARD: bindings["module_sha256"]}
     pin.update({name: known["KUI/" + name]["sha256"] for name in (*SMASH, *SMASH_HELPERS)})
+    pin[SMASH[0]] = json.loads((root / SMASH_MENU_RECORD).read_text())["files"]["1-COPY/KUI/" + SMASH[0]]["sha256"]
     for name, expected in pin.items():
         if name not in owned or hashlib.sha256(owned[name]).hexdigest() != expected:
             raise ValueError("Distribution does not contain the qualified module or helper: " + name)
