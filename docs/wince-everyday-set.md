@@ -59,15 +59,15 @@ All on a PC, at this source:
 
 `config/distribution.json` ships 60 of the 62: 23 in place of the files shipped before, 37 new. **The two KISS Psycho Circus readers stay out**: the US
 disc runs out of memory with CD music On, and the European one asks for 50 Hz only. Without the file K-UI does not offer CD music for
-them, so the US disc always starts the way that works. `ce-armada-all-on.kui` is unchanged. No default in K-UI changes: a new game starts
-with CD music Off until it is turned on.
+them, so the US disc always starts the way that works. `ce-armada-all-on.kui` is unchanged. One default in K-UI changes: Resident Evil 2
+(US) starts with CD music On. Every other newly covered game starts with it Off until it is turned on.
 
 ## Known issues
 
 - **Resident Evil 2 with CD music Off: its movies can still stand still.** Not added, as it cannot be kept to this game: that launch runs on
   `ce-boot.kui`, which every Windows CE game with CD music Off uses. The change needs the music reader's controller, so it would put new code
   under all of them, and its search adds up to six seconds to each launch. It is a step of its own, with its own console round.
-  Until then: play it with CD music On.
+  The US discs start with CD music On ([game defaults](game-defaults.md)), unless a choice was saved before; the European discs start Off.
 - KISS Psycho Circus (US) stops for lack of memory with CD music On. Use CD music Off; its reader is not in the release list.
 - **European discs that insist on 50 Hz** end with a black screen on a US console: KISS Psycho Circus with any cable, Super Runabout with a
   television cable (VGA should work [program]), and by its program The Next Tetris with any cable. The US discs are not affected.
@@ -77,8 +77,7 @@ with CD music Off until it is turned on.
 ## Open
 
 - **Console.** Rainbow Six (US) and Super Runabout (US) with CD music On: the least memory and the most lost bytes. Neither has run with CD music.
-- **Resident Evil 2 starts with CD music Off**, where its movies can stand still: it is not in K-UI's list of games with CD music On by default.
-  One row there would avoid the known issue. A K-UI change, not made here.
+- **Resident Evil 2 (Europe)** has not run on a console. Once it has, one row in `table.py` lets it start with CD music On too.
 
 ## Evidence
 
