@@ -19,8 +19,8 @@ Use the full member hashes in the distribution lock to identify software. The em
 ## CD music readers of regular games
 
 Added on 27 December 2026 by the owner's decision, each the last one delivered for its name and [accepted](accepted-progress.md). Since
-1 January 2027 also `sm2`, after [its console round](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027): 36 files,
-13,535,608 bytes. The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
+1 January 2027 also `sm2`, after [its console round](evidence/cdda-sound-memory-2-build/README.md#the-console-round-1-january-2027), and `q3` for Quake III Arena (US), a
+pack disc, after [its own](pack-quake3-cdda-spec.md): 37 files, 13,914,400 bytes. The full SHA-256 is in `config/distribution.json`; `tests/test_stage_distribution.py` fails when K-UI names a
 reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", the version they were built with. Rebuilt at RC2's version, the
 `us` reader differs from its delivered file in that one digit and the header's checksums, and at RC1's version not at all.
 
@@ -46,6 +46,7 @@ reader that the release leaves out. Their launch line reads "K-UI V3.0.0-rc.1", 
 | `retail-native-cdda-mk.kui` | `dfd2c53fd015` | [cdda-mk-gold-channels](evidence/cdda-mk-gold-channels/retail-native-cdda-mk-dfd2c53fd015.kui) | `c51f7e57fd9645b6` |
 | `retail-native-cdda-mke.kui` | `174f6ed7ddbc` | [cdda-mk-gold-europe-build](evidence/cdda-mk-gold-europe-build/retail-native-cdda-mke-174f6ed7ddbc.kui) | `8ebd149cb718c751` |
 | `retail-native-cdda-pd202.kui` | `2109d2a0ef78` | [cdda-cleopatra-build](evidence/cdda-cleopatra-build/retail-native-cdda-pd202-2109d2a0ef78.kui) | `6681ed9e9cfd5ac9` |
+| `retail-native-cdda-q3.kui` | `e87ba30e1b83` | [pack-quake3-cdda-build](evidence/pack-quake3-cdda-build/retail-native-cdda-q3-e87ba30e1b83.kui) | `e946d585d01f8609` |
 | `retail-native-cdda-r.kui` | `1a35e65b2b25` | [cdda-rogue-spear-build](evidence/cdda-rogue-spear-build/retail-native-cdda-r-1a35e65b2b25.kui) | `3b1b9f0d4d4d0104` |
 | `retail-native-cdda-rd.kui` | `e4f2d9876aca` | [cdda-b2-build](evidence/cdda-b2-build/retail-native-cdda-rd-e4f2d9876aca.kui) | `72a532495c4704a6` |
 | `retail-native-cdda-rows.kui` | `1d2c1d1df3ee` | [cdda-rows-early-shutdown](evidence/cdda-rows-early-shutdown/retail-native-cdda-rows-1d2c1d1df3ee.kui) | `1034bcfe673f7c65` |
