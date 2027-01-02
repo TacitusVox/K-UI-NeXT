@@ -54,6 +54,11 @@ int main(void) {
     kui_capture_display_log(&v,"Read retry 1/10: track 03 FAD=380111");
     p.retries=12;kui_capture_display_progress(&v,&p);
     assert(v.retries==12 && v.retry_attempt==0);
+    /* A slow first read names its spot until the next progress update. */
+    kui_capture_display_log(&v,"Drive still reading FAD=380200");
+    assert(v.retries==12 && !v.retry_attempt && v.retry_fad==380200);
+    kui_capture_display_progress(&v,&p);
+    assert(!v.retry_fad);
     kui_capture_display_log(&v,"Read retry 2/10: track 03 FAD=380111");
     kui_capture_display_log(&v,"STOPPED: last committed bytes=823364640; retries=13");
     assert(v.retries==13);

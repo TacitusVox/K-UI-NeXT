@@ -949,11 +949,16 @@ static void measure_operation(void) {
     const unsigned device=kui_storage_selected();
     bool good=kui_measure_card(device);
     kui_sd_set_params(device,true);
+#if KUI_PACK_TIMES
+    /* src/packtime: the same way to start and save, and no disc. */
+    save_report("compressed sector times",good?"complete":"incomplete",true);
+#else
     save_report("boot disc measuring, first part",good?"complete":"incomplete",true);
     if(kui_cancelled() || kui_boot_storage_halted()) return;
     good&=kui_measure_disc();
     kui_sd_set_params(device,true);
     save_report("boot disc measuring",good?"complete":"incomplete",true);
+#endif
 }
 #endif
 #ifdef KUI_SD_RUNTIME
@@ -6433,7 +6438,7 @@ static bool ripper_panel_only(bool eligible,const struct kui_shell_view *v) {
     static bool valid;
     static char song[40],title[129],message[128];
     if(!eligible || !v->busy || v->saving || v->cancel_requested || v->video_trial ||
-       v->retry_attempt || v->drive_reset_required || v->dma_degraded ||
+       v->retry_attempt || v->retry_fad || v->drive_reset_required || v->dma_degraded ||
        v->music_change_pending || !v->disc_title[0] ||
        (v->phase!=KUI_CAPTURING && v->phase!=KUI_VERIFYING && v->phase!=KUI_PREFIX_CHECK)) {
         valid=false;

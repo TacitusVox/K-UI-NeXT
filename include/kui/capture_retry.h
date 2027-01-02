@@ -4,6 +4,9 @@
 #include <stdbool.h>
 
 #define KUI_CAPTURE_RETRIES 10u
+#define KUI_CAPTURE_RETRY_PAUSE_MS 250u
+/* Extra attempts after the one drive restart an unreadable sector gets. */
+#define KUI_CAPTURE_RESTART_RETRIES 3u
 
 /* The index is the on-disk settings code. Zero means use the default.
  * Keep the order stable when adding choices. */

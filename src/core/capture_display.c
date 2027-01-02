@@ -37,6 +37,9 @@ void kui_capture_display_log(struct kui_capture_display *out,const char *text) {
         out->retry_attempt=attempt;out->retry_limit=limit;out->retry_fad=fad;
         return;
     }
+    if(sscanf(text,"Drive still reading FAD=%" SCNu32 "%n",&fad,&end)==1 && !text[end]) {
+        out->retry_fad=fad;return; /* a retry in progress keeps its own count */
+    }
     const char *summary=!strncmp(text,"STOPPED: ",9)?text+9:
         !strncmp(text,"CAPTURE/VERIFY FAILED: ",23)?text+23:NULL;
     if(summary && sscanf(summary,"last committed bytes=%" SCNu64 "; retries=%" SCNu32 "%n",

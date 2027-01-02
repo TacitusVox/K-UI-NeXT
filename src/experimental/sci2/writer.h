@@ -25,9 +25,11 @@ struct sci2_writer {
     /* Opt in only for a disposable extent. If a hinted write is interrupted
      * the untransmitted part of the range may also have changed. */
     bool preerase;
-    /* Opt in for a single preview fetch. Only an accepted data block
-     * may wait past the normal poll budget. Never replay the write. */
+    /* Opt in for a single preview fetch, or for a whole rip. Only an
+     * accepted data block may wait past the normal poll budget. Never
+     * replay the write. late_blocks counts the blocks that needed it. */
     bool preview_wait, late_ready;
+    uint32_t late_blocks;
     /* Accepted ACMD23 hints. A clean illegal-command response disables
      * further hints for this lease and sets unsupported to one. */
     uint32_t hints, unsupported;

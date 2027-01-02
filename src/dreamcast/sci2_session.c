@@ -415,6 +415,8 @@ bool kui_sci2_close(void) {
     if (session.writes.calls)
         kui_log("SCI2 render wait us read=%" PRIu64 " write=%" PRIu64 " busy bytes=%" PRIu32,
                 session.reads.wait_us, session.writes.wait_us, session.writer.busy_bytes);
+    if (session.writer.late_blocks)
+        kui_log("SCI2 card pauses past the normal limit=%" PRIu32, session.writer.late_blocks);
     kui_log("SCI2 bursts=%" PRIu32 " PIO=%" PRIu32 " tails=%" PRIu32 " DMA_retry=%" PRIu32,
             session.bursts, session.pio, session.tails, session.retries);
     kui_log("SCI2 arms=%" PRIu32 " restarts=%" PRIu32 " syncs=%" PRIu32,
@@ -572,6 +574,19 @@ static bool open_session(bool writable, bool stream, uint64_t expected_blocks, u
 bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
     return open_session(writable, stream, expected_blocks, BURST);
 }
+
+#if KUI_SCI2_RIPPER
+bool kui_sci2_capture_wait(void) {
+    /* A rip writes for many minutes and must outlast one long card pause.
+     * The next open clears this again. The network scope has its own switch. */
+    if (!usable() || !session.writable) return false;
+#if KUI_SCI2_FTP
+    if (session.card.io.start == ftp_rx_bounded) return false;
+#endif
+    session.writer.preview_wait = true;
+    return true;
+}
+#endif
 
 #if KUI_SCI2_FTP
 bool kui_sci2_preview_wait(bool enable) {

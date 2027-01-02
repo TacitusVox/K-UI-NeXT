@@ -93,7 +93,7 @@ parity checks in normal capture and capture benchmarks.
 | Capture hashes | CRC32, or CRC32 + SHA-256. Existing jobs keep their recorded hash mode |
 | Read back saved files | Off/On for CRC-only raw GDI/BIN-CUE. SHA jobs, direct 2048 and post-capture exports require full saved-byte readback |
 | Output format | GDI, BIN/CUE, CSO, ZSO, CHD, GDI 2048 or [GDI 2048 direct](direct-cooked-capture.md). Applies to New; Resume/Verify keep the job's format |
-| Read retries | 1/5/10/20/50 additional attempts after a failed request; default 10. Shrinking a batch to one sector does not reset this budget |
+| Read retries | 1/5/10/20/50 additional attempts after a failed request; default 10. Shrinking a batch to one sector does not reset this budget. From the second retry on there is a quarter second between attempts. When all of them fail, the drive is restarted once, the disc layout and the last good data sector are compared, and the same sector gets at most three more attempts |
 | Strict sector checks | Off by default. On checks newly acquired Mode 1 sync/address/EDC/reserved bytes/P/Q. Strict Mode 2 is refused; audio has no equivalent sector parity |
 
 GDI remains the retail-GD default. BIN/CUE references the same captured raw

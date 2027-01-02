@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Sector-Pack-Times-02JAN2027-0222-CST-2915a9fe3786.zip",
+  "prepared": "2027-01-02 02:22 CST (America/Chicago)",
+  "round": "compressed game files: how fast the console unpacks (docs/sector-pack-times.md)",
+  "packaged_at": "2915a9fe378602cc7c949b21ff132a5a6e6cca9a",
+  "gui": {
+    "replaced": false,
+    "status": "any K-UI; the program does not start it"
+  },
+  "changed": [
+    {
+      "path": "1-NEW/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1052632,
+      "sha256": "a47e7baa19d3d1393d020503501aeb03ab1013e6184c79a9dc1c219f9f1d9e9c",
+      "runtime": {
+        "format": 1,
+        "build": "2915a9fe3786",
+        "payload_bytes": 1052568,
+        "memory_bytes": 3864548,
+        "crc32": "e65fe211"
+      }
+    }
+  ],
+  "included_unchanged": [],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1043160,
+      "sha256": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e",
+      "runtime": {
+        "format": 1,
+        "build": "f846ecf18e03",
+        "payload_bytes": 1043096,
+        "memory_bytes": 3839748,
+        "crc32": "02b51c36"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "both K-UI files, every reader, banks, settings, cards, saves and games"
+  },
+  "excluded": "K-UI, readers, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

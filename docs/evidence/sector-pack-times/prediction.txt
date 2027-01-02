@@ -1,0 +1,14 @@
+What the PC expects, 2 January 2027 (CST). The packers and unpackers of this
+program, run in a cycle model of the SH-4 (code cached, data not) on up to 100
+sectors of the largest track of five games. Sizes and times only.
+
+          size (LZ4, LZO, ZX0 type)   unpack us, sectors kept as they are count 0
+game 1    .628 .628 .585              LZ4 46.8  LZO 49.4  unchecked 46.5  ZX0 type  70.1
+game 2    .977 .977 .972                   3.9       3.9             3.4             7.3
+game 3    .618 .621 .616                  30.9      31.7            31.6            23.9
+game 4    .486 .486 .400                  75.2      74.9            69.7           107.2
+game 5    .788 .787 .711                  47.0      47.1            43.0            95.1
+all       .715 .715 .665                  42.5      43.1            40.1            67.3
+
+slowest sector: LZ4 164, LZO 132, unchecked 108, ZX0 type 257 us
+pack, average: LZ4 0.41 to 0.58 ms, LZO 1.1 to 1.2 ms, ZX0 type 1.4 to 2.0 ms

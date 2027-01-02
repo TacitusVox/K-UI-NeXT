@@ -22,6 +22,11 @@ bool kui_sci2_ftp_session(uint64_t expected_blocks);
  * if any accepted block became ready after the ordinary poll limit. */
 bool kui_sci2_preview_wait(bool enable);
 #endif
+#if KUI_SCI2_RIPPER
+/* Ripper only, on its open writable session, until the close. An accepted
+ * data block may keep the card busy for about 5 s, as artwork saves allow. */
+bool kui_sci2_capture_wait(void);
+#endif
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
 /* The open or last session installed the writer. For host checks. */

@@ -16,6 +16,7 @@
 #include "kui/network_bba.h"
 #include "kui/network_w5500.h"
 #include "kui/network_wifi.h"
+#include <kos/thread.h>
 #include <kos/timer.h>
 #include <string.h>
 
@@ -60,6 +61,14 @@ static struct kui_capture_network *open_pc_volume(void) {
     return remote;
 }
 
+/* Sleeps, so the screen and controller keep running. B ends it at once. */
+static bool retry_wait(void *ctx,unsigned ms) {
+    (void)ctx;
+    for(uint64_t start=timer_ms_gettime64();timer_ms_gettime64()-start<ms;thd_sleep(10))
+        if(kui_cancelled()) return false;
+    return !kui_cancelled();
+}
+
 #if KUI_SCI2_RIPPER
 struct capture_target {
     struct capture_dma dma; /* First member for capture_read_begin/end. */
@@ -89,6 +98,11 @@ static void allocate_windows(struct kui_capture_options *options) {
     else kui_log("SCI2 working memory busy, using 32-sector buffers");
 }
 
+/* SCI2 only. The other drivers keep their own limits. */
+static void allow_card_pauses(void) {
+    if(!kui_sci2_capture_wait()) kui_log("SCI2 capture: normal card wait limit");
+}
+
 static bool reopen_saved(void *ctx,bool writable) {
     struct capture_target *target=ctx;
 #if KUI_SCI2_SPECIAL_GUI
@@ -101,6 +115,7 @@ static bool reopen_saved(void *ctx,bool writable) {
     target->active=kui_sci2_saved_open(writable);
     if(!target->active) return false;
 #endif
+    if(writable) allow_card_pauses();
     /* Prefix reads benefit from the large windows even with optical DMA
      * disabled. The engine separately checks eligibility for wide writes. */
     if(last_stats.format==KUI_CAPTURE_FORMAT_GDI)
@@ -206,6 +221,7 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
 #else
     struct capture_target target={.options=&options,.active=trial};
 #endif
+    if(trial) allow_card_pauses();
     if(trial && !raw) {
         /* Conversions and CD jobs retain their own sector checks, ordinary
          * buffers and mandatory readbacks. Only the card driver changes. */
@@ -222,10 +238,10 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
     struct capture_dma target={0};
 #endif
     struct kui_capture_ops ops={
-        .ctx=&target,.read=kui_disc_read_raw,.cancelled=cancelled,.now_ms=now,
+        .ctx=&target,.read=kui_disc_read_capture,.cancelled=cancelled,.now_ms=now,
         .progress=kui_capture_status,.log=kui_log,.build=build,.now_us=now_us,
         .read_phase=kui_disc_timing_phase,.read_begin=capture_read_begin,.read_end=capture_read_end,
-        .options=&options,.stats=&last_stats
+        .options=&options,.stats=&last_stats,.recover=kui_disc_recover,.pause=retry_wait
     };
 #if KUI_SCI2_RIPPER
 #if KUI_SCI2_SPECIAL_GUI

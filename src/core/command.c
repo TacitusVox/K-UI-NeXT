@@ -47,17 +47,21 @@ bool kui_command_ready(const struct kui_command_ops *o, struct kui_command_async
     return status != 1 && status != 4;
 }
 
-enum kui_command_result kui_command_end(const struct kui_command_ops *o,
-    struct kui_command_async *a) {
-    if(!a) return KUI_CMD_INVALID;
-    if(!usable(o, a->timeout_ms ? a->timeout_ms : 1, a->abort_ms ? a->abort_ms : 1))
-        return KUI_CMD_INVALID;
-    if(!a->live) return KUI_CMD_FAILED;   /* never begun, or already ended */
+/* How long a reply collected after its deadline may still take to appear. The
+ * firmware advances only inside poll, so a command nobody serviced while the
+ * card was busy can need several polls before it reports a finished read. */
+#define COLLECT_MS 1000u
+
+static enum kui_command_result finish(const struct kui_command_ops *o,
+    struct kui_command_async *a, uint32_t collect_ms) {
     a->live = false;
+    uint64_t entered = o->now_ms(o->ctx);
     enum kui_command_result result;
     for(;;) {
         if(o->cancelled(o->ctx)) { result = KUI_CMD_CANCELLED; break; }
-        if(o->now_ms(o->ctx) - a->start >= a->timeout_ms) { result = KUI_CMD_TIMEOUT; break; }
+        /* Ask the drive before blaming it: a finished command is not late,
+         * however long the caller was busy elsewhere. */
+        uint64_t now = o->now_ms(o->ctx);
         int status = o->poll(o->ctx, a->handle);
         if(status == 2) return KUI_CMD_OK;
         if(status == -1 || status == 0) return KUI_CMD_FAILED;
@@ -65,16 +69,29 @@ enum kui_command_result kui_command_end(const struct kui_command_ops *o,
             /* Unexpected streaming/unknown status may still own the buffer. */
             result = KUI_CMD_FAILED; break;
         }
+        if(now - a->start >= a->timeout_ms && now - entered >= collect_ms) {
+            result = KUI_CMD_TIMEOUT; break;
+        }
         o->yield(o->ctx);
     }
     return recover(o, a->handle, a->abort_ms, result);
+}
+
+enum kui_command_result kui_command_end(const struct kui_command_ops *o,
+    struct kui_command_async *a) {
+    if(!a) return KUI_CMD_INVALID;
+    if(!usable(o, a->timeout_ms ? a->timeout_ms : 1, a->abort_ms ? a->abort_ms : 1))
+        return KUI_CMD_INVALID;
+    if(!a->live) return KUI_CMD_FAILED;   /* never begun, or already ended */
+    return finish(o, a, a->timeout_ms < COLLECT_MS ? a->timeout_ms : COLLECT_MS);
 }
 
 enum kui_command_result kui_command(const struct kui_command_ops *o,
     int command, void *params, uint32_t timeout_ms, uint32_t abort_ms) {
     struct kui_command_async async;
     enum kui_command_result r = kui_command_begin(o, command, params, timeout_ms, abort_ms, &async);
-    return r == KUI_CMD_OK ? kui_command_end(o, &async) : r;
+    /* Nothing ran between the two halves, so the deadline stays exact. */
+    return r == KUI_CMD_OK ? finish(o, &async, 0) : r;
 }
 
 const char *kui_command_name(enum kui_command_result result) {

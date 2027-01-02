@@ -44,6 +44,7 @@ static struct {
     const struct kui_capture_options *opt;
     bool size_resume, verified, storage_failed;
     unsigned chunks,sampled,retry_limit;
+    struct {uint32_t fad,crc32;} anchor;
 #if KUI_SCI2_RIPPER
     uint64_t tx_crc,tx_edc,rx_crc;
 #if KUI_SCI2_STORAGE_GUI
@@ -311,17 +312,55 @@ struct lookahead {
 #endif
 };
 
+/* Remember the last good data sector, to recognize the disc after a restart. */
+static void keep_anchor(unsigned i,uint32_t fad,const uint8_t *sector) {
+    if(job.plan->tracks[i].control!=4u || !job.ops->recover) return;
+    job.anchor.fad=fad;
+    job.anchor.crc32=kui_crc32_capture(0,sector,KUI_RAW_BYTES);
+}
+/* All retries failed. Do what Stop and Resume would: restart the drive, then
+ * prove it still holds the same disc before this job takes another byte. The
+ * adapter compares the track layout, this compares content. */
+static bool restart_drive(uint8_t *sector) {
+    if(!job.ops->recover || !job.anchor.fad || cancelled()) return false;
+    job.ops->log("Restarting the drive before the last read attempts");
+    if(!job.ops->recover(job.ops->ctx,job.plan)) return false;
+    for(unsigned attempt=0;attempt<3u && !cancelled();attempt++) {
+        enum kui_read_result r=job.ops->read(job.ops->ctx,job.anchor.fad,1,sector);
+        if(r==KUI_READ_FATAL) return false;
+        if(r==KUI_READ_OK && kui_sector_edc_valid_at(sector,job.anchor.fad)) {
+            if(kui_crc32_capture(0,sector,KUI_RAW_BYTES)==job.anchor.crc32) return true;
+            job.ops->log("Disc content differs after the restart; saved job preserved");
+            return false;
+        }
+    }
+    return false;
+}
+static bool retry_pause(void) {
+    return !job.ops->pause || job.ops->pause(job.ops->ctx,KUI_CAPTURE_RETRY_PAUSE_MS);
+}
+
 /* A begun DMA is the first attempt for this request. Always release it,
  * even on cancellation. Subsequent attempts use one sector at the same FAD. */
 static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out,bool dma,
                      struct lookahead *next) {
-    for(unsigned attempt=0;attempt<=job.retry_limit;attempt++) {
+    unsigned limit=job.retry_limit;
+    bool restarted=false;
+    for(unsigned attempt=0;;attempt++) {
+        if(attempt>limit) {
+            /* One restart buys a few more attempts at this same sector. */
+            if(restarted || !restart_drive(out)) break;
+            restarted=true;attempt=1;
+            if(limit>KUI_CAPTURE_RESTART_RETRIES) limit=KUI_CAPTURE_RESTART_RETRIES;
+        }
         if(!dma && cancelled()) return false;
         if(attempt) {
+            /* The first reread is immediate. After that let the drive settle. */
+            if(attempt>1u && !retry_pause()) return false;
             if(job.state.retries!=UINT32_MAX) ++job.state.retries;
             *count=1;
             job.ops->log("Read retry %u/%u: track %02u FAD=%" PRIu32,
-                attempt,job.retry_limit,i+1,fad);
+                attempt,limit,i+1,fad);
         }
         enum kui_read_result r;
         unsigned checked=0;
@@ -355,7 +394,10 @@ static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out,bool d
             if(job.ops->read_end(job.ops->ctx)==KUI_READ_FATAL) return false;
         }
         if(r==KUI_READ_FATAL) return false;
-        if(r==KUI_READ_OK) return true;
+        if(r==KUI_READ_OK) {
+            keep_anchor(i,fad+*count-1u,out+(size_t)(*count-1u)*KUI_RAW_BYTES);
+            return true;
+        }
         dma=false;
     }
     job.ops->log("Read retries exhausted: track %02u FAD=%" PRIu32,i+1,fad);
@@ -1619,5 +1661,6 @@ enum kui_capture_result kui_capture_bench(const struct kui_capture_ops *ops,
     if(ops->options) options=*ops->options;
     options.bench=true;
     struct kui_capture_ops local=*ops;local.options=&options;
+    local.recover=NULL; /* A made-up span cannot match the disc's own layout. */
     return kui_capture(&plan,&local,mode);
 }
