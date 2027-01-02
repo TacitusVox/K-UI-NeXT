@@ -23,7 +23,7 @@ Tags: [console] an owner's result; [record] earlier docs; [code]; [design]; [inf
 - K-UI now knows these discs by product number. With Background loading New (X) it starts a demo disc on the **standalone
   New reader**, whatever CD music says; otherwise, and for Generator's kind, on the **pack reader**. No saved setting changes.
 - **Sega Smash Pack** takes its own reader with Virtual VMU On, and is a demo disc to K-UI with it Off.
-- The route is behind the build switch `GUI_PACK_ROUTE`, 0 by default until the owner accepts it.
+- The route is behind the build switch `GUI_PACK_ROUTE`, 1 by default since the owner accepted it on 1 January 2027.
 - No reader is changed. One file is new on the card.
 
 ## 2. The pack reader
