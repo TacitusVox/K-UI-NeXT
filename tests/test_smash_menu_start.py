@@ -59,8 +59,8 @@ def stage_image(elf):
         return out.read_bytes()
 
 
-def main():
-    payload, elf = Path(sys.argv[1]).read_bytes(), Path(sys.argv[2])
+def takes_config(payload, elf, returned=False):
+    """returned: the payload as the way back from a game leaves it, with more records filled."""
     names = {n: int(a, 16) for a, n in re.findall(
         r'^([0-9a-f]+) \w (\S+)$', subprocess.run([str(NM), str(elf)], check=True, capture_output=True,
                                                    text=True).stdout, re.M)}
@@ -72,7 +72,7 @@ def main():
     at = payload.find(image[:config])
     assert at >= 0 and payload.find(image[:config], at + 1) < 0, 'the payload does not carry this stage.elf'
     config_bytes = 4224
-    assert payload[at + config + config_bytes:at + len(image)] == image[config + config_bytes:]
+    assert returned or payload[at + config + config_bytes:at + len(image)] == image[config + config_bytes:]
     assert payload[at + config:at + config + config_bytes] != image[config:config + config_bytes], 'the config is blank'
 
     m = Start()
@@ -93,13 +93,17 @@ def main():
             sys.exit('FAIL: the module stops with "%s", detail %08x' % (said(), m.r[5]))
         if m.pc == line:
             assert said() == 'LAUNCHER HAS SHUT DOWN', said()
-            print('PASS the menu module takes the config K-UI prepared')
             return
         if m.pc in quiet:
             m.pc = m.pr
             continue
         m.step()
     sys.exit('FAIL: step limit')
+
+
+def main():
+    takes_config(Path(sys.argv[1]).read_bytes(), Path(sys.argv[2]))
+    print('PASS the menu module takes the config K-UI prepared')
 
 
 if __name__ == '__main__':
