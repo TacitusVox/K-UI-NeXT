@@ -32,7 +32,7 @@ for f in ("boot.kui", "runtime.kui"): add("4-BACK", "KUI/" + f, ko, back, build=
 now = datetime.datetime.now(zoneinfo.ZoneInfo("America/Chicago")); zone = now.tzname()
 name = "KUI-CD-Music-Blitz-Arabian-Lodoss-%s-%s-%s.zip" % (now.strftime("%d%b%Y-%H%M").upper(), zone, GUI)
 inventory = {"schema": "kui.manual-copy-inventory.v1", "package": name, "prepared": now.strftime("%Y-%m-%d %H:%M ") + zone + " (America/Chicago)",
-    "round": "CD music reader sm2: five games that load sounds into sound memory, and one short of memory (docs/cdda-few-tracks-failures.md)",
+    "round": "CD music reader sm2: five programs that load sounds into sound memory, and one that is short of memory (docs/cdda-few-tracks-failures.md)",
     "packaged_at": git("rev-parse", "HEAD").strip(),
     "gui": {"build": GUI, "source": source, "replaced": True, "status": "contains " + OLDGUI},
     "changed": changed, "files_to_go_back": back,
