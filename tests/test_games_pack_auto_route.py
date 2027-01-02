@@ -19,10 +19,14 @@ from test_games_native_cdda_route import (
 from test_games_pack_route import HOOK_FILE, PHYSICAL_PATH, Cards, make_pack_disc
 
 PACK_PATH = "0:/KUI/apps/games/retail-native-foreground.kui"
+SMASH_PATH = "0:/KUI/apps/games/retail-smash-menu.kui"
 MODULE = ROOT / "docs/evidence/pack-auto-route/retail-native-foreground-9e2427c951f6.kui"
 TAKEN = "Pack disc: its first program starts others; taking the pack reader"
 NOT_ASKED = "Pack disc: Background loading and CD music do not apply to it"
 ABSENT = "Pack disc: no retail-native-foreground.kui on this card; starts as before"
+SMASH = ("MK-51146", "V1.002", "U")
+SMASH_TAKEN = "Pack disc: Smash Pack takes its own reader, whatever the settings say"
+SMASH_REFUSED = "Smash Pack runs on its own reader, which needs the virtual card. Set Virtual VMU On"
 DREAMON, QUAKE, ORDINARY = ("8320011 50", "V1.000", "E"), ("MK-51061", "V0.800", "U"), ("T1203N", "V1.000", "U")
 SETTINGS = (("Off", 0), ("New (X)", NEW_X), ("Legacy (Y)", LEGACY_Y), ("CD music, Off", CDDA), ("CD music, New (X)", CDDA | NEW_X))
 
@@ -47,6 +51,11 @@ def audit():
         game = work / "game"
         make_disc(game, pressing=ORDINARY)
         quake = make_pack_disc(work / "quake", pressing=QUAKE)
+        # Its numbers and its size, not its menu: the loader's own check of the
+        # menu then turns the disc away, with every setting alike.
+        smash = work / "smash"
+        make_disc(smash, executable=bytes((n * 7 + 1) & 255 for n in range(212324)), data_sectors=160, pressing=SMASH)
+        loader = [(SMASH_PATH, INSTALLED / "retail-smash-menu.kui")]
         for kind in ("fat32", "exfat"):
             volume, clean = work / f"{kind}.volume", work / f"{kind}.clean"
             run([formatter, kind, volume])
@@ -93,6 +102,20 @@ def audit():
             got = cards.launch(quake, everything, flags=0)
             assert got.staged == pack and not got.opened(HOOK_FILE)
             cases.append((kind, "Quake III (US), New (X) and Off"))
+            # Smash Pack: the launch that Off chooses, and its words with Virtual VMU Off.
+            off = cards.launch(smash, everything + loader, flags=0, vmu="on")
+            assert off.opened(SMASH_PATH) and SMASH_TAKEN not in off.log
+            for name, flags in SETTINGS[1:]:
+                got = cards.launch(smash, everything + loader, flags=flags, vmu="on")
+                assert got.log.count(SMASH_TAKEN) == 1 and got.opened(SMASH_PATH) == off.opened(SMASH_PATH), name
+                assert (got.prepared, got.refusal, got.staged, got.payload, got.report) == (
+                    off.prepared, off.refusal, off.staged, off.payload, off.report), name
+            for name, flags in SETTINGS:
+                got = cards.launch(smash, everything + loader, flags=flags)
+                assert not got.prepared and got.refusal == SMASH_REFUSED and not got.opened(SMASH_PATH), (name, got.refusal)
+            got = cards.launch(smash, everything + [(SMASH_PATH, None)], flags=0)
+            assert got.refusal != SMASH_REFUSED
+            cases.append((kind, "Smash Pack"))
     return cases
 
 

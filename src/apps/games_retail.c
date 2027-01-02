@@ -1311,8 +1311,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     /* A pack disc's launch is prepared again from the start, as a Standard
      * one: every check then sees what it launches. */
     if(*pack_route==PACK_ROUTE_NONE && !smash_native) {
+        const char *refused=NULL;
         const enum pack_route route=pack_route_choose(&metadata,image,map->storage_transport,requested_options,
-            patched,log);
+            patched,emulation_enabled,&refused,log);
+        if(refused) {problem=refused;goto done;}
         if(route!=PACK_ROUTE_NONE) {*pack_route=route;prepare_again=true;goto done;}
     }
 #endif
